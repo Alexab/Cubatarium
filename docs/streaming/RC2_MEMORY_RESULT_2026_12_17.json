@@ -1,0 +1,1120 @@
+{
+  "scope": "RC2 plus diagnostics, one warmup, five visits and three extra visits. Does not replace original observations.",
+  "contract": {
+    "path": "docs/streaming/RC2_MEMORY_2026_12_17.json",
+    "sha256": "7a968a9f0549d346c830ee1ed4d4b3f5e8cbd1091ad909038ccaa787853dbae9"
+  },
+  "commands": [
+    {
+      "exit": 0,
+      "seconds": 60.650877800013404,
+      "log": {
+        "path": "build/desktop-msvc/rc2-memory-17/build.log",
+        "sha256": "3d76e0fdfa5b968902068abcfded42eab32d5a886bcc872df2b881b5d5dd2b0c"
+      }
+    },
+    {
+      "exit": 2,
+      "seconds": 1015.923112599994,
+      "log": {
+        "path": "build/desktop-msvc/rc2-memory-17/cycles.log",
+        "sha256": "d077d94904131718e6928ff03decac3cbe785b37145d9515b9c2938df5fd44a0"
+      }
+    }
+  ],
+  "exe": {
+    "path": "build/desktop-msvc/rc2-memory-17/Cubatarium.exe",
+    "sha256": "7c1495b2c3abffd457e1f5404c534c8c8dac32cc5ff3d59dedeac3bf5dccb287"
+  },
+  "probe": {
+    "before": {
+      "path": "src/App/Platform/AppRunner.cpp",
+      "sha256": "6fccff784defbe5a050d9d0cb2a90d771c22e2577447be57a561c0424a2605bd"
+    },
+    "after": {
+      "path": "src/App/Platform/AppRunner.cpp",
+      "sha256": "950d141d5799a13d5349a5ae2c79ab6b1e28c5d4fa68eb21e9db586d11f0b574"
+    },
+    "patch": {
+      "path": "build/desktop-msvc/rc2-memory-17/probe.patch",
+      "sha256": "0334371315db689a30ab0218af04bd44d42cd62d141176928d57a4aded11f9e7"
+    }
+  },
+  "verdict": {
+    "runtime": "PASS",
+    "startup": "UNTESTED",
+    "observation": "PASS",
+    "route": "UNTESTED",
+    "inspection": "UNTESTED",
+    "visual": "UNTESTED",
+    "fixture_opaque_depth": "UNTESTED",
+    "build_provenance": "PASS",
+    "performance": "UNTESTED",
+    "normal_shutdown": "PASS"
+  },
+  "observed": {
+    "path": "build/desktop-msvc/rc2-memory-17/cycles/menu-cycles.jsonl",
+    "sha256": "0f5f7a2656f8953e53b913c6fe26b5509613f2b59acc4a4f69943460852606f5"
+  },
+  "sessions": [
+    {
+      "cycle": 0,
+      "phase": "begin",
+      "schema": "flight-menu-cycles.v1",
+      "warmup": true,
+      "world": "EngineSmoke_6f3548f5e4d0424f91f2d6920a7d9484"
+    },
+    {
+      "cycle": 0,
+      "eye": [
+        21.53299331665039,
+        68.583251953125,
+        51.19837188720703
+      ],
+      "load_seconds": 90.0960931,
+      "phase": "entered",
+      "warmup": true
+    },
+    {
+      "cycle": 0,
+      "eye": [
+        20.968399047851562,
+        74.22084045410156,
+        51.20005798339844
+      ],
+      "frames": 819,
+      "max_gap_ms": 240.01990000000717,
+      "minimum_x": -25.951435089111328,
+      "phase": "returned",
+      "relocations": 0,
+      "seconds": 21.11265999999999,
+      "warmup": true,
+      "waypoints": 3
+    },
+    {
+      "cycle": 1,
+      "eye": [
+        20.968399047851562,
+        74.22084045410156,
+        51.20005798339844
+      ],
+      "load_seconds": 90.43862460000001,
+      "phase": "entered",
+      "warmup": false
+    },
+    {
+      "cycle": 1,
+      "eye": [
+        20.983097076416016,
+        74.22084045410156,
+        51.200199127197266
+      ],
+      "frames": 1047,
+      "max_gap_ms": 48.83040000001415,
+      "minimum_x": -25.925968170166016,
+      "phase": "returned",
+      "relocations": 0,
+      "seconds": 19.908335599999987,
+      "warmup": false,
+      "waypoints": 3
+    },
+    {
+      "cycle": 2,
+      "eye": [
+        20.983097076416016,
+        74.22084045410156,
+        51.200199127197266
+      ],
+      "load_seconds": 81.66146,
+      "phase": "entered",
+      "warmup": false
+    },
+    {
+      "cycle": 2,
+      "eye": [
+        21.077983856201172,
+        74.22084045410156,
+        51.20004653930664
+      ],
+      "frames": 939,
+      "max_gap_ms": 38.62930000002507,
+      "minimum_x": -26.02669906616211,
+      "phase": "returned",
+      "relocations": 0,
+      "seconds": 20.42602260000001,
+      "warmup": false,
+      "waypoints": 3
+    },
+    {
+      "cycle": 3,
+      "eye": [
+        21.077983856201172,
+        74.22084045410156,
+        51.20004653930664
+      ],
+      "load_seconds": 82.08346469999998,
+      "phase": "entered",
+      "warmup": false
+    },
+    {
+      "cycle": 3,
+      "eye": [
+        21.077919006347656,
+        74.22084045410156,
+        51.200050354003906
+      ],
+      "frames": 948,
+      "max_gap_ms": 42.98679999999422,
+      "minimum_x": -25.941789627075195,
+      "phase": "returned",
+      "relocations": 0,
+      "seconds": 20.44174220000002,
+      "warmup": false,
+      "waypoints": 3
+    },
+    {
+      "cycle": 4,
+      "eye": [
+        21.077919006347656,
+        74.22084045410156,
+        51.200050354003906
+      ],
+      "load_seconds": 82.06473190000003,
+      "phase": "entered",
+      "warmup": false
+    },
+    {
+      "cycle": 4,
+      "eye": [
+        20.931297302246094,
+        74.22084045410156,
+        51.200111389160156
+      ],
+      "frames": 1081,
+      "max_gap_ms": 37.92590000000473,
+      "minimum_x": -25.918384552001953,
+      "phase": "returned",
+      "relocations": 0,
+      "seconds": 22.973243000000025,
+      "warmup": false,
+      "waypoints": 3
+    },
+    {
+      "cycle": 5,
+      "eye": [
+        20.931297302246094,
+        74.22084045410156,
+        51.200111389160156
+      ],
+      "load_seconds": 82.4668885000001,
+      "phase": "entered",
+      "warmup": false
+    },
+    {
+      "cycle": 5,
+      "eye": [
+        20.946029663085938,
+        74.22084045410156,
+        51.20018768310547
+      ],
+      "frames": 949,
+      "max_gap_ms": 39.74279999999908,
+      "minimum_x": -25.918264389038086,
+      "phase": "returned",
+      "relocations": 0,
+      "seconds": 20.365604799999915,
+      "warmup": false,
+      "waypoints": 3
+    },
+    {
+      "cycle": 6,
+      "eye": [
+        20.946029663085938,
+        74.22084045410156,
+        51.20018768310547
+      ],
+      "load_seconds": 82.07494139999994,
+      "phase": "entered",
+      "warmup": false
+    },
+    {
+      "cycle": 6,
+      "eye": [
+        21.04608726501465,
+        74.22084045410156,
+        51.200096130371094
+      ],
+      "frames": 938,
+      "max_gap_ms": 43.51310000004105,
+      "minimum_x": -25.988550186157227,
+      "phase": "returned",
+      "relocations": 0,
+      "seconds": 20.42126070000006,
+      "warmup": false,
+      "waypoints": 3
+    },
+    {
+      "cycle": 7,
+      "eye": [
+        21.04608726501465,
+        74.22084045410156,
+        51.200096130371094
+      ],
+      "load_seconds": 81.8786143000001,
+      "phase": "entered",
+      "warmup": false
+    },
+    {
+      "cycle": 7,
+      "eye": [
+        20.93079376220703,
+        74.22084045410156,
+        51.20014572143555
+      ],
+      "frames": 901,
+      "max_gap_ms": 41.84829999996964,
+      "minimum_x": -25.918598175048828,
+      "phase": "returned",
+      "relocations": 0,
+      "seconds": 20.361556399999927,
+      "warmup": false,
+      "waypoints": 3
+    },
+    {
+      "cycle": 8,
+      "eye": [
+        20.93079376220703,
+        74.22084045410156,
+        51.20014572143555
+      ],
+      "load_seconds": 82.18495730000006,
+      "phase": "entered",
+      "warmup": false
+    },
+    {
+      "cycle": 8,
+      "eye": [
+        21.01551628112793,
+        74.22084045410156,
+        51.2000732421875
+      ],
+      "frames": 874,
+      "max_gap_ms": 53.37620000000243,
+      "minimum_x": -25.9190616607666,
+      "phase": "returned",
+      "relocations": 0,
+      "seconds": 20.401280199999974,
+      "warmup": false,
+      "waypoints": 3
+    }
+  ],
+  "samples": [
+    {
+      "phase": "menu",
+      "cycle": 0,
+      "pid": 11492,
+      "held_seconds": 5.000319899999994,
+      "process": {
+        "extended_observed": true,
+        "nonpaged_pool_quota_bytes": 29768,
+        "observed": true,
+        "paged_pool_quota_bytes": 411616,
+        "peak_nonpaged_pool_quota_bytes": 31264,
+        "peak_paged_pool_quota_bytes": 423800,
+        "peak_private_commit_bytes": 751472640,
+        "peak_working_set_bytes": 636854272,
+        "private_commit_bytes": 734220288,
+        "private_working_set_bytes": 590893056,
+        "shared_commit_bytes": 39985152,
+        "working_set_bytes": 620724224
+      },
+      "game_memory": {
+        "awaiting_mesh": 7639,
+        "capture_entries": 423,
+        "columns": 263,
+        "completed_mesh": 0,
+        "distinct_lights": 520,
+        "game_heap_allocated": 267111825,
+        "game_heap_committed": 364707840,
+        "game_heap_reserved": 376918016,
+        "light_references": 2986,
+        "mesh_capture": 16448807,
+        "mesh_count": 1390,
+        "mesh_lighting": 4168320,
+        "mesh_tasks": 0,
+        "metadata_allocations": 6592,
+        "private_regions": 716079104,
+        "published_mesh": 28323046,
+        "queued_gpu": 1245744,
+        "returned_mesh": 0,
+        "section_metadata": 475952
+      },
+      "chunks": 2180,
+      "light_fields": 2195,
+      "mesh_vertices": 393944
+    },
+    {
+      "phase": "menu",
+      "cycle": 1,
+      "pid": 11492,
+      "held_seconds": 5.000046099999992,
+      "process": {
+        "extended_observed": true,
+        "nonpaged_pool_quota_bytes": 29360,
+        "observed": true,
+        "paged_pool_quota_bytes": 418592,
+        "peak_nonpaged_pool_quota_bytes": 31264,
+        "peak_paged_pool_quota_bytes": 423800,
+        "peak_private_commit_bytes": 751472640,
+        "peak_working_set_bytes": 636854272,
+        "private_commit_bytes": 712503296,
+        "private_working_set_bytes": 539557888,
+        "shared_commit_bytes": 39985152,
+        "working_set_bytes": 577089536
+      },
+      "game_memory": {
+        "awaiting_mesh": 707281,
+        "capture_entries": 437,
+        "columns": 122,
+        "completed_mesh": 0,
+        "distinct_lights": 272,
+        "game_heap_allocated": 228290820,
+        "game_heap_committed": 353955840,
+        "game_heap_reserved": 376918016,
+        "light_references": 1657,
+        "mesh_capture": 16991657,
+        "mesh_count": 741,
+        "mesh_lighting": 2180352,
+        "mesh_tasks": 0,
+        "metadata_allocations": 3641,
+        "private_regions": 694358016,
+        "published_mesh": 16336914,
+        "queued_gpu": 2490352,
+        "returned_mesh": 0,
+        "section_metadata": 345104
+      },
+      "chunks": 1112,
+      "light_fields": 1124,
+      "mesh_vertices": 228316
+    },
+    {
+      "phase": "menu",
+      "cycle": 2,
+      "pid": 11492,
+      "held_seconds": 5.000174700000002,
+      "process": {
+        "extended_observed": true,
+        "nonpaged_pool_quota_bytes": 29632,
+        "observed": true,
+        "paged_pool_quota_bytes": 418704,
+        "peak_nonpaged_pool_quota_bytes": 31264,
+        "peak_paged_pool_quota_bytes": 423800,
+        "peak_private_commit_bytes": 760913920,
+        "peak_working_set_bytes": 636854272,
+        "private_commit_bytes": 726020096,
+        "private_working_set_bytes": 557678592,
+        "shared_commit_bytes": 39985152,
+        "working_set_bytes": 590766080
+      },
+      "game_memory": {
+        "awaiting_mesh": 486750,
+        "capture_entries": 380,
+        "columns": 121,
+        "completed_mesh": 0,
+        "distinct_lights": 272,
+        "game_heap_allocated": 251477015,
+        "game_heap_committed": 357343232,
+        "game_heap_reserved": 376918016,
+        "light_references": 1657,
+        "mesh_capture": 14781482,
+        "mesh_count": 741,
+        "mesh_lighting": 2180352,
+        "mesh_tasks": 0,
+        "metadata_allocations": 3614,
+        "private_regions": 707878912,
+        "published_mesh": 16324832,
+        "queued_gpu": 2490352,
+        "returned_mesh": 0,
+        "section_metadata": 343904
+      },
+      "chunks": 1102,
+      "light_fields": 1119,
+      "mesh_vertices": 228340
+    },
+    {
+      "phase": "menu",
+      "cycle": 3,
+      "pid": 11492,
+      "held_seconds": 5.000111899999979,
+      "process": {
+        "extended_observed": true,
+        "nonpaged_pool_quota_bytes": 29496,
+        "observed": true,
+        "paged_pool_quota_bytes": 418704,
+        "peak_nonpaged_pool_quota_bytes": 31264,
+        "peak_paged_pool_quota_bytes": 423800,
+        "peak_private_commit_bytes": 780980224,
+        "peak_working_set_bytes": 637751296,
+        "private_commit_bytes": 766504960,
+        "private_working_set_bytes": 599990272,
+        "shared_commit_bytes": 39985152,
+        "working_set_bytes": 632918016
+      },
+      "game_memory": {
+        "awaiting_mesh": 783965,
+        "capture_entries": 391,
+        "columns": 121,
+        "completed_mesh": 0,
+        "distinct_lights": 272,
+        "game_heap_allocated": 271913432,
+        "game_heap_committed": 377499648,
+        "game_heap_reserved": 393498624,
+        "light_references": 1657,
+        "mesh_capture": 15208007,
+        "mesh_count": 741,
+        "mesh_lighting": 2180352,
+        "mesh_tasks": 0,
+        "metadata_allocations": 3613,
+        "private_regions": 748347392,
+        "published_mesh": 16312276,
+        "queued_gpu": 19908816,
+        "returned_mesh": 0,
+        "section_metadata": 343856
+      },
+      "chunks": 1102,
+      "light_fields": 1118,
+      "mesh_vertices": 228188
+    },
+    {
+      "phase": "menu",
+      "cycle": 4,
+      "pid": 11492,
+      "held_seconds": 5.000326199999904,
+      "process": {
+        "extended_observed": true,
+        "nonpaged_pool_quota_bytes": 29496,
+        "observed": true,
+        "paged_pool_quota_bytes": 418704,
+        "peak_nonpaged_pool_quota_bytes": 31264,
+        "peak_paged_pool_quota_bytes": 423800,
+        "peak_private_commit_bytes": 788955136,
+        "peak_working_set_bytes": 637751296,
+        "private_commit_bytes": 766779392,
+        "private_working_set_bytes": 600018944,
+        "shared_commit_bytes": 39985152,
+        "working_set_bytes": 632958976
+      },
+      "game_memory": {
+        "awaiting_mesh": 418827,
+        "capture_entries": 428,
+        "columns": 121,
+        "completed_mesh": 0,
+        "distinct_lights": 272,
+        "game_heap_allocated": 264614510,
+        "game_heap_committed": 377823232,
+        "game_heap_reserved": 393498624,
+        "light_references": 1657,
+        "mesh_capture": 16642682,
+        "mesh_count": 741,
+        "mesh_lighting": 2180352,
+        "mesh_tasks": 0,
+        "metadata_allocations": 3641,
+        "private_regions": 748617728,
+        "published_mesh": 16307177,
+        "queued_gpu": 19909040,
+        "returned_mesh": 0,
+        "section_metadata": 344688
+      },
+      "chunks": 1102,
+      "light_fields": 1114,
+      "mesh_vertices": 228108
+    },
+    {
+      "phase": "menu",
+      "cycle": 5,
+      "pid": 11492,
+      "held_seconds": 5.000075700000025,
+      "process": {
+        "extended_observed": true,
+        "nonpaged_pool_quota_bytes": 29496,
+        "observed": true,
+        "paged_pool_quota_bytes": 418816,
+        "peak_nonpaged_pool_quota_bytes": 31264,
+        "peak_paged_pool_quota_bytes": 423800,
+        "peak_private_commit_bytes": 793808896,
+        "peak_working_set_bytes": 639725568,
+        "private_commit_bytes": 772595712,
+        "private_working_set_bytes": 605650944,
+        "shared_commit_bytes": 39985152,
+        "working_set_bytes": 638615552
+      },
+      "game_memory": {
+        "awaiting_mesh": 78395,
+        "capture_entries": 357,
+        "columns": 121,
+        "completed_mesh": 0,
+        "distinct_lights": 272,
+        "game_heap_allocated": 271237571,
+        "game_heap_committed": 379478016,
+        "game_heap_reserved": 393498624,
+        "light_references": 1657,
+        "mesh_capture": 13889657,
+        "mesh_count": 741,
+        "mesh_lighting": 2180352,
+        "mesh_tasks": 0,
+        "metadata_allocations": 3609,
+        "private_regions": 754434048,
+        "published_mesh": 16305258,
+        "queued_gpu": 19908592,
+        "returned_mesh": 0,
+        "section_metadata": 343664
+      },
+      "chunks": 1102,
+      "light_fields": 1114,
+      "mesh_vertices": 228096
+    },
+    {
+      "phase": "menu",
+      "cycle": 6,
+      "pid": 11492,
+      "held_seconds": 5.000101199999904,
+      "process": {
+        "extended_observed": true,
+        "nonpaged_pool_quota_bytes": 29496,
+        "observed": true,
+        "paged_pool_quota_bytes": 418816,
+        "peak_nonpaged_pool_quota_bytes": 31264,
+        "peak_paged_pool_quota_bytes": 423800,
+        "peak_private_commit_bytes": 799584256,
+        "peak_working_set_bytes": 645644288,
+        "private_commit_bytes": 778493952,
+        "private_working_set_bytes": 611110912,
+        "shared_commit_bytes": 39985152,
+        "working_set_bytes": 644075520
+      },
+      "game_memory": {
+        "awaiting_mesh": 78395,
+        "capture_entries": 327,
+        "columns": 121,
+        "completed_mesh": 0,
+        "distinct_lights": 272,
+        "game_heap_allocated": 270111247,
+        "game_heap_committed": 385400832,
+        "game_heap_reserved": 393498624,
+        "light_references": 1657,
+        "mesh_capture": 12726407,
+        "mesh_count": 741,
+        "mesh_lighting": 2180352,
+        "mesh_tasks": 0,
+        "metadata_allocations": 3610,
+        "private_regions": 760320000,
+        "published_mesh": 16305194,
+        "queued_gpu": 19908592,
+        "returned_mesh": 0,
+        "section_metadata": 343712
+      },
+      "chunks": 1102,
+      "light_fields": 1115,
+      "mesh_vertices": 228096
+    },
+    {
+      "phase": "menu",
+      "cycle": 7,
+      "pid": 11492,
+      "held_seconds": 5.00006929999995,
+      "process": {
+        "extended_observed": true,
+        "nonpaged_pool_quota_bytes": 29496,
+        "observed": true,
+        "paged_pool_quota_bytes": 418816,
+        "peak_nonpaged_pool_quota_bytes": 31264,
+        "peak_paged_pool_quota_bytes": 423800,
+        "peak_private_commit_bytes": 800428032,
+        "peak_working_set_bytes": 648253440,
+        "private_commit_bytes": 778596352,
+        "private_working_set_bytes": 611131392,
+        "shared_commit_bytes": 39985152,
+        "working_set_bytes": 644083712
+      },
+      "game_memory": {
+        "awaiting_mesh": 111292,
+        "capture_entries": 354,
+        "columns": 121,
+        "completed_mesh": 0,
+        "distinct_lights": 272,
+        "game_heap_allocated": 273758794,
+        "game_heap_committed": 385515520,
+        "game_heap_reserved": 393498624,
+        "light_references": 1657,
+        "mesh_capture": 13773332,
+        "mesh_count": 741,
+        "mesh_lighting": 2180352,
+        "mesh_tasks": 0,
+        "metadata_allocations": 3609,
+        "private_regions": 760422400,
+        "published_mesh": 16305322,
+        "queued_gpu": 19908592,
+        "returned_mesh": 0,
+        "section_metadata": 343664
+      },
+      "chunks": 1102,
+      "light_fields": 1114,
+      "mesh_vertices": 228096
+    },
+    {
+      "phase": "menu",
+      "cycle": 8,
+      "pid": 11492,
+      "held_seconds": 5.000205499999993,
+      "process": {
+        "extended_observed": true,
+        "nonpaged_pool_quota_bytes": 29496,
+        "observed": true,
+        "paged_pool_quota_bytes": 418592,
+        "peak_nonpaged_pool_quota_bytes": 31264,
+        "peak_paged_pool_quota_bytes": 423800,
+        "peak_private_commit_bytes": 801411072,
+        "peak_working_set_bytes": 648253440,
+        "private_commit_bytes": 777170944,
+        "private_working_set_bytes": 609624064,
+        "shared_commit_bytes": 39985152,
+        "working_set_bytes": 642584576
+      },
+      "game_memory": {
+        "awaiting_mesh": 111292,
+        "capture_entries": 333,
+        "columns": 121,
+        "completed_mesh": 0,
+        "distinct_lights": 272,
+        "game_heap_allocated": 266945257,
+        "game_heap_committed": 384081920,
+        "game_heap_reserved": 393498624,
+        "light_references": 1657,
+        "mesh_capture": 12959057,
+        "mesh_count": 741,
+        "mesh_lighting": 2180352,
+        "mesh_tasks": 0,
+        "metadata_allocations": 3611,
+        "private_regions": 758992896,
+        "published_mesh": 16305194,
+        "queued_gpu": 19908592,
+        "returned_mesh": 0,
+        "section_metadata": 343760
+      },
+      "chunks": 1102,
+      "light_fields": 1116,
+      "mesh_vertices": 228100
+    },
+    {
+      "phase": "world",
+      "cycle": 0,
+      "pid": 11492,
+      "held_seconds": 2.0119273000000106,
+      "process": {
+        "extended_observed": true,
+        "nonpaged_pool_quota_bytes": 29768,
+        "observed": true,
+        "paged_pool_quota_bytes": 411616,
+        "peak_nonpaged_pool_quota_bytes": 31264,
+        "peak_paged_pool_quota_bytes": 423800,
+        "peak_private_commit_bytes": 751472640,
+        "peak_working_set_bytes": 636854272,
+        "private_commit_bytes": 734179328,
+        "private_working_set_bytes": 590852096,
+        "shared_commit_bytes": 39985152,
+        "working_set_bytes": 620613632
+      },
+      "game_memory": {
+        "awaiting_mesh": 7639,
+        "capture_entries": 423,
+        "columns": 263,
+        "completed_mesh": 0,
+        "distinct_lights": 520,
+        "game_heap_allocated": 267068630,
+        "game_heap_committed": 364707840,
+        "game_heap_reserved": 376918016,
+        "light_references": 2986,
+        "mesh_capture": 16448807,
+        "mesh_count": 1390,
+        "mesh_lighting": 4168320,
+        "mesh_tasks": 0,
+        "metadata_allocations": 6592,
+        "private_regions": 716038144,
+        "published_mesh": 28323046,
+        "queued_gpu": 1245744,
+        "returned_mesh": 0,
+        "section_metadata": 475952
+      },
+      "chunks": 2180,
+      "light_fields": 2195,
+      "mesh_vertices": 393944
+    },
+    {
+      "phase": "world",
+      "cycle": 1,
+      "pid": 11492,
+      "held_seconds": 2.011156800000009,
+      "process": {
+        "extended_observed": true,
+        "nonpaged_pool_quota_bytes": 29360,
+        "observed": true,
+        "paged_pool_quota_bytes": 418592,
+        "peak_nonpaged_pool_quota_bytes": 31264,
+        "peak_paged_pool_quota_bytes": 423800,
+        "peak_private_commit_bytes": 751472640,
+        "peak_working_set_bytes": 636854272,
+        "private_commit_bytes": 712503296,
+        "private_working_set_bytes": 539488256,
+        "shared_commit_bytes": 39985152,
+        "working_set_bytes": 577019904
+      },
+      "game_memory": {
+        "awaiting_mesh": 707281,
+        "capture_entries": 437,
+        "columns": 122,
+        "completed_mesh": 0,
+        "distinct_lights": 272,
+        "game_heap_allocated": 228286285,
+        "game_heap_committed": 353955840,
+        "game_heap_reserved": 376918016,
+        "light_references": 1657,
+        "mesh_capture": 16991657,
+        "mesh_count": 741,
+        "mesh_lighting": 2180352,
+        "mesh_tasks": 0,
+        "metadata_allocations": 3641,
+        "private_regions": 694358016,
+        "published_mesh": 16336914,
+        "queued_gpu": 2490352,
+        "returned_mesh": 0,
+        "section_metadata": 345104
+      },
+      "chunks": 1112,
+      "light_fields": 1124,
+      "mesh_vertices": 228316
+    },
+    {
+      "phase": "world",
+      "cycle": 2,
+      "pid": 11492,
+      "held_seconds": 2.0207881000000043,
+      "process": {
+        "extended_observed": true,
+        "nonpaged_pool_quota_bytes": 29632,
+        "observed": true,
+        "paged_pool_quota_bytes": 418704,
+        "peak_nonpaged_pool_quota_bytes": 31264,
+        "peak_paged_pool_quota_bytes": 423800,
+        "peak_private_commit_bytes": 760913920,
+        "peak_working_set_bytes": 636854272,
+        "private_commit_bytes": 725901312,
+        "private_working_set_bytes": 557604864,
+        "shared_commit_bytes": 39985152,
+        "working_set_bytes": 590692352
+      },
+      "game_memory": {
+        "awaiting_mesh": 486750,
+        "capture_entries": 380,
+        "columns": 121,
+        "completed_mesh": 0,
+        "distinct_lights": 272,
+        "game_heap_allocated": 251474575,
+        "game_heap_committed": 357343232,
+        "game_heap_reserved": 376918016,
+        "light_references": 1657,
+        "mesh_capture": 14781482,
+        "mesh_count": 741,
+        "mesh_lighting": 2180352,
+        "mesh_tasks": 0,
+        "metadata_allocations": 3614,
+        "private_regions": 707760128,
+        "published_mesh": 16324832,
+        "queued_gpu": 2490352,
+        "returned_mesh": 0,
+        "section_metadata": 343904
+      },
+      "chunks": 1102,
+      "light_fields": 1119,
+      "mesh_vertices": 228340
+    },
+    {
+      "phase": "world",
+      "cycle": 3,
+      "pid": 11492,
+      "held_seconds": 2.005818599999998,
+      "process": {
+        "extended_observed": true,
+        "nonpaged_pool_quota_bytes": 29496,
+        "observed": true,
+        "paged_pool_quota_bytes": 418704,
+        "peak_nonpaged_pool_quota_bytes": 31264,
+        "peak_paged_pool_quota_bytes": 423800,
+        "peak_private_commit_bytes": 780980224,
+        "peak_working_set_bytes": 637751296,
+        "private_commit_bytes": 766504960,
+        "private_working_set_bytes": 599990272,
+        "shared_commit_bytes": 39985152,
+        "working_set_bytes": 632918016
+      },
+      "game_memory": {
+        "awaiting_mesh": 783965,
+        "capture_entries": 391,
+        "columns": 121,
+        "completed_mesh": 0,
+        "distinct_lights": 272,
+        "game_heap_allocated": 271910992,
+        "game_heap_committed": 377499648,
+        "game_heap_reserved": 393498624,
+        "light_references": 1657,
+        "mesh_capture": 15208007,
+        "mesh_count": 741,
+        "mesh_lighting": 2180352,
+        "mesh_tasks": 0,
+        "metadata_allocations": 3613,
+        "private_regions": 748347392,
+        "published_mesh": 16312276,
+        "queued_gpu": 19908816,
+        "returned_mesh": 0,
+        "section_metadata": 343856
+      },
+      "chunks": 1102,
+      "light_fields": 1118,
+      "mesh_vertices": 228188
+    },
+    {
+      "phase": "world",
+      "cycle": 4,
+      "pid": 11492,
+      "held_seconds": 2.020788799999991,
+      "process": {
+        "extended_observed": true,
+        "nonpaged_pool_quota_bytes": 29496,
+        "observed": true,
+        "paged_pool_quota_bytes": 418704,
+        "peak_nonpaged_pool_quota_bytes": 31264,
+        "peak_paged_pool_quota_bytes": 423800,
+        "peak_private_commit_bytes": 788955136,
+        "peak_working_set_bytes": 637751296,
+        "private_commit_bytes": 766779392,
+        "private_working_set_bytes": 600014848,
+        "shared_commit_bytes": 39985152,
+        "working_set_bytes": 632954880
+      },
+      "game_memory": {
+        "awaiting_mesh": 418827,
+        "capture_entries": 428,
+        "columns": 121,
+        "completed_mesh": 0,
+        "distinct_lights": 272,
+        "game_heap_allocated": 264612070,
+        "game_heap_committed": 377823232,
+        "game_heap_reserved": 393498624,
+        "light_references": 1657,
+        "mesh_capture": 16642682,
+        "mesh_count": 741,
+        "mesh_lighting": 2180352,
+        "mesh_tasks": 0,
+        "metadata_allocations": 3641,
+        "private_regions": 748617728,
+        "published_mesh": 16307177,
+        "queued_gpu": 19909040,
+        "returned_mesh": 0,
+        "section_metadata": 344688
+      },
+      "chunks": 1102,
+      "light_fields": 1114,
+      "mesh_vertices": 228108
+    },
+    {
+      "phase": "world",
+      "cycle": 5,
+      "pid": 11492,
+      "held_seconds": 2.0178990000000567,
+      "process": {
+        "extended_observed": true,
+        "nonpaged_pool_quota_bytes": 29496,
+        "observed": true,
+        "paged_pool_quota_bytes": 418816,
+        "peak_nonpaged_pool_quota_bytes": 31264,
+        "peak_paged_pool_quota_bytes": 423800,
+        "peak_private_commit_bytes": 793808896,
+        "peak_working_set_bytes": 639725568,
+        "private_commit_bytes": 772595712,
+        "private_working_set_bytes": 605650944,
+        "shared_commit_bytes": 39985152,
+        "working_set_bytes": 638615552
+      },
+      "game_memory": {
+        "awaiting_mesh": 78395,
+        "capture_entries": 357,
+        "columns": 121,
+        "completed_mesh": 0,
+        "distinct_lights": 272,
+        "game_heap_allocated": 271235131,
+        "game_heap_committed": 379478016,
+        "game_heap_reserved": 393498624,
+        "light_references": 1657,
+        "mesh_capture": 13889657,
+        "mesh_count": 741,
+        "mesh_lighting": 2180352,
+        "mesh_tasks": 0,
+        "metadata_allocations": 3609,
+        "private_regions": 754434048,
+        "published_mesh": 16305258,
+        "queued_gpu": 19908592,
+        "returned_mesh": 0,
+        "section_metadata": 343664
+      },
+      "chunks": 1102,
+      "light_fields": 1114,
+      "mesh_vertices": 228096
+    },
+    {
+      "phase": "world",
+      "cycle": 6,
+      "pid": 11492,
+      "held_seconds": 2.013440800000012,
+      "process": {
+        "extended_observed": true,
+        "nonpaged_pool_quota_bytes": 29496,
+        "observed": true,
+        "paged_pool_quota_bytes": 418816,
+        "peak_nonpaged_pool_quota_bytes": 31264,
+        "peak_paged_pool_quota_bytes": 423800,
+        "peak_private_commit_bytes": 799584256,
+        "peak_working_set_bytes": 645644288,
+        "private_commit_bytes": 778493952,
+        "private_working_set_bytes": 611110912,
+        "shared_commit_bytes": 39985152,
+        "working_set_bytes": 644075520
+      },
+      "game_memory": {
+        "awaiting_mesh": 78395,
+        "capture_entries": 327,
+        "columns": 121,
+        "completed_mesh": 0,
+        "distinct_lights": 272,
+        "game_heap_allocated": 270108807,
+        "game_heap_committed": 385400832,
+        "game_heap_reserved": 393498624,
+        "light_references": 1657,
+        "mesh_capture": 12726407,
+        "mesh_count": 741,
+        "mesh_lighting": 2180352,
+        "mesh_tasks": 0,
+        "metadata_allocations": 3610,
+        "private_regions": 760320000,
+        "published_mesh": 16305194,
+        "queued_gpu": 19908592,
+        "returned_mesh": 0,
+        "section_metadata": 343712
+      },
+      "chunks": 1102,
+      "light_fields": 1115,
+      "mesh_vertices": 228096
+    },
+    {
+      "phase": "world",
+      "cycle": 7,
+      "pid": 11492,
+      "held_seconds": 2.0138225000000602,
+      "process": {
+        "extended_observed": true,
+        "nonpaged_pool_quota_bytes": 29496,
+        "observed": true,
+        "paged_pool_quota_bytes": 418816,
+        "peak_nonpaged_pool_quota_bytes": 31264,
+        "peak_paged_pool_quota_bytes": 423800,
+        "peak_private_commit_bytes": 800428032,
+        "peak_working_set_bytes": 648253440,
+        "private_commit_bytes": 778596352,
+        "private_working_set_bytes": 611131392,
+        "shared_commit_bytes": 39985152,
+        "working_set_bytes": 644083712
+      },
+      "game_memory": {
+        "awaiting_mesh": 111292,
+        "capture_entries": 354,
+        "columns": 121,
+        "completed_mesh": 0,
+        "distinct_lights": 272,
+        "game_heap_allocated": 273756354,
+        "game_heap_committed": 385515520,
+        "game_heap_reserved": 393498624,
+        "light_references": 1657,
+        "mesh_capture": 13773332,
+        "mesh_count": 741,
+        "mesh_lighting": 2180352,
+        "mesh_tasks": 0,
+        "metadata_allocations": 3609,
+        "private_regions": 760422400,
+        "published_mesh": 16305322,
+        "queued_gpu": 19908592,
+        "returned_mesh": 0,
+        "section_metadata": 343664
+      },
+      "chunks": 1102,
+      "light_fields": 1114,
+      "mesh_vertices": 228096
+    },
+    {
+      "phase": "world",
+      "cycle": 8,
+      "pid": 11492,
+      "held_seconds": 2.0232447999999295,
+      "process": {
+        "extended_observed": true,
+        "nonpaged_pool_quota_bytes": 29496,
+        "observed": true,
+        "paged_pool_quota_bytes": 418592,
+        "peak_nonpaged_pool_quota_bytes": 31264,
+        "peak_paged_pool_quota_bytes": 423800,
+        "peak_private_commit_bytes": 801411072,
+        "peak_working_set_bytes": 648253440,
+        "private_commit_bytes": 777170944,
+        "private_working_set_bytes": 609624064,
+        "shared_commit_bytes": 39985152,
+        "working_set_bytes": 642584576
+      },
+      "game_memory": {
+        "awaiting_mesh": 111292,
+        "capture_entries": 333,
+        "columns": 121,
+        "completed_mesh": 0,
+        "distinct_lights": 272,
+        "game_heap_allocated": 266942817,
+        "game_heap_committed": 384081920,
+        "game_heap_reserved": 393498624,
+        "light_references": 1657,
+        "mesh_capture": 12959057,
+        "mesh_count": 741,
+        "mesh_lighting": 2180352,
+        "mesh_tasks": 0,
+        "metadata_allocations": 3611,
+        "private_regions": 758992896,
+        "published_mesh": 16305194,
+        "queued_gpu": 19908592,
+        "returned_mesh": 0,
+        "section_metadata": 343760
+      },
+      "chunks": 1102,
+      "light_fields": 1116,
+      "mesh_vertices": 228100
+    }
+  ],
+  "decision": "Published mesh counts stay at 741 after warmup. Host allocations for pending GPU mesh applies increase from 2.37 to 18.99 MiB at visit 3 and remain there. Default process heap allocated decreased 4.1 MiB from visit 5 to 8. Private bytes rise then fall, range 5.7 MiB during final four. No confirmed accumulating game object, incomplete attribution, keep the full R5 history in backlog. Restore RC2 source and binary.",
+  "restored": [
+    {
+      "path": "bin/Cubatarium.exe",
+      "sha256": "3590e605d8f737eca5d8175b1ec51c726fd5c828b46fba5913d590baf159b1af"
+    },
+    {
+      "path": "build/desktop-msvc/release-provenance.json",
+      "sha256": "175b46d72e8e1f9b26c01a71bb404f9755aaecb8dfe83a0f9dd4c690fcce43db"
+    },
+    {
+      "path": "build/desktop-msvc/generated/Version.h",
+      "sha256": "196abb7c8554c00100f4b0461ef6381d99e7bf56dacb5a2fa3c34c7860dd67be"
+    }
+  ]
+}
