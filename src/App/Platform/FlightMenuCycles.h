@@ -7,19 +7,21 @@
 #include "Creatures/Player/PlayerCapsule.h"
 #include "Render/Camera/Camera.h"
 #include "World/Core/World.h"
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <nlohmann/json.hpp>
 
 namespace cutum
 {
-// Six visits to an isolated World_261. Use the same input controller as a
+// Multiple visits to an isolated World_261. Use the same input controller as a
 // normal flight. Menu navigation and saving/loading go through the application.
 class FlightMenuCycles
 {
   enum class Phase { Entering, Moving, Resting, Menu, Done };
   Phase phase{Phase::Entering};
   int cycle{};
+  int lastCycle{5};
   double phaseBegin{};
   double lastTick{};
   double maxMoveGap{};
@@ -50,6 +52,10 @@ public:
     if (name.rfind("EngineSmoke_", 0) != 0 || name != expected.filename().string() ||
         std::filesystem::exists(output))
       throw std::runtime_error("menu cycles require a fresh isolated fixture");
+    // Continue the same session when a five-cycle series needs a plateau check.
+    if (const char *extend = std::getenv("CUBA_FLIGHT_QA_EXTEND_MENU_CYCLES");
+        extend && std::string(extend) == "1")
+      lastCycle += 3;
     report.open(output);
     Emit({{"schema", "flight-menu-cycles.v1"}, {"phase", "begin"}, {"world", name}});
   }
@@ -70,7 +76,7 @@ public:
       row["phase"] = "menu";
       row["held_seconds"] = now - phaseBegin;
       Emit(std::move(row));
-      if (cycle == 5)
+      if (cycle == lastCycle)
       {
         phase = Phase::Done;
         app.ScheduleEnterGame();

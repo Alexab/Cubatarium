@@ -535,6 +535,11 @@ class IsolatedFixtureTest(unittest.TestCase):
         self.assertEqual(self.config.read_bytes(), self.original)
         self.assertFalse((self.runtime / ".engine-smoke.lock").exists())
 
+    def test_cycle_extension_requires_the_isolated_menu_route(self):
+        with self.assertRaisesRegex(ValueError, "require --menu-cycles"):
+            engine_smoke_run.run("World_261", self.artifacts, extend_menu_cycles=True,
+                                 normal_shutdown=True, startup_only=True)
+
     def test_menu_cycles_require_isolated_normal_startup(self):
         for kwargs in (dict(), dict(startup_only=True), dict(normal_shutdown=True),
                        dict(startup_only=True, normal_shutdown=True, route_frames=True),
