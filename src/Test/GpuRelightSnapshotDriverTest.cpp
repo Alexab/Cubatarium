@@ -333,6 +333,57 @@ void TestTransportHostScratch()
             << " gpu_buffer_bytes=" << work.scratch_bytes << " after_release=0\n";
 }
 
+void TestVerticalLightRange()
+{
+  Fixture f;
+  f.SetPhase(0);
+  f.spec.max_world_y = 47;
+  std::vector<glm::ivec3> targets;
+  for (int y = -3; y <= 2; ++y)
+    targets.emplace_back(-1, y, -1);
+
+  const auto check = [&](bool sky, unsigned layers)
+  {
+    f.spec.include_skylight = sky;
+    auto snapshot = UChunkRelightSnapshot::CaptureSections(f.world, f.spec, targets);
+    const auto catalog = f.registry.GetDefinitionsCatalogSnapshot();
+    snapshot.SetInputCatalog(catalog);
+    const auto cpu = snapshot.Compute(f.registry);
+    const auto gpu = snapshot.Compute(f.registry, TryGpuTransportLight);
+    Equal(cpu, gpu);
+    Require(gpu.chunks.size() == targets.size() &&
+                ValidateRelightInputs(gpu, f.world, catalog, true) == RelightInputValidation::Current,
+            "all write targets and input evidence survive vertical range selection");
+    Require(gpu.transport == RelightComputeResult::Transport::Gpu &&
+                gpu.transport_work.dispatches == 15 && gpu.transport_work.readbacks == 1,
+            "actual GPU transport for vertical range");
+    std::cout << "vertical_sky=" << sky << " layers=" << layers
+              << " scratch=" << gpu.transport_work.scratch_bytes << std::endl;
+    Require(gpu.transport_work.scratch_bytes == 8u * 9 * CHUNK_VOLUME * layers,
+            "GPU scratch covers exactly the expected section layers");
+    const auto fallback = snapshot.Compute(f.registry, Malformed);
+    Require(fallback.transport == RelightComputeResult::Transport::CpuFallback,
+            "incomplete vertical readback selects CPU");
+    Equal(cpu, fallback);
+  };
+
+  // Roof at +32, water at -35..-33 and torch at -40. Skylight and
+  // emission together span the entire volume. Test the channels separately.
+  check(true, 6);
+  check(false, 2);
+  f.world.SetBlock({-1, -40, -8}, BLOCK_AIR);
+  check(true, 2);
+  check(false, 6); // no seeds, keep the full dark transport path
+  for (int y : {-16, -1, 0, 15})
+  {
+    f.world.SetBlock({-1, y, -8}, 50);
+    check(false, 3);
+    f.world.SetBlock({-1, y, -8}, BLOCK_AIR);
+  }
+  f.world.SetBlock({-1, 47, -8}, 50);
+  check(false, 2);
+}
+
 void TestDenseSnapshotRows()
 {
   Fixture f;
@@ -428,7 +479,8 @@ int main(int argc,char **argv)
   while(glGetError()!=GL_NO_ERROR) {}
   std::cout<<"GPU: "<<glGetString(GL_RENDERER)<<" GL: "<<glGetString(GL_VERSION)<<'\n';
   int result=0;
-  try { Run(fixture); PipelineOwner(true); TestTransportHostScratch(); TestSnapshotHostScratch(); TestDenseSnapshotRows();
+  try { Run(fixture); PipelineOwner(true); TestTransportHostScratch(); TestSnapshotHostScratch();
+    TestVerticalLightRange(); TestDenseSnapshotRows();
     for (bool sky_only : {false, true})
     {
       TestDenseTransport(1, 1, 17, sky_only);

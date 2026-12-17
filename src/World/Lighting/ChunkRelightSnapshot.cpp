@@ -508,14 +508,38 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
         high = glm::max(high, entry.first);
       }
       const uint64_t width = (int64_t(high.x) - low.x + 1) * CHUNK_SIZE;
-      const uint64_t height = (int64_t(high.y) - low.y + 1) * CHUNK_SIZE;
+      const uint64_t full_height = (int64_t(high.y) - low.y + 1) * CHUNK_SIZE;
       const uint64_t depth = (int64_t(high.z) - low.z + 1) * CHUNK_SIZE;
       constexpr uint64_t max_cells = 1u << 20;
-      if (width > max_cells || height > max_cells || depth > max_cells ||
-          width * height > max_cells || width * height * depth > max_cells)
+      if (width > max_cells || full_height > max_cells || depth > max_cells ||
+          width * full_height > max_cells || width * full_height * depth > max_cells)
         result.transport_fallback_reason = "snapshot_dense_domain_over_budget";
       else
       {
+        // Direct skylight already followed the full column. From these
+        // seeds each transport step costs at least one level in both
+        // channels, so no light can cross an entire unseeded section.
+        // Leave the original admission bound and all CPU inputs intact.
+        static_assert(CHUNK_SIZE >= kMaxLightLevel);
+        int first_seed = high.y, last_seed = low.y;
+        for (const auto &[coord, cells] : Light)
+        {
+          if (coord.y >= first_seed && coord.y <= last_seed)
+            continue;
+          if (std::any_of(cells.begin(), cells.end(), [](uint8_t cell) { return cell != 0; }))
+          {
+            first_seed = std::min(first_seed, coord.y);
+            last_seed = std::max(last_seed, coord.y);
+          }
+        }
+        if (first_seed <= last_seed)
+        {
+          low.y = std::max(low.y, first_seed - 1);
+          high.y = std::min(high.y, last_seed + 1);
+        }
+        const uint64_t height = (int64_t(high.y) - low.y + 1) * CHUNK_SIZE;
+        const auto in_range = [&](glm::ivec3 coord)
+        { return coord.y >= low.y && coord.y <= high.y; };
         LightTransportInput input;
         input.width = static_cast<uint32_t>(width);
         input.height = static_cast<uint32_t>(height);
@@ -532,6 +556,8 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
         };
         for (const auto &entry : Light)
         {
+          if (!in_range(entry.first))
+            continue;
           const auto *geometry = GeometryData(entry.first);
           for (int z = 0; z < CHUNK_SIZE; ++z)
             for (int y = 0; y < CHUNK_SIZE; ++y)
@@ -573,10 +599,14 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
           // Commit only a complete successful readback; partial/error output is
           // discarded before touching the original CPU scratch seeds.
           for (auto &entry : Light)
+          {
+            if (!in_range(entry.first))
+              continue; // all seed and output bytes here are zero
             for (int z = 0; z < CHUNK_SIZE; ++z)
               for (int y = 0; y < CHUNK_SIZE; ++y)
                 std::copy_n(transported.data() + dense_index(entry.first, 0, y, z),
                             CHUNK_SIZE, entry.second.data() + CHUNK_SIZE * (y + CHUNK_SIZE * z));
+          }
           gpu_complete = true;
           result.transport = RelightComputeResult::Transport::Gpu;
           result.transport_fallback_reason.clear();
