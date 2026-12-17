@@ -11,6 +11,7 @@
 #include "World/Chunks/ChunkGenerationToken.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Chunks/TerrainColumnUtil.h"
+#include "World/Core/SessionTerrainColumn.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/RuntimeTuning.h"
 #include "World/Core/World.h"
@@ -1028,7 +1029,7 @@ bool UWorldCooperativeSession::CanCommitStagedSave(const UWorld &world) const
   bool all_current_columns_written = true;
   manager.ForEachTerrainDataColumn([&](glm::ivec3 ground) {
     if (!Save.WrittenColumns.count(ground) &&
-        IsTerrainColumnSaveCandidate(world.BlockWorld, ground, Save.MaxY, Save.MinY))
+        IsSessionTerrainColumnSaveCandidate(world, ground, Save.MaxY, Save.MinY))
       all_current_columns_written = false;
   });
   return all_current_columns_written;
@@ -1199,7 +1200,7 @@ void UWorldCooperativeSession::ScanSaveChunkCoords(UWorld &world)
   world.BlockWorld.GetChunkManager().ForEachTerrainDataColumn(
       [&](glm::ivec3 column)
       {
-        if (IsTerrainColumnSaveCandidate(world.BlockWorld, column,
+        if (IsSessionTerrainColumnSaveCandidate(world, column,
                                          world.ProceduralTemplate.MaxHeight,
                                          world.ProceduralTemplate.MinHeight))
           grounds.insert(column);
@@ -2208,7 +2209,7 @@ try
         [&](glm::ivec3 ground)
         {
           if (!Save.WrittenColumns.count(ground) &&
-              IsTerrainColumnSaveCandidate(world.BlockWorld, ground, Save.MaxY,
+              IsSessionTerrainColumnSaveCandidate(world, ground, Save.MaxY,
                                            Save.MinY))
             world.ModifiedChunks.insert(
                 {ground.x, FloorDiv(Save.MinY, CHUNK_SIZE), ground.z});
@@ -3921,7 +3922,8 @@ void UWorldCooperativeSession::HandlePhaseSaveChunks(UWorld &world,
                                                Save.MaxY, Save.MinY);
             failed.push_back({{"xz",{g.x,g.z}},{"gaps",gaps},
                 {"emerge",static_cast<int>(world.GetColumnEmergeState(g))},
-                {"automatic",IsTerrainColumnSaveCandidate(blocks,g,Save.MaxY,Save.MinY)},
+                {"disk_top",world.GetChunkStorage().GetHighestChunkSliceOnDisk(world.GetWorldFolderPath(),g)},
+                {"automatic",IsSessionTerrainColumnSaveCandidate(world,g,Save.MaxY,Save.MinY)},
                 {"unresolved",manager.HasUnresolvedTerrainColumnRead(g)},{"slices",std::move(slices)}});
           }
           if (const char *output = std::getenv("CUBA_FLIGHT_QA_PROGRESS"))

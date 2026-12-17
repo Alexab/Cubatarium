@@ -27,6 +27,7 @@
 #include "World/Streaming/StreamerAmortizePolicy.h"
 #include "World/Chunks/ChunkLoadScheduler.h"
 #include "World/Chunks/TerrainColumnUtil.h"
+#include "World/Core/SessionTerrainColumn.h"
 #include "World/Streaming/ColumnFlowExecutor.h"
 #include "World/Streaming/ColumnRecordCoordinator.h"
 #include "World/Streaming/ChunkEmergeCoordinator.h"
@@ -8632,6 +8633,14 @@ inline void RunTerrainSaveFailureProbe(UCore &core)
       auto &storage = world.GetChunkStorage();
       require(storage.SaveTerrainColumn(column, original, folder.string(),
                                        *world.BlockRegistry, -17, -64), "fixture save");
+      if (recovery_only)
+      {
+        const auto files = capture(folder);
+        require(IsSessionTerrainColumnSaveCandidate(world, column, -17, -64) == io_failure &&
+                    capture(folder) == files,
+                "only a fully backed partial read may retain its existing files");
+        report[io_failure ? "complete_column_selected" : "partial_read_preserved"] = true;
+      }
       world.BlockWorld.SetBlock(deleted, BLOCK_AIR);
       world.BlockWorld.SetBlock(added, 8);
       world.ModifiedChunks.insert(floor);

@@ -46,6 +46,7 @@
 #include "World/Chunks/ChunkManager.h"
 #include "World/Chunks/KnownAirTerrainSlice.h"
 #include "World/Chunks/TerrainColumnUtil.h"
+#include "World/Core/SessionTerrainColumn.h"
 #include "World/Core/FluidColumnSurfaceQuery.h"
 #include "World/Core/RuntimeTuning.h"
 #include "World/Core/World.h"
@@ -15728,7 +15729,7 @@ void UWorld::SaveSessionSnapshot(const std::string &world_folder_path,
     BlockWorld.GetChunkManager().ForEachTerrainDataColumn(
         [&](glm::ivec3 column)
         {
-          if (IsTerrainColumnSaveCandidate(BlockWorld, column,
+          if (IsSessionTerrainColumnSaveCandidate(*this, column,
                                            ProceduralTemplate.MaxHeight,
                                            ProceduralTemplate.MinHeight))
             grounds.insert(column);
