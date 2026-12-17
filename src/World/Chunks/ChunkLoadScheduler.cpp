@@ -849,7 +849,7 @@ void UChunkLoadScheduler::Tick(UBlockWorld &world, int maxCommitsPerFrame,
     constexpr int kReadyDrainMaxCommitsPerFrame = 3;
     // Charge the completed column before admitting a second one.
     // The first result still progresses even if it alone exceeds this time.
-    constexpr double kReadyDrainApplyBudgetMs = 6.0;
+    constexpr double kReadyDrainApplyBudgetMs = 3.0;
     maxCommitsPerFrame = std::max(
         maxCommitsPerFrame,
         std::min(kReadyDrainMaxCommitsPerFrame,
