@@ -531,6 +531,16 @@ class IsolatedFixtureTest(unittest.TestCase):
         self.assertEqual(self.config.read_bytes(), self.original)
         self.assertFalse((self.runtime / ".engine-smoke.lock").exists())
 
+    def test_menu_cycles_require_isolated_normal_startup(self):
+        for kwargs in (dict(), dict(startup_only=True), dict(normal_shutdown=True),
+                       dict(startup_only=True, normal_shutdown=True, route_frames=True),
+                       dict(startup_only=True, normal_shutdown=True, probe_terrain_save_failure=True)):
+            with self.assertRaises(ValueError):
+                engine_smoke_run.run("World_261", self.artifacts, menu_cycles=True, **kwargs)
+        with self.assertRaises(ValueError):
+            engine_smoke_run.run("Saved", self.artifacts, menu_cycles=True,
+                                 normal_shutdown=True, startup_only=True)
+
     def test_route_frames_require_separate_diagnostic_flight(self):
         with self.assertRaises(ValueError):
             engine_smoke_run.run("Saved", self.artifacts, route_fast=True, normal_shutdown=True)

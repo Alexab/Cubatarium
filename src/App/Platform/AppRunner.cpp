@@ -47,6 +47,8 @@
 #include "App/Platform/DesktopShutdownCheckpoint.h"
 #include "App/Platform/StreamingSchedulerReinitProbe.h"
 #include "App/Platform/DesktopPlatformWindow.h"
+#include "App/Platform/FlightMenuCycles.h"
+#include "App/Platform/FlightSaveProgress.h"
 #include "App/Platform/GlfwKeyCompat.h"
 #include "App/Platform/InputManager.h"
 #endif
@@ -1827,6 +1829,54 @@ static float ResolveFlightCruiseEyeY(const FlightSimOptions &options, UWorld &w,
   return target;
 }
 
+static auto FlightSegmentProbe(const std::shared_ptr<UWorld> &world, bool diagnostic_walking)
+{
+  return [world, diagnostic_walking, capsule = PlayerCapsule::Standing(),
+          known_air = std::unordered_map<glm::ivec3, bool, IVec3Hash>{}]
+      (glm::vec3 from, glm::vec3 to) mutable
+  {
+    const float span = glm::length(to - from);
+    const int count =
+        std::max(1, static_cast<int>(std::ceil(span / 0.4f)));
+    for (int sample = 1; sample <= count; ++sample)
+    {
+      const glm::vec3 at =
+          from + (to - from) * (static_cast<float>(sample) /
+                                static_cast<float>(count));
+      if (capsule.feetY(at) <
+          world->GetProceduralSettings().MinHeight)
+        return DiagnosticSegmentState::Blocked;
+      const glm::vec3 center = capsule.centerFromEye(at);
+      const glm::ivec3 low = UChunkManager::WorldToChunk(
+          glm::ivec3(glm::floor(center - capsule.halfExtents() +
+                                glm::vec3(0.5001f))));
+      const glm::ivec3 high = UChunkManager::WorldToChunk(
+          glm::ivec3(glm::floor(center + capsule.halfExtents() +
+                                glm::vec3(0.4999f))));
+      for (int y = low.y; y <= high.y; ++y)
+        for (int z = low.z; z <= high.z; ++z)
+          for (int x = low.x; x <= high.x; ++x)
+          {
+            const glm::ivec3 coord(x, y, z);
+            if (world->GetBlockWorld().GetChunkManager().HasChunk(
+                    coord))
+              continue;
+            const auto [it, inserted] =
+                known_air.try_emplace(coord, false);
+            if (inserted)
+              it->second = IsKnownAirTerrainSlice(*world, coord);
+            if (!it->second)
+              return DiagnosticSegmentState::Unknown;
+          }
+      const bool supported = world->HasGroundSupport(at, capsule);
+      if (world->CheckCollision(at, capsule) ||
+          (diagnostic_walking ? !supported : supported))
+        return DiagnosticSegmentState::Blocked;
+    }
+    return DiagnosticSegmentState::Clear;
+  };
+}
+
 int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
 {
   if (options.StrictNoRelocation && options.TeleportToCruiseStart)
@@ -2363,6 +2413,56 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
 
     UFlightAssetGallery gallery(world, gallery_pages);
     FlightMountSupportProbe flight_mount_support;
+    std::optional<FlightSaveProgress> saveProgress;
+    if (const char *output = std::getenv("CUBA_FLIGHT_QA_PROGRESS"); output && *output)
+    {
+      if (!normalShutdown || !options.StrictNoRelocation || options.DiagnosticRoutePath.empty())
+        throw std::runtime_error("progress probe requires isolated motor route and normal shutdown");
+      saveProgress.emplace(output, isolated_world_folder);
+    }
+    std::optional<FlightMenuCycles> menuCycles;
+    if (const char *output = std::getenv("CUBA_FLIGHT_QA_MENU_CYCLES"); output && *output)
+    {
+      if (!startup_observation || !normalShutdown || !options.StrictNoRelocation)
+        throw std::runtime_error("menu cycles require isolated startup and normal shutdown");
+      menuCycles.emplace(output, options.WorldName, isolated_world_folder);
+    }
+    const auto sampleMenuCycle = [&]()
+    {
+      const auto memory = ReadWindowsMemoryCheckpoint();
+      TerrainGpuBufferCensus buffers;
+      geometry_engine->InspectTerrainGpuBuffers(buffers);
+      InspectWorldPackedBuffers(*world, buffers);
+      application->InspectGuiGpuBuffers(buffers);
+      application->InspectPreviewGpuBuffers(buffers);
+      application->InspectIconReadbackGpuBuffers(buffers);
+      CreatureMeshGpuCache::Instance().InspectGpuBuffers(buffers);
+      InspectCreatureBonePaletteGpu(buffers);
+      geometry_engine->InspectActorGpuBuffers(buffers);
+      application->InspectActorGpuBuffers(buffers);
+      geometry_engine->InspectGeometryGpuBuffers(buffers);
+      geometry_engine->InspectEffectsGpuBuffers(buffers);
+      window.InspectFlightCaptureGpuBuffers(buffers);
+      InspectPersistentComputeGpuBuffers(buffers);
+      RenderImageCensus images;
+      if (texture_cube_instance)
+        texture_cube_instance->InspectRenderImages(images);
+      if (const auto &textures = core->GetCreatureTextureStorage())
+        textures->InspectRenderImages(images);
+      geometry_engine->InspectRenderImages(images);
+      application->InspectRenderImages(images);
+      const auto &chunks = world->GetBlockWorld().GetChunkManager();
+      auto imageStats = DescribeRenderImages(images.Read());
+      imageStats["count"] = imageStats.at("images").size();
+      imageStats.erase("images");
+      return nlohmann::json{{"pid", memory.processId},
+          {"process", DescribeWindowsProcessCommit(memory.before)},
+          {"gpu", DescribeWindowsGpuMemory(memory.driver)},
+          {"buffers", DescribeSelectedGpuBuffers({&buffers})},
+          {"images", std::move(imageStats)}, {"chunks", chunks.GetResidentChunkCount()},
+          {"light_fields", chunks.GetSectionLightFieldCount()},
+          {"mesh_vertices", world->GetMeshService().GetGreedyVertexCount()}};
+    };
 
     window.SetStopPredicate(
         [&]()
@@ -2396,6 +2496,12 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
           {
             loading_seen = true;
           }
+          if (menuCycles && !menuCycles->Done())
+          {
+            menuCycles->Tick(elapsed_sec, *application, *world, window, sampleMenuCycle,
+                             FlightSegmentProbe(world, false));
+            return false;
+          }
           if (application->GetState() == AppState::InGame)
           {
             ++ingame_frames_seen;
@@ -2410,6 +2516,8 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                     initial_resident_columns.insert(
                         column_key(chunk.GetCoord()));
                   });
+              if (saveProgress)
+                saveProgress->Entered(*world);
               relocation_audit_camera = world->GetCurrentUserCamera();
               if (relocation_audit_camera)
               {
@@ -3279,49 +3387,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                   ingame_sec >= options.IdleBeforeFlySec)
               {
                 const PlayerCapsule capsule = PlayerCapsule::Standing();
-                std::unordered_map<glm::ivec3, bool, IVec3Hash> known_air;
-                const auto probe = [&](glm::vec3 from, glm::vec3 to)
-                {
-                  const float span = glm::length(to - from);
-                  const int count =
-                      std::max(1, static_cast<int>(std::ceil(span / 0.4f)));
-                  for (int sample = 1; sample <= count; ++sample)
-                  {
-                    const glm::vec3 at =
-                        from + (to - from) * (static_cast<float>(sample) /
-                                              static_cast<float>(count));
-                    if (capsule.feetY(at) <
-                        world->GetProceduralSettings().MinHeight)
-                      return DiagnosticSegmentState::Blocked;
-                    const glm::vec3 center = capsule.centerFromEye(at);
-                    const glm::ivec3 low = UChunkManager::WorldToChunk(
-                        glm::ivec3(glm::floor(center - capsule.halfExtents() +
-                                              glm::vec3(0.5001f))));
-                    const glm::ivec3 high = UChunkManager::WorldToChunk(
-                        glm::ivec3(glm::floor(center + capsule.halfExtents() +
-                                              glm::vec3(0.4999f))));
-                    for (int y = low.y; y <= high.y; ++y)
-                      for (int z = low.z; z <= high.z; ++z)
-                        for (int x = low.x; x <= high.x; ++x)
-                        {
-                          const glm::ivec3 coord(x, y, z);
-                          if (world->GetBlockWorld().GetChunkManager().HasChunk(
-                                  coord))
-                            continue;
-                          const auto [it, inserted] =
-                              known_air.try_emplace(coord, false);
-                          if (inserted)
-                            it->second = IsKnownAirTerrainSlice(*world, coord);
-                          if (!it->second)
-                            return DiagnosticSegmentState::Unknown;
-                        }
-                    const bool supported = world->HasGroundSupport(at, capsule);
-                    if (world->CheckCollision(at, capsule) ||
-                        (diagnostic_walking ? !supported : supported))
-                      return DiagnosticSegmentState::Blocked;
-                  }
-                  return DiagnosticSegmentState::Clear;
-                };
+                auto probe = FlightSegmentProbe(world, diagnostic_walking);
                 const bool feet_anchored = camera->HasAnchoredFeet();
                 const DiagnosticFlightObservation observation{
                     camera->GetPosition(),
@@ -3508,6 +3574,10 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
       if (!out || intervals.size() + 1 != static_cast<size_t>(ingame_frames_seen))
         std::cerr << "flight timing data incomplete\n";
     }
+    if (saveProgress && diagnostic_bot.State() == DiagnosticFlightState::Complete)
+      saveProgress->Save(*world);
+    if (menuCycles && !menuCycles->Done())
+      throw std::runtime_error("incomplete menu cycles");
     if (bot_replay)
       bot_replay->Finish();
     window.ClearAutopilotKeys();

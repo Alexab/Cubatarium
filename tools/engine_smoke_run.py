@@ -447,7 +447,12 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         hidden_face_phase: str | None = None, zero_blocklight_phase: str | None = None,
         qhd_window: bool = False, optics_observer: str | None = None,
         fixed_transition_fog: bool = False, flight_timing: str | None = None,
-        route_frames: bool = False, route_fast: bool = False) -> dict:
+        route_frames: bool = False, route_fast: bool = False,
+        menu_cycles: bool = False) -> dict:
+    if menu_cycles and (world != "World_261" or not normal_shutdown or not startup_only or
+                        fixture_scene or world_actions or round_trip or route_frames or flight_timing or
+                        probe_terrain_save_failure or probe_generation_shutdown or probe_column_record_writers):
+        raise ValueError("menu cycles require isolated World_261 startup and normal shutdown")
     if route_fast and (not route_frames or walking or sprint):
         raise ValueError("fast flight requires a separate route observation without walk or sprint")
     if route_frames and (flight_timing or not normal_shutdown or startup_only or
@@ -750,6 +755,14 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             "CUBA_FLIGHT_CAPTURE_INTERVAL_SEC": "10",
             "CUBA_FLIGHT_CAPTURE_ENCODE_DELAY_MS": str(capture_encode_delay_ms),
         })
+        if menu_cycles:
+            env["CUBA_FLIGHT_QA_MENU_CYCLES"] = str((artifacts / "menu-cycles.jsonl").resolve())
+            env["CUBA_FLIGHT_CAPTURE_INTERVAL_SEC"] = "3600"
+            env["CUBA_FLIGHT_CAPTURE_DELAY_SEC"] = "3600"
+            for name in list(env):
+                if name.startswith("CUBA_VISUAL_BLACK_") or name in (
+                        "CUBA_WORLD_COLUMN_SOURCE_TRACE", "CUBATARIUM_RELIGHT_AUDIT"):
+                    del env[name]
         if route_fast:
             env["CUBA_FLIGHT_MOVE_SPEED_SCALE"] = "2"
         if route_frames:
@@ -976,6 +989,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             route["opaque_observer"] = optics_observer
         if zero_blocklight_phase is not None:
             route["zero_blocklight_phase"] = zero_blocklight_phase
+        if menu_cycles:
+            route["menu_cycles"] = True
         if route_frames:
             route["route_frames"] = True
             route["route_fast"] = route_fast
@@ -1456,6 +1471,8 @@ def main() -> int:
     parser.add_argument("--fixed-transition-fog", action="store_true",
                         help="disable adaptive fog pull-in for the QHD water crossing only")
     parser.add_argument("--qhd-window", action="store_true", help="verify 2560x1440 client and post-render viewport")
+    parser.add_argument("--menu-cycles", action="store_true",
+                        help="run a warmup and five load, move and menu cycles before the startup observation")
     parser.add_argument("--route-fast", action="store_true",
                         help="double the horizontal flight speed for a separate --route-frames run")
     parser.add_argument("--route-frames", action="store_true",
@@ -1513,7 +1530,7 @@ def main() -> int:
                   face_repair_only=args.face_repair_only,
                   flow_only=args.flow_only,
                   normal_shutdown=args.normal_shutdown, flight_timing=args.flight_timing,
-                  route_frames=args.route_frames, route_fast=args.route_fast,
+                  route_frames=args.route_frames, route_fast=args.route_fast, menu_cycles=args.menu_cycles,
                   qhd_window=args.qhd_window, optics_observer=args.optics_observer,
                   fixed_transition_fog=args.fixed_transition_fog,
                   probe_generation_shutdown=args.probe_generation_shutdown,
