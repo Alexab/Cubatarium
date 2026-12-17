@@ -229,11 +229,12 @@ uniform highp uint uFluidMediumTag;
 bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
                       out highp float wet, out highp float dry, out highp float full,
                       out highp uint kind, out bool startsWet,
-                      out highp uint visits, out highp uint signature)
+                      out highp uint visits, out highp uint signature, out bool pagePending)
 {
     wet = 0.0; dry = 0.0; full = 0.0; kind = 0u; startsWet = false;
     visits = 0u; signature = 0u;
-    if (uFluidMediumTag == 0u || any(lessThanEqual(uFluidMediumSections, ivec3(0))))
+    pagePending = uFluidMediumTag == 0u || any(lessThanEqual(uFluidMediumSections, ivec3(0)));
+    if (pagePending)
         return false;
     highp ivec3 extent = 16 * uFluidMediumSections;
     highp vec3 start = startWorld - vec3(uFluidMediumOrigin);
@@ -275,8 +276,12 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
         highp float finish = min(1.0, min(next.x, min(next.y, next.z)));
         if (finish > t) {
             highp ivec3 page = cell / 16;
-            if (texelFetch(uFluidMediumPageTags, page, 0).r != uFluidMediumTag)
+            if (texelFetch(uFluidMediumPageTags, page, 0).r != uFluidMediumTag) {
+                // A moving volume changes its tag at a chunk boundary.
+                // Keep dry gaps and blocked intervals authoritative.
+                pagePending = dryPath == 0.0;
                 return false;
+            }
             highp uint code = texelFetch(uFluidMediumPages, cell, 0).r;
             if (code == 0u || code == 2u)
                 return false;
@@ -957,10 +962,11 @@ void main()
     highp uint mediumKind = 0u, mediumVisits = 0u, mediumSignature = 0u;
     bool mediumStartsWet = false;
     bool mediumComplete = false;
+    bool mediumPagePending = false;
     if (uFluidMediumPathMode != 0) {
         mediumComplete = traceFluidMedium(uCameraPos, fragmentWorldPos, mediumWet, mediumDry,
                                           mediumFull, mediumKind, mediumStartsWet,
-                                          mediumVisits, mediumSignature);
+                                          mediumVisits, mediumSignature, mediumPagePending);
         if (mediumComplete && mediumWet > 0.0 &&
             (vFaceIndex != kCrossFaceIndex || mediumStartsWet)) {
             frag_underwater = true;
@@ -981,7 +987,12 @@ void main()
             underwater_sky_fog = real_sky_fog;
             FragColor.rgb = mix(FragColor.rgb, underwater_fog_color, fog_factor);
         }
-    } else if (uUnderwaterFogEnabled > 0.5 && uFluidSurfaceInvSize.x > 0.0 &&
+    }
+    // During page replacement a submerged camera can still use the same
+    // validated per-column water surface as the packed rendering path.
+    // A finished volume trace (even a dry path) always wins.
+    if ((uFluidMediumPathMode == 0 || (mediumPagePending && uUnderwaterFogSubmerged > 0.5)) &&
+        uUnderwaterFogEnabled > 0.5 && uFluidSurfaceInvSize.x > 0.0 &&
         (vFaceIndex != kCrossFaceIndex || uUnderwaterFogSubmerged > 0.5)) {
         float sy;
         float bottom_block_y;

@@ -1,4 +1,5 @@
 #include "World/Physics/WorldChunkDirtyService.h"
+#include "World/Diagnostics/FlightColumnEdits.h"
 #include "World/Diagnostics/JobStageTrace.h"
 #include "Blocks/BlockRegistry.h"
 #include "World/Chunks/ChunkManager.h"
@@ -58,7 +59,8 @@ void UWorldChunkDirtyService::MarkVisualRemesh(UWorld &world, glm::ivec3 blockPo
 {
   // Persistence belongs to the mutation, not to best-effort visual admission.
   // Only the actual owner changed; adjacent sections are remesh dependencies.
-  world.ModifiedChunks.insert(UChunkManager::WorldToChunk(blockPos));
+  if (world.ModifiedChunks.insert(UChunkManager::WorldToChunk(blockPos)).second)
+      TraceFlightColumnEdit("dirty", UChunkManager::WorldToChunk(blockPos), world.GetBlockWorld().GetChunkManager());
   EnqueueAffectedChunks(world, blockPos, VisualQueue);
 }
 

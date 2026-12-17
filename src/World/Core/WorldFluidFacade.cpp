@@ -1,4 +1,5 @@
 #include "World/Core/WorldFluidFacade.h"
+#include "World/Diagnostics/FlightColumnEdits.h"
 #include "World/Diagnostics/JobStageTrace.h"
 #include <unordered_set>
 
@@ -80,7 +81,8 @@ bool UWorldFluidFacade::TryAddFluidObject(UWorld &world, glm::ivec3 block_pos,
   // Liquid placement returns before the solid AddObject lighting path.
   // Retain the edit first, then update attenuation/emission before immediate
   // geometry can sample the field; a later simulation tick is not required.
-  world.ModifiedChunks.insert(UChunkManager::WorldToChunk(block_pos));
+  if (world.ModifiedChunks.insert(UChunkManager::WorldToChunk(block_pos)).second)
+      TraceFlightColumnEdit("place", UChunkManager::WorldToChunk(block_pos), world.GetBlockWorld().GetChunkManager());
   world.ApplyEditFastRelight({block_pos});
   world.MarkBlockChunkDirty(block_pos, /*sync_neighbor_chunks=*/true,
                             /*sync_light_ring=*/false);
@@ -172,6 +174,10 @@ void UWorldFluidFacade::MarkFluidRegionDirty(UWorld &world, glm::ivec3 center,
     }
   }
 
+  if (std::getenv("CUBA_FLIGHT_QA_MENU_CYCLES"))
+    for (const auto cell : chunk_coords)
+      if (!world.ModifiedChunks.count(cell))
+        TraceFlightColumnEdit("flood", cell, world.GetBlockWorld().GetChunkManager());
   world.ModifiedChunks.insert(chunk_coords.begin(), chunk_coords.end());
   const bool immediate = world.BlockRegistry != nullptr;
   for (const glm::ivec3 &chunk_coord : chunk_coords)
@@ -211,6 +217,10 @@ void UWorldFluidFacade::MarkFluidFloodMeshDirty(
   {
     add_block(pos);
   }
+  if (std::getenv("CUBA_FLIGHT_QA_MENU_CYCLES"))
+    for (const auto cell : chunk_coords)
+      if (!world.ModifiedChunks.count(cell))
+        TraceFlightColumnEdit("flood", cell, world.GetBlockWorld().GetChunkManager());
   world.ModifiedChunks.insert(chunk_coords.begin(), chunk_coords.end());
   const glm::ivec3 center_chunk = UChunkManager::WorldToChunk(block_pos);
   const bool immediate = world.IsWithinLiquidUpdateRadius(block_pos);
