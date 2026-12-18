@@ -65,9 +65,9 @@ uint sampleFaceLight(ivec3 air, ivec3 solid) {
   uint best = 0u;
   uint bestSum = 0u;
   for (int i = 0; i < 4; ++i) {
-    uint packed = readLightPad(air + horizontal[i]);
-    uint sum = (packed & 0x0Fu) + ((packed >> 4u) & 0x0Fu);
-    if (sum > bestSum) { bestSum = sum; best = packed; }
+    uint packedLight = readLightPad(air + horizontal[i]);
+    uint sum = (packedLight & 0x0Fu) + ((packedLight >> 4u) & 0x0Fu);
+    if (sum > bestSum) { bestSum = sum; best = packedLight; }
   }
   return best != 0u ? best : readLightPad(solid);
 }
