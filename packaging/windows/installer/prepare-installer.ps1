@@ -15,7 +15,7 @@ $verifyScript = Join-Path $repoRoot "scripts\build\verify-windows-exe.ps1"
 $doctorScript = Join-Path $repoRoot "scripts\doctor-windows.ps1"
 
 if (-not (Test-Path (Join-Path $srcBin "Cubatarium.exe"))) {
-    Write-Error "Release/Debug build not found: $srcBin\Cubatarium.exe. Run scripts\build\windows-configure.ps1 and cmake --build build\desktop-msvc --config Release first."
+    Write-Error "Release build not found: $srcBin\Cubatarium.exe. Run scripts\build\windows-configure.ps1 and cmake --build build\desktop-msvc --config Release first."
 }
 
 if (-not $SkipVerify) {
@@ -25,54 +25,18 @@ if (-not $SkipVerify) {
 
 # Fresh staging avoids stale logs/cache from prior doctor runs.
 if (Test-Path $out) {
-    Remove-Item $out -Recurse -Force
+    if ((Get-Item -LiteralPath $out -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Invalid staging directory" }
+    Remove-Item -LiteralPath $out -Recurse -Force
 }
-New-Item -ItemType Directory -Force -Path $outBin | Out-Null
-
-Write-Host "Staging installer files into $out ..."
-
-Copy-Item (Join-Path $srcBin "Cubatarium.exe") $outBin -Force
-
-$iconPng = Join-Path $srcBin "icon.png"
-if (Test-Path $iconPng) {
-    Copy-Item $iconPng $outBin -Force
-}
-
-$configSrc = Join-Path $srcBin "config.json"
-if (Test-Path $configSrc) {
-    Copy-Item $configSrc $outBin -Force
-} elseif (Test-Path (Join-Path $repoRoot "config.json.example")) {
-    Copy-Item (Join-Path $repoRoot "config.json.example") (Join-Path $outBin "config.json") -Force
-}
-
-function CopyGameTree {
-    param([string]$Name)
-    $fromBin = Join-Path $srcBin $Name
-    $fromRepo = Join-Path $repoRoot $Name
-    $dest = Join-Path $outBin $Name
-    if (Test-Path $dest) {
-        Remove-Item $dest -Recurse -Force
-    }
-    $src = $null
-    if (Test-Path $fromBin) {
-        $src = $fromBin
-    } elseif (Test-Path $fromRepo) {
-        Write-Host "WARNING: $fromBin missing, copying from repo: $fromRepo"
-        $src = $fromRepo
-    } else {
-        Write-Host "WARNING: $Name not found in bin or repo root - skipped"
-        return
-    }
-    Copy-Item $src $dest -Recurse -Force
-}
-
+& python (Join-Path $installerDir 'stage.py')
+if ($LASTEXITCODE -ne 0) { throw "Staging failed" }
 function Assert-StagedRuntimeFiles {
     $required = @(
         "content\worldgen_refs.json",
         "content\types.json",
         "shaders\vshader_greedy.glsl",
         "shaders\vshader_cross_instanced.glsl",
-        "prefabs",
+        "content\object_features.json",
         "objects",
         "resource_packs",
         "fonts"
@@ -85,37 +49,19 @@ function Assert-StagedRuntimeFiles {
     }
 }
 
-foreach ($tree in @("shaders", "prefabs", "models", "content", "fonts", "objects")) {
-    CopyGameTree $tree
-}
-
-# resource_packs: exclude minecraft_legacy_16 (same as Android syncAssets)
-$packSrcBin = Join-Path $srcBin "resource_packs"
-$packSrcRepo = Join-Path $repoRoot "resource_packs"
-$packDest = Join-Path $outBin "resource_packs"
-$packSrc = if (Test-Path $packSrcBin) { $packSrcBin } elseif (Test-Path $packSrcRepo) { $packSrcRepo } else { $null }
-if ($packSrc) {
-    if (Test-Path $packDest) { Remove-Item $packDest -Recurse -Force }
-    New-Item -ItemType Directory -Force -Path $packDest | Out-Null
-    Get-ChildItem $packSrc -Directory | Where-Object { $_.Name -ne "minecraft_legacy_16" } | ForEach-Object {
-        Copy-Item $_.FullName (Join-Path $packDest $_.Name) -Recurse -Force
-    }
-} else {
-    Write-Host "WARNING: resource_packs not found in bin or repo root - skipped"
-}
-
 Assert-StagedRuntimeFiles
 
 & $doctorScript -BinDir $outBin
 
 # Smoke tests create writable runtime junk next to the exe; do not ship it.
-foreach ($junkName in @(".placeholder_cache", "logs", "cache", "worlds")) {
+foreach ($junkName in @(".placeholder_cache", "logs", "cache", "worlds", "stall_log.txt", "cubatarium.log")) {
     $junkPath = Join-Path $outBin $junkName
     if (Test-Path $junkPath) {
         Remove-Item $junkPath -Recurse -Force
     }
 }
 
+Copy-Item (Join-Path $repoRoot "config.json.example") (Join-Path $outBin "config.json") -Force
 if ($StageOnly) {
     Write-Host "Staging complete (StageOnly)."
     exit 0
@@ -127,14 +73,6 @@ if (-not (Test-Path $actinst)) {
 Actual Installer not found: $actinst
 Install from https://www.actualinstaller.com/ then rerun prepare-installer.ps1
 "@
-}
-
-function Get-SetupArtifact {
-    param([string]$SearchDir)
-    Get-ChildItem $SearchDir -File -Filter "Cubatarium-*.exe" |
-        Where-Object { $_.Name -notlike "CubatariumQt-*" } |
-        Sort-Object LastWriteTime -Descending |
-        Select-Object -First 1
 }
 
 function Open-ActualInstallerGui {
@@ -159,22 +97,22 @@ Write-Host "Building setup with actinst /S (may not work on Actual Installer Fre
 Push-Location $installerDir
 try {
     $proc = Start-Process -FilePath $actinst -ArgumentList @('/S', 'Cubatarium.aip') `
-        -WorkingDirectory $installerDir -Wait -PassThru -NoNewWindow
+        -WorkingDirectory $installerDir -Wait -PassThru -WindowStyle Hidden
     if ($proc.ExitCode -ne 0) {
-        Write-Warning "actinst.exe exited with code $($proc.ExitCode)."
+        throw "actinst.exe exited with code $($proc.ExitCode)."
     }
 }
 finally {
     Pop-Location
 }
 
-$setup = Get-SetupArtifact -SearchDir $installerDir
-if ($setup -and $setup.LastWriteTime -ge $buildStarted.AddSeconds(-10)) {
+$version = (Select-String -LiteralPath $aipPath -Pattern '^AppVersion=([0-9.]+)$').Matches.Groups[1].Value
+$setup = Get-Item -LiteralPath (Join-Path $installerDir "Cubatarium-$version.exe") -ErrorAction SilentlyContinue
+if ($setup -and $setup.LastWriteTime -ge $buildStarted) {
     $sizeMb = [math]::Round($setup.Length / 1MB, 2)
     Write-Host ">> Setup created: $($setup.FullName) ($sizeMb MB)"
     exit 0
 }
 
 Write-Warning "actinst /S did not produce an updated setup executable (known issue with Actual Installer Free)."
-Open-ActualInstallerGui -ProjectPath $aipPath
-exit 0
+throw "No new installer. Retry with -Gui."
