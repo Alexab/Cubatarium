@@ -12,12 +12,16 @@ cmake --build build/desktop-msvc --config Release --target Cubatarium --parallel
 .\scripts\build\windows-installer.ps1
 ```
 
-The installer project specifies the package version and default destination
-C:\Cubatarium. The executable is bin\Cubatarium.exe. The setup file is
+Setup installs for the current user in %APPDATA%\Cubatarium and registers
+under HKCU. Its product ID is independent of the legacy all-users installation
+in C:\Cubatarium. Leave the two directories separate. Saves are not migrated
+automatically. The executable is bin\Cubatarium.exe. The setup file is
 packaging/windows/installer/Cubatarium-<version>.exe. Use -StageOnly for
 validation without compilation or -Gui to build manually in Actual Installer.
 
-The staging script verifies static linkage, copies tracked shaders, objects,
+Build from a clean Git tree. The numeric part of the generated version must
+match AppVersion in Cubatarium.aip. The staging script verifies static linkage,
+copies tracked shaders, objects,
 models, content, fonts and resource packs, rejects LFS pointers, adds the
 default configuration, icon, license and third-party notices, then runs
 scripts/doctor-windows.ps1. The objects directory supplies decoration data.
@@ -30,4 +34,6 @@ Test with a writable installation directory on Windows 10 or 11 x64 with
 OpenGL 3.3 Core. Check the actual renderer in bin/logs. A successful
 --create-world run alone does not compile all shaders. Run tools/flight_sim_run.py
 against the installed bin, check in-game frames and screenshots, then reload
-the saved world. Back up existing installations and saves before any upgrade.
+the saved world. For hills seed 12347 use --cruise-eye-y 135 --level-forward
+--pitch -20. The default autopilot can position the camera inside a slope.
+Back up existing installations and saves before any upgrade.

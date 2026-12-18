@@ -96,10 +96,10 @@ $buildStarted = Get-Date
 Write-Host "Building setup with actinst /S (may not work on Actual Installer Free; use -Gui if needed) ..."
 Push-Location $installerDir
 try {
-    $proc = Start-Process -FilePath $actinst -ArgumentList @('/S', 'Cubatarium.aip') `
-        -WorkingDirectory $installerDir -Wait -PassThru -WindowStyle Hidden
-    if ($proc.ExitCode -ne 0) {
-        throw "actinst.exe exited with code $($proc.ExitCode)."
+    # Pipe the GUI executable so PowerShell waits for its silent compiler.
+    & $actinst /S $aipPath | Out-Host
+    if ($LASTEXITCODE -ne 0) {
+        throw "actinst.exe exited with code $LASTEXITCODE."
     }
 }
 finally {
