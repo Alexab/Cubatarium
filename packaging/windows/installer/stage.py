@@ -1,5 +1,6 @@
 """Assemble the Windows runtime from tracked assets and local sound effects."""
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -20,6 +21,12 @@ def copy(src, dest):
 
 
 def stage():
+    project = (OUT.parent / "Cubatarium.aip").read_text(encoding="utf-8-sig")
+    version = re.search(r"^AppVersion=([0-9.]+)$", project, re.MULTILINE).group(1)
+    header = ROOT / "build/desktop-msvc/generated/Version.h"
+    built = re.search(r'kCubatariumVersion = "([^"]+)"', header.read_text()).group(1)
+    if built.split("-", 1)[0] != version or built.endswith("-dirty"):
+        raise ValueError(f"Clean Release build required: {built} vs installer {version}")
     if OUT.exists():
         raise FileExistsError(OUT)
     trees = ["shaders", "content", "models", "objects", "fonts", "resource_packs"]
