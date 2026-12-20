@@ -113,8 +113,32 @@ set(_cubatarium_version_args
 )
 execute_process(COMMAND ${CMAKE_COMMAND} ${_cubatarium_version_args}
     -P ${CMAKE_SOURCE_DIR}/cmake/GenerateVersionHeader.cmake)
+# MSBuild drops empty environment entries. An empty indexed Git option
+# is meaningful, and a missing value causes even rev-parse to fail. Remember
+# only the empty indices seen at configure time, never keys or values.
+set(_version_command "${CMAKE_COMMAND}")
+if(CMAKE_GENERATOR MATCHES "^Visual Studio" AND "$ENV{GIT_CONFIG_COUNT}" MATCHES "^[1-9][0-9]*$")
+    set(_empty_git_indices)
+    math(EXPR _last_git_index "$ENV{GIT_CONFIG_COUNT} - 1")
+    foreach(_i RANGE ${_last_git_index})
+        if(DEFINED ENV{GIT_CONFIG_VALUE_${_i}} AND "$ENV{GIT_CONFIG_VALUE_${_i}}" STREQUAL "")
+            list(APPEND _empty_git_indices ${_i})
+        endif()
+    endforeach()
+    if(NOT "${_empty_git_indices}" STREQUAL "")
+        find_package(Python3 COMPONENTS Interpreter QUIET)
+        if(Python3_Interpreter_FOUND)
+            list(JOIN _empty_git_indices "," _empty_git_list)
+            set(_version_command "${Python3_EXECUTABLE}" -B
+                "${CMAKE_SOURCE_DIR}/cmake/RunVersionWithGitEnv.py"
+                "${_empty_git_list}" "${CMAKE_COMMAND}")
+        else()
+            message(WARNING "MSBuild may drop empty Git options and cause a fallback version")
+        endif()
+    endif()
+endif()
 add_custom_target(cubatarium_version ALL
-    COMMAND ${CMAKE_COMMAND} ${_cubatarium_version_args}
+    COMMAND ${_version_command} ${_cubatarium_version_args}
         -P ${CMAKE_SOURCE_DIR}/cmake/GenerateVersionHeader.cmake
     BYPRODUCTS ${CUBATARIUM_GENERATED_DIR}/Version.h
     COMMENT "Refreshing Cubatarium version from git"
