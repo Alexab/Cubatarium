@@ -447,6 +447,9 @@ void UApplication::RequestEnterGame()
 
 void UApplication::ShowWorldProgressScreen()
 {
+  // A queued consent click belongs only to the screen that received it.
+  if (PendingMenuAction.target<ApplicationQuarantineTerrainAction>())
+    PendingMenuAction = nullptr;
   MainMenuScreen = nullptr;
   ConsoleOpen = false;
   PaletteOpen = false;
@@ -526,13 +529,20 @@ void UApplication::InstallSaveRecoveryActions()
   if (!ProgressScreen)
     return;
   std::function<void()> choose;
+  std::function<void()> quarantine;
+  // Only the failed operation's own screen identifies the column and explains
+  // which edits may be lost. A later error must not inherit that permission.
+  if (WorldSessionActive && World && World->IsCooperativeSaveBlockedByUnreadableTerrain())
+  {
+    if (WorldOpRunner && WorldOpRunner->HasSaveFailure() &&
+        ProgressSink.Get().errorMessage == World->GetCooperativeSaveError())
+      quarantine = ApplicationScheduleQuarantineTerrainAction{this};
+    // Relocation also reads this column and cannot repair unreadable terrain.
+  }
 #ifdef _WIN32
-  if (WorldSessionActive)
+  else if (WorldSessionActive)
     choose = ApplicationScheduleChooseSaveFolderAction{this};
 #endif
-  std::function<void()> quarantine;
-  if (WorldSessionActive && World && World->IsCooperativeSaveBlockedByUnreadableTerrain())
-    quarantine = ApplicationScheduleQuarantineTerrainAction{this};
   ProgressScreen->SetFailureActions(ApplicationScheduleRetrySaveAction{this},
                                     ApplicationScheduleShowMenuAction{this}, std::move(choose),
                                     std::move(quarantine));
@@ -542,7 +552,10 @@ void UApplication::InstallSaveRecoveryActions()
 void UApplication::QuarantineUnreadableTerrainAndSave()
 {
   if (!World || !WorldSessionActive || State != AppState::MainMenu || !ProgressScreen ||
-      GuiContext->GetScreen() != ProgressScreen)
+      GuiContext->GetScreen() != ProgressScreen || !Core || !WorldOpRunner ||
+      !WorldOpRunner->HasSaveFailure() || !World->IsCooperativeSaveBlockedByUnreadableTerrain() ||
+      ProgressSink.Get().errorMessage != World->GetCooperativeSaveError() ||
+      Core->GetActiveWorldFolder().string() != World->GetWorldFolderPath())
     return;
   std::string folder;
   std::string error;
