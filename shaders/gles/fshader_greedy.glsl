@@ -26,13 +26,12 @@ uniform float uFluidAlpha;
 uniform float uTextureVariation;
 uniform int uMaterialSeed;
 uniform float uMaterialTimePhase;
-// uGreedyShaderMode: 0 = color, 1 = shell depth (discard a < threshold), 2 = fuzzy (discard a >= threshold)
+// uGreedyShaderMode: 0 = color, 1 = shell depth (discard a < threshold)
 uniform int uGreedyShaderMode;
 uniform float uShellAlphaThreshold;
 
 const int kGreedyModeColor = 0;
 const int kGreedyModeShellDepth = 1;
-const int kGreedyModeFuzzyOnly = 2;
 uniform vec3 uCameraPos;
 uniform vec3 uFogColor;
 uniform float uFogStart;
@@ -596,9 +595,6 @@ void main()
         discard;
     }
     if (uGreedyShaderMode == kGreedyModeShellDepth && FragColor.a < uShellAlphaThreshold) {
-        discard;
-    }
-    if (uGreedyShaderMode == kGreedyModeFuzzyOnly && FragColor.a >= uShellAlphaThreshold) {
         discard;
     }
     if (uOpaqueDepthGuard > 0.5 && uGreedyShaderMode != kGreedyModeShellDepth &&

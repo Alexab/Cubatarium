@@ -17,7 +17,7 @@ flowchart TD
 Внутри `DrawCubeGeometry` (greedy mesh):
 
 1. **Opaque** — `DrawGreedyOpaqueBatches`
-2. **Transparent** — `GreedyTransparentPipeline::Draw` (4 прохода, см. ниже)
+2. **Transparent** — `GreedyTransparentPipeline::Draw` (три прохода при наличии stencil)
 3. Outline / HUD — в `GeometryEngine::Paint` после мира
 
 ## Контракт OpenGL
@@ -49,7 +49,7 @@ sampler-ы могут одновременно использовать greedy s
 Opaque depth остаётся на unit 5, потому что underwater-fog привязывает карту
 нижнего блока к unit 3 при настройке того же greedy shader.
 
-## Четыре прохода прозрачности
+## Три прохода прозрачности
 
 Реализация: [`GreedyTransparentPipeline.cpp`](GreedyTransparentPipeline.cpp), таблица: [`TransparentPass.cpp`](TransparentPass.cpp).
 
@@ -58,18 +58,17 @@ Opaque depth остаётся на unit 5, потому что underwater-fog п
 | ShellDepth | LESS | on | off | REPLACE 1 | ShellDepthPrepass | «Оболочка» в depth + метка stencil |
 | BehindShell | GREATER | off | on | EQUAL 1 | TransparentColor | Полупрозрачное **за** оболочкой |
 | ShellSurface | LEQUAL | off | on | EQUAL 1 | TransparentColor | Плотная часть грани |
-| FuzzyEdges | LESS | off | on | NOTEQUAL 1 | FuzzyOnly | Мягкие края (α &lt; shellAlpha) |
 
 Порог оболочки: `GreedyTransparentSettings::shellAlpha` (по умолчанию **0.35**). Выше — плотнее оболочка, меньше «дырок» в mutual occlusion.
 
-**Android / GLES:** вместо 4 проходов — один `TransparentColor` pass (`GL_LESS`, без stencil, без alpha cutout). Desktop shell technique ненадёжен на GLES (жидкости не видны вообще).
+На GLES и на настольном OpenGL без подтверждённого буфера stencil выполняется один проход `TransparentColor` с `GL_LESS`, отключённой записью глубины и отключённой проверкой stencil.
 
 ## С чего начать при баге
 
 | Симптом | Смотреть |
 |---------|---------|
 | Вода видна **сквозь камень** | `BehindShell` + stencil (должен быть EQUAL 1, не рисовать где stencil 0) |
-| Лава/вода **сквозь воду на opaque-блоке** (пень) | `UOpaqueDepthCapture` + `uOpaqueDepthGuard` в `fshader_greedy.glsl` (color/fuzzy passes) |
+| Лава/вода **сквозь воду на opaque-блоке** (пень) | `UOpaqueDepthCapture` + `uOpaqueDepthGuard` в `fshader_greedy.glsl` (цветовые проходы) |
 | Нет **затемнения** между водой/стеклом | `ShellDepth` + `ShellSurface` |
 | Не видно **стекло за водой** | `BehindShell` (GREATER) + сортировка в `GreedyTransparentSort.cpp` |
 | Не видно **жидкости на Android** (вода/лава) | `GreedyTransparentPipeline` GLES single-pass; не stencil shell |
@@ -91,7 +90,7 @@ Opaque depth остаётся на unit 5, потому что underwater-fog п
 |------|------|
 | `GlStateScope` | RAII save/restore GL |
 | `GreedyTransparentSort` | Сортировка прозрачных батчей (fluid → default → cross) |
-| `TransparentPass` | Имена и параметры 4 проходов |
+| `TransparentPass` | Имена и параметры трёх проходов |
 | `GreedyTransparentPipeline` | Цикл проходов + blend/cull |
 | `IUGreedyTransparentBackend` | `PrepareTransparent` + `DrawPreparedTransparent` |
 | `GreedyShaderMode` | Режимы fragment shader (`uGreedyShaderMode`) |
