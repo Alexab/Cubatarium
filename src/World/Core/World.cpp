@@ -2965,21 +2965,32 @@ bool UWorld::HasCurrentNoSurfaceProof(glm::ivec3 coord) const
   if (!BlockRegistry || !BlockWorld.GetChunkManager().HasChunk(coord))
     return false;
   const auto catalog = BlockRegistry->GetDefinitionsCatalogSnapshot();
+  const bool allow_reuse = !IsEnterSessionActive();
+  const auto found = NoSurfaceCache.find(coord);
+  if (allow_reuse && found != NoSurfaceCache.end() &&
+      found->second.CanReuseInputs(BlockWorld, catalog, StreamingFrameEpoch))
+    return found->second.proof && found->second.proof->Matches(found->second.inputs);
+
   const auto inputs = BlockWorld.CaptureGeometryRenderInputs(coord, catalog);
   if (!inputs.valid)
     return false;
-  const auto found = NoSurfaceCache.find(coord);
   if (found != NoSurfaceCache.end() && found->second.inputs.Matches(inputs))
+  {
+    if (allow_reuse)
+      found->second.RememberResidentInputs(BlockWorld, StreamingFrameEpoch);
     return found->second.proof && found->second.proof->Matches(inputs);
-  auto proof = UGreedyMesher::CaptureNoSurface(BlockWorld, coord,
-                                               *BlockRegistry, catalog);
+  }
+  NoSurfaceCacheEntry entry{inputs, std::nullopt};
+  if (allow_reuse)
+    entry.RememberResidentInputs(BlockWorld, StreamingFrameEpoch);
+  entry.proof = UGreedyMesher::CaptureNoSurface(BlockWorld, coord,
+                                                *BlockRegistry, catalog);
   // Bounded across long flights and world resets. Clearing only drops cached
   // evidence; it cannot make a section ready or preserve stale evidence.
   if (NoSurfaceCache.size() >= NoSurfaceCacheLimit)
     NoSurfaceCache.clear();
-  const bool ready = proof && proof->Matches(inputs);
-  NoSurfaceCache.insert_or_assign(
-      coord, NoSurfaceCacheEntry{inputs, std::move(proof)});
+  const bool ready = entry.proof && entry.proof->Matches(inputs);
+  NoSurfaceCache.insert_or_assign(coord, std::move(entry));
   return ready;
 }
 

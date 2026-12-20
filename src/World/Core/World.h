@@ -23,6 +23,7 @@
 #include "World/Collision/WorldCollision.h"
 #include "World/Core/BlockCountTracker.h"
 #include "World/Core/BlockWorld.h"
+#include "World/Core/NoSurfaceCacheEntry.h"
 #include "World/Core/FluidColumnSurfaceQuery.h"
 #include "World/Core/WorldCooperativeOps.h"
 #include "World/Environment/EnvironmentConfig.h"
@@ -2240,11 +2241,6 @@ private:
   mutable uint64_t SliceReadyMemoEpoch{UINT64_MAX};
   mutable std::unordered_map<glm::ivec3, bool, IVec3Hash> SliceReadyMemo;
   static constexpr size_t NoSurfaceCacheLimit=16384;
-  struct NoSurfaceCacheEntry
-  {
-    SectionGeometryRenderInputs inputs;
-    std::optional<SectionNoSurfaceProof> proof;
-  };
   mutable std::unordered_map<glm::ivec3, NoSurfaceCacheEntry, IVec3Hash>
       NoSurfaceCache;
 

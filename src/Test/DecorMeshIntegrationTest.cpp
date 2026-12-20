@@ -12,6 +12,7 @@
 #include "Core/Jobs/PipelineAdmission.h"
 #include "Core/Memory/NameStorageSource.h"
 #include "World/Core/RuntimeTuning.h"
+#include "World/Core/NoSurfaceCacheEntry.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Render/Camera/Frustum.h"
 #include "Render/Lighting/SectionRenderLightBindings.h"
@@ -1876,11 +1877,42 @@ TestNoSurfaceGeometryProof(cutum::UBlockRegistry &registry,
   world.SetBlock(origin, kStone);
   const auto current = classify();
   Expect(current.has_value(), "restored solid section is certified");
+  NoSurfaceCacheEntry resident{world.CaptureGeometryRenderInputs(center, catalog), current};
+  resident.RememberResidentInputs(world, 17);
+  Expect(resident.CanReuseInputs(world, catalog, 17) &&
+             !resident.CanReuseInputs(world, catalog, 18),
+         "resident geometry validation is limited to the sampled frame");
+  if (std::getenv("CUBA_TEST_TIME_NO_SURFACE"))
+  {
+    for (int pass = 0; pass < 6; ++pass)
+    {
+      const auto begin = std::chrono::steady_clock::now();
+      const bool reuse = pass == 1 || pass == 2 || pass == 5;
+      for (int i = 0; i < 2048; ++i)
+      {
+        if (reuse && resident.CanReuseInputs(world, catalog, 17))
+          Expect(current->Matches(resident.inputs), "cached resident geometry");
+        else
+        {
+          const auto fresh = world.CaptureGeometryRenderInputs(center, catalog);
+          Expect(resident.inputs.Matches(fresh) && current->Matches(fresh), "full geometry");
+        }
+      }
+      const auto elapsed = std::chrono::steady_clock::now() - begin;
+      std::cout << "resident_geometry_2048_us="
+                << std::chrono::duration_cast<std::chrono::microseconds>(elapsed).count()
+                << " reuse=" << reuse << std::endl;
+    }
+  }
   auto other_catalog = std::make_shared<BlockDefinitionCatalog>(*catalog);
+  Expect(!resident.CanReuseInputs(world, other_catalog, 17),
+         "a catalog change rechecks resident geometry");
   Expect(!current->Matches(
              world.CaptureGeometryRenderInputs(center, other_catalog)),
          "catalog identity invalidates retained NoSurface evidence");
   UBlockWorld other;
+  Expect(!resident.CanReuseInputs(other, catalog, 17),
+         "a different manager cannot inherit a same-frame geometry validation");
   Expect(!current->Matches(other.CaptureGeometryRenderInputs(center, catalog)),
          "another world cannot reuse the proof");
   const auto profile = world.GetVerticalProfile();
@@ -1906,12 +1938,24 @@ TestNoSurfaceGeometryProof(cutum::UBlockRegistry &registry,
       break;
     }
     world.SetVerticalProfile(changed);
+    Expect(!resident.CanReuseInputs(world, catalog, 17),
+           "profile changes recheck resident geometry");
     Expect(
         !current->Matches(world.CaptureGeometryRenderInputs(center, catalog)),
         "each vertical profile component invalidates retained evidence");
   }
   world.SetVerticalProfile(profile);
+  Expect(resident.CanReuseInputs(world, catalog, 17),
+         "the original profile still matches the resident inputs");
   world.GetChunkManager().RemoveChunk({1, -3, 0});
+  Expect(!resident.CanReuseInputs(world, catalog, 17),
+         "same-frame neighbor removal invalidates the resident check");
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  NoSurfaceCacheEntry absent{world.CaptureGeometryRenderInputs(center, catalog), std::nullopt};
+  absent.RememberResidentInputs(world, 17);
+  Expect(absent.inputs.valid && !absent.CanReuseInputs(world, catalog, 17),
+         "AIR evidence from callbacks must always be revalidated");
+  world.SetKnownOpenSkyAbsentQuery({});
   Expect(!classify(),
          "unknown face neighbor cannot masquerade as occluded geometry");
   Expect(!current->Matches(world.CaptureGeometryRenderInputs(center, catalog)),
@@ -1929,8 +1973,13 @@ TestNoSurfaceGeometryProof(cutum::UBlockRegistry &registry,
         world.SetBlock({x, y, z}, BLOCK_AIR);
   Expect(classify().has_value(),
          "resident AIR proves no draw before calculating light");
+  NoSurfaceCacheEntry air{world.CaptureGeometryRenderInputs(center, catalog), classify()};
+  air.RememberResidentInputs(world, 17);
+  Expect(air.CanReuseInputs(world, catalog, 17), "resident AIR inputs can be reused");
   world.SetFluidState(interior,
                       FluidCellState::Source().WithKind(FluidKind::Water));
+  Expect(!air.CanReuseInputs(world, catalog, 17),
+         "same-frame fluid edits invalidate geometry even with unchanged block IDs");
   Expect(!classify(), "fluid rejects a previously certified AIR-only section");
 }
 
