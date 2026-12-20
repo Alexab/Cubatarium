@@ -1,5 +1,6 @@
 #pragma once
 #include "World/Streaming/ColumnWorldRecordDomain.h"
+#include "World/Streaming/ColumnRecordNodeLayout.h"
 #include "World/Streaming/NearMeshGap.h"
 #include "World/Core/World.h"
 #include "World/Core/WorldOwnedCallbacks.h"
@@ -561,6 +562,10 @@ struct WorldOwnedStorageProbe {
       world.GetMeshService().GetCache().SetMeshWorkAdmission(admission);
       const auto input=world.ReadWorldRecordDomain(1);
       const auto bound=input.FocusUpper();
+      if (!bound && !ColumnRecordNativeNodeProfileSupported())
+        throw std::runtime_error(
+            "height range pre-admission world domain requires a supported MSVC STL "
+            "node layout (see ColumnRecordNodeLayout.h)");
       if(!bound || input.unfinished!=1 || input.pending || bound->keys!=3 ||
          bound->visits!=3ull*(FloorDiv(max_y,CHUNK_SIZE)-FloorDiv(min_y,CHUNK_SIZE)+1))
         throw std::runtime_error("height range pre-admission world domain");
