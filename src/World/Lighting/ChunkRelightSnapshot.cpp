@@ -1000,6 +1000,9 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
     certificate->Catalog = result.input_catalog;
     certificate->Sky = result.include_skylight;
     certificate->Block = result.include_block_light;
+    auto *const profile = flight_timing::Active;
+    using ProfileClock = std::chrono::steady_clock;
+    const auto input_begin = profile ? ProfileClock::now() : ProfileClock::time_point{};
     certificate->Contents.reserve(ReadSet.size());
     std::array<const Geometry *, 4> sections;
     std::array<size_t, 4> indices;
@@ -1011,6 +1014,8 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
       certificate->Contents.push_back({stamp.coord, SectionGeometryContentHash(nullptr)});
       if (!blocks)
         continue;
+      if (profile)
+        ++profile->certificate_sections;
       sections[pending] = blocks;
       indices[pending++] = index;
       if (pending == sections.size())
@@ -1024,6 +1029,7 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
     for (size_t j = 0; j < pending; ++j)
       certificate->Contents[indices[j]].content = SectionGeometryContentHash(sections[j]);
 
+    const auto output_begin = profile ? ProfileClock::now() : ProfileClock::time_point{};
     size_t i = 0;
     for (; i + 1 < result.chunks.size(); i += 2)
     {
@@ -1040,6 +1046,11 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
           data.coord, std::array<uint64_t, 2>{
                           SectionLightDomainHash(*data.padded_light, 0),
                           SectionLightDomainHash(*data.padded_light, 1)});
+    }
+    if (profile)
+    {
+      profile->certificate_inputs_ms += flight_timing::Milliseconds(output_begin - input_begin);
+      profile->certificate_outputs_ms += flight_timing::Milliseconds(ProfileClock::now() - output_begin);
     }
     result.content_certificate = std::move(certificate);
   }

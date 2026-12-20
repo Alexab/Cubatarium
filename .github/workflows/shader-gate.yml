@@ -46,7 +46,7 @@ jobs:
           python3 -B -m unittest -v
           test_validate_shaders test_run_visual_gate test_fixture_worlds test_shipping_config
           test_engine_smoke_run test_engine_smoke_verdict test_engine_route_path_evidence
-          test_compare_views test_engine_terrain_probe_evidence test_git_version_env
+          test_compare_views test_engine_terrain_probe_evidence test_git_version_env test_profile_flight_cpu
 
       - name: Verify the stock Windows configuration
         run: python3 -B packaging/windows/installer/stage.py --check-config

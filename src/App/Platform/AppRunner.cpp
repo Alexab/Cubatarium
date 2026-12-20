@@ -100,6 +100,9 @@
 #include <nlohmann/json.hpp>
 #include <sstream>
 #include <vector>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 namespace cutum
 {
@@ -2164,6 +2167,10 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
       flight_timing::BlockPhases phases;
       int blocked, missing, distance, holes, pending, underfeet, repair_pressure;
       MeshRadiusDiagnostics mesh_radii;
+      int64_t steady_us, main_cpu_us;
+      int processor;
+      double commit_apply, commit_light, io_apply, io_finalize;
+      double light_capture, light_apply, light_install, autosave, swap;
     };
     flight_timing::Scope timing_scope(record_timing);
     std::vector<FlightInterval> intervals;
@@ -2784,6 +2791,23 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                 if (ingame_frames_seen > 1 && intervals.size() < max_intervals)
                 {
                   const auto &t = world->GetPhysicsTelemetry();
+                  // The Windows steady clock and Python perf_counter use QPC.
+                  // Keep raw elapsed time even across gaps excluded from route time.
+                  const auto steady_us = std::chrono::duration_cast<std::chrono::microseconds>(
+                      now.time_since_epoch()).count();
+                  int processor = -1;
+                  int64_t main_cpu_us = -1;
+#ifdef _WIN32
+                  processor = static_cast<int>(GetCurrentProcessorNumber());
+                  FILETIME creation{}, exit{}, kernel{}, user{};
+                  if (GetThreadTimes(GetCurrentThread(), &creation, &exit, &kernel, &user))
+                  {
+                    const auto ticks = [](FILETIME t) {
+                      return (uint64_t(t.dwHighDateTime) << 32) | t.dwLowDateTime;
+                    };
+                    main_cpu_us = static_cast<int64_t>((ticks(kernel) + ticks(user)) / 10);
+                  }
+#endif
                   intervals.push_back({
                       ingame_frames_seen, clock_gap_sec * 1000.0, ingame_sec,
                       previous_forward, previous_stop, camera->GetPosition(),
@@ -2791,7 +2815,10 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                       t.WorldStreamingPhaseMs, t.MeshEmergeMs, world->GetLastRenderTotalMs(),
                       timing_scope.phases, t.CameraMoveBlockedSubsteps, t.FocusMissingMesh,
                       t.MissHoriz, t.VisualHoles, t.PendingLightFocus, t.UnderfeetHasMesh,
-                      t.NearMeshRepairPressure, t.MeshRadii});
+                      t.NearMeshRepairPressure, t.MeshRadii, steady_us, main_cpu_us, processor,
+                      t.CommitApplyMs, t.CommitRelightMs, t.AsyncChunkIoWorldApplyMs,
+                      t.AsyncChunkIoColumnFinalizeMs, t.RelightCaptureMs, t.RelightApplyMs,
+                      t.RelightApplyInstallMs, world->GetLastAutosaveMs(), world->GetLastSwapWaitMs()});
                 }
                 timing_scope.phases = {};
                 previous_forward = false;
@@ -3561,7 +3588,10 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
       out << ",near_mesh_repair_pressure,mesh_effective_rd,mesh_radius_census_valid"
              ",focus_missing_mesh_rd,focus_missing_mesh_rd_plus_one,focus_missing_mesh_unknown"
              ",focus_visual_missing_mesh_rd_n,focus_visual_missing_mesh_rd_plus_one_n"
-             ",unfinished_visual_rd_n,unfinished_visual_rd_plus_one_n";
+             ",unfinished_visual_rd_n,unfinished_visual_rd_plus_one_n"
+             ",steady_us,main_cpu_us,processor,commit_apply_ms,commit_light_ms"
+             ",io_apply_ms,io_finalize_ms,light_capture_ms,light_apply_ms,light_install_ms"
+             ",autosave_ms,swap_ms,certificate_inputs_ms,certificate_outputs_ms,certificate_sections";
       out << '\n';
       for (const auto &f : intervals)
       {
@@ -3581,7 +3611,13 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
             << ',' << bands.witness_rd << ',' << bands.witness_rd_plus_one
             << ',' << bands.witness_unknown << ',' << bands.missing_rd
             << ',' << bands.missing_rd_plus_one << ',' << bands.unfinished_rd
-            << ',' << bands.unfinished_rd_plus_one;
+            << ',' << bands.unfinished_rd_plus_one
+            << ',' << f.steady_us << ',' << f.main_cpu_us << ',' << f.processor
+            << ',' << f.commit_apply << ',' << f.commit_light << ',' << f.io_apply
+            << ',' << f.io_finalize << ',' << f.light_capture << ',' << f.light_apply
+            << ',' << f.light_install << ',' << f.autosave << ',' << f.swap
+            << ',' << p.certificate_inputs_ms << ',' << p.certificate_outputs_ms
+            << ',' << p.certificate_sections;
         out << '\n';
       }
       out.close();

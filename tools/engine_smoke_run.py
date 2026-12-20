@@ -437,7 +437,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         hidden_face_phase: str | None = None, zero_blocklight_phase: str | None = None,
         qhd_window: bool = False, optics_observer: str | None = None,
         fixed_transition_fog: bool = False, flight_timing: str | None = None,
-        route_frames: bool = False, route_fast: bool = False,
+        profile_cpu: bool = False, route_frames: bool = False, route_fast: bool = False,
         menu_cycles: bool = False, extend_menu_cycles: bool = False,
         world_archive: Path | None = None, stock_config: bool = False,
         gate_flight: bool = False) -> dict:
@@ -464,6 +464,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
     if route_frames and (flight_timing or not normal_shutdown or startup_only or
                          (fixture_scene and not walking) or world_actions or observe_bound_light or qhd_window):
         raise ValueError("route frames require a normal diagnostic flight without timing profiles")
+    if profile_cpu and (sys.platform != "win32" or not flight_timing):
+        raise ValueError("--profile-cpu requires --flight-timing on Windows")
     if flight_timing is not None and (
             flight_timing not in ("play", "diagnostic") or fixture_scene or not normal_shutdown
             or startup_only or world_actions or round_trip or observe_bound_light):
@@ -1030,6 +1032,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             route["route_fast"] = route_fast
         if flight_timing:
             route["flight_timing"] = flight_timing
+        if profile_cpu:
+            route["profile_cpu"] = True
         if stock_config:
             route["stock_config_sha256"] = digest(artifacts / "config.stock.json")
         if gate_flight:
@@ -1043,11 +1047,17 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                                      stderr=subprocess.STDOUT,
                                      start_new_session=sys.platform != "win32")
             try:
-                child.wait()
+                if profile_cpu:
+                    import profile_flight_cpu
+                    profile_flight_cpu.wait_for_flight(child, artifacts / "cpu-samples.csv")
+                else:
+                    child.wait()
             except BaseException:
                 flight_sim_run.kill_process_tree(child.pid)
                 child.wait(timeout=15)
                 raise
+        if profile_cpu and child.returncode == 0:
+            profile_flight_cpu.join_profile(artifacts)
         report_path = artifacts / "flight_sim_report.json"
         report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.exists() else {}
         report["startup_warmup_evidence"] = read_startup_warmup_evidence(
@@ -1540,6 +1550,8 @@ def main() -> int:
                         help="record camera, mesh status and timed or near-miss images for visual review")
     parser.add_argument("--flight-timing", choices=("play", "diagnostic"),
                         help="buffer raw frame intervals for an isolated route")
+    parser.add_argument("--profile-cpu", action="store_true",
+                        help="join Windows CPU counters to --flight-timing intervals")
     parser.add_argument("--normal-shutdown", action="store_true",
                         help="require native desktop teardown and the resource retirement report")
     parser.add_argument("--probe-generation-shutdown", action="store_true",
@@ -1593,6 +1605,7 @@ def main() -> int:
                   face_repair_only=args.face_repair_only,
                   flow_only=args.flow_only, save_recovery_only=args.save_recovery_only,
                   normal_shutdown=args.normal_shutdown, flight_timing=args.flight_timing,
+                  profile_cpu=args.profile_cpu,
                   route_frames=args.route_frames, route_fast=args.route_fast, menu_cycles=args.menu_cycles,
                   extend_menu_cycles=args.extend_menu_cycles,
                   qhd_window=args.qhd_window, optics_observer=args.optics_observer,
