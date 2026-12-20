@@ -50,11 +50,6 @@ inline void SeedSkylightColumnsCpu(const std::array<uint8_t, CHUNK_VOLUME> &occ,
   }
 }
 
-/// Returns false until a real GPU implementation is available; leaves output
-/// untouched. CPU execution is not GPU success.
-bool TryGpuSeedSkylightColumns(const std::array<uint8_t, CHUNK_VOLUME> &occ,
-                               std::array<uint8_t, CHUNK_VOLUME> &sky_out);
-
 /// Main-thread provisional CPU seed from this section; no GL context required.
 /// This is not a completed full-height lighting computation.
 bool ApplyCpuSkylightSeedToChunk(UChunk &chunk, UBlockRegistry &registry);
@@ -80,10 +75,6 @@ inline void MergeBlockLightKeepingGpuSky(
   }
 }
 
-uint64_t GpuSkylightSeedDispatchCount();
-uint64_t ConsumeGpuSkylightSeedReadbackCount();
-/// Actual GPU apply count; zero while skylight is computed on CPU.
-uint64_t ConsumeGpuSkylightSeedApplyCount();
 uint64_t ConsumeCpuSkylightSeedApplyCount();
 
 } // namespace cutum

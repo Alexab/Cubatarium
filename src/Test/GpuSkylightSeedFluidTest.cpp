@@ -74,7 +74,7 @@ int main()
   }
 
   // Run the production apply function headlessly. A CPU seed must be usable
-  // without a GL context and must not count as GPU dispatch/readback work.
+  // without a GL context and must preserve the independent block channel.
   {
     auto definitions = std::make_shared<cutum::UBlockDefinitionStorage>();
     cutum::BlockDefinition stone;
@@ -84,6 +84,8 @@ int main()
     cutum::UBlockRegistry registry(nullptr, definitions);
     cutum::UChunk chunk({-1, -3, -1});
     chunk.SetBlockLocal({2, 8, 5}, 8);
+    chunk.SetLightLocal({2, 7, 5}, 15, 11);
+    chunk.SetLightLocal({5, 7, 2}, 0, 9);
     (void)cutum::ConsumeCpuSkylightSeedApplyCount();
     Expect(cutum::ApplyCpuSkylightSeedToChunk(chunk, registry),
            "production CPU apply works without a GL context");
@@ -92,20 +94,12 @@ int main()
                chunk.GetSkyLightLocal({2, 7, 5}) == 0 &&
                chunk.GetSkyLightLocal({5, 7, 2}) == 15,
            "production apply retains non-symmetric local coordinates");
+    Expect(chunk.GetBlockLightLocal({2, 7, 5}) == 11 &&
+               chunk.GetBlockLightLocal({5, 7, 2}) == 9,
+           "sky seeding preserves block light in shadow and in direct sky");
     Expect(cutum::ConsumeCpuSkylightSeedApplyCount() == 1 &&
                cutum::ConsumeCpuSkylightSeedApplyCount() == 0,
            "CPU work is counted exactly once");
-    std::array<uint8_t, cutum::CHUNK_VOLUME> occupancy{};
-    std::array<uint8_t, cutum::CHUNK_VOLUME> untouched;
-    untouched.fill(7);
-    Expect(
-        !cutum::TryGpuSeedSkylightColumns(occupancy, untouched) &&
-            untouched.front() == 7 && untouched.back() == 7,
-        "unavailable GPU operation returns failure without CPU substitution");
-    Expect(cutum::GpuSkylightSeedDispatchCount() == 0 &&
-               cutum::ConsumeGpuSkylightSeedApplyCount() == 0 &&
-               cutum::ConsumeGpuSkylightSeedReadbackCount() == 0,
-           "CPU seed never grants GPU execution evidence");
   }
 
   if (g_failures != 0)

@@ -1257,7 +1257,6 @@ struct FrameNumbers
   int dark_face_index{0};
   double dark_face_dist{0.0};
   uint64_t gpu_mesh_vbo_dispatch{0};
-  uint64_t gpu_light_seed_apply{0};
   uint64_t cpu_light_seed_apply{0};
   uint64_t gpu_mask_readback{0};
   uint64_t gpu_transparent_sort_readback{0};
@@ -1292,7 +1291,6 @@ struct FrameNumbers
   double opaque_mdi_cull_unattributed_ms{0.0};
   uint64_t gpu_blocklight_flood{0};
   uint64_t gpu_fluid_readback{0};
-  uint64_t gpu_light_readback{0};
   uint64_t gpu_opaque_emit_gpu{0};
   uint64_t gpu_transparent_sort_gpu{0};
   uint64_t gpu_fallback{0};
@@ -2419,7 +2417,6 @@ FrameNumbers Compute(UWorld &world, double swap_wait_ms, double frame_wall_ms,
   n.dark_face_index = phys.DarkFaceIndex;
   n.dark_face_dist = phys.DarkFaceDist;
   n.gpu_mesh_vbo_dispatch = UGpuGreedyMesher::ConsumeMeshVboDispatchCount();
-  n.gpu_light_seed_apply = ConsumeGpuSkylightSeedApplyCount();
   n.cpu_light_seed_apply = ConsumeCpuSkylightSeedApplyCount();
   n.gpu_mask_readback = UGpuGreedyMesher::ConsumeMaskReadbackCount();
   n.gpu_transparent_sort_readback = ConsumeGpuTransparentSortReadbackCount();
@@ -2439,7 +2436,6 @@ FrameNumbers Compute(UWorld &world, double swap_wait_ms, double frame_wall_ms,
   n.publication_material_block_id_flip_n = phys.PublicationMaterialBlockIdFlipN;
   n.gpu_blocklight_flood = ConsumeGpuBlocklightFloodCount();
   n.gpu_fluid_readback = ConsumeGpuFluidReadbackCount();
-  n.gpu_light_readback = ConsumeGpuSkylightSeedReadbackCount();
   n.gpu_opaque_emit_gpu = ConsumeGpuOpaqueEmitCount();
   n.gpu_transparent_sort_gpu = ConsumeGpuTransparentSortCount();
   n.gpu_fallback = ConsumeGpuHotPathFallbackCount();
@@ -3750,7 +3746,8 @@ void WriteJsonl(Session &s, const FrameNumbers &n, const char *kind, bool flush)
       << ",\"dark_face_index\":" << n.dark_face_index
       << ",\"dark_face_dist\":" << n.dark_face_dist
       << ",\"gpu_mesh_vbo_dispatch\":" << n.gpu_mesh_vbo_dispatch
-      << ",\"gpu_light_seed_apply\":" << n.gpu_light_seed_apply
+      // Preserve the perf_jsonl.v2 keys. Provisional sky seeds only run on CPU.
+      << ",\"gpu_light_seed_apply\":0"
       << ",\"cpu_light_seed_apply\":" << n.cpu_light_seed_apply
       << ",\"gpu_mask_readback\":" << n.gpu_mask_readback
       << ",\"gpu_transparent_sort_readback\":"
@@ -3777,7 +3774,7 @@ void WriteJsonl(Session &s, const FrameNumbers &n, const char *kind, bool flush)
       << n.publication_material_block_id_flip_n
       << ",\"gpu_blocklight_flood\":" << n.gpu_blocklight_flood
       << ",\"gpu_fluid_readback\":" << n.gpu_fluid_readback
-      << ",\"gpu_light_readback\":" << n.gpu_light_readback
+      << ",\"gpu_light_readback\":0"
       << ",\"gpu_opaque_emit_gpu\":" << n.gpu_opaque_emit_gpu
       << ",\"gpu_transparent_sort_gpu\":" << n.gpu_transparent_sort_gpu
       << ",\"gpu_fallback\":" << n.gpu_fallback
