@@ -291,6 +291,31 @@ class VerifyManifestTest(ArchiveFixture, unittest.TestCase):
         self.assertIn("file name beside the manifest", results[1]["detail"])
         self.assertEqual(results[2]["archive"], "record 2")
 
+    def test_intentional_generation_change_keeps_the_archived_terrain_pinned(self):
+        old, new = "1" * 64, "2" * 64
+        record = self.write_archive(self.entries, block_fingerprint=old)
+        self.assertEqual(fixture_worlds.expected_generated_blocks(record), old)
+        change = {"from": old, "to": new, "reason": "Fix river sealing"}
+        record["generation_change"] = change
+        fixture_worlds.check_record(record)
+        self.assertEqual(fixture_worlds.expected_generated_blocks(record), new)
+        self.assertEqual(record["block_fingerprint"], old)
+        with patch.object(fixture_worlds, "block_fingerprint", return_value=new):
+            with self.assertRaisesRegex(RuntimeError, "block fingerprint differs"):
+                fixture_worlds.verify_archive(self.archive, record)
+
+    def test_generation_change_rejects_stale_or_ambiguous_values(self):
+        old, new = "1" * 64, "2" * 64
+        record = self.write_archive(self.entries, block_fingerprint=old)
+        valid = {"from": old, "to": new, "reason": "Fix river sealing"}
+        for bad in (None, {}, dict(valid, to=old), dict(valid, to="bad"),
+                    dict(valid, reason=" "), {**valid, "from": new}):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "generation_change"):
+                fixture_worlds.check_record(dict(record, generation_change=bad))
+        del record["block_fingerprint"]
+        with self.assertRaisesRegex(ValueError, "generation_change"):
+            fixture_worlds.check_record(dict(record, generation_change=valid))
+
     def test_duplicate_records_fail(self):
         record = self.write_archive(self.entries)
         self.write_manifest([record, record])

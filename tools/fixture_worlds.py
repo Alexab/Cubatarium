@@ -165,6 +165,19 @@ def load_manifest(manifest: Path) -> list:
     return records
 
 
+def expected_generated_blocks(record: dict) -> str:
+    """Return one exact seed expectation while keeping the archived terrain pinned."""
+    archived = record["block_fingerprint"]
+    if "generation_change" not in record:
+        return archived
+    change = record["generation_change"]
+    if (not isinstance(change, dict) or change.get("from") != archived
+            or not is_sha256(change.get("to")) or change["to"] == archived
+            or not isinstance(change.get("reason"), str) or not change["reason"].strip()):
+        raise ValueError(f"{record['archive']} has an invalid generation_change")
+    return change["to"]
+
+
 def check_record(record) -> dict:
     """Validate one manifest record; archive names stay beside the manifest."""
     if not isinstance(record, dict):
@@ -183,6 +196,10 @@ def check_record(record) -> dict:
             raise ValueError(f"manifest record for {archive} has a malformed {key}")
     if "block_fingerprint" in record and not is_sha256(record["block_fingerprint"]):
         raise ValueError(f"manifest record for {archive} has a malformed block_fingerprint")
+    if "generation_change" in record:
+        if "block_fingerprint" not in record:
+            raise ValueError(f"{archive} generation_change requires an archived block_fingerprint")
+        expected_generated_blocks(record)
     for key in ("files", "bytes"):
         if key in record and (type(record[key]) is not int or record[key] < 0):
             raise ValueError(f"manifest record for {archive} has a malformed {key}")

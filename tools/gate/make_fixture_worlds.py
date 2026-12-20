@@ -19,7 +19,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from fixture_worlds import (DEFAULT_MANIFEST, MANIFEST_SCHEMA, archive_manifest_entry,
-                            block_fingerprint, digest, tree_totals, world_fingerprint)
+                            block_fingerprint, digest, expected_generated_blocks,
+                            tree_totals, world_fingerprint)
 from flight_sim_fixed_day import fixed_day_payload
 
 WORLDS = (
@@ -90,7 +91,9 @@ def run(candidate_dir: Path | None, repeats: int) -> None:
                 record = archive_manifest_entry(DEFAULT_MANIFEST.parent / (name + ".zip"))
                 if (record["world"], record["seed"], record["generator"]) != (name, seed, generator):
                     raise ValueError(f"{name}: generation parameters differ from the manifest")
-                expected = record["block_fingerprint"]
+                expected = expected_generated_blocks(record)
+                if "generation_change" in record:
+                    print(f"{name} generation change: {record['generation_change']['reason']}")
             for attempt in range(repeats):
                 world = generate(exe, scratch / f"{name}-{attempt}", name, seed, generator)
                 actual = block_fingerprint(world)
