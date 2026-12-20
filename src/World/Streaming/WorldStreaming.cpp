@@ -529,8 +529,7 @@ auto UWorldStreaming::MakeStoredInitChunkScheduler0(UWorld &world)
           const int horiz = std::max(std::abs(coord.x - focus_ground.x),
                                      std::abs(coord.z - focus_ground.z));
           const bool underfeet = horiz <= 1;
-          // LitRing B3: commit-time seed admits LitDrawable ring (not only
-          // streamer focus radius) so cold enter avoids full async backlog.
+          // Include the LitDrawable ring in priority relight admission.
           const bool lit_ring = horiz <= kVisualStageLitDrawableHoriz;
           const bool admit_far_dirty =
               LastPressureCaps.level == StreamingPressureLevel::Green;
@@ -562,8 +561,8 @@ auto UWorldStreaming::MakeStoredInitChunkScheduler0(UWorld &world)
           }
           else
           {
-            // Full lighting: SeedDecision (V3) — cruise near-focus may try
-            // budgeted sync seed; fail → PendingLight (never silent LitReady).
+            // A preview never satisfies the two physical light domains.
+            const auto &caps = GetActiveRenderBackendCaps();
             const bool neighborhood_ok = world.CanSeedSkylightAtCommit(ground);
             const double commit_frame_ms = world.GetLastMovementFrameMs();
             const bool moving_cruise =
@@ -571,9 +570,8 @@ auto UWorldStreaming::MakeStoredInitChunkScheduler0(UWorld &world)
             const SeedDecision seed_decision =
                 EvaluateSeedDecision(SeedDecisionInput{
                     underfeet, near_focus || lit_ring, neighborhood_ok,
-                    moving_cruise, commit_frame_ms,
-                    world.PhysicsTelemetryData.NearMeshRepairPressure,
-                    LastPendingLightFocus});
+                    moving_cruise, commit_frame_ms, LastPendingLightFocus,
+                    PreferGpuLightingSeed(caps)});
             const bool relight_priority = seed_decision.priority_fifo;
             auto enqueue_pending_light = [&]()
             {
@@ -695,12 +693,12 @@ auto UWorldStreaming::MakeStoredInitChunkScheduler0(UWorld &world)
             };
             if (seed_decision.try_sync_seed)
             {
-              const RenderBackendCaps &caps = GetActiveRenderBackendCaps();
               auto backend = SelectLightingSeedBackend(world, relight_min,
                                                        relight_max, caps);
               LightingSeedResult seed = backend->TrySeedColumnAtCommit(
                   ground, seed_decision.budget_ms);
-              if (seed.applied)
+              // A completed call can still lack current section proofs.
+              if (seed.applied && world.IsColumnLitReady(ground))
               {
                 ++world.PhysicsTelemetryData.SeedAtCommitN;
                 world.SetColumnEmergeState(ground, ColumnEmergeState::LitReady);
