@@ -2310,7 +2310,12 @@ void UWindowManager::TickBudgetedAutosave(std::chrono::steady_clock::time_point 
     World->ResumeAfterSessionSave();
     AutosaveInProgress = false;
     LastAutosaveTime = now;
-    if (failed && SaveFailureNeedsNewLocation(error))
+    if (failed && error == std::errc::invalid_argument)
+    {
+      // An ID-table conflict cannot be fixed by retrying the same write.
+      Application->ShowFatalSaveFailure(World->GetCooperativeSaveError());
+    }
+    else if (failed && SaveFailureNeedsNewLocation(error))
     {
       const bool disk_full = error == std::errc::no_space_on_device;
       Application->ShowFatalSaveFailure(
@@ -2320,7 +2325,13 @@ void UWindowManager::TickBudgetedAutosave(std::chrono::steady_clock::time_point 
     else if (failed)
     {
       AutosaveRequested = true;
-      AutosaveRetryAt = now + kSaveRetryDelay;
+      // Unreadable terrain waits for the player's choice at the next explicit
+      // save; retrying it every 250 ms would only repeat the 3 s wait.
+      AutosaveRetryAt = now + (World->IsCooperativeSaveBlockedByUnreadableTerrain()
+                                   ? std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+                                         std::chrono::duration<double>(KAutosaveIntervalSec))
+                                   : std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+                                         kSaveRetryDelay));
     }
   }
 }

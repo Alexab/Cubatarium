@@ -28,7 +28,7 @@ struct ApplicationWidgetCallbacks
   unsigned present{}, checked{};
   bool context{}, attached{}, supported{};
 };
-enum class ApplicationActionKind:size_t {Empty,ReturnMenu,ShowMenu,RetrySave,ShutdownComplete,CreateWorld,LoadWorld,Unknown,ChooseSaveFolder};
+enum class ApplicationActionKind:size_t {Empty,ReturnMenu,ShowMenu,RetrySave,ShutdownComplete,CreateWorld,LoadWorld,Unknown,ChooseSaveFolder,QuarantineTerrain};
 struct ApplicationActionLayout {std::array<size_t,7> captures{},implementations{};size_t function_inline{},runner_inline{},request_inline{};bool supported{};};
 ApplicationActionLayout GetApplicationActionLayout() noexcept;
 struct ApplicationActionStorage {

@@ -219,6 +219,7 @@ public:
   {
     return ActiveWorldFolder;
   }
+  std::filesystem::path WorldFolderPath(const std::string &world_name) const;
   bool IsWorldFolderAvailable(const std::string &world_name) const;
   void WriteRelocatedWorldLocation(const std::filesystem::path &source,
                                    const std::filesystem::path &destination) const;
@@ -294,7 +295,6 @@ private:
   void UnwireRenderMeshSink();
 
   bool ShouldCreateWorldOnStartup() const;
-  std::filesystem::path WorldFolderPath(const std::string &world_name) const;
   int RuntimeBlockBatchDepth{0};
   bool RuntimeBlockFlushPending{false};
 

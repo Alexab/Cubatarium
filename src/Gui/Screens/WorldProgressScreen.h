@@ -19,7 +19,7 @@ struct WorldProgressScreenStorage
 {
   size_t screen_bytes{}, widgets{}, widget_bytes{}, children_bytes{}, text_bytes{};
   size_t callback_bytes{}, requested{};
-  std::array<bool, 3> callback_present{}, callback_supported{};
+  std::array<bool, 4> callback_present{}, callback_supported{};
   bool bindings_match{}, supported{};
 };
 
@@ -33,7 +33,8 @@ public:
   void ApplySnapshot(const ProgressSnapshot &snapshot);
   void SetFailureActions(std::function<void()> retry,
                          std::function<void()> back,
-                         std::function<void()> choose_folder = {});
+                         std::function<void()> choose_folder = {},
+                         std::function<void()> quarantine_terrain = {});
   // UI-thread snapshot of the live owned screen and its known widget tree.
   WorldProgressScreenStorage InspectOwnedStorage(const UGuiContext &context,
                                                   const UApplication *application) const noexcept;
@@ -48,6 +49,7 @@ private:
   UGuiButton *RetryButton{nullptr};
   UGuiButton *BackButton{nullptr};
   UGuiButton *ChooseFolderButton{nullptr};
+  UGuiButton *QuarantineButton{nullptr};
   std::string FailureMessage;
 };
 

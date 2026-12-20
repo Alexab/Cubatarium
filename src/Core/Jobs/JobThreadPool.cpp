@@ -4,6 +4,9 @@
 #include "Core/Jobs/JobThreadBudget.h"
 #include "Core/Memory/NativeThreadStack.h"
 #include <algorithm>
+#include <atomic>
+#include <cstdio>
+#include <exception>
 #include <thread>
 #include <tuple>
 namespace cutum
@@ -197,6 +200,35 @@ std::size_t UJobThreadPool::GetActiveJobCount() const
   return ActiveJobs;
 }
 
+namespace
+{
+std::atomic<UJobThreadPool::WorkerExceptionReporter> &WorkerExceptionReporterSlot() noexcept
+{
+  static std::atomic<UJobThreadPool::WorkerExceptionReporter> reporter{nullptr};
+  return reporter;
+}
+} // namespace
+
+void UJobThreadPool::SetWorkerExceptionReporter(WorkerExceptionReporter reporter) noexcept
+{
+  WorkerExceptionReporterSlot().store(reporter, std::memory_order_release);
+}
+
+void UJobThreadPool::ReportWorkerException(const char *job_kind, uint64_t job_tag,
+                                           const char *what) noexcept
+{
+  job_kind = job_kind ? job_kind : "Worker";
+  what = what ? what : "unknown exception";
+  if (const auto reporter = WorkerExceptionReporterSlot().load(std::memory_order_acquire))
+  {
+    reporter(job_kind, job_tag, what);
+    return;
+  }
+  std::fprintf(stderr, "[JobThreadPool] ERROR: unhandled exception in %s job (tag %llu): %s\n",
+               job_kind, static_cast<unsigned long long>(job_tag), what);
+  std::fflush(stderr);
+}
+
 void UJobThreadPool::WorkerLoop()
 {
   const NativeThreadStackOwner nativeStack(NativeThreadKind::JobPool);
@@ -215,7 +247,22 @@ void UJobThreadPool::WorkerLoop()
       Jobs.pop_front();
       ++ActiveJobs;
     }
-    job.run();
+    try
+    {
+      job.run();
+    }
+    catch (const std::exception &error)
+    {
+      // Behaviour is unchanged (the rethrow still terminates the process),
+      // but the job kind and message now reach the log first.
+      ReportWorkerException(WorkerJobKind.c_str(), job.tag, error.what());
+      throw;
+    }
+    catch (...)
+    {
+      ReportWorkerException(WorkerJobKind.c_str(), job.tag, "non-standard exception");
+      throw;
+    }
     // Idle includes release of closure-owned snapshot/work-slot credits.
     job.run = {};
     {

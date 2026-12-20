@@ -9,6 +9,7 @@
 #include "Core/Memory/StlSourceStorage.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Core/BlockWorld.h"
+#include "World/IO/AtomicWorldFile.h"
 #include "World/IO/ChunkStorageService.h"
 #include "World/IO/ColumnLightFlagsWriter.h"
 #include "World/IO/JsonChunkSerializer.h"
@@ -320,64 +321,28 @@ void UAsyncChunkIO::SaveFlagsJob::operator()()
     }
     else
     {
-      {
-        std::ofstream file(temp, std::ios::binary | std::ios::trunc);
-        if (!file.is_open())
+      // Column-light flags are world metadata: flushed before the replace.
+      WorldFileWriteStage stage = WorldFileWriteStage::None;
+      ec = WriteWorldFileAtomically(target, temp, [&](std::ostream &file) {
         {
-          result.error = "open_temp_failed";
+          std::array<char, kFlagRowBufferBytes> row;
+          observe(AsyncIoWorkerStage::Codec, row.size());
+          SortUniqueColumnLightCacheColumns(completeColumns);
+          StreamColumnLightFlags(file, completeColumns, escaped_signature, row);
+          std::vector<glm::ivec2>{}.swap(completeColumns);
         }
-        else
-        {
-          {
-            std::array<char, kFlagRowBufferBytes> row;
-            observe(AsyncIoWorkerStage::Codec, row.size());
-            SortUniqueColumnLightCacheColumns(completeColumns);
-            StreamColumnLightFlags(file, completeColumns, escaped_signature, row);
-            std::vector<glm::ivec2>{}.swap(completeColumns);
-          }
-          observe(AsyncIoWorkerStage::Encoded, 0);
-          file.flush();
-          if (!file.good())
-          {
-            result.error = "write_temp_failed";
-          }
-          file.close();
-          if (result.error.empty() && !file.good())
-          {
-            result.error = "close_temp_failed";
-          }
-        }
-      }
-
-      if (result.error.empty())
-      {
-#ifdef _WIN32
-        if (!MoveFileExW(temp.c_str(), target.c_str(),
-                         MOVEFILE_REPLACE_EXISTING |
-                             MOVEFILE_WRITE_THROUGH))
-        {
-          result.error =
-              "replace_failed: " +
-              std::system_category().message(
-                  static_cast<int>(GetLastError()));
-        }
-#else
-        std::filesystem::rename(temp, target, ec);
-        if (ec)
-        {
-          result.error = "replace_failed: " + ec.message();
-        }
-#endif
-      }
-      if (!result.error.empty())
-      {
-        std::error_code cleanup_ec;
-        std::filesystem::remove(temp, cleanup_ec);
-      }
-      else
-      {
+        observe(AsyncIoWorkerStage::Encoded, 0);
+      }, WorldFileDurability::Flushed, &stage);
+      if (!ec)
         result.success = true;
-      }
+      else if (stage == WorldFileWriteStage::Open)
+        result.error = "open_temp_failed";
+      else if (stage == WorldFileWriteStage::Replace)
+        result.error = "replace_failed: " + ec.message();
+      else if (stage == WorldFileWriteStage::Flush)
+        result.error = "flush_temp_failed: " + ec.message();
+      else
+        result.error = "write_temp_failed";
     }
   }
   catch (const std::exception &e)
@@ -645,9 +610,17 @@ void UAsyncChunkIO::LoadJob::operator()() const
     {
       result.decodedBuffer = std::make_unique<UChunkBuffer>(
           WithCodecProbe(owner->WorkerProbe && owner->WorkerProbe->phase.IsOpen(), [&](const IoCodecProbe *probe) {
+            // Disk ids follow the world's block table captured at request time.
+            const BlockIdRemap *remap = worker_storage_settings.blockIdRemap.get();
             if (format == ChunkDiskFormat::Binary)
-              return UBinaryChunkSerializer{}.Deserialize(result.payload, coord, registry, probe);
-            return UJsonChunkSerializer{}.DeserializeStream(file, coord, registry, probe, injectInvalidFrame);
+            {
+              UBinaryChunkSerializer binary;
+              binary.SetBlockIdRemap(remap);
+              return binary.Deserialize(result.payload, coord, registry, probe);
+            }
+            UJsonChunkSerializer json_serializer;
+            json_serializer.SetBlockIdRemap(remap);
+            return json_serializer.DeserializeStream(file, coord, registry, probe, injectInvalidFrame);
           }, codec_observer));
     }
     catch (...)
@@ -854,9 +827,24 @@ struct UAsyncChunkIO::SaveJob
   const glm::ivec3 ground;
   uint64_t saveBatchId;
   const std::shared_ptr<AsyncSaveWriteProbeGate> probe_gate;
+  const int commitRecordTop;
 
   void operator()();
 };
+
+namespace
+{
+// A slice file above the committed top may only appear once the column
+// commit record is on disk. Jobs of one batch run concurrently; serialize the
+// rare record creation (first saves and taller columns only).
+bool EnsureColumnCommitRecord(UChunkStorageService &storage, const std::string &folder,
+                              glm::ivec3 ground, int committedTop, std::error_code &error)
+{
+  static std::mutex record_mutex;
+  std::lock_guard<std::mutex> lock(record_mutex);
+  return storage.BeginColumnCommit(folder, ground, committedTop, &error);
+}
+} // namespace
 
 void UAsyncChunkIO::SaveJob::operator()()
 {
@@ -929,41 +917,32 @@ void UAsyncChunkIO::SaveJob::operator()()
     const std::string tempPath = filePath + ".tmp";
     locals.temporary_name = &tempPath;
     owner->ObserveWorker(*this, AsyncIoJobKind::Save, AsyncIoWorkerStage::Encoded, saveBatchId, locals);
+    if (coord.y > commitRecordTop)
     {
-      std::ofstream file(tempPath, std::ios::binary);
-      if (!file.is_open())
+      std::error_code record_error;
+      if (!EnsureColumnCommitRecord(worker_storage, done.worldFolder, ground, commitRecordTop,
+                                    record_error))
       {
-        finish("open_temp_failed", locals);
-        return;
-      }
-      file.write(reinterpret_cast<const char *>(serialized.bytes.data()),
-                 static_cast<std::streamsize>(serialized.bytes.size()));
-      file.close();
-      if (!file.good())
-      {
-        std::error_code cleanup_ec;
-        std::filesystem::remove(tempPath, cleanup_ec);
-        finish("write_temp_failed", locals);
+        finish("commit_record_failed: " + record_error.message(), locals);
         return;
       }
     }
-    ec.clear();
-#ifdef _WIN32
     const std::filesystem::path targetPath(filePath);
     const std::filesystem::path temporaryPath(tempPath);
     locals.target_path = &targetPath;
     locals.temporary_path = &temporaryPath;
-    if (!MoveFileExW(temporaryPath.c_str(), targetPath.c_str(),
-                     MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
-      ec = std::error_code(GetLastError(), std::system_category());
-#else
-    std::filesystem::rename(tempPath, filePath, ec);
-#endif
+    WorldFileWriteStage stage = WorldFileWriteStage::None;
+    ec = WriteWorldFileAtomically(targetPath, temporaryPath, [&](std::ostream &file) {
+      file.write(reinterpret_cast<const char *>(serialized.bytes.data()),
+                 static_cast<std::streamsize>(serialized.bytes.size()));
+    }, TerrainFileDurability(), &stage);
     if (ec)
     {
-      std::error_code cleanup_ec;
-      std::filesystem::remove(tempPath, cleanup_ec);
-      finish("replace_failed: " + ec.message(), locals);
+      finish(stage == WorldFileWriteStage::Open      ? std::string("open_temp_failed")
+             : stage == WorldFileWriteStage::Replace ? "replace_failed: " + ec.message()
+             : stage == WorldFileWriteStage::Flush   ? "flush_temp_failed: " + ec.message()
+                                                     : std::string("write_temp_failed"),
+             locals);
       return;
     }
 
@@ -1007,7 +986,7 @@ bool UAsyncChunkIO::RequestSave(glm::ivec3 coord, UChunkStorageService &storage,
 
 UAsyncChunkIO::SaveJob UAsyncChunkIO::MakeSaveJob(std::shared_ptr<AsyncIoCredit> credit,
     glm::ivec3 coord, const ChunkStorageSettings &settings, const std::string &worldFolder,
-    const UBlockWorld &world, uint64_t saveBatchId)
+    const UBlockWorld &world, uint64_t saveBatchId, int commitRecordTop)
 {
   // The world owns and mutates chunks on the main thread. Take a compact,
   // immutable snapshot here, then do palette/RLE/JSON serialization on the
@@ -1016,7 +995,7 @@ UAsyncChunkIO::SaveJob UAsyncChunkIO::MakeSaveJob(std::shared_ptr<AsyncIoCredit>
   std::shared_ptr<const UChunk> snapshot = world.GetChunkManager().MakeTerrainSaveSnapshot(coord);
   const glm::ivec3 ground(coord.x, 0, coord.z);
   return SaveJob{std::move(credit), this, std::move(snapshot), settings, worldFolder,
-                 coord, ground, saveBatchId, SaveWriteProbeGate};
+                 coord, ground, saveBatchId, SaveWriteProbeGate, commitRecordTop};
 }
 
 struct UAsyncChunkIO::RemoveSlices
@@ -1165,7 +1144,8 @@ bool UAsyncChunkIO::RequestRemoveTerrainColumn(
 void UAsyncChunkIO::QueueTerrainColumnSave(std::shared_ptr<AsyncIoCredit> credit,
     glm::ivec3 ground, int firstCy, int highestCy, int lastCy, UChunkStorageService &storage,
     const std::string &worldFolder, const UBlockWorld &world,
-    std::shared_ptr<const PersistedColumnLight> light, uint64_t saveBatchId)
+    std::shared_ptr<const PersistedColumnLight> light, uint64_t saveBatchId,
+    int commitRecordTop)
 {
   std::vector<std::function<void()>> jobs;
   jobs.reserve(credit->slots);
@@ -1174,7 +1154,7 @@ void UAsyncChunkIO::QueueTerrainColumnSave(std::shared_ptr<AsyncIoCredit> credit
                                      worldFolder, saveBatchId});
   for (int cy = firstCy; cy <= highestCy; ++cy)
     jobs.emplace_back(MakeSaveJob(credit, {ground.x, cy, ground.z}, settings, worldFolder,
-                                  world, saveBatchId));
+                                  world, saveBatchId, commitRecordTop));
   if (firstCy <= highestCy && highestCy < lastCy)
     jobs.emplace_back(MakeRemoveSlicesJob(credit, ground, highestCy + 1, lastCy, storage,
                                           worldFolder, saveBatchId));

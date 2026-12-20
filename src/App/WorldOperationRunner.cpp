@@ -2,11 +2,13 @@
 #include "App/Core.h"
 #include "App/Platform/Log.h"
 #include "App/SaveFailurePolicy.h"
+#include "World/IO/WorldFileDurability.h"
 #include "Core/Progress/ProgressTypes.h"
 #include "Core/StallTimer.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/RuntimeTuning.h"
 #include "World/Core/World.h"
+#include "World/IO/ChunkStorageService.h"
 #include "World/Core/WorldLoadDiagnostics.h"
 #include "World/Diagnostics/EnterLitDiagnostics.h"
 #include "World/Mesh/WorldMeshService.h"
@@ -177,14 +179,23 @@ bool UWorldOperationRunner::TickSave(IUProgressSink &sink, int budget,
     SaveRetryAt = {};
     World.BeginCooperativeSave(folder, resume_streaming);
   }
-  if (!World.TickCooperativeSave(sink, budget))
-    return false;
+  {
+    // Explicit and exit saves flush every terrain file they write; autosave
+    // (UWindowManager) and streaming unloads keep cached terrain writes.
+    const ScopedDurableTerrainWrites durable_terrain;
+    if (!World.TickCooperativeSave(sink, budget))
+      return false;
+  }
   if (World.GetCooperativeSaveError().empty())
     return true;
 
   if (!Request.retryTransientSave ||
-      SaveFailureNeedsNewLocation(World.GetCooperativeSaveErrorCode()))
+      SaveFailureNeedsNewLocation(World.GetCooperativeSaveErrorCode()) ||
+      World.GetCooperativeSaveErrorCode() == std::errc::invalid_argument ||
+      World.IsCooperativeSaveBlockedByUnreadableTerrain())
   {
+    // Unreadable terrain needs the player's quarantine decision: retrying
+    // alone would block this save (and every later one) forever.
     SaveFailure = true;
     Fail(World.GetCooperativeSaveError(), sink);
     return true;
@@ -246,8 +257,12 @@ bool UWorldOperationRunner::TickRelocation(IUProgressSink &sink, int budget)
       sink.Report("move", -1.f, "Preparing to move the world...");
       return false;
     }
-    if (!World.TickCooperativeStagedSave(sink, budget, *Relocation))
-      return false;
+    {
+      // Moving a world is an explicit save: flush every file it writes.
+      const ScopedDurableTerrainWrites durable_terrain;
+      if (!World.TickCooperativeStagedSave(sink, budget, *Relocation))
+        return false;
+    }
     if (!World.GetCooperativeSaveError().empty())
     {
       const auto error = World.GetCooperativeSaveErrorCode();
@@ -310,13 +325,27 @@ bool UWorldOperationRunner::TickWorldOp(IUProgressSink &sink, int chunkBudget)
     }
     if (!World.HasActiveCooperativeOperation())
     {
+      // Refuse a newer save before anything reads or repairs it.
+      const auto unsupported = UChunkStorageService::DescribeUnsupportedStorageFormat(folder);
+      if (!unsupported.empty())
+      {
+        Fail(unsupported, sink);
+        return true;
+      }
       World.BeginCooperativeLoad(folder);
     }
-    if (World.TickCooperativeLoad(sink, budget))
+    try
     {
+      return World.TickCooperativeLoad(sink, budget);
+    }
+    catch (const std::runtime_error &error)
+    {
+      // Recovery and block-table failures must not continue with guessed
+      // terrain or escape into the desktop event loop.
+      World.CancelCooperativeOperation();
+      Fail(error.what(), sink);
       return true;
     }
-    return false;
   }
   case WorldRunnerOp::Create:
   {
@@ -659,12 +688,20 @@ bool UWorldOperationRunner::Tick(IUProgressSink &sink, int chunkBudgetPerFrame)
     return false;
 
   case Stage::PreReplaceTerrain:
-    if (Request.op == WorldRunnerOp::SaveThenLoad &&
-        !Core.IsWorldFolderAvailable(PendingWorldName))
+    if (Request.op == WorldRunnerOp::SaveThenLoad)
     {
-      World.ResumeAfterSessionSave();
-      Fail("The saved world folder is unavailable.", sink);
-      return true;
+      // Reject a newer world before releasing the previous session or
+      // changing the active save folder. Recheck at actual load as well.
+      const auto refusal = Core.IsWorldFolderAvailable(PendingWorldName)
+          ? UChunkStorageService::DescribeUnsupportedStorageFormat(
+                Core.WorldFolderPath(PendingWorldName).string())
+          : "The saved world folder is unavailable.";
+      if (!refusal.empty())
+      {
+        World.ResumeAfterSessionSave();
+        Fail(refusal, sink);
+        return true;
+      }
     }
     sink.Report("teardown", 0.05f, "Clearing previous world...");
     if (!World.TryAbandonTerrainForWorldReplace())

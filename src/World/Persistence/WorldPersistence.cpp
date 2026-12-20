@@ -30,6 +30,7 @@
 #include "World/Core/World.h"
 #include "World/Diagnostics/JobStageTrace.h"
 #include "World/IO/AtomicWorldFile.h"
+#include "World/IO/BlockIdTable.h"
 #include "World/IO/TerrainSliceLoad.h"
 #include "World/IO/ColumnLightFlagReader.h"
 #include "World/IO/ColumnLightFlagsWriter.h"
@@ -355,6 +356,7 @@ void UWorldPersistence::SetWorldFolderPath(const std::string &path)
       ChunkStorage->ClearColumnSavePending(pending.first);
   PendingAsyncColumnSaveSlices.clear();
   WorldFolderPath = path;
+  BoundBlockCatalog.reset();
   WorldMetadataRetryAt = {};
   ReadFailureEditCell.reset();
   ReadFailureRecoverySaveDemand.reset();
@@ -709,7 +711,7 @@ uint64_t UWorldPersistence::WriteSessionLightFlags(const std::string &folder)
   std::array<char, kFlagRowBufferBytes> row;
   const auto error = WriteWorldFileAtomically(path, [&](std::ostream &file) {
     StreamColumnLightFlags(file, LightCompleteColumns, escaped_signature, row);
-  });
+  }, WorldFileDurability::Flushed);
   if (error)
     throw std::filesystem::filesystem_error("Cannot save column light metadata", path, error);
   return LightCompleteRevision;
@@ -5679,11 +5681,20 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
 
       if (pending_it->second.Complete())
       {
+        // Every slice is on disk: retire the column commit record. A record
+        // that cannot be removed keeps the save unacknowledged for a retry.
+        std::error_code commit_error;
+        const bool committed = pending_it->second.Succeeded() &&
+            (!pending_it->second.WritesSlices() ||
+             ChunkStorage->CompleteColumnCommit(save.worldFolder, save.groundCoord, &commit_error));
+        if (commit_error)
+          LogWorldColumnSave("commit_record_retire_failed", save.groundCoord,
+                             "error=" + commit_error.message(), true);
         if (auto receipt = UnloadSaveReceipts.find(save.groundCoord);
             receipt != UnloadSaveReceipts.end() && receipt->second.batch == save.saveBatchId)
         {
           receipt->second.complete = true;
-          receipt->second.success = pending_it->second.Succeeded();
+          receipt->second.success = committed;
           TraceSaveDifferences("stamp_at_ack", world.BlockWorld.GetChunkManager(),
                                save.groundCoord, receipt->second.stamp, save.saveBatchId);
           if (receipt->second.success && world.Streaming && world.Streaming->GetStreamer())
@@ -6251,7 +6262,7 @@ bool UWorldPersistence::TrySaveTerrainColumnForUnload(UWorld &world,
 {
   NoteTerrainIoWorld(world);
   ground.y = 0;
-  if (!world.BlockRegistry || !ChunkStorage ||
+  if (!world.BlockRegistry || !ChunkStorage || world.IsTerrainColumnQuarantined(ground) ||
       world.BlockWorld.GetChunkManager().HasUnresolvedTerrainColumnRead(ground))
     return false;
   const auto &settings = world.GetProceduralSettings();
@@ -6367,6 +6378,8 @@ bool UWorldPersistence::RequestAsyncTerrainColumnSave(UWorld &world,
   {
     ground_coord.y = 0;
   }
+  if (world.IsTerrainColumnQuarantined(ground_coord))
+    return false;
   if (world.BlockWorld.GetChunkManager().HasUnresolvedTerrainColumnRead(
           ground_coord))
   {
@@ -6395,6 +6408,8 @@ bool UWorldPersistence::RequestAsyncTerrainColumnSave(UWorld &world,
                        "world_folder=" + WorldFolderPath, true);
     return false; // Incompleteness is never deletion authority.
   }
+  if (!PrepareStreamingBlockTable(world, ground_coord))
+    return false;
   const int min_cy = FloorDiv(min_height, CHUNK_SIZE);
   const int max_cy = FloorDiv(max_height, CHUNK_SIZE);
   const auto disk_index_started = std::chrono::steady_clock::now();
@@ -6423,6 +6438,13 @@ bool UWorldPersistence::RequestAsyncTerrainColumnSave(UWorld &world,
   highest_to_save = field_only ? -1 : std::clamp(highest_to_save, min_cy, max_cy);
   const int save_count = highest_to_save - first_cy + 1;
   const int stale_slice_count = field_only ? 0 : max_cy - highest_to_save;
+  // New slice files (a first save or a taller column) need the column commit
+  // record on disk first; the I/O job of each such slice ensures it, so the
+  // main thread performs no file I/O here.
+  const int commit_record_top =
+      !field_only && (highest_on_disk == kNoChunkSliceOnDisk || highest_to_save > highest_on_disk)
+          ? highest_on_disk
+          : (std::numeric_limits<int>::max)();
   auto credit = AsyncChunkIo->ReserveTerrainWrites(
       static_cast<size_t>(save_count) + 1 + (stale_slice_count > 0));
   if (!credit)
@@ -6460,7 +6482,7 @@ bool UWorldPersistence::RequestAsyncTerrainColumnSave(UWorld &world,
     ChunkStorage->MarkColumnSavePendingForIo(ground_coord,*AsyncChunkIo,credit);
     AsyncChunkIo->QueueTerrainColumnSave(std::move(credit), ground_coord,
         first_cy, highest_to_save, max_cy, *ChunkStorage, WorldFolderPath,
-        world.BlockWorld, std::move(light), batch_id);
+        world.BlockWorld, std::move(light), batch_id, commit_record_top);
   }
   catch (...)
   {
@@ -6999,6 +7021,9 @@ bool UWorldPersistence::SaveTerrainColumn(glm::ivec3 ground_coord,
                        "world_folder=" + WorldFolderPath, true);
     return false;
   }
+  if (WorldContext && (WorldContext->IsTerrainColumnQuarantined(ground_coord) ||
+                       !PrepareStreamingBlockTable(*WorldContext, ground_coord)))
+    return false;
   return ChunkStorage->SaveTerrainColumn(ground_coord, block_world, WorldFolderPath,
                                   registry, max_height, min_height);
 }
@@ -7323,7 +7348,8 @@ void UWorldPersistence::SaveUsers(UWorld &world, const std::string &file_name)
   const auto text = objects.dump(4);
   std::error_code failure;
   if (!world.GetChunkStorage().WriteBytesAtomically(
-          file_name, std::vector<uint8_t>(text.begin(), text.end()), &failure))
+          file_name, std::vector<uint8_t>(text.begin(), text.end()), &failure,
+          WorldFileDurability::Flushed))
     throw std::filesystem::filesystem_error(
         "Cannot save user ownership snapshot", file_name, failure);
 }
@@ -7600,6 +7626,113 @@ std::error_code UWorldPersistence::TickWorldMetadataSave(
   }
 }
 
+namespace
+{
+std::vector<std::pair<BlockId, std::string>> RuntimeBlockNames(const UBlockRegistry &registry)
+{
+  std::vector<std::pair<BlockId, std::string>> names;
+  if (const auto catalog = registry.GetDefinitionsCatalogSnapshot())
+  {
+    names.reserve(catalog->ById.size());
+    for (const auto &[id, definition] : catalog->ById)
+      if (id != BLOCK_AIR && !definition.Name.empty())
+        names.emplace_back(id, definition.Name);
+  }
+  std::sort(names.begin(), names.end());
+  return names;
+}
+
+std::error_code WriteBlockIdTable(const std::string &folder, const BlockIdTable &table)
+{
+  const auto text = table.ToJson();
+  // Chunk files written after this point use these disk ids: flush first.
+  return WriteWorldFileBytesAtomically(std::filesystem::path(folder) / BlockIdTable::kFileName,
+                                       text.data(), text.size(), WorldFileDurability::Flushed);
+}
+} // namespace
+
+void UWorldPersistence::ResetBlockIdTable()
+{
+  BoundBlockCatalog.reset();
+  if (!ChunkStorage || !ChunkStorage->GetSettings().blockIdRemap)
+    return;
+  auto settings = ChunkStorage->GetSettings();
+  settings.blockIdRemap.reset();
+  ChunkStorage->SetSettings(settings);
+}
+
+void UWorldPersistence::ApplyBlockIdTable(UWorld &world)
+{
+  BindBlockIdTable(world, WorldFolderPath, false);
+}
+
+void UWorldPersistence::PrepareBlockIdTableForSave(UWorld &world, const std::string &folder)
+{
+  BindBlockIdTable(world, folder, true);
+}
+
+bool UWorldPersistence::PrepareStreamingBlockTable(UWorld &world, glm::ivec3 column)
+{
+  try
+  {
+    PrepareBlockIdTableForSave(world, WorldFolderPath);
+    return true;
+  }
+  catch (const std::runtime_error &error)
+  {
+    LogWorldColumnSave("blocked_block_table", column, error.what(), true);
+    return false;
+  }
+}
+
+void UWorldPersistence::BindBlockIdTable(UWorld &world, const std::string &folder, bool saving)
+{
+  if (!ChunkStorage || !world.BlockRegistry || folder.empty())
+    return;
+  const auto path = std::filesystem::path(folder) / BlockIdTable::kFileName;
+  const auto catalog = world.BlockRegistry->GetDefinitionsCatalogSnapshot();
+  std::optional<BlockIdTable> stored;
+  std::error_code ec;
+  if (std::filesystem::exists(path, ec))
+  {
+    // Re-resolve when a runtime overlay replaced the immutable catalog.
+    if (saving && folder == WorldFolderPath && catalog && BoundBlockCatalog.lock() == catalog)
+      return;
+    std::ifstream input(path, std::ios::binary);
+    const std::string text((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
+    stored = BlockIdTable::FromJson(text);
+    if (!stored)
+      throw BlockIdTableError("Cannot read the world's block ID table. "
+                               "Check block_ids.json or restore a backup.");
+  }
+  else if (ec)
+    throw std::filesystem::filesystem_error("Cannot check the world block table", path, ec);
+  else if (saving && ChunkStorage->GetSettings().blockIdRemap)
+    throw BlockIdTableError("The world block ID table disappeared during this session.");
+  UBlockRegistry &registry = *world.BlockRegistry;
+  const auto resolution = ResolveBlockIdTable(
+      stored, RuntimeBlockNames(registry),
+      [&registry](const std::string &name) { return registry.GetIdByTypeName(name); });
+  // The remap is usable only after its complete disk ID table is durable.
+  // Leave legacy worlds untouched until the first save.
+  if ((stored || saving) && resolution.table_changed)
+    if (const auto error = WriteBlockIdTable(folder, resolution.table))
+      throw std::filesystem::filesystem_error("Cannot update the world block table", path, error);
+  auto settings = ChunkStorage->GetSettings();
+  if (settings.blockIdRemap != resolution.remap)
+  {
+    settings.blockIdRemap = resolution.remap;
+    ChunkStorage->SetSettings(settings);
+  }
+  if (folder == WorldFolderPath)
+    BoundBlockCatalog = catalog;
+  if (resolution.remap)
+    CubatariumLogInfo("BlockIds", "block catalog differs from the world's block table: remapped=" +
+                                      std::to_string(resolution.remapped_ids) + " placeholders=" +
+                                      std::to_string(resolution.placeholder_ids) + " added=" +
+                                      std::to_string(resolution.added_ids));
+}
+
 void UWorldPersistence::SuspendWorldMetadataSave() noexcept
 {
   WorldMetadataRetryAt = std::chrono::steady_clock::time_point::max();
@@ -7688,7 +7821,8 @@ void UWorldPersistence::SaveWorldData(UWorld &world,
   const auto text = world_data.dump(4);
   std::error_code failure;
   if (!world.GetChunkStorage().WriteBytesAtomically(
-          file_name, std::vector<uint8_t>(text.begin(), text.end()), &failure))
+          file_name, std::vector<uint8_t>(text.begin(), text.end()), &failure,
+          WorldFileDurability::Flushed))
     throw std::filesystem::filesystem_error(
         "Cannot save world metadata", file_name, failure);
   // This writer serializes the current world synchronously. A current-folder

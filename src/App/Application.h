@@ -89,6 +89,8 @@ class UApplication : public IUGuiMenuHost
   friend struct ApplicationScheduleShowMenuAction;
   friend struct ApplicationChooseSaveFolderAction;
   friend struct ApplicationScheduleChooseSaveFolderAction;
+  friend struct ApplicationQuarantineTerrainAction;
+  friend struct ApplicationScheduleQuarantineTerrainAction;
   friend struct ApplicationShutdownCompleteAction;
   friend struct ApplicationOperationSourceProbe;
   friend class UDeathScreen;
@@ -271,6 +273,9 @@ private:
   void ShowWorldProgressScreen();
   void InstallSaveRecoveryActions();
   void ChooseSaveFolder();
+  /// Save-failure choice for terrain that cannot be read: quarantine it, then
+  /// retry the save for everything else.
+  void QuarantineUnreadableTerrainAndSave();
   void TickWorldMetadataSave(std::chrono::steady_clock::time_point now);
   void ShowMainMenu();
   void SaveActiveWorldIfNeeded();

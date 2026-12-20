@@ -530,9 +530,36 @@ void UApplication::InstallSaveRecoveryActions()
   if (WorldSessionActive)
     choose = ApplicationScheduleChooseSaveFolderAction{this};
 #endif
+  std::function<void()> quarantine;
+  if (WorldSessionActive && World && World->IsCooperativeSaveBlockedByUnreadableTerrain())
+    quarantine = ApplicationScheduleQuarantineTerrainAction{this};
   ProgressScreen->SetFailureActions(ApplicationScheduleRetrySaveAction{this},
-                                    ApplicationScheduleShowMenuAction{this}, std::move(choose));
+                                    ApplicationScheduleShowMenuAction{this}, std::move(choose),
+                                    std::move(quarantine));
   ProgressScreen->ApplySnapshot(ProgressSink.Get());
+}
+
+void UApplication::QuarantineUnreadableTerrainAndSave()
+{
+  if (!World || !WorldSessionActive || State != AppState::MainMenu || !ProgressScreen ||
+      GuiContext->GetScreen() != ProgressScreen)
+    return;
+  std::string folder;
+  std::string error;
+  const size_t columns = World->QuarantineUnreadableTerrainColumns(&folder, &error);
+  if (!columns)
+  {
+    CubatariumLogError("Save", "Could not quarantine unreadable terrain: " + error);
+    ShowFatalSaveFailure("The damaged area could not be moved to the quarantine folder. "
+                         "Your latest changes remain in memory.");
+    return;
+  }
+  CubatariumLogInfo("Save", "Quarantined " + std::to_string(columns) +
+                                " unreadable terrain column(s) into " + folder);
+  WorldRunnerRequest retry;
+  retry.op = WorldRunnerOp::Save;
+  retry.saveConfigAfter = false;
+  BeginWorldOperation(std::move(retry));
 }
 
 void UApplication::ChooseSaveFolder()
@@ -612,9 +639,28 @@ void UApplication::OnWorldOperationFinished()
     {
       World->SetEnterSessionPhase(EnterSessionPhase::None);
     }
-    ShowMainMenu();
+    // A previous session may still be resumable after a failed preflight.
+    // Once its terrain was abandoned, closing the window must never save
+    // old player data into the folder that failed to load.
+    if (WorldOpRunner && WorldOpRunner->FailedAfterLoadSwitch())
+    {
+      WorldSessionActive = false;
+      if (World)
+        World->SuspendWorldMetadataSave();
+    }
     State = AppState::MainMenu;
     WorldOpOnComplete = nullptr;
+    if (ProgressScreen && WorldOpRunner && !WorldOpRunner->ErrorMessage().empty())
+    {
+      ProgressSink.Begin(WorldOperationKind::Load);
+      ProgressSink.End(false, WorldOpRunner->ErrorMessage());
+      ProgressScreen->SetFailureActions({}, ApplicationScheduleShowMenuAction{this});
+      ProgressScreen->ApplySnapshot(ProgressSink.Get());
+      FreeCursor = true;
+      SyncCursorVisibility();
+    }
+    else
+      ShowMainMenu();
     return;
   }
 

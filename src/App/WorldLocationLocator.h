@@ -68,7 +68,7 @@ inline void WriteWorldLocator(const std::filesystem::path &config,
                               {"folder", location.u8string()}};
   const auto error = WriteWorldFileAtomically(file, [&](std::ostream &output) {
     output << record.dump();
-  });
+  }, WorldFileDurability::Flushed);
   if (error)
     throw std::filesystem::filesystem_error("Cannot update the game's saved world locations",
                                             file, error);

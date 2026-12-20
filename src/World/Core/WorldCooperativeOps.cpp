@@ -1015,7 +1015,7 @@ bool UWorldCooperativeSession::CanCommitStagedSave(const UWorld &world) const
     return false;
 
   const auto &manager = world.BlockWorld.GetChunkManager();
-  if (manager.GetUnresolvedTerrainColumnRead())
+  if (world.GetSaveBlockingUnresolvedTerrainColumn())
     return false;
   for (const auto &[ground, stamp] : Save.WrittenColumns)
     if (!stamp.Covers(ground, Save.MinY, Save.MaxY) || !stamp.Matches(manager))
@@ -1023,12 +1023,13 @@ bool UWorldCooperativeSession::CanCommitStagedSave(const UWorld &world) const
   const int min_cy = FloorDiv(Save.MinY, CHUNK_SIZE);
   const int max_cy = FloorDiv(Save.MaxY, CHUNK_SIZE);
   for (const auto &modified : world.ModifiedChunks)
-    if (modified.y < min_cy || modified.y > max_cy ||
-        !Save.WrittenColumns.count({modified.x, 0, modified.z}))
+    if (!world.IsTerrainColumnQuarantined(modified) &&
+        (modified.y < min_cy || modified.y > max_cy ||
+         !Save.WrittenColumns.count({modified.x, 0, modified.z})))
       return false;
   bool all_current_columns_written = true;
   manager.ForEachTerrainDataColumn([&](glm::ivec3 ground) {
-    if (!Save.WrittenColumns.count(ground) &&
+    if (!world.IsTerrainColumnQuarantined(ground) && !Save.WrittenColumns.count(ground) &&
         IsSessionTerrainColumnSaveCandidate(world, ground, Save.MaxY, Save.MinY))
       all_current_columns_written = false;
   });
@@ -1187,6 +1188,9 @@ CooperativeTerrainBounds UWorldCooperativeSession::GetTerrainColumnBounds(
 
 void UWorldCooperativeSession::ScanSaveChunkCoords(UWorld &world)
 {
+  // Both ordinary and staged saves enter here before the first slice.
+  if (world.Persistence)
+    world.Persistence->PrepareBlockIdTableForSave(world, FolderPath);
   Save.SaveChunkCoords.clear();
   Save.WrittenColumns.clear();
   Save.MinY = world.ProceduralTemplate.MinHeight;
@@ -1212,7 +1216,9 @@ void UWorldCooperativeSession::ScanSaveChunkCoords(UWorld &world)
   Save.SaveChunkCoords.reserve(grounds.size());
   for (const glm::ivec3 &ground : grounds)
   {
-    Save.SaveChunkCoords.push_back(ground);
+    // Quarantined columns have no files left and no complete resident data.
+    if (!world.IsTerrainColumnQuarantined(ground))
+      Save.SaveChunkCoords.push_back(ground);
   }
 }
 
@@ -1974,6 +1980,10 @@ try
     world.RefreshBlockRegistry();
     UWorldItemSystem::Instance().ReconcileOwnership(world);
     world.GetChunkStorage().ApplyStorageMarkerFromDisk(FolderPath);
+    // The catalog is final (RefreshBlockRegistry above) and nothing has been
+    // decoded yet: bind the world's block id table before ScanChunks.
+    if (world.Persistence)
+      world.Persistence->ApplyBlockIdTable(world);
     Spatial.SpatialStreamingLoad =
         world.IsStreamingEnabled() && world.HasPersistedSave;
     const int64_t spatial_radius=int64_t(world.RenderDistanceChunks)+1;
@@ -2208,13 +2218,17 @@ try
     manager.ForEachTerrainDataColumn(
         [&](glm::ivec3 ground)
         {
-          if (!Save.WrittenColumns.count(ground) &&
+          if (!world.IsTerrainColumnQuarantined(ground) && !Save.WrittenColumns.count(ground) &&
               IsSessionTerrainColumnSaveCandidate(world, ground, Save.MaxY,
                                            Save.MinY))
             world.ModifiedChunks.insert(
                 {ground.x, FloorDiv(Save.MinY, CHUNK_SIZE), ground.z});
         });
-    if (!ResumeStreamingAfterSave && !world.ModifiedChunks.empty())
+    // Quarantine preserves its dirty entries in memory, but they no longer
+    // cause an endless save retry when leaving or relocating this world.
+    const bool pending_edits = std::any_of(world.ModifiedChunks.begin(), world.ModifiedChunks.end(),
+        [&world](glm::ivec3 cell) { return !world.IsTerrainColumnQuarantined(cell); });
+    if (!ResumeStreamingAfterSave && pending_edits)
     {
       FailSave(world, sink,
                "New changes arrived while saving. Save again before leaving.");
@@ -2229,7 +2243,7 @@ try
     Active = false;
     CubatariumLogInfo("Save", "save_metadata end");
     Report(sink, "done", 1.f,
-           world.ModifiedChunks.empty()
+           !pending_edits
                ? "World saved."
                : "Save finished. New changes remain to be saved.");
     break;
@@ -2271,7 +2285,7 @@ catch (const std::bad_alloc &error)
 {
   // An unresolved read still owns this Save Init retry. Keep it silent even
   // if the enclosing tick's timing/progress diagnostics also cannot allocate.
-  if(Kind==WorldCoopKind::Save&&CurrentPhase==Phase::Init&&world.BlockWorld.GetChunkManager().GetUnresolvedTerrainColumnRead())
+  if(Kind==WorldCoopKind::Save&&CurrentPhase==Phase::Init&&world.GetSaveBlockingUnresolvedTerrainColumn())
     return false;
   if(Kind!=WorldCoopKind::Save)throw;
   SaveFailureCode = std::make_error_code(std::errc::io_error);
@@ -2293,6 +2307,7 @@ void UWorldCooperativeSession::HandlePhaseInit(UWorld &world,
   if (Kind == WorldCoopKind::Load)
   {
     world.SetWorldFolderPath(FolderPath);
+    world.ClearQuarantinedTerrainColumns();
     world.ClearSpawnAreaPreparedByCooperativeLoad();
     world.SetLightingRelightDeferred(true);
     world.SetLightingSkylightBulkComplete(false);
@@ -2310,6 +2325,21 @@ void UWorldCooperativeSession::HandlePhaseInit(UWorld &world,
     world.ModifiedChunks.clear();
     world.MovementDiagHistory.clear();
     ChunksFileName = FolderPath + "/chunks.json";
+    if (const auto unsupported = UChunkStorageService::DescribeUnsupportedStorageFormat(FolderPath);
+        !unsupported.empty())
+      throw std::runtime_error(unsupported); // Callers outside the runner.
+    {
+      // Roll back column writes a crash interrupted before any terrain read.
+      const auto recovery = world.GetChunkStorage().RecoverUncommittedColumns(FolderPath);
+      if (recovery.columns || recovery.other_files)
+        CubatariumLogInfo("Load", "recovered_uncommitted_columns columns=" +
+                                      std::to_string(recovery.columns) + " slices=" +
+                                      std::to_string(recovery.slices) + " quarantine=" +
+                                      recovery.quarantine_folder);
+      if (!recovery.first_error.empty())
+        throw std::runtime_error("Cannot safely recover an interrupted terrain save. " +
+                                 recovery.first_error);
+    }
     world.HasPersistedSave = UWorld::HasPersistedTerrainOnDisk(FolderPath);
     world.AllowProceduralFill = !world.HasPersistedSave;
     CurrentPhase = Phase::Metadata;
@@ -2317,12 +2347,43 @@ void UWorldCooperativeSession::HandlePhaseInit(UWorld &world,
   }
   else if (Kind == WorldCoopKind::Save)
   {
-    if (const auto blocked =
-            world.BlockWorld.GetChunkManager().GetUnresolvedTerrainColumnRead())
+    if (const auto blocked = world.GetSaveBlockingUnresolvedTerrainColumn())
     {
       if (!StagedSaveSource.empty())
       {
         FailSave(world, sink, "Some terrain in the current save could not be read.");
+        return;
+      }
+      // Re-reading below runs every tick. When the same column keeps failing,
+      // stop and let the player quarantine it instead of blocking all saves.
+      const auto now = std::chrono::steady_clock::now();
+      if (!Save.HasUnreadableColumn || Save.UnreadableColumn != *blocked)
+      {
+        Save.HasUnreadableColumn = true;
+        Save.UnreadableColumn = *blocked;
+        Save.UnreadableAttempts = 0;
+        Save.UnreadableSince = now;
+      }
+      if (++Save.UnreadableAttempts >= kUnreadableTerrainSaveAttempts &&
+          now - Save.UnreadableSince >= std::chrono::seconds(kUnreadableTerrainSaveSeconds))
+      {
+        // The player can consent to this one column only. Fence its old
+        // readers and writers before presenting the choice.
+        if (world.Persistence && !world.Persistence->AbortAsyncChunkIoFor(
+                world, std::chrono::milliseconds(0), ChunkIoDrainIntent::SessionSave))
+        {
+          ReportSaveIoWait(world, sink);
+          return;
+        }
+        if (!world.BlockWorld.GetChunkManager().HasUnresolvedTerrainColumnRead(*blocked))
+          return;
+        SaveFailureCode = MakeUnreadableTerrainSaveError();
+        FailSave(world, sink,
+                 "Saved terrain near block (" + std::to_string(blocked->x * CHUNK_SIZE) + ", " +
+                     std::to_string(blocked->z * CHUNK_SIZE) +
+                     ") could not be read. Quarantine this column to save the rest of the world. "
+                     "Its files will be kept in the quarantine folder. Unsaved edits in this "
+                     "column will be lost on exit.");
         return;
       }
       // Keep the original world/folder and local edits alive while retrying.
@@ -2410,6 +2471,9 @@ void UWorldCooperativeSession::HandlePhaseInit(UWorld &world,
   else
   {
     world.ClearCreaturesAndUsers();
+    if (world.Persistence)
+      world.Persistence->ResetBlockIdTable(); // A new world's ids are the runtime ids.
+    world.ClearQuarantinedTerrainColumns();
     world.SetLightingRelightDeferred(true);
     world.BlockWorldReady = false;
     world.HasPersistedSave = false;

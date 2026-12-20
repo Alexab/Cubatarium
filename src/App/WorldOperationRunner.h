@@ -65,6 +65,10 @@ public:
   bool Succeeded() const { return Success; }
   const std::string &ErrorMessage() const { return Error; }
   bool HasSaveFailure() const { return SaveFailure; }
+  bool FailedAfterLoadSwitch() const
+  {
+    return CurrentStage == Stage::Failed && PendingWorldOp == WorldRunnerOp::Load;
+  }
   bool ShouldEnterGame() const { return Request.enterGameAfter; }
   bool ShouldCloseApplication() const
   {

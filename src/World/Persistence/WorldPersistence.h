@@ -180,6 +180,14 @@ public:
   void SaveUsers(UWorld &world, const std::string &file_name);
   void LoadWorldData(UWorld &world, const std::string &file_name);
   void SaveWorldData(UWorld &world, const std::string &file_name);
+  /// World load, once the final block catalog is known and before any chunk
+  /// decode: resolves block_ids.json against the catalog and installs a
+  /// disk<->runtime remap only when they differ.
+  void ApplyBlockIdTable(UWorld &world);
+  /// New worlds: runtime ids are the disk ids.
+  void ResetBlockIdTable();
+  /// Publish all disk IDs before any synchronous or asynchronous terrain write.
+  void PrepareBlockIdTableForSave(UWorld &world, const std::string &folder);
   void RequestWorldMetadataSave() noexcept;
   std::error_code TickWorldMetadataSave(UWorld &world, std::chrono::steady_clock::time_point now);
   void SuspendWorldMetadataSave() noexcept;
@@ -494,6 +502,9 @@ private:
   // Storage outlives AsyncChunkIo's worker pool: warmup jobs retain its
   // reference until the pool joins during destruction.
   std::unique_ptr<UChunkStorageService> ChunkStorage;
+  std::weak_ptr<const BlockDefinitionCatalog> BoundBlockCatalog;
+  void BindBlockIdTable(UWorld &world, const std::string &folder, bool saving);
+  bool PrepareStreamingBlockTable(UWorld &world, glm::ivec3 column);
   std::unique_ptr<UAsyncChunkIO> AsyncChunkIo;
   bool DiskIndexWarmupPending{false};
   std::unordered_map<glm::ivec3, PendingAsyncColumnLoadState, IVec3Hash>

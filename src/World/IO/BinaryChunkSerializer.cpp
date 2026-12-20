@@ -1,4 +1,5 @@
 #include "World/IO/BinaryChunkSerializer.h"
+#include "World/IO/BlockIdTable.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "World/Chunks/Chunk.h"
@@ -169,7 +170,7 @@ UBinaryChunkSerializer::Serialize(glm::ivec3 chunkCoord, const UChunk &chunk,
   AppendI32(bytes, chunkCoord.z);
   AppendU16(bytes, palette.Count);
   for (uint16_t index = 0; index < palette.Count; ++index)
-    AppendU16(bytes, palette.Values[index]);
+    AppendU16(bytes, Remap ? Remap->ToDisk(palette.Values[index]) : palette.Values[index]);
   AppendU32(bytes, static_cast<uint32_t>(runs));
   VisitChunkRuns(data, [&](BlockId id, uint16_t length) {
     AppendU16(bytes, length);
@@ -299,6 +300,8 @@ UBinaryChunkSerializer::Deserialize(const std::vector<uint8_t> &bytes,
     size_t palette_entry = palette_start + size_t(paletteIdx) * 2;
     BlockId id = BLOCK_AIR;
     ReadU16(bytes, palette_entry, id);
+    if (Remap && !Remap->Decode(id, id))
+      return {};
     for (uint16_t i = 0; i < length; ++i)
     {
       if (id != BLOCK_AIR)

@@ -201,8 +201,12 @@ void UWorldBlockPhysicsService::RetireBlockWork(std::optional<glm::ivec3> sectio
       DeferredBlockSections.erase(it->second);
       DeferredBlockBySection.erase(it);
     }
+    // Queued fluid cells belong to the retired terrain incarnation too.
+    FluidQueue.RemoveSection(*section);
     return;
   }
+  FluidQueue.Clear();
+  FluidQueue.SetBudgets(Budgets);
   BlockQueue.Clear();
   DeferredBlockSections.clear();
   decltype(DeferredBlockBySection){}.swap(DeferredBlockBySection);
