@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/Streaming/ColumnFlowScheduler.h"
 #include "World/Streaming/ColumnFlowExecutor.h"
 #include "World/Streaming/ColumnRenderablePolicy.h"
@@ -13,16 +14,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 void TestTicketAdmission(bool original)
 {
@@ -95,7 +87,7 @@ int main(int argc, char **argv)
   if (argc == 2 && std::string_view(argv[1]) == "--admission-baseline")
   {
     TestTicketAdmission(true);
-    return gFails != 0;
+    return Expect.failures != 0;
   }
   TestTicketAdmission(false);
   UColumnFlowScheduler s;
@@ -474,9 +466,9 @@ int main(int argc, char **argv)
     Expect(map.size() == 2, "N06: map stores both negative-Z neighbors");
   }
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << gFails << " failures\n";
+    std::cerr << Expect.failures << " failures\n";
     return EXIT_FAILURE;
   }
   std::cout << "column_flow_scheduler_test: OK\n";

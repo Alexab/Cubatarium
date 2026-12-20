@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/Chunks/BlockQuery.h"
 #include "World/Streaming/ColumnRecord.h"
 #include "World/Streaming/ColumnRecordCoordinator.h"
@@ -10,16 +11,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 } // namespace
 
@@ -240,9 +232,9 @@ int main()
   UColumnRecordCoordinator::SetShadowStageDisagreeFocusN(0);
   UColumnRecordCoordinator::SetCutoverStage(ColumnCutoverStage::ShadowCompare);
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << gFails << " failures\n";
+    std::cerr << Expect.failures << " failures\n";
     return 1;
   }
   std::cout << "CruiseSoTPhaseTest OK\n";

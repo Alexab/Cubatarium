@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Lighting/GpuSkylightColumnSeed.h"
 #include "World/Lighting/LightUtil.h"
@@ -8,16 +9,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 } // namespace
 
@@ -63,9 +55,9 @@ int main()
              UnpackBlock(async_packed[static_cast<size_t>(li_air)]),
          "air block light from async");
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << "gpu_skylight_merge_test: " << gFails << " failures\n";
+    std::cerr << "gpu_skylight_merge_test: " << Expect.failures << " failures\n";
     return 1;
   }
   std::cout << "gpu_skylight_merge_test: ok\n";

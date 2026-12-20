@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Render/Camera/GpuPassRefreshPolicy.h"
 
 #include <cstdint>
@@ -34,16 +35,7 @@ struct FakeCache
   std::vector<FakeBatch> batches;
 };
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 size_t BuildRange(const FakeCache &cache, size_t begin, size_t end,
                   std::vector<DrawElementsIndirectCommand> &out)
@@ -113,9 +105,9 @@ int main()
   Expect(!GpuPassVisibleSetNeedsFullRebuild(ab_to_bc),
          "resident delta: partial overlap is incremental");
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << "mesh_gpu_store_mdi_test: " << gFails << " failures\n";
+    std::cerr << "mesh_gpu_store_mdi_test: " << Expect.failures << " failures\n";
     return 1;
   }
   std::cout << "mesh_gpu_store_mdi_test: ok\n";

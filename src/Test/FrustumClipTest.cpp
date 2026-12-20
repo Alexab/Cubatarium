@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Render/Camera/Frustum.h"
 
 #include <cstdlib>
@@ -6,15 +7,7 @@
 
 namespace
 {
-int gFails = 0;
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 } // namespace
 
 int main()
@@ -73,9 +66,9 @@ int main()
          "S8: far AABB rejected under tight far plane");
   Expect(tight.IntersectsChunkAABB(bmin, bmax, eye, 0.f),
          "S8: mid AABB still accepted under tight proj");
-  if (gFails)
+  if (Expect.failures)
   {
-    std::cerr << gFails << " failures\n";
+    std::cerr << Expect.failures << " failures\n";
     return EXIT_FAILURE;
   }
   std::cout << "frustum_clip_test: OK\n";

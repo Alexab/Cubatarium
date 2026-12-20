@@ -1,9 +1,11 @@
+#include "Test/TestSupport.h"
 #include "Render/Mesh/GpuGreedyFaceExtract.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "Test/GpuGreedyFaceStorageFixture.h"
 
 #include <cstdlib>
+#include <functional>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -12,16 +14,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 size_t Popcount32(uint32_t m)
 {
@@ -116,11 +109,11 @@ int main()
 
   // Parity: merged quad count is stable for uniform 2x2x2 stone.
   Expect(merged.size() <= faces.size(), "merge does not grow quad count");
-  gpu_face_storage_fixture::Run(registry, kHighIdStone, Expect);
+  gpu_face_storage_fixture::Run(registry, kHighIdStone, std::ref(Expect));
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << "gpu_greedy_face_extract_test: " << gFails << " failures\n";
+    std::cerr << "gpu_greedy_face_extract_test: " << Expect.failures << " failures\n";
     return 1;
   }
   std::cout << "gpu_greedy_face_extract_test: ok faces=" << faces.size()

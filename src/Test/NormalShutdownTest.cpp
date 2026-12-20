@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Core/Jobs/JobThreadPool.h"
 
 #include <atomic>
@@ -8,16 +9,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 } // namespace
 
@@ -54,9 +46,9 @@ int main()
            "cancel + idle before destroy");
   }
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << gFails << " test(s) failed\n";
+    std::cerr << Expect.failures << " test(s) failed\n";
     return 1;
   }
   std::cout << "NormalShutdownTest: PASS\n";

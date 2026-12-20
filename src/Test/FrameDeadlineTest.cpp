@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Core/FrameDeadline.h"
 
 #include <chrono>
@@ -7,16 +8,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 } // namespace
 
@@ -57,9 +49,9 @@ int main()
          "fresh budget: secondary scan allowed");
   deadline.SetMaxCriticalUnitMs(0.0);
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << gFails << " test(s) failed\n";
+    std::cerr << Expect.failures << " test(s) failed\n";
     return 1;
   }
   std::cout << "FrameDeadlineTest: PASS\n";

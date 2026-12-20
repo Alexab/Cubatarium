@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "Render/Mesh/GpuFluidColumnScan.h"
@@ -12,16 +13,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 std::shared_ptr<cutum::UBlockDefinitionStorage> MakeDefinitions()
 {
@@ -103,9 +95,9 @@ int main()
   SetPreferGpuFluidColumnScan(false);
   ResetFluidSurfacePackReuseCache();
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << "fluid_surface_pack_reuse_test: " << gFails << " failures\n";
+    std::cerr << "fluid_surface_pack_reuse_test: " << Expect.failures << " failures\n";
     return 1;
   }
   std::cout << "fluid_surface_pack_reuse_test: ok\n";

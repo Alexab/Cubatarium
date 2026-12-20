@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Render/Backend/RenderBackendCaps.h"
 #include "Render/Backend/DesktopCompute.h"
 #include "Render/Backend/RenderBackendFactory.h"
@@ -9,7 +10,7 @@
 namespace
 {
 
-int gFails = 0;
+cutum::test::Expectations Expect;
 
 struct CpuOverrideScope
 {
@@ -26,15 +27,6 @@ struct CpuOverrideScope
   }
   ~CpuOverrideScope() { Set(present ? previous.c_str() : nullptr); }
 };
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
 
 } // namespace
 
@@ -204,9 +196,9 @@ int main()
     Expect(!PreferGpuLightingSeed(caps), "no ssbo → cpu seed");
   }
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << "render_backend_factory_test: " << gFails << " failures\n";
+    std::cerr << "render_backend_factory_test: " << Expect.failures << " failures\n";
     return 1;
   }
   std::cout << "render_backend_factory_test: ok\n";
