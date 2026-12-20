@@ -8526,9 +8526,8 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
 
   int queued_n = 0;
   bool queued_missing_mesh = false;
-  const auto pending_age_now = gpu_process_profile_sample
-                                   ? GpuProfileClock::now()
-                                   : GpuProfileClock::time_point{};
+  bool queued_overdue = false;
+  const auto pending_age_now = GpuProfileClock::now();
   auto age_ms = [&](GpuProfileClock::time_point since)
   {
     return since == GpuProfileClock::time_point{}
@@ -8585,6 +8584,8 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
       continue;
     }
     ++queued_n;
+    queued_overdue = queued_overdue ||
+                     MeshGpuPacketBudget::Overdue(pending.queuedAt, pending_age_now);
     queued_missing_mesh =
         queued_missing_mesh || !HasDrawableGreedyMesh(pending.coord);
   }
@@ -8609,8 +8610,9 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
   // Finish polling is opportunistic when a visible first mesh or saturated
   // output queue needs a kick. Keep part of this frame's GPU budget available
   // for that bounded progress kick.
+  const bool reserve_overdue_kick = queued_overdue && pipeline->HasFreeReadbackSlot();
   const double finish_budget_ms =
-      (reserve_missing_mesh_kick || output_queue_progress_kick) &&
+      (reserve_missing_mesh_kick || output_queue_progress_kick || reserve_overdue_kick) &&
               budget_ms > 0.0
           ? std::max(0.0, budget_ms - std::min(1.0, budget_ms * 0.5))
           : budget_ms;
@@ -9279,7 +9281,7 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
           StarveRemeshForHoles || ColumnLoadedNoMeshPressure_ > 0 ||
               VisibleBlackFocusPressure_ >= 20 || have_urgent_dark_repair,
           kick_debt_proxy) ||
-      output_queue_progress_kick;
+      output_queue_progress_kick || reserve_overdue_kick;
   if (force_kick_debt)
   {
     kick_cap = std::max(kick_cap, 1);
@@ -9294,53 +9296,31 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
     kick_cap = std::min(kick_cap, progress_kick_cap);
   }
   int debt_forced_kicks = 0;
-  auto find_prefer_queued = [&]()
-  {
-    if (have_urgent_dark_repair)
-    {
-      auto dark_repair_it =
-          std::find_if(PendingGpuApplies.begin(), PendingGpuApplies.end(),
-                       [&](const PendingGpuApply &p)
-                       {
-                         return p.phase == PendingGpuApply::Phase::Queued &&
-                                p.coord == urgent_dark_repair;
-                       });
-      if (dark_repair_it != PendingGpuApplies.end())
-      {
-        return dark_repair_it;
-      }
-    }
-    auto missing_it =
-        std::find_if(PendingGpuApplies.begin(), PendingGpuApplies.end(),
-                     [&](const PendingGpuApply &p)
-                     {
-                       return p.phase == PendingGpuApply::Phase::Queued &&
-                              !HasDrawableGreedyMesh(p.coord);
-                     });
-    if (missing_it != PendingGpuApplies.end())
-    {
-      return missing_it;
-    }
-    return std::find_if(PendingGpuApplies.begin(), PendingGpuApplies.end(),
-                        [](const PendingGpuApply &p)
-                        { return p.phase == PendingGpuApply::Phase::Queued; });
-  };
+  bool aged_replacement_kicked = false;
   const auto kick_pass_t0 = std::chrono::high_resolution_clock::now();
   while (kicked < kick_cap && processed < max_count && budget_left() &&
          pipeline->HasFreeReadbackSlot())
   {
     // Give the entry gate the same single progress slot as urgent visual
     // work. A queued replacement can be the last thing blocking entry.
-    auto queued_peek = find_prefer_queued();
-    const bool critical_missing = queued_peek != PendingGpuApplies.end() &&
-                                  !HasDrawableGreedyMesh(queued_peek->coord);
-    const bool critical_dark_repair = queued_peek != PendingGpuApplies.end() &&
-                                      have_urgent_dark_repair &&
-                                      queued_peek->coord == urgent_dark_repair;
+    auto queued_it = MeshGpuPacketBudget::NextQueued(
+        PendingGpuApplies.begin(), PendingGpuApplies.end(), pending_age_now,
+        queued_overdue && kicked == 0, have_urgent_dark_repair,
+        [&](const PendingGpuApply &p) { return p.coord == urgent_dark_repair; },
+        [&](const PendingGpuApply &p) { return !HasDrawableGreedyMesh(p.coord); });
+    if (queued_it == PendingGpuApplies.end())
+    {
+      gpu_profile_kick_stop_reason = "no_queued_item";
+      break;
+    }
+    const bool critical_missing = !HasDrawableGreedyMesh(queued_it->coord);
+    const bool critical_dark_repair = have_urgent_dark_repair &&
+                                      queued_it->coord == urgent_dark_repair;
+    const bool aged_replacement = kicked == 0 && !critical_missing && !critical_dark_repair &&
+        MeshGpuPacketBudget::Overdue(queued_it->queuedAt, pending_age_now);
     const bool debt_kick_quota = MeshGpuPacketBudget::ReserveFirstKick(
-        EnterGpuQuiesceDrain && queued_peek != PendingGpuApplies.end(),
-        force_kick_debt, critical_missing || critical_dark_repair ||
-                             output_queue_progress_kick,
+        EnterGpuQuiesceDrain, force_kick_debt,
+        critical_missing || critical_dark_repair || output_queue_progress_kick || aged_replacement,
         kicked);
     // Cost-class: do not start Kick if remaining budget < ~2ms unless this is
     // the reserved debt/output-progress submission.
@@ -9377,13 +9357,6 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
         break; // Finish-only remainder — avoid Kick counter-sync storm
       }
     }
-    auto queued_it = find_prefer_queued();
-    if (queued_it == PendingGpuApplies.end())
-    {
-      gpu_profile_kick_stop_reason = "no_queued_item";
-      break;
-    }
-
     bool dropped = false;
     const auto revision_profile_t0 = gpu_process_profile_sample
                                          ? GpuProfileClock::now()
@@ -9545,6 +9518,7 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
                         : PendingGpuApply::Phase::Kicked;
     pending.phaseSince = GpuProfileClock::now();
     pending.kick_notice_step = PendingGpuApply::KickNoticeStep::Stage;
+    aged_replacement_kicked |= aged_replacement;
     ++kicked;
     try { PendingGpuApplies.emplace_back(); }
     catch (const std::bad_alloc &)
@@ -9797,6 +9771,7 @@ int UChunkMeshCache::ProcessPendingGpuMeshes(UBlockWorld &world,
         << ",\"max_count\":" << max_count << ",\"budget_ms\":" << budget_ms
         << ",\"queued_begin\":" << queued_n
         << ",\"output_progress_kick\":" << (output_queue_progress_kick ? 1 : 0)
+        << ",\"aged_replacement_kicked\":" << (aged_replacement_kicked ? 1 : 0)
         << ",\"kick_cap\":" << kick_cap << ",\"finish_cap\":" << finish_cap
         << ",\"entry_drain\":" << (EnterGpuQuiesceDrain ? 1 : 0)
         << ",\"force_kick_debt\":" << (force_kick_debt ? 1 : 0)

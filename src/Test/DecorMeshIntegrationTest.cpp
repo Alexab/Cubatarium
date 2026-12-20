@@ -16806,6 +16806,59 @@ static void TestTerrainGpuBuffers(const char *path)
 }
 #endif
 
+static void TestGpuQueueAge()
+{
+  using Budget = cutum::MeshGpuPacketBudget;
+  using namespace std::chrono_literals;
+  const auto now = Budget::Clock::time_point{} + 10s;
+  enum class Phase { Queued, Dispatched, Kicked };
+  struct Packet
+  {
+    Phase phase;
+    Budget::Clock::time_point queuedAt;
+    bool missing;
+    bool urgent{false};
+  };
+  const auto choose = [&](auto &packets, int submitted = 0, bool urgent = false)
+  {
+    return Budget::NextQueued(packets.begin(), packets.end(), now, submitted == 0, urgent,
+        [](const Packet &p) { return p.urgent; }, [](const Packet &p) { return p.missing; });
+  };
+  std::array<Packet, 5> packets{{
+      {Phase::Kicked, now - 5s, true, true},
+      {Phase::Dispatched, now - 4s, false},
+      {Phase::Queued, now - 249ms, false},
+      {Phase::Queued, now - 1ms, true},
+      {Phase::Queued, {}, false}}};
+  Expect(choose(packets) == packets.begin() + 3, "new first mesh beats young replacements");
+  packets[2].queuedAt = now - 250ms;
+  Expect(choose(packets) == packets.begin() + 2, "replacement ages into the first slot");
+  Expect(choose(packets, 1) == packets.begin() + 3, "only one aged packet per drain");
+  packets[4].queuedAt = now - 500ms;
+  Expect(choose(packets) == packets.begin() + 4, "oldest queued packet wins after reordering");
+  packets[2].urgent = true;
+  Expect(choose(packets, 0, true) == packets.begin() + 2, "urgent dark repair keeps precedence");
+  packets[3].queuedAt = now - 600ms;
+  Expect(choose(packets) == packets.begin() + 3, "an older missing mesh cannot be overtaken");
+  packets[3].phase = Phase::Dispatched;
+  packets[4].queuedAt = packets[2].queuedAt;
+  Expect(choose(packets) == packets.begin() + 2, "equal ages preserve queue order");
+  packets[2].phase = packets[4].phase = Phase::Kicked;
+  Expect(choose(packets) == packets.end(), "only queued work can be kicked");
+  Expect(!Budget::Overdue({}, now) && !Budget::Overdue(now + 1s, now),
+         "unknown and future enqueue times grant no priority");
+
+  // New missing meshes are inserted at the front on every single-slot pass.
+  // Continuous arrivals must not starve a previously queued replacement.
+  std::array<Packet, 2> stream{{{Phase::Queued, now, true}, {Phase::Queued, now, false}}};
+  for (int wait = 0; wait <= 250; wait += 10)
+  {
+    stream[1].queuedAt = now - std::chrono::milliseconds(wait);
+    Expect(choose(stream) == stream.begin() + (wait == 250),
+           "one-slot service under continuous missing-mesh pressure");
+  }
+}
+
 // Entering a second world can leave only an already drawable replacement.
 static_assert(cutum::MeshGpuPacketBudget::ReserveFirstKick(true, false, false, 0));
 static_assert(!cutum::MeshGpuPacketBudget::ReserveFirstKick(true, false, false, 1));
@@ -17648,6 +17701,7 @@ int main(int argc, char **argv)
   TestCampfireStoneMesh(world, registry);
   TestGreedyAlphaCutoutIsMaterialScoped(world, registry);
   TestOverflowRetryWithNoDirtyAdmission(registry);
+  TestGpuQueueAge();
   TestNoSurfaceGeometryProof(registry, definitions.get());
   TestSecondPlaneGeometryParity(registry, definitions.get());
   TestDenseAirMeshCapture(registry);
