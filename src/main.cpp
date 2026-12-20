@@ -13,6 +13,7 @@
 #include "App/Platform/DesktopPlatformWindow.h"
 #include "App/Platform/IUPlatformPaths.h"
 #include "App/Platform/Log.h"
+#include "Core/EnvironmentRegistry.h"
 #include "Core/Jobs/JobThreadPool.h"
 #include "App/Utils.h"
 #include "ResourcePacks/ResourcePackSmoke.h"
@@ -22,11 +23,44 @@
 #include "Core/Jobs/CatalogThreadLifetime.h"
 #include "WorldGen/Core/WorldGenPublicationHistory.h"
 #include "WorldGen/Core/PrefabPublicationHistory.h"
+#if defined(__APPLE__)
+#include <crt_externs.h>
+#elif !defined(_WIN32)
+#include <unistd.h>
+#endif
+#include <cwchar>
+#include <memory>
 #include <cstdlib>
 #include <cstring>
 #include <string>
 namespace
 {
+void LogEnvironment()
+{
+  // Report presence even for "0". Existing readers use different conventions.
+  const auto report = [](const std::string &name, cutum::environment::Kind kind)
+  {
+    cutum::CubatariumLogInfo("Environment", name + " is set (" +
+                                              cutum::environment::Label(kind) + ")");
+  };
+#ifdef _WIN32
+  const std::unique_ptr<wchar_t, decltype(&FreeEnvironmentStringsW)> block(
+      GetEnvironmentStringsW(), FreeEnvironmentStringsW);
+  if (block)
+    for (auto *p = block.get(); *p; p += std::wcslen(p) + 1)
+      cutum::environment::Inspect(p, true, report);
+#else
+#ifdef __APPLE__
+  auto **entries = *_NSGetEnviron();
+#else
+  auto **entries = environ;
+#endif
+  if (entries)
+    for (; *entries; ++entries)
+      cutum::environment::Inspect(*entries, false, report);
+#endif
+}
+
 void ReportJobWorkerException(const char *job_kind, uint64_t job_tag, const char *what) noexcept
 {
   try
@@ -72,6 +106,7 @@ int main(int argc, char *argv[])
   const bool also_stderr =
       argc > 1 && (!flight_sim_mode || explicit_console || explicit_log_stderr);
   cutum::CubatariumInitLogging(argc > 0 ? argv[0] : "Cubatarium", also_stderr);
+  LogEnvironment();
 
   for (int i = 1; i < argc; ++i)
   {

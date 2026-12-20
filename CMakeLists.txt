@@ -2161,6 +2161,9 @@ cubatarium_add_test(NAME mesh_neighbor_policy_test
         src/World/Math/GridMath.cpp
     LIBRARIES glm::glm)
 
+cubatarium_add_test(NAME environment_registry_test
+    SOURCES src/Test/EnvironmentRegistryTest.cpp)
+
 cubatarium_add_test(NAME dense_sky_rows_test
     SOURCES src/Test/DenseSkyRowsTest.cpp)
 
@@ -4301,6 +4304,7 @@ set(CUBATARIUM_CTEST_UNIT_TARGETS
   miss_first_mesh_class_test
   mesh_publish_contract_test
   dense_sky_rows_test
+  environment_registry_test
   mesh_gpu_store_mdi_test
   greedy_vertex_pool_lifetime_test
   capture_token_validation_test
