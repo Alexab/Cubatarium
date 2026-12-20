@@ -1188,9 +1188,6 @@ CooperativeTerrainBounds UWorldCooperativeSession::GetTerrainColumnBounds(
 
 void UWorldCooperativeSession::ScanSaveChunkCoords(UWorld &world)
 {
-  // Both ordinary and staged saves enter here before the first slice.
-  if (world.Persistence)
-    world.Persistence->PrepareBlockIdTableForSave(world, FolderPath);
   Save.SaveChunkCoords.clear();
   Save.WrittenColumns.clear();
   Save.MinY = world.ProceduralTemplate.MinHeight;
@@ -1220,6 +1217,10 @@ void UWorldCooperativeSession::ScanSaveChunkCoords(UWorld &world)
     if (!world.IsTerrainColumnQuarantined(ground))
       Save.SaveChunkCoords.push_back(ground);
   }
+  // With no terrain, metadata is the first write. Otherwise the first
+  // publishable column prepares the ID table after validation and staging.
+  if (Save.SaveChunkCoords.empty() && world.Persistence)
+    world.Persistence->PrepareBlockIdTableForSave(world, FolderPath);
 }
 
 namespace
@@ -3945,6 +3946,9 @@ void UWorldCooperativeSession::HandlePhaseSaveChunks(UWorld &world,
              "Saving world...");
       return;
     }
+    std::function<void()> prepare_ids;
+    if (Save.SaveChunkIndex == 1 && world.Persistence)
+      prepare_ids = [&]() { world.Persistence->PrepareBlockIdTableForSave(world, FolderPath); };
     if (save_by_ground_column)
     {
       TerrainColumnSaveStamp stamp(world.BlockWorld.GetChunkManager(), coord,
@@ -3955,7 +3959,7 @@ void UWorldCooperativeSession::HandlePhaseSaveChunks(UWorld &world,
       const bool written = complete && world.GetChunkStorage().SaveTerrainColumn(
           coord, world.BlockWorld, FolderPath, *world.BlockRegistry,
           world.ProceduralTemplate.MaxHeight, world.ProceduralTemplate.MinHeight,
-          &SaveFailureCode, !StagedSaveSource.empty());
+          &SaveFailureCode, !StagedSaveSource.empty(), prepare_ids);
       if (!written)
       {
         --Save.SaveChunkIndex;
@@ -4007,6 +4011,8 @@ void UWorldCooperativeSession::HandlePhaseSaveChunks(UWorld &world,
       const UChunk *chunk = world.BlockWorld.GetChunkManager().GetChunk(coord);
       if (chunk)
       {
+        if (prepare_ids)
+          prepare_ids();
         if (!world.GetChunkStorage().SaveChunk(coord, *chunk, FolderPath,
                                                *world.BlockRegistry,
                                                &SaveFailureCode, !StagedSaveSource.empty()))

@@ -416,10 +416,12 @@ int UChunkStorageService::ApplyBufferToWorld(const UChunkBuffer &buffer,
 
 bool UChunkStorageService::WriteBytesAtomically(
     const std::string &filePath, const std::vector<uint8_t> &bytes,
-    std::error_code *failure, WorldFileDurability durability) const
+    std::error_code *failure, WorldFileDurability durability,
+    const std::function<void()> &before_replace) const
 {
   const auto error = bytes.empty() ? std::make_error_code(std::errc::invalid_argument)
-      : WriteWorldFileBytesAtomically(filePath, bytes.data(), bytes.size(), durability);
+      : WriteWorldFileBytesAtomically(filePath, bytes.data(), bytes.size(), durability,
+                                       nullptr, before_replace);
   if (failure)
     *failure = error;
   return !error;
@@ -1015,7 +1017,8 @@ UChunkStorageService::CaptureColumnLight(glm::ivec3 column,
 bool UChunkStorageService::WriteColumnLight(
     const std::string &worldFolder, glm::ivec3 column,
     const PersistedColumnLight &receipts, std::error_code *failure,
-    const IoCodecProbe *probe, bool verify_staged) const
+    const IoCodecProbe *probe, bool verify_staged,
+    const std::function<void()> &before_replace) const
 {
   if (failure)
     *failure = std::make_error_code(std::errc::invalid_argument);
@@ -1083,7 +1086,7 @@ bool UChunkStorageService::WriteColumnLight(
                                     0, output.bytes.requested, 0,
                                     scratch.bytes.supported && output.bytes.supported});
     }
-    return WriteBytesAtomically(path, payload, failure, TerrainFileDurability()) &&
+    return WriteBytesAtomically(path, payload, failure, TerrainFileDurability(), before_replace) &&
            (!verify_staged || VerifyPublishedBytes(path, payload, failure));
   }
   catch (const std::filesystem::filesystem_error &error)
@@ -1186,7 +1189,8 @@ bool UChunkStorageService::SaveTerrainColumn(glm::ivec3 groundCoord,
                                              const std::string &worldFolder,
                                              UBlockRegistry &registry,
                                              int maxWorldY, int minWorldY,
-                                             std::error_code *failure, bool verify_staged)
+                                             std::error_code *failure, bool verify_staged,
+                                             const std::function<void()> &prepare_ids)
 {
   if (failure)
     *failure = std::make_error_code(std::errc::state_not_recoverable);
@@ -1213,7 +1217,8 @@ bool UChunkStorageService::SaveTerrainColumn(glm::ivec3 groundCoord,
   if (highestToSave == kNoTerrainChunkSlice)
   {
     const auto light = CaptureColumnLight(groundCoord, world, registry);
-    return WriteColumnLight(worldFolder, groundCoord, *light, failure, nullptr, verify_staged);
+    return WriteColumnLight(worldFolder, groundCoord, *light, failure, nullptr, verify_staged,
+                            prepare_ids);
   }
   highestToSave = std::clamp(highestToSave, minCy, maxCy);
 
@@ -1228,13 +1233,20 @@ bool UChunkStorageService::SaveTerrainColumn(glm::ivec3 groundCoord,
         !world.IsKnownAbsentAirChunk(slice, &batch))
       return false;
   }
-  // Slice files above the committed top (or a first save) need a commit
-  // record before the first of them can appear on disk.
-  if ((highestOnDisk == kNoChunkSliceOnDisk || highestToSave > highestOnDisk) &&
-      !BeginColumnCommit(worldFolder, groundCoord, highestOnDisk, failure))
-    return false;
+  // Column light is the first file. A refused temp write must not create
+  // block_ids.json or a pending column record. Both must be durable before
+  // publishing the first file of a growing column.
   const auto light = CaptureColumnLight(groundCoord, world, registry);
-  if (!WriteColumnLight(worldFolder, groundCoord, *light, failure, nullptr, verify_staged))
+  const bool grows = highestOnDisk == kNoChunkSliceOnDisk || highestToSave > highestOnDisk;
+  const auto prepare_growth = [&]() {
+    if (prepare_ids)
+      prepare_ids();
+    std::error_code ec;
+    if (!BeginColumnCommit(worldFolder, groundCoord, highestOnDisk, &ec))
+      throw std::filesystem::filesystem_error("Cannot record column growth", ec);
+  };
+  if (!WriteColumnLight(worldFolder, groundCoord, *light, failure, nullptr, verify_staged,
+                        grows ? std::function<void()>(prepare_growth) : prepare_ids))
     return false;
 
   for (int cy = minCy; cy <= highestToSave; ++cy)

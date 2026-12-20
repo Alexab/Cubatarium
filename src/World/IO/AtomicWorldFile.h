@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <system_error>
 #include <utility>
 
@@ -95,7 +96,8 @@ std::error_code WriteWorldFileAtomically(const std::filesystem::path &target,
                                          const std::filesystem::path &temporary,
                                          Write &&write,
                                          WorldFileDurability durability,
-                                         WorldFileWriteStage *failed_stage = nullptr)
+                                         WorldFileWriteStage *failed_stage = nullptr,
+                                         const std::function<void()> &before_replace = {})
 {
   namespace fs = std::filesystem;
   namespace detail = atomic_world_file_detail;
@@ -143,6 +145,20 @@ std::error_code WriteWorldFileAtomically(const std::filesystem::path &target,
     if (error)
       stage = WorldFileWriteStage::Flush;
   }
+  // Publish dependencies only after the actual payload has closed and
+  // (when requested) flushed. Never expose a payload whose preparation failed.
+  if (!error && before_replace)
+  {
+    try
+    {
+      before_replace();
+    }
+    catch (...)
+    {
+      cleanup();
+      throw;
+    }
+  }
   if (!error)
   {
     error = detail::ReplaceFile(temporary, target, durability);
@@ -163,7 +179,8 @@ template<class Write>
 std::error_code WriteWorldFileAtomically(const std::filesystem::path &target,
                                          Write &&write,
                                          WorldFileDurability durability = WorldFileDurability::Ordered,
-                                         WorldFileWriteStage *failed_stage = nullptr)
+                                         WorldFileWriteStage *failed_stage = nullptr,
+                                         const std::function<void()> &before_replace = {})
 {
   namespace fs = std::filesystem;
   std::error_code error;
@@ -177,20 +194,21 @@ std::error_code WriteWorldFileAtomically(const std::filesystem::path &target,
   auto temporary = target;
   temporary += ".tmp";
   return WriteWorldFileAtomically(target, temporary, std::forward<Write>(write), durability,
-                                  failed_stage);
+                                  failed_stage, before_replace);
 }
 
 /// Byte-buffer convenience for writers that already hold the payload.
 inline std::error_code WriteWorldFileBytesAtomically(const std::filesystem::path &target,
                                                      const void *bytes, size_t size,
                                                      WorldFileDurability durability,
-                                                     WorldFileWriteStage *failed_stage = nullptr)
+                                                     WorldFileWriteStage *failed_stage = nullptr,
+                                                     const std::function<void()> &before_replace = {})
 {
   return WriteWorldFileAtomically(
       target,
       [&](std::ostream &output) {
         output.write(static_cast<const char *>(bytes), static_cast<std::streamsize>(size));
       },
-      durability, failed_stage);
+      durability, failed_stage, before_replace);
 }
 } // namespace cutum

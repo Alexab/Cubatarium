@@ -192,8 +192,34 @@ void TestColumnCommitRecord(const Fixture &fixture)
   BuildColumn(world, column);
   BuildColumn(world, grown);
 
-  Expect(storage.SaveTerrainColumn(column, world, world_folder, *fixture.registry, 319, -64),
-         "a first column save succeeds");
+  const fs::path light = storage.ColumnLightFilePath(world_folder, column);
+  const fs::path temp = light.string() + ".tmp";
+  Expect(fs::create_directories(temp), "own first-light blocker");
+  unsigned calls = 0;
+  std::error_code failure;
+  const auto save = [&](const std::function<void()> &prepare) {
+    return storage.SaveTerrainColumn(column, world, world_folder, *fixture.registry,
+                                     319, -64, &failure, false, prepare);
+  };
+  Expect(!save([&] { ++calls; }) && failure && !calls && !CountFiles(folder) &&
+             !storage.HasPendingColumnCommit(world_folder, column),
+         "blocked first light leaves ID table and commit record untouched");
+  Expect(fs::remove(temp), "release owned blocker");
+  bool refused = false;
+  try
+  {
+    save([&] {
+      ++calls;
+      Expect(fs::is_regular_file(temp) && !fs::exists(light),
+             "first file staged but not published before ID resolution");
+      throw BlockIdTableError("injected incompatible block IDs");
+    });
+  }
+  catch (const BlockIdTableError &) { refused = true; }
+  Expect(refused && calls == 1 && !CountFiles(folder),
+         "failed ID resolution releases the temporary file without publishing a column");
+  Expect(save([&] { ++calls; }) && calls == 2,
+         "a first column save succeeds with exactly one preparation");
   Expect(!storage.HasPendingColumnCommit(world_folder, column),
          "a completed column write leaves no commit record");
   Expect(storage.GetHighestChunkSliceOnDisk(world_folder, column) == 0,

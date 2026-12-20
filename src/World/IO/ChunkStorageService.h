@@ -114,7 +114,8 @@ public:
                          const std::string &worldFolder,
                          UBlockRegistry &registry, int maxWorldY,
                          int minWorldY = 0,
-                         std::error_code *failure = nullptr, bool verify_staged = false);
+                         std::error_code *failure = nullptr, bool verify_staged = false,
+                         const std::function<void()> &prepare_ids = {});
   static std::string ColumnLightFilePath(const std::string &worldFolder,
                                          glm::ivec3 column);
   std::shared_ptr<const PersistedColumnLight>
@@ -123,7 +124,8 @@ public:
   bool WriteColumnLight(const std::string &worldFolder, glm::ivec3 column,
                         const PersistedColumnLight &receipts,
                         std::error_code *failure = nullptr,
-                        const IoCodecProbe *probe = nullptr, bool verify_staged = false) const;
+                        const IoCodecProbe *probe = nullptr, bool verify_staged = false,
+                        const std::function<void()> &before_replace = {}) const;
   std::shared_ptr<const PersistedColumnLight>
   ReadColumnLight(const std::string &worldFolder, glm::ivec3 column,
                   const IoCodecProbe *probe = nullptr) const;
@@ -150,7 +152,8 @@ public:
                             const std::vector<uint8_t> &bytes,
                             std::error_code *failure = nullptr,
                             WorldFileDurability durability =
-                                WorldFileDurability::Ordered) const;
+                                WorldFileDurability::Ordered,
+                            const std::function<void()> &before_replace = {}) const;
   bool ReadBytesFromFile(const std::string &filePath,
                          std::vector<uint8_t> &outBytes) const;
   static std::vector<uint8_t> ReadBinaryChunkBytes(std::istream &file);
