@@ -2171,6 +2171,10 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
       int processor;
       double commit_apply, commit_light, io_apply, io_finalize;
       double light_capture, light_apply, light_install, autosave, swap;
+      // The visual census can span several frames. Keep the actual refresh
+      // counts beside the held values, including pressure from evicted edits.
+      int census_calls, census_full, census_incremental, census_hits, census_overflow;
+      double refresh_unfinished, refresh_pressure, mesh_dirty, mesh_immediate;
     };
     flight_timing::Scope timing_scope(record_timing);
     std::vector<FlightInterval> intervals;
@@ -2818,7 +2822,10 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                       t.NearMeshRepairPressure, t.MeshRadii, steady_us, main_cpu_us, processor,
                       t.CommitApplyMs, t.CommitRelightMs, t.AsyncChunkIoWorldApplyMs,
                       t.AsyncChunkIoColumnFinalizeMs, t.RelightCaptureMs, t.RelightApplyMs,
-                      t.RelightApplyInstallMs, world->GetLastAutosaveMs(), world->GetLastSwapWaitMs()});
+                      t.RelightApplyInstallMs, world->GetLastAutosaveMs(), world->GetLastSwapWaitMs(),
+                      t.PrepUnfinishedCallsN, t.PrepUnfinishedFullN, t.PrepUnfinishedIncrementalN,
+                      t.UnfinishedCacheHitN, t.UnfinishedCacheOverflowN, t.PrepRefreshUnfinishedMs,
+                      t.PrepRefreshPressureMs, t.MeshDirtyTickMs, t.MeshImmediateMs});
                 }
                 timing_scope.phases = {};
                 previous_forward = false;
@@ -3591,7 +3598,9 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
              ",unfinished_visual_rd_n,unfinished_visual_rd_plus_one_n"
              ",steady_us,main_cpu_us,processor,commit_apply_ms,commit_light_ms"
              ",io_apply_ms,io_finalize_ms,light_capture_ms,light_apply_ms,light_install_ms"
-             ",autosave_ms,swap_ms,certificate_inputs_ms,certificate_outputs_ms,certificate_sections,certificate_hash_hits";
+             ",autosave_ms,swap_ms,certificate_inputs_ms,certificate_outputs_ms,certificate_sections,certificate_hash_hits"
+             ",census_calls,census_full,census_incremental,census_hits,census_overflow"
+             ",refresh_unfinished_ms,refresh_pressure_ms,mesh_dirty_ms,mesh_immediate_ms";
       out << '\n';
       for (const auto &f : intervals)
       {
@@ -3618,7 +3627,11 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
             << ',' << f.light_install << ',' << f.autosave << ',' << f.swap
             << ',' << p.certificate_inputs_ms << ',' << p.certificate_outputs_ms
             << ',' << p.certificate_sections
-            << ',' << p.certificate_hash_hits;
+            << ',' << p.certificate_hash_hits
+            << ',' << f.census_calls << ',' << f.census_full << ',' << f.census_incremental
+            << ',' << f.census_hits << ',' << f.census_overflow
+            << ',' << f.refresh_unfinished << ',' << f.refresh_pressure
+            << ',' << f.mesh_dirty << ',' << f.mesh_immediate;
         out << '\n';
       }
       out.close();
