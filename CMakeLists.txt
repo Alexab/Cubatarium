@@ -147,12 +147,11 @@ add_custom_target(cubatarium_version ALL
 
 set(CMAKE_CXX_STANDARD 17)
 
-if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-    if(MSVC)
-        add_compile_options(/Zi /Od)
-    else()
-        add_compile_options(-g -O0)
-    endif()
+# Multi-config generators select the active configuration at build time.
+if(MSVC)
+    add_compile_options("$<$<CONFIG:Debug>:/Zi;/Od>")
+else()
+    add_compile_options("$<$<CONFIG:Debug>:-g;-O0>")
 endif()
 
 if(NOT ANDROID)
