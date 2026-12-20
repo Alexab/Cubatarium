@@ -84,6 +84,38 @@ int main()
           ++cases;
         }
       }
+  // A single bright cell initially contracts the work area to a few
+  // rows. It must spread out again, including against both sweep axes
+  // and across the first and last lanes of neighboring vectors.
+  static constexpr uint32_t width = 48, height = 35, depth = 37;
+  constexpr size_t cells = width * height * depth;
+  LightTransportInput wave{width, height, depth, Bytes(cells), Bytes(cells, 1)};
+  const auto index = [](size_t x, size_t y, size_t z) {
+    return x + width * (y + height * z);
+  };
+  for (const size_t x : {0, 15, 16, 31, 32, 47})
+    for (const size_t y : {0, 17, 34})
+      for (const size_t z : {0, 18, 36})
+      {
+        const auto origin = index(x, y, z);
+        wave.seeds[origin] = 15;
+        if (!Compare(wave)) return 6;
+        wave.seeds[origin] = 0;
+        ++cases;
+      }
+
+  // Two disjoint openings at different heights through a solid wall.
+  // A liquid strip attenuates only the lower path.
+  for (size_t z = 0; z < depth; ++z)
+    for (size_t y = 0; y < height; ++y)
+      wave.transmission[index(16, y, z)] = (z == 18 && (y == 5 || y == 29)) ? 1 : 0;
+  for (size_t x = 17; x < 22; ++x)
+    wave.transmission[index(x, 5, 18)] = 2;
+  wave.seeds[index(13, 5, 18)] = 15;
+  wave.seeds[index(21, 29, 18)] = 12;
+  if (!Compare(wave)) return 7;
+  ++cases;
+
   LightTransportInput data{16, 1, 1, Bytes(16), Bytes(16, 1)};
   for (size_t lane = 0; lane < 16; ++lane)
   {

@@ -34,7 +34,7 @@ struct Scalar
   static uint8_t Zero() { return 0; }
   static uint8_t Load(const uint8_t *p) { return *p; }
   static void Store(uint8_t *p, uint8_t v) { *p = v; }
-  static uint8_t Left(uint8_t) { return 0; }
+  static uint8_t Left(uint8_t previous, uint8_t) { return previous; }
   static uint8_t Right(uint8_t) { return 0; }
   static uint8_t Max(uint8_t a, uint8_t b) { return a > b ? a : b; }
   static uint8_t Attenuate(uint8_t light, uint8_t material)
@@ -56,7 +56,10 @@ struct Native
   static V Zero() { return _mm_setzero_si128(); }
   static V Load(const uint8_t *p) { return _mm_loadu_si128(reinterpret_cast<const V *>(p)); }
   static void Store(uint8_t *p, V v) { _mm_storeu_si128(reinterpret_cast<V *>(p), v); }
-  static V Left(V v) { return _mm_slli_si128(v, 1); }
+  static V Left(V previous, V v)
+  {
+    return _mm_or_si128(_mm_slli_si128(v, 1), _mm_srli_si128(previous, 15));
+  }
   static V Right(V v) { return _mm_srli_si128(v, 1); }
   static V Max(V a, V b) { return _mm_max_epu8(a, b); }
   static V Attenuate(V light, V material)
@@ -80,7 +83,7 @@ struct Native
   static V Zero() { return vdupq_n_u8(0); }
   static V Load(const uint8_t *p) { return vld1q_u8(p); }
   static void Store(uint8_t *p, V v) { vst1q_u8(p, v); }
-  static V Left(V v) { return vextq_u8(Zero(), v, 15); }
+  static V Left(V previous, V v) { return vextq_u8(previous, v, 15); }
   static V Right(V v) { return vextq_u8(v, Zero(), 1); }
   static V Max(V a, V b) { return vmaxq_u8(a, b); }
   static V Attenuate(V light, V material)
@@ -104,9 +107,10 @@ struct Native
 using Native = Scalar;
 #endif
 
-// Exact sky-only Jacobi propagation for the X-major dense scratch domain.
-// Every edge loses at least one of the 15 levels. Retaining the previous
-// maximum is equivalent to reintroducing the original seeds each pass.
+// The first sweep reads immutable seeds. Later sweeps can reuse the same
+// buffer: a newer neighbor only raises the maximum and still represents a
+// real path. Each edge costs at least one, so even a path advancing just
+// one cell per sweep reaches its final positive value within 14 steps.
 template <class Rows>
 bool Propagate(const LightTransportInput &input, std::vector<uint8_t> &output)
 {
@@ -126,26 +130,37 @@ bool Propagate(const LightTransportInput &input, std::vector<uint8_t> &output)
   if (Rows::Any(invalid))
     return false; // Any emitter requires the full two-channel calculation.
 
-  auto current = input.seeds;
-  std::vector<uint8_t> next(current.size());
+  std::vector<uint8_t> current(input.seeds.size());
+  // The next sweep only needs rows that changed or share a face with
+  // a changed row. Scan all X lanes and grow these half-open bounds by
+  // one in both Y and Z. The bounds can expand again on every sweep.
+  size_t first_y = 0, last_y = height;
+  size_t first_z = 0, last_z = depth;
   for (int pass = 0; pass < 15; ++pass)
   {
-    auto changes = Rows::Zero();
-    for (size_t z = 0; z < depth; ++z)
-      for (size_t y = 0; y < height; ++y)
+    const auto *const source = pass == 0 ? input.seeds.data() : current.data();
+    auto *const destination = current.data();
+    size_t min_y = height, max_y = 0, min_z = depth, max_z = 0;
+    for (size_t z = first_z; z < last_z; ++z)
+      for (size_t y = first_y; y < last_y; ++y)
       {
+        auto changes = Rows::Zero();
         const size_t row = z * plane + y * width;
-        const auto *p = current.data() + row;
+        const auto *p = source + row;
         // A missing neighbor cannot brighten the cell. Reusing the cell
         // itself here also keeps every load inside the current volume.
         const auto *below = y ? p - width : p;
         const auto *above = y + 1 < height ? p + width : p;
         const auto *back = z ? p - plane : p;
         const auto *front = z + 1 < depth ? p + plane : p;
+        // Carry the original last lane across the store. A left load
+        // straddling a vector boundary would reread overwritten bytes.
+        auto previous = Rows::Zero();
         for (size_t x = 0; x < width; x += lanes)
         {
           const auto old = Rows::Load(p + x);
-          const auto left = x ? Rows::Load(p + x - 1) : Rows::Left(old);
+          const auto left = Rows::Left(previous, old);
+          previous = old;
           const auto right = x + lanes < width ? Rows::Load(p + x + 1) : Rows::Right(old);
           const auto yz = Rows::Max(
               Rows::Max(Rows::Load(below + x), Rows::Load(above + x)),
@@ -156,12 +171,22 @@ bool Propagate(const LightTransportInput &input, std::vector<uint8_t> &output)
           // one level and liquid costs two.
           const auto value = Rows::Max(old, Rows::Attenuate(neighbors, material));
           changes = Rows::Changed(changes, value, old);
-          Rows::Store(next.data() + row + x, value);
+          Rows::Store(destination + row + x, value);
+        }
+        if (Rows::Any(changes))
+        {
+          if (y < min_y) min_y = y;
+          if (y > max_y) max_y = y;
+          if (z < min_z) min_z = z;
+          max_z = z;
         }
       }
-    current.swap(next);
-    if (!Rows::Any(changes))
+    if (min_y == height)
       break;
+    first_y = min_y ? min_y - 1 : 0;
+    last_y = max_y + 1 < height ? max_y + 2 : height;
+    first_z = min_z ? min_z - 1 : 0;
+    last_z = max_z + 1 < depth ? max_z + 2 : depth;
   }
   output.swap(current);
   return true;
