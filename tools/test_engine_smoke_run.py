@@ -510,6 +510,104 @@ class IsolatedFixtureTest(unittest.TestCase):
             with isolated_fixture(self.runtime, "Saved", self.artifacts):
                 self.fail("reused artifact directory")
 
+    def pinned_archive(self, name="Pinned"):
+        import zipfile
+        source = self.root / "pinned-source" / name
+        (source / "chunks").mkdir(parents=True)
+        (source / "world_data.json").write_text('{"world_seed":7}', encoding="utf-8")
+        (source / "chunks" / "0_0_0.cchunk").write_bytes(b"pinned chunk")
+        archive = self.root / "fixtures" / f"{name}.zip"
+        archive.parent.mkdir()
+        with zipfile.ZipFile(archive, "w") as bundle:
+            for path in sorted(source.rglob("*")):
+                bundle.write(path, path.relative_to(source.parent).as_posix())
+        fingerprint = world_fingerprint(source)
+        (archive.parent / "manifest.json").write_text(json.dumps({"worlds": [{
+            "world": name, "archive": archive.name, "archive_sha256": engine_smoke_run.digest(archive),
+            "world_fingerprint": fingerprint}]}), encoding="utf-8")
+        return archive, fingerprint
+
+    def test_gate_flight_requires_stock_pinned_route_and_restores_config(self):
+        archive, _ = self.pinned_archive("Gate_Shore")
+        for extra in ({}, {"startup_only": True}, {"render_distance": 8}):
+            with self.assertRaisesRegex(ValueError, "gate flight requires"):
+                engine_smoke_run.run("Gate_Shore", self.artifacts, world_archive=archive,
+                                     gate_flight=True, **extra)
+        manifest = archive.parent / "manifest.json"
+        data = json.loads(manifest.read_text())
+        data["worlds"][0]["block_fingerprint"] = "a" * 64
+        manifest.write_text(json.dumps(data))
+        stock = b'{"render_distance_chunks":4,"ui":{"show_performance":false}}'
+        (self.root / "config.json.example").write_bytes(stock)
+        (self.runtime / "Cubatarium.exe").write_bytes(b"test executable identity")
+
+        def check_launch(command, **kwargs):
+            self.assertEqual(self.config.read_bytes(), stock)
+            self.assertTrue((self.runtime / ".engine-smoke.lock").exists())
+            self.assertIn("--normal-shutdown", command)
+            self.assertEqual(kwargs["env"]["CUBA_FLIGHT_FOG_ON"], "1")
+            bot = json.loads((self.artifacts / "bot-route.json").read_text())
+            self.assertEqual(bot["purpose"], "round_trip")
+            points = bot["waypoints"]
+            self.assertEqual(points[0]["position"], [2, 6, 0])
+            self.assertEqual(points[0]["position"], points[-1]["position"])
+            self.assertEqual([p["inspect"] for p in points], [False, True, True])
+            raise RuntimeError("controlled launch failure")
+
+        with patch.object(engine_smoke_run, "ROOT", self.root), \
+             patch("flight_sim_run.exe_writable", return_value=True), \
+             patch.object(engine_smoke_run.subprocess, "check_output", return_value="test-sha"), \
+             patch.object(engine_smoke_run.subprocess, "Popen", side_effect=check_launch):
+            with self.assertRaisesRegex(RuntimeError, "controlled launch failure"):
+                engine_smoke_run.run("Gate_Shore", self.artifacts, world_archive=archive,
+                                     gate_flight=True)
+        self.assertEqual(self.config.read_bytes(), self.original)
+        self.assertFalse((self.runtime / ".engine-smoke.lock").exists())
+
+    def test_world_archive_restores_only_under_lease_after_executable_check(self):
+        archive, fingerprint = self.pinned_archive()
+        target = self.runtime / "worlds" / "Pinned"
+        lease = self.runtime / ".engine-smoke.lock"
+        with self.assertRaisesRegex(ValueError, "pins world Pinned"):
+            engine_smoke_run.run("Saved", self.artifacts, world_archive=archive)
+        with patch.object(engine_smoke_run, "ROOT", self.root), \
+             patch("flight_sim_run.exe_writable", return_value=False), \
+             patch.object(engine_smoke_run, "materialize_world_archive") as restore:
+            with self.assertRaisesRegex(RuntimeError, "in use"):
+                engine_smoke_run.run("Pinned", self.artifacts, world_archive=archive)
+            restore.assert_not_called()
+        self.assertFalse(target.exists())
+        (self.runtime / "Cubatarium.exe").write_bytes(b"test executable identity")
+        lease.write_text('{"pid": 1}', encoding="utf-8")
+        with patch.object(engine_smoke_run, "ROOT", self.root), \
+             patch("flight_sim_run.exe_writable", return_value=True), \
+             patch.object(engine_smoke_run.subprocess, "check_output", return_value="test-sha"), \
+             patch.object(engine_smoke_run, "materialize_world_archive") as restore:
+            with self.assertRaises(FileExistsError):
+                engine_smoke_run.run("Pinned", self.root / "contended", world_archive=archive)
+            restore.assert_not_called()
+        lease.unlink()
+        self.assertFalse(target.exists())
+        materialize = engine_smoke_run.materialize_world_archive
+        def restore_under_lease(*args, **kwargs):
+            self.assertTrue(lease.exists())
+            return materialize(*args, **kwargs)
+        with patch.object(engine_smoke_run, "ROOT", self.root), \
+             patch("flight_sim_run.exe_writable", return_value=True), \
+             patch.object(engine_smoke_run.subprocess, "check_output", return_value="test-sha"), \
+             patch.object(engine_smoke_run.subprocess, "Popen", side_effect=RuntimeError("controlled launch failure")), \
+             patch.object(engine_smoke_run, "materialize_world_archive", side_effect=restore_under_lease) as restore:
+            with self.assertRaisesRegex(RuntimeError, "controlled launch failure"):
+                engine_smoke_run.run("Pinned", self.artifacts, world_archive=archive)
+            restore.assert_called_once_with(self.runtime, "Pinned", archive)
+        self.assertEqual(world_fingerprint(target), fingerprint)
+        route = json.loads((self.artifacts / "route.json").read_text(encoding="utf-8"))
+        self.assertEqual(route["source_world_sha256"], fingerprint)
+        self.assertEqual(route["world_archive"], {"archive": "Pinned.zip", "world_fingerprint": fingerprint,
+                                                  "archive_sha256": engine_smoke_run.digest(archive)})
+        self.assertFalse(lease.exists())
+        self.assertEqual(self.config.read_bytes(), self.original)
+
     def test_interrupt_stops_owned_runner_before_restoring_config(self):
         (self.runtime / "Cubatarium.exe").write_bytes(b"test executable identity")
         child = Mock(pid=123)
@@ -1090,6 +1188,7 @@ class PositiveFloorLightReferenceTest(unittest.TestCase):
             self.assertEqual(check(dict(gpu,**{p+"vertex_block_light":0}))["status"],"FAIL")
             self.assertEqual(check({"renderer_pixel_ray_origin_x": 0,
                 p+"vertex_block_light":14/15,p+"vertex_light_block_id":376})["status"],"UNTESTED")
+
 
 if __name__ == "__main__":
     unittest.main()

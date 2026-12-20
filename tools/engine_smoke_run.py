@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager, nullcontext
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -20,6 +19,8 @@ import sys
 import uuid
 import zlib
 
+# Re-exported: existing tools import digest and world_fingerprint from here.
+from fixture_worlds import archive_manifest_entry, digest, materialize_world_archive, world_fingerprint
 from engine_smoke_verdict import classify, read_startup_warmup_evidence
 from analyze_mesh_publication import analyze as analyze_mesh_publication
 from flight_sim_fixed_day import fixed_day_payload
@@ -29,26 +30,6 @@ from engine_coordinator_probe import (PIPELINE_CASES, COVERAGE_CASES, COORDINATO
                                       expected_profile, evaluate_pipeline_report, evaluate_coverage_report)
 
 ROOT = Path(__file__).resolve().parents[1]
-
-
-def digest(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as source:
-        for data in iter(lambda: source.read(1 << 20), b""):
-            h.update(data)
-    return h.hexdigest()
-
-
-def world_fingerprint(world: Path) -> str:
-    """Include chunk payloads and relative names, not timestamps or directory order."""
-    h = hashlib.sha256()
-    for path in sorted(world.rglob("*")):
-        if path.is_symlink():
-            raise ValueError(f"fixture symlinks are not supported: {path}")
-        if path.is_file():
-            h.update(path.relative_to(world).as_posix().encode("utf-8") + b"\0")
-            h.update(bytes.fromhex(digest(path)))
-    return h.hexdigest()
 
 
 def valid_png(path: Path) -> bool:
@@ -284,7 +265,8 @@ def capture_backpressure_evidence(artifacts: Path, inspection: dict) -> dict:
 
 
 @contextmanager
-def isolated_fixture(runtime: Path, world_name: str, artifacts: Path):
+def isolated_fixture(runtime: Path, world_name: str, artifacts: Path, *,
+                     world_archive: Path | None = None):
     if (not world_name or not all(c.isalnum() or c in "_.-" for c in world_name)
             or world_name in (".", "..")):
         raise ValueError("world must be a single saved-world directory name")
@@ -293,7 +275,8 @@ def isolated_fixture(runtime: Path, world_name: str, artifacts: Path):
         raise ValueError("fixture must be a direct saved-world directory")
     if artifacts.resolve().is_relative_to((runtime / "worlds").resolve()):
         raise ValueError("artifacts must be outside the saved-world tree")
-    if not (source / "world_data.json").is_file():
+    # A pinned archive may still have to restore the source; that is checked under the lease.
+    if world_archive is None and not (source / "world_data.json").is_file():
         raise ValueError(f"saved world metadata is missing: {source}")
     # No silent reuse: every run receives a distinct artifact directory.
     artifacts.mkdir(parents=True, exist_ok=False)
@@ -305,6 +288,13 @@ def isolated_fixture(runtime: Path, world_name: str, artifacts: Path):
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
             json.dump({"pid": os.getpid(), "artifacts": str(artifacts.resolve())}, stream)
+        if world_archive is not None:
+            # Restore only while holding the lease, so no other smoke runner can
+            # copy, restore or launch concurrently; run() has already refused a
+            # Release executable that is in use.
+            materialize_world_archive(runtime, world_name, world_archive)
+            if not (source / "world_data.json").is_file():
+                raise ValueError(f"saved world metadata is missing: {source}")
         config_bytes = config.read_bytes()
         (artifacts / "config.original.json").write_bytes(config_bytes)
         source_hash = world_fingerprint(source)
@@ -448,7 +438,21 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         qhd_window: bool = False, optics_observer: str | None = None,
         fixed_transition_fog: bool = False, flight_timing: str | None = None,
         route_frames: bool = False, route_fast: bool = False,
-        menu_cycles: bool = False, extend_menu_cycles: bool = False) -> dict:
+        menu_cycles: bool = False, extend_menu_cycles: bool = False,
+        world_archive: Path | None = None, stock_config: bool = False,
+        gate_flight: bool = False) -> dict:
+    # The pinned archive is restored later, under the lease; only its record is checked here.
+    archive_record = None if world_archive is None else archive_manifest_entry(world_archive)
+    if archive_record is not None and archive_record["world"] != world:
+        raise ValueError(f"{world_archive.name} pins world {archive_record['world']}, not {world}")
+    if gate_flight:
+        if (archive_record is None or world not in ("Gate_Shore", "Gate_Hills") or
+                not archive_record.get("block_fingerprint") or stop_seconds != 20 or
+                any((fixture_scene, startup_only, walking, sprint, world_actions, flight_timing,
+                     synchronous_meshing, unpacked_meshing, force_cpu_backends, route_frames,
+                     render_distance is not None, minimum_chunks != 16, yaw != 180, pitch != -25))):
+            raise ValueError("gate flight requires a pinned generated world and the default RD4 route")
+        stock_config = round_trip = normal_shutdown = True
     if extend_menu_cycles and not menu_cycles:
         raise ValueError("extended cycles require --menu-cycles")
     if menu_cycles and (world != "World_261" or not normal_shutdown or not startup_only or
@@ -581,7 +585,16 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                 synchronous_meshing or unpacked_meshing or force_cpu_backends or world_actions is not None):
             raise ValueError("zero-blocklight control requires its opaque GPU-bound dry-floor route")
         overlay = shader_overlay(ROOT, runtime, artifacts, zero_blocklight_phase, build_provenance)
-    with isolated_fixture(runtime, world, artifacts) as (fixture, source_hash), overlay:
+    # Entered only after the executable-in-use refusal above: a pinned archive
+    # is restored inside the lease, never beside a running game or runner.
+    with isolated_fixture(runtime, world, artifacts,
+                          world_archive=world_archive) as (fixture, source_hash), overlay:
+        if stock_config:
+            # Only replace the temporary runtime config under the existing
+            # exclusive lease. isolated_fixture restores its original bytes.
+            stock = (ROOT / "config.json.example").read_bytes()
+            (artifacts / "config.stock.json").write_bytes(stock)
+            (runtime / "config.json").write_bytes(stock)
         if probe_fast_generation_exit:
             provenance_path = ROOT / "build/desktop-msvc/release-provenance.json"
             shutil.copyfile(provenance_path, artifacts / "release-provenance.json")
@@ -901,6 +914,17 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             import copy
             bot_route["purpose"] = "round_trip"
             bot_route["waypoints"].append(copy.deepcopy(bot_route["waypoints"][0]))
+        if gate_flight:
+            # The native bot has twelve fixed views per inspection. Inspect
+            # the far end and return, without a duplicate pass at spawn.
+            bot_route["waypoints"][0]["inspect"] = False
+            if world == "Gate_Shore":
+                # Spawn X=32 lies on a column boundary. Leave room for the
+                # bot's stopping tolerance on both visits to the home column.
+                for point in (bot_route["waypoints"][0], bot_route["waypoints"][-1]):
+                    point["position"][0] = 2
+            env["CUBA_FLIGHT_FRAME_TIMINGS"] = "1"
+            env["CUBA_FLIGHT_FOG_ON"] = "1"
         if route_frames and not walking:
             # Leave water or terrain in view throughout the final hold.
             last = bot_route["waypoints"][-1]
@@ -1006,6 +1030,13 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             route["route_fast"] = route_fast
         if flight_timing:
             route["flight_timing"] = flight_timing
+        if stock_config:
+            route["stock_config_sha256"] = digest(artifacts / "config.stock.json")
+        if gate_flight:
+            route["gate_flight"] = True
+        if archive_record is not None:
+            route["world_archive"] = {key: archive_record[key] for key in
+                                      ("archive", "archive_sha256", "world_fingerprint")}
         (artifacts / "route.json").write_text(json.dumps(route, indent=2) + "\n", encoding="utf-8")
         with (artifacts / "runner.log").open("w", encoding="utf-8") as output:
             child = subprocess.Popen(command, cwd=ROOT, env=env, stdout=output,
@@ -1026,7 +1057,12 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         (artifacts / "evidence-report.json").write_text(
             json.dumps(report, indent=2) + "\n", encoding="utf-8")
         perf = Path(report["perf_jsonl"]) if report.get("perf_jsonl") else None
-        verdict = classify(report, perf, minimum_chunks=minimum_chunks)
+        verdict = classify(report, perf, minimum_chunks=minimum_chunks,
+                           gate_trace=artifacts / "diagnostic_bot.jsonl" if gate_flight else None)
+        if gate_flight and (inspection.get("requested") != 24 or inspection["verified"] != 24):
+            verdict["components"]["inspection"] = {
+                "status": "FAIL", "reason": "gate_requires_24_verified_inspections",
+                "evidence": inspection}
         if not startup_only:
             from engine_route_path_evidence import evaluate as evaluate_route_path
             path_evidence = evaluate_route_path(artifacts / "diagnostic_bot.jsonl", report,
@@ -1249,6 +1285,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             world_actions=world_actions is not None,
             synchronous_meshing=synchronous_meshing,
             capture_backpressure=capture_encode_delay_ms > 0, walking=walking)
+        if gate_flight:
+            required.append("gate_counters")
         if qhd_window:
             from engine_window_profile import sample
             required.append("qhd_window")
@@ -1426,6 +1464,14 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--world", required=True)
+    parser.add_argument("--stock-config", action="store_true",
+                        help="start from config.json.example under the exclusive smoke lease")
+    parser.add_argument("--gate-flight", action="store_true",
+                        help="run a generated fixture out and back with 24 inspections and stock settings")
+    parser.add_argument("--world-archive", type=Path,
+                        help="pinned fixture zip (see tests/fixtures/worlds/manifest.json); "
+                             "restores bin/worlds/<world> when absent, verifies it otherwise, "
+                             "under the smoke lease once the Release executable is known idle")
     parser.add_argument("--artifacts", required=True, type=Path)
     parser.add_argument("--fly-seconds", type=float, default=300,
                         help="maximum in-game route budget; completion ends the run early")
@@ -1525,6 +1571,8 @@ def main() -> int:
              (not math.isfinite(args.process_timeout) or args.process_timeout <= 0))):
         parser.error("finite nonnegative durations and positive coverage are required")
     verdict = run(args.world, args.artifacts.resolve(), fly_seconds=args.fly_seconds,
+                  stock_config=args.stock_config, gate_flight=args.gate_flight,
+                  world_archive=args.world_archive.resolve() if args.world_archive else None,
                   stop_seconds=args.stop_seconds, idle_seconds=args.idle_seconds,
                   yaw=args.yaw, pitch=args.pitch, minimum_chunks=args.minimum_chunks,
                   fixture_scene=args.fixture_scene, process_timeout=args.process_timeout,

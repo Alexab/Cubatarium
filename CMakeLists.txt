@@ -4413,3 +4413,62 @@ if(NOT ANDROID AND TARGET glfw AND TARGET GLEW::GLEW)
   set_tests_properties(catalog_gpu_texture_owner_binding_test PROPERTIES LABELS "gpu;integration;catalog" SKIP_RETURN_CODE 77 TIMEOUT 120)
   set_tests_properties(texture_publication_driver_test PROPERTIES LABELS "gpu;integration;texture;memory" SKIP_RETURN_CODE 77 TIMEOUT 120)
 endif()
+
+# Stage 0 visual-stability gate (docs: AGENTS.md). Tests that protect the
+# light-certificate / mesh-publication / light-binding / underwater-fog
+# invariants behind the stable world visuals. Run them with
+#   python -B tools/run_visual_gate.py   (fails if a GPU test is skipped)
+set(CUBATARIUM_VISUAL_GATE_TESTS
+    light_calculation_certificate_test light_cache_certificate_test
+    relight_result_install_test air_relight_install_test relight_install_planner_test
+    relight_retry_pressure_test relight_retry_retirement_test
+    column_light_reconciliation_test
+    async_relight_lifecycle_test async_relight_capture_domain_test
+    async_relight_overflow_refusal_test async_relight_resize_test
+    published_light_cancel_refusal_test published_light_notification_test
+    published_light_refusal_test
+    streaming_render_ready_invariants_test mesh_publish_contract_test
+    mesh_light_stale_policy_test mesh_reconcile_snapshot_test
+    seam_absent_neighbor_test terrain_mesh_dirty_seam_test dig_seam_queue_test
+    decor_mesh_integration_test packed_quad_parity_test
+    gpu_extract_mesher_parity_test gpu_greedy_face_extract_test
+    underwater_fog_column_test underwater_waterline_test fluid_surface_map_logic_test
+    section_render_light_bindings_driver_test gpu_geometry_light_lifecycle_driver_test
+    gpu_packed_first_reject_driver_test gpu_packed_stale_dark_reject_driver_test
+    gpu_packed_expired_lit_reject_driver_test gpu_packed_live_lit_reject_driver_test
+    gpu_relight_snapshot_driver_test gpu_relight_snapshot_gl33_driver_test
+    section_light_atlas_driver_test section_light_atlas_gles_driver_test
+    bound_section_light_probe_driver_test cross_light_bindings_gles_driver_test
+    greedy_vertex_pool_driver_test
+    chunk_lighting_propagation_test
+    light_sync-noop_test light_sync-neighbor_test light_sync-halo_test
+    light_unknown-boundary_test light_sparse-sky_test light_sync-parity_test
+    light_edit-contract_test light_edit-memory_test light_six-faces_test
+    gpu_light_transport_driver_test gpu_skylight_column_seed_test
+    gpu_skylight_merge_test gpu_skylight_seed_fluid_test
+    section_light_job_order_test section_skylight_frontier_test
+    section_light_field_ownership_test
+    fluid_surface_slice_test fluid_surface_pack_reuse_test fluid_mesh_faces_test
+    gpu_material_visibility_driver_test gpu_packed_publication_notice_driver_test
+    gpu_packed_boundary_notice_driver_test gpu_packed_parked_repair_driver_test
+    mesh_publication_notice_test mesh_boundary_repair_notice_test)
+set(_cubatarium_visual_missing)
+foreach(_cubatarium_visual_test IN LISTS CUBATARIUM_VISUAL_GATE_TESTS)
+  if(TEST ${_cubatarium_visual_test})
+    set_property(TEST ${_cubatarium_visual_test} APPEND PROPERTY LABELS visual)
+  else()
+    list(APPEND _cubatarium_visual_missing ${_cubatarium_visual_test})
+  endif()
+endforeach()
+# A listed test that is not registered silently weakens the gate: refuse it on
+# the desktop toolchain (other toolchains register a subset and only warn).
+if(_cubatarium_visual_missing)
+  if(CUBATARIUM_MSVC_DESKTOP)
+    message(FATAL_ERROR "Visual gate tests not registered: ${_cubatarium_visual_missing}")
+  else()
+    message(WARNING "Visual gate tests not registered on this toolchain: ${_cubatarium_visual_missing}")
+  endif()
+endif()
+# tools/run_visual_gate.py compares this list with `ctest -N -L visual` so a
+# later set_tests_properties(... LABELS ...) that drops the label is caught.
+file(WRITE ${CMAKE_BINARY_DIR}/visual_gate_tests.txt "${CUBATARIUM_VISUAL_GATE_TESTS}")

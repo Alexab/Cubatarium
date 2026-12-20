@@ -11,6 +11,8 @@
 *.iobj*
 *.opendb
 *.zip
+# Pinned gate worlds are tracked through LFS (see .gitattributes).
+!/tests/fixtures/worlds/*.zip
 *.pdb
 *.ilk
 *_u.spv

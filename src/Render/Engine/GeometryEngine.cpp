@@ -5537,75 +5537,9 @@ bool UGeometryEngine::InitShaders()
 #else
       "shaders/fshader.glsl");
 #endif
-  if (!instancedFaceShader || !instancedFaceShader->IsValid())
-  {
-#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
-    std::cerr << "Failed to create instanced face shader from files, trying "
-                 "inline sources"
-              << std::endl;
-    const char *instancedFaceVS = R"(
- #version 330 core
- layout (location = 0) in vec3 aPos;
- layout (location = 1) in vec2 aTexCoord;
- layout (location = 2) in mat4 instanceModel;
- layout (location = 6) in float instanceFaceIndex;
- uniform mat4 uVP;
-uniform sampler2D texture0;
- out vec2 TexCoord;
- float voxelTile(float w) { return w - floor(w - 0.5) - 0.5; }
-vec2 atlasHalfTexelInset() {
-    ivec2 atlasSize = textureSize(texture0, 0);
-    vec2 safeSize = vec2(max(atlasSize.x, 1), max(atlasSize.y, 1));
-    return 0.5 / safeSize;
-}
-float insetMix(float a, float b, float t, float inset) {
-    float span = b - a;
-    float dir = sign(span);
-    float safeInset = min(inset, abs(span) * 0.25);
-    return mix(a + dir * safeInset, b - dir * safeInset, t);
-}
- vec2 atlasUVFromWorldPos(int face, vec3 wp) {
-     float cubeShift = 1.0 / 6.0;
-     float u0 = float(face) * cubeShift;
-     float u1 = float(face + 1) * cubeShift;
-    vec2 inset = atlasHalfTexelInset();
-     float tx = voxelTile(wp.x);
-     float ty = voxelTile(wp.y);
-     float tz = voxelTile(wp.z);
-    if (face == 0) return vec2(insetMix(u0, u1, tx, inset.X), insetMix(1.0, 0.0, ty, inset.Y));
-    if (face == 1) return vec2(insetMix(u0, u1, 1.0 - tz, inset.X), insetMix(1.0, 0.0, ty, inset.Y));
-    if (face == 2) return vec2(insetMix(u0, u1, 1.0 - tx, inset.X), insetMix(1.0, 0.0, ty, inset.Y));
-    if (face == 3) return vec2(insetMix(u0, u1, tz, inset.X), insetMix(1.0, 0.0, ty, inset.Y));
-    if (face == 4) return vec2(insetMix(u0, u1, tx, inset.X), insetMix(0.0, 1.0, 1.0 - tz, inset.Y));
-    return vec2(insetMix(u0, u1, tx, inset.X), insetMix(0.0, 1.0, tz, inset.Y));
- }
- void main() {
-     vec4 worldPos = instanceModel * vec4(aPos, 1.0);
-     gl_Position = uVP * worldPos;
-     int face = int(instanceFaceIndex + 0.5);
-     TexCoord = atlasUVFromWorldPos(face, worldPos.xyz);
- }
- )";
-    const char *commonFS = R"(
- #version 330 core
- in vec2 TexCoord;
- out vec4 FragColor;
- uniform sampler2D texture0;
- void main()
- {
-     FragColor = texture(texture0, TexCoord);
- }
- )";
-    instancedFaceShader = shaderManager->CreateShaderFromStrings(
-        "instanced_face", instancedFaceVS, commonFS);
-    if (!instancedFaceShader || !instancedFaceShader->IsValid())
-    {
-      std::cerr << "Failed to create instanced face shader" << std::endl;
-      return false;
-    }
-#endif
-  }
-
+  // The former inline fallback for this program never compiled (invalid
+  // `inset.X` swizzle, caught by tools/validate_shaders.py), so a missing file
+  // shader already failed here; the shipped file shader is validated offline.
   if (!instancedFaceShader || !instancedFaceShader->IsValid())
   {
     std::cerr << "Failed to create instanced face shader" << std::endl;

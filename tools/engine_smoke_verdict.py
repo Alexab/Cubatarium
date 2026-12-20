@@ -7,6 +7,7 @@ alone is not a fault: only joined, explicitly attributed visual faults fail.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import math
 import re
@@ -180,8 +181,90 @@ def finite_number(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
+class GateCounters:
+    """G1 streaming witnesses. A coverage alarm alone cannot identify a bad pixel."""
+    visual_keys = ("visual_holes", "visible_black_fully_dark_stalled_n")
+    pending_keys = ("focus_visual_pending_light_n", "pending_light_focus_n")
+
+    def __init__(self):
+        self.periods = self.invalid = self.faults = self.entries = 0
+        self.maxima = dict.fromkeys(self.visual_keys, 0)
+        self.last = {}
+
+    def observe(self, row):
+        period = row.get("kind") == "period"
+        self.entries += row.get("kind") == "visual_holes_enter"
+        self.faults += row.get("visual_fault") is True or row.get("kind") == "visual_fault"
+        if "visual_fault" in row and type(row["visual_fault"]) is not bool:
+            self.invalid += 1
+        for key in self.visual_keys:
+            if not period and key not in row:
+                continue
+            if type(row.get(key)) is not int or row[key] < 0:
+                self.invalid += 1
+            else:
+                self.maxima[key] = max(self.maxima[key], row[key])
+        if period:
+            self.periods += 1
+            self.last = {key: row.get(key) for key in self.pending_keys}
+            if any(type(n) is not int or n < 0 for n in self.last.values()):
+                self.invalid += 1
+
+    def verdict(self, trace, malformed):
+        hold = None
+        frames = frames_with_holes = 0
+        try:
+            poses = [json.loads(line) for line in trace.read_text(encoding="utf-8").splitlines()
+                     if line.strip()]
+            first = next(i for i, pose in enumerate(poses) if pose.get("state") == "complete")
+            end = poses[first:]
+            if all(p.get("state") == "complete" and finite_number(p.get("time"))
+                   and math.dist(p["position"], end[0]["position"]) <= .1 for p in end):
+                hold = end[-1]["time"] - end[0]["time"]
+            # The pose trace is sampled. Use the per-frame stream for the
+            # trailing fraction of the hold and for one-frame coverage alarms.
+            previous = -1
+            stopped = False
+            with trace.with_name("flight-frames.csv").open(newline="", encoding="utf-8-sig") as src:
+                for frame in csv.DictReader(src):
+                    now, holes = float(frame["time_s"]), int(frame["holes"])
+                    if not math.isfinite(now) or now < previous or holes < 0:
+                        raise ValueError("invalid flight frame")
+                    previous = now
+                    frames += 1
+                    frames_with_holes += holes > 0
+                    if frame["stopped"] == "1":
+                        stopped = True
+                        xyz = [float(frame[axis]) for axis in "xyz"]
+                        if not math.dist(xyz, end[0]["position"]) <= .1:
+                            raise ValueError("movement during hold")
+                    elif stopped or frame["stopped"] != "0":
+                        raise ValueError("non-terminal stop")
+            if not stopped or previous + .001 < end[-1]["time"]:
+                raise ValueError("missing terminal frames")
+            if hold is not None:
+                hold = previous - end[0]["time"]
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, StopIteration, csv.Error):
+            self.invalid += 1
+        if self.faults or self.entries or frames_with_holes or any(self.maxima.values()):
+            status, reason = "FAIL", "streaming_visual_alarm"
+        elif self.invalid or malformed or not self.periods or hold is None:
+            status, reason = "UNTESTED", "incomplete_gate_telemetry"
+        elif hold < 19.999:  # native trace prints seconds to millisecond precision
+            status, reason = "FAIL", "incomplete_20s_hold"
+        elif any(self.last.values()):
+            status, reason = "FAIL", "pending_light_after_hold"
+        else:
+            status, reason = "PASS", "streaming_counters_clear"
+        return component(status, reason, periods=self.periods, maxima=self.maxima,
+                         final_period=self.last, visual_holes_enter=self.entries,
+                         frames=frames, frames_with_holes=frames_with_holes,
+                         visual_faults=self.faults, invalid=self.invalid, hold_seconds=hold)
+
+
 def classify(report: dict[str, Any], perf: Path | None, *,
-             minimum_chunks: int = 16, minimum_pixel_captures: int = 3) -> dict[str, Any]:
+             minimum_chunks: int = 16, minimum_pixel_captures: int = 3,
+             gate_trace: Path | None = None) -> dict[str, Any]:
     runtime = component("UNTESTED", "missing_process_result")
     if report.get("hang_killed"):
         runtime = component("FAIL", "process_timed_out")
@@ -229,6 +312,7 @@ def classify(report: dict[str, Any], perf: Path | None, *,
     backend_positive: dict[str, int] = {}
     backend_kinds: dict[str, int] = {}
     backend_invalid = 0
+    gate = GateCounters() if gate_trace is not None else None
     if perf and perf.is_file():
         with perf.open(encoding="utf-8") as stream:
             for line in stream:
@@ -242,6 +326,8 @@ def classify(report: dict[str, Any], perf: Path | None, *,
                 if not isinstance(row, dict):
                     malformed += 1
                     continue
+                if gate is not None:
+                    gate.observe(row)
                 # Counters are consumed by event samples too. Looking only at
                 # periodic records can miss all actual seed execution.
                 present = [key for key in backend_keys if key in row]
@@ -303,6 +389,8 @@ def classify(report: dict[str, Any], perf: Path | None, *,
         startup = component("FAIL", "forced_startup_with_unresolved_coverage",
                             evidence=warmup)
     parts = {"runtime": runtime, "route": route, "startup": startup, "visual": visual}
+    if gate is not None:
+        parts["gate_counters"] = gate.verdict(gate_trace, malformed)
     if isinstance(bot, dict) and bot.get("enabled") is True:
         requested = bot.get("inspection_capture_requested_n")
         queued = bot.get("inspection_capture_queued_n")

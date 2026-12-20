@@ -1,5 +1,6 @@
 #ifndef EMPTYBACKLOGPOLICY_H
 #define EMPTYBACKLOGPOLICY_H
+// BUDGET_MS: 0.01  // per-frame target for scalar backlog predicates
 
 #include "World/Physics/PhysicsTelemetry.h"
 #include <algorithm>

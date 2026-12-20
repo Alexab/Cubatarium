@@ -9,7 +9,19 @@ jobs:
   physics-nightly:
     runs-on: windows-latest
     steps:
+      # Schedules always read this workflow file from the default branch (main),
+      # so a scheduled run would test that lagging branch; test develop, where
+      # work lands, instead. A manual dispatch tests the ref it was started on.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'develop' || github.ref }}
+
+      - name: Cache vcpkg binary packages
+        uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/vcpkg/archives
+          key: vcpkg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}
+          restore-keys: vcpkg-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Bootstrap vcpkg
         shell: pwsh
@@ -67,9 +79,22 @@ jobs:
             "material_reaction_rules_test",
             "movement_integration_test"
           )
+          # Run every test, then fail on any non-zero exit (the step would
+          # otherwise report only the last executable's exit code).
+          $failed = @()
           foreach ($t in $tests) {
             Write-Host "Running $t"
-            ./build/desktop-msvc/Release/${t}.exe
+            $exe = "./build/desktop-msvc/Release/${t}.exe"
+            if (-not (Test-Path -LiteralPath $exe)) {
+              $failed += "$t (missing)"
+              continue
+            }
+            & $exe
+            if ($LASTEXITCODE -ne 0) { $failed += "$t (exit $LASTEXITCODE)" }
+          }
+          if ($failed.Count -gt 0) {
+            Write-Error "Failed physics tests: $($failed -join ', ')"
+            exit 1
           }
 
       - name: Extended deterministic replay

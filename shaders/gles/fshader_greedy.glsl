@@ -1,5 +1,6 @@
 #version 300 es
 precision mediump float;
+precision highp int;
 in highp vec3 vWorldPos;
 flat in vec3 vInstanceCell;
 in vec2 vUV;
