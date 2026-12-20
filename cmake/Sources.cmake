@@ -454,10 +454,14 @@ set(SOURCES
     src/App/Platform/WorkerJobKind.cpp
 )
 
-# AppRunner includes the opt-in native diagnostics. Its Release object may
-# exceed the standard COFF section count as those typed checks grow.
+if(NOT ANDROID)
+    list(APPEND SOURCES src/App/QA/TerrainSaveFailureProbe.cpp)
+endif()
+
+# The typed native diagnostics can exceed the standard COFF section count.
 if(CUBATARIUM_MSVC_DESKTOP)
-  set_property(SOURCE src/App/Platform/AppRunner.cpp APPEND PROPERTY
+  set_property(SOURCE src/App/Platform/AppRunner.cpp src/App/QA/TerrainSaveFailureProbe.cpp
+      APPEND PROPERTY
       COMPILE_OPTIONS "$<$<CONFIG:Release>:/bigobj>")
 endif()
 

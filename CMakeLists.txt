@@ -267,8 +267,16 @@ if(MSVC AND CMAKE_GENERATOR MATCHES "^Visual Studio")
 
     set(CUBATARIUM_DESKTOP_SOURCES ${HEADERS})
     foreach(_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
-        set(_object_target "CubatariumObjects_${_group}")
+        if(_group STREQUAL "app_qa")
+            set(_object_target CubatariumQa)
+        else()
+            set(_object_target "CubatariumObjects_${_group}")
+        endif()
         add_library(${_object_target} OBJECT ${CUBATARIUM_OBJECT_SOURCES_${_group}})
+        if(_group STREQUAL "app_qa")
+            # Storage integration tests iterate the object groups by their original names.
+            add_library(CubatariumObjects_app_qa ALIAS CubatariumQa)
+        endif()
         # The executable's dependency only orders its own sources/link. These
         # object libraries also include Version.h and must see the refreshed
         # header before their compiler dependency scan, including MSBuild's.
