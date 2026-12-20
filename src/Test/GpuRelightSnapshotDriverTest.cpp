@@ -533,6 +533,50 @@ void TestInstalledChannels(Fixture &f, const RelightComputeResult &computed)
 }
 
 
+void TestTransmissionRows()
+{
+  // Exercise all sixteen possible exceptions to a uniform solid row. The
+  // liquid ID differs only in the high byte from the surrounding stone.
+  Fixture f;
+  constexpr BlockId water = 0x108;
+  f.definitions->ReplaceAll({{8, f.stone}, {water, f.water}}, {{"stone", 8}, {"water", water}});
+  for (int x = 0; x < CHUNK_SIZE; ++x)
+  {
+    for (int z = 0; z < CHUNK_SIZE; ++z)
+      f.world.SetBlock({x, -39, z - CHUNK_SIZE}, x == z ? water : 8);
+    f.world.SetBlock({x, -40, -1}, water);
+  }
+  auto snapshot = f.Capture();
+  const auto reference = snapshot.Compute(f.registry);
+  const auto result = snapshot.Compute(f.registry, [](
+      const LightTransportInput &input, std::vector<uint8_t> &out,
+      GpuLightTransportWork &work, std::string &reason)
+  {
+    unsigned lanes = 0;
+    bool full = false;
+    for (size_t i = 0; i < input.transmission.size(); i += CHUNK_SIZE)
+    {
+      const auto *row = input.transmission.data() + i;
+      const auto n = std::count(row, row + CHUNK_SIZE, 2);
+      if (n == CHUNK_SIZE) full = true;
+      if (n == 1 && std::count(row, row + CHUNK_SIZE, 0) == CHUNK_SIZE - 1)
+        lanes |= 1u << (std::find(row, row + CHUNK_SIZE, 2) - row);
+    }
+    return full && lanes == 0xffff && TryGpuTransportLight(input, out, work, reason);
+  });
+  Require(result.transport == RelightComputeResult::Transport::Gpu,
+          "uniform water and every mixed row reach the dense transport intact");
+  Equal(reference, result);
+
+  for (int x = 0; x < CHUNK_SIZE; ++x)
+    f.world.SetBlock({x, -40, -1}, 0x208);
+  auto unknown = f.Capture();
+  const auto incomplete = unknown.Compute(f.registry, TryGpuTransportLight);
+  Require(!incomplete.inputs_complete && !incomplete.content_certificate,
+          "a uniform row of unknown IDs cannot authorize publication");
+  std::cout << "transmission_rows uniform_water=1 mixed_lanes=16 unknown=refused PASS\n";
+}
+
 void TestUniformSkyRows()
 {
   // Exercise signed partial end sections, a read-only sky roof, rows
@@ -763,7 +807,8 @@ int main(int argc,char **argv)
   while(glGetError()!=GL_NO_ERROR) {}
   std::cout<<"GPU: "<<glGetString(GL_RENDERER)<<" GL: "<<glGetString(GL_VERSION)<<'\n';
   int result=0;
-  try { Run(fixture); PipelineOwner(true); TestTransportHostScratch(); TestSnapshotHostScratch();
+  try { Run(fixture); PipelineOwner(true); TestTransmissionRows();
+    TestTransportHostScratch(); TestSnapshotHostScratch();
     TestVerticalLightRange(); TestLampBelowUnknownSky(); TestDenseSnapshotRows(); TestSectionCertificates(); TestUniformSkyRows();
     for (bool sky_only : {false, true})
     {

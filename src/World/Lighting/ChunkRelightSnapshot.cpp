@@ -142,18 +142,24 @@ private:
 };
 
 #if defined(_M_X64) || defined(__x86_64__)
-// A row has sixteen independent vertical light levels. Only identical
-// block IDs may share one material lookup, including unknown materials.
-bool SeedUniformSkyRow(const BlockId *blocks, LightMaterials &materials,
-                       uint8_t *incoming, uint8_t *output, bool block_light,
-                       bool &has_block_frontier)
+// Only identical block IDs may share a material lookup. Even a uniform
+// row must call Get once, so an unknown material invalidates the solve.
+bool UniformMaterialRow(const BlockId *blocks)
 {
-  static_assert(CHUNK_SIZE == 16 && sizeof(BlockId) == 2 && kMaxLightLevel == 15);
+  static_assert(CHUNK_SIZE == 16 && sizeof(BlockId) == 2);
   const auto left = _mm_loadu_si128(reinterpret_cast<const __m128i *>(blocks));
   const auto right = _mm_loadu_si128(reinterpret_cast<const __m128i *>(blocks + 8));
   const auto first = _mm_set1_epi16(static_cast<short>(blocks[0]));
   const auto same = _mm_and_si128(_mm_cmpeq_epi16(left, first), _mm_cmpeq_epi16(right, first));
-  if (_mm_movemask_epi8(same) != 0xffff)
+  return _mm_movemask_epi8(same) == 0xffff;
+}
+
+bool SeedUniformSkyRow(const BlockId *blocks, LightMaterials &materials,
+                       uint8_t *incoming, uint8_t *output, bool block_light,
+                       bool &has_block_frontier)
+{
+  static_assert(kMaxLightLevel == 15);
+  if (!UniformMaterialRow(blocks))
     return false;
 
   const auto &info = materials.Get(blocks[0]);
@@ -683,11 +689,21 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
                 std::fill_n(transmission, CHUNK_SIZE, uint8_t{1});
                 continue;
               }
-              for (int x = 0; x < CHUNK_SIZE; ++x)
+              const auto *blocks = geometry->data() + row;
+              const auto attenuation = [&](BlockId id) -> uint8_t
               {
-                const auto &info = materials.Get((*geometry)[row + x]);
-                transmission[x] = !info.transparent ? 0 : info.liquid ? 2 : 1;
+                const auto &info = materials.Get(id);
+                return !info.transparent ? 0 : info.liquid ? 2 : 1;
+              };
+#if defined(_M_X64) || defined(__x86_64__)
+              if (UniformMaterialRow(blocks))
+              {
+                std::fill_n(transmission, CHUNK_SIZE, attenuation(blocks[0]));
+                continue;
               }
+#endif
+              for (int x = 0; x < CHUNK_SIZE; ++x)
+                transmission[x] = attenuation(blocks[x]);
             }
         }
         std::vector<uint8_t> transported;
