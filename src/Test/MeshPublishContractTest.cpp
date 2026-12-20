@@ -74,14 +74,21 @@ int main()
          "ticket without fifo forbidden");
 
   Expect(!ShouldExpirePriorLitHold(10), "hold young");
-  Expect(ShouldExpirePriorLitHold(90), "hold expires at deadline");
+  constexpr int deadline = cutum::kPriorLitConvergeDeadlineMs;
+  Expect(!ShouldExpirePriorLitHold(deadline - 1) && ShouldExpirePriorLitHold(deadline),
+         "hold expires exactly at the millisecond deadline");
+  Expect(ShouldExpirePriorLitHold(deadline + 1) && !ShouldExpirePriorLitHold(90),
+         "90 milliseconds alone cannot expire the hold");
+  Expect(cutum::ShouldAvoidEmptyPublishOverPriorLit(true, true, true, deadline - 1) &&
+             !cutum::ShouldAvoidEmptyPublishOverPriorLit(true, true, true, deadline),
+         "empty publication follows the same clock");
   Expect(ShouldRetainPriorLitOverUnlitCandidate(true, false, true, 0),
          "retain young prior-lit");
-  Expect(!ShouldRetainPriorLitOverUnlitCandidate(true, false, true, 90),
+  Expect(!ShouldRetainPriorLitOverUnlitCandidate(true, false, true, deadline),
          "expire prior-lit hold latch");
-  Expect(ShouldRejectDarkMeshCommit(true, false, true, false, 90),
+  Expect(ShouldRejectDarkMeshCommit(true, false, true, false, deadline),
          "expire still rejects dark Replace over prior");
-  Expect(ShouldPublishedEmptyAfterPriorLitExpire(true, false, true, 90),
+  Expect(ShouldPublishedEmptyAfterPriorLitExpire(true, false, true, deadline),
          "expire → PublishedEmpty path");
   Expect(!ShouldPublishedEmptyAfterPriorLitExpire(true, false, true, 10),
          "young hold → not PublishedEmpty yet");

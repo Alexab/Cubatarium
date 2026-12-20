@@ -570,14 +570,47 @@ struct ChunkMeshCaptureAdmissionTestAccess
     return IsApplyingPackedDelivery(cache) && cache.GpuDelivery_->pending.accepted_geom_stale == stale &&
            cache.GpuDelivery_->result.hasFullyDarkFace && !cache.GpuDelivery_->result.hasLitDrawableFace;
   }
-  static int PriorLitAge(const UChunkMeshCache &cache, glm::ivec3 coord)
+  static int PriorLitAttempts(const UChunkMeshCache &cache, glm::ivec3 coord)
   {
-    return cache.GetPriorLitHoldAge(coord);
+    const auto it = cache.PriorLitHolds.find(coord);
+    return it == cache.PriorLitHolds.end() ? 0 : it->second.attempts;
+  }
+  static int PriorLitAgeMs(const UChunkMeshCache &cache, glm::ivec3 coord)
+  {
+    return cache.GetPriorLitHoldAgeMs(coord);
   }
   static void ExpireLitHold(UChunkMeshCache &cache, glm::ivec3 coord)
   {
-    for (int n = 0; n < kPriorLitConvergeDeadlineFrames; ++n)
-      cache.NotePriorLitHold(coord);
+    cache.NotePriorLitHold(coord);
+    cache.PriorLitHolds.at(coord).started -= std::chrono::milliseconds(kPriorLitConvergeDeadlineMs);
+  }
+  static bool TestPriorLitClock()
+  {
+    using namespace std::chrono;
+    UChunkMeshCache cache;
+    const glm::ivec3 coord(-2, -3, 5);
+    const auto deadline = milliseconds(kPriorLitConvergeDeadlineMs);
+    cache.PriorLitHolds.try_emplace(coord);
+    if (cache.GetPriorLitHoldCount() || cache.GetPriorLitHoldAgeMs(coord)) return false;
+    cache.NotePriorLitHold(coord);
+    const auto &hold = cache.PriorLitHolds.at(coord);
+    const auto start = hold.started;
+    for (int i = 0; i < 180; ++i) cache.NotePriorLitHold(coord);
+    if (hold.started != start || cache.GetPriorLitHoldCount() != 1 ||
+        hold.ElapsedMs(start - milliseconds(1)) != 0 ||
+        hold.ElapsedMs(start + deadline - microseconds(1)) != kPriorLitConvergeDeadlineMs - 1 ||
+        hold.ElapsedMs(start + deadline) != kPriorLitConvergeDeadlineMs ||
+        hold.ElapsedMs(start + hours(24 * 50)) != kPriorLitConvergeDeadlineMs) return false;
+    cache.RemoveChunk(coord);
+    if (cache.GetPriorLitHoldCount() || !cache.PriorLitHolds.empty()) return false;
+    ExpireLitHold(cache, coord);
+    const glm::ivec3 other(coord.x, coord.y + 1, coord.z);
+    cache.NotePriorLitHold(other);
+    cache.RemoveColumn(coord, coord.y, coord.y);
+    if (cache.GetPriorLitHoldCount() != 1 || cache.PriorLitHolds.count(coord) ||
+        !cache.PriorLitHolds.count(other)) return false;
+    cache.MarkAllDirty();
+    return cache.GetPriorLitHoldCount() == 0 && cache.PriorLitHolds.empty();
   }
   static UGpuMeshPipeline::GpuApplyTicket &KickOnly(UChunkMeshCache &cache,
                                                     UBlockRegistry &registry)
@@ -13035,13 +13068,13 @@ static size_t TestPackedPublicationRejection(
            "original apply retires the slot before acquiring Dirty");
     if (expired_lit)
     {
-      Expect(Access::PriorLitAge(cache, coord) == 0 && debt_attempts == 1 && debt_delivered == 0,
+      Expect(Access::PriorLitAttempts(cache, coord) == 0 && debt_attempts == 1 && debt_delivered == 0,
              "original expiry clears the age and loses face debt when its callback refuses");
       std::cout << "packed_expired_lit_original threw=1 staging=0 dirty=0 age=0 face_debt=0\n";
     }
     else if (live_lit)
     {
-      Expect(Access::PriorLitAge(cache, coord) == 0 && debt_attempts == 0,
+      Expect(Access::PriorLitAttempts(cache, coord) == 0 && debt_attempts == 0,
              "original live-lit rejection loses the current hold bookkeeping");
       std::cout << "packed_live_lit_original threw=1 staging=0 dirty=0 age=0 prior_lit=1\n";
     }
@@ -13059,7 +13092,8 @@ static size_t TestPackedPublicationRejection(
   if (live_lit)
     Expect(debt_attempts == 0, "live retention does not emit the expiry notification");
   if (expired_lit)
-    Expect(Access::PriorLitAge(cache, coord) == (refused ? kPriorLitConvergeDeadlineFrames : 0) &&
+    Expect(Access::PriorLitAttempts(cache, coord) == (refused ? 1 : 0) &&
+               Access::PriorLitAgeMs(cache, coord) == (refused ? kPriorLitConvergeDeadlineMs : 0) &&
                debt_attempts == 1 && debt_delivered == (prefix != 0),
            "expiry retains its age and remembers a successful face-debt delivery");
   if (refused)
@@ -13082,7 +13116,8 @@ static size_t TestPackedPublicationRejection(
                (!(stale_dark || live_lit) || cache.GetPriorLitHoldAgeMax() == 0),
            "another driver drain preserves the same candidate during persistent refusal");
     if (expired_lit)
-      Expect(Access::PriorLitAge(cache, coord) == kPriorLitConvergeDeadlineFrames &&
+      Expect(Access::PriorLitAttempts(cache, coord) == 1 &&
+                 Access::PriorLitAgeMs(cache, coord) == kPriorLitConvergeDeadlineMs &&
                  debt_delivered == (prefix != 0) && debt_attempts == (prefix == 0 ? 2 : 1),
              "a second refusal preserves expiry and its face-debt progress");
     std::cout << (live_lit ? "packed_live_lit_repeat"
@@ -13112,12 +13147,13 @@ static size_t TestPackedPublicationRejection(
                  (!stale_dark || cache.GetPriorLitHoldAgeMax() == 1),
              "the lit predecessor survives rejection and repair admission");
       if (expired_lit)
-        Expect(Access::PriorLitAge(cache, coord) == 0 && debt_delivered == 1 &&
+        Expect(Access::PriorLitAttempts(cache, coord) == 0 && debt_delivered == 1 &&
                    debt_attempts == (prefix == 0 ? 2 : 1),
                "normal drain delivers face debt once and settles the expired hold");
       if (live_lit)
       {
-        Expect(Access::PriorLitAge(cache, coord) == 1 && debt_attempts == 0,
+        Expect(Access::PriorLitAttempts(cache, coord) == 1 &&
+                   !ShouldExpirePriorLitHold(Access::PriorLitAgeMs(cache, coord)) && debt_attempts == 0,
                "normal drain counts the still-live hold once");
         cache.SetDeferMeshUntilLitFn([](glm::ivec3) { return true; });
         for (int tick = 0; tick != 3; ++tick)
@@ -17749,6 +17785,8 @@ int main(int argc, char **argv)
   TestGreedyAlphaCutoutIsMaterialScoped(world, registry);
   TestOverflowRetryWithNoDirtyAdmission(registry);
   TestGpuQueueAge();
+  Expect(cutum::ChunkMeshCaptureAdmissionTestAccess::TestPriorLitClock(),
+         "hold uses elapsed milliseconds and is retired with the owning geometry");
   TestNoSurfaceGeometryProof(registry, definitions.get());
   TestSecondPlaneGeometryParity(registry, definitions.get());
   TestDenseAirMeshCapture(registry);
