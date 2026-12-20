@@ -263,7 +263,8 @@ struct UAsyncRelightBuilder::Dispatch
     const int captured_geometry_halo_n = snapshot.GetCapturedGeometryHaloChunks();
     const int captured_sky_context_n = snapshot.GetCapturedSkyContextChunks();
     const double sky_context_capture_ms = snapshot.GetSkyContextCaptureMs();
-    const auto compute_started = audit_relight ? std::chrono::steady_clock::now()
+    const bool measure = audit_relight || snapshot.GetJobSpec().retry_timing.stale_reads;
+    const auto compute_started = measure ? std::chrono::steady_clock::now()
                                                : std::chrono::steady_clock::time_point{};
     if (audit_relight)
     {
@@ -271,10 +272,12 @@ struct UAsyncRelightBuilder::Dispatch
                         "worker_start job=" + std::to_string(job_id));
     }
     RelightComputeResult result = work_slot->snapshot->Compute(*registry);
-    const double compute_ms = !audit_relight ? 0.0 :
+    const double compute_ms = !measure ? 0.0 :
         std::chrono::duration<double, std::milli>(
             std::chrono::steady_clock::now() - compute_started)
             .count();
+    if (result.retry_spec.retry_timing.stale_reads)
+      result.retry_spec.retry_timing.last_compute_ms = static_cast<float>(compute_ms);
     result.job_id = job_id;
     result.submitEpoch = submit_epoch;
     work_slot->FinishCapture(result);
@@ -327,7 +330,7 @@ struct UAsyncRelightBuilder::Dispatch
   }
 };
 
-void UAsyncRelightBuilder::Submit(Dispatch job)
+void UAsyncRelightBuilder::Submit(Dispatch job, bool run_inline)
 {
 #if defined(_WIN64) && defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
   static_assert(!std::_Is_large<std::_Func_impl_no_alloc<Dispatch, void>>);
@@ -335,6 +338,13 @@ void UAsyncRelightBuilder::Submit(Dispatch job)
   const auto id = job.job_id, epoch = job.submit_epoch;
   try
   {
+    // Inline still owns a slot and publishes to the same epoch-checked
+    // completion queue. Only the worker scheduling step changes.
+    if (run_inline)
+    {
+      job();
+      return;
+    }
     if (Pool.TryEnqueue(std::move(job))) return;
   }
   catch (const std::bad_alloc &) {} // The retry node is already registered.
@@ -462,14 +472,14 @@ bool UAsyncRelightBuilder::SubmitDeferredJob(const UBlockWorld &world,
 
 bool UAsyncRelightBuilder::SubmitWorldDeferredJob(const UBlockWorld &world,
     const RelightJobSpec &request, uint64_t job_id, const UBlockRegistry &registry,
-    RelightRequestAdmission admission)
+    RelightRequestAdmission admission, RelightRetryTiming::Clock::time_point deadline)
 {
-  return SubmitDeferredJobImpl(world,request,job_id,registry,std::move(admission));
+  return SubmitDeferredJobImpl(world, request, job_id, registry, std::move(admission), deadline);
 }
 
 bool UAsyncRelightBuilder::SubmitDeferredJobImpl(const UBlockWorld &world,
     const RelightJobSpec &request, uint64_t job_id, const UBlockRegistry &registry,
-    RelightRequestAdmission admission)
+    RelightRequestAdmission admission, RelightRetryTiming::Clock::time_point deadline)
 {
   auto work_slot = WorkSlot::TryAcquire(*this);
   if (!work_slot)
@@ -477,7 +487,7 @@ bool UAsyncRelightBuilder::SubmitDeferredJobImpl(const UBlockWorld &world,
   auto spec = request;
   spec.job_id = job_id;
   spec.Admission = std::move(admission);
-  EnqueueWithSlot(world, std::move(spec), registry, std::move(work_slot));
+  EnqueueWithSlot(world, std::move(spec), registry, std::move(work_slot), deadline);
   return true;
 }
 
@@ -491,7 +501,7 @@ bool UAsyncRelightBuilder::HasDeferredColumnRequest(const RelightJobSpec &reques
 
 AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueWithSlot(
     const UBlockWorld &world, RelightJobSpec spec, const UBlockRegistry &registry,
-    std::shared_ptr<WorkSlot> work_slot)
+    std::shared_ptr<WorkSlot> work_slot, RelightRetryTiming::Clock::time_point deadline)
 {
   AsyncRelightEnqueueTimings timings;
   const bool audit_relight =
@@ -577,12 +587,14 @@ AsyncRelightEnqueueTimings UAsyncRelightBuilder::EnqueueWithSlot(
 
   snapshot.SetInputCatalog(registry.GetDefinitionsCatalogSnapshot());
   work_slot->RetainCapture(std::move(snapshot));
+  const auto retry_timing = spec.retry_timing;
   RegisterJob(std::move(spec), submit_epoch,
       std::chrono::duration_cast<std::chrono::milliseconds>(
           capture_started.time_since_epoch()).count());
 
   const auto submit_started = std::chrono::steady_clock::now();
-  Submit({&registry, job_id, submit_epoch, std::move(work_slot), true, audit_relight});
+  const bool run_inline = retry_timing.FitsInline(submit_started, deadline) && !GetCompletedSize();
+  Submit({&registry, job_id, submit_epoch, std::move(work_slot), true, audit_relight}, run_inline);
   const auto submit_complete = std::chrono::steady_clock::now();
   timings.queue_submit_ms =
       std::chrono::duration<double, std::milli>(submit_complete -

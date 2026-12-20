@@ -19,6 +19,7 @@
 #include "App/Settings/RenderSettings.h"
 #include "Audio/MaterialSoundMap.h"
 #include "Core/Environment.h"
+#include "Core/FrameDeadline.h"
 #include "Core/FrameStageWatchdog.h"
 #include "Core/Progress/IUProgressSink.h"
 #include "Creatures/Core/Creature.h"
@@ -10070,6 +10071,8 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
   // apart from slow compute, starved workers, or undrained completed work.
   TraceRelightWatchdog();
   const auto t0 = std::chrono::high_resolution_clock::now();
+  const double miss_reserved_ms =
+      static_cast<double>(URuntimeTuning::Get().MissReservedMs);
   int applied = 0;
   AsyncRelight->TransferOverflowJobs(DeferredRelightRetries);
   AsyncRelight->TransferDiscardedJobs(DeferredRelightRetries);
@@ -10077,6 +10080,7 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
   {
     const int free_slots = std::max(
         0, AsyncRelight->GetMaxPipelineDepth() - AsyncRelight->GetInFlightCount());
+    bool inline_available = !ReturnedRelightResult;
     DeferredRelightRetries.Drain(
         static_cast<size_t>(std::max(0, std::min(max_per_frame, free_slots))),
         [&](const RelightJobSpec &original)
@@ -10099,8 +10103,25 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
           }
           try
           {
+            // Spend at most one synchronous retry from this drain's reserve.
+            // Expired or uncertain budgets leave the regular worker path open.
+            using Clock = RelightRetryTiming::Clock;
+            Clock::time_point deadline{};
+            if (inline_available && original.retry_timing.stale_reads >= RelightRetryTiming::InlineAfter)
+            {
+              const auto now = Clock::now();
+              const double elapsed = std::chrono::duration<double, std::milli>(
+                  std::chrono::high_resolution_clock::now() - t0).count();
+              const double remaining = std::min(miss_reserved_ms - elapsed,
+                                                 UFrameDeadline::Get().RemainingMs());
+              if (remaining > 0.0)
+                deadline = now + std::chrono::duration_cast<Clock::duration>(
+                    std::chrono::duration<double, std::milli>(remaining));
+              inline_available = false;
+            }
             if (!AsyncRelight->SubmitWorldDeferredJob(BlockWorld, original, job_id, *BlockRegistry,
-                    MakeRelightAdmission(original, job_id, &original, RelightRequestAdmission::Path::DeferredSuccessor)))
+                    MakeRelightAdmission(original, job_id, &original,
+                        RelightRequestAdmission::Path::DeferredSuccessor), deadline))
             {
               if (inserted)
                 AsyncRelightColumnsInFlight.erase(indexed);
@@ -10119,8 +10140,6 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
           return true;
         });
   }
-  const double miss_reserved_ms =
-      static_cast<double>(URuntimeTuning::Get().MissReservedMs);
   const bool moving =
       LastMovementSpeed > ProceduralTemplate.MovementPrefetchThreshold;
   const bool enter_pass = EnterFovLitPassActive;
@@ -10326,22 +10345,36 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
                           "retry job=" + std::to_string(result.job_id) + " " +
                               reason);
       }
-      // Keep the original until the builder owns a successor with the same
-      // band, domains, target lists and finalization flags.
+      // Keep the original until either the retry queue or builder owns the
+      // same band, domains, target lists and finalization flags.
       if (!HasAsyncRelightJobIdRoom())
         break;
       try
       {
         auto retry = result.retry_spec;
+        if (input_validation == RelightInputValidation::ReadSet)
+        {
+          const auto now = RelightRetryTiming::Clock::now();
+          retry.retry_timing.RejectReadSet(now);
+          if (retry.retry_timing.not_before > now)
+          {
+            if (audit_relight)
+              CubatariumLogInfo("RelightAudit", "stale_deferred job=" + std::to_string(retry.job_id) +
+                  " stale_reads=" + std::to_string(retry.retry_timing.stale_reads) +
+                  " last_compute_ms=" + std::to_string(retry.retry_timing.last_compute_ms));
+            // Transfer the exact predecessor. Allocate a fresh ID only when
+            // the next capture can acquire a slot.
+            DeferredRelightRetries.AppendOwned(std::move(retry));
+            ReturnedRelightResult.reset();
+            continue;
+          }
+        }
+        else
+          retry.retry_timing = {}; // Epoch or configuration change starts a new series.
         const auto successor = NextAsyncRelightJobId + 1;
         retry.job_id = successor;
         retry.Admission = MakeRelightAdmission(retry, successor, &result.retry_spec,
             RelightRequestAdmission::Path::ReturnedSuccessor);
-        if (retry.column_center_only && !retry.block_positions.empty())
-        {
-          const auto center = UChunkManager::WorldToChunk(retry.block_positions.front());
-          AsyncRelightColumnsInFlight[{center.x, center.z}] = successor;
-        }
         if (audit_relight)
         {
           std::string column = "unknown";
@@ -10359,8 +10392,28 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
                   " finalize=" + std::to_string(retry.finalize_pending_gate) +
                   " visible=" + std::to_string(retry.visible_draw_gate_repair));
         }
-        AccumulateRelightEnqueueTimings(PhysicsTelemetryData,
-            AsyncRelight->EnqueueWorldJob(BlockWorld, std::move(retry), *BlockRegistry));
+        auto indexed = AsyncRelightColumnsInFlight.end();
+        bool inserted = false;
+        if (retry.column_center_only && !retry.block_positions.empty())
+        {
+          const auto center = UChunkManager::WorldToChunk(retry.block_positions.front());
+          const auto entry = AsyncRelightColumnsInFlight.try_emplace(glm::ivec2(center.x, center.z), 0);
+          indexed = entry.first;
+          inserted = entry.second;
+        }
+        try
+        {
+          AccumulateRelightEnqueueTimings(PhysicsTelemetryData,
+              AsyncRelight->EnqueueWorldJob(BlockWorld, std::move(retry), *BlockRegistry));
+        }
+        catch (...)
+        {
+          if (inserted)
+            AsyncRelightColumnsInFlight.erase(indexed);
+          throw;
+        }
+        if (indexed != AsyncRelightColumnsInFlight.end())
+          indexed->second = successor;
         NextAsyncRelightJobId = successor;
       }
       catch (const std::bad_alloc &)

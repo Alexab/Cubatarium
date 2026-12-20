@@ -122,17 +122,20 @@ private:
   AsyncRelightEnqueueTimings EnqueueWorldJob(const UBlockWorld &world,
       RelightJobSpec spec, const UBlockRegistry &registry);
   bool SubmitWorldDeferredJob(const UBlockWorld &world, const RelightJobSpec &request,
-      uint64_t job_id, const UBlockRegistry &registry, RelightRequestAdmission admission);
+      uint64_t job_id, const UBlockRegistry &registry, RelightRequestAdmission admission,
+      RelightRetryTiming::Clock::time_point deadline);
   AsyncRelightEnqueueTimings EnqueueJobImpl(const UBlockWorld &world,
       RelightJobSpec spec, const UBlockRegistry &registry);
   bool SubmitDeferredJobImpl(const UBlockWorld &world, const RelightJobSpec &request,
-      uint64_t job_id, const UBlockRegistry &registry, RelightRequestAdmission admission);
+      uint64_t job_id, const UBlockRegistry &registry, RelightRequestAdmission admission,
+      RelightRetryTiming::Clock::time_point deadline = {});
   friend struct AsyncRelightLifecycleTestAccess;
   struct WorkSlot;
   struct Dispatch;
-  void Submit(Dispatch job);
+  void Submit(Dispatch job, bool run_inline = false);
   AsyncRelightEnqueueTimings EnqueueWithSlot(const UBlockWorld &world,
-      RelightJobSpec spec, const UBlockRegistry &registry, std::shared_ptr<WorkSlot> work_slot);
+      RelightJobSpec spec, const UBlockRegistry &registry, std::shared_ptr<WorkSlot> work_slot,
+      RelightRetryTiming::Clock::time_point deadline = {});
   void RegisterJob(RelightJobSpec spec, uint64_t submit_epoch, int64_t submitted_ms);
   void PublishResult(RelightComputeResult &&result);
   // InFlightMutex protects both accepted and overflow retry nodes.

@@ -1,5 +1,6 @@
 #pragma once
 #include "Test/ColumnRetrySampleSourceFixture.h"
+#include <thread>
 
 namespace cutum
 {
@@ -217,6 +218,46 @@ CooperativeTerrainLifecycleSourceProbe::RunRelightRequestAdmission(
             !overflow.ReadDeferredRelightInput(overflow.NextAsyncRelightJobId).known,
             "unsupported halo does not qualify or drop work");
     Require(!overflow.ReadRelightOwnerInputs(),"unsupported input invalidates sum");
+    {
+      UWorld writes(nullptr, nullptr);
+      configure(writes);
+      UPipelineAdmission::Get().SetWorkSlotCap(1);
+      const auto root = writes.NextAsyncRelightJobId + 1;
+      Require(writes.EnqueueAsyncPlayerRelight({pos}, -48), "stale-read root accepted");
+      for (int attempt = 0; attempt < 2; ++attempt)
+      {
+        Require(writes.AsyncRelight->WaitIdleFor(std::chrono::seconds(10)), "stale-read result ready");
+        writes.BlockWorld.SetBlock(pos, attempt == 0 ? 0 : 8);
+        writes.DrainAsyncRelightResults(1, false, false);
+        Require(!writes.ReturnedRelightResult && writes.NextAsyncRelightJobId == root + 1,
+                "only first stale read immediately allocates a successor");
+      }
+      const auto *held = writes.DeferredRelightRetries.FindJob(root + 1);
+      Require(held && matches(writes, *held) && held->retry_timing.stale_reads == 2 &&
+              held->GetAdmission().RootJobId() == root && writes.ReadDeferredRelightInput(root + 1).known &&
+              !writes.AsyncRelight->GetOutstandingRequestCount(), "second stale read has one qualified deferred owner");
+      const auto payload = Views::Shape(*held);
+      UPipelineAdmission::Get().SetWorkSlotCap(0);
+      std::this_thread::sleep_until(held->retry_timing.not_before);
+      writes.DrainAsyncRelightResults(1, false, false);
+      Require(writes.DeferredRelightRetries.FindJob(root + 1) == held &&
+              writes.NextAsyncRelightJobId == root + 1, "refusal retains stale predecessor and ID");
+      UPipelineAdmission::Get().SetWorkSlotCap(1);
+      writes.DrainAsyncRelightResults(1, false, false);
+      Require(writes.DeferredRelightRetries.Empty() && writes.NextAsyncRelightJobId == root + 2 &&
+              writes.AsyncRelight->WaitIdleFor(std::chrono::seconds(10)), "stale read admitted once after delay");
+      // A quick worker can finish and install during that same drain.
+      auto done = writes.AsyncRelight->DrainCompleted(1);
+      if (!done.empty())
+      {
+        const auto &job = done.front().retry_spec;
+        Require(matches(writes, job) && job.GetAdmission().RootJobId() == root &&
+                job.GetAdmission().PredecessorJobId() == root + 1 &&
+                job.retry_timing.stale_reads == 2 && Views::Shape(job) == payload,
+                "deferred stale read keeps exact request lineage");
+      }
+      out["stale_reads"]={{"rejections",2},{"refusal_retained",true},{"successors",2}};
+    }
     out["owner_inputs"]={{"states",states},{"queue_bytes",sizeof(RelightQueueInputs)},
       {"builder_bytes",sizeof(UAsyncRelightBuilder)},{"queries",8},{"allocations",0}};
     out["transport"]={{"overflow_targets",retained_input.targets},{"completed_targets",bound->targets},
