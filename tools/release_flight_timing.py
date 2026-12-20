@@ -13,13 +13,57 @@ def require(cond, reason):
         raise ValueError(reason)
 
 
+def mesh_radius_summary(rows):
+    """Split the repair witness from the cached census inside RD and on its rim."""
+    bands = ("rd", "rd_plus_one")
+    witnesses = [f"focus_missing_mesh_{b}" for b in (*bands, "unknown")]
+    valid = []
+    refresh = ("census_calls", "census_full", "census_incremental", "census_hits")
+    has_refresh = any(k in rows[0] for k in refresh)
+    for row in rows:
+        flags = [row.get(k) for k in witnesses]
+        require(all(v in (0, 1) for v in flags) and sum(flags) <= 1
+                and sum(flags) == row.get("missing"), "mesh repair witness")
+        require(row.get("mesh_radius_census_valid") in (0, 1), "mesh census validity")
+        if has_refresh:
+            for key in refresh:
+                n = row.get(key, -1)
+                require(n >= 0 and n == int(n), "mesh census refresh count")
+            require(row["census_calls"] == row["census_full"] + row["census_incremental"]
+                    and row["census_hits"] <= row["census_incremental"], "mesh census totals")
+        # A stale focus or a shorter startup scan cannot certify zero missing columns.
+        if row["mesh_radius_census_valid"]:
+            for band in bands:
+                missing = row.get(f"focus_visual_missing_mesh_{band}_n", -1)
+                unfinished = row.get(f"unfinished_visual_{band}_n", -1)
+                require(0 <= missing <= unfinished and missing == int(missing)
+                        and unfinished == int(unfinished), "mesh census column count")
+            valid.append(row)
+    result = dict(valid_frames=len(valid), invalid_frames=len(rows) - len(valid),
+                  unknown_witness_frames=sum(r[witnesses[-1]] > 0 for r in rows))
+    for band in bands:
+        key = f"focus_visual_missing_mesh_{band}_n"
+        positive = [r for r in valid if r[key] > 0]
+        metrics = dict(witness_frames=sum(r[f"focus_missing_mesh_{band}"] > 0 for r in rows),
+                       missing_frames=len(positive) if valid else None,
+                       max_missing_columns=max((int(r[key]) for r in valid), default=None))
+        # Incremental includes cache hits. Even a non-hit call need not
+        # have revisited this particular column.
+        if has_refresh and valid:
+            refreshed = sum(r["census_calls"] > r["census_hits"] for r in positive)
+            metrics.update(missing_with_refresh_frames=refreshed,
+                           missing_without_refresh_frames=len(positive) - refreshed)
+        result[band] = metrics
+    return result
+
+
 def summary(rows, limits):
     require(rows, "empty segment")
     walls = sorted(r["wall_ms"] for r in rows)
     require(all(math.isfinite(x) and x > 0 for x in walls), "invalid interval")
     p95 = walls[math.ceil(.95 * len(walls)) - 1]
     slow = sum(x > 100 for x in walls)
-    return dict(frames=len(walls), seconds=sum(walls) / 1000,
+    data = dict(frames=len(walls), seconds=sum(walls) / 1000,
                 fps=len(walls) * 1000 / sum(walls),
                 median_ms=statistics.median(walls), p95_ms=p95, max_ms=walls[-1],
                 over_100_ms=slow, stutter_review=(
@@ -27,6 +71,9 @@ def summary(rows, limits):
                     or slow / len(walls) > limits["above_100ms_fraction"]),
                 mean_ms={k: statistics.mean(r[k] for r in rows)
                          for k in rows[0] if k.endswith("_ms")})
+    if "mesh_radius_census_valid" in rows[0]:
+        data["mesh_radius"] = mesh_radius_summary(rows)
+    return data
 
 
 LIGHT_ORIGINS = tuple(f"light_{band}_{kind}" for band in ("near", "ring", "far")
