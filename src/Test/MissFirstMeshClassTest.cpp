@@ -1,4 +1,5 @@
 #include "World/Streaming/MissProbeHold.h"
+#include "World/Streaming/VisualCacheChanges.h"
 #include "Render/Camera/GpuPassRefreshPolicy.h"
 #include "World/Diagnostics/EnterLitDiagnostics.h"
 #include "World/Diagnostics/MeshRadiusDiagnostics.h"
@@ -57,6 +58,45 @@ void Expect(bool cond, const char *msg)
 
 int main()
 {
+  {
+    using namespace cutum::visual_cache;
+    const int fx = -27, fz = 17;
+    Expect(TouchesRing(fx - 6, fz + 6, fx, fz, 5) &&
+               !TouchesRing(fx + 7, fz, fx, fz, 5),
+           "keep adjacent invalidations and ignore changes beyond the one-column halo");
+    for (int radius : {0, 5, 7, 9, 31, 32, 63})
+    {
+      std::vector<glm::ivec2> changes{{fx, fz}, {fx, fz},
+                                      {fx + radius + 1, fz - radius},
+                                      {fx - radius, fz + radius}, {fx + 400, fz}};
+      std::unordered_set<int> visited;
+      const auto count = VisitChanges(changes, fx, fz, radius, [&](int dx, int dz)
+      {
+        Expect(std::abs(dx) <= radius && std::abs(dz) <= radius,
+               "incremental visual update remains in the current square");
+        visited.insert(dx + dz * 256);
+      });
+      Expect(count == visited.size(), "overlapping visual updates visit each column once");
+      for (int z = -radius; z <= radius; ++z)
+        for (int x = -radius; x <= radius; ++x)
+        {
+          const bool affected = std::any_of(changes.begin(), changes.end(), [&](glm::ivec2 c)
+          { return std::abs(c.x - fx - x) <= 1 && std::abs(c.y - fz - z) <= 1; });
+          Expect(affected == (visited.count(x + z * 256) != 0),
+                 "incremental visual update matches the direct neighborhood test");
+        }
+    }
+    // The old capped queue lost the first dirty column even when no
+    // remaining entry overlapped it. This must work for either transition.
+    std::vector<glm::ivec2> saturated;
+    for (int x = -7; x <= 7 && saturated.size() < DirtyLimit; ++x)
+      for (int z = -7; z <= 7 && saturated.size() < DirtyLimit; ++z)
+        saturated.emplace_back(fx + x, fz + z);
+    int oldest = 0;
+    const auto count = VisitChanges(saturated, fx, fz, 7, [&](int dx, int dz)
+    { oldest += dx == 7 && dz == 7; });
+    Expect(count == 225 && oldest == 1, "an evicted dirty corner is still reclassified");
+  }
   {
     cutum::MeshRadiusDiagnostics bands;
     bands.rd = 4;

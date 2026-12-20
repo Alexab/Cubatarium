@@ -1,4 +1,5 @@
 #include "World/Streaming/ColumnWorldRecordDomain.h"
+#include "World/Streaming/VisualCacheChanges.h"
 #include "World/Streaming/ColumnFrameObservation.h"
 #include "World/Streaming/ColumnRelightInstallDomain.h"
 #include "World/Streaming/IdleLightBand.h"
@@ -5208,49 +5209,18 @@ int UWorld::CountUnfinishedVisualNear(glm::ivec3 focus_ground_chunk,
     note_detail_trace("cache_hit", 0, cache.unfinished_keys.size(), 0);
     return cache.count;
   }
-  // Incremental: recheck dirty columns ∪ rim±1 and adjust cached count/set.
-  // No hard wipe on overflow — always incremental when focus/radius match.
-  constexpr int kIncrementalDirtyMax = 96;
+  // Recheck the dirty neighborhoods without discarding the readiness map.
   if (cache.valid && cache.focus == focus_ground_chunk &&
       cache.radius == radius_chunks && !cache.dirty_cols.empty())
   {
     const std::size_t dirty_source_n = cache.dirty_cols.size();
-    if (static_cast<int>(cache.dirty_cols.size()) > kIncrementalDirtyMax)
-    {
-      // Truncate oldest dirty; keep cache.valid (Phase 1a: no full wipe).
-      const size_t keep = static_cast<size_t>(kIncrementalDirtyMax / 2);
-      cache.dirty_cols.erase(cache.dirty_cols.begin(),
-                             cache.dirty_cols.end() -
-                                 static_cast<std::ptrdiff_t>(keep));
-      ++cache.prep_overflow_n;
-    }
-    std::unordered_set<uint64_t> recheck;
-    recheck.reserve(cache.dirty_cols.size() * 9u);
-    for (const glm::ivec2 &col : cache.dirty_cols)
-    {
-      for (int dz = -1; dz <= 1; ++dz)
-      {
-        for (int dx = -1; dx <= 1; ++dx)
-        {
-          const int cx = col.x + dx;
-          const int cz = col.y + dz;
-          const int rdx = cx - focus_ground_chunk.x;
-          const int rdz = cz - focus_ground_chunk.z;
-          if (std::max(std::abs(rdx), std::abs(rdz)) > radius_chunks)
-          {
-            continue;
-          }
-          recheck.insert(PackUnfinishedColKey(cx, cz));
-        }
-      }
-    }
     int count = cache.count;
-    for (uint64_t key : recheck)
+    const auto rechecked = visual_cache::VisitChanges(
+        cache.dirty_cols, focus_ground_chunk.x, focus_ground_chunk.z,
+        radius_chunks, [&](int rdx, int rdz)
     {
-      const int cx = static_cast<int>(static_cast<uint32_t>(key >> 32));
-      const int cz = static_cast<int>(static_cast<uint32_t>(key));
-      const int rdx = cx - focus_ground_chunk.x;
-      const int rdz = cz - focus_ground_chunk.z;
+      const auto key = PackUnfinishedColKey(focus_ground_chunk.x + rdx,
+                                             focus_ground_chunk.z + rdz);
       const FocusColumnVisualClass visual_class =
           ClassifyFocusColumnVisual(*this, focus_ground_chunk, rdx, rdz);
       const auto old_it = cache.readiness_by_column.find(key);
@@ -5268,9 +5238,7 @@ int UWorld::CountUnfinishedVisualNear(glm::ivec3 focus_ground_chunk,
       const bool now = IsUnfinishedFocusColumnVisual(visual_class);
       const bool was = cache.unfinished_keys.count(key) != 0;
       if (now == was)
-      {
-        continue;
-      }
+        return;
       if (now)
       {
         cache.unfinished_keys.insert(key);
@@ -5281,14 +5249,14 @@ int UWorld::CountUnfinishedVisualNear(glm::ivec3 focus_ground_chunk,
         cache.unfinished_keys.erase(key);
         --count;
       }
-    }
+    });
     cache.count = std::max(0, count);
     cache.dirty_cols.clear();
     ++cache.prep_incremental_n;
     refresh_data_mesh_census();
     LastUnfinishedVisualSample = cache.count;
     LastUnfinishedVisualSampleValid = true;
-    note_detail_trace("incremental", recheck.size(), dirty_source_n,
+    note_detail_trace("incremental", rechecked, dirty_source_n,
                       dirty_source_n);
     return cache.count;
   }
@@ -6807,8 +6775,10 @@ void UWorld::NoteUnfinishedColumnDirty(glm::ivec2 col) const
   {
     return;
   }
+  const auto &focus = UnfinishedVisualCache.focus;
+  if (!visual_cache::TouchesRing(col.x, col.y, focus.x, focus.z, UnfinishedVisualCache.radius))
+    return;
   auto &dirty = UnfinishedVisualCache.dirty_cols;
-  constexpr size_t kDirtyCap = 96;
   for (const glm::ivec2 &existing : dirty)
   {
     if (existing.x == col.x && existing.y == col.y)
@@ -6816,9 +6786,9 @@ void UWorld::NoteUnfinishedColumnDirty(glm::ivec2 col) const
       return;
     }
   }
-  if (dirty.size() >= kDirtyCap)
+  if (dirty.size() >= visual_cache::DirtyLimit)
   {
-    // Ring-buffer: drop oldest, keep cache.valid (no full O(R²) next frame).
+    // A saturated list requests an in-place recheck of all cached entries.
     dirty.erase(dirty.begin());
     ++UnfinishedVisualCache.prep_overflow_n;
   }
