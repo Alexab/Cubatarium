@@ -76,6 +76,7 @@ if(CUBATARIUM_ENABLE_TSAN)
     endif()
 endif()
 
+option(CUBATARIUM_RELEASE_SYMBOLS "Generate profiling symbols for the optimized Windows desktop executable" OFF)
 option(CUBATARIUM_ENABLE_TRACY "Embed Tracy profiler client (zones + FrameMark)" OFF)
 if(CUBATARIUM_ENABLE_TRACY)
     include(FetchContent)
@@ -1015,6 +1016,21 @@ endif()
 
 add_executable(${PROJECT_NAME} ${CUBATARIUM_DESKTOP_SOURCES})
 add_dependencies(${PROJECT_NAME} cubatarium_version)
+if(CUBATARIUM_MSVC_DESKTOP AND CUBATARIUM_RELEASE_SYMBOLS)
+    # Visual Studio compiles the game in object libraries. Other generators
+    # compile the same sources directly on the executable.
+    if(TARGET CubatariumCompileConfig)
+        target_compile_options(CubatariumCompileConfig INTERFACE $<$<CONFIG:Release>:/Zi>)
+    endif()
+    target_compile_options(${PROJECT_NAME} PRIVATE $<$<CONFIG:Release>:/Zi>)
+    target_link_options(${PROJECT_NAME} PRIVATE
+        $<$<CONFIG:Release>:/DEBUG:FULL>
+        $<$<CONFIG:Release>:/OPT:REF>
+        $<$<CONFIG:Release>:/OPT:ICF>
+        $<$<CONFIG:Release>:/INCREMENTAL:NO>)
+    set_target_properties(${PROJECT_NAME} PROPERTIES
+        PDB_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/symbols/Release")
+endif()
 if(MSVC)
     target_compile_options(${PROJECT_NAME} PRIVATE /MP)
 endif()
