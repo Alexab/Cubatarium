@@ -377,7 +377,8 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
     const auto &settings = world.GetProceduralSettings();
     const FluidSpreadStats stats = FluidSystem.TickBlock(
         world.GetBlockWorld(), *definitions, FluidClock.tick, pos,
-        settings.FillWater ? settings.SeaLevel : -1, settings.MinHeight);
+        settings.FillWater ? settings.SeaLevel : -1, settings.MinHeight,
+        FluidSystem.PhaseForSource(pos, focus_chunk, Budgets.LiquidUpdateRadiusChunks));
     const bool changed = chunks.GetGeometryInputRevision() != before_geometry;
     world.AccumulateFluidStats(stats);
     if (stats.NeedsReschedule)

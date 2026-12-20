@@ -591,7 +591,7 @@ bool TransformWouldChange(const UBlockWorld &blockWorld,
 FluidSpreadStats UFluidTransformSim::TickBlock(
     UBlockWorld &blockWorld, const UBlockDefinitionStorage &definitions,
     uint64_t physics_tick, glm::ivec3 block_pos, int sea_level,
-    bool shadow_mode, int min_world_y)
+    bool shadow_mode, int min_world_y, FluidSpreadPhase phase)
 {
   FluidSpreadStats stats;
   ++stats.Candidates;
@@ -664,9 +664,9 @@ FluidSpreadStats UFluidTransformSim::TickBlock(
       UFluidFillPolicy::CanReceiveFluid(blockWorld, definitions, below);
   const bool flowing_down = below_floodable;
 
-  if (is_liquid && below_floodable &&
-      UFluidSpreadSystem::ShouldProcessFluidTick(physics_tick, block_pos,
-                                                 spread_period))
+  const bool due = is_liquid && UFluidSpreadSystem::ShouldProcessFluidTick(
+      physics_tick, block_pos, spread_period, phase);
+  if (due && below_floodable)
   {
     const FluidCellState below_state = FluidCellState::Flowing(1, true);
     if (SpreadDownWouldChange(blockWorld, definitions, block_pos, fluid_id,
@@ -680,9 +680,7 @@ FluidSpreadStats UFluidTransformSim::TickBlock(
     }
   }
 
-  if (is_liquid &&
-      !UFluidSpreadSystem::ShouldProcessFluidTick(physics_tick, block_pos,
-                                                 spread_period))
+  if (is_liquid && !due)
   {
     // Keep the cell alive until its viscosity phase; PopBudgeted already
     // removed it from the queue.
