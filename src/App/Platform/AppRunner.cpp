@@ -3591,7 +3591,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
              ",unfinished_visual_rd_n,unfinished_visual_rd_plus_one_n"
              ",steady_us,main_cpu_us,processor,commit_apply_ms,commit_light_ms"
              ",io_apply_ms,io_finalize_ms,light_capture_ms,light_apply_ms,light_install_ms"
-             ",autosave_ms,swap_ms,certificate_inputs_ms,certificate_outputs_ms,certificate_sections";
+             ",autosave_ms,swap_ms,certificate_inputs_ms,certificate_outputs_ms,certificate_sections,certificate_hash_hits";
       out << '\n';
       for (const auto &f : intervals)
       {
@@ -3617,7 +3617,8 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
             << ',' << f.io_finalize << ',' << f.light_capture << ',' << f.light_apply
             << ',' << f.light_install << ',' << f.autosave << ',' << f.swap
             << ',' << p.certificate_inputs_ms << ',' << p.certificate_outputs_ms
-            << ',' << p.certificate_sections;
+            << ',' << p.certificate_sections
+            << ',' << p.certificate_hash_hits;
         out << '\n';
       }
       out.close();

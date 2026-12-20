@@ -25,26 +25,28 @@ using TileIndices = std::unordered_map<glm::ivec3, size_t, IVec3Hash>;
 
 
 // Preserve the persisted byte order within each section. Interleaving
-// independent sections lets the CPU overlap consecutive multiplications
-// without changing the order of the dependency list or keeping a cache.
+// independent light domains lets the CPU overlap consecutive multiplications.
 constexpr uint64_t kSectionHashBasis = 14695981039346656037ull;
 inline uint64_t AppendContentByte(uint64_t hash, uint8_t value)
 {
   return (hash ^ value) * 1099511628211ull;
 }
 
-std::array<uint64_t, 4> GeometryHashes(const std::array<const Geometry *, 4> &blocks)
+// CaptureRelightInputStamp identifies the immutable block ID array copied
+// from a resident chunk. Reuse and managed assignment create new incarnations.
+// Never cache a pointer into the snapshot or a light-readiness decision.
+struct GeometryHashEntry
 {
-  std::array<uint64_t, 4> sums;
-  sums.fill(kSectionHashBasis);
-  for (size_t i = 0; i < CHUNK_VOLUME; ++i)
-  {
-    for (size_t j = 0; j < sums.size(); ++j)
-      sums[j] = AppendContentByte(sums[j], uint8_t((*blocks[j])[i]));
-    for (size_t j = 0; j < sums.size(); ++j)
-      sums[j] = AppendContentByte(sums[j], uint8_t((*blocks[j])[i] >> 8));
-  }
-  return sums;
+  uint64_t incarnation, revision, sum;
+};
+
+GeometryHashEntry *GeometryHashSlot(const ChunkInputStamp &stamp)
+{
+  if (!stamp.incarnation || stamp.contentInput != ChunkContentInput::BlockIds)
+    return nullptr;
+  // Fixed 12 KiB per thread. Collisions only evict an older result.
+  static thread_local std::array<GeometryHashEntry, 512> cache{};
+  return &cache[stamp.incarnation % cache.size()];
 }
 
 std::array<uint64_t, 4> PaddedLightHashes(const SectionLightVolume &a,
@@ -1006,6 +1008,13 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
     certificate->Contents.reserve(ReadSet.size());
     std::array<const Geometry *, 4> sections;
     std::array<size_t, 4> indices;
+    const auto publish_sum = [&](size_t index, uint64_t sum)
+    {
+      certificate->Contents[index].content = sum;
+      const auto &stamp = ReadSet[index];
+      if (auto *slot = GeometryHashSlot(stamp))
+        *slot = {stamp.incarnation, stamp.content, sum};
+    };
     size_t pending = 0;
     for (const auto &stamp : ReadSet)
     {
@@ -1016,18 +1025,26 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
         continue;
       if (profile)
         ++profile->certificate_sections;
+      if (const auto *slot = GeometryHashSlot(stamp);
+          slot && slot->incarnation == stamp.incarnation && slot->revision == stamp.content)
+      {
+        certificate->Contents[index].content = slot->sum;
+        if (profile)
+          ++profile->certificate_hash_hits;
+        continue;
+      }
       sections[pending] = blocks;
       indices[pending++] = index;
       if (pending == sections.size())
       {
-        const auto sums = GeometryHashes(sections);
+        const auto sums = HashSectionGeometryLanes(sections);
         for (size_t j = 0; j < pending; ++j)
-          certificate->Contents[indices[j]].content = sums[j];
+          publish_sum(indices[j], sums[j]);
         pending = 0;
       }
     }
     for (size_t j = 0; j < pending; ++j)
-      certificate->Contents[indices[j]].content = SectionGeometryContentHash(sections[j]);
+      publish_sum(indices[j], SectionGeometryContentHash(sections[j]));
 
     const auto output_begin = profile ? ProfileClock::now() : ProfileClock::time_point{};
     size_t i = 0;

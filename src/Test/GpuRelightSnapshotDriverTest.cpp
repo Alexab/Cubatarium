@@ -8,6 +8,7 @@
 #include "Blocks/BlockRegistry.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Diagnostics/JobStageTrace.h"
+#include "World/Diagnostics/FlightFrameTiming.h"
 #include "Render/GlIncludes.h"
 #include "Test/OrdinaryNewObservation.h"
 #include <GLFW/glfw3.h>
@@ -618,8 +619,13 @@ void TestSectionCertificates()
   };
   auto snapshot = UChunkRelightSnapshot::CaptureSections(f.world, f.spec, targets);
   snapshot.SetInputCatalog(f.registry.GetDefinitionsCatalogSnapshot());
+  flight_timing::Scope profile(true);
   const auto cpu = snapshot.Compute(f.registry);
   check(cpu);
+  const auto cold = profile.phases;
+  Require(cold.certificate_sections >= targets.size() && cold.certificate_hash_hits == 0,
+          "first certificate hashes the resident sections of this fixture");
+  profile.phases = {};
   std::vector<double> times;
   for (int i = 0; i < 21; ++i)
   {
@@ -634,11 +640,34 @@ void TestSectionCertificates()
   }
   std::sort(times.begin(), times.end());
   std::cout << "section_sums targets=35 repeats=21 median_ms=" << times[10] << '\n';
+  const auto warm = profile.phases;
+  Require(warm.certificate_sections == times.size() * cold.certificate_sections &&
+              warm.certificate_hash_hits == warm.certificate_sections,
+          "repeated certificates reuse every resident geometry hash");
+  std::cout << "certificate_inputs sections=" << cold.certificate_sections
+            << " cold_ms=" << cold.certificate_inputs_ms
+            << " warm_avg_ms=" << warm.certificate_inputs_ms / times.size()
+            << " warm_hits=" << warm.certificate_hash_hits << '\n';
+  profile.phases = {};
   f.world.SetBlock({-15, 1, 1}, 50);
   auto lit = UChunkRelightSnapshot::CaptureSections(f.world, f.spec, targets);
   lit.SetInputCatalog(f.registry.GetDefinitionsCatalogSnapshot());
   auto emitted = lit.Compute(f.registry, TryGpuTransportLight);
   check(emitted);
+  Require(profile.phases.certificate_sections == cold.certificate_sections &&
+              profile.phases.certificate_hash_hits + 1 == cold.certificate_sections,
+          "editing one resident section invalidates exactly one geometry hash");
+  // A worker can finish an older capture after the resident section was
+  // edited. Its content must still refer to the captured block ID array.
+  const auto replay = snapshot.Compute(f.registry);
+  Require(replay.content_certificate && cpu.content_certificate &&
+              replay.content_certificate->Inputs().size() == cpu.content_certificate->Inputs().size(),
+          "replaying a captured section keeps all dependencies");
+  for (size_t i = 0; i < cpu.content_certificate->Inputs().size(); ++i)
+    Require(replay.content_certificate->Inputs()[i].content ==
+                cpu.content_certificate->Inputs()[i].content,
+            "older snapshot uses its own revision");
+  check(lit.Compute(f.registry));
   TestInstalledChannels(f, emitted);
   Require(emitted.transport == RelightComputeResult::Transport::Gpu,
           "check both channels with actual GPU light");
