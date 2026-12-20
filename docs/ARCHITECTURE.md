@@ -2,27 +2,21 @@
 
 ## Render data flow
 
-```
-BlockWorld → ChunkMeshCache (GreedyMesher) → GreedyMeshBatch[] → GeometryEngine (opaque + `GreedyTransparentPipeline`) → `vshader_greedy.glsl`
-```
-
-Legacy path (`greedy_meshing: false`): instanced cubes via `vshader_instanced.glsl`.
-
-World geometry lives only in `BlockWorld`. `ChunkMeshCache` rebuilds mesh per chunk. **`config.json` → `render`** toggles optimizations (see below).
+The block world owns terrain. The mesh cache builds per-section geometry, retains published meshes during lighting work and hands draw batches to the geometry engine. A light binding must still be valid when the renderer samples the section. The following settings live under `render` in the runtime configuration.
 
 | Flag | Effect |
 |------|--------|
-| `greedy_meshing` | `true` (default): GreedyMesher merged quads; **required** for water, lava, fire. `false`: legacy instanced cubes (solids only). |
-| `face_quads` | `true` (default). **Requires `greedy_meshing: true`** (auto-enabled if missing). Greedy mesh as world-space triangles with baked UV. |
+| `greedy_meshing` | Merges adjacent faces by default. Keep enabled for the normal terrain and fluid pipelines. |
+| `face_quads` | Enabled automatically when greedy meshing is selected. |
 | `frustum_culling` | `true` (default): skip chunks outside view frustum. Chunk AABB expanded by 2 blocks. |
 | `batch_cache` | `true` (default): reuse prepared draw batches when mesh revision unchanged (legacy instanced path). |
 | `performance_preset` | `performance` / `fast` / `balanced` (default) / `quality` — seeds fog/sky/async and selects CPU lighting backend (`Flat` for `performance`, `Full` otherwise). `fast` enables boundary `distance_fog` but disables fog pull-in / water-unfinished near fog. Individual `render.*` keys override the preset. Selectable in Settings as **Graphics quality**. |
 | `async_meshing` | Background mesh rebuild; see `RenderSettings.AsyncMeshing`. |
 | `distance_fog` | Distance fog using `FogHorizonBlocks` / `RenderHorizonBlocks`. |
 
-**Shaders:** legacy blocks use `vshader_instanced.glsl`. Greedy mesh uses `vshader.glsl` with vertices in world space and atlas UV baked on the CPU (`BlockAtlasUV.h`, same layout as `CubeGL`).
+[GeometryEngine](../src/Render/Engine/GeometryEngine.cpp) selects the vertex shader according to the draw path. Greedy batches use `vshader_greedy.glsl`. Desktop contexts that support packed geometry can use `vshader_packed_greedy.glsl`. Both share `fshader_greedy.glsl`. The instanced vegetation path pairs `vshader_cross_instanced.glsl` with that fragment shader. The default, sky and outline programs use `vshader.glsl` for their own draws.
 
-Bisect: start with all `false`, enable one flag at a time, restart game. Console prints `Render: greedy=...` on startup.
+For a rendering comparison, start with [the shipping settings](../config.json.example), vary one option per run and restart the game. Check the effective settings in the startup log.
 
 ## Camera projection
 
@@ -42,9 +36,11 @@ Assets (textures, models, prefabs) resolve via `FindProjectRoot()` from the repo
 | File | Content |
 |------|---------|
 | `chunks/` | Per-chunk binary `cx_cy_cz.cchunk` (primary); legacy `*.json` read for migration |
-| `chunks.json` | Marker `{ "format_version": 3, "storage": "per_file" }` |
+| `chunks.json` | The default marker is `{ "format_version": 4, "storage": "binary", "legacy_json": true }`. Selecting JSON writes `"storage": "json"`. |
 | `users.json` | Per user: `position[3]`, `yaw`, `pitch` |
 | `world_data.json` | `world_name`, `spawn_point`, `procedural`, `worldgen_sets` |
+
+[UChunkStorageService](../src/World/IO/ChunkStorageService.h) defines the marker version separately from the format of an individual section. [WriteStorageMarker](../src/World/IO/ChunkStorageService.cpp) writes the marker atomically. The reader also accepts the older `per_file` storage label.
 
 ## Load order (`WorldCooperativeOps`)
 
@@ -88,7 +84,7 @@ Legacy `models/blocks/` and `textures/blocks/` at repo root are **deprecated**; 
 | Hills | stone | gravel (fallback stone) |
 | Tundra | snow (fallback stone) | dirt |
 
-Trees and structures: world objects in [`objects/`](../objects/) use canonical block names (`tree_log`, `tree_leaves`, `stone`, `wood`, …) so they resolve in any primary resource pack. Runtime data under `content/` is **JSON only** (C++ uses `nlohmann::json`; YAML in `tools/` is for authoring scripts). Global defaults live in [`content/object_features.json`](../content/object_features.json); per-world overrides in `world_data.json` → `worldgen_sets` (edited in-game with **G**). See [OBJECT_WORLDGEN.md](OBJECT_WORLDGEN.md). Feature toggles: `procedural.trees` (vegetation), `procedural.decoration`, `procedural.structures`. Per-world density multipliers live in `procedural.tuning` (`vegetation_density`, `decoration_density`, `structure_density`, `biome_*_weight`, `biome_blend_radius`, `ore_density`, `terrain_erosion`). Biome height, surface `palette`, `sub_biomes`, feature weights, and pipeline stages load from [`content/worldgen_packs/<pack_id>/`](content/worldgen_packs/default/) (`pack.json`, `pipeline.json`, `biomes/*.json`; `WorldGenPack`, `procedural.worldgen_pack_id`). Hot-reload: console `worldgen reload` (new chunks only). Cave tuning: `procedural.cave_params` (`threshold`, `min_y`, `scale`, `max_depth_below_surface`, `style`: `noise` or `worm`). Bedrock thickness: `procedural.bedrock_top_y`.
+Trees and structures: world objects in [`objects/`](../objects/) use canonical block names (`tree_log`, `tree_leaves`, `stone`, `wood`, …) so they resolve in any primary resource pack. Runtime data under `content/` is **JSON only** (C++ uses `nlohmann::json`; YAML in `tools/` is for authoring scripts). Global defaults live in [`content/object_features.json`](../content/object_features.json); per-world overrides in `world_data.json` → `worldgen_sets` (edited in-game with **G**). See [OBJECT_WORLDGEN.md](OBJECT_WORLDGEN.md). Feature toggles: `procedural.trees` (vegetation), `procedural.decoration`, `procedural.structures`. Per-world density multipliers live in `procedural.tuning` (`vegetation_density`, `decoration_density`, `structure_density`, `biome_*_weight`, `biome_blend_radius`, `ore_density`, `terrain_erosion`). Biome height, surface `palette`, `sub_biomes`, feature weights, and pipeline stages load from [`content/worldgen_packs/<pack_id>/`](../content/worldgen_packs/default/) (`pack.json`, `pipeline.json`, `biomes/*.json`; `WorldGenPack`, `procedural.worldgen_pack_id`). Hot-reload: console `worldgen reload` (new chunks only). Cave tuning: `procedural.cave_params` (`threshold`, `min_y`, `scale`, `max_depth_below_surface`, `style`: `noise` or `worm`). Bedrock thickness: `procedural.bedrock_top_y`.
 
 ## World generation
 
@@ -155,14 +151,15 @@ Greedy mesh culling at **column** boundaries depends on both columns (e.g. cave 
 
 ### Greedy transparent passes
 
-Documented in [`src/Render/Pipeline/README.md`](../src/Render/Pipeline/README.md). Implementation: [`GreedyTransparentPipeline.cpp`](../src/Render/Pipeline/GreedyTransparentPipeline.cpp).
+[GreedyTransparentPipeline](../src/Render/Pipeline/GreedyTransparentPipeline.cpp) uses three passes on desktop when the framebuffer has a verified stencil attachment.
 
-1. **ShellDepth** — depth prepass (α ≥ `shellAlpha`, default 0.35) + stencil mark.
-2. **BehindShell** — color, `GL_GREATER`, stencil == 1 (layers behind the shell; not through solid blocks).
-3. **ShellSurface** — color, `GL_LEQUAL`, stencil == 1.
-4. **FuzzyEdges** — color, `GL_LESS`, stencil != 1 (soft edges only).
+| Pass | Depth test | Writes | Stencil |
+| --- | --- | --- | --- |
+| ShellDepth | `GL_LESS` | Depth for fragments at or above the shell alpha threshold (default 0.35) | Set to 1 |
+| BehindShell | `GL_GREATER` | Color behind the shell | Equal to 1 |
+| ShellSurface | `GL_LEQUAL` | Surface color | Equal to 1 |
 
-After opaque + cutout passes, **`UOpaqueDepthCapture`** snapshots the depth buffer; color/fuzzy transparent passes discard fragments behind that opaque depth on the same pixel (`uOpaqueDepthGuard` in `fshader_greedy.glsl`).
+If stencil is unavailable or the backend prefers a single pass, the renderer draws transparent color with `GL_LESS`, depth writes disabled and stencil testing disabled. [Opaque depth capture](../src/Render/Pipeline/OpaqueDepthCapture.cpp) supplies the depth of opaque and cutout surfaces. The color shader uses `uOpaqueDepthGuard` to discard transparent fragments behind those surfaces.
 
 Frame setup: `Application::RenderFrame` clears **color, depth, and stencil** before `GeometryEngine::Paint`. FBO prefab icons use `GlStateScope` so GUI does not leak GL state into the world pass.
 
@@ -226,7 +223,7 @@ Initial area on new world: chunk-aligned patch centered at spawn, radius `render
 |----------|--------|------|
 | Opaque | solid terrain | opaque |
 | Cutout | leaves, glass discard | opaque + alpha cutout |
-| CrossCutout | tall_grass, reeds | opaque cutout (not 4-pass stencil) |
+| CrossCutout | tall_grass, reeds | alpha cutout before transparent color |
 | TransparentFluid | water, lava | `GreedyTransparentPipeline` |
 
 Cross batches merge by `blockId` in `RebuildFlatGreedyBatches`. Scatter vegetation capped via `max_per_chunk` in `prefab_features.json`.
