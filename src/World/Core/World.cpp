@@ -93,7 +93,6 @@
 #include "World/Physics/WorldBlockPhysicsService.h"
 #include "World/Physics/WorldChunkDirtyService.h"
 #include "World/Physics/WorldMovementPhysicsService.h"
-#include "World/Physics/WorldPhysicsScheduler.h"
 #include "World/Raycast/BlockRaycast.h"
 #include "World/Streaming/AntiFlickerPolicy.h"
 #include "World/Streaming/ChunkEmergeCoordinator.h"
@@ -17157,9 +17156,6 @@ void UWorld::ConfigurePhysicsServices()
   {
     ChunkDirtyService->SetBudgets(PhysicsBudgetConfig);
   }
-  PhysicsScheduler = std::make_unique<UWorldPhysicsScheduler>(
-      MovementPhysicsService.get(), BlockPhysicsService.get(),
-      ChunkDirtyService.get());
   Collision.SetTelemetry(&PhysicsTelemetryData);
 }
 
@@ -17398,17 +17394,12 @@ void UWorld::DoMovement()
         std::chrono::duration<double, std::milli>(clock::now() - t0).count();
   }
   ++PhysicsTickCounter;
-  if (PhysicsScheduler)
+  if (MovementPhysicsService)
   {
     using clock = std::chrono::high_resolution_clock;
     const auto t_begin = clock::now();
-    auto t_after_move = t_begin;
-
-    if (MovementPhysicsService)
-    {
-      MovementPhysicsService->TickMovement(*this);
-      t_after_move = clock::now();
-    }
+    MovementPhysicsService->TickMovement(*this);
+    const auto t_after_move = clock::now();
 
     double block_ms = 0.0;
     double drain_ms = 0.0;
@@ -17433,7 +17424,6 @@ void UWorld::DoMovement()
             .count();
     PhysicsTelemetryData.BlockStepMs = block_ms;
     PhysicsTelemetryData.DrainStepMs = drain_ms;
-    PhysicsTelemetryData.FluidStepMs = block_ms;
     PhysicsTelemetryData.SimulationStepsThisFrame = 1;
     PhysicsTelemetryData.PhysicsStepMs =
         std::chrono::duration<double, std::milli>(t_end - t_begin).count();

@@ -367,7 +367,6 @@ set(SOURCES
     src/World/Streaming/ColumnFlowExecutor.cpp
     src/World/Streaming/ColumnRecordCoordinator.cpp
     src/World/Streaming/EnterVisualGate.cpp
-    src/World/Physics/WorldPhysicsScheduler.cpp
     src/World/Physics/WorldMovementPhysicsService.cpp
     src/World/Physics/WorldBlockPhysicsService.cpp
     src/World/Interaction/BlockBreakService.cpp
@@ -3814,7 +3813,6 @@ set(PHYSICS_UWORLD_TEST_SOURCES
     src/World/Physics/PrimitivePhysicsProfile.cpp
     src/World/Physics/StandardPhysicsProfile.cpp
     src/World/Physics/AdvancedPhysicsProfile.cpp
-    src/World/Physics/WorldPhysicsScheduler.cpp
     src/World/Physics/WorldMovementPhysicsService.cpp
     src/World/Physics/WorldBlockPhysicsService.cpp
     src/World/Physics/WorldChunkDirtyService.cpp

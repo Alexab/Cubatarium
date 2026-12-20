@@ -222,7 +222,6 @@ struct TerrainRelightQueueSizes;
 class UWorldStreaming;
 struct FastGenerationExitObservation;
 class UChunkEmergeCoordinator;
-class IUPhysicsScheduler;
 class UWorldBlockPhysicsService;
 class UWorldMovementPhysicsService;
 class UWorldChunkDirtyService;
@@ -2275,7 +2274,6 @@ private:
   std::unique_ptr<class UWorldBlockPhysicsService> BlockPhysicsService;
   std::unique_ptr<class UWorldMovementPhysicsService> MovementPhysicsService;
   std::unique_ptr<class UWorldChunkDirtyService> ChunkDirtyService;
-  std::unique_ptr<IUPhysicsScheduler> PhysicsScheduler;
 
   friend class UWorldChunkDirtyService;
   friend class UWorldFluidFacade;

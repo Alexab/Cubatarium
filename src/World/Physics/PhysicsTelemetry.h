@@ -39,9 +39,9 @@ struct PhysicsTelemetry
   int ChunkDemandReclaimDirtyN{0};
   int ColumnEmergeStageSampleCount{0};
   double ColumnEmergeStageSampleAgeMs{0.0};
+  // Entire block physics step. FlightFrameTiming measures fluid work separately.
   double BlockStepMs{0.0};
   double DrainStepMs{0.0};
-  double FluidStepMs{0.0};
   int SimulationStepsThisFrame{0};
   int PhysicsSubsteps{0};
   double PhysicsAccumMs{0.0};
