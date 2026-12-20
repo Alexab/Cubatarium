@@ -88,6 +88,22 @@ public:
   }
   bool HasKnownOpenSkyAbsentProof(glm::ivec3 coord) const;
 
+  /// Automatic terrain writers (fluids) may only change columns the owning
+  /// world admits as resident, complete and readable. Without an owner hook
+  /// every column is admitted (standalone terrain such as unit fixtures).
+  using TerrainColumnWriteAdmission = bool (*)(const void *context, glm::ivec3 column);
+  void SetTerrainColumnWriteAdmission(TerrainColumnWriteAdmission admission,
+                                      const void *context) noexcept
+  {
+    ColumnWriteAdmission = admission;
+    ColumnWriteAdmissionContext = context;
+  }
+  bool AdmitsTerrainColumnWrite(glm::ivec3 section) const
+  {
+    return !ColumnWriteAdmission ||
+           ColumnWriteAdmission(ColumnWriteAdmissionContext, {section.x, 0, section.z});
+  }
+
   /// One read-only validation call, never a cache across updates or frames.
   struct InputStampValidationBatch
   {
@@ -281,6 +297,8 @@ private:
   std::function<std::optional<int>(glm::ivec3)> KnownAirColumnFloorQuery;
   std::function<KnownAirEvidenceVersion()> KnownAirEvidenceVersionQuery;
   std::function<bool(glm::ivec3)> KnownAirInternalSliceQuery;
+  TerrainColumnWriteAdmission ColumnWriteAdmission{nullptr};
+  const void *ColumnWriteAdmissionContext{nullptr};
 };
 
 } // namespace cutum

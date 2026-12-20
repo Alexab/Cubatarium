@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -28,10 +29,15 @@ enum class TerrainColumnRead
   Deferred,
 };
 
+struct BlockIdRemap;
+
 struct ChunkStorageSettings
 {
   ChunkWriteFormat writeFormat{ChunkWriteFormat::Binary};
   bool deleteLegacyJsonOnBinarySave{true};
+  // Set only when the world's block_ids.json differs from the runtime
+  // catalog. Immutable once published; workers keep their own reference.
+  std::shared_ptr<const BlockIdRemap> blockIdRemap;
 };
 
 struct SerializedChunk

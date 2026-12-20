@@ -13,6 +13,7 @@
 #include "App/Platform/DesktopPlatformWindow.h"
 #include "App/Platform/IUPlatformPaths.h"
 #include "App/Platform/Log.h"
+#include "Core/Jobs/JobThreadPool.h"
 #include "App/Utils.h"
 #include "ResourcePacks/ResourcePackSmoke.h"
 
@@ -23,12 +24,31 @@
 #include "WorldGen/Core/PrefabPublicationHistory.h"
 #include <cstdlib>
 #include <cstring>
+#include <string>
+namespace
+{
+void ReportJobWorkerException(const char *job_kind, uint64_t job_tag, const char *what) noexcept
+{
+  try
+  {
+    cutum::CubatariumLogError("JobThreadPool", std::string("unhandled exception in ") + job_kind +
+                                                  " job (tag " + std::to_string(job_tag) +
+                                                  "): " + what);
+    cutum::CubatariumFlushLogs();
+  }
+  catch (...)
+  {
+  }
+}
+} // namespace
+
 int main(int argc, char *argv[])
 {
   const cutum::NativeThreadStackOwner nativeStack(cutum::NativeThreadKind::Main);
   cutum::WorldGenPublicationHistory worldGenHistory;
   cutum::PrefabPublicationHistory prefabHistory;
   const cutum::CatalogThreadLifetime::Caller catalogCaller;
+  cutum::UJobThreadPool::SetWorkerExceptionReporter(&ReportJobWorkerException);
 #ifdef _WIN32
   cutum::CubatariumInstallWindowsDiagnostics();
   cutum::StartSampleProfilerIfRequested();

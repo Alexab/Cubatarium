@@ -96,6 +96,13 @@ public:
   bool ForceCapEnterGameVisual(UWorld &world, IUProgressSink &sink);
   const std::string &SaveError() const { return ErrorMessage; }
   std::error_code SaveErrorCode() const { return SaveFailureCode; }
+  std::optional<glm::ivec3> UnreadableColumnForQuarantine(const std::string &folder) const
+  {
+    if (!Active && Failed && Kind == WorldCoopKind::Save && Save.HasUnreadableColumn &&
+        StagedSaveSource.empty() && FolderPath == folder)
+      return Save.UnreadableColumn;
+    return std::nullopt;
+  }
   void Cancel();
   void CancelBackgroundWorkers();
 
@@ -369,6 +376,11 @@ private:
     int SaveDrainIoFrames{0};
     uint64_t LightFlagsRevision{0};
     std::chrono::steady_clock::time_point IoWaitStartedAt{};
+    // Repeated read failures of one column stop the save for a player choice.
+    glm::ivec3 UnreadableColumn{0};
+    bool HasUnreadableColumn{false};
+    int UnreadableAttempts{0};
+    std::chrono::steady_clock::time_point UnreadableSince{};
   };
   FSaveState Save;
   struct FRelightState

@@ -7,12 +7,7 @@
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <string>
-#ifdef _WIN32
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-#endif
+#include "World/IO/AtomicWorldFile.h"
 namespace cutum
 {
 inline nlohmann::json ReadOwnershipJson(const std::filesystem::path &path)
@@ -28,36 +23,26 @@ inline nlohmann::json ReadOwnershipJson(const std::filesystem::path &path)
 inline void WriteOwnershipJson(const std::filesystem::path &path,
                                const nlohmann::json &j)
 {
+  // Ownership files are metadata: always flushed before the replace.
   auto tmp = path;
   tmp += ".tmp";
+  const std::string text = j.dump();
+  WorldFileWriteStage stage = WorldFileWriteStage::None;
+  const auto error = WriteWorldFileAtomically(
+      path, tmp,
+      [&](std::ostream &out) { out.write(text.data(), static_cast<std::streamsize>(text.size())); },
+      WorldFileDurability::Flushed, &stage);
+  if (!error)
+    return;
+  switch (stage)
   {
-    errno = 0;
-    std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
-    if (!out)
-      throw std::filesystem::filesystem_error(
-          "Cannot open ownership snapshot", tmp,
-          std::error_code(errno ? errno : EIO, std::generic_category()));
-    out << j.dump();
-    out.flush();
-    if (!out)
-      throw std::filesystem::filesystem_error(
-          "Cannot write ownership snapshot", tmp,
-          std::error_code(errno ? errno : EIO, std::generic_category()));
-    out.close();
-    if (!out)
-      throw std::filesystem::filesystem_error(
-          "Cannot close ownership snapshot", tmp,
-          std::error_code(errno ? errno : EIO, std::generic_category()));
+  case WorldFileWriteStage::Open:
+    throw std::filesystem::filesystem_error("Cannot open ownership snapshot", tmp, error);
+  case WorldFileWriteStage::Replace:
+    throw std::filesystem::filesystem_error("Cannot commit ownership snapshot", tmp, path, error);
+  default:
+    throw std::filesystem::filesystem_error("Cannot write ownership snapshot", tmp, error);
   }
-#ifdef _WIN32
-  if (!MoveFileExW(tmp.c_str(), path.c_str(),
-                   MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
-    throw std::filesystem::filesystem_error(
-        "Cannot commit ownership snapshot", tmp, path,
-        std::error_code(GetLastError(), std::system_category()));
-#else
-  std::filesystem::rename(tmp, path);
-#endif
 }
 inline std::string OwnershipChecksum(const nlohmann::json &users,
                                      const nlohmann::json &creatures)

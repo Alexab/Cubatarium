@@ -106,7 +106,8 @@ ApplicationActionStorage InspectApplicationAction(const std::function<void()> &f
   if(CaptureAction<ApplicationReturnMenuAction>(out,fn,application,ApplicationActionKind::ReturnMenu) || CaptureAction<ApplicationShowMenuAction>(out,fn,application,ApplicationActionKind::ShowMenu) ||
     CaptureAction<ApplicationRetrySaveAction>(out,fn,application,ApplicationActionKind::RetrySave) ||
     CaptureAction<ApplicationShutdownCompleteAction>(out,fn,application,ApplicationActionKind::ShutdownComplete) ||
-    CaptureAction<ApplicationChooseSaveFolderAction>(out,fn,application,ApplicationActionKind::ChooseSaveFolder))return out;
+    CaptureAction<ApplicationChooseSaveFolderAction>(out,fn,application,ApplicationActionKind::ChooseSaveFolder) ||
+    CaptureAction<ApplicationQuarantineTerrainAction>(out,fn,application,ApplicationActionKind::QuarantineTerrain))return out;
   NameStorageEnvelope e;e.supported=true;
   if(CaptureAction<CreateWorldMenuAction>(out,fn,static_cast<const IUGuiMenuHost*>(application),ApplicationActionKind::CreateWorld)){
     if(!out.callback.supported)return out;

@@ -73,6 +73,7 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
+#include "World/Persistence/UnreadableTerrain.h"
 
 namespace cutum
 {
@@ -407,6 +408,21 @@ public:
   const std::string &GetCooperativeSaveError() const;
   std::error_code GetCooperativeSaveErrorCode() const;
   bool IsCooperativeSaveDiskFull() const;
+  /// The last save stopped on terrain that repeatedly could not be read.
+  bool IsCooperativeSaveBlockedByUnreadableTerrain() const;
+  /// First unreadable column that still blocks saves (quarantined ones don't).
+  std::optional<glm::ivec3> GetSaveBlockingUnresolvedTerrainColumn() const;
+  bool IsTerrainColumnQuarantined(glm::ivec3 column) const
+  {
+    return QuarantinedTerrain.Contains(column);
+  }
+  /// Player choice after a save stopped on unreadable terrain: moves every
+  /// file of each unreadable column into <world>/quarantine/<stamp>/ (kept
+  /// for recovery), so the rest of the world can be saved. The columns are
+  /// never written this session and regenerate when the world is next loaded.
+  size_t QuarantineUnreadableTerrainColumns(std::string *quarantine_folder = nullptr,
+                                            std::string *error = nullptr);
+  void ClearQuarantinedTerrainColumns() noexcept { QuarantinedTerrain.Clear(); }
   void BeginCooperativeCreate(const std::string &world_name,
                               bool prepare_visuals = true);
   bool TickCooperativeCreate(class IUProgressSink &sink, int columnBudget);
@@ -2128,6 +2144,7 @@ private:
   int MaxLoadOpsPerFrame{4};
   int MaxUnloadOpsPerFrame{2};
   std::unordered_set<glm::ivec3, IVec3Hash> ModifiedChunks;
+  QuarantinedTerrainColumns QuarantinedTerrain;
   bool IsIntersectionExists;
   glm::vec3 Intersection;
   float IntersectionDistance;

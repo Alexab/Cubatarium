@@ -1338,7 +1338,8 @@ void UWorldEnvironment::SaveCreatures(const std::string &file_name)
   const auto text = root.dump(2);
   std::error_code failure;
   if (!Owner.GetChunkStorage().WriteBytesAtomically(
-          file_name, std::vector<uint8_t>(text.begin(), text.end()), &failure))
+          file_name, std::vector<uint8_t>(text.begin(), text.end()), &failure,
+          WorldFileDurability::Flushed))
     throw std::filesystem::filesystem_error(
         "Cannot save creature ownership snapshot", file_name, failure);
 

@@ -1208,6 +1208,37 @@ cubatarium_add_test(NAME negative_height_storage_test
     DEFINITIONS CUTUM_PHYSICS_LIGHT_REGISTRY
     LIBRARIES glm::glm nlohmann_json::nlohmann_json Threads::Threads)
 
+# Stage 5 save integrity: atomic writer, column commit records, quarantine,
+# storage format refusal, block id table, worker exception reporting.
+cubatarium_add_test(NAME save_integrity_test
+    SOURCES
+        src/Core/Jobs/JobThreadPool.cpp
+        src/Core/Jobs/JobThreadBudget.cpp
+        src/App/Platform/WorkerJobKind.cpp
+        src/World/IO/AsyncChunkIO.cpp
+        src/World/Chunks/Chunk.cpp
+        src/World/Chunks/ChunkManager.cpp
+        src/World/Chunks/ChunkBuffer.cpp
+        src/World/Chunks/TerrainColumnUtil.cpp
+        src/World/Core/BlockWorld.cpp
+        src/World/Lighting/ChunkRelightSnapshot.cpp
+        src/World/Lighting/LightUtil.cpp
+        src/World/Core/IUBlockWriter.cpp
+        src/World/IO/BinaryChunkSerializer.cpp
+        src/World/IO/JsonChunkSerializer.cpp
+        src/World/IO/ChunkStorageService.cpp
+        src/World/IO/ChunkStorageTypes.cpp
+        src/Blocks/BlockRegistry.cpp
+        src/Blocks/BlockDefinition.cpp
+        src/Blocks/BlockDefinitionStorage.cpp
+        src/World/Physics/MaterialReactionRules.cpp
+        src/World/Physics/MaterialReactionRulesRegistry.cpp
+        src/World/Math/FluidCellState.cpp
+        src/World/Math/GridMath.cpp
+        src/Test/SaveIntegrityTest.cpp
+    DEFINITIONS CUTUM_PHYSICS_LIGHT_REGISTRY
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json Threads::Threads)
+
 cubatarium_add_test(NAME world_mesh_service_test
     SOURCES
         src/Render/Mesh/ChunkDirtySet.cpp
@@ -3306,6 +3337,21 @@ cubatarium_add_test(NAME fluid_fill_policy_test
         src/World/Physics/FluidBlockResolver.cpp
         src/World/Physics/LiquidDebugTrace.cpp
         src/Test/FluidFillPolicyTest.cpp
+    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+
+# Stage 5.4: fluid writes vs terrain residency and section retirement.
+cubatarium_add_test(NAME fluid_terrain_guard_test
+    SOURCES
+        ${PHYSICS_MATERIAL_UNIT_SOURCES}
+        src/World/Physics/FluidSpreadSystem.cpp
+        src/World/Physics/FluidFloodService.cpp
+        src/World/Physics/FluidFillPolicy.cpp
+        src/World/Physics/FluidTransformSim.cpp
+        src/World/Physics/FluidBlockResolver.cpp
+        src/World/Physics/LiquidDebugTrace.cpp
+        src/World/Physics/FluidUpdateSet.cpp
+        src/Test/FluidTerrainGuardTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES glm::glm nlohmann_json::nlohmann_json)
 

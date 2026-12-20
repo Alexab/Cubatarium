@@ -109,7 +109,7 @@ public:
   ColumnSaveCompletion() = default;
   ColumnSaveCompletion(uint64_t id, std::string folder, glm::ivec3 ground,
                        int min_cy, int highest_cy, bool cleanup)
-      : Id(id), Folder(std::move(folder)), Ground(ground)
+      : Id(id), Folder(std::move(folder)), Ground(ground), Slices(min_cy <= highest_cy)
   {
     Remaining.insert(Light);
     for (int cy = min_cy; cy <= highest_cy; ++cy) Remaining.insert(cy);
@@ -146,12 +146,15 @@ public:
   }
   bool Complete() const { return Id && Remaining.empty(); }
   bool Succeeded() const { return Complete() && !Failed; }
+  /// Slice-writing batches must retire the column commit record.
+  bool WritesSlices() const { return Slices; }
   uint64_t BatchId() const { return Id; }
 private:
   uint64_t Id{0};
   std::string Folder;
   glm::ivec3 Ground{0};
   std::unordered_set<int> Remaining;
+  bool Slices{false};
   bool Failed{false};
 };
 } // namespace cutum

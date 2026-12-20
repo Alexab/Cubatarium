@@ -186,6 +186,30 @@ class TerrainProbeEvidenceTest(unittest.TestCase):
         self.assertEqual(self.terrain_result(flat_report(face=True), flat_publication=True, flow_only=True)["status"],
                          "FAIL")
 
+    def test_save_recovery_requires_consent_and_both_format_refusals(self):
+        def verdict(report):
+            write_report(self.root, probe.UI_PATH, report)
+            return probe.evaluate(self.root, save_recovery_only=True)["save_error_ui"]["status"]
+
+        report = ui_report()
+        self.assertEqual(verdict(report), "FAIL")
+        report["quarantine"] = dict(warning="Saved terrain near block (112, -32)",
+                                    stale_click_revoked=True, preserved_bad_files=1, other_edit_reopened=True)
+        report["newer_format"] = dict(preflight_retained_session=True,
+                                      direct_load_refused=True, marker_unchanged=True)
+        self.assertEqual(verdict(report), "PASS")
+        for group in ("quarantine", "newer_format"):
+            for name in report[group]:
+                with self.subTest(group=group, name=name):
+                    altered = copy.deepcopy(report)
+                    altered[group][name] = False
+                    self.assertEqual(verdict(altered), "FAIL")
+        for change in (dict(warning="Saved terrain near block (112, 32)"),
+                       dict(preserved_bad_files=True), dict(preserved_bad_files=2)):
+            altered = copy.deepcopy(report)
+            altered["quarantine"].update(change)
+            self.assertEqual(verdict(altered), "FAIL")
+
     def test_ui_requires_native_flags_and_counts_and_rejects_actual_failure(self):
         for update in ({"schema": "foreign"}, {"status": "FAIL"}, {"failure": "native exception"},
                        {"error": None}, {"retry_via_mouse": 1}, {"loading_close_requested_quit": True},

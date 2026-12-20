@@ -39,6 +39,27 @@ FluidKind FluidKindFromBlockId(const UBlockDefinitionStorage &definitions,
   return FluidKindFromDefinition(definitions.GetById(id));
 }
 
+// Missing chunks read as AIR, so a bare HasChunk guard both blocked fluid
+// from real air (known-air sections have no chunk object) and let it write
+// into stray chunks of columns that are not resident (edge fragments, which
+// then conflict with the column's disk install). Fluid may write a section
+// only inside a column the world admits; a known-air section of such a
+// column inside the vertical profile gets its chunk on the first write.
+bool FluidSectionWritable(const UBlockWorld &blockWorld, glm::ivec3 pos)
+{
+  const glm::ivec3 section = UChunkManager::WorldToChunk(pos);
+  if (!blockWorld.AdmitsTerrainColumnWrite(section))
+    return false;
+  if (blockWorld.GetChunkManager().HasChunk(section))
+    return true;
+  // Without this bound fluid GetOrCreateChunk'd unbounded sections
+  // (manual 204426: 300MB->13GB after water+lava spread).
+  const auto &profile = blockWorld.GetVerticalProfile();
+  if (section.y < profile.MinChunkY(CHUNK_SIZE) || section.y > profile.MaxChunkY(CHUNK_SIZE))
+    return false;
+  return blockWorld.IsKnownAbsentAirChunk(section);
+}
+
 } // namespace
 
 FluidCellState UFluidFillPolicy::NormalizeFluidKind(
@@ -61,11 +82,7 @@ bool UFluidFillPolicy::CanReceiveFluid(const UBlockWorld &blockWorld,
                                        const UBlockDefinitionStorage &definitions,
                                        glm::ivec3 pos)
 {
-  // Missing chunks read as AIR — without this guard fluid GetOrCreateChunk'd
-  // unbounded columns outside the streamer (manual 204426: 300MB→13GB after
-  // water+lava spread).
-  if (!blockWorld.GetChunkManager().HasChunk(
-          UChunkManager::WorldToChunk(pos)))
+  if (!FluidSectionWritable(blockWorld, pos))
   {
     return false;
   }
@@ -131,8 +148,7 @@ void UFluidFillPolicy::ApplyFluidFill(UBlockWorld &blockWorld,
                                       glm::ivec3 pos, BlockId fluid_id,
                                       FluidCellState state)
 {
-  if (!blockWorld.GetChunkManager().HasChunk(
-          UChunkManager::WorldToChunk(pos)))
+  if (!FluidSectionWritable(blockWorld, pos))
   {
     return;
   }

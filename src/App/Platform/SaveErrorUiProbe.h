@@ -715,6 +715,101 @@ inline void RunSaveErrorUiProbe(UApplication &application, UCore &core,
                                         {"nonresident_json", true},
                                         {"unknown_file_preserved", true},
                                         {"metadata_and_ownership_verified", true}};
+
+    // Only the disposable relocated fixture may be damaged. Leave a separate
+    // resident edit so a successful retry must persist the rest of the world.
+    const glm::ivec3 bad(7, -4, -2);
+    const auto damaged = fs::path(cold_storage.ChunkFilePath(relocated, bad, ChunkDiskFormat::Binary));
+    const std::string bad_bytes = "damaged CCHK in disposable save UI fixture";
+    require(!fs::exists(damaged) && !world->BlockWorld.GetChunkManager().HasChunk(bad),
+            "isolated corrupt column is new");
+    std::ofstream(damaged, std::ios::binary) << bad_bytes;
+    require(read_file(damaged) == bad_bytes, "isolated damaged bytes written");
+    world->BlockWorld.GetChunkManager().MarkTerrainColumnReadUnresolved(bad);
+    world->ProceduralTemplate.AsyncChunkIo = false;
+    world->BlockWorld.SetBlock(cell, BLOCK_AIR);
+    world->ModifiedChunks.insert(floor);
+    application.BeginWorldOperation(foreground);
+    finish();
+    const auto warning = world->GetCooperativeSaveError();
+    const char *approve = "Quarantine damaged area and save";
+    require(application.WorldOpRunner->HasSaveFailure() && application.WorldSessionActive &&
+                application.ProgressScreen && world->IsCooperativeSaveBlockedByUnreadableTerrain() &&
+                warning.find("(112, -32)") != std::string::npos &&
+                read_file(damaged) == bad_bytes && world->ModifiedChunks.count(floor),
+            "blocked save identifies one corrupt column and preserves files and edits");
+    capture("quarantine-640.png", 640, 480);
+    capture("quarantine-1280.png", 1280, 720);
+    auto *consent = find_button(gui.GetScreen()->GetRoot(), approve);
+    require(consent && consent->IsVisible() && consent->IsEnabled() &&
+                !find_button(gui.GetScreen()->GetRoot(), "Choose save folder"),
+            "only viable recovery options are shown");
+    click_label(approve);
+    require(application.PendingMenuAction.target<ApplicationQuarantineTerrainAction>() &&
+                read_file(damaged) == bad_bytes, "quarantine is deferred until after dispatch");
+    application.ShowFatalSaveFailure("Unrelated save error");
+    application.RunPendingMenuAction();
+    require(!find_button(gui.GetScreen()->GetRoot(), approve) && read_file(damaged) == bad_bytes &&
+                world->ModifiedChunks.count(floor), "replaced prompt revokes queued consent");
+    application.ShowFatalSaveFailure(warning);
+    click_label(approve);
+    application.Update(0.0);
+    finish();
+    const auto quarantine = fs::path(UChunkStorageService::QuarantineRoot(relocated));
+    size_t copies = 0;
+    for (const auto &entry : fs::recursive_directory_iterator(quarantine))
+      if (entry.is_regular_file() && entry.path().filename() == damaged.filename() &&
+          read_file(entry.path()) == bad_bytes)
+        ++copies;
+    UBlockWorld after_quarantine;
+    require(application.WorldOpRunner->Succeeded() && application.WorldSessionActive &&
+                !fs::exists(damaged) && copies == 1 && read_file(destination / extra) == extra_bytes &&
+                world->ModifiedChunks.empty() && read_column(column, after_quarantine, relocated) &&
+                after_quarantine.GetBlock(cell) == BLOCK_AIR &&
+                read_column({cold_binary.x, 0, cold_binary.z}, after_quarantine, relocated) &&
+                after_quarantine.GetBlock({cold_binary.x * CHUNK_SIZE + 1, -62, 3}) == 8,
+            "consent moves only damaged bytes and retries the remaining save");
+    report["quarantine"] = {{"warning", warning}, {"stale_click_revoked", true},
+                            {"preserved_bad_files", copies}, {"other_edit_reopened", true}};
+
+    // A preflight refusal preserves the old playable session. A direct load
+    // failure after switching folders must never save that session over it.
+    const std::string future_name = "World_902";
+    const auto future = worlds / future_name;
+    require(fs::create_directory(future), "newer-format UI fixture");
+    const std::string marker = R"({"format_version":5,"storage":"binary"})";
+    std::ofstream(future / "chunks.json", std::ios::binary) << marker;
+    WorldRunnerRequest load;
+    load.worldName = future_name;
+    load.saveConfigAfter = false;
+    load.op = WorldRunnerOp::SaveThenLoad;
+    application.BeginWorldOperation(load);
+    finish();
+    const auto refusal = [&]() {
+      const auto &snapshot = application.ProgressSink.Get();
+      if (!application.ProgressScreen || !gui.GetScreen())
+        return false;
+      auto *button = find_button(gui.GetScreen()->GetRoot(), "Retry save");
+      return !application.WorldOpRunner->Succeeded() && !application.WorldOpRunner->HasSaveFailure() &&
+             application.ProgressScreen && snapshot.kind == WorldOperationKind::Load &&
+             snapshot.errorMessage.find("newer version") != std::string::npos &&
+             (!button || !button->IsVisible()) && read_file(future / "chunks.json") == marker &&
+             !fs::exists(future / "world_data.json");
+    };
+    require(refusal() && application.WorldSessionActive &&
+                !application.WorldOpRunner->FailedAfterLoadSwitch() &&
+                fs::equivalent(core.GetActiveWorldFolder(), destination),
+            "preflight refusal keeps original session and leaves unsupported save intact");
+    capture("newer-format-640.png", 640, 480);
+    // Exercise the post-switch guard even with a stale session flag.
+    load.op = WorldRunnerOp::Load;
+    application.BeginWorldOperation(load);
+    finish();
+    require(refusal() && application.WorldOpRunner->FailedAfterLoadSwitch() &&
+                !application.WorldSessionActive && fs::equivalent(core.GetActiveWorldFolder(), future),
+            "failed direct load never enables saving into unsupported world");
+    report["newer_format"] = {{"preflight_retained_session", true},
+                              {"direct_load_refused", true}, {"marker_unchanged", true}};
 #endif
     report["status"] = "PASS";
   }
