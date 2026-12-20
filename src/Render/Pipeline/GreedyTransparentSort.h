@@ -13,6 +13,7 @@ namespace cutum
 {
 
 class UBlockRegistry;
+struct BlockDefinitionCatalog;
 
 float GreedyBatchViewDistance(const GreedyMeshBatch &batch,
                               const glm::vec3 &cameraPos);
@@ -23,7 +24,7 @@ void SortTransparentGreedyBatches(std::vector<GreedyMeshBatch> &batches,
 void SortTransparentGreedyBatches(
     std::vector<GreedyBatchRef> &refs,
     const UChunkMeshCache &cache, const glm::vec3 &cameraPos,
-    const UBlockRegistry &registry);
+    const BlockDefinitionCatalog *catalog);
 uint64_t GreedyTransparentSortRevision(const glm::vec3 &cameraPos);
 
 } // namespace cutum

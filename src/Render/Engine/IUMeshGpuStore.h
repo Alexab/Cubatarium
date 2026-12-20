@@ -47,6 +47,8 @@ public:
                                uint64_t sort_revision,
                                bool consume_dirty = true) = 0;
 
+  /// Retire draw ranges and bindings, keeping pool storage for re-entry.
+  virtual void ClearPass(GreedyGpuPassCache &cache) = 0;
   virtual void DestroyPass(GreedyGpuPassCache &cache) = 0;
   virtual void DestroyAll(GreedyGpuPassCache &opaque, GreedyGpuPassCache &cutout,
                           GreedyGpuPassCache &transparent) = 0;

@@ -134,6 +134,36 @@ int RunGreedyPoolDriverTest()
       ++failures;
   }
   pool.Destroy();
+
+  // Tiny real buffers exercise incremental water uploads, including a cap
+  // where 1.5x would fail but the requested fourth triangle still fits.
+  batch.Transparent = true;
+  const auto unit = batch.vertices.size() * sizeof(cutum::GreedyMeshVertex) +
+                    batch.indices.size() * sizeof(uint32_t);
+  for (const bool capped : {false, true})
+  {
+    cutum::UGreedyVertexPool water;
+    water.SetMaxCapacityBytes(capped ? 4 * unit : 0);
+    for (int n = 0; n < 4; ++n)
+      if (!water.Allocate(batch).vertexCount) ++failures;
+    const auto cap = water.CapacityBytes();
+    if (capped ? cap != 4 * unit : cap <= 4 * unit) ++failures;
+    const auto vbo = water.VertexBuffer();
+    const auto ebo = water.IndexBuffer();
+    if (capped && (water.Allocate(batch).vertexCount || water.VertexBuffer() != vbo ||
+                   water.IndexBuffer() != ebo)) ++failures;
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(cutum::GreedyMeshVertex), nullptr);
+    glClearColor(0, 0, 0, 1);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glDrawElements(GL_TRIANGLES, 3, GL_UNSIGNED_INT, nullptr);
+    unsigned char color[4]{};
+    glReadPixels(32, 32, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, color);
+    if (color[0] < 240 || color[1] > 10 || color[2] > 10 || glGetError() != GL_NO_ERROR)
+      ++failures;
+    water.Destroy();
+  }
   glDeleteVertexArrays(1, &vao);
   glDeleteProgram(program);
   glDeleteShader(vertex);

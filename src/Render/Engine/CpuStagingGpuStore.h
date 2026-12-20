@@ -32,6 +32,11 @@ public:
                             cull_revision, sort_revision, consume_dirty);
   }
 
+  void ClearPass(GreedyGpuPassCache &cache) override
+  {
+    Backend.ClearPass(cache);
+  }
+
   void DestroyPass(GreedyGpuPassCache &cache) override
   {
     Backend.DestroyPass(cache);

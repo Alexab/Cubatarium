@@ -16146,6 +16146,23 @@ static void TestEvictedLightBindingReuse(
              pass.batches.front().renderLightBinding == cache.GetPublishedRenderLightBinding(old_coord) &&
              resources.IsResident(pass.batches.front().renderLightBinding),
          "actual GPU draw cohort holds the published predecessor lease");
+  const auto refresh = [&](const std::vector<GreedyBatchRef> &visible) {
+    GreedyGpuRefreshTelem stats;
+    UGreedyGpuBackend::BindRefreshTelem(&stats);
+    backend.RefreshPassRefs(pass, cache, visible, cache.GetMeshRevision(), cache.GetCullRevision(), 1);
+    UGreedyGpuBackend::BindRefreshTelem(nullptr);
+    return stats.reusedPass;
+  };
+  const auto originalId = pass.batches.front().poolAllocationId;
+  Expect(refresh(refs) && pass.batches.front().poolAllocationId == originalId,
+         "unchanged refs reuse the exact resident cohort");
+  Expect(!refresh({}) && pass.batches.size() == 1, "hidden resident rows require reconciliation");
+  auto different = refs;
+  different[0].batchIndex ^= 1;
+  // A stale material index must take the ordinary path even with identical epochs.
+  Expect(!refresh(different), "changed reference cannot skip publication");
+  Expect(pass.batches.size() == 1 && pass.batches.front().renderLightBinding ==
+             cache.GetPublishedRenderLightBinding(old_coord), "stale ref retains current physical lease");
   const std::weak_ptr<SectionRenderLightBinding> old_lease = pass.batches.front().renderLightBinding;
   const auto old_words = resources.PrepareDraw(pass.batches.front().renderLightBinding);
   Expect(old_words.has_value(), "predecessor lease prepares a resident draw");
@@ -16218,6 +16235,36 @@ static void TestEvictedLightBindingReuse(
                           return a.name == b.name && a.logicalBytes == b.logicalBytes;
                         }),
          "reclamation and reuse keep the original driver images and logical allocation");
+  GreedyGpuPassCache transparent;
+  transparent.passId = GreedyGpuPassId::Transparent;
+  GreedyMeshBatch water;
+  water.Transparent = true;
+  water.vertices.resize(3);
+  water.indices = {0, 1, 2};
+  water.renderLightBinding = current;
+  backend.RefreshPass(transparent, {water}, 1, 1, 1);
+  auto &pool = transparent.VertexPool;
+  const auto vbo = pool.VertexBuffer(), ebo = pool.IndexBuffer();
+  const auto bytes = pool.CapacityBytes();
+  const auto id = transparent.batches.at(0).poolAllocationId;
+  const auto owners = current.use_count();
+  pool.SignalDrawComplete();
+  backend.ClearPass(transparent);
+  backend.ClearPass(transparent);
+  Expect(transparent.batches.empty() && !transparent.usesVertexPool &&
+             !transparent.IndirectCullReady && current.use_count() == owners - 1 &&
+             pool.CapacityBytes() == bytes && glIsBuffer(vbo) && glIsBuffer(ebo),
+         "empty transparent pass releases old draw and binding but keeps the stores");
+  glFinish();
+  pool.BeginUploadFrame();
+  backend.RefreshPass(transparent, {water}, 1, 1, 1);
+  Expect(transparent.batches.size() == 1 && pool.VertexBuffer() == vbo && pool.IndexBuffer() == ebo &&
+             transparent.batches.front().poolAllocationId != id && !pool.ConsumeDoubleFreeN() &&
+             pool.DebugLiveFreeRetiredDisjoint() && current.use_count() == owners,
+         "returning water reuses safe storage with a fresh allocation and binding");
+  backend.DestroyPass(transparent);
+  Expect(!glIsBuffer(vbo) && !glIsBuffer(ebo) && !pool.CapacityBytes(),
+         "final destruction still deletes the retained transparent pool");
   std::cout << "section_light_binding_eviction_driver_test: PASS slot=" << (*new_words)[0]
             << " old_generation=" << (*old_words)[1] << " new_generation=" << (*new_words)[1]
             << " old_cells=" << old_cells.size() << " stale_cells=" << stale_pixels.size()

@@ -8320,8 +8320,7 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
     {
       const bool enter_diet =
           WorldInstance && WorldInstance->IsEnterLitGateActive();
-      const char *pool_sync = std::getenv("CUBATARIUM_POOL_SYNC");
-      const bool sync_only_enter = pool_sync && pool_sync[0] == '1';
+      const bool sync_only_enter = UGreedyVertexPool::SyncRequested();
       GreedyGpuOpaque.VertexPool.SetMaxUnsyncUploadsPerFrame(
           enter_diet ? (sync_only_enter ? 0 : 32) : 64);
     }
@@ -9170,6 +9169,7 @@ void UGeometryEngine::PrepareTransparent(
     const GreedyTransparentDrawContext &ctx)
 {
   PreparedTransparentCache = &ctx.cache;
+  const auto catalog = ctx.blockRegistry.GetDefinitionsCatalogSnapshot();
   const bool fluid_trace = FluidRenderTraceEnabled(ctx.cameraPos);
   if (WorldInstance)
   {
@@ -9194,15 +9194,12 @@ void UGeometryEngine::PrepareTransparent(
     {
       continue;
     }
-    if (ctx.blockRegistry.GetRenderStyle(batch->blockId) ==
-        BlockRenderStyle::Cross)
+    const auto style = CatalogGetRenderStyle(catalog.get(), batch->blockId);
+    if (style == BlockRenderStyle::Cross)
     {
       continue;
     }
-    if (fluid_trace &&
-        ctx.blockRegistry.GetRenderStyle(batch->blockId) ==
-            BlockRenderStyle::Fluid &&
-        WorldInstance)
+    if (fluid_trace && style == BlockRenderStyle::Fluid && WorldInstance)
     {
       auto &phys = WorldInstance->GetPhysicsTelemetryMutable();
       ++phys.FluidTransparentRefN;
@@ -9212,7 +9209,7 @@ void UGeometryEngine::PrepareTransparent(
   }
   if (filtered.empty())
   {
-    MeshStore().DestroyPass(GreedyGpuTransparent);
+    MeshStore().ClearPass(GreedyGpuTransparent);
     PreparedTransparentTextures = nullptr;
     CachedTransparentSortedRefs.clear();
     CachedTransparentSortRevision = 0;
@@ -9251,8 +9248,7 @@ void UGeometryEngine::PrepareTransparent(
   }
   else
   {
-    SortTransparentGreedyBatches(filtered, ctx.cache, ctx.cameraPos,
-                                 ctx.blockRegistry);
+    SortTransparentGreedyBatches(filtered, ctx.cache, ctx.cameraPos, catalog.get());
     CachedTransparentSortedRefs = filtered;
     CachedTransparentSortRevision = sortRevision;
     CachedTransparentMeshRevision = ctx.meshRevision;
@@ -9271,8 +9267,7 @@ void UGeometryEngine::PrepareTransparent(
   {
     const bool enter_diet =
         WorldInstance && WorldInstance->IsEnterLitGateActive();
-    const char *pool_sync = std::getenv("CUBATARIUM_POOL_SYNC");
-    const bool sync_only_enter = pool_sync && pool_sync[0] == '1';
+    const bool sync_only_enter = UGreedyVertexPool::SyncRequested();
     GreedyGpuTransparent.VertexPool.SetMaxUnsyncUploadsPerFrame(
         enter_diet ? (sync_only_enter ? 0 : 32) : 64);
   }
@@ -9294,7 +9289,7 @@ void UGeometryEngine::PrepareTransparent(
     {
       for (const GreedyGpuBatch &batch : GreedyGpuTransparent.batches)
       {
-        if (ctx.blockRegistry.GetRenderStyle(batch.blockId) !=
+        if (CatalogGetRenderStyle(catalog.get(), batch.blockId) !=
             BlockRenderStyle::Fluid)
         {
           continue;
@@ -9309,7 +9304,7 @@ void UGeometryEngine::PrepareTransparent(
         for (const GpuBlockDrawRange &range : chunk.blockRanges)
         {
           if (!range.Transparent ||
-              ctx.blockRegistry.GetRenderStyle(range.blockId) !=
+              CatalogGetRenderStyle(catalog.get(), range.blockId) !=
                   BlockRenderStyle::Fluid)
           {
             continue;

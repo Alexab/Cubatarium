@@ -511,6 +511,20 @@ bool EnsureGpuOpaqueEmit(GpuGreedyEmitState &state)
   {
     return false;
   }
+  state.MaskVolumeLocation = glGetUniformLocation(state.MaskProgram, "volume");
+  state.MaskSideLocation = glGetUniformLocation(state.MaskProgram, "side");
+  state.MaskPadLocation = glGetUniformLocation(state.MaskProgram, "pad");
+  state.GreedyBakedLightLocation = glGetUniformLocation(state.GreedyProgram, "bakedLight");
+  state.GreedySideLocation = glGetUniformLocation(state.GreedyProgram, "side");
+  state.GreedyLightPadLocation = glGetUniformLocation(state.GreedyProgram, "lightPad");
+  state.EmitNumRectsLocation = glGetUniformLocation(state.EmitProgram, "numRects");
+  state.EmitChunkCoordLocation = glGetUniformLocation(state.EmitProgram, "chunkCoord");
+  state.EmitSideLocation = glGetUniformLocation(state.EmitProgram, "side");
+  if (state.PackedEmitProgram)
+  {
+    state.PackedEmitNumRectsLocation = glGetUniformLocation(state.PackedEmitProgram, "numRects");
+    state.PackedEmitLightPreviewLocation = glGetUniformLocation(state.PackedEmitProgram, "lightPreview");
+  }
   glGenBuffers(1, &state.OccSsbo);
   glGenBuffers(1, &state.MaskSsbo);
   glGenBuffers(1, &state.BlocksSsbo);
@@ -572,9 +586,9 @@ bool TryGpuOpaqueEmitToBatches(GpuGreedyEmitState &state,
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, state.OccSsbo);
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, state.MaskSsbo);
   glUseProgram(state.MaskProgram);
-  glUniform1ui(glGetUniformLocation(state.MaskProgram, "volume"), volume);
-  glUniform1ui(glGetUniformLocation(state.MaskProgram, "side"), side);
-  glUniform1ui(glGetUniformLocation(state.MaskProgram, "pad"),
+  glUniform1ui(state.MaskVolumeLocation, volume);
+  glUniform1ui(state.MaskSideLocation, side);
+  glUniform1ui(state.MaskPadLocation,
                static_cast<uint32_t>(kGpuFaceVisibilityPad));
   GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute((volume + 63u) / 64u, 1, 1);
@@ -586,10 +600,10 @@ bool TryGpuOpaqueEmitToBatches(GpuGreedyEmitState &state,
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 3, state.RectsSsbo);
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 4, state.CountersSsbo);
   glUseProgram(state.GreedyProgram);
-  glUniform1ui(glGetUniformLocation(state.GreedyProgram, "bakedLight"),
+  glUniform1ui(state.GreedyBakedLightLocation,
                snapshot.lightInputs == MeshLightInputs::Baked ? 1u : 0u);
-  glUniform1ui(glGetUniformLocation(state.GreedyProgram, "side"), side);
-  glUniform1ui(glGetUniformLocation(state.GreedyProgram, "lightPad"),
+  glUniform1ui(state.GreedySideLocation, side);
+  glUniform1ui(state.GreedyLightPadLocation,
                static_cast<uint32_t>(kGpuLightPad));
   GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute(kGpuPlaneWorkgroups, 1, 1);
@@ -612,10 +626,10 @@ bool TryGpuOpaqueEmitToBatches(GpuGreedyEmitState &state,
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, state.VertSsbo);
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, state.IndexSsbo);
   glUseProgram(state.EmitProgram);
-  glUniform1ui(glGetUniformLocation(state.EmitProgram, "numRects"), rect_count);
-  glUniform3i(glGetUniformLocation(state.EmitProgram, "chunkCoord"), coord.x,
+  glUniform1ui(state.EmitNumRectsLocation, rect_count);
+  glUniform3i(state.EmitChunkCoordLocation, coord.x,
               coord.y, coord.z);
-  glUniform1ui(glGetUniformLocation(state.EmitProgram, "side"), side);
+  glUniform1ui(state.EmitSideLocation, side);
   GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute((rect_count + 63u) / 64u, 1, 1);
   glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
