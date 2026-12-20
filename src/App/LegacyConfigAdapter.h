@@ -15,6 +15,12 @@ void ReadLegacyUiSettings(const nlohmann::json &ui, UiSettings &out);
 /// Writes ui.* plus block_input_profile mirror for older configs.
 void WriteLegacyUiSettings(nlohmann::json &ui, const UiSettings &settings);
 
+/// Publishes the ui.* reach keys to InteractionReach (process-wide).
+void ApplyInteractionReachFromUi(const UiSettings &settings);
+
+/// Publishes reach and look controls (sensitivity, invert Y, FOV, raw mouse).
+void ApplyPlayerControlsFromUi(const UiSettings &settings);
+
 /// Root-level terrain string when procedural block is absent (flat / heightmap).
 ProceduralGenerator ReadLegacyTerrainGenerator(const nlohmann::json &root);
 

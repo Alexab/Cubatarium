@@ -164,15 +164,25 @@ int main()
   Expect(cutum::WorldPosToBlock(*free_pos) == *wall_resolved.place_block_pos,
          "FNFCP block matches resolve");
 
-  // T3: 1x1 dry pit, look down
+  // T3: 1x1 dry pit, look down. Stage 2: a block never goes into the
+  // player's own body, so standing in the pit cell refuses the placement
+  // (the old "pit" bypass allowed it); jumping (feet above the cell) places.
   cutum::UBlockWorld pit_world;
   pit_world.SetFluidDefinitions(definitions.get());
   cutum::UWorldCollision pit_collision(pit_world);
   pit_collision.SetBlockRegistry(&registry);
   const glm::ivec3 pit_center(1, 10, 1);
   BuildPit(pit_world, pit_center);
-  const glm::vec3 pit_eye(1.0f, 11.62f, 1.0f);
+  const glm::vec3 pit_standing_eye(1.0f, 11.62f, 1.0f);
   const glm::vec3 pit_down(0.0f, -1.0f, 0.0f);
+  const auto pit_standing =
+      pit_collision.ResolveBlockPlacement(pit_standing_eye, pit_down, cap, 8.0f);
+  Expect(pit_standing.break_hit.has_value() && pit_standing.break_in_reach,
+         "pit floor is a break target in reach");
+  Expect(!pit_standing.place_block_pos.has_value(),
+         "standing in the pit refuses a block in the player's own body");
+  // Feet at 10.58 clear the pit cell (top at 10.5): mid-jump placement.
+  const glm::vec3 pit_eye(1.0f, 12.2f, 1.0f);
   const auto pit_resolved =
       pit_collision.ResolveBlockPlacement(pit_eye, pit_down, cap, 8.0f);
   Expect(pit_resolved.place_block_pos.has_value(), "pit down placement");
@@ -204,7 +214,9 @@ int main()
              ravine_resolved.break_hit->blockPos + ravine_normal,
          "ravine place is hit+normal");
 
-  // T7: worldgen-style deep ravine (20 blocks), rim reach beyond 8m gate
+  // T7 (intentionally flipped in Stage 2): worldgen-style deep ravine (20
+  // blocks). The floor is far beyond reach: the raw break target is still
+  // reported (flight-sim bot), but it is not in reach and nothing is placed.
   cutum::UBlockWorld deep_ravine_world;
   deep_ravine_world.SetFluidDefinitions(definitions.get());
   cutum::UWorldCollision deep_ravine_collision(deep_ravine_world);
@@ -216,13 +228,14 @@ int main()
   const glm::vec3 deep_down(0.0f, -1.0f, 0.0f);
   const auto deep_resolved = deep_ravine_collision.ResolveBlockPlacement(
       deep_eye, deep_down, cap, 8.0f);
-  Expect(deep_resolved.break_hit.has_value(), "deep ravine break hit");
+  Expect(deep_resolved.break_hit.has_value(),
+         "deep ravine raw break hit is still reported");
   Expect(deep_resolved.break_hit->distance > 8.0f,
-         "deep ravine hit beyond classic gate");
-  Expect(deep_resolved.place_block_pos.has_value(),
-         "deep ravine placement beyond 8m gate");
-  Expect(*deep_resolved.place_block_pos == glm::ivec3(40, 51, 40),
-         "deep ravine floor air cell");
+         "deep ravine hit beyond reach");
+  Expect(!deep_resolved.break_in_reach,
+         "deep ravine floor is not a break target in reach");
+  Expect(!deep_resolved.place_block_pos.has_value(),
+         "no placement beyond reach (pit bypass removed)");
 
   // T6: 1x1 water-filled pit (SealFluidPockets-style), solid replace
   cutum::UBlockWorld water_pit_world;
@@ -231,7 +244,11 @@ int main()
   water_pit_collision.SetBlockRegistry(&registry);
   const glm::ivec3 water_pit_center(20, 10, 20);
   BuildWaterPit(water_pit_world, water_pit_center);
-  const glm::vec3 water_pit_eye(20.0f, 11.62f, 20.0f);
+  const auto water_pit_standing = water_pit_collision.ResolveBlockPlacement(
+      glm::vec3(20.0f, 11.62f, 20.0f), pit_down, cap, 8.0f);
+  Expect(!water_pit_standing.place_block_pos.has_value(),
+         "standing in the water pit refuses a block in the player's body");
+  const glm::vec3 water_pit_eye(20.0f, 12.2f, 20.0f);
   const auto water_pit_resolved = water_pit_collision.ResolveBlockPlacement(
       water_pit_eye, pit_down, cap, 8.0f);
   Expect(water_pit_resolved.place_block_pos.has_value(),
@@ -269,7 +286,7 @@ int main()
   BuildPit(scatter_world, scatter_pit_center);
   constexpr cutum::BlockId kTallGrass = 10;
   scatter_world.SetBlock(scatter_pit_center, kTallGrass);
-  const glm::vec3 scatter_eye(60.0f, 11.62f, 60.0f);
+  const glm::vec3 scatter_eye(60.0f, 12.2f, 60.0f);
   const glm::vec3 scatter_down(0.0f, -1.0f, 0.0f);
   const auto scatter_resolved = scatter_collision.ResolveBlockPlacement(
       scatter_eye, scatter_down, cap, 8.0f);
@@ -313,6 +330,79 @@ int main()
     Expect(touching.place_block_pos.has_value(),
            "block may touch a creature without overlapping it");
     cutum::test::SetStubCreatureVolumes({});
+  }
+
+  // T10: reach is a gate on the eye -> hit distance (first person).
+  {
+    cutum::UBlockWorld reach_world;
+    reach_world.SetFluidDefinitions(definitions.get());
+    cutum::UWorldCollision reach_collision(reach_world);
+    reach_collision.SetBlockRegistry(&registry);
+    BuildWall(reach_world, 7, 0, 1, 4); // near face at x = 6.5: 6 blocks
+    const auto short_reach =
+        reach_collision.ResolveBlockPlacement(wall_eye, wall_front, cap, 5.0f);
+    Expect(short_reach.break_hit.has_value(),
+           "reach: raw break hit beyond reach is still reported");
+    Expect(!short_reach.break_in_reach && !short_reach.place_block_pos,
+           "reach: wall 6 blocks away is out of a 5-block reach");
+    const auto long_reach =
+        reach_collision.ResolveBlockPlacement(wall_eye, wall_front, cap, 6.5f);
+    Expect(long_reach.break_in_reach && long_reach.place_block_pos.has_value(),
+           "reach: the same wall is in a 6.5-block reach");
+
+    // T11: F5 — the ray starts 4 blocks behind the eye, reach still counts
+    // from the eye: 6 blocks from the eye is out of reach although the
+    // camera ray would have allowed 8 before.
+    const glm::vec3 camera_origin = wall_eye - wall_front * 4.0f;
+    const auto f5_far = reach_collision.ResolveBlockPlacement(
+        camera_origin, wall_front, cap, 5.0f, wall_eye);
+    Expect(f5_far.break_hit.has_value() && !f5_far.break_in_reach &&
+               !f5_far.place_block_pos,
+           "F5: reach is measured from the eye, not the camera");
+    BuildWall(reach_world, 4, 0, 1, 4); // near face 3 blocks from the eye
+    const auto f5_near = reach_collision.ResolveBlockPlacement(
+        camera_origin, wall_front, cap, 5.0f, wall_eye);
+    // Cells are centred on integers: eye y 1.62 is in row 2, z 0.5 in row 1.
+    Expect(f5_near.break_in_reach && f5_near.break_hit->blockPos ==
+                                         glm::ivec3(4, 2, 1),
+           "F5: wall 3 blocks in front of the eye is in reach");
+    Expect(f5_near.place_block_pos == glm::ivec3(3, 2, 1),
+           "F5: placement lands on the eye side of the wall");
+  }
+
+  // T12: isometric — the ray comes from a camera ~50 blocks up and away;
+  // reach (8) is measured from the player's eye to the hit point.
+  {
+    cutum::UBlockWorld iso_world;
+    iso_world.SetFluidDefinitions(definitions.get());
+    cutum::UWorldCollision iso_collision(iso_world);
+    iso_collision.SetBlockRegistry(&registry);
+    for (int x = -30; x <= 30; ++x)
+    {
+      for (int z = -30; z <= 30; ++z)
+      {
+        iso_world.SetBlock(glm::ivec3(x, 0, z), 8);
+      }
+    }
+    const glm::vec3 iso_eye(0.0f, 0.5f + 1.62f, 0.0f); // standing on y=0
+    const glm::vec3 iso_camera = iso_eye + glm::vec3(-30.0f, 40.0f, -30.0f);
+    const auto aim_at = [&](glm::vec3 ground_top)
+    {
+      return iso_collision.ResolveBlockPlacement(
+          iso_camera, glm::normalize(ground_top - iso_camera), cap, 8.0f,
+          iso_eye);
+    };
+    const auto near_ground = aim_at(glm::vec3(3.0f, 0.5f, 2.0f));
+    Expect(near_ground.break_in_reach &&
+               near_ground.place_block_pos == glm::ivec3(3, 1, 2),
+           "iso: ground 3.6 blocks from the player is in reach");
+    const auto far_ground = aim_at(glm::vec3(15.0f, 0.5f, 12.0f));
+    Expect(far_ground.break_hit.has_value() && !far_ground.break_in_reach &&
+               !far_ground.place_block_pos,
+           "iso: ground 19 blocks away is out of reach (was ~70)");
+    const auto own_cell = aim_at(glm::vec3(0.0f, 0.5f, 0.0f));
+    Expect(own_cell.break_in_reach && !own_cell.place_block_pos,
+           "iso: a block is never placed into the player's own cell");
   }
 
   std::cout << "block_placement_raycast_test: OK" << std::endl;

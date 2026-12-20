@@ -525,6 +525,7 @@ void UCore::LoadConfig(const std::string &config_file_name)
       {
         ReadLegacyUiSettings(d["ui"], Ui);
       }
+      ApplyPlayerControlsFromUi(Ui);
       if (d.contains("audio") && d["audio"].is_object())
       {
         ReadAudioSettings(d["audio"], Audio);
@@ -948,6 +949,7 @@ void UCore::ApplyAppSettings(const AppSettingsSnapshot &settings)
   ActivityTickHz = settings.ActivityTickHz;
   Render = settings.Render;
   Ui = settings.Ui;
+  ApplyPlayerControlsFromUi(Ui);
   Audio = ClampAudioSettings(settings.Audio);
   if (AudioDirectorInstance)
   {

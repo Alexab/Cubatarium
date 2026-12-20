@@ -16619,9 +16619,23 @@ bool UWorld::DelBlockAt(glm::ivec3 blockPos)
 
 bool UWorld::DelObjectByView(const glm::vec3 &position, const glm::vec3 &front)
 {
-  const auto hit =
-      RaycastSolidBlocks(BlockWorld, *BlockRegistry, position, front, 128.0f,
-                         BlockRaycastTargetMode::Pointable);
+  // Player instant delete (creative Delete key): only within block reach of
+  // the eye, along the same ray as the outline.
+  const float len = glm::length(front);
+  if (!BlockRegistry || !(len > 1.0e-6f))
+  {
+    return false;
+  }
+  PlayerAimRay ray;
+  ray.Origin = position;
+  ray.Dir = front / len;
+  ray.Eye = position;
+  if (auto camera = GetCurrentUserCamera())
+  {
+    ray.Eye = camera->GetPosition();
+  }
+  const auto hit = RaycastAimBlock(ray, GetPlayerBlockReach(),
+                                   BlockRaycastTargetMode::Pointable);
   if (!hit)
   {
     return false;

@@ -243,7 +243,13 @@ struct CatalogJsonRetainedSource
 class CatalogJsonSax
 {
   using Json=nlohmann::json;
+  // The Android build pins 3.11.3. The second template parameter was
+  // introduced in 3.12 with support for diagnostic positions.
+#if NLOHMANN_JSON_VERSION_MAJOR == 3 && NLOHMANN_JSON_VERSION_MINOR < 12
+  nlohmann::detail::json_sax_dom_parser<Json> Builder;
+#else
   nlohmann::detail::json_sax_dom_parser<Json,CatalogJsonInput> Builder;
+#endif
   CatalogJsonSourceShape &Shape;
   Json &Root;
   Json *Member{};

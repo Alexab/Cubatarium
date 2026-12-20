@@ -46,6 +46,7 @@ def outline_issue(ids, camera):
             "low": [c-OUTLINE_HALF for c in torch], "high": [c+OUTLINE_HALF for c in torch],
             "submitted_color": [0, 0, 0, 1], "bound_color": [0, 0, 0, 1]}
     return {**ids, "passes": 1, "break_target": True, "place_target": False, "issue_count": 1,
+            "break_in_reach": True, "holding_block": False, "has_place_cell": True, "halo_draws": 2,
             "source_vertex_array": 98, "source_element_buffer": 69, "positions": OUTLINE_POINTS,
             "indices": list(OUTLINE_INDICES), "issues": [draw]}
 
@@ -267,6 +268,12 @@ class TorsoMaterialTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "same-frame selection outline pass streaming_frame_epoch"):
                 self.verify()
             outline["streaming_frame_epoch"] -= 1
+            for key, invalid in (("break_in_reach", False), ("holding_block", True), ("halo_draws", 1)):
+                previous = outline[key]
+                outline[key] = invalid
+                with self.assertRaisesRegex(ValueError, "selection geometry disagrees"):
+                    self.verify()
+                outline[key] = previous
             outline["issues"][0]["depth_write"] = False
             with self.assertRaisesRegex(ValueError, "actual selection line issue/state is unsupported"):
                 self.verify()

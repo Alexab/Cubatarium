@@ -163,6 +163,11 @@ public:
   // HUD toggles
   void SetShowHud(bool enabled) { ShowHud = enabled; }
   void SetShowCrosshair(bool enabled) { ShowCrosshair = enabled; }
+  /// Effective GUI scale (auto * user) for the crosshair and charge bar.
+  void SetOverlayUiScale(float scale)
+  {
+    OverlayUiScale = scale > 0.f && scale < 8.f ? scale : 1.f;
+  }
   void SetShowPerformance(bool enabled) { ShowPerformance = enabled; }
   bool GetShowHud() const { return ShowHud; }
   bool GetShowCrosshair() const { return ShowCrosshair; }
@@ -170,6 +175,7 @@ public:
   void SetOverlayMargins(int left, int right, int top);
 
   void ShowTransientMessage(const std::string &msg, double seconds);
+  void RenderGameplayFeedback(int width, int height);
 
   /// Debug: GL texture id for block greedy/cross draw (0 if missing).
   GLuint InspectBlockGpuTexture(BlockId block_id,
@@ -264,7 +270,18 @@ private:
   GLuint previewTexture = 0;                             // Preview texture
   GLuint outlineVAO = 0, outlineVBO = 0, outlineEBO = 0;
   GLuint crosshairVAO = 0, crosshairVBO = 0;
+  /// Contrast halo around the selection outline (thin prisms on the 12 cube
+  /// edges, rebuilt per draw so the width stays a few pixels at any range).
+  GLuint outlineHaloVAO = 0, outlineHaloVBO = 0, outlineHaloEBO = 0;
+  /// Throw / bow charge bar under the crosshair (or the iso cursor).
+  GLuint chargeBarVAO = 0, chargeBarVBO = 0;
+  /// Effective GUI scale for screen-space overlays (crosshair, charge bar).
+  float OverlayUiScale{1.f};
   bool EnsureCubeDrawVAO();
+  bool InitOutlineHaloBuffers();
+  void DestroyOutlineHaloBuffers();
+  void DrawOutlineHalo(const glm::mat4 &viewProj, const glm::ivec3 &cell,
+                       float widthPx, const glm::vec4 &color);
   bool InitOutlineBuffers();
   void DestroyOutlineBuffers();
   void RenderSelectionOutline();
@@ -291,6 +308,8 @@ private:
 
   // Method for crosshair rendering
   void RenderCrosshair(int width_size, int height_size);
+  // Throw / bow charge bar (HUD); nothing while not charging.
+  void RenderChargeBar(int width_size, int height_size);
 
   // Method for simple 2D text rendering
   void RenderSimpleText(int width_size, int height_size);

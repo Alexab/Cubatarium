@@ -620,9 +620,17 @@ public:
     Require(outline.Passes == 1 && outline.WorldEpoch == audit.WorldEpoch &&
                 outline.FrameEpoch == audit.FrameEpoch && outline.IssueCount <= outline.Issues.size(),
             "selection outline pass belongs to the same natural actor frame");
+    Require(outline.BreakTarget == outline.BreakInReach &&
+                outline.PlaceTarget == (outline.HasPlaceCell && outline.HoldingBlock) &&
+                outline.HaloDraws == 2u * outline.BreakTarget + outline.PlaceTarget,
+            "outline uses reachable targets and a placement halo only with a block in hand");
     auto selection = identity;
     selection.update({{"passes", outline.Passes}, {"observer_inline_bytes", sizeof(outline)},
                       {"break_target", outline.BreakTarget},
+                      {"break_in_reach", outline.BreakInReach},
+                      {"has_place_cell", outline.HasPlaceCell},
+                      {"holding_block", outline.HoldingBlock},
+                      {"halo_draws", outline.HaloDraws},
                       {"place_target", outline.PlaceTarget}, {"issue_count", outline.IssueCount},
                       {"source_vertex_array", outline.SourceVertexArray},
                       {"source_element_buffer", outline.SourceElementBuffer}});

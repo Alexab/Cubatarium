@@ -16,12 +16,12 @@
 #include "World/Core/World.h"
 #include "World/Diagnostics/BlockInspectDiagnostics.h"
 #include "World/Interaction/BlockPlacementService.h"
+#include "World/Interaction/InteractionReach.h"
 #include "World/Items/WorldItemSystem.h"
 #include "World/Raycast/BlockRaycast.h"
 #if defined(__ANDROID__)
 #include "App/Platform/TouchInputBridge.h"
 #endif
-#include "App/Platform/GlfwKeyCompat.h"
 
 #if !defined(__ANDROID__)
 #include <GLFW/glfw3.h>
@@ -64,6 +64,15 @@ bool UsesRmbLook(const BlockInputContext &ctx)
   return ctx.Ui->ControlScheme == ControlScheme::Cubatarium || IsIsoCamera(ctx);
 }
 
+bool UsesHoldToBreak(const BlockInputContext &ctx)
+{
+#if defined(__ANDROID__)
+  if (ctx.App && ctx.App->GetTouchInputBridge())
+    return true;
+#endif
+  return UsesRmbLook(ctx);
+}
+
 bool ShouldBlockBreakByMovement(const BlockInputContext &ctx)
 {
 #if defined(__ANDROID__)
@@ -96,7 +105,10 @@ bool IsCtrlHeld(const BlockInputContext &ctx)
 
 bool TryBlockInspectClick(const BlockInputContext &ctx)
 {
-  if (!IsCtrlHeld(ctx) || !ctx.World)
+  // Debug only: Ctrl is also sprint, so a plain Ctrl+click must stay a normal
+  // hit/dig for players (`ui.debug_tools`).
+  if (!ctx.Ui || !ctx.Ui->DebugTools || !IsCtrlHeld(ctx) ||
+      !ctx.World)
   {
     return false;
   }
@@ -124,6 +136,21 @@ void ClearDigIntent(UWorld &world)
   {
     PlayerInteractionRouter::ClearDigIntent(*controlled);
   }
+}
+
+bool HasDigIntent(UWorld &world)
+{
+  if (UCreature *controlled = world.GetControlledCreature())
+  {
+    return controlled->GetIntent().Influence.Channel == InfluenceChannel::Dig;
+  }
+  return false;
+}
+
+void CancelDig(UWorld &world)
+{
+  world.CancelBreakSession();
+  ClearDigIntent(world);
 }
 
 void BeginDig(const BlockInputContext &ctx, glm::ivec3 blockPos)
@@ -164,14 +191,13 @@ bool TryOpenWorkstationUi(const BlockInputContext &ctx)
   {
     return false;
   }
-  auto camera = ctx.World->GetCurrentUserCamera();
-  if (!camera)
+  PlayerAimRay ray;
+  if (!ctx.World->GetPlayerAimRay(ray))
   {
     return false;
   }
-  const auto hit = RaycastSolidBlocks(
-      ctx.World->GetBlockWorld(), ctx.World->GetBlockRegistry(),
-      camera->GetPosition(), camera->GetFront(), 8.0f);
+  const auto hit = ctx.World->RaycastAimBlock(
+      ray, ctx.World->GetPlayerBlockReach(), BlockRaycastTargetMode::SolidOnly);
   if (!hit)
   {
     return false;
@@ -230,13 +256,13 @@ void UBlockInputController::TryUseActiveSlot(const BlockInputContext &ctx)
     break;
   case InventoryEntryKind::Skin:
   {
-    auto camera = ctx.World->GetCurrentUserCamera();
-    if (!camera)
+    PlayerAimRay ray;
+    if (!ctx.World->GetPlayerAimRay(ray))
     {
       return;
     }
-    const auto target = ctx.World->PickCreatureByView(camera->GetPosition(),
-                                                      camera->GetFront(), 8.0f);
+    const auto target =
+        ctx.World->PickAimCreature(ray, ctx.World->GetPlayerToolReach());
     std::string error;
     if (target && ctx.World->TryApplySkin(*target, Active->Id, &error))
     {
@@ -252,13 +278,13 @@ void UBlockInputController::TryUseActiveSlot(const BlockInputContext &ctx)
   }
   case InventoryEntryKind::Item:
   {
+    PlayerAimRay aim;
+    const bool haveAim = ctx.World->GetPlayerAimRay(aim);
     if (auto *actor = ctx.World->GetControlledCreature())
-      if (auto camera = ctx.World->GetCurrentUserCamera())
+      if (haveAim)
       {
         std::string reason;
-        if (USurvivalSystems::Instance().Use(*ctx.World, *actor,
-                                             camera->GetPosition(),
-                                             camera->GetFront(), reason))
+        if (USurvivalSystems::Instance().Use(*ctx.World, *actor, aim, reason))
         {
           if (ctx.Geometries)
             ctx.Geometries->ShowTransientMessage(reason, 2.f);
@@ -275,14 +301,13 @@ void UBlockInputController::TryUseActiveSlot(const BlockInputContext &ctx)
         const ItemUseParams use = ItemUseRegistry::FromDefinition(*def);
         if (use.Action == ItemUseAction::PlaceBlock)
         {
-          auto camera = ctx.World->GetCurrentUserCamera();
-          if (camera)
+          if (haveAim)
           {
             // Data-driven target block; empty means the item id itself.
             const std::string blockId =
                 def->Use.PlaceBlockId.empty() ? def->Id : def->Use.PlaceBlockId;
             placed = UBlockPlacementService::PlaceBlockFromHeldItem(
-                *ctx.World, camera->GetPosition(), camera->GetFront(), blockId);
+                *ctx.World, aim.Origin, aim.Dir, blockId);
           }
           break;
         }
@@ -375,6 +400,8 @@ void UBlockInputController::CancelPointerInteraction(
       c->BowCharge = 0;
   LeftHeld = false;
   DigStartedForHold = false;
+  MeleeHold = false;
+  InspectClickConsumed = false;
   RightPressed = false;
   RightLookActive = false;
   if (ctx.App)
@@ -392,6 +419,7 @@ void UBlockInputController::OnQuickTap(const BlockInputContext &ctx)
   {
     return;
   }
+  MeleeHold = false;
   // Touch: Classic = RMB place/use; Cubatarium = LMB short tap place/use.
   ctx.World->CancelBreakSession();
   ClearDigIntent(*ctx.World);
@@ -410,15 +438,26 @@ void UBlockInputController::HandleLeftPress(const BlockInputContext &ctx)
   {
     return;
   }
+  // A new press always restarts the dig cycle: a dig armed by the previous
+  // hold is dropped rather than left running behind the player's back.
+  if (DigStartedForHold)
+  {
+    CancelDig(*ctx.World);
+  }
   DigStartedForHold = false;
+  MeleeHold = false;
+  InspectClickConsumed = false;
+  NextDigAllowed = {};
   if (TryBlockInspectClick(ctx))
   {
+    InspectClickConsumed = true;
     return;
   }
 
   // Survival: LMB with ranged weapon → Ranged Intent; else melee creature; else
   // dig.
-  if (auto camera = ctx.World->GetCurrentUserCamera())
+  PlayerAimRay aim;
+  if (ctx.World->GetPlayerAimRay(aim))
   {
     if (UCreature *self = ctx.World->GetControlledCreature())
     {
@@ -437,8 +476,8 @@ void UBlockInputController::HandleLeftPress(const BlockInputContext &ctx)
           }
         }
       }
-      if (PlayerInteractionRouter::TryRouteMeleeFromView(
-              *ctx.World, *self, camera->GetPosition(), camera->GetFront()))
+      if (PlayerInteractionRouter::TryRouteMeleeFromView(*ctx.World, *self,
+                                                         aim))
       {
         if (ctx.App)
         {
@@ -446,6 +485,8 @@ void UBlockInputController::HandleLeftPress(const BlockInputContext &ctx)
         }
         LeftDownTime = std::chrono::steady_clock::now();
         LeftHeld = true;
+        // A hit on a creature never turns into digging the block behind it.
+        MeleeHold = true;
         return;
       }
     }
@@ -456,12 +497,19 @@ void UBlockInputController::HandleLeftPress(const BlockInputContext &ctx)
 
   // Classic perspective: LMB down starts break immediately.
   // Isometric always uses Cubatarium-style hold-to-break (cursor aim).
-  if (ctx.Ui->ControlScheme == ControlScheme::Classic && !IsIsoCamera(ctx) &&
-      ctx.World->GetIsBlockIntersectionExists())
+  if (!UsesHoldToBreak(ctx) &&
+      ctx.World->IsBreakTargetInReach())
   {
-    BeginDig(ctx, ctx.World->GetBreakBlockPos());
-    DigStartedForHold = true;
+    StartDig(ctx, ctx.World->GetBreakBlockPos());
   }
+}
+
+void UBlockInputController::StartDig(const BlockInputContext &ctx,
+                                     glm::ivec3 blockPos)
+{
+  BeginDig(ctx, blockPos);
+  DigTarget = blockPos;
+  DigStartedForHold = true;
 }
 
 void UBlockInputController::HandleLeftRelease(float holdSeconds,
@@ -474,14 +522,17 @@ void UBlockInputController::HandleLeftRelease(float holdSeconds,
     return;
   }
 
-  if (IsCtrlHeld(ctx))
+  // Only a debug inspect click swallows the release; Ctrl alone is sprint
+  // and must not skip release handling (it used to leave digs running).
+  MeleeHold = false;
+  if (InspectClickConsumed)
   {
+    InspectClickConsumed = false;
     LeftHeld = false;
-    DigStartedForHold = false;
     return;
   }
 
-  if (ctx.Ui->ControlScheme == ControlScheme::Cubatarium || IsIsoCamera(ctx))
+  if (UsesHoldToBreak(ctx))
   {
     const float placeMax = ctx.Ui->PlaceClickMaxSeconds;
     const float breakMin = ctx.Ui->BreakHoldMinSeconds;
@@ -501,12 +552,11 @@ void UBlockInputController::HandleLeftRelease(float holdSeconds,
       ClearDigIntent(*ctx.World);
       DigStartedForHold = false;
     }
-    else if (!DigStartedForHold && ctx.World->GetIsBlockIntersectionExists() &&
+    else if (!DigStartedForHold && ctx.World->IsBreakTargetInReach() &&
              !ShouldBlockBreakByMovement(ctx))
     {
       // Long press release without Tick having started dig yet.
-      BeginDig(ctx, ctx.World->GetBreakBlockPos());
-      DigStartedForHold = true;
+      StartDig(ctx, ctx.World->GetBreakBlockPos());
     }
     // Else: dig already armed — keep Dig intent; WVB finishes the session.
     LeftHeld = false;
@@ -515,11 +565,7 @@ void UBlockInputController::HandleLeftRelease(float holdSeconds,
 
   // Classic: release ends break if still in progress (completed breaks already
   // cleared).
-  if (ctx.World->HasBreakSession())
-  {
-    ctx.World->CancelBreakSession();
-  }
-  ClearDigIntent(*ctx.World);
+  CancelDig(*ctx.World);
   LeftHeld = false;
   DigStartedForHold = false;
 }
@@ -646,11 +692,12 @@ void UBlockInputController::HandleRightRelease(const BlockInputContext &ctx)
       if (auto *c = ctx.World->GetControlledCreature())
       {
         auto *e = c->GetInventory().GetActiveEntryRef();
-        auto camera = ctx.World->GetCurrentUserCamera();
-        if (e && e->Id == DrawingBow && camera && !c->CarryHandCount)
+        PlayerAimRay aim;
+        if (e && e->Id == DrawingBow && ctx.World->GetPlayerAimRay(aim) &&
+            !c->CarryHandCount)
           UWorldItemSystem::Instance().FireArrow(
-              *ctx.World, *c, camera->GetPosition(), camera->GetFront(),
-              c->BowCharge);
+              *ctx.World, *c, aim.Eye,
+              ctx.World->GetPlayerAimDirectionFromEye(aim), c->BowCharge);
         c->BowCharge = 0;
       }
     DrawingBow.clear();
@@ -725,6 +772,8 @@ void UBlockInputController::OnMouseButton(MouseButton Button, bool Pressed,
   }
   else
   {
+    if (!LeftHeld && !InspectClickConsumed)
+      return;
     const double holdSeconds =
         std::chrono::duration<double>(std::chrono::steady_clock::now() -
                                       LeftDownTime)
@@ -830,52 +879,70 @@ void UBlockInputController::Tick(float dt, const BlockInputContext &ctx)
       }
     }
 
+  (void)dt;
   if (!ctx.Ui || !ctx.World)
   {
     return;
   }
 
-  if (ctx.World->HasBreakSession())
-  {
-    (void)dt;
-    return;
-  }
+  const auto now = std::chrono::steady_clock::now();
+  const bool inReach = ctx.World->IsBreakTargetInReach();
+  const glm::ivec3 target = ctx.World->GetBreakBlockPos();
 
   if (DigStartedForHold)
   {
-    ClearDigIntent(*ctx.World);
-    LeftHeld = false;
-    DigStartedForHold = false;
+    if (ctx.World->HasBreakSession() || HasDigIntent(*ctx.World))
+    {
+      // Looking at another block or stepping out of reach drops the dig;
+      // a still-held button re-arms on the new target right below.
+      if (inReach && target == DigTarget)
+      {
+        return;
+      }
+      CancelDig(*ctx.World);
+      DigStartedForHold = false;
+    }
+    else
+    {
+      // The block broke (or the resolver refused it): the next block under
+      // the crosshair is dug after a short repeat delay while LMB stays held.
+      ClearDigIntent(*ctx.World);
+      DigStartedForHold = false;
+      NextDigAllowed =
+          now + std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+                    std::chrono::duration<float>(kDigRepeatSeconds));
+      return;
+    }
+  }
+  else if (ctx.World->HasBreakSession())
+  {
+    // A break session this controller did not start (bot, command).
     return;
   }
 
-  if (!LeftHeld || !ctx.World->GetIsBlockIntersectionExists())
+  if (!LeftHeld || MeleeHold || !inReach || now < NextDigAllowed)
   {
     return;
   }
 
   // Iso / Cubatarium: hold LMB past breakMin to start break (any hotbar slot).
-  if (ctx.Ui->ControlScheme == ControlScheme::Cubatarium || IsIsoCamera(ctx))
+  if (UsesHoldToBreak(ctx))
   {
     if (ShouldBlockBreakByMovement(ctx))
     {
       return;
     }
     const float holdSeconds =
-        std::chrono::duration<float>(std::chrono::steady_clock::now() -
-                                     LeftDownTime)
-            .count();
-    if (holdSeconds >= ctx.Ui->BreakHoldMinSeconds)
+        std::chrono::duration<float>(now - LeftDownTime).count();
+    if (holdSeconds < ctx.Ui->BreakHoldMinSeconds)
     {
-      BeginDig(ctx, ctx.World->GetBreakBlockPos());
-      DigStartedForHold = true;
+      return;
     }
-    return;
   }
 
-  // Classic: break already started on press; Tick is a fallback if needed.
-  BeginDig(ctx, ctx.World->GetBreakBlockPos());
-  DigStartedForHold = true;
+  // Classic: press already started the first dig; this repeats it while the
+  // button is held (continuous digging).
+  StartDig(ctx, target);
 }
 
 } // namespace cutum

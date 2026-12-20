@@ -88,7 +88,9 @@ bool UBlockBreakService::Complete(UWorld &world)
           IsToolWearEnabled(world.GetGameMode(), world.GetDifficulty()));
     }
   }
-  if (!UWorldItemSystem::Instance().ReserveDrops(3))
+  const bool drops = !blockTypeName.empty() &&
+                     ModePolicy::DropsBlocksOnBreak(world.GetGameMode());
+  if (drops && !UWorldItemSystem::Instance().ReserveDrops(3))
     return false;
   world.GetPhysicsTelemetryMutable().BreakCompleteN++;
   if (!world.DelBlockAt(pos))
@@ -98,8 +100,7 @@ bool UBlockBreakService::Complete(UWorld &world)
   }
   if (actor && trial)
     actor->GetInventory() = std::move(*trial);
-  if (!blockTypeName.empty() &&
-      ModePolicy::DropsBlocksOnBreak(world.GetGameMode()))
+  if (drops)
     USurvivalSystems::Instance().BlockDrops(world, pos, blockTypeName);
   return true;
 }

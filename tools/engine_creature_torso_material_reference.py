@@ -182,6 +182,12 @@ def qualify_outline(report, joint, camera):
     require(int_in(witness["passes"], 1, 1) and witness["break_target"] is True
             and type(witness["place_target"]) is bool, "selection pass lacks actual fixture torch target")
     kinds = [True, False] if witness["place_target"] else [True]
+    require(witness.get("break_in_reach") is True
+            and type(witness.get("holding_block")) is bool
+            and type(witness.get("has_place_cell")) is bool
+            and witness["place_target"] == (witness["holding_block"] and witness["has_place_cell"])
+            and witness.get("halo_draws") == 2 + int(witness["place_target"]),
+            "selection geometry disagrees with player reach or held block")
     require(int_in(witness["issue_count"], len(kinds), len(kinds)) and len(witness["issues"]) == len(kinds)
             and int_in(witness["source_vertex_array"], 1, 2**32 - 1)
             and int_in(witness["source_element_buffer"], 1, 2**32 - 1),

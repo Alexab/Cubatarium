@@ -8,6 +8,7 @@ namespace cutum
 {
 class UWorld;
 class UCreature;
+struct PlayerAimRay;
 struct CropState
 {
   glm::ivec3 ground{};
@@ -23,7 +24,12 @@ class USurvivalSystems
 public:
   static USurvivalSystems &Instance();
   // True means the action was handled, including a refusal with an explanation.
+  // Ray starting at the eye (first person, QA).
   bool Use(UWorld &, UCreature &, glm::vec3 eye, glm::vec3 direction,
+           std::string &reason);
+  // Player aim ray (camera origin in F5 / iso); tool reach is measured from
+  // `ray.Eye` to the hit point (InteractionReach.h).
+  bool Use(UWorld &, UCreature &, const PlayerAimRay &ray,
            std::string &reason);
   void Tick(UWorld &, float dt);
   void Serialize(nlohmann::json &) const;

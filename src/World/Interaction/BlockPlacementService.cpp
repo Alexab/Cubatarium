@@ -67,15 +67,15 @@ bool UBlockPlacementService::AddObjectByView(UWorld &world,
                           ? world.ViewBinding->ResolvePlacementCapsule(world)
                           : PlayerCapsule::Standing();
 
-  float max_distance = 8.0f;
+  // Reach is eye -> hit point for every camera mode (InteractionReach.h).
+  const float reach = world.GetPlayerBlockReach();
   glm::vec3 player_eye = position;
   if (auto camera = world.GetCurrentUserCamera())
   {
-    max_distance = camera->GetBlockInteractMaxDistance();
     player_eye = camera->GetPosition();
   }
   const BlockPlacementResolve resolved = world.Collision.ResolveBlockPlacement(
-      position, front, cap, max_distance, player_eye);
+      position, front, cap, reach, player_eye);
   if (!resolved.place_block_pos)
   {
     return false;
@@ -116,15 +116,15 @@ bool UBlockPlacementService::PlaceBlockFromHeldItem(UWorld &world,
   PlayerCapsule cap = world.ViewBinding
                           ? world.ViewBinding->ResolvePlacementCapsule(world)
                           : PlayerCapsule::Standing();
-  float max_distance = 8.0f;
+  // Reach is eye -> hit point for every camera mode (InteractionReach.h).
+  const float reach = world.GetPlayerBlockReach();
   glm::vec3 player_eye = position;
   if (auto camera = world.GetCurrentUserCamera())
   {
-    max_distance = camera->GetBlockInteractMaxDistance();
     player_eye = camera->GetPosition();
   }
   const BlockPlacementResolve resolved = world.Collision.ResolveBlockPlacement(
-      position, front, cap, max_distance, player_eye);
+      position, front, cap, reach, player_eye);
   if (!resolved.place_block_pos)
   {
     return false;
@@ -161,6 +161,27 @@ bool UBlockPlacementService::PlaceActiveObjectByView(UWorld &world,
     return false;
   }
 
+  // Prefab anchors follow the same reach as blocks.
+  {
+    const float len = glm::length(front);
+    if (!(len > 1.0e-6f))
+    {
+      return false;
+    }
+    PlayerAimRay ray;
+    ray.Origin = position;
+    ray.Dir = front / len;
+    ray.Eye = position;
+    if (auto camera = world.GetCurrentUserCamera())
+    {
+      ray.Eye = camera->GetPosition();
+    }
+    if (!world.RaycastAimBlock(ray, world.GetPlayerBlockReach(),
+                               BlockRaycastTargetMode::SolidOnly))
+    {
+      return false;
+    }
+  }
   const auto anchor = world.FindObjectAnchorFromView(position, front);
   if (!anchor.has_value())
   {

@@ -5223,10 +5223,16 @@ UGeometryEngine::~UGeometryEngine()
   InfluenceFx.DestroyGpuResources();
   DestroyPreviewBuffers();
   DestroyOutlineBuffers();
+  DestroyOutlineHaloBuffers();
   if (crosshairVAO)
     glDeleteVertexArrays(1, &crosshairVAO);
   if (crosshairVBO)
     glDeleteBuffers(1, &crosshairVBO);
+  if (chargeBarVAO)
+    glDeleteVertexArrays(1, &chargeBarVAO);
+  if (chargeBarVBO)
+    glDeleteBuffers(1, &chargeBarVBO);
+  chargeBarVAO = chargeBarVBO = 0;
   CreatureDraw_.DestroyBuffers();
   CreatureMeshGpuCache::Instance().DestroyAll();
   OverlayQuad.Reset();
@@ -5372,7 +5378,10 @@ void UGeometryEngine::InspectGeometryGpuBuffers(TerrainGpuBufferCensus &out) con
   out.Add(Role::GeometryPreviewIndices, previewEBO);
   out.Add(Role::GeometryOutlineVertices, outlineVBO);
   out.Add(Role::GeometryOutlineIndices, outlineEBO);
+  out.Add(Role::GeometryOutlineVertices, outlineHaloVBO);
+  out.Add(Role::GeometryOutlineIndices, outlineHaloEBO);
   out.Add(Role::GeometryCrosshairVertices, crosshairVBO);
+  out.Add(Role::GeometryChargeVertices, chargeBarVBO);
 }
 
 void UGeometryEngine::InspectEffectsGpuBuffers(TerrainGpuBufferCensus &out) const
@@ -5737,7 +5746,6 @@ void UGeometryEngine::Paint(int width_size, int height_size,
       RenderCrosshair(width_size, height_size);
     }
   }
-
   // Render simple text
   if (ShowHud)
   {
@@ -10106,21 +10114,45 @@ void UGeometryEngine::RenderCrosshair(int width_size, int height_size)
   // Set screen size
   uiShader->SetVec2("screenSize", glm::vec2(width_size, height_size));
 
-  // Set yellow color for crosshair
-  uiShader->SetVec4("color", glm::vec4(1.0f, 1.0f, 0.0f, 1.0f)); // Yellow color
+  // Inverted-colour crosshair: white with ONE_MINUS_DST_COLOR reads on both
+  // bright sky and dark caves (the old fixed yellow vanished on sand/snow).
+  uiShader->SetVec4("color", glm::vec4(1.0f, 1.0f, 1.0f, 1.0f));
+  GLint savedBlend[4] = {GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE,
+                         GL_ONE_MINUS_SRC_ALPHA};
+  glGetIntegerv(GL_BLEND_SRC_RGB, &savedBlend[0]);
+  glGetIntegerv(GL_BLEND_DST_RGB, &savedBlend[1]);
+  glGetIntegerv(GL_BLEND_SRC_ALPHA, &savedBlend[2]);
+  glGetIntegerv(GL_BLEND_DST_ALPHA, &savedBlend[3]);
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_ONE_MINUS_DST_COLOR, GL_ZERO);
+  struct RestoreBlendFunc
+  {
+    const GLint *Saved;
+    ~RestoreBlendFunc()
+    {
+      glBlendFuncSeparate(Saved[0], Saved[1], Saved[2], Saved[3]);
+    }
+  } restoreBlendFunc{savedBlend};
 
-  const float centerX = static_cast<float>(width_size) * 0.5f;
-  const float centerY = static_cast<float>(height_size) * 0.5f;
-  const float crosshairSize = 20.0f;
-  const float lineThickness = 2.0f;
+  // Size follows the GUI scale (auto * user), rounded to whole pixels.
+  const float scale = std::clamp(OverlayUiScale, 0.5f, 4.0f);
+  const float centerX = std::floor(static_cast<float>(width_size) * 0.5f);
+  const float centerY = std::floor(static_cast<float>(height_size) * 0.5f);
+  const float crosshairSize = std::round(10.0f * scale);
+  const float lineThickness = std::max(2.0f, std::round(2.0f * scale));
   const float halfThick = lineThickness * 0.5f;
 
+  // Inverting the same pixel twice restores the background. Split the
+  // vertical strip at the horizontal one so the center stays visible.
   const float vertices[] = {
       centerX - crosshairSize, centerY - halfThick,     centerX + crosshairSize,
       centerY - halfThick,     centerX - crosshairSize, centerY + halfThick,
       centerX + crosshairSize, centerY + halfThick,
       centerX - halfThick,     centerY - crosshairSize, centerX + halfThick,
-      centerY - crosshairSize, centerX - halfThick,     centerY + crosshairSize,
+      centerY - crosshairSize, centerX - halfThick,     centerY - halfThick,
+      centerX + halfThick,     centerY - halfThick,
+      centerX - halfThick,     centerY + halfThick,     centerX + halfThick,
+      centerY + halfThick,     centerX - halfThick,     centerY + crosshairSize,
       centerX + halfThick,     centerY + crosshairSize,
   };
 
@@ -10160,6 +10192,7 @@ void UGeometryEngine::RenderCrosshair(int width_size, int height_size)
   }
   glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
   glDrawArrays(GL_TRIANGLE_STRIP, 4, 4);
+  glDrawArrays(GL_TRIANGLE_STRIP, 8, 4);
 
   // Отключаем шейдер
   uiShader->Unuse();
@@ -10183,7 +10216,6 @@ void UGeometryEngine::RenderSimpleText(int width_size, int height_size)
 
   const float scale = 0.8f;
   const glm::vec3 helpColor(1.0f, 1.0f, 1.0f);
-  const glm::vec3 statusColor(1.0f, 0.85f, 0.2f);
   const glm::vec3 headerColor(0.0f, 1.0f, 1.0f);
 
   const std::string header = WorldInstance->GetCurrentUserName() + " [" +
@@ -10197,10 +10229,10 @@ void UGeometryEngine::RenderSimpleText(int width_size, int height_size)
       "Space - Jump / Fly up",
       "Shift - Crouch / Fly down",
       "2xSpace - Toggle flight",
-      "0-9 / mouse wheel - Primary hotbar; objects via HUD / palette",
+      "0-9 / mouse wheel - Active hotbar; Alt - Free cursor",
       "Classic: mouse look, hold LMB break, RMB place/use slot",
       "Cubatarium: RMB drag look, LMB tap place/use slot / hold break",
-      "Delete - Instant break, F8 weather",
+      "Creative: Delete - Instant break, F8 - Weather",
   };
 
   constexpr float helpX = 20.0f;
@@ -10233,13 +10265,27 @@ void UGeometryEngine::RenderSimpleText(int width_size, int height_size)
                              glm::vec3(0.9f, 0.95f, 1.0f));
     weatherY -= 18.0f;
   }
+}
 
+void UGeometryEngine::RenderGameplayFeedback(int width, int height)
+{
+  // ShowHud controls the legacy help panel. The current HUD is independent
+  // of that switch and is explicitly hidden in benchmark captures.
+  if (DiagnosticAnimationSeconds >= 0.0f)
+    return;
+  RenderChargeBar(width, height);
   const double now = std::chrono::duration<double>(
                          std::chrono::steady_clock::now().time_since_epoch())
                          .count();
-  if (!TransientMessage.empty() && now < TransientMessageUntil)
+  if (textRenderer && !TransientMessage.empty() && now < TransientMessageUntil)
   {
-    textRenderer->RenderTextCentered(TransientMessage, 8.0f, 1.0f, statusColor);
+    UGlStateScope glGuard(kGlMaskOverlay2D);
+    glDisable(GL_DEPTH_TEST);
+    textRenderer->SetWindowSize(width, height);
+    const glm::vec3 statusColor(1.0f, 0.85f, 0.2f);
+    const float uiScale = std::clamp(OverlayUiScale, .5f, 4.f);
+    textRenderer->RenderTextCentered(TransientMessage, 8.f * uiScale,
+                                     uiScale, statusColor);
   }
 }
 
@@ -10930,6 +10976,285 @@ void UGeometryEngine::RenderBlockCrackOverlay()
   }
 }
 
+namespace
+{
+// Twelve cube edges as index pairs into kOutlineVertices.
+constexpr int kHaloEdges[12][2] = {{0, 1}, {1, 3}, {3, 2}, {2, 0},
+                                   {4, 5}, {5, 7}, {7, 6}, {6, 4},
+                                   {0, 4}, {1, 5}, {2, 6}, {3, 7}};
+constexpr size_t kHaloVertexFloats = 12 * 8 * 3;
+constexpr size_t kHaloIndexCount = 12 * 36;
+} // namespace
+
+bool UGeometryEngine::InitOutlineHaloBuffers()
+{
+  if (outlineHaloVAO != 0)
+  {
+    return true;
+  }
+  const GlVertexBufferScope restore;
+  glGenVertexArrays(1, &outlineHaloVAO);
+  glGenBuffers(1, &outlineHaloVBO);
+  glGenBuffers(1, &outlineHaloEBO);
+  if (!outlineHaloVAO || !outlineHaloVBO || !outlineHaloEBO)
+  {
+    DestroyOutlineHaloBuffers();
+    return false;
+  }
+  // Box topology per edge prism (8 corners -> 12 triangles).
+  static constexpr unsigned kBox[36] = {0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5,
+                                        0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6,
+                                        0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3};
+  unsigned indices[kHaloIndexCount];
+  for (unsigned e = 0; e < 12; ++e)
+  {
+    for (unsigned i = 0; i < 36; ++i)
+    {
+      indices[e * 36 + i] = e * 8 + kBox[i];
+    }
+  }
+  glBindVertexArray(outlineHaloVAO);
+  glBindBuffer(GL_ARRAY_BUFFER, outlineHaloVBO);
+  glBufferData(GL_ARRAY_BUFFER, kHaloVertexFloats * sizeof(float), nullptr,
+               GL_DYNAMIC_DRAW);
+  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, outlineHaloEBO);
+  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
+               GL_STATIC_DRAW);
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), nullptr);
+  glEnableVertexAttribArray(0);
+  if (glGetError() != GL_NO_ERROR)
+  {
+    DestroyOutlineHaloBuffers();
+    return false;
+  }
+  return true;
+}
+
+void UGeometryEngine::DestroyOutlineHaloBuffers()
+{
+  if (outlineHaloEBO)
+  {
+    glDeleteBuffers(1, &outlineHaloEBO);
+  }
+  if (outlineHaloVBO)
+  {
+    glDeleteBuffers(1, &outlineHaloVBO);
+  }
+  if (outlineHaloVAO)
+  {
+    glDeleteVertexArrays(1, &outlineHaloVAO);
+  }
+  outlineHaloVAO = outlineHaloVBO = outlineHaloEBO = 0;
+}
+
+void UGeometryEngine::DrawOutlineHalo(const glm::mat4 &viewProj,
+                                      const glm::ivec3 &cell, float widthPx,
+                                      const glm::vec4 &color)
+{
+  if (!outlineShader || !outlineShader->IsValid() || !InitOutlineHaloBuffers())
+  {
+    return;
+  }
+  GLint viewport[4] = {0, 0, 0, 0};
+  glGetIntegerv(GL_VIEWPORT, viewport);
+  if (viewport[2] <= 0 || viewport[3] <= 0)
+  {
+    return;
+  }
+  // World units per pixel at the block: project a unit step along the
+  // camera's screen-right axis (works for perspective and isometric).
+  const glm::vec3 center = BlockCenter(cell);
+  const glm::vec3 right =
+      glm::normalize(glm::vec3(viewProj[0][0], viewProj[1][0], viewProj[2][0]));
+  const glm::vec4 a = viewProj * glm::vec4(center, 1.0f);
+  const glm::vec4 b = viewProj * glm::vec4(center + right, 1.0f);
+  if (a.w <= 1e-4f || b.w <= 1e-4f)
+  {
+    return;
+  }
+  const glm::vec2 ndc =
+      glm::vec2(b) / b.w - glm::vec2(a) / a.w;
+  const float pixelsPerUnit =
+      glm::length(ndc * glm::vec2(viewport[2], viewport[3]) * 0.5f);
+  if (!(pixelsPerUnit > 1e-3f) || !std::isfinite(pixelsPerUnit))
+  {
+    return;
+  }
+  const float half =
+      std::clamp(widthPx * 0.5f / pixelsPerUnit, 0.008f, 0.08f);
+
+  float vertices[kHaloVertexFloats];
+  for (int e = 0; e < 12; ++e)
+  {
+    const glm::vec3 p0(kOutlineVertices[kHaloEdges[e][0] * 3 + 0],
+                       kOutlineVertices[kHaloEdges[e][0] * 3 + 1],
+                       kOutlineVertices[kHaloEdges[e][0] * 3 + 2]);
+    const glm::vec3 p1(kOutlineVertices[kHaloEdges[e][1] * 3 + 0],
+                       kOutlineVertices[kHaloEdges[e][1] * 3 + 1],
+                       kOutlineVertices[kHaloEdges[e][1] * 3 + 2]);
+    // Axis-aligned prism around the edge, extended at the ends so corners
+    // close.
+    const glm::vec3 lo = glm::min(p0, p1) - glm::vec3(half);
+    const glm::vec3 hi = glm::max(p0, p1) + glm::vec3(half);
+    for (int c = 0; c < 8; ++c)
+    {
+      const glm::vec3 v((c & 1) ? hi.x : lo.x, (c & 2) ? hi.y : lo.y,
+                        (c & 4) ? hi.z : lo.z);
+      float *out = vertices + (e * 8 + c) * 3;
+      out[0] = v.x;
+      out[1] = v.y;
+      out[2] = v.z;
+    }
+  }
+
+  GLboolean depthMask = GL_TRUE;
+  glGetBooleanv(GL_DEPTH_WRITEMASK, &depthMask);
+  const GLboolean blend = glIsEnabled(GL_BLEND);
+  const GLboolean offset = glIsEnabled(GL_POLYGON_OFFSET_FILL);
+  GLfloat offsetFactor = 0.f, offsetUnits = 0.f;
+  glGetFloatv(GL_POLYGON_OFFSET_FACTOR, &offsetFactor);
+  glGetFloatv(GL_POLYGON_OFFSET_UNITS, &offsetUnits);
+  GLint savedBlend[4] = {GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE,
+                         GL_ONE_MINUS_SRC_ALPHA};
+  glGetIntegerv(GL_BLEND_SRC_RGB, &savedBlend[0]);
+  glGetIntegerv(GL_BLEND_DST_RGB, &savedBlend[1]);
+  glGetIntegerv(GL_BLEND_SRC_ALPHA, &savedBlend[2]);
+  glGetIntegerv(GL_BLEND_DST_ALPHA, &savedBlend[3]);
+
+  {
+    const GlVertexBufferScope restore;
+    glDepthMask(GL_FALSE);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glEnable(GL_POLYGON_OFFSET_FILL);
+    glPolygonOffset(-1.0f, -1.0f);
+    outlineShader->Use();
+    outlineShader->SetMat4("mvp_matrix",
+                           viewProj * glm::translate(glm::mat4(1.0f), center));
+    outlineShader->SetVec4("color", color);
+    glBindVertexArray(outlineHaloVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, outlineHaloVBO);
+    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
+    glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(kHaloIndexCount),
+                   GL_UNSIGNED_INT, nullptr);
+    if (auto *audit = UNaturalWornBodyFieldAuditScope::Current)
+      ++audit->Outline.HaloDraws;
+  }
+
+  glPolygonOffset(offsetFactor, offsetUnits);
+  if (!offset)
+  {
+    glDisable(GL_POLYGON_OFFSET_FILL);
+  }
+  glBlendFuncSeparate(savedBlend[0], savedBlend[1], savedBlend[2],
+                      savedBlend[3]);
+  if (!blend)
+  {
+    glDisable(GL_BLEND);
+  }
+  glDepthMask(depthMask);
+}
+
+void UGeometryEngine::RenderChargeBar(int width_size, int height_size)
+{
+  if (!WorldInstance || !uiShader || !uiShader->IsValid())
+  {
+    return;
+  }
+  const UCreature *actor = WorldInstance->GetControlledCreature();
+  if (!actor)
+  {
+    return;
+  }
+  const bool throwing = actor->CarryHandCount > 0 && actor->ThrowCharge > 0.f;
+  const bool bow = actor->BowCharge > 0.f;
+  if (!throwing && !bow)
+  {
+    return;
+  }
+  const float charge =
+      std::clamp(throwing ? actor->ThrowCharge : actor->BowCharge, 0.f, 1.f);
+
+  const float scale = std::clamp(OverlayUiScale, 0.5f, 4.0f);
+  float cx = std::floor(static_cast<float>(width_size) * 0.5f);
+  float cy = std::floor(static_cast<float>(height_size) * 0.5f);
+  if (auto camera = WorldInstance->GetCurrentUserCamera())
+  {
+    // Isometric aims with the cursor: keep the bar next to it.
+    if (camera->IsIsometricProjection() && camera->HasPointerScreenPos())
+    {
+      cx = std::floor(camera->GetPointerScreenX());
+      cy = std::floor(static_cast<float>(height_size) -
+                      camera->GetPointerScreenY());
+    }
+  }
+  const float w = std::round(56.0f * scale);
+  const float h = std::max(3.0f, std::round(5.0f * scale));
+  const float x0 = cx - w * 0.5f;
+  const float y1 = cy - std::round(20.0f * scale); // below the crosshair
+  const float y0 = y1 - h;
+  const float fill = x0 + 1.0f + (w - 2.0f) * charge;
+  // Two strips: track, then fill (inset by one pixel).
+  const float vertices[] = {x0,          y0,        x0 + w,     y0,
+                            x0,          y1,        x0 + w,     y1,
+                            x0 + 1.0f,   y0 + 1.0f, fill,       y0 + 1.0f,
+                            x0 + 1.0f,   y1 - 1.0f, fill,       y1 - 1.0f};
+
+  UGlStateScope glGuard(kGlMaskOverlay2D);
+  glDisable(GL_DEPTH_TEST);
+  const GlVertexBufferScope restore;
+  if (!chargeBarVAO)
+  {
+    glGenVertexArrays(1, &chargeBarVAO);
+    glGenBuffers(1, &chargeBarVBO);
+    if (!chargeBarVAO || !chargeBarVBO)
+    {
+      if (chargeBarVAO)
+        glDeleteVertexArrays(1, &chargeBarVAO);
+      if (chargeBarVBO)
+        glDeleteBuffers(1, &chargeBarVBO);
+      chargeBarVAO = chargeBarVBO = 0;
+      return;
+    }
+    glBindVertexArray(chargeBarVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, chargeBarVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_DYNAMIC_DRAW);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), nullptr);
+    glEnableVertexAttribArray(0);
+  }
+  else
+  {
+    glBindVertexArray(chargeBarVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, chargeBarVBO);
+    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
+  }
+  if (glGetError() != GL_NO_ERROR)
+  {
+    return;
+  }
+  GLint savedBlend[4] = {GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE,
+                         GL_ONE_MINUS_SRC_ALPHA};
+  glGetIntegerv(GL_BLEND_SRC_RGB, &savedBlend[0]);
+  glGetIntegerv(GL_BLEND_DST_RGB, &savedBlend[1]);
+  glGetIntegerv(GL_BLEND_SRC_ALPHA, &savedBlend[2]);
+  glGetIntegerv(GL_BLEND_DST_ALPHA, &savedBlend[3]);
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+  uiShader->Use();
+  uiShader->SetVec2("screenSize", glm::vec2(width_size, height_size));
+  uiShader->SetVec4("color", glm::vec4(0.0f, 0.0f, 0.0f, 0.55f));
+  glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+  // Full charge turns from white to warm yellow.
+  const glm::vec4 fillColor =
+      charge >= 0.999f ? glm::vec4(1.0f, 0.85f, 0.2f, 0.95f)
+                       : glm::vec4(1.0f, 1.0f, 1.0f, 0.9f);
+  uiShader->SetVec4("color", fillColor);
+  glDrawArrays(GL_TRIANGLE_STRIP, 4, 4);
+  uiShader->Unuse();
+  glBlendFuncSeparate(savedBlend[0], savedBlend[1], savedBlend[2],
+                      savedBlend[3]);
+}
+
 void UGeometryEngine::RenderSelectionOutline()
 {
   if (!outlineShader || !outlineShader->IsValid() || outlineVAO == 0)
@@ -10996,12 +11321,40 @@ void UGeometryEngine::RenderSelectionOutline()
     }
     DrawBlockOutline(outlineShader.get(), outlineVAO, mvp, color, issue);
   };
-  if (WorldInstance->GetIsBlockIntersectionExists())
+  // Only what the player can act on: the break target within reach, and the
+  // green placement cell only while a placeable block is in hand.
+  const bool showBreak = WorldInstance->IsBreakTargetInReach();
+  const bool hasPlaceCell = WorldInstance->HasPlaceTarget();
+  const bool holdingBlock = WorldInstance->IsHoldingPlaceableBlock();
+  const bool showPlace = hasPlaceCell && holdingBlock;
+  if (audit)
+  {
+    audit->Outline.BreakInReach = showBreak;
+    audit->Outline.HasPlaceCell = hasPlaceCell;
+    audit->Outline.HoldingBlock = holdingBlock;
+  }
+  // Contrast halo (light rim + dark band) drawn as geometry: glLineWidth is
+  // ignored by core profiles, so the 1px line alone was hard to see. Depth
+  // writes stay off so the audited line pass below keeps its depth.
+  const float haloScale = std::clamp(OverlayUiScale, 0.5f, 4.0f);
+  if (showBreak)
+  {
+    DrawOutlineHalo(viewProj, WorldInstance->GetBreakBlockPos(),
+                    5.0f * haloScale, glm::vec4(1.0f, 1.0f, 1.0f, 0.35f));
+    DrawOutlineHalo(viewProj, WorldInstance->GetBreakBlockPos(),
+                    2.5f * haloScale, glm::vec4(0.0f, 0.0f, 0.0f, 0.85f));
+  }
+  if (showPlace)
+  {
+    DrawOutlineHalo(viewProj, WorldInstance->GetPlaceBlockPos(),
+                    2.5f * haloScale, glm::vec4(0.2f, 0.8f, 0.2f, 0.6f));
+  }
+  if (showBreak)
   {
     draw(WorldInstance->GetBreakBlockPos(), glm::vec4(0.0f, 0.0f, 0.0f, 1.0f), true);
   }
 
-  if (WorldInstance->HasPlaceTarget())
+  if (showPlace)
   {
     draw(WorldInstance->GetPlaceBlockPos(), glm::vec4(0.2f, 0.8f, 0.2f, 1.0f), false);
   }

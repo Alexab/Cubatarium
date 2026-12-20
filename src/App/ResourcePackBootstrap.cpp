@@ -1,5 +1,6 @@
 #include "Core/StallTimer.h"
 #include "App/ResourcePackBootstrap.h"
+#include "Game/Physics/ThrowTuningIo.h"
 #include "App/PackRebuildCaller.h"
 #include "App/CatalogRebuildProfile.h"
 #include "WorldGen/Core/CatalogLoaderCalls.h"
@@ -661,6 +662,8 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
     const auto presetsPath =
         core.WorkDir / "content" / "item_visual_presets.json";
     core.ItemDefinitionsInstance->LoadVisualPresets(presetsPath.string());
+    LoadThrowTuningFile(
+        (core.WorkDir / "content" / "physics" / "throw.json").string());
     if (core.WorldInstance)
     {
       core.WorldInstance->SetItemDefinitionStorage(

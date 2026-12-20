@@ -1,6 +1,6 @@
 #pragma once
 
-#include "App/Platform/GlfwKeyCompat.h"
+#include "Gui/Core/GuiKeyCodes.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiRenderer.h"
 #include "Gui/Screens/ConsoleScreen.h"
@@ -125,7 +125,7 @@ inline nlohmann::json RunLifecycle()
   auto shaders = std::make_shared<UShaderManager>();
   Require(context.Initialize(shaders, {}), "GUI fixture initializes actual renderer and shaders");
   AttachProgressScreen(context);
-  Require(context.RouteKey({GLFW_KEY_TAB}), "GUI fixture exercises actual focus navigation");
+  Require(context.RouteKey({GuiKey::Tab}), "GUI fixture exercises actual focus navigation");
   const auto focused = context.InspectOwnedStorage();
   Require(focused.supported && focused.screen_attached && focused.root_bound &&
               focused.renderer_bound && focused.has_focus && focused.focus_entries == 2,
@@ -150,7 +150,7 @@ inline nlohmann::json RunLifecycle()
           "failed screen building leaves routing detached and reports retained focus backing");
 
   AttachProgressScreen(context);
-  Require(context.RouteKey({GLFW_KEY_TAB}), "replacement screen accepts focus");
+  Require(context.RouteKey({GuiKey::Tab}), "replacement screen accepts focus");
   context.Shutdown();
   context.Shutdown();
   const auto stopped = context.InspectOwnedStorage();

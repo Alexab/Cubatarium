@@ -10,6 +10,7 @@
 #include "Game/Inventory/SlotInteraction.h"
 #include "Gui/Widgets/GuiButton.h"
 #include "Gui/Widgets/GuiTextInput.h"
+#ifndef __ANDROID__
 #include "Test/Native/ItemLabArtQa.h"
 #include "Test/Native/ItemLabDiagnosticsQa.h"
 #include "Test/Native/ItemLabSceneQa.h"
@@ -20,6 +21,7 @@
 #include "Test/Native/ItemsInventoryQa.h"
 #include "Test/Native/OwnershipQa.h"
 #include "Test/Native/PlayerWindowCapture.h"
+#endif
 #include "World/Core/RuntimeTuning.h"
 #include "World/Diagnostics/EnterLitDiagnostics.h"
 #include "World/Streaming/EnterVisualWarmupPolicy.h"
@@ -45,6 +47,7 @@
 #include "App/Platform/Log.h"
 #include "App/WorldOperationRunner.h"
 #include "Creatures/Core/Creature.h"
+#include "Creatures/Visual/CreatureVisual.h"
 #include "Creatures/Definition/CreatureDefinition.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Creatures/Player/User.h"
@@ -92,7 +95,9 @@
 #include "Items/ItemPresentationMath.h"
 #include "Render/Engine/EnvironmentLight.h"
 #include "Render/Engine/GeometryEngine.h"
+#ifndef __ANDROID__
 #include "Test/Native/PreviewGpuQa.h"
+#endif
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Engine/TextRenderer.h"
 #include "Render/Engine/ViewEngine.h"
@@ -126,8 +131,10 @@ namespace cutum
 
 namespace
 {
+#ifndef __ANDROID__
 std::unique_ptr<UItemPerformanceQa> ItemPerformanceQa;
 std::unique_ptr<UItemWorldVisualQa> ItemWorldVisualQa;
+#endif
 
 #ifndef __ANDROID__
 UWindowManager *GetWindowManager(GLFWwindow *window)
@@ -917,6 +924,7 @@ void UApplication::ReturnToMainMenu()
   ItemLabScreen = nullptr;
   DeathSpectating = false;
   SetDeathOverlayVisible(false);
+  SetPauseOverlayVisible(false);
   ScreenNav.ReturnToMainMenu();
 }
 
@@ -1322,30 +1330,18 @@ void UApplication::ShowInGameHud()
   if (TouchBridge)
   {
     hud->ConfigureTouchControls(
-        TouchBridge, [this]() { ReturnToMainMenu(); },
+        TouchBridge, [this]() { OpenPauseMenu(); },
         [this]()
         {
-          PaletteOpen = !PaletteOpen;
-#if defined(__ANDROID__)
-          if (PaletteOpen && HudScreen)
-          {
-            HudScreen->ReleaseTouchCaptures();
-          }
-#endif
-          if (PaletteScreen)
-          {
-            PaletteScreen->SetVisible(PaletteOpen);
-          }
-          SyncCursorVisibility();
+          CancelTouchInput();
+          InputRouter.ToggleInventory(*this);
         },
         [this]()
         {
           ConsoleOpen = !ConsoleOpen;
 #if defined(__ANDROID__)
-          if (ConsoleOpen && HudScreen)
-          {
-            HudScreen->ReleaseTouchCaptures();
-          }
+          if (ConsoleOpen)
+            CancelTouchInput();
 #endif
           if (ConsoleScreen)
           {
@@ -1412,11 +1408,19 @@ void UApplication::ShowInGameHud()
                   HudScreen->InvalidateTouchControlsLayout();
                 }
               }
+            },
+            [this](PlayerItemAction action)
+            {
+              InputRouter.RouteItemAction(*this, action);
             }});
   }
 #endif
   hud->OnAttach(*GuiContext);
   hud->Build(*GuiContext);
+#if defined(__ANDROID__)
+  if (HudScreen)
+    CancelTouchInput();
+#endif
   HudScreen = std::move(hud);
 
   auto popup = std::make_unique<UGuiPopupMenu>(&GuiContext->GetTheme());
@@ -1448,6 +1452,7 @@ void UApplication::ShowInGameHud()
   AnvilScreen = std::move(anvil);
 
   BuildDeathOverlay();
+  BuildPauseOverlay();
 
   auto character = std::make_unique<UCharacterSheetScreen>(
       GameSession.get(), CreaturePreviewRenderer.get(), icons);
@@ -1573,12 +1578,92 @@ void UApplication::ScheduleReturnFromDeathScreen()
   SaveIfNeededAndProceed(ApplicationReturnMenuAction{this});
 }
 
+void UApplication::BuildPauseOverlay()
+{
+  auto screen = std::make_unique<UPauseScreen>(*this);
+  screen->OnAttach(*GuiContext);
+  screen->Build(*GuiContext);
+  CancelOverlayCapture(OverlayPointerCapture::Pause);
+  PauseScreen = std::move(screen);
+  PauseOpen = false;
+}
+
+void UApplication::SetPauseOverlayVisible(bool visible)
+{
+  if (!visible)
+  {
+    CancelOverlayCapture(OverlayPointerCapture::Pause);
+  }
+  if (PauseScreen)
+  {
+    PauseScreen->SetVisible(visible);
+  }
+  PauseOpen = visible && bool(PauseScreen);
+}
+
+void UApplication::OpenPauseMenu()
+{
+  if (State != AppState::InGame || !PauseScreen || DeathScreenOpen)
+  {
+    // Without the overlay Esc keeps its old meaning.
+    if (!PauseScreen && State == AppState::InGame)
+    {
+      ReturnToMainMenu();
+    }
+    return;
+  }
+  ClearGameplayKeyboard();
+#if defined(__ANDROID__)
+  CancelTouchInput();
+#else
+  if (auto *wm = GetWindowManager(Window))
+    wm->CancelGameplayPointerInteraction();
+#endif
+  GuiContext->ClearInputState();
+  SetPauseOverlayVisible(true);
+  SyncCursorVisibility();
+}
+
+void UApplication::ResumeFromPause()
+{
+  SetPauseOverlayVisible(false);
+  GuiContext->ClearInputState();
+  RecaptureMouseForLook();
+  SyncCursorVisibility();
+}
+
+void UApplication::OpenSettingsFromPause()
+{
+  // Settings live in the menu; the world session stays open and Esc in the
+  // menu returns to the game.
+  SetPauseOverlayVisible(false);
+  ReturnToMainMenu();
+  ShowSettings();
+}
+
+void UApplication::SaveAndQuitFromPause()
+{
+  if (!IsPaused() || !World || !Core)
+    return;
+  SetPauseOverlayVisible(false);
+  if (GameSession)
+    GameSession->SaveCommandHistory();
+  // Start a fresh snapshot even if a budgeted autosave was already in
+  // progress. Return to the menu only on success so the save recovery
+  // screen can keep the live world available after a write failure.
+  if (World->HasActiveCooperativeOperation())
+    World->CancelCooperativeOperation();
+  WorldRunnerRequest request;
+  request.op = WorldRunnerOp::Save;
+  BeginWorldOperation(std::move(request), ApplicationReturnMenuAction{this});
+}
+
 bool UApplication::UsesUiPointer() const
 {
   return State == AppState::MainMenu || State == AppState::Loading ||
          FreeCursor || ItemLabOpen || ConsoleOpen || PaletteOpen ||
          WorldGenOpen || CharacterSheetOpen ||
-         CraftingOpen || AnvilOpen || DeathScreenOpen;
+         CraftingOpen || AnvilOpen || DeathScreenOpen || PauseOpen;
 }
 
 bool UApplication::BlocksGameMouseLook() const
@@ -1586,7 +1671,7 @@ bool UApplication::BlocksGameMouseLook() const
   return State == AppState::InGame &&
          (FreeCursor || ItemLabOpen || ConsoleOpen || PaletteOpen ||
           WorldGenOpen || CharacterSheetOpen ||
-          CraftingOpen || AnvilOpen || DeathScreenOpen);
+          CraftingOpen || AnvilOpen || DeathScreenOpen || PauseOpen);
 }
 
 AppCursorPolicy UApplication::GetCursorPolicy() const
@@ -1830,6 +1915,7 @@ void UApplication::EnterInGameInputState()
     PaletteScreen->SetVisible(false);
   }
   SetDeathOverlayVisible(false);
+  SetPauseOverlayVisible(false);
   if (CharacterSheetScreen)
   {
     CharacterSheetScreen->SetVisible(false);
@@ -1907,6 +1993,17 @@ void UApplication::FinishInventoryPointerGesture(const GuiMouseEvent &event)
 {
   const int pointerIndex = NormalizeOverlayPointer(event.PointerId);
 
+#if defined(__ANDROID__)
+  if (OverlayCaptures[pointerIndex] == OverlayPointerCapture::Hud)
+  {
+    auto *widget = HudTouches[pointerIndex];
+    HudTouches[pointerIndex] = nullptr;
+    OverlayCaptures[pointerIndex] = OverlayPointerCapture::None;
+    if (widget)
+      widget->OnMouseUp(event);
+    return;
+  }
+#endif
   const bool completedDrag = GameSession && GameSession->IsDragging();
   SlotAddress releaseTarget;
   const bool sameSource =
@@ -1982,6 +2079,12 @@ void UApplication::FinishInventoryPointerGesture(const GuiMouseEvent &event)
       if (DeathScreenOpen && DeathScreen)
       {
         routeUp(DeathScreen->GetRoot());
+      }
+      break;
+    case OverlayPointerCapture::Pause:
+      if (PauseOpen && PauseScreen)
+      {
+        routeUp(PauseScreen->GetRoot());
       }
       break;
     case OverlayPointerCapture::CharacterSheet:
@@ -2070,12 +2173,13 @@ bool UApplication::TryRouteInGameOverlay(const GuiMouseEvent &event,
   {
     OverlayPressedWidget = nullptr;
 #if defined(__ANDROID__)
-    if (HudScreen && HudScreen->HitTestTouchControls(event.X, event.Y))
+    if (!PauseOpen && !DeathScreenOpen && HudScreen &&
+        HudScreen->HitTestTouchControls(event.X, event.Y))
     {
       if (UGuiWidget *hit = routeRootDown(HudScreen->GetRoot()))
       {
         OverlayCaptures[pointerIndex] = OverlayPointerCapture::Hud;
-        OverlayPressedWidget = hit;
+        HudTouches[pointerIndex] = hit;
         return true;
       }
     }
@@ -2088,6 +2192,17 @@ bool UApplication::TryRouteInGameOverlay(const GuiMouseEvent &event,
         OverlayPressedWidget = hit;
         return true;
       }
+    }
+    if (PauseOpen && PauseScreen)
+    {
+      if (UGuiWidget *hit = routeRootDown(PauseScreen->GetRoot()))
+      {
+        OverlayCaptures[pointerIndex] = OverlayPointerCapture::Pause;
+        OverlayPressedWidget = hit;
+        return true;
+      }
+      // The pause menu is modal: clicks around it never reach the world.
+      return true;
     }
     if (WorldGenOpen && WorldGenScreen)
     {
@@ -2151,7 +2266,11 @@ bool UApplication::TryRouteInGameOverlay(const GuiMouseEvent &event,
             routeRootDown(HudScreen ? HudScreen->GetRoot() : nullptr))
     {
       OverlayCaptures[pointerIndex] = OverlayPointerCapture::Hud;
+#if defined(__ANDROID__)
+      HudTouches[pointerIndex] = hit;
+#else
       OverlayPressedWidget = hit;
+#endif
       return true;
     }
     return false;
@@ -2445,6 +2564,7 @@ void UApplication::OpenAnvilScreen()
   SyncCursorVisibility();
 }
 
+#ifndef __ANDROID__
 void UApplication::RunOwnershipUiQa(const std::string &path)
 {
   if (!World || !GameSession || !CharacterSheetScreen || !PaletteScreen)
@@ -2602,6 +2722,38 @@ void UApplication::RunOwnershipUiQa(const std::string &path)
   check("middle button picks a catalog block without mining",
         picked && picked->IsCatalogReference() && picked->Id == "stone" &&
             World->GetBlockWorld().GetBlock(node) != BLOCK_AIR);
+  const auto savedDropKey = Ui.DropKey;
+  Ui.DropKey = "q";
+  inv.SetActiveSlot(1, 2);
+  InputRouter.RouteScroll(*this, 0, -1, 0, 0);
+  check("wheel stays on the active hotbar row",
+        inv.GetActiveBarIndex() == 1 && inv.GetActiveSlotIndex() == 3);
+  InputRouter.RouteKey(*this, GLFW_KEY_ESCAPE, GLFW_PRESS, 0);
+  InputRouter.RouteKey(*this, GLFW_KEY_E, GLFW_PRESS, 0);
+  InputRouter.RouteScroll(*this, 0, 1, 0, 0);
+  InputRouter.RouteMouseButton(*this, GLFW_MOUSE_BUTTON_MIDDLE, true, 0, 0, 0);
+  InputRouter.RouteKey(*this, GLFW_KEY_F8, GLFW_PRESS, GLFW_MOD_CONTROL);
+  check("pause blocks the item lab shortcut", IsPaused() && !ItemLabOpen);
+  check("pause blocks inventory, wheel and pick block",
+        IsPaused() && !PaletteOpen && !CharacterSheetOpen &&
+            inv.GetActiveBarIndex() == 1 && inv.GetActiveSlotIndex() == 3 &&
+            inv.GetSlot(13).empty);
+  InputRouter.RouteKey(*this, GLFW_KEY_ESCAPE, GLFW_PRESS, 0);
+  check("Esc resumes gameplay", !IsPaused() && State == AppState::InGame);
+  inv = UCreatureInventory{};
+  inv.SetItemDefinitions(World->GetItemDefinitionStorage());
+  World->SetGameMode(WorldGameMode::Survival);
+  const bool oldDebugTools = Ui.DebugTools;
+  Ui.DebugTools = false;
+  InputRouter.RouteKey(*this, GLFW_KEY_F8, GLFW_PRESS, GLFW_MOD_CONTROL);
+  check("survival blocks the item lab shortcut without debug tools", !ItemLabOpen);
+  Ui.DebugTools = oldDebugTools;
+  inv.Insert({InventoryEntryKind::Item, "apple", 2, false});
+  inv.SetActiveSlot(0, 0);
+  InputRouter.RouteKey(*this, GLFW_KEY_Q, GLFW_PRESS, 0);
+  check("Q drops exactly one item",
+        inv.Count(InventoryEntryKind::Item, "apple") == 1 && physics.Count() == 1);
+  Ui.DropKey = savedDropKey;
   World->GetBlockWorld().SetBlock(node, previous);
   physics.Clear();
   World->SetGameMode(savedMode);
@@ -2668,7 +2820,7 @@ void UApplication::RunPlayerWindowQa(const std::string &path)
   {
     GameSession->SyncToWorldGameMode(mode);
     for (auto size : {std::pair<int, int>{1280, 720}, {1920, 1080}})
-      for (float scale : {1.f, 1.5f, 2.f})
+      for (float scale : {.75f, 1.f, 1.5f, 2.f})
       {
         GuiContext->ApplyUiScale(scale);
         PlayerWindowScreen->OnMetricsChanged(GuiContext->GetMetrics());
@@ -2886,6 +3038,7 @@ void UApplication::RunPlayerWindowQa(const std::string &path)
   std::ofstream out(path);
   out << report.dump(2) << '\n';
 }
+#endif
 void UApplication::ToggleItemLab()
 {
   if (State != AppState::InGame || !GuiContext || !World)
@@ -2934,6 +3087,7 @@ void UApplication::UpdateItemLab(double dt)
   }
 }
 
+#ifndef __ANDROID__
 void UApplication::RunItemLabQa(const std::string &path)
 {
   nlohmann::json before;
@@ -3631,6 +3785,7 @@ void UApplication::RecordItemPerformanceFrame(double wallMs, double swapMs)
   }
 }
 
+#endif
 void UApplication::Update(double dt)
 {
   // Audio listener: one tiny guarded copy per frame, no engine calls here.
@@ -3912,11 +4067,21 @@ void UApplication::Update(double dt)
     {
       DeathScreen->Update(dt);
     }
+    if (PauseOpen && DeathScreenOpen)
+    {
+      SetPauseOverlayVisible(false);
+    }
+    if (PauseOpen && PauseScreen)
+    {
+      PauseScreen->Update(dt);
+    }
     if (WorldGenScreen)
     {
       WorldGenScreen->Update(dt);
     }
+#ifndef __ANDROID__
     UpdateNativeItemsQa(dt);
+#endif
     if (CharacterSheetOpen && CharacterSheetScreen)
     {
       CharacterSheetScreen->Update(dt);
@@ -3983,6 +4148,11 @@ void UApplication::SetKeyboardInsetBottom(int bottom)
 
 void UApplication::SetUiScale(float scale)
 {
+  // Screen-space world overlays (crosshair, charge bar) follow the GUI scale.
+  if (Geometry)
+  {
+    Geometry->SetOverlayUiScale(scale);
+  }
   if (std::fabs(scale - UiScale) < 0.01f)
   {
     return;
@@ -4034,6 +4204,10 @@ void UApplication::ApplyLiveAudioSettings(const AudioSettings &settings)
 
 void UApplication::NotifyAllScreensMetricsChanged(const GuiMetrics &metrics)
 {
+  if (PauseScreen)
+  {
+    PauseScreen->OnMetricsChanged(metrics);
+  }
   if (HudScreen)
   {
     HudScreen->OnMetricsChanged(metrics);
@@ -4058,8 +4232,10 @@ void UApplication::NotifyAllScreensMetricsChanged(const GuiMetrics &metrics)
 
 void UApplication::DrawPlayerFpViewmodel(int width, int height)
 {
+#ifndef __ANDROID__
   if (ItemPerformanceQa)
     ItemPerformanceQa->BeginFpTiming();
+#endif
   if (const UCreature *creature = World->GetControlledCreature())
   {
     const auto &inv = creature->GetInventory();
@@ -4098,9 +4274,12 @@ void UApplication::DrawPlayerFpViewmodel(int width, int height)
     {
       FpViewmodelRenderer->ClearHeldVisual();
       FpViewmodelRenderer->SetActiveItemHint({});
+#ifndef __ANDROID__
       if (ItemWorldVisualQa)
         ItemWorldVisualQa->RecordWorldCarry(*World);
+#endif
     }
+#ifndef __ANDROID__
     else if (ItemWorldVisualQa)
     {
       FpViewmodelDrawAudit audit;
@@ -4109,11 +4288,14 @@ void UApplication::DrawPlayerFpViewmodel(int width, int height)
       FpViewmodelRenderer->DrawWorldOverlay(fpParams);
       ItemWorldVisualQa->RecordFpAudit(fpParams, audit);
     }
+#endif
     else
       FpViewmodelRenderer->DrawWorldOverlay(fpParams);
   }
+#ifndef __ANDROID__
   if (ItemPerformanceQa)
     ItemPerformanceQa->EndFpTiming();
+#endif
 }
 
 void UApplication::RenderFrame(int width, int height, double viewDuration)
@@ -4228,6 +4410,10 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
               .count());
       const auto geometry_paint_begin =
           std::chrono::high_resolution_clock::now();
+#if defined(__ANDROID__)
+      Geometry->Paint(width, height, viewDuration);
+      World->RecordFirstRenderedRequiredRing();
+#else
       std::vector<ItemSurfaceDrawAudit> worldItems;
       auto legacyLoose = ItemWorldVisualQa ? ItemWorldVisualQa->CreateLegacyLooseAudit()
                                           : nullptr;
@@ -4266,6 +4452,7 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
         ItemWorldVisualQa->RecordSkinnedRatAudit(*skinnedRat);
       if (rigidWalker)
         ItemWorldVisualQa->RecordRigidWalkerAudit(*rigidWalker);
+#endif
       World->SetLastGeometryPaintMs(
           std::chrono::duration<double, std::milli>(
               std::chrono::high_resolution_clock::now() - geometry_paint_begin)
@@ -4351,6 +4538,8 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
 
   if (HudScreen && HudScreen->GetRoot() && !MinimalOverlayForBench)
   {
+    if (Geometry && !IsPaused())
+      Geometry->RenderGameplayFeedback(width, height);
     HudScreen->SyncSlotIcons();
     notifyViewport(HudScreen.get());
     GuiContext->RenderOverlay(*HudScreen->GetRoot(), width, height, false);
@@ -4390,6 +4579,11 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
     notifyViewport(DeathScreen.get());
     GuiContext->RenderOverlay(*DeathScreen->GetRoot(), width, height, false);
   }
+  if (PauseOpen && PauseScreen && PauseScreen->GetRoot())
+  {
+    notifyViewport(PauseScreen.get());
+    GuiContext->RenderOverlay(*PauseScreen->GetRoot(), width, height, false);
+  }
   if (WorldGenOpen && WorldGenScreen && WorldGenScreen->GetRoot())
   {
     notifyViewport(WorldGenScreen.get());
@@ -4413,9 +4607,11 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
             std::chrono::high_resolution_clock::now() - gui_begin)
             .count());
   }
+#ifndef __ANDROID__
   if (ItemWorldVisualQa && World &&
       ItemWorldVisualQa->Capture(*World, *this, width, height))
     RequestQuit();
+#endif
 }
 
 bool UApplication::WantsCaptureMouse() const
@@ -4439,7 +4635,8 @@ bool UApplication::WantsCaptureKeyboard() const
   }
   return ItemLabOpen || ConsoleOpen || PaletteOpen || WorldGenOpen ||
          CharacterSheetOpen || CraftingOpen ||
-         AnvilOpen || DeathScreenOpen || GuiContext->WantsCaptureKeyboard();
+         AnvilOpen || DeathScreenOpen || PauseOpen ||
+         GuiContext->WantsCaptureKeyboard();
 }
 
 bool UApplication::AllowsWorldMousePlacement() const
@@ -4447,7 +4644,7 @@ bool UApplication::AllowsWorldMousePlacement() const
   return State == AppState::InGame && !ItemLabOpen && !ConsoleOpen &&
          !PaletteOpen && !WorldGenOpen && !CharacterSheetOpen &&
          !CraftingOpen && !AnvilOpen &&
-         !DeathScreenOpen && !DeathSpectating &&
+         !DeathScreenOpen && !PauseOpen && !DeathSpectating &&
          !(World && World->IsHardcoreDead());
 }
 
@@ -4473,6 +4670,26 @@ bool UApplication::RouteMouseMove(int x, int y, int PointerId)
 }
 
 #if defined(__ANDROID__)
+void UApplication::CancelTouchInput()
+{
+  if (HudScreen)
+    HudScreen->ReleaseTouchCaptures();
+  if (TouchBridge)
+    TouchBridge->CancelGestures();
+  InputRouter.RouteItemAction(*this, PlayerItemAction::CancelThrow);
+  if (GameSession && GameSession->IsDragging())
+    GameSession->CancelDrag();
+  if (auto *button = dynamic_cast<UGuiButton *>(OverlayPressedWidget))
+    button->ClearPressState();
+  if (auto *slot = dynamic_cast<UGuiSlot *>(OverlayPressedWidget))
+    slot->ClearPressState();
+  OverlayPressedWidget = nullptr;
+  HudTouches.fill(nullptr);
+  OverlayCaptures.fill(OverlayPointerCapture::None);
+  if (GuiContext)
+    GuiContext->ClearInputState();
+}
+
 void UApplication::ReleaseHudJoystickCapture()
 {
   if (State == AppState::InGame && HudScreen)

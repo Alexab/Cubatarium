@@ -142,9 +142,16 @@ struct ModePolicy
     return mode == WorldGameMode::Survival;
   }
 
+  /// F8 weather and G world generation: creative, or survival with the
+  /// `ui.debug_tools` developer switch.
+  static bool AllowsWorldDebugKeys(WorldGameMode mode, bool debugTools)
+  {
+    return mode == WorldGameMode::Creative || debugTools;
+  }
+
   static bool DropsBlocksOnBreak(WorldGameMode mode)
   {
-    return mode == WorldGameMode::Survival || mode == WorldGameMode::Creative;
+    return mode == WorldGameMode::Survival;
   }
 
   static bool DropsFromCreatureDeath(WorldGameMode mode)

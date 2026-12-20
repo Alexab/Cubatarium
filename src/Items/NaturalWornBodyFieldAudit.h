@@ -43,6 +43,8 @@ struct NaturalWornBodyFieldAudit
     size_t Passes{}, IssueCount{};
     unsigned SourceVertexArray{}, SourceElementBuffer{};
     bool BreakTarget{}, PlaceTarget{};
+    bool BreakInReach{}, HasPlaceCell{}, HoldingBlock{};
+    size_t HaloDraws{};
     // Fixed copies of the immutable arrays uploaded by InitOutlineBuffers.
     std::array<float, 24> Positions{};
     std::array<unsigned, 24> Indices{};

@@ -661,12 +661,12 @@ bool UGameSession::PickBlockUnderCrosshair()
   if (!World || World->GetGameMode() != WorldGameMode::Creative)
     return false;
   auto *actor = World->GetControlledCreature();
-  auto camera = World->GetCurrentUserCamera();
-  if (!actor || !camera || actor->CarryHandCount)
+  PlayerAimRay aim;
+  if (!actor || actor->CarryHandCount || !World->GetPlayerAimRay(aim))
     return false;
-  auto hit = RaycastSolidBlocks(
-      World->GetBlockWorld(), World->GetBlockRegistry(), camera->GetPosition(),
-      camera->GetFront(), 6.f, BlockRaycastTargetMode::Pointable);
+  // Pick-block uses the block reach and the outline's aim ray.
+  auto hit = World->RaycastAimBlock(aim, World->GetPlayerBlockReach(),
+                                    BlockRaycastTargetMode::Pointable);
   if (!hit)
     return false;
   const auto id = World->GetBlockRegistry().GetTypeNameById(
