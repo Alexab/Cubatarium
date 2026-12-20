@@ -27,16 +27,11 @@ namespace cutum
 namespace
 {
 
-int ParseIntOr(const std::string &text, int fallback)
+std::string RenderDistanceLabel(float value)
 {
-  try
-  {
-    return std::stoi(text);
-  }
-  catch (...)
-  {
-    return fallback;
-  }
+  const auto chunks = std::lround(value);
+  return "Render distance: " + std::to_string(chunks) +
+         (chunks == 1 ? " chunk" : " chunks");
 }
 
 GuiGridSpec BuildTwoColumnSpec(const GuiMetrics &metrics, int width)
@@ -76,10 +71,9 @@ void USettingsScreen::OnSave()
   {
     app.DefaultWorld = DefaultWorldInput->GetText();
   }
-  if (RenderDistInput)
+  if (RenderDistSlider)
   {
-    app.RenderDistanceChunks =
-        ParseIntOr(RenderDistInput->GetText(), app.RenderDistanceChunks);
+    app.RenderDistanceChunks = static_cast<int>(std::lround(RenderDistSlider->GetValue()));
   }
   if (StreamingBox)
   {
@@ -93,24 +87,7 @@ void USettingsScreen::OnSave()
   {
     app.FoliageClimbEnabled = FoliageClimbBox->IsChecked();
   }
-  if (GreedyBox)
-  {
-    app.Render.GreedyMeshing = GreedyBox->IsChecked();
-  }
-  if (FaceQuadsBox)
-  {
-    app.Render.FaceQuads = FaceQuadsBox->IsChecked();
-  }
-  if (FrustumBox)
-  {
-    app.Render.FrustumCulling = FrustumBox->IsChecked();
-  }
-  if (BatchCacheBox)
-  {
-    app.Render.BatchCache = BatchCacheBox->IsChecked();
-  }
-  // Reseed fog/sky from quality preset, then re-apply meshing / lighting
-  // toggles.
+  // Changing quality must preserve the config-only diagnostic switches.
   {
     const bool greedy = app.Render.GreedyMeshing;
     const bool face = app.Render.FaceQuads;
@@ -333,14 +310,18 @@ void USettingsScreen::Build(UGuiContext &ctx)
   DefaultWorldInput = worldIn.get();
   worldIn->SetText(appSnap.DefaultWorld);
   app.AddChild(std::move(worldIn));
-  auto renderDistLbl =
-      std::make_unique<UGuiLabel>(&theme, "Render distance (chunks):");
+  auto distance = std::make_unique<UGuiSlider>(&theme);
+  distance->SetRange(1.f, 8.f);
+  distance->SetStep(1.f);
+  distance->SetValue(static_cast<float>(appSnap.RenderDistanceChunks));
+  RenderDistSlider = distance.get();
+  auto renderDistLbl = std::make_unique<UGuiLabel>(
+      &theme, RenderDistanceLabel(distance->GetValue()));
   RenderDistLabel = renderDistLbl.get();
+  distance->SetOnValueChanged([this](float value)
+                              { RenderDistLabel->SetText(RenderDistanceLabel(value)); });
   app.AddChild(std::move(renderDistLbl));
-  auto distIn = std::make_unique<UGuiTextInput>(&theme);
-  RenderDistInput = distIn.get();
-  distIn->SetText(std::to_string(appSnap.RenderDistanceChunks));
-  app.AddChild(std::move(distIn));
+  app.AddChild(std::move(distance));
   auto stream = std::make_unique<UGuiCheckbox>(&theme, "Streaming enabled");
   StreamingBox = stream.get();
   stream->SetChecked(appSnap.StreamingEnabled);
@@ -353,22 +334,6 @@ void USettingsScreen::Build(UGuiContext &ctx)
   FoliageClimbBox = foliage.get();
   foliage->SetChecked(appSnap.FoliageClimbEnabled);
   app.AddChild(std::move(foliage));
-  auto greedy = std::make_unique<UGuiCheckbox>(&theme, "Greedy meshing");
-  GreedyBox = greedy.get();
-  greedy->SetChecked(appSnap.Render.GreedyMeshing);
-  app.AddChild(std::move(greedy));
-  auto face = std::make_unique<UGuiCheckbox>(&theme, "Face quads");
-  FaceQuadsBox = face.get();
-  face->SetChecked(appSnap.Render.FaceQuads);
-  app.AddChild(std::move(face));
-  auto frust = std::make_unique<UGuiCheckbox>(&theme, "Frustum culling");
-  FrustumBox = frust.get();
-  frust->SetChecked(appSnap.Render.FrustumCulling);
-  app.AddChild(std::move(frust));
-  auto batch = std::make_unique<UGuiCheckbox>(&theme, "Batch cache");
-  BatchCacheBox = batch.get();
-  batch->SetChecked(appSnap.Render.BatchCache);
-  app.AddChild(std::move(batch));
   auto hud = std::make_unique<UGuiCheckbox>(&theme, "Legacy HUD");
   LegacyHudBox = hud.get();
   hud->SetChecked(appSnap.Ui.LegacyHud);
@@ -724,12 +689,10 @@ USettingsScreen::BuildAppGridItems(const GuiGridSpec &spec) const
 
   addLabeledField(DefaultUserLabel, DefaultUserInput);
   addLabeledField(DefaultWorldLabel, DefaultWorldInput);
-  addLabeledField(RenderDistLabel, RenderDistInput);
+  addLabeledField(RenderDistLabel, RenderDistSlider);
   addCheckPair(StreamingBox, StepUpBox);
   items.push_back({FoliageClimbBox, row, 0, 1, cols, checkH});
   ++row;
-  addCheckPair(GreedyBox, FaceQuadsBox);
-  addCheckPair(FrustumBox, BatchCacheBox);
   items.push_back({LegacyHudBox, row, 0, 1, cols, checkH});
   ++row;
   items.push_back({ShowPerformanceBox, row, 0, 1, cols, checkH});

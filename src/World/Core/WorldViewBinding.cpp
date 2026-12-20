@@ -1512,7 +1512,7 @@ void UWorld::TickWorldStreamingPhase(WorldEarlyFluidMedium fluidMedium)
     const double prev_wall_ms = GetLastMovementFrameMs();
     if (IsInputFirstSlaBroken(prev_wall_ms, 0.0) &&
         PhysicsTelemetryData.MissHoriz >= 3 &&
-        PhysicsTelemetryData.VisualHoles == 0 &&
+        PhysicsTelemetryData.NearMeshRepairPressure == 0 &&
         PhysicsTelemetryData.UnderfeetHasMesh != 0)
     {
       const bool protect = IsProtectRingFocusMiss(
@@ -1612,7 +1612,7 @@ void UWorld::TickWorldStreamingPhase(WorldEarlyFluidMedium fluidMedium)
   // without near holes/underfeet (avoid emerge_cap=0 starve).
   if (PhysicsTelemetryData.PhaseBudgetOver != 0 &&
       PhysicsTelemetryData.MissHoriz >= 3 &&
-      PhysicsTelemetryData.VisualHoles == 0 &&
+      PhysicsTelemetryData.NearMeshRepairPressure == 0 &&
       PhysicsTelemetryData.UnderfeetHasMesh != 0)
   {
     const float far_floor = std::max(0.0f, tune.MissEmergeFloorMs);
@@ -1648,7 +1648,7 @@ void UWorld::TickWorldStreamingPhase(WorldEarlyFluidMedium fluidMedium)
       PhysicsTelemetryData.MissHoriz > 2 && !IsEnterLitGateActive() &&
       !IsEnterSessionActive() &&
       !HasVisualHolePressure(PhysicsTelemetryData,
-                             PhysicsTelemetryData.VisualHoles != 0,
+                             PhysicsTelemetryData.NearMeshRepairPressure != 0,
                              PhysicsTelemetryData.FocusMissingMesh);
   PhysicsTelemetryData.SkipEmptyEmerge = skip_empty_emerge ? 1 : 0;
   PhysicsTelemetryData.EmptyBacklogN = EmptyBacklogN(PhysicsTelemetryData);

@@ -1,4 +1,5 @@
 #include "World/Streaming/MissProbeHold.h"
+#include "World/Streaming/NearMeshGap.h"
 #include "World/Streaming/WorldStreaming.h"
 #include "World/Streaming/ColumnRetryProducerBound.h"
 #include "World/Streaming/FastGenerationExitObservation.h"
@@ -571,7 +572,7 @@ auto UWorldStreaming::MakeStoredInitChunkScheduler0(UWorld &world)
                 EvaluateSeedDecision(SeedDecisionInput{
                     underfeet, near_focus || lit_ring, neighborhood_ok,
                     moving_cruise, commit_frame_ms,
-                    world.PhysicsTelemetryData.VisualHoles,
+                    world.PhysicsTelemetryData.NearMeshRepairPressure,
                     LastPendingLightFocus});
             const bool relight_priority = seed_decision.priority_fifo;
             auto enqueue_pending_light = [&]()
@@ -1491,6 +1492,18 @@ bool UWorldStreaming::InitChunkScheduler(UWorld &world)
 
 namespace
 {
+void RecordNearMeshCoverage(const UWorld &world, PhysicsTelemetry &pt,
+                            glm::ivec3 focus, bool missing_underfeet)
+{
+  glm::ivec3 witness{};
+  const bool gap = HasNearMeshGap(world.GetMeshService(), world.GetBlockWorld(),
+                                  focus, missing_underfeet, witness);
+  pt.NearFocusHoles = pt.VisualHoles = gap ? 1 : 0;
+  pt.VisualHoleCx = gap ? witness.x : 0;
+  pt.VisualHoleCy = gap ? witness.y : 0;
+  pt.VisualHoleCz = gap ? witness.z : 0;
+}
+
 bool ColumnBandHasPresentableMesh(const UWorld &world, glm::ivec2 under_xz,
                                   int band_min_y, int band_max_y)
 {
@@ -1651,7 +1664,7 @@ void UWorldStreaming::RefreshStreamingPressure(
     const UWorldMeshService &mesh = world.GetMeshService();
     state.resident = chunk ? 1 : 0;
     state.has_mesh = mesh.HasGreedyMesh(coord) ? 1 : 0;
-    state.drawable = mesh.HasDrawableGreedyMesh(coord) ? 1 : 0;
+    state.drawable = mesh.GetCache().HasPublishedSectionDraw(coord) ? 1 : 0;
     state.satisfying = mesh.HasMeshSatisfyingColumnReady(coord) ? 1 : 0;
     state.dirty = mesh.IsChunkMeshDirty(coord) ? 1 : 0;
     state.build_in_flight = mesh.HasInflightMeshBuild(coord) ? 1 : 0;
@@ -1940,6 +1953,7 @@ void UWorldStreaming::RefreshStreamingPressure(
   world.PhysicsTelemetryData.MissScreenRaySelectedDrawable = -1;
   world.PhysicsTelemetryData.MissScreenRaySelectedSatisfying = -1;
   world.PhysicsTelemetryData.MissScreenRaySelectedRepairableGeometryDebt = -1;
+  bool selected_miss = false;
   if (missing_near)
   {
     glm::ivec3 miss_coord{0};
@@ -2325,7 +2339,7 @@ void UWorldStreaming::RefreshStreamingPressure(
                 std::max(std::abs(miss_coord.x - focus_ground.x),
                          std::abs(miss_coord.z - focus_ground.z));
             if (UJobStageTrace::VisualBlackTraceEnabled() &&
-                telem.VisualHoles == 0 && selected_horiz <= 2)
+                telem.NearMeshRepairPressure == 0 && selected_horiz <= 2)
             {
               // Capture the bounded ray grid when the selected screen-hit
               // candidate is already available. The pixel capture itself is
@@ -2416,6 +2430,7 @@ void UWorldStreaming::RefreshStreamingPressure(
     }
     if (found)
     {
+      selected_miss = true;
       world.PhysicsTelemetryData.MissCx = miss_coord.x;
       world.PhysicsTelemetryData.MissCy = miss_coord.y;
       world.PhysicsTelemetryData.MissCz = miss_coord.z;
@@ -2991,7 +3006,17 @@ void UWorldStreaming::RefreshStreamingPressure(
       world.IsPendingLightBeforeMesh(glm::ivec2(focus_horiz.x, focus_horiz.z));
 
   StreamingPressureInput in;
-  in.pending_light = static_cast<int>(world.GetPendingLightBeforeMeshCount());
+  in.pending_light_total = static_cast<int>(world.GetPendingLightBeforeMeshCount());
+  const int service_radius = DeferredRelightServiceRadius(focus_radius);
+  const int service_pending = effective_pl_radius == service_radius
+      ? pending_light_focus
+      : world.CountPendingLightBeforeMeshNear(focus_horiz, service_radius);
+  // NeedsSpawnRingCatchUp also fires during travel on any post-load
+  // ring miss. Only the actual entry session needs whole-world pressure.
+  in.pending_light = enter_lit || enter_mesh_warmup || world.IsEnterSessionActive()
+      ? in.pending_light_total
+      : PendingLightPressure(in.pending_light_total, service_pending,
+                             URuntimeTuning::Get().PendingLightSoftCap);
   in.dirty = static_cast<int>(world.GetMeshService().GetDirtyCount());
   in.frame_ms = world.GetLastMovementFrameMs();
   in.stream_phase_ms = world.PhysicsTelemetryData.WorldStreamingPhaseMs;
@@ -3839,9 +3864,13 @@ void UWorldStreaming::RefreshStreamingPressure(
     world.PhysicsTelemetryData.FocusUnfinishedBehind = behind;
   }
   world.PhysicsTelemetryData.FocusMissingMesh = missing_near ? 1 : 0;
+  pt.MeshRadii.rd = focus_radius - 1;
+  pt.MeshRadii.SetWitness(missing_near, selected_miss, pt.MissHoriz);
+  pt.MeshRadii.Count(world.UnfinishedVisualCache, focus_horiz.x, focus_horiz.z,
+                     FocusColumnVisualClass::MissingMesh, pt.FocusVisualMissingMeshN);
   {
     const auto diet_telem_t0 = std::chrono::high_resolution_clock::now();
-    world.PhysicsTelemetryData.VisualHoles = in.visual_holes ? 1 : 0;
+    world.PhysicsTelemetryData.NearMeshRepairPressure = in.visual_holes ? 1 : 0;
     world.PhysicsTelemetryData.RimWitnessLatched =
         (missing_near && !in.visual_holes) ? 1 : 0;
     world.PhysicsTelemetryData.RimHolePressure = rim_hole_pressure ? 1 : 0;
@@ -3882,19 +3911,20 @@ void UWorldStreaming::RefreshStreamingPressure(
     // SoT unfinished (held sample while cruise); not pending-proxy.
     world.PhysicsTelemetryData.UnfinishedVisual = unfinished_visual;
     world.PhysicsTelemetryData.LightDebt = pending_light_focus > 0 ? 1 : 0;
-    // A37 H2: unfinished → owned NoteDemand+admit (Kick OFF by default).
+    // A retained drawable can make the whole census ready while its newer
+    // revision has lost its queue owner. Check forward slots periodically
+    // during travel even when there is no unrelated unfinished column.
+    if (unfinished_visual > 0 ||
+        (moving_for_telemetry && world.GetStreamingFrameEpoch() % 8 == 0))
+      world.AdmitUnfinishedVisualDemand(8);
     if (unfinished_visual > 0)
     {
-      world.AdmitUnfinishedVisualDemand(8);
       world.KickUnfinishedVisualRemesh(
           4); // no-op unless CUBA_KICK_UNFINISHED=1
     }
-    // NearFocusHoles telemetry = missing mesh only (same as VisualHoles).
-    // Pending-light → LightDebt; sticky/pending_dark → FocusDarkMesh /
-    // FocusStickyRemesh / FocusPendingDark. OR-ing dark_preview here was
-    // overwritten after UpdateStreaming's mesh-only write, then re-applied in
-    // TickAsync and inflated nh_no_miss_rate with miss=0 (SoftDefer remesh).
-    world.PhysicsTelemetryData.NearFocusHoles = in.visual_holes ? 1 : 0;
+    // Measure coverage even on frames when the scheduler skips its probe.
+    // A repair ray can select an old drawable while another slice is absent.
+    RecordNearMeshCoverage(world, pt, focus_ground, missing_underfeet);
     world.PhysicsTelemetryData.NearFocusHoleProbeRan = run_miss_probe ? 1 : 0;
     world.PhysicsTelemetryData.NearFocusHoleProbeResult =
         run_miss_probe ? (missing_near_probe_result ? 1 : 0) : -1;
@@ -3911,24 +3941,25 @@ void UWorldStreaming::RefreshStreamingPressure(
     world.PhysicsTelemetryData.NearFocusHoleProbeWitnessCz =
         run_miss_probe && missing_near_probe_result ? missing_near_probe_coord.z
                                                     : -1;
+    const auto witness_flag = [run_miss_probe](int flag) {
+      return static_cast<int16_t>(run_miss_probe ? flag : -1);
+    };
     world.PhysicsTelemetryData.NearFocusHoleProbeWitnessResident =
-        run_miss_probe ? missing_near_probe_witness_state.resident : -1;
+        witness_flag(missing_near_probe_witness_state.resident);
     world.PhysicsTelemetryData.NearFocusHoleProbeWitnessHasMesh =
-        run_miss_probe ? missing_near_probe_witness_state.has_mesh : -1;
+        witness_flag(missing_near_probe_witness_state.has_mesh);
     world.PhysicsTelemetryData.NearFocusHoleProbeWitnessDrawable =
-        run_miss_probe ? missing_near_probe_witness_state.drawable : -1;
+        witness_flag(missing_near_probe_witness_state.drawable);
     world.PhysicsTelemetryData.NearFocusHoleProbeWitnessSatisfying =
-        run_miss_probe ? missing_near_probe_witness_state.satisfying : -1;
+        witness_flag(missing_near_probe_witness_state.satisfying);
     world.PhysicsTelemetryData.NearFocusHoleProbeWitnessDirty =
-        run_miss_probe ? missing_near_probe_witness_state.dirty : -1;
+        witness_flag(missing_near_probe_witness_state.dirty);
     world.PhysicsTelemetryData.NearFocusHoleProbeWitnessBuildInFlight =
-        run_miss_probe ? missing_near_probe_witness_state.build_in_flight : -1;
+        witness_flag(missing_near_probe_witness_state.build_in_flight);
     world.PhysicsTelemetryData.NearFocusHoleProbeWitnessPendingGpuApply =
-        run_miss_probe ? missing_near_probe_witness_state.pending_gpu_apply
-                       : -1;
+        witness_flag(missing_near_probe_witness_state.pending_gpu_apply);
     world.PhysicsTelemetryData.NearFocusHoleProbeWitnessPendingGpuQueued =
-        run_miss_probe ? missing_near_probe_witness_state.pending_gpu_queued
-                       : -1;
+        witness_flag(missing_near_probe_witness_state.pending_gpu_queued);
     world.PhysicsTelemetryData.NearFocusHoleProbeWitnessSoftDeferHeld =
         run_miss_probe ? missing_near_probe_witness_state.soft_defer_held : -1;
     world.PhysicsTelemetryData.NearFocusHoleProbeWitnessGeometryDebt =
@@ -4469,7 +4500,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
   const bool near_mesh_backlog =
       world.PhysicsTelemetryData.FocusDirtyChunks > 0 ||
       world.PhysicsTelemetryData.FocusMissingMesh != 0 ||
-      world.PhysicsTelemetryData.VisualHoles != 0;
+      world.PhysicsTelemetryData.NearMeshRepairPressure != 0;
   const int gen_backlog_total =
       ChunkScheduler ? ChunkScheduler->GetGenBacklogTotal() : 0;
   const int mesh_async = world.GetMeshService().GetAsyncInFlightCount();
@@ -5396,7 +5427,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
     if (ShouldCruiseRedFifoLightDrain(
             world.PhysicsTelemetryData.StreamPressure, fifo_n, soft_cap,
             rt.RelightFifoAdmitFrac,
-            missing_focus_mesh || world.PhysicsTelemetryData.VisualHoles != 0,
+            missing_focus_mesh || world.PhysicsTelemetryData.NearMeshRepairPressure != 0,
             world.PhysicsTelemetryData.PendingLightFocus))
     {
       bg_budget = std::max(bg_budget, frame_ms > kBadFrameMs ? 3 : 4);
@@ -5434,7 +5465,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
       if (!land_frontier)
       {
         const bool visual_holes_site_a =
-            world.PhysicsTelemetryData.VisualHoles > 0;
+            world.PhysicsTelemetryData.NearMeshRepairPressure > 0;
         const int site_a_pin_horiz = SoftDeferCapturePinValid
                                          ? SoftDeferCapturePinHoriz
                                          : world.PhysicsTelemetryData.MissHoriz;
@@ -5660,7 +5691,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
         const bool land_frontier =
             IsLandFrontierPressure(moving_now, void_n_budget);
         const bool visual_holes_cap =
-            world.PhysicsTelemetryData.VisualHoles > 0;
+            world.PhysicsTelemetryData.NearMeshRepairPressure > 0;
         const bool rim_witness_idle =
             !moving_now && missing_focus_mesh &&
             world.PhysicsTelemetryData.MissHoriz >= 3 && !visual_holes_cap;
@@ -6144,7 +6175,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
       if (ShouldCruiseRedFifoLightDrain(
               world.PhysicsTelemetryData.StreamPressure, fifo_n, soft_cap,
               rt.RelightFifoAdmitFrac,
-              missing_focus_mesh || world.PhysicsTelemetryData.VisualHoles != 0,
+              missing_focus_mesh || world.PhysicsTelemetryData.NearMeshRepairPressure != 0,
               world.PhysicsTelemetryData.PendingLightFocus))
       {
         bg_budget = std::max(bg_budget, frame_ms > kBadFrameMs ? 3 : 4);
@@ -7408,6 +7439,9 @@ void UWorldStreaming::UpdateStreaming(
       AdaptiveEffectiveRd = -1;
     }
 
+    const glm::ivec3 feet_chunk = UChunkManager::WorldToChunk(
+        WorldPosToBlock(glm::vec3(eye.x, cap.feetY(eye) + 0.01f, eye.z)));
+    const glm::ivec3 focus_horiz(feet_chunk.x, 0, feet_chunk.z);
     Streamer->SetKeepPrefetchMargin(URuntimeTuning::Get().KeepPrefetchMargin);
     Streamer->SetMaxKeepPrefetchOpsPerFrame(
         URuntimeTuning::Get().MaxKeepPrefetchOpsPerFrame);
@@ -7416,7 +7450,7 @@ void UWorldStreaming::UpdateStreaming(
       MemoryBudgetSample sample;
       sample.stream_pressure = world.PhysicsTelemetryData.StreamPressure;
       sample.last_wall_ms = world.GetWallFrameDelta() * 1000.0;
-      sample.visual_holes = world.PhysicsTelemetryData.VisualHoles;
+      sample.visual_holes = world.PhysicsTelemetryData.NearMeshRepairPressure;
       sample.pending_light_focus = world.PhysicsTelemetryData.PendingLightFocus;
       sample.dirty_chunks = world.PhysicsTelemetryData.FocusDirtyChunks;
       sample.baseline_keep_margin = URuntimeTuning::Get().KeepPrefetchMargin;
@@ -7489,10 +7523,12 @@ void UWorldStreaming::UpdateStreaming(
       }
       if (decision.emergency_cancel_outside)
       {
+        // A hard memory decision can persist for many frames. Mesh admission
+        // still requires RD+1, so cancelling at visual RD every frame retires
+        // those first builds before they can publish. Use the same current
+        // focus as admission, including on the frame crossing a chunk edge.
         meshService.CancelInFlightOutsideHorizontalRadius(
-            glm::ivec3(world.PhysicsTelemetryData.FocusChunkX, 0,
-                       world.PhysicsTelemetryData.FocusChunkZ),
-            Streamer->GetVisualRenderDistance(), /*keep_horiz_lease=*/1);
+            focus_horiz, world.GetStreamingFocusRadius(), /*keep_horiz_lease=*/1);
       }
       // TD-ARCH-009: soft-cap Dirty/Pending under MemoryBudget pressure.
       // The enter lit pass reconciles its own pending coverage.
@@ -7597,7 +7633,7 @@ void UWorldStreaming::UpdateStreaming(
       }
     }
     Streamer->SetRenderDistance(effectiveRenderDistance);
-    // Visual cull/mesh focus = visual RD; keep ring is Visual+margin.
+    // Draw at visual RD. Mesh work also covers the adjacent preload ring.
     meshService.SetRenderDistanceChunks(Streamer->GetVisualRenderDistance());
 
     // Fog-only RD pull-in: mask unfinished gen / thrash without shrinking mesh
@@ -7649,7 +7685,7 @@ void UWorldStreaming::UpdateStreaming(
             phys.FocusMissingMesh, phys.MissHoriz, unfinished_ahead,
             phys.VisibleBlackFullyDarkStalledN, phys.VisibleBlackFocusN);
         const bool clear_conditions = ShouldClearFogHoleDebtLatch(
-            phys.FocusMissingMesh, phys.VisualHoles, unfinished_ahead,
+            phys.FocusMissingMesh, phys.NearMeshRepairPressure, unfinished_ahead,
             phys.VisibleBlackFullyDarkStalledN, phys.VisibleBlackFocusN);
         world.PhysicsTelemetryData.FogLatchFocusMissingMesh =
             phys.FocusMissingMesh;
@@ -7718,7 +7754,7 @@ void UWorldStreaming::UpdateStreaming(
           // mid-range.
           const int unfinished_eff = std::max(unfinished_ahead, 1);
           int pull = 1 + std::min(2, unfinished_eff / 3) +
-                     (phys.VisualHoles > 0 ? 1 : 0);
+                     (phys.NearMeshRepairPressure > 0 ? 1 : 0);
           if (near_water_unfinished)
           {
             pull += 1;
@@ -7759,7 +7795,7 @@ void UWorldStreaming::UpdateStreaming(
             // Rate-limit shrink; severe missing/facing debt may step
             // immediately. gpu_pending alone is not urgent (213546: apply queue
             // ≠ fog hole).
-            const bool urgent = phys.VisualHoles > 0 || unfinished_ahead >= 3 ||
+            const bool urgent = phys.NearMeshRepairPressure > 0 || unfinished_ahead >= 3 ||
                                 (hole_debt_now && gpu_pending >= 8);
             if (urgent || since_shrink >= kFogPullInShrinkSec)
             {
@@ -7893,9 +7929,6 @@ void UWorldStreaming::UpdateStreaming(
     // NearLoadRadius / MaxLoadOps must be set BEFORE Update — previously they
     // were applied only for Prefetch, so the load loop always saw TickAsync's
     // underfeet clamp (often 2) and stream_loads stayed ~0 while flying.
-    const glm::ivec3 feet_chunk = UChunkManager::WorldToChunk(
-        WorldPosToBlock(glm::vec3(eye.x, cap.feetY(eye) + 0.01f, eye.z)));
-    const glm::ivec3 focus_horiz(feet_chunk.x, 0, feet_chunk.z);
     const int focus_radius = world.GetStreamingFocusRadius();
     const size_t dirty = meshService.GetDirtyCount();
     const int gen_backlog_total =
@@ -8376,12 +8409,11 @@ void UWorldStreaming::UpdateStreaming(
       world.PhysicsTelemetryData.PlayerZ = static_cast<float>(fb.z);
     }
     world.PhysicsTelemetryData.UnderfeetNeed = underfeet_need ? 1 : 0;
-    world.PhysicsTelemetryData.VisualHoles = visual_holes ? 1 : 0;
+    world.PhysicsTelemetryData.NearMeshRepairPressure = visual_holes ? 1 : 0;
     world.PhysicsTelemetryData.LightDebt =
         world.HasPendingLightBeforeMeshNear(focus_horiz, focus_radius) ? 1 : 0;
-    // Telemetry NearFocusHoles = mesh holes only (see
-    // RefreshStreamingPressure).
-    world.PhysicsTelemetryData.NearFocusHoles = visual_holes ? 1 : 0;
+    RecordNearMeshCoverage(world, world.PhysicsTelemetryData, feet_chunk,
+                           missing_feet_mesh && !incomplete_camera_column);
     world.PhysicsTelemetryData.PendingFocusCols =
         world.FormatPendingLightFocusColumns(focus_horiz, focus_radius, 12);
     // StreamPressure / PendingLightFocus already set in

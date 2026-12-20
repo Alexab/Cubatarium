@@ -12,6 +12,8 @@
 #include "Render/Pipeline/GpuTransparentSort.h"
 #include "World/Core/RuntimeTuning.h"
 #include "World/Core/World.h"
+#include "World/Streaming/WorldStreaming.h"
+#include "Render/Camera/Camera.h"
 #include "World/Lighting/GpuBlocklightFlood.h"
 #include "World/Lighting/GpuSkylightColumnSeed.h"
 #include "World/Mesh/Contracts/MeshPublishContract.h"
@@ -220,6 +222,7 @@ struct Session
   uint64_t SoftDeferWitnessRetargetAtPeriodStart{0};
   int LastPeriodUnfinishedVisual{0};
   bool LastFrameVisualHoles{false};
+  bool LastMeshRepairPressure{false};
   bool HasLastFogTraceState{false};
   int LastFogTraceHoleDebt{0};
   int LastFogTraceRenderDistance{0};
@@ -732,6 +735,7 @@ struct FrameNumbers
   int focus_visual_sticky_remesh_n{0};
   int focus_visual_stale_dark_n{0};
   int focus_visual_missing_mesh_n{0};
+  MeshRadiusDiagnostics mesh_radii;
   int focus_visual_gpu_in_flight_n{0};
   int focus_visual_not_loaded_n{0};
   int focus_visual_not_ready_state_n{0};
@@ -815,8 +819,12 @@ struct FrameNumbers
   int defect_class_primary{7}; // ChunkDefectClass::Unknown
   int pending_light{0};
   int stream_pressure{0};
+  int pressure_pending_light_n{0};
   int pending_light_focus{0};
   int focus_cx{0};
+  bool view_pose_valid{false};
+  glm::vec3 view_position{};
+  glm::vec3 view_front{};
   int focus_cz{0};
   int underfeet_need{0};
   int underfeet_draw_ok{0};
@@ -839,6 +847,8 @@ struct FrameNumbers
   int prior_lit_hold_age_max{0};
   int near_focus_holes{0};
   int visual_holes{0};
+  int visual_hole_cx{0}, visual_hole_cy{0}, visual_hole_cz{0};
+  int near_mesh_repair_pressure{0};
   int near_focus_hole_probe_ran{0};
   int near_focus_hole_probe_result{-1};
   int near_focus_hole_probe_memo_hit{0};
@@ -1793,6 +1803,7 @@ FrameNumbers Compute(UWorld &world, double swap_wait_ms, double frame_wall_ms,
   n.focus_visual_sticky_remesh_n = phys.FocusVisualStickyRemeshN;
   n.focus_visual_stale_dark_n = phys.FocusVisualStaleDarkN;
   n.focus_visual_missing_mesh_n = phys.FocusVisualMissingMeshN;
+  n.mesh_radii = phys.MeshRadii;
   n.focus_visual_gpu_in_flight_n = phys.FocusVisualGpuInFlightN;
   n.focus_visual_not_loaded_n = phys.FocusVisualNotLoadedN;
   n.focus_visual_not_ready_state_n = phys.FocusVisualNotReadyStateN;
@@ -1903,8 +1914,16 @@ FrameNumbers Compute(UWorld &world, double swap_wait_ms, double frame_wall_ms,
   }
   n.pending_light = phys.PendingLightCount;
   n.stream_pressure = phys.StreamPressure;
+  if (const auto *streaming = world.GetStreamingService())
+    n.pressure_pending_light_n = streaming->GetLastPressureCaps().pending_light_pressure;
   n.pending_light_focus = phys.PendingLightFocus;
   n.focus_cx = phys.FocusChunkX;
+  if (const auto camera = world.GetCurrentUserCamera())
+  {
+    n.view_pose_valid = true;
+    n.view_position = camera->GetPosition();
+    n.view_front = camera->GetFront();
+  }
   n.focus_cz = phys.FocusChunkZ;
   n.underfeet_need = phys.UnderfeetNeed;
   n.underfeet_draw_ok = phys.UnderfeetDrawOk;
@@ -1929,6 +1948,10 @@ FrameNumbers Compute(UWorld &world, double swap_wait_ms, double frame_wall_ms,
   n.prior_lit_hold_age_max = phys.PriorLitHoldAgeMax;
   n.near_focus_holes = phys.NearFocusHoles;
   n.visual_holes = phys.VisualHoles;
+  n.visual_hole_cx = phys.VisualHoleCx;
+  n.visual_hole_cy = phys.VisualHoleCy;
+  n.visual_hole_cz = phys.VisualHoleCz;
+  n.near_mesh_repair_pressure = phys.NearMeshRepairPressure;
   n.near_focus_hole_probe_ran = phys.NearFocusHoleProbeRan;
   n.near_focus_hole_probe_result = phys.NearFocusHoleProbeResult;
   n.near_focus_hole_probe_memo_hit = phys.NearFocusHoleProbeMemoHit;
@@ -2981,6 +3004,12 @@ void WriteJsonl(Session &s, const FrameNumbers &n, const char *kind, bool flush)
       << ",\"focus_visual_sticky_remesh_n\":" << n.focus_visual_sticky_remesh_n
       << ",\"focus_visual_stale_dark_n\":" << n.focus_visual_stale_dark_n
       << ",\"focus_visual_missing_mesh_n\":" << n.focus_visual_missing_mesh_n
+      << ",\"mesh_effective_rd\":" << n.mesh_radii.rd
+      << ",\"mesh_radius_census_valid\":" << n.mesh_radii.census_valid
+      << ",\"focus_visual_missing_mesh_rd_n\":" << n.mesh_radii.missing_rd
+      << ",\"focus_visual_missing_mesh_rd_plus_one_n\":" << n.mesh_radii.missing_rd_plus_one
+      << ",\"unfinished_visual_rd_n\":" << n.mesh_radii.unfinished_rd
+      << ",\"unfinished_visual_rd_plus_one_n\":" << n.mesh_radii.unfinished_rd_plus_one
       << ",\"focus_visual_gpu_in_flight_n\":" << n.focus_visual_gpu_in_flight_n
       << ",\"focus_visual_not_loaded_n\":" << n.focus_visual_not_loaded_n
       << ",\"focus_visual_not_ready_state_n\":"
@@ -3104,9 +3133,18 @@ void WriteJsonl(Session &s, const FrameNumbers &n, const char *kind, bool flush)
       << ",\"defect_class_primary\":" << n.defect_class_primary
       << ",\"pending_light\":" << n.pending_light
       << ",\"stream_pressure\":" << n.stream_pressure
+      << ",\"pressure_pending_light_n\":" << n.pressure_pending_light_n
       << ",\"pending_light_focus\":" << n.pending_light_focus
       << ",\"pending_light_focus_n\":" << n.pending_light_focus
       << ",\"focus_cx\":" << n.focus_cx << ",\"focus_cz\":" << n.focus_cz
+      << ",\"view_pose\":";
+  if (n.view_pose_valid)
+    s.Jsonl << '[' << n.view_position.x << ',' << n.view_position.y << ','
+        << n.view_position.z << ',' << n.view_front.x << ',' << n.view_front.y
+        << ',' << n.view_front.z << ']';
+  else
+    s.Jsonl << "null";
+  s.Jsonl
       << ",\"underfeet_need\":" << n.underfeet_need
       << ",\"underfeet_draw_ok\":" << n.underfeet_draw_ok
       << ",\"underfeet_has_mesh\":" << n.underfeet_has_mesh
@@ -3129,6 +3167,10 @@ void WriteJsonl(Session &s, const FrameNumbers &n, const char *kind, bool flush)
       << ",\"prior_lit_hold_age_max\":" << n.prior_lit_hold_age_max
       << ",\"near_focus_holes\":" << n.near_focus_holes
       << ",\"visual_holes\":" << n.visual_holes
+      << ",\"visual_hole_cx\":" << n.visual_hole_cx
+      << ",\"visual_hole_cy\":" << n.visual_hole_cy
+      << ",\"visual_hole_cz\":" << n.visual_hole_cz
+      << ",\"near_mesh_repair_pressure\":" << n.near_mesh_repair_pressure
       << ",\"near_focus_hole_probe_ran\":" << n.near_focus_hole_probe_ran
       << ",\"near_focus_hole_probe_result\":" << n.near_focus_hole_probe_result
       << ",\"near_focus_hole_probe_memo_hit\":"
@@ -3235,6 +3277,9 @@ void WriteJsonl(Session &s, const FrameNumbers &n, const char *kind, bool flush)
       << ",\"unfinished_visual\":" << n.unfinished_visual
       << ",\"light_debt\":" << n.light_debt
       << ",\"focus_missing_mesh\":" << n.focus_missing_mesh
+      << ",\"focus_missing_mesh_rd\":" << n.mesh_radii.witness_rd
+      << ",\"focus_missing_mesh_rd_plus_one\":" << n.mesh_radii.witness_rd_plus_one
+      << ",\"focus_missing_mesh_unknown\":" << n.mesh_radii.witness_unknown
       << ",\"miss_cx\":" << n.miss_cx << ",\"miss_cy\":" << n.miss_cy
       << ",\"miss_cz\":" << n.miss_cz << ",\"miss_horiz\":" << n.miss_horiz
       << ",\"focus_miss_flow_ticket_kind\":" << n.focus_miss_flow_ticket_kind
@@ -4471,6 +4516,10 @@ void UFramePerfMonitor::OnInGameFrame(UWorld &world, double swap_wait_ms,
             << ",\"near_focus_hole_probe_result\":" << n.near_focus_hole_probe_result
             << ",\"near_focus_hole_probe_memo_hit\":" << n.near_focus_hole_probe_memo_hit
             << ",\"focus_missing_mesh\":" << n.focus_missing_mesh
+            << ",\"mesh_effective_rd\":" << n.mesh_radii.rd
+            << ",\"focus_missing_mesh_rd\":" << n.mesh_radii.witness_rd
+            << ",\"focus_missing_mesh_rd_plus_one\":" << n.mesh_radii.witness_rd_plus_one
+            << ",\"focus_missing_mesh_unknown\":" << n.mesh_radii.witness_unknown
             << ",\"rim_witness_latched\":" << n.rim_witness_latched
             << ",\"visual_holes\":" << n.visual_holes
             << ",\"miss_cx\":" << n.miss_cx
@@ -4483,10 +4532,19 @@ void UFramePerfMonitor::OnInGameFrame(UWorld &world, double swap_wait_ms,
             << ",\"focus_miss_satisfying_mesh\":" << n.focus_miss_satisfying_mesh
             << "}\n";
   }
+  // Keep the old repair-pressure edge and its pixel probes observable even
+  // when a predecessor still covers the requested slice.
+  if (n.near_mesh_repair_pressure && !s.LastMeshRepairPressure)
+  {
+    if (!n.visual_holes || s.LastFrameVisualHoles)
+      UJobStageTrace::MarkVisualHoleEventForFrame(n.frame_epoch);
+    WriteJsonl(s, n, "near_mesh_repair_pressure_enter", /*flush=*/false);
+  }
+  s.LastMeshRepairPressure = n.near_mesh_repair_pressure != 0;
   const bool frame_visual_holes = n.visual_holes != 0;
   if (frame_visual_holes && !s.LastFrameVisualHoles)
   {
-    // Keep one frame-aligned lifecycle witness at each proxy rising edge.
+    // Keep one frame-aligned lifecycle witness at each coverage gap.
     // Publish the pixel-probe marker from the same sampled edge and epoch so
     // the renderer cannot drift from the event written to the perf log.
     UJobStageTrace::MarkVisualHoleEventForFrame(n.frame_epoch);

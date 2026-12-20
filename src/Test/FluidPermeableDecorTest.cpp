@@ -266,6 +266,44 @@ static void TestUpperFlowAtLateralLimit(
   }
 }
 
+static void TestAdjacentUpperFeedsSettle(
+    const std::shared_ptr<cutum::UBlockDefinitionStorage> &definitions,
+    cutum::UFluidSpreadSystem &fluid)
+{
+  using namespace cutum;
+  for (const int step : {-1, 1})
+  {
+    UBlockWorld world;
+    world.SetFluidDefinitions(definitions.get());
+    // Two permeable hosts above solid ground, each fed from above. Each
+    // observes the other's most recent update, as in the live fluid queue.
+    const glm::ivec3 first(23, 66, step > 0 ? -32 : -31);
+    const auto second = first + glm::ivec3(0, 0, step);
+    const auto feed = FluidCellState::Flowing(1).WithKind(FluidKind::Water);
+    for (const auto cell : {first, second})
+    {
+      world.SetBlock(cell - glm::ivec3(0, 1, 0), kStone);
+      world.SetBlock(cell, kTallGrass);
+      world.SetFluidState(cell, feed);
+      const auto above = cell + glm::ivec3(0, 1, 0);
+      world.SetBlock(above, kTallGrass);
+      world.SetFluidState(above, feed);
+    }
+    for (int tick = 1; tick <= 8; ++tick)
+      fluid.TickBlock(world, *definitions, tick, tick % 2 ? first : second);
+    for (const auto cell : {first, second})
+    {
+      const auto wet = world.GetFluidState(cell);
+      FluidTest::Expect(world.GetBlock(cell) == kTallGrass &&
+                            wet.GetKind() == FluidKind::Water && !wet.IsSource() &&
+                            wet.Level > 0 && !wet.Falling &&
+                            !UFluidSpreadSystem::HasSpreadTarget(world, *definitions, cell) &&
+                            fluid.TickBlock(world, *definitions, 9, cell).Changes.empty(),
+                        kTestName, "adjacent upper feeds settle in either queue order");
+    }
+  }
+}
+
 static void TestCanopyGridDrainsQueue(
     const std::shared_ptr<cutum::UBlockDefinitionStorage> &definitions,
     cutum::UFluidSpreadSystem &fluid)
@@ -315,6 +353,7 @@ int main()
   TestSourceNearOpenAirDoesNotStayInLiquidQueue(definitions, fluid);
   TestRenewableWaterInGrass(definitions, fluid);
   TestUpperFlowAtLateralLimit(definitions, fluid);
+  TestAdjacentUpperFeedsSettle(definitions, fluid);
   TestCanopyGridDrainsQueue(definitions, fluid);
 
   std::cout << kTestName << ": OK" << std::endl;

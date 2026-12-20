@@ -1,4 +1,5 @@
 #include "World/Physics/FluidUpdateSet.h"
+#include "World/Physics/FluidStepClock.h"
 
 #include <cstdlib>
 #include <iostream>
@@ -14,6 +15,20 @@ static void Expect(bool cond, const char *message)
 
 int main()
 {
+  for (int fps : {20, 30, 60, 120, 144})
+  {
+    cutum::FluidStepClock clock;
+    int steps = 0;
+    for (int frame = 0; frame < 3 * fps; ++frame)
+      if (clock.Advance(1.0 / fps))
+      {
+        ++steps;
+        Expect(clock.tick == static_cast<uint64_t>(steps), "no skipped viscosity phase");
+      }
+    Expect(steps == 60, "fluid step count must not depend on rendering speed");
+    Expect(clock.Advance(0.75) && !clock.Advance(0.001), "no catch-up burst after a stall");
+    Expect(clock.Advance(0.0) && clock.tick == 62, "explicit stepping without wall time");
+  }
   cutum::UFluidUpdateSet queue;
   cutum::PhysicsBudgets budgets;
   budgets.FluidBlocksPerTickMax = 2;

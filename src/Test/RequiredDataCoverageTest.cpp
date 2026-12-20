@@ -1,4 +1,5 @@
 #include "World/Streaming/RequiredDataCoverage.h"
+#include "World/Lighting/ColumnRelightInputs.h"
 #include "World/Streaming/RelightCaptureQueue.h"
 #include "World/Streaming/RequiredPresentationCoverage.h"
 #include "World/Streaming/RequiredSectionScan.h"
@@ -162,6 +163,45 @@ int main()
     Expect(cutum::PopRelightColumn(priority, ordinary, choose, from_priority, 2) == 7 &&
                !from_priority && probes == 3 && priority == std::deque<int>({-1, -2}),
            "bounded selection retires stale work and rotates waiting owners while ordinary work executes");
+  }
+  {
+    // At rest the budget can be a single capture. A priority retry may
+    // reinsert its own remainder before an ordinary column gets a turn.
+    cutum::RelightCapturePass<int> pass;
+    std::deque<int> priority{-7}, ordinary{3};
+    bool from_priority = false;
+    const auto pop = [&] {
+      return cutum::PopReadyRelightColumn(priority, ordinary,
+          [&](int key) { return !pass.Waiting(key); }, from_priority);
+    };
+    Expect(pop() == -7 && from_priority, "first attempt honors priority");
+    pass.Record(-7, false);
+    priority.push_front(-7);
+    Expect(pass.Captures() == 0 && pass.CanContinue() && pop() == 3 &&
+               !from_priority && priority == std::deque<int>{-7},
+           "unchanged transient input leaves the capture slot for another column");
+    pass.Record(3, true);
+    Expect(pass.Captures() == 1 && !pop(), "only a submitted job consumes the slot");
+    pass = {};
+    Expect(pop() == -7 && from_priority, "a new drain retries the preserved tail");
+    for (int i = 0; i < 8; ++i)
+      pass.Record(i, false);
+    Expect(!pass.CanContinue() && pass.Captures() == 0, "input wait scans are bounded");
+  }
+  {
+    cutum::ColumnRelightInputs inputs{{2, -7}, 3, 4, true};
+    Expect(!inputs.Contains({2, 3, -9}) && !inputs.Contains({4, 3, -7}),
+           "unknown geometry from a wider edit does not block a single-column retry");
+    Expect(inputs.Contains({3, 2, -8}) && inputs.Contains({1, 19, -6}) &&
+               !inputs.Contains({2, 1, -7}),
+           "include diagonal halo and full sky only above the lower halo");
+    inputs.sky = false;
+    Expect(inputs.Contains({2, 5, -8}) && !inputs.Contains({2, 6, -8}),
+           "block-only requests need the upper halo but no sky column");
+    inputs.IncludeSample(-3);
+    inputs.IncludeSample(10);
+    Expect(inputs.Contains({2, -4, -7}) && inputs.Contains({2, 11, -7}),
+           "leased samples expand both ends of the request");
   }
   std::vector<glm::ivec3> columns = {{-1, 0, 0}, {-2, 0, 0}, {-3, 1, 0},
                                      {-3, 0, 0}, {-3, 0, 0}, {-4, 0, 0},

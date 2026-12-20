@@ -3393,7 +3393,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     const int sync_r = SyncFocusRingRadiusUnderDebt(
         focus_radius, world.GetPhysicsTelemetry().IngressDebtLevel,
         world.GetPhysicsTelemetry().PhaseBudgetOver != 0, nearest_miss_h,
-        missing_underfeet, world.GetPhysicsTelemetry().VisualHoles != 0);
+        missing_underfeet, world.GetPhysicsTelemetry().NearMeshRepairPressure != 0);
     const auto sync_t0 = std::chrono::high_resolution_clock::now();
     GetColumnFlowExecutor().SyncFocusRingColumnJobStages(
         world, focus_ground_horiz, sync_r);
@@ -5609,7 +5609,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         static int telemetry_mismatch_frames = 0;
         const auto &stream_telem = world.GetPhysicsTelemetry();
         if (stream_telem.FocusMissingMesh > 0 &&
-            stream_telem.VisualHoles == 0 && stream_telem.MissHoriz >= 3 &&
+            stream_telem.NearMeshRepairPressure == 0 && stream_telem.MissHoriz >= 3 &&
             stream_telem.MissHoriz <= 4)
         {
           ++telemetry_mismatch_frames;
@@ -5619,7 +5619,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           telemetry_mismatch_frames = 0;
         }
         if (ShouldForceMissFinalizeOnTelemetryMismatch(
-                stream_telem.FocusMissingMesh > 0, stream_telem.VisualHoles > 0,
+                stream_telem.FocusMissingMesh > 0, stream_telem.NearMeshRepairPressure > 0,
                 stream_telem.MissHoriz, telemetry_mismatch_frames) ||
             ShouldForceMissFinalizeOnStandWitnessStuck(
                 !moving, stream_telem.FocusMissingMesh > 0,
@@ -7026,7 +7026,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     {
       const int sync_r_end = SyncFocusRingRadiusUnderDebt(
           focus_radius, pt.IngressDebtLevel, pt.PhaseBudgetOver != 0,
-          nearest_miss_h, missing_underfeet, pt.VisualHoles != 0);
+          nearest_miss_h, missing_underfeet, pt.NearMeshRepairPressure != 0);
       GetColumnFlowExecutor().SyncFocusRingColumnJobStages(
           world, focus_ground_horiz, sync_r_end);
     }

@@ -15,6 +15,7 @@
 #include "Core/Memory/StlSourceStorage.h"
 #include "Render/Camera/Frustum.h"
 #include "Render/Lighting/SectionRenderLightBindings.h"
+#include "Render/Lighting/RetainedSectionLightDraw.h"
 #if defined(SECTION_LIGHT_BINDING_DRIVER)
 #include "Render/Engine/CrossGpuBackend.h"
 #include "Render/Engine/MdiVertexPoolStore.h"
@@ -424,6 +425,14 @@ struct ChunkMeshCaptureAdmissionTestAccess
   {
     return cache.GreedyCache.at(coord).batches;
   }
+  static glm::ivec3 FirstGreedySection(const UChunkMeshCache &cache)
+  {
+    return cache.GreedyCache.begin()->first;
+  }
+  static void InvalidateCrossList(UChunkMeshCache &cache)
+  {
+    cache.CrossBatchesDirty = true;
+  }
   static size_t LegacyInstanceCount(const UChunkMeshCache &cache, glm::ivec3 coord)
   {
     const auto found = cache.Cache.find(coord);
@@ -753,13 +762,17 @@ static void TestShaderProgramFailureAtomicity(bool gles)
                 "out vec4 color;void main(){color=vec4(linkedValue*uValue,1);}";
   const auto bad_vertex = version + "void main(){ invalid_shader_tokens; }";
   const auto bad_fragment = version + "void main(){ invalid_fragment_tokens; }";
-  const auto bad_link = version + "in vec4 linkedValue;out vec4 color;"
-                                  "void main(){color=linkedValue;}";
+  // Some desktop drivers accept a vec3 -> vec4 varying. A shared active
+  // uniform with incompatible types must fail at link time on GL and GLES.
+  const auto link_vertex = version + "uniform float linkConflict;"
+                                     "void main(){gl_Position=vec4(linkConflict,0.,0.,1.);}";
+  const auto bad_link = version + "uniform vec4 linkConflict;out vec4 color;"
+                                  "void main(){color=linkConflict;}";
   UShaderProgram program;
   Expect(!program.CreateFromStrings(bad_vertex, fragment) &&
              !program.IsValid() && program.GetProgramID() == 0,
          "failed first shader compilation exposes no program");
-  Expect(!program.CreateFromStrings(vertex, bad_link) && !program.IsValid(),
+  Expect(!program.CreateFromStrings(link_vertex, bad_link) && !program.IsValid(),
          "failed first shader link exposes no program");
   Expect(program.CreateFromStrings(vertex, fragment) && program.IsValid(),
          "shader program recovers after failed initial candidates");
@@ -783,7 +796,7 @@ static void TestShaderProgramFailureAtomicity(bool gles)
   Expect(!program.CreateFromStrings(vertex, bad_fragment),
          "malformed fragment candidate is rejected");
   preserved();
-  Expect(!program.CreateFromStrings(vertex, bad_link),
+  Expect(!program.CreateFromStrings(link_vertex, bad_link),
          "unlinked shader candidate is rejected");
   preserved();
   Expect(!program.CreateFromFiles("__missing_shader_vertex__",
@@ -802,7 +815,7 @@ static void TestShaderProgramFailureAtomicity(bool gles)
   ProbeWorkingProgram(program, "uReplacement");
   UShaderManager manager;
   const auto cached = manager.CreateShaderFromStrings("kept", vertex, fragment);
-  Expect(cached && !manager.CreateShaderFromStrings("kept", vertex, bad_link) &&
+  Expect(cached && !manager.CreateShaderFromStrings("kept", link_vertex, bad_link) &&
              manager.GetShader("kept") == cached && cached->IsValid(),
          "manager keeps prior named program after rejected replacement");
   ProbeWorkingProgram(*cached, "uValue");
@@ -908,9 +921,9 @@ public:
                    "uniform int columnOffset;"
                    "layout(location=0) out uint value;"
                    "void main(){ivec2 p=ivec2(gl_FragCoord.xy)-ivec2(columnOffset,0);"
-                   "uint packed; bool ok=sectionLightFetch(handle,origin+"
-                   "ivec3(p.x-2,p.y%20-2,p.y/20-2),packed);"
-                   "value=ok?packed:256u;}"),
+                   "uint packedLight; bool ok=sectionLightFetch(handle,origin+"
+                   "ivec3(p.x-2,p.y%20-2,p.y/20-2),packedLight);"
+                   "value=ok?packedLight:256u;}"),
            "certified binding readback program links");
     glGenVertexArrays(1, &Vao);
     glGenTextures(1, &Texture);
@@ -1184,6 +1197,67 @@ static void TestCrossGrassVisibleWithFrustum(cutum::UBlockWorld &world,
   Expect(!cross_batches.empty(), "cross batches should not be empty");
   Expect(CountCrossInstances(cross_batches) >= 4,
          "cross grass instances should be present with frustum culling");
+}
+
+static void TestCrossUnrelatedDemand(cutum::UBlockRegistry &registry)
+{
+  using namespace cutum;
+  for (const bool retain_grass : {false, true})
+  {
+    UBlockWorld world;
+    world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+    world.SetLightingConfigurationIdentity(static_cast<uint64_t>(LightingMode::Flat));
+    UChunkMeshCache cache;
+    auto settings = MakeFrustumMeshSettings();
+    settings.Lighting = LightingMode::Flat;
+    settings.FrustumCulling = false;
+    cache.SetRenderSettings(settings);
+    for (int x : {0, 2})
+    {
+      world.SetBlock({x * CHUNK_SIZE + 4, 3, 4}, kStone);
+      if (retain_grass)
+        world.SetBlock({x * CHUNK_SIZE + 4, 4, 4}, kTallGrass);
+      cache.RebuildChunkImmediate(world, registry, {x, 0, 0});
+    }
+    const auto visible = [&]()
+    {
+      cache.UpdateVisibleInstances(Frustum{}, glm::mat4(1), glm::vec3(0));
+      return CountCrossInstances(cache.GetCrossBatches());
+    };
+    Expect(cache.GetGreedyCacheSize() == 2 && visible() == (retain_grass ? 2 : 0),
+           "publish two separated sections before advancing demand");
+
+    // Choose the unrelated section by actual iteration order on this STL.
+    // Only the other section publishes a new plant before the next flatten.
+    const auto stale = ChunkMeshCaptureAdmissionTestAccess::FirstGreedySection(cache);
+    const glm::ivec3 peer(2 - stale.x, 0, 0);
+    world.SetBlock({peer.x * CHUNK_SIZE + 7, 4, 4}, kTallGrass);
+    cache.MarkDirty(peer);
+    cache.RebuildChunkImmediate(world, registry, peer);
+    Expect(ChunkMeshCaptureAdmissionTestAccess::FirstGreedySection(cache) == stale,
+           "replacing an existing peer preserves the first section");
+    const auto *chunk = world.GetChunkManager().GetChunk(stale);
+    cache.GetRenderDemandStore().NoteDemand(
+        stale, cache.GetChunkMeshRevision(stale) + 1, chunk->GetLightFieldRevision(),
+        0, 1.0, cache.GetCaptureStore().WorldEpoch(), chunk->GetIncarnation());
+    Expect(visible() == (retain_grass ? 3 : 1),
+           retain_grass ? "pending replacement keeps its prior grass alongside the new peer plant"
+                        : "pending stone-only section cannot suppress grass in another section");
+    if (retain_grass && kChunkDemandShadow())
+    {
+      // Inject an actual publication mismatch, then repair it without
+      // moving the camera or installing a new mesh.
+      auto &demand = cache.GetRenderDemandStore();
+      const auto installed = cache.GetMeshPublishRevs(stale);
+      demand.NotePublishedRevs(stale, installed.geom_rev + 1, installed.light_rev);
+      ChunkMeshCaptureAdmissionTestAccess::InvalidateCrossList(cache);
+      Expect(visible() == 2, "bad publication must reject only its own plants");
+      const auto key = cache.GetCullRevision();
+      demand.NotePublishedRevs(stale, installed.geom_rev, installed.light_rev);
+      Expect(visible() == 3 && cache.GetCullRevision() != key,
+             "recovered contributor must invalidate the partial GPU selection");
+    }
+  }
 }
 
 static void TestCampfireStoneMesh(cutum::UBlockWorld &world,
@@ -14423,42 +14497,32 @@ static void TestFirstComputedLightPublication(
 }
 
 #if defined(SECTION_LIGHT_BINDING_DRIVER)
-static void
-ProbeCrossGpuHandles(const cutum::CrossGpuBatch &gpu,
-                     const std::vector<std::array<uint32_t, 4>> &expected,
-                     bool gles)
+// Keep the handle probe linked through the physical draws, just as the
+// engine keeps its shaders alive. On NVIDIA GLES, destroying the point
+// program before linking the Cross program intermittently loses all
+// coverage on the next indexed draw, even with the correct VBO and MVP.
+static void InitCrossHandleProbe(cutum::UShaderProgram &probe, bool gles)
 {
   const std::string version =
       gles ? "#version 300 es\nprecision highp float;\nprecision highp int;\n"
            : "#version 330 core\n";
-  const auto compile = [&](GLenum type, const std::string &body)
-  {
-    const auto shader = glCreateShader(type);
-    const auto source = version + body;
-    const auto *text = source.c_str();
-    glShaderSource(shader, 1, &text, nullptr);
-    glCompileShader(shader);
-    GLint ok = 0;
-    glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
-    Expect(ok == GL_TRUE, "Cross integer handle probe shader compiles");
-    return shader;
-  };
-  const auto vs = compile(GL_VERTEX_SHADER,
-                          "layout(location=6) in uvec4 field; flat out uvec4 "
-                          "handle; uniform float width;"
-                          "void "
-                          "main(){handle=field;gl_Position=vec4(-1.+(float(gl_"
-                          "InstanceID)+.5)*2./width,0,0,1);gl_PointSize=1.;}");
-  const auto fs =
-      compile(GL_FRAGMENT_SHADER, "flat in uvec4 handle; layout(location=0) "
-                                  "out uvec4 value;void main(){value=handle;}");
-  const auto program = glCreateProgram();
-  glAttachShader(program, vs);
-  glAttachShader(program, fs);
-  glLinkProgram(program);
-  GLint ok = 0;
-  glGetProgramiv(program, GL_LINK_STATUS, &ok);
-  Expect(ok == GL_TRUE, "Cross handle probe program links");
+  const auto vertex =
+      version + "layout(location=6) in uvec4 field; flat out uvec4 handle;"
+                "uniform float width;void main(){handle=field;"
+                "gl_Position=vec4(-1.+(float(gl_InstanceID)+.5)*2./width,0,0,1);"
+                "gl_PointSize=1.;}";
+  const auto fragment =
+      version + "flat in uvec4 handle; layout(location=0) out uvec4 value;"
+                "void main(){value=handle;}";
+  Expect(probe.CreateFromStrings(vertex, fragment) && probe.IsValid(),
+         "Cross handle probe program compiles and links");
+}
+
+static void
+ProbeCrossGpuHandles(const cutum::CrossGpuBatch &gpu,
+                     const std::vector<std::array<uint32_t, 4>> &expected,
+                     GLuint program)
+{
   GLuint texture = 0, fbo = 0;
   glGenTextures(1, &texture);
   glBindTexture(GL_TEXTURE_2D, texture);
@@ -14495,9 +14559,6 @@ ProbeCrossGpuHandles(const cutum::CrossGpuBatch &gpu,
   glBindFramebuffer(GL_FRAMEBUFFER, 0);
   glDeleteFramebuffers(1, &fbo);
   glDeleteTextures(1, &texture);
-  glDeleteProgram(program);
-  glDeleteShader(vs);
-  glDeleteShader(fs);
   Expect(glGetError() == GL_NO_ERROR, "Cross handle probe has no GL errors");
 }
 #endif
@@ -14576,9 +14637,10 @@ static void ProbeCrossPhysicalShader(
   glDisable(GL_SCISSOR_TEST);
   glDisable(GL_CULL_FACE);
   glUseProgram(program);
-  const glm::mat4 matrix =
-      glm::ortho(float(cell.x) - .25f, float(cell.x) + .25f,
-                 float(cell.y) - .25f, float(cell.y) + .25f, -100.f, 100.f);
+  // Place the 1x1 sample inside the authored triangle. Its center in the
+  // previous symmetric projection lay on the cards' shared diagonals.
+  const glm::mat4 matrix = test::cross_material_reference::AuthoredProjection(
+      BlockDecorShape::Cross, cell);
   glUniformMatrix4fv(glGetUniformLocation(program, "mvp_matrix"), 1, GL_FALSE,
                      &matrix[0][0]);
   glUniform1i(glGetUniformLocation(program, "uDecorShape"), 0);
@@ -14598,15 +14660,26 @@ static void ProbeCrossPhysicalShader(
                 1, incarnation.data());
   glUniform1i(glGetUniformLocation(program, "uSectionLightAtlas"), 7);
   glUniform1i(glGetUniformLocation(program, "uSectionLightBindings"), 8);
-  Expect(backend.DrawRange(gpu, index, 1),
-         "actual Cross range draw accepts nonzero first instance");
+  // Distinguish an uncovered sample from a covered one with incorrect light.
+  GLuint coverage = 0, covered = 0;
+  glGenQueries(1, &coverage);
+  glBeginQuery(GL_ANY_SAMPLES_PASSED, coverage);
+  const bool drawn = backend.DrawRange(gpu, index, 1);
+  glEndQuery(GL_ANY_SAMPLES_PASSED);
+  glGetQueryObjectuiv(coverage, GL_QUERY_RESULT, &covered);
+  glDeleteQueries(1, &coverage);
+  Expect(drawn, "actual Cross range draw accepts the requested instance");
   std::array<uint32_t, 4> actual{};
   glReadPixels(0, 0, 1, 1, GL_RGBA_INTEGER, GL_UNSIGNED_INT, actual.data());
-  if (actual != expected)
-    std::cerr << "Cross physical actual=" << actual[0] << ',' << actual[1]
+  if (!covered || actual != expected)
+    std::cerr << "Cross physical index=" << index << " cell=" << cell.x
+              << ',' << cell.y << ',' << cell.z << " covered=" << covered
+              << " shape=" << int(gpu.shape) << " error=" << glGetError()
+              << " actual=" << actual[0] << ',' << actual[1]
               << ',' << actual[2] << ',' << actual[3]
               << " expected=" << expected[0] << ',' << expected[1] << ','
               << expected[2] << ',' << expected[3] << '\n';
+  Expect(covered != 0, "Cross physical range covers the authored sample");
   Expect(actual == expected,
          "production Cross shader samples canonical sky/block and validity");
   glBindVertexArray(gpu.vao);
@@ -14629,7 +14702,7 @@ static void ProbeCrossPhysicalShader(
 static void
 TestCrossPassFailureAtomicity(cutum::UBlockRegistry &registry,
                               const cutum::UBlockDefinitionStorage *definitions,
-                              bool gles)
+                              GLuint handle_program)
 {
   using namespace cutum;
   UBlockWorld world;
@@ -14721,7 +14794,7 @@ TestCrossPassFailureAtomicity(cutum::UBlockRegistry &registry,
            "failed Cross publication retains complete predecessor buffers "
            "leases and revisions");
     for (size_t n = 0; n < 2; ++n)
-      ProbeCrossGpuHandles(pass.batches[n], {original_words[n]}, gles);
+      ProbeCrossGpuHandles(pass.batches[n], {original_words[n]}, handle_program);
   };
   std::vector<Weak> rejected_weak;
   auto rejected = make_rows(rejected_weak);
@@ -14759,7 +14832,7 @@ TestCrossPassFailureAtomicity(cutum::UBlockRegistry &registry,
          "atomic swap releases predecessor ownership and keeps only committed "
          "fields");
   for (size_t n = 0; n < 2; ++n)
-    ProbeCrossGpuHandles(pass.batches[n], {expected[n]}, gles);
+    ProbeCrossGpuHandles(pass.batches[n], {expected[n]}, handle_program);
   Expect(CrossGpuBackendDriverTestAccess::Fence(backend) != nullptr,
          "retired Cross scratch owns a fence before reuse");
   std::set<GLuint> buffer_names(original_buffers.begin(),
@@ -14783,7 +14856,7 @@ TestCrossPassFailureAtomicity(cutum::UBlockRegistry &registry,
     for (size_t n = 0; n < 2; ++n)
     {
       buffer_names.insert(pass.batches[n].instanceVbo);
-      ProbeCrossGpuHandles(pass.batches[n], {expected[n]}, gles);
+      ProbeCrossGpuHandles(pass.batches[n], {expected[n]}, handle_program);
     }
   }
   Expect(buffer_names.size() == 4,
@@ -14839,7 +14912,7 @@ TestCrossPassFailureAtomicity(cutum::UBlockRegistry &registry,
              empty.meshRevision == 7 && empty.cullRevision == 9,
          "readiness loss updates actual Cross selection at unchanged mesh and "
          "cull revisions");
-  ProbeCrossGpuHandles(empty.batches[0], {second_words}, gles);
+  ProbeCrossGpuHandles(empty.batches[0], {second_words}, handle_program);
   const auto selected_buffer = empty.batches[0].instanceVbo;
   CrossGpuBackendDriverTestAccess::Fault selection_fault{1};
   CrossGpuBackendDriverTestAccess::Arm(empty_backend, selection_fault);
@@ -14856,13 +14929,13 @@ TestCrossPassFailureAtomicity(cutum::UBlockRegistry &registry,
          "failed Cross readiness replacement retains previous selection "
          "identity atomically for retry");
   CrossGpuBackendDriverTestAccess::Clear(empty_backend);
-  ProbeCrossGpuHandles(empty.batches[0], {second_words}, gles);
+  ProbeCrossGpuHandles(empty.batches[0], {second_words}, handle_program);
   const auto first_words = selection_rows[0].instances[0].renderLightHandle;
   Expect(empty_backend.RefreshPass(empty, {selection_rows[0]}, 7, 9, 7, 9,
                                    {1, 0}) &&
              empty.instanceSelection == std::vector<uint8_t>({1, 0}),
          "Cross readiness recovers without inventing a geometry revision");
-  ProbeCrossGpuHandles(empty.batches[0], {first_words}, gles);
+  ProbeCrossGpuHandles(empty.batches[0], {first_words}, handle_program);
   selection_rows.clear();
   empty_backend.DestroyAll(empty);
   Expect(expired(first_weak) && empty.instanceSelection.empty() &&
@@ -14873,9 +14946,10 @@ TestCrossPassFailureAtomicity(cutum::UBlockRegistry &registry,
 
 static void TestCrossLightArtifactTransport(
     cutum::UBlockRegistry &registry,
-    const cutum::UBlockDefinitionStorage *definitions, bool gpu = false,
+    const cutum::UBlockDefinitionStorage *definitions, unsigned handle_program = 0,
     bool gles = false)
 {
+  const bool gpu = handle_program != 0;
   using namespace cutum;
   SectionRenderLightBindings owner;
 #if defined(SECTION_LIGHT_BINDING_DRIVER)
@@ -14967,10 +15041,22 @@ static void TestCrossLightArtifactTransport(
       Expect(pass.batches.size() == 1 &&
                  pass.batches[0].lightRanges.size() == 2,
              "production Cross GPU pass owns both field leases");
-      ProbeCrossGpuHandles(pass.batches[0], expected, gles);
-      ProbeCrossPhysicalShader(backend, pass.batches[0], owner, first, 1,
+      ProbeCrossGpuHandles(pass.batches[0], expected, handle_program);
+      // The cache can flatten the two sections in either order. The sample
+      // must still exercise a nonzero offset in the published instance VBO.
+      size_t probe = filtered.instances.size();
+      for (size_t i = 0; i < filtered.instances.size(); ++i)
+        if (filtered.instances[i].center == glm::vec3(15, 8, 15))
+        {
+          Expect(probe == filtered.instances.size(), "unique Cross probe cell");
+          probe = i;
+        }
+      Expect(probe > 0 && probe < filtered.instances.size() &&
+                 filtered.instances[probe].renderLightHandle == first->ShaderWords(),
+             "Cross boundary cell carries the first lease at a nonzero offset");
+      ProbeCrossPhysicalShader(backend, pass.batches[0], owner, first, probe,
                                {15, 8, 15}, {15, 0, 1, 1}, gles);
-      ProbeCrossPhysicalShader(backend, pass.batches[0], owner, first, 1,
+      ProbeCrossPhysicalShader(backend, pass.batches[0], owner, first, probe,
                                {15, 8, 15}, {0, 0, 0, 1}, gles, true, true);
       const auto buffer = pass.batches[0].instanceVbo;
       const auto words = first->ShaderWords();
@@ -14994,7 +15080,7 @@ static void TestCrossLightArtifactTransport(
               owner.Refresh(first, epoch, *successor) &&
               first->ShaderWords() == words,
           "Cross source changes physical light with the same geometry handle");
-      ProbeCrossPhysicalShader(backend, pass.batches[0], owner, first, 1,
+      ProbeCrossPhysicalShader(backend, pass.batches[0], owner, first, probe,
                                {15, 8, 15}, {15, 12, 1, 1}, gles);
       SectionRenderLightBindings fallback;
       Expect(fallback.BeginWorld(
@@ -15006,7 +15092,7 @@ static void TestCrossLightArtifactTransport(
       Expect(fallback_binding && !fallback.IsResident(fallback_binding),
              "minimal Cross owner requires ordered fallback");
       ProbeCrossPhysicalShader(backend, pass.batches[0], fallback,
-                               fallback_binding, 1, {15, 8, 15}, {15, 12, 1, 1},
+                               fallback_binding, probe, {15, 8, 15}, {15, 12, 1, 1},
                                gles, true);
       glBindBuffer(GL_ARRAY_BUFFER, buffer);
       const auto bytes = filtered.instances.size() * sizeof(CrossInstanceGpu);
@@ -15022,7 +15108,7 @@ static void TestCrossLightArtifactTransport(
              "Cross field refresh preserves geometry buffer and publication "
              "revisions");
       glBindBuffer(GL_ARRAY_BUFFER, 0);
-      ProbeCrossGpuHandles(pass.batches[0], expected, gles);
+      ProbeCrossGpuHandles(pass.batches[0], expected, handle_program);
 #endif
     }
   }
@@ -15032,7 +15118,7 @@ static void TestCrossLightArtifactTransport(
     Expect(!weak_first.expired() && !weak_second.expired(),
            "GPU Cross pass retains source fields after CPU geometry cache and "
            "ranges are destroyed");
-    ProbeCrossGpuHandles(pass.batches[0], expected, gles);
+    ProbeCrossGpuHandles(pass.batches[0], expected, handle_program);
     backend.DestroyAll(pass);
     Expect(weak_first.expired() && weak_second.expired(),
            "GPU pass destruction releases all Cross field leases");
@@ -16156,6 +16242,42 @@ TestOrderedFieldBindings(cutum::UBlockRegistry &registry,
       updated && updated->MatchesGeometry(bindings[0]->GeometryInputs()) &&
           updated->FieldRevision() != root->FieldRevision(),
       "field-only successor is compatible and has changed physical revision");
+  {
+    SectionRenderLightBindings isolated;
+    Expect(glGetError() == GL_NO_ERROR, "clean context before injecting caller errors");
+    glBindBuffer(GL_TEXTURE_2D, 0); // Deliberate GL_INVALID_ENUM, no state change.
+    auto first = isolated.PrepareForWorld(epoch, root->GeometryInputs(), *root);
+    Expect(first && isolated.IsResident(first) && glGetError() == GL_NO_ERROR,
+           "a caller error cannot suppress first physical light publication");
+    const auto words = first->ShaderWords();
+    glBindBuffer(GL_TEXTURE_2D, 0);
+    Expect(isolated.Refresh(first, epoch, *updated) && isolated.IsResident(first) &&
+               first->ShaderWords() == words && glGetError() == GL_NO_ERROR,
+           "a caller error cannot block an in-place field refresh");
+    ProbeCertifiedBinding(isolated, first);
+    glBindBuffer(GL_TEXTURE_2D, 0);
+    auto next = isolated.Prepare(epoch, bindings[1]->GeometryInputs(),
+                                 bindings[1]->LightSnapshot());
+    Expect(next && isolated.IsResident(next) && glGetError() == GL_NO_ERROR,
+           "caller errors are isolated on later preparations too");
+    ProbeCertifiedBinding(isolated, next);
+
+    // Rebuilding a section can temporarily leave its successor without
+    // a field. The Cross and packed predecessors still own their own light.
+    const auto previous = first->LightSnapshot().FieldRevision();
+    const auto missing = PrepareRetainedSectionLightDraw(isolated, first, std::nullopt);
+    const auto unrelated = PrepareRetainedSectionLightDraw(
+        isolated, first, next->LightSnapshot());
+    Expect(missing && unrelated && *missing == words && *unrelated == words &&
+               first->LightSnapshot().FieldRevision() == previous,
+           "draw the certified predecessor while successor light is unavailable");
+    ProbeCertifiedBinding(isolated, first);
+    Expect(!PrepareRetainedSectionLightDraw(owner, first, updated),
+           "a different owner cannot draw the retained lease");
+    isolated.Reset();
+    Expect(!PrepareRetainedSectionLightDraw(isolated, first, std::nullopt),
+           "reset still revokes a retained lease");
+  }
   Expect(owner.Refresh(bindings[0], epoch, *updated) && bindings[0]->IsLive() &&
              !owner.IsResident(bindings[0]) &&
              bindings[0]->ShaderWords() == original_words,
@@ -16698,6 +16820,11 @@ int main(int argc, char **argv)
       MakeDefinitions();
   cutum::UBlockRegistry registry(nullptr, definitions);
 
+  if (argc == 2 && std::string_view(argv[1]) == "--cross-unrelated-demand")
+  {
+    TestCrossUnrelatedDemand(registry);
+    return 0;
+  }
   if (argc == 2 && std::string_view(argv[1]) == "--fluid-medium-volume")
   {
     TestFluidMediumVolume(registry, *definitions);
@@ -17417,8 +17544,12 @@ int main(int argc, char **argv)
                                    gles_visibility_driver);
     else if (gles_cross_driver)
     {
-      TestCrossLightArtifactTransport(registry, definitions.get(), true, true);
-      TestCrossPassFailureAtomicity(registry, definitions.get(), true);
+      cutum::UShaderProgram handle_probe;
+      InitCrossHandleProbe(handle_probe, true);
+      TestCrossLightArtifactTransport(registry, definitions.get(),
+                                      handle_probe.GetProgramID(), true);
+      TestCrossPassFailureAtomicity(registry, definitions.get(),
+                                    handle_probe.GetProgramID());
       TestCrossCanonicalDark(registry, definitions.get(), true);
     }
     else
@@ -17435,8 +17566,12 @@ int main(int argc, char **argv)
       TestFirstComputedLightPublication(registry, definitions.get(), true);
       TestEvictedLightBindingReuse(registry, definitions.get());
       TestOrderedFieldBindings(registry, definitions.get());
-      TestCrossLightArtifactTransport(registry, definitions.get(), true);
-      TestCrossPassFailureAtomicity(registry, definitions.get(), false);
+      cutum::UShaderProgram handle_probe;
+      InitCrossHandleProbe(handle_probe, false);
+      TestCrossLightArtifactTransport(registry, definitions.get(),
+                                      handle_probe.GetProgramID(), false);
+      TestCrossPassFailureAtomicity(registry, definitions.get(),
+                                    handle_probe.GetProgramID());
       TestCrossCanonicalDark(registry, definitions.get(), false);
     }
     Expect(glGetError() == GL_NO_ERROR,
@@ -17460,6 +17595,7 @@ int main(int argc, char **argv)
   TestFluidMapMutationDelivery(registry, definitions.get());
   TestCooperativeFluidCache(registry, *definitions);
   TestCrossGrassVisibleWithFrustum(world, registry);
+  TestCrossUnrelatedDemand(registry);
   TestCampfireStoneMesh(world, registry);
   TestGreedyAlphaCutoutIsMaterialScoped(world, registry);
   TestOverflowRetryWithNoDirtyAdmission(registry);

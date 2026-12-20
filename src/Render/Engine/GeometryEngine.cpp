@@ -3,6 +3,8 @@
 #include "Core/Memory/RootStorageSource.h"
 #include "Render/Engine/GeometryEngine.h"
 #include "Render/Engine/RenderThreadState.h"
+#include "Render/Mesh/PackedDrawRange.h"
+#include "Render/Lighting/RetainedSectionLightDraw.h"
 #include <map>
 #include <tuple>
 #include <fstream>
@@ -27,6 +29,7 @@
 #include "Render/Backend/AndroidGpuPolicy.h"
 #include "Render/Backend/GpuHotPathFallback.h"
 #include "Render/Backend/RenderBackendCaps.h"
+#include "Render/Backend/DesktopCompute.h"
 #include "Render/Backend/RenderBackendFactory.h"
 #include "Render/Camera/Camera.h"
 #include "Render/Camera/CameraPerspective.h"
@@ -121,8 +124,6 @@ namespace
 // PERF holes: the fluid surface map reference for the probe diagnostics.
 // Set once per frame by the engine before the probe capture walks.
 const UFluidSurfaceMap *g_probe_fluid_map = nullptr;
-
-constexpr int kPackedNearHoriz = 4;
 
 bool FluidRenderDiagnosticWindowContains(const glm::vec3 &camera_position);
 
@@ -4410,9 +4411,8 @@ void NoteFrustumCoverageGaps(
                  static_cast<int>(std::floor(camera_position.z))));
   for (const GpuPackedChunkRef &ref : cache.GetGpuPackedOpaqueRefs())
   {
-    if (std::max(std::abs(ref.chunkCoord.x - camera_chunk.x),
-                 std::abs(ref.chunkCoord.z - camera_chunk.z)) >
-        kPackedNearHoriz)
+    if (!InPackedDrawRange(ref.chunkCoord, camera_chunk,
+                           world.GetEffectiveRenderDistance()))
     {
       continue;
     }
@@ -5401,16 +5401,6 @@ void UGeometryEngine::InspectRenderImages(RenderImageCensus &out) const
 
 bool UGeometryEngine::InitEngine()
 {
-  EnsureRenderBackendsBound();
-  if (WorldInstance && !PackedRepresentationSwitchBound_)
-  {
-    WorldInstance->GetMeshService()
-        .GetCache()
-        .SetOnPackedRepresentationSwitchFn(
-            MakeStoredPackedSwitchCallback());
-    PackedRepresentationSwitchBound_ = true;
-  }
-
   // Initialize UShaderManager
   shaderManager = std::make_shared<UShaderManager>();
   if (!shaderManager->Initialize())
@@ -5421,6 +5411,9 @@ bool UGeometryEngine::InitEngine()
 
   if (!InitShaders())
     return false;
+
+  // Bind once, after shader validation has selected the session backend.
+  EnsureRenderBackendsBound();
 
   // Initialize static cube buffers
   if (!InitCubeBuffers())
@@ -5558,17 +5551,19 @@ bool UGeometryEngine::InitShaders()
   // GLES must not require its desktop430 shader (nor a missing GLES asset).
   packedGreedyShader.reset();
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
-  const auto packed_caps = GetActiveRenderBackendCaps();
-  if (packed_caps.HasCompute && packed_caps.HasSsbo &&
-      !packed_caps.ForceCpuBackends)
+  auto packed_caps = GetActiveRenderBackendCaps();
+  if (CanUseDesktopPacked(packed_caps))
   {
     packedGreedyShader = shaderManager->CreateShader(
         "packed_greedy", "shaders/vshader_packed_greedy.glsl",
         "shaders/fshader_greedy.glsl");
     if (!packedGreedyShader || !packedGreedyShader->IsValid())
     {
-      std::cerr << "Failed to create packed greedy mesh shader" << std::endl;
-      return false;
+      packedGreedyShader.reset();
+      packed_caps.ForceCpuBackends = true;
+      SetActiveRenderBackendCaps(packed_caps);
+      CubatariumLogInfo("RenderBackend",
+                        "Packed greedy shader failed, using CPU backends for this context");
     }
   }
 #endif
@@ -7864,44 +7859,6 @@ void UGeometryEngine::DrawGreedyGpuBatches(
       }
     }
     phys.GpuCullMs = WorldInstance->GetMeshService().GetLastGpuCullMs();
-    if (RenderBackends.Mesher)
-    {
-      phys.BackendMesher = RenderBackends.Mesher->BackendName();
-    }
-    if (RenderBackends.Store)
-    {
-      phys.BackendStore = RenderBackends.Store->BackendName();
-    }
-    if (RenderBackends.Cull)
-    {
-      phys.BackendCull = RenderBackends.Cull->BackendName();
-    }
-    if (FluidSurfaceProvider)
-    {
-      phys.BackendFluid = FluidSurfaceProvider->BackendName();
-      phys.GpuFluidScanOn = PreferGpuFluidColumnScan() ? 1.0 : 0.0;
-    }
-    {
-      const LightingMode mode = WorldInstance->GetLightingPipeline().GetMode();
-      phys.BackendLightingMode =
-          mode == LightingMode::Flat
-              ? "flat"
-              : ((phys.BackendMesher.find("gpu_") != std::string::npos ||
-                  phys.BackendMesher.find("android_gpu") == 0)
-                     ? "gpu_full"
-                     : "full");
-    }
-    {
-      const RenderBackendCaps &caps = GetActiveRenderBackendCaps();
-      phys.CapsHasCompute = caps.HasCompute ? 1.0 : 0.0;
-      phys.CapsHasSsbo = caps.HasSsbo ? 1.0 : 0.0;
-      phys.CapsProbeCompleted = caps.ProbeCompleted ? 1.0 : 0.0;
-      phys.AndroidGpuUserPref = Render.AndroidGpuEnabled ? 1.0 : 0.0;
-      phys.AndroidGpuEffective = caps.AllowAndroidGpu ? 1.0 : 0.0;
-      phys.AndroidGpuDenyReason = caps.AndroidGpuDenyReason;
-      phys.GlVersion = caps.GlVersion;
-      phys.GlRenderer = caps.GlRenderer;
-    }
   }
 
   glBindVertexArray(0);
@@ -8184,11 +8141,8 @@ void UGeometryEngine::DrawCrossInstancedBatches(
         const auto current =
             WorldInstance->GetBlockWorld().CaptureRenderLightSnapshot(
                 range.binding->GeometryInputs().coord);
-        if (!current ||
-            !SectionLightOwner->Refresh(range.binding,
-                                        range.binding->WorldEpoch(), *current))
-          continue;
-        const auto words = SectionLightOwner->PrepareDraw(range.binding);
+        const auto words = PrepareRetainedSectionLightDraw(
+            *SectionLightOwner, range.binding, current);
         if (!words)
           continue;
         glUniform4uiv(
@@ -8205,7 +8159,8 @@ void UGeometryEngine::DrawCrossInstancedBatches(
               "first_physical_draw coord=(" + std::to_string(coord.x) + "," +
                   std::to_string(coord.y) + "," + std::to_string(coord.z) +
                   ") count=" + std::to_string(range.count) +
-                  " revision=" + std::to_string(current->FieldRevision()));
+                  " revision=" +
+                  std::to_string(range.binding->LightSnapshot().FieldRevision()));
         }
       }
     }
@@ -8346,6 +8301,7 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
   const float max_cull_distance = cache.MaxCullDistance();
   const bool horizontal_cull = cache.UseHorizontalCullDistance();
 
+  bool opaque_cull_submitted = false;
   if (!opaque_draw.empty())
   {
     // Phase 5.2.1: Begin only on opaque here. Transparent Begin moves to
@@ -8496,7 +8452,10 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
         const uint64_t cmd_on = mdi->LastCullOpaqueOn();
         CachedOpaqueCmdOnPrev =
             CachedOpaqueCmdOnValid ? CachedOpaqueCmdOn : cmd_on;
+        CachedOpaqueCmdTotal = mdi->LastCullOpaqueTotal();
+        CachedOpaqueAabbWouldOn = mdi->LastCpuAabbWouldOn();
         CachedOpaqueCmdOn = cmd_on;
+        opaque_cull_submitted = true;
         CachedOpaqueCmdOnValid = true;
       }
       else if (WorldInstance)
@@ -8610,9 +8569,11 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
                          GreedyGpuTransparent.VertexPool.FreeSlotCount());
     if (mdi)
     {
-      phys.OpaqueCmdTotal = mdi->LastCullOpaqueTotal();
-      phys.OpaqueCmdOn = mdi->LastCullOpaqueOn();
-      phys.CpuAabbWouldOn = mdi->LastCpuAabbWouldOn();
+      // The transparent pass shares this store. During opaque reuse its
+      // LastCull* values can still describe transparent draws from last frame.
+      phys.OpaqueCmdTotal = CachedOpaqueCmdOnValid ? CachedOpaqueCmdTotal : 0;
+      phys.OpaqueCmdOn = CachedOpaqueCmdOnValid ? CachedOpaqueCmdOn : 0;
+      phys.CpuAabbWouldOn = CachedOpaqueCmdOnValid ? CachedOpaqueAabbWouldOn : 0;
       phys.ChunkMeshedCulled0 = phys.OpaqueCmdTotal > phys.OpaqueCmdOn
                                     ? phys.OpaqueCmdTotal - phys.OpaqueCmdOn
                                     : 0;
@@ -8628,6 +8589,10 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
                                          /*cull_decision=*/1);
       }
       phys.GpuCullIndirect = 1.0;
+    }
+    // A reused draw list has no fresh opaque cull cost to attribute.
+    if (mdi && opaque_cull_submitted)
+    {
       phys.CullSubmitCpuMs = mdi->LastCullSubmitCpuMs();
       phys.OpaqueMdiCullTotalMs = mdi->LastCullTotalMs();
       phys.OpaqueMdiCullAabbProbeCpuMs = mdi->LastCullAabbProbeCpuMs();
@@ -8657,8 +8622,8 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
     }
   }
 
-  // Phase 5.1 T4 / 5.2.1: leftovers-only packed; near/underfeet radius only
-  // (full leftover dual-path still too hot on fly-heavy). Never skip-all.
+  // A published packed mesh can replace its last MDI batch at any RD.
+  // Keep the per-draw ordered light fallback when permanent slots run out.
   const auto &packed_opaque_refs = cache.GetGpuPackedOpaqueRefs();
   std::vector<GpuPackedChunkRef> packed_opaque_draw;
   const std::vector<GpuPackedChunkRef> *packed_to_draw = &packed_opaque_refs;
@@ -8666,10 +8631,10 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
       glm::ivec3(static_cast<int>(std::floor(cameraPos.x)),
                  static_cast<int>(std::floor(cameraPos.y)),
                  static_cast<int>(std::floor(cameraPos.z))));
-  auto packed_near = [&](const glm::ivec3 &coord)
+  const int packed_radius = WorldInstance ? WorldInstance->GetEffectiveRenderDistance() : 4;
+  const auto packed_near = [&](const glm::ivec3 &coord)
   {
-    return std::max(std::abs(coord.x - cam_chunk.x),
-                    std::abs(coord.z - cam_chunk.z)) <= kPackedNearHoriz;
+    return InPackedDrawRange(coord, cam_chunk, packed_radius);
   };
   auto mdi_has_drawable_batch = [&](const glm::ivec3 &coord) -> bool
   {
@@ -8773,6 +8738,46 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
     phys.SceneOpaquePackedMs = packed_ms;
     phys.OpaqueGpuPackedN = static_cast<uint64_t>(packed_opaque_drawn);
     phys.OpaqueDrawN = phys.OpaqueCmdOn + phys.OpaqueGpuPackedN;
+    // A packed-only world can skip every conventional greedy batch.
+    // Report the selected backends even when that pass never runs.
+    if (RenderBackends.Mesher)
+    {
+      phys.BackendMesher = RenderBackends.Mesher->BackendName();
+    }
+    if (RenderBackends.Store)
+    {
+      phys.BackendStore = RenderBackends.Store->BackendName();
+    }
+    if (RenderBackends.Cull)
+    {
+      phys.BackendCull = RenderBackends.Cull->BackendName();
+    }
+    if (FluidSurfaceProvider)
+    {
+      phys.BackendFluid = FluidSurfaceProvider->BackendName();
+      phys.GpuFluidScanOn = PreferGpuFluidColumnScan() ? 1.0 : 0.0;
+    }
+    {
+      const LightingMode mode = WorldInstance->GetLightingPipeline().GetMode();
+      phys.BackendLightingMode =
+          mode == LightingMode::Flat
+              ? "flat"
+              : ((phys.BackendMesher.find("gpu_") != std::string::npos ||
+                  phys.BackendMesher.find("android_gpu") == 0)
+                     ? "gpu_full"
+                     : "full");
+    }
+    {
+      const RenderBackendCaps &caps = GetActiveRenderBackendCaps();
+      phys.CapsHasCompute = caps.HasCompute ? 1.0 : 0.0;
+      phys.CapsHasSsbo = caps.HasSsbo ? 1.0 : 0.0;
+      phys.CapsProbeCompleted = caps.ProbeCompleted ? 1.0 : 0.0;
+      phys.AndroidGpuUserPref = Render.AndroidGpuEnabled ? 1.0 : 0.0;
+      phys.AndroidGpuEffective = caps.AllowAndroidGpu ? 1.0 : 0.0;
+      phys.AndroidGpuDenyReason = caps.AndroidGpuDenyReason;
+      phys.GlVersion = caps.GlVersion;
+      phys.GlRenderer = caps.GlRenderer;
+    }
   }
 }
 
@@ -8970,12 +8975,8 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
       const auto current =
           WorldInstance->GetBlockWorld().CaptureRenderLightSnapshot(
               binding->GeometryInputs().coord);
-      // A retained predecessor keeps its own compatible field when geometry
-      // has changed or a replacement field cannot be uploaded yet.
-      if (current && current->MatchesGeometry(binding->GeometryInputs()))
-        (void)SectionLightOwner->Refresh(binding, binding->WorldEpoch(),
-                                         *current);
-      const auto words = SectionLightOwner->PrepareDraw(binding);
+      const auto words = PrepareRetainedSectionLightDraw(
+          *SectionLightOwner, binding, current);
       if (!words)
         continue;
       direct_light_words = words;

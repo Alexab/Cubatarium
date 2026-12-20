@@ -15,6 +15,7 @@ struct ColumnWorldRecordDomain
   const void *cache{}, *pending_owner{};
   uint64_t unfinished{}, pending{};
   int min_y{}, max_y{}, requested{};
+  bool moving{};
 
   struct Limits
   {
@@ -26,13 +27,14 @@ struct ColumnWorldRecordDomain
     return predecessor.Same(other.predecessor) && cache == other.cache &&
            pending_owner == other.pending_owner && unfinished == other.unfinished &&
            pending == other.pending && min_y == other.min_y && max_y == other.max_y &&
-           requested == other.requested;
+           requested == other.requested && moving == other.moving;
   }
 
   std::optional<Limits> FocusUpper() const noexcept
   {
     if (!cache || !pending_owner || min_y > max_y) return std::nullopt;
-    if (requested <= 0 || (!unfinished && !pending)) return Price(0, 0, 0);
+    // A clean census can still admit two approaching replacements in motion.
+    if (requested <= 0 || (!unfinished && !pending && !moving)) return Price(0, 0, 0);
     // Initial key set plus unique near pending keys and two forward picks.
     // Moving an existing key into a reserved slot costs no additional key.
     const auto extra = std::min(pending, NearColumns) + ForwardSlots;

@@ -98,14 +98,10 @@ private:
 
   UGuiTextInput *DefaultUserInput{nullptr};
   UGuiTextInput *DefaultWorldInput{nullptr};
-  UGuiTextInput *RenderDistInput{nullptr};
+  UGuiSlider *RenderDistSlider{nullptr};
   UGuiCheckbox *StreamingBox{nullptr};
   UGuiCheckbox *StepUpBox{nullptr};
   UGuiCheckbox *FoliageClimbBox{nullptr};
-  UGuiCheckbox *GreedyBox{nullptr};
-  UGuiCheckbox *FaceQuadsBox{nullptr};
-  UGuiCheckbox *FrustumBox{nullptr};
-  UGuiCheckbox *BatchCacheBox{nullptr};
   UGuiCheckbox *LegacyHudBox{nullptr};
   UGuiCheckbox *ShowPerformanceBox{nullptr};
   UGuiCheckbox *CreatureNamesBox{nullptr};

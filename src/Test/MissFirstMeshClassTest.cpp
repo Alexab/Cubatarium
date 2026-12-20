@@ -1,6 +1,7 @@
 #include "World/Streaming/MissProbeHold.h"
 #include "Render/Camera/GpuPassRefreshPolicy.h"
 #include "World/Diagnostics/EnterLitDiagnostics.h"
+#include "World/Diagnostics/MeshRadiusDiagnostics.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "World/Mesh/Contracts/MeshApplyPolicy.h"
 #include "World/Streaming/AntiFlickerPolicy.h"
@@ -25,6 +26,7 @@
 #include "World/Streaming/SoftDeferEmptyPolicy.h"
 #include "World/Streaming/SoftDeferFramePolicy.h"
 #include "World/Streaming/StreamIngressPolicy.h"
+#include "World/Streaming/StreamingPressure.h"
 #include "World/Streaming/UnderfeetTelemetryPolicy.h"
 #include "World/Streaming/VisualObligationPolicy.h"
 #include "World/Streaming/VisualStagePolicy.h"
@@ -33,6 +35,8 @@
 #include <array>
 #include <cstdlib>
 #include <iostream>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace
@@ -53,6 +57,48 @@ void Expect(bool cond, const char *msg)
 
 int main()
 {
+  {
+    cutum::MeshRadiusDiagnostics bands;
+    bands.rd = 4;
+    bands.SetWitness(true, true, 4);
+    Expect(bands.witness_rd && !bands.witness_rd_plus_one && !bands.witness_unknown,
+           "RD edge is inside render distance");
+    bands.SetWitness(true, true, 5);
+    Expect(!bands.witness_rd && bands.witness_rd_plus_one && !bands.witness_unknown,
+           "RD+1 is the preload ring");
+    bands.SetWitness(true, false, 0);
+    Expect(!bands.witness_rd && !bands.witness_rd_plus_one && bands.witness_unknown,
+           "held miss without a witness does not imply a hole at the origin");
+    bands.SetWitness(true, true, 6);
+    Expect(bands.witness_unknown, "out-of-range witness has no band");
+    bands.SetWitness(false, true, 5);
+    Expect(!bands.witness_rd && !bands.witness_rd_plus_one && !bands.witness_unknown,
+           "inactive probe clears the witness");
+    struct Census
+    {
+      bool valid{true};
+      struct { int x{-1}, z{-2}; } focus;
+      int radius{5}, count{3};
+      std::unordered_set<uint64_t> unfinished_keys;
+      std::unordered_map<uint64_t, int> readiness_by_column;
+    } cache;
+    const auto key = [](int x, int z)
+    { return (uint64_t(uint32_t(x)) << 32) | uint32_t(z); };
+    cache.readiness_by_column = {{key(-5, -6), 1}, {key(-6, 3), 1}, {key(-1, -7), 2}};
+    for (const auto &entry : cache.readiness_by_column)
+      cache.unfinished_keys.insert(entry.first);
+    bands.Count(cache, -1, -2, 1, 2);
+    Expect(bands.census_valid && bands.missing_rd == 1 && bands.missing_rd_plus_one == 1 &&
+           bands.unfinished_rd == 1 && bands.unfinished_rd_plus_one == 2,
+           "Chebyshev corners and a different readiness class in the same census");
+    bands.Count(cache, 0, -2, 1, 2);
+    Expect(!bands.census_valid, "stale focus cannot certify an empty radius");
+    bands.Count(cache, -1, -2, 1, 3);
+    Expect(!bands.census_valid, "aggregate must match the census");
+    cache.readiness_by_column.erase(key(-5, -6));
+    bands.Count(cache, -1, -2, 1, 2);
+    Expect(!bands.census_valid, "partial classification is unknown");
+  }
   using cutum::ComputeMeshWorkAdmission;
   using cutum::IsMissFirstMeshClass;
   using cutum::IsNearFocusMissUrgent;
@@ -2283,8 +2329,14 @@ int main()
     Expect(cutum::DeferredRelightServiceRadius(2) == 4 &&
            cutum::DeferredRelightServiceRadius(4) == 4 &&
            cutum::DeferredRelightServiceRadius(5) == 5 &&
-           cutum::DeferredRelightServiceRadius(64) == 5,
-           "Deferred light retry adds at most one streaming rim");
+           cutum::DeferredRelightServiceRadius(7) == 7 &&
+           cutum::DeferredRelightServiceRadius(9) == 9 &&
+           cutum::DeferredRelightServiceRadius(64) == 64,
+           "Deferred light retry covers RD6/RD8 and their streaming rim");
+    Expect(!cutum::ShouldAdmitRelightFifoEnqueue(16, 8) &&
+               cutum::ShouldAdmitRelightFifoEnqueue(0, 8) &&
+               RelightMissPinMaxHoriz() == 4,
+           "RD8 retry still waits for FIFO room without expanding the miss pin");
     Expect(ShouldForceMissColumnFifoEnqueue(true, true, false),
            "Era40: force enqueue miss+pending even if not in FIFO");
     Expect(ShouldForceMissColumnFifoEnqueue(false, false, false, 12),
@@ -3703,6 +3755,17 @@ int main()
            "retain negative final slice");
     Expect(PendingBoundaryCaptureTop(-256, 95, 64, complete) == -33,
            "limit coverage probes on tall columns");
+    const auto proven_sky = [](int lo, int hi) { return lo >= 96 && hi <= 319; };
+    Expect(PendingBoundaryCaptureTop(-64, 319, 64, proven_sky, 95) == 95,
+           "a coalesced full column must reach the pending terrain below three sky bands");
+    const auto changed_sky = [](int lo, int hi) { return lo > 175 || hi < 175; };
+    Expect(PendingBoundaryCaptureTop(-64, 319, 64, changed_sky, 95) == 191,
+           "a changed sample above the pending range prevents skipping its band");
+    Expect(PendingBoundaryCaptureTop(-64, 319, 64, complete, -49) == -49,
+           "retain the final underground obligation even if covered");
+    const auto shore_surface = [](int lo, int) { return lo >= -48; };
+    Expect(PendingBoundaryCaptureTop(-64, 95, 64, shore_surface, -49) == -49,
+           "idle focus can re-create -64..95 without a boundary marker");
     using cutum::RelightConsumeSliceMs;
     using cutum::ShouldPrioritizeMeshDrainForTicketedConsume;
     using cutum::ShouldPrioritizeMeshScheduleForTicketedConsume;
@@ -4681,6 +4744,37 @@ int main()
            "underfeet keeps full sync R");
     Expect(SyncFocusRingRadiusUnderDebt(9, 0, false, 4, false, false) == 9,
            "calm keeps full sync R");
+  }
+
+  {
+    using namespace cutum;
+    using Level = StreamingPressureLevel;
+    StreamingPressureInput in;
+    StreamingPressureState state;
+    in.pending_light = PendingLightPressure(49, 46, 80);
+    AdvanceStreamingPressure(in, state);
+    Expect(state.level == Level::Red, "active backlog enters red");
+    in.pending_light = PendingLightPressure(49, 0, 80);
+    Expect(RawStreamingPressureLevel(in) == Level::Yellow,
+           "deferred-only backlog preserves background drain");
+    for (int i = 0; i < streaming_pressure::kLevelHoldFrames - 1; ++i)
+      AdvanceStreamingPressure(in, state);
+    in.frame_ms = 80;
+    AdvanceStreamingPressure(in, state);
+    Expect(state.level == Level::Red && state.deescalate_hold_frames == 1,
+           "isolated render hitch pauses recovery");
+    in.frame_ms = 20;
+    AdvanceStreamingPressure(in, state);
+    Expect(state.level == Level::Yellow, "leave red after 45 quiet frames");
+    in.pending_light = PendingLightPressure(80, 0, 80);
+    AdvanceStreamingPressure(in, state);
+    Expect(state.level == Level::Red, "global soft cap retains backpressure");
+    in.pending_light = 0;
+    AdvanceStreamingPressure(in, state);
+    in.stream_phase_ms = 61;
+    AdvanceStreamingPressure(in, state);
+    Expect(state.deescalate_hold_frames == streaming_pressure::kLevelHoldFrames,
+           "streaming overrun restarts the full hold");
   }
 
   if (gFails != 0)

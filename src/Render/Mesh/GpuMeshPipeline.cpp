@@ -9,6 +9,7 @@
 #include "Render/Mesh/GpuGreedyOpaqueEmit.h"
 #include "Render/Mesh/GpuPackedKickStorage.h"
 #include "Render/Backend/RenderBackendCaps.h"
+#include "Render/Backend/DesktopCompute.h"
 #include "Render/GlIncludes.h"
 #include "glog/logging.h"
 #include <array>
@@ -423,6 +424,10 @@ bool UGpuMeshPipeline::Init(uint32_t max_slots)
   (void)max_slots;
   return false;
 #else
+  // The cache can request packed extraction independently of the mesher.
+  // Never publish packed-only sections if the draw program is unavailable.
+  if (!CanUseDesktopPacked(GetActiveRenderBackendCaps()))
+    return false;
 #if defined(_WIN32)
   const auto current = wglGetCurrentContext();
   if (!current || (OwningContext && OwningContext != current))

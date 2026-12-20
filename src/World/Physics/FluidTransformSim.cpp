@@ -214,14 +214,13 @@ int LevelFromNeighbor(const FluidCellState &neighbor_state,
   return 0;
 }
 
-// A horizontal flow at its last level proposes max_level + 1. That
-// exhausted path cannot dry a permeable host still supplied from above.
-// With no valid upper input, keep the ordinary drainage decision.
+// A continuous drop sets the level inside a wet permeable block. Taking
+// the maximum with lateral flow lets two adjacent hosts increment each
+// other's level until exhaustion, reset to the drop and repeat forever.
+// Source rules still take precedence. Without a drop, drain as usual.
 int ResolveIncomingLevel(int incoming, int upper, int limit, bool waterlogged)
 {
-  return waterlogged && incoming > limit && upper > 0 && upper <= limit
-             ? upper
-             : incoming;
+  return waterlogged && upper > 0 && upper <= limit ? upper : incoming;
 }
 
 bool HorizontalSpreadAllowed(const UBlockWorld &blockWorld,

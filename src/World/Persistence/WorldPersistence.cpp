@@ -3048,7 +3048,7 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
     }
   }
 
-  int drained_bg = 0;
+  RelightCapturePass<glm::ivec2> capture_pass;
   int skipped_inflight = 0;
   const bool moving = world.GetLastMovementSpeed() >
                       world.ProceduralTemplate.MovementPrefetchThreshold;
@@ -3545,7 +3545,7 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
   const auto drain_loop_t0 = std::chrono::high_resolution_clock::now();
   auto drain_one = [&]()
   {
-    if (drained_bg >= bg_cap)
+    if (capture_pass.Captures() >= bg_cap || !capture_pass.CanContinue())
     {
       capture_telem.RelightCaptureStopReason = 3;
       return false;
@@ -3565,7 +3565,7 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
     // SoftDefer hole: async enqueue is cheap — always allow one even on hot
     // frames (startup wall 280–450 blocked @sync_skip and plated cold=6). Sync
     // Capture still skips when wall ≥ CaptureSyncSkipWallMs.
-    if (drained_bg == 0 && frame_ms_so_far >= capture_hot_skip_ms)
+    if (capture_pass.Captures() == 0 && frame_ms_so_far >= capture_hot_skip_ms)
     {
       const bool soft_defer_hole = visual_holes && focus_pending_mid;
       // Era40: miss rim (horiz<=4) also bypasses hot-frame Capture skip.
@@ -3623,7 +3623,8 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
         [&](glm::ivec2 key)
         {
           const glm::ivec2 column(FloorDiv(key.x, CHUNK_SIZE), FloorDiv(key.y, CHUNK_SIZE));
-          if (async_bg && world.IsAsyncRelightColumnInFlight(column))
+          if (capture_pass.Waiting(key) ||
+              (async_bg && world.IsAsyncRelightColumnInFlight(column)))
             return RelightQueueDecision::Wait;
           if (HasTerrainRelightCaptureInput(world, column, async_bg))
             return RelightQueueDecision::Capture;
@@ -3842,7 +3843,7 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
     const int vb_focus_n = world.GetPhysicsTelemetry().VisibleBlackFocusN;
     const auto &phys_miss = world.GetPhysicsTelemetry();
     static int telemetry_mismatch_frames = 0;
-    if (phys_miss.FocusMissingMesh > 0 && phys_miss.VisualHoles == 0 &&
+    if (phys_miss.FocusMissingMesh > 0 && phys_miss.NearMeshRepairPressure == 0 &&
         phys_miss.MissHoriz >= 3 && phys_miss.MissHoriz <= 4)
     {
       ++telemetry_mismatch_frames;
@@ -3853,7 +3854,7 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
     }
     const bool mismatch_finalize_kick =
         ShouldForceMissFinalizeOnTelemetryMismatch(
-            phys_miss.FocusMissingMesh > 0, phys_miss.VisualHoles > 0,
+            phys_miss.FocusMissingMesh > 0, phys_miss.NearMeshRepairPressure > 0,
             phys_miss.MissHoriz, telemetry_mismatch_frames) ||
         ShouldForceMissFinalizeOnStandWitnessStuck(
             !moving, phys_miss.FocusMissingMesh > 0,
@@ -3873,14 +3874,17 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
         band_cy > 0 && !miss_finalize_band)
     {
       const int band_h = band_cy * CHUNK_SIZE;
-      if (!moving && exact_boundary_dependency_band &&
-          world.IsPendingLightBeforeMesh(ground_xz))
+      // Idle focus requests can rebuild the same full band every tick,
+      // even without a boundary marker. Resume below proven slices for
+      // either producer, or the lower pending sections never get a turn.
+      if (const auto pending = world.PendingLightBeforeMesh.find(ground_xz);
+          !moving && pending != world.PendingLightBeforeMesh.end())
       {
         relight_max = cutum::PendingBoundaryCaptureTop(
             relight_min, relight_max, band_h, [&](int low, int high)
             {
               return world.HasCurrentColumnLightCoverage(ground_xz, low, high);
-            });
+            }, pending->second.max_y);
       }
       const int span = relight_max - relight_min;
       if (span > band_h)
@@ -4038,8 +4042,11 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
     {
       world.RelightTerrainColumn(col.x, col.y, relight_min, relight_max, false);
     }
+    // Enqueue also accepts an unchanged transient calculation or an
+    // already deferred request without starting an asynchronous job.
+    const bool submitted = !async_bg || world.IsAsyncRelightColumnInFlight(ground_xz);
     retire_boundary_capture();
-    if (finalize_gate)
+    if (submitted && finalize_gate)
     {
       // Only unfinished light work can benefit from this short retry delay.
       const auto owner = world.PendingLightBeforeMesh.find(ground_xz);
@@ -4112,7 +4119,7 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
         std::chrono::duration<double, std::milli>(
             std::chrono::high_resolution_clock::now() - capture_t0)
             .count();
-    ++drained_bg;
+    capture_pass.Record(col, submitted);
     capture_telem.RelightCaptureStopReason = 10;
     // One expensive Capture consumes the frame budget — stop the loop.
     if (capture_ms >= capture_drain_budget_ms)
@@ -4124,7 +4131,7 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
   while (drain_one())
   {
   }
-  log_capture_state("end", bg_cap, drained_bg);
+  log_capture_state("end", bg_cap, capture_pass.Captures());
   harvest_fifo_overflow();
 }
 

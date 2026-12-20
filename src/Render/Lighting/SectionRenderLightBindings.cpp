@@ -7,6 +7,24 @@ namespace cutum
 namespace
 {
 std::optional<glm::ivec3> SectionOrigin(glm::ivec3 coord);
+
+// Only isolate foreign errors at the lease boundary. The atlas and table
+// still validate their own GL operations before publishing a handle.
+// Bound the drain so a lost context cannot hang the render thread.
+bool BeginBindingOperation()
+{
+  for (int i = 0; i < 16; ++i)
+  {
+    const GLenum error = glGetError();
+    if (error == GL_NO_ERROR)
+      return true;
+#ifdef GL_CONTEXT_LOST
+    if (error == GL_CONTEXT_LOST)
+      return false;
+#endif
+  }
+  return false;
+}
 }
 struct SectionRenderLightBindings::State
 {
@@ -77,7 +95,7 @@ struct SectionRenderLightBindings::Entry final : SectionRenderLightBinding
       return true;
     }
     const auto origin = SectionOrigin(GeometryInputs().coord);
-    if (!origin || glGetError() != GL_NO_ERROR)
+    if (!origin || !BeginBindingOperation())
       return false;
     if (!handle.valid ||
         !owner->table.Replace(handle,
@@ -108,7 +126,7 @@ bool SectionRenderLightBindings::BeginWorld(
     uint32_t binding_limit, size_t atlas_bytes, uint32_t page_limit,
     bool enable_ordered_fallback)
 {
-  if (!world_epoch || !world_geometry_identity)
+  if (!world_epoch || !world_geometry_identity || !BeginBindingOperation())
     return false;
   Reset();
   auto state = std::make_shared<State>();
@@ -184,9 +202,7 @@ SectionRenderLightBindings::Prepare(uint64_t source_world_epoch,
       !light.MatchesGeometry(geometry) || !light.Volume())
     return {};
   const auto origin = SectionOrigin(geometry.coord);
-  if (!origin)
-    return {};
-  if (glGetError() != GL_NO_ERROR)
+  if (!origin || !BeginBindingOperation())
     return {};
   auto handle = Current->table.Create(
       {source_world_epoch, light.FieldIncarnation(), light.FieldRevision()},
@@ -237,7 +253,7 @@ std::optional<std::array<uint32_t, 4>> SectionRenderLightBindings::PrepareDraw(
   if (IsResident(binding))
     return entry->ShaderWords();
   const auto origin = SectionOrigin(entry->GeometryInputs().coord);
-  if (!Current->ordered_fallback || !origin)
+  if (!Current->ordered_fallback || !origin || !BeginBindingOperation())
     return std::nullopt;
   const auto &light = entry->LightSnapshot();
   // A deferred stable handle may regain a page after retired work completes.

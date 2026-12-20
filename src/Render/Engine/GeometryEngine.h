@@ -416,6 +416,8 @@ private:
   glm::ivec2 CachedOpaqueCullFocusXZ{0};
   bool CachedOpaqueCullFocusValid{false};
   uint32_t OpaqueCullFrameParity{0};
+  uint64_t CachedOpaqueCmdTotal{0};
+  uint64_t CachedOpaqueAabbWouldOn{0};
   uint64_t CachedOpaqueCmdOn{0};
   uint64_t CachedOpaqueCmdOnPrev{0};
   bool CachedOpaqueCmdOnValid{false};

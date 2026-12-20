@@ -1649,6 +1649,39 @@ static void TestCrossChunkTreeConflictStable(cutum::UBlockRegistry &registry)
                         rightThenLeft.GetBlock(overlap) == trunk,
                     kTestName,
                     "cross-chunk procedural tree overlap resolves identically");
+
+  // A saved neighbor owns its empty cells too. The generator can finish
+  // before the disk worker, or after the player has edited the resident tree.
+  cutum::UBlockWorld saved;
+  const glm::ivec3 diskColumn(-6, 0, -6);
+  const glm::ivec3 edge(-93, 72, -96);
+  const glm::ivec3 own(-93, 72, -97);
+  const glm::ivec3 fresh(-97, 72, -97);
+  saved.SetSavedColumnQuery([](const void *context, glm::ivec3 column) {
+    return column == *static_cast<const glm::ivec3 *>(context);
+  }, &diskColumn);
+  cutum::UChunkBuffer tree;
+  tree.SetWorldGenOwnerChunk({-6, 0, -7}, registry, ranks);
+  tree.SetBlock(edge, trunk);
+  tree.SetBlock(own, trunk);
+  tree.SetBlock(fresh, leaves);
+  tree.ApplyTo(saved);
+  FluidTest::Expect(!saved.GetChunkManager().HasChunk({-6, 4, -6}) &&
+                        saved.GetBlock(own) == trunk && saved.GetBlock(fresh) == leaves,
+                    kTestName, "a saved neighbor stays unallocated while fresh neighbors receive foliage");
+  saved.SetBlock(edge, leaves);
+  tree.ApplyTo(saved);
+  FluidTest::Expect(saved.GetBlock(edge) == leaves, kTestName,
+                    "saved foliage survives a later higher-ranked cross-column write");
+  saved.SetSavedColumnQuery(nullptr, nullptr);
+  tree.ApplyTo(saved);
+  FluidTest::Expect(saved.GetBlock(edge) == trunk, kTestName,
+                    "the next apply rechecks ownership of each neighbor");
+  saved.SetBlock(edge, leaves);
+  saved.GetChunkManager().MarkTerrainColumnReadUnresolved(diskColumn);
+  tree.ApplyTo(saved);
+  FluidTest::Expect(saved.GetBlock(edge) == leaves, kTestName,
+                    "unresolved disk reads still exclude procedural writes");
 }
 
 static void

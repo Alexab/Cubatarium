@@ -15,10 +15,16 @@ namespace cutum
 // Bound proof checks and always leave a real capture for finalization.
 template <class Covered>
 inline int PendingBoundaryCaptureTop(int bottom, int top, int height,
-                                     Covered covered)
+                                     Covered covered, int pending_top = INT32_MAX)
 {
   if (height <= 0)
     return top;
+  // A full-height coalesce can repeatedly restore more than two completed
+  // bands. The pending envelope is only a hint. Prove the entire skipped
+  // interval against current inputs, including any newly requested samples.
+  if (pending_top >= bottom && int64_t(top) - pending_top > 2LL * height &&
+      covered(pending_top + 1, top))
+    top = pending_top;
   for (int i = 0; i < 2 && top - bottom > height; ++i)
   {
     if (!covered(top - height + 1, top))
@@ -280,11 +286,12 @@ inline int RelightMissPinMaxHoriz(int ring = kVisualStageLitDrawableHoriz)
   return ring;
 }
 
-// Permit retry on the first streaming rim without expanding the miss pin.
+// Deferred work must be retried across the full streaming focus (RD+1).
+// Otherwise entry can wait forever on a visible column outside the fixed
+// miss pin even after the FIFO has drained. Keep near priority independent.
 inline int DeferredRelightServiceRadius(int focus_radius)
 {
-  const int pin = RelightMissPinMaxHoriz();
-  return pin + (focus_radius > pin ? 1 : 0);
+  return std::max(RelightMissPinMaxHoriz(), focus_radius);
 }
 
 /// P1: far FIFO overflow must not pop the pinned miss / PromoteRelightHold key.

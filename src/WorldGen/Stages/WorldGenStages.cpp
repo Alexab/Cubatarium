@@ -56,30 +56,60 @@ bool AllowsAquiferWater(const UAquiferSampler *sampler, glm::ivec3 pos,
   return sampler->SampleAt(pos.x, pos.y, pos.z).Fluid == AquiferFluid::Water;
 }
 
-/// Highest liquid block in the chunk within the above-sea band. Valleys
-/// (rivers) may carry water up to sea+24 and lakes sit above sea too — the
-/// seal passes historically stopped at sea and left those bodies unprotected
-/// (water audit A-3). Bounded scan window keeps this cheap.
-int HighestFluidTopInChunk(const WorldGenContext &ctx, int base_x, int base_z)
+// A river may run several blocks above the ocean in the same chunk. Only
+// close gaps directly under that water. A six-neighbour flood up to the
+// highest river cell would create sources above the entire lower shoreline.
+int SealUnderElevatedWater(WorldGenContext &ctx, int base_x, int base_z)
 {
-  constexpr int kMaxAboveSea = 25; // valleys max_water_elevation_above_sea=24
+  constexpr int kMaxAboveSea = 25;
   const int sea = ctx.Settings.SeaLevel;
   const int top = std::min(ctx.Settings.MaxHeight - 1, sea + kMaxAboveSea);
+  const auto *definitions = ctx.Registry.GetDefinitions();
+  if (!definitions || ctx.Blocks.Water == BLOCK_AIR)
+    return 0;
+  const auto &chunks = ctx.World.GetChunkManager();
+  std::array<bool, CHUNK_SIZE * CHUNK_SIZE> covered{};
+  int filled = 0;
   for (int y = top; y > sea; --y)
   {
-    for (int z = base_z; z < base_z + CHUNK_SIZE; ++z)
+    const auto coord = UChunkManager::WorldToChunk({base_x, y, base_z});
+    const UChunk *chunk = chunks.GetChunk(coord);
+    if (!chunk)
     {
-      for (int x = base_x; x < base_x + CHUNK_SIZE; ++x)
+      covered.fill(false);
+      continue;
+    }
+    const int ly = y - coord.y * CHUNK_SIZE;
+    for (int z = 0; z < CHUNK_SIZE; ++z)
+    {
+      for (int x = 0; x < CHUNK_SIZE; ++x)
       {
-        const BlockId id = ctx.World.GetBlock(glm::ivec3(x, y, z));
-        if (id != BLOCK_AIR && ctx.Registry.IsLiquid(id))
+        bool &wet = covered[z * CHUNK_SIZE + x];
+        const BlockId id = chunk->GetBlockLocal({x, ly, z});
+        if (id == ctx.Blocks.Water)
         {
-          return y;
+          wet = true;
+          continue;
         }
+        if (!wet)
+          continue;
+        const glm::ivec3 pos(base_x + x, y, base_z + z);
+        if (id != BLOCK_AIR && !ctx.Registry.IsFluidPermeable(id))
+        {
+          wet = false;
+          continue;
+        }
+        if (id != BLOCK_AIR && PackFluidCellState(ctx.World.GetFluidState(pos)) != 0)
+          continue;
+        UFluidSpreadSystem::ApplyFluidFill(ctx.World, *definitions, pos,
+                                           ctx.Blocks.Water, FluidCellState::Source());
+        ++filled;
       }
     }
   }
-  return sea;
+  if (filled)
+    ctx.AccumulateDirtyColumn(sea + 1, top);
+  return filled;
 }
 
 BlockId ResolveGeologyBlock(WorldGenContext &ctx, const char *name)
@@ -448,25 +478,21 @@ bool SealFluidPocketsInChunk(WorldGenContext &ctx, int base_x, int base_z,
     options.allow_air_fill = [&aquifer_sampler, sea](glm::ivec3 pos)
     { return AllowsAquiferWater(&*aquifer_sampler, pos, sea); };
   }
-  // W5.2 (water audit A-3): rivers (up to sea+24) and lakes sit above sea
-  // with no seal at all — a cave piercing their floor left hanging water
-  // over air. Extend the flood ceiling to the chunk's highest fluid.
-  const int seal_top =
-      std::max(sea, HighestFluidTopInChunk(ctx, base_x, base_z));
+  const int elevated = SealUnderElevatedWater(ctx, base_x, base_z);
   const int filled = UFluidSpreadSystem::FloodWetPocketsInBox(
       ctx.World, *definitions,
       glm::ivec3(base_x, ctx.Settings.MinHeight, base_z),
-      glm::ivec3(base_x + CHUNK_SIZE - 1, seal_top, base_z + CHUNK_SIZE - 1),
+      glm::ivec3(base_x + CHUNK_SIZE - 1, sea, base_z + CHUNK_SIZE - 1),
       options);
   if (out_voxels_filled)
   {
-    *out_voxels_filled = filled;
+    *out_voxels_filled = filled + elevated;
   }
   if (filled > 0)
   {
-    ctx.AccumulateDirtyColumn(ctx.Settings.MinHeight, seal_top);
+    ctx.AccumulateDirtyColumn(ctx.Settings.MinHeight, sea);
   }
-  return filled > 0;
+  return filled > 0 || elevated > 0;
 }
 
 namespace
@@ -516,10 +542,7 @@ bool SealShoreAirAdjacencyInChunk(WorldGenContext &ctx, int base_x, int base_z)
   const BlockId water = ctx.Blocks.Water;
   const std::optional<UAquiferSampler> aquifer_sampler =
       MakeAquiferSealSampler(ctx);
-  // W5.2 (A-3): shore air sealing extends to above-sea rivers/lakes, not
-  // just the ocean band.
-  const int seal_top =
-      std::max(sea, HighestFluidTopInChunk(ctx, base_x, base_z));
+  const bool elevated = SealUnderElevatedWater(ctx, base_x, base_z) > 0;
   // Committed maintenance may touch resident AIR, never invent geometry in
   // an unloaded neighbor. Such a ghost slice can later classify a saved
   // column as incomplete and purge its terrain and light receipts.
@@ -533,7 +556,7 @@ bool SealShoreAirAdjacencyInChunk(WorldGenContext &ctx, int base_x, int base_z)
   for (int pass = 0; pass < 2; ++pass)
   {
     bool changed = false;
-    for (int y = ctx.Settings.MinHeight; y <= seal_top; ++y)
+    for (int y = ctx.Settings.MinHeight; y <= sea; ++y)
     {
       const int cy = UChunkManager::WorldToChunk({base_x, y, base_z}).y;
       if (resident_cy != cy)
@@ -600,9 +623,9 @@ bool SealShoreAirAdjacencyInChunk(WorldGenContext &ctx, int base_x, int base_z)
   }
   if (any)
   {
-    ctx.AccumulateDirtyColumn(ctx.Settings.MinHeight, seal_top);
+    ctx.AccumulateDirtyColumn(ctx.Settings.MinHeight, sea);
   }
-  return any;
+  return any || elevated;
 }
 
 } // namespace

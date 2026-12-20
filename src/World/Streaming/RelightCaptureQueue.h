@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <cstddef>
 #include <deque>
 #include <optional>
@@ -8,6 +9,33 @@
 namespace cutum
 {
 enum class RelightQueueDecision { Capture, Wait, Retire };
+
+// A transient result can be current for its incomplete input set. A retry
+// then launches no work, but can immediately requeue its own vertical tail.
+// Visit such a column only once per drain, with a fixed limit on extra probes.
+template <typename Key> class RelightCapturePass
+{
+public:
+  bool Waiting(const Key &key) const
+  {
+    return std::find(waiting.begin(), waiting.begin() + count, key) !=
+           waiting.begin() + count;
+  }
+  bool CanContinue() const { return count < waiting.size(); }
+  void Record(const Key &key, bool submitted)
+  {
+    if (submitted)
+      ++captures;
+    else if (CanContinue())
+      waiting[count++] = key;
+  }
+  int Captures() const { return captures; }
+
+private:
+  std::array<Key, 8> waiting{};
+  std::size_t count{0};
+  int captures{0};
+};
 
 // Running columns retain their queue obligations but cannot monopolize the
 // capture lane. Each lane gets a bounded scan, including when priority is busy.

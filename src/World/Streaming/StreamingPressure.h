@@ -19,6 +19,7 @@ enum class StreamingPressureLevel : int
 struct StreamingPressureInput
 {
   int pending_light{0};
+  int pending_light_total{0};
   int dirty{0};
   double frame_ms{0.0};
   /// FP5: world streaming phase wall (producer backpressure when >1.5× budget).
@@ -42,6 +43,7 @@ struct StreamingPressureState
 struct StreamingPressureCaps
 {
   StreamingPressureLevel level{StreamingPressureLevel::Green};
+  int pending_light_pressure{0};
   /// When false, fly MaxLoadOps/commits stay at base (no boost).
   bool allow_fly_load_boost{true};
   bool allow_prefetch{true};
@@ -63,6 +65,8 @@ inline constexpr int kEnterDirtyYellow = 420;
 inline constexpr int kEnterDirtyRed = 900;
 inline constexpr double kEnterWallYellowMs = 20.0;
 inline constexpr double kEnterWallRedMs = 40.0;
+inline constexpr double kStreamPhaseYellowMs = 36.0; // 1.5 × 24 ms
+inline constexpr double kStreamPhaseRedMs = 60.0;
 
 // Exit thresholds (must be at/below to de-escalate) + hold.
 inline constexpr int kExitPendingYellow = 8;
@@ -78,13 +82,22 @@ inline constexpr int kLevelHoldFrames = 45;
 inline constexpr int kFocusModeHoldFrames = 45;
 } // namespace streaming_pressure
 
+// The deferred FIFO can contain columns outside the relight service radius.
+// Those cannot drain here. Keep a producer limit at the global soft cap and
+// retain Yellow for a large remote backlog, without pinning admission at Red.
+inline int PendingLightPressure(int total, int serviceable, int soft_cap)
+{
+  using namespace streaming_pressure;
+  if (soft_cap > 0 && total >= soft_cap)
+    return total;
+  return std::max(serviceable, std::min(total, kExitPendingRed));
+}
+
 inline StreamingPressureLevel
 RawStreamingPressureLevel(const StreamingPressureInput &in)
 {
   using namespace streaming_pressure;
   // FP5: stream phase overrun → escalate (producer backpressure).
-  constexpr double kStreamPhaseYellowMs = 36.0; // 1.5 × 24ms frame budget
-  constexpr double kStreamPhaseRedMs = 60.0;
   if (in.stream_phase_ms > kStreamPhaseRedMs)
   {
     return StreamingPressureLevel::Red;
@@ -121,10 +134,8 @@ inline bool CanExitTo(StreamingPressureLevel target,
   return true;
 }
 
-/// Update hysteresis state and produce admission caps for this frame.
-inline StreamingPressureCaps
-EvaluateStreamingPressure(const StreamingPressureInput &in,
-                          StreamingPressureState &state)
+inline void AdvanceStreamingPressure(const StreamingPressureInput &in,
+                                     StreamingPressureState &state)
 {
   using namespace streaming_pressure;
   const StreamingPressureLevel raw = RawStreamingPressureLevel(in);
@@ -150,7 +161,11 @@ EvaluateStreamingPressure(const StreamingPressureInput &in,
         state.deescalate_hold_frames = kLevelHoldFrames;
       }
     }
-    else
+    // A render-only hitch cannot enter Red. Pause recovery on such a
+    // frame, but restart the full hold for real queue or streaming pressure.
+    else if (step_down != StreamingPressureLevel::Yellow ||
+             in.pending_light > kExitPendingRed || in.dirty > kExitDirtyRed ||
+             in.stream_phase_ms > kStreamPhaseYellowMs)
     {
       state.deescalate_hold_frames = kLevelHoldFrames;
     }
@@ -159,6 +174,16 @@ EvaluateStreamingPressure(const StreamingPressureInput &in,
   {
     state.deescalate_hold_frames = kLevelHoldFrames;
   }
+}
+
+/// Update hysteresis state and produce admission caps for this frame.
+inline StreamingPressureCaps
+EvaluateStreamingPressure(const StreamingPressureInput &in,
+                          StreamingPressureState &state)
+{
+  using namespace streaming_pressure;
+  AdvanceStreamingPressure(in, state);
+  const int backlog = std::max(in.pending_light, in.pending_light_total);
 
   if (in.visual_holes || in.underfeet_need)
   {
@@ -171,6 +196,7 @@ EvaluateStreamingPressure(const StreamingPressureInput &in,
 
   StreamingPressureCaps caps;
   caps.level = state.level;
+  caps.pending_light_pressure = in.pending_light;
   caps.focus_pressure_mode = in.visual_holes || in.underfeet_need ||
                              state.focus_mode_hold_frames > 0;
 
@@ -192,7 +218,7 @@ EvaluateStreamingPressure(const StreamingPressureInput &in,
     caps.max_commits_cap = -1;
     caps.recover_n_cap = (in.dirty > 800) ? 4 : 8;
     caps.mesh_fly_cap = URuntimeTuning::Get().MeshFlyCapYellow;
-    caps.bg_budget_floor = std::min(16, std::max(4, in.pending_light / 2));
+    caps.bg_budget_floor = std::min(16, std::max(4, backlog / 2));
     break;
   case StreamingPressureLevel::Red:
     caps.allow_fly_load_boost = false;
@@ -201,7 +227,7 @@ EvaluateStreamingPressure(const StreamingPressureInput &in,
     caps.max_commits_cap = 1;
     caps.recover_n_cap = (in.dirty > 800) ? 2 : 4;
     caps.mesh_fly_cap = URuntimeTuning::Get().MeshFlyCapRed;
-    caps.bg_budget_floor = std::min(32, std::max(12, in.pending_light / 2));
+    caps.bg_budget_floor = std::min(32, std::max(12, backlog / 2));
     // Visual holes under Red: feed focus hard — westbound cruise hit Red at
     // pending~27 and starved load (holes latched for the whole flight).
     if (in.visual_holes || in.underfeet_need)

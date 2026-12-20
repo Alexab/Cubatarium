@@ -6426,6 +6426,12 @@ void UChunkMeshCache::RebuildFlatCrossInstances(const Frustum *frustum,
                                                 float maxCullDistance)
 {
   const bool horizontal_cull = UseHorizontalCullDistance();
+  // Flatten installed artifacts, not queued replacements. A pending
+  // revision for one section must never veto another section's plants.
+  // Validate contributors against their own publication, including the
+  // retained predecessor while the next revision is in flight.
+  auto *demand = kChunkDemandShadow() ? &GetRenderDemandStore() : nullptr;
+  bool retry = false;
   const auto merge_from_cache = [&](const Frustum *cull_frustum,
                                     const glm::vec3 *cull_camera,
                                     float cull_distance)
@@ -6438,6 +6444,32 @@ void UChunkMeshCache::RebuildFlatCrossInstances(const Frustum *frustum,
                               entry.first, horizontal_cull))
       {
         continue;
+      }
+      const auto &mesh = entry.second;
+      if (!HasCrossInstances(mesh.crossCenters))
+        continue;
+      const auto &got = mesh.PublishRevs;
+      if (demand && got.geom_rev != 0)
+      {
+        if (const auto *rec = demand->Find(entry.first))
+        {
+          // A newly tracked section may only have a requested revision.
+          // Once published, compare the installed geometry and light as
+          // one pair. Never mix a pending light revision with live geometry.
+          const bool published = rec->published_geom_rev != 0;
+          const auto geom = published ? rec->published_geom_rev : rec->desired_geom_rev;
+          const auto light = published ? rec->published_light_rev : rec->desired_light_rev;
+          const auto validation = ValidateCrossOrShellPublication(
+              got.geom_rev, got.light_rev, /*light_valid=*/true,
+              geom ? geom : got.geom_rev, light ? light : got.light_rev);
+          if (!PublicationCandidateAccepted(validation))
+          {
+            NotePublicationRejectClass(validation, PubRejectLightInvalidN,
+                                       PubRejectSourceMismatchN, PubRejectOtherN);
+            retry = true;
+            continue;
+          }
+        }
       }
       for (const auto &pair : entry.second.crossCenters)
       {
@@ -6457,54 +6489,14 @@ void UChunkMeshCache::RebuildFlatCrossInstances(const Frustum *frustum,
 
   std::unordered_map<BlockId, CrossInstanceBatch> merged =
       merge_from_cache(frustum, cameraPos, maxCullDistance);
-  if (frustum && cameraPos && merged.empty() && !GreedyCache.empty() &&
+  if (!retry && frustum && cameraPos && merged.empty() && !GreedyCache.empty() &&
       (CrossBatchesDirty || CrossBatches.empty()))
   {
     merged = merge_from_cache(nullptr, nullptr, 0.0f);
   }
-  else if (frustum && cameraPos && merged.empty() && !GreedyCache.empty())
+  else if (!retry && frustum && cameraPos && merged.empty() && !GreedyCache.empty())
   {
     return;
-  }
-  // A28 T3 / A32 S3: provenance gate BEFORE mutating CrossBatches.
-  // A34/A35: do not map dark→LightInvalid; do not compare MeshedLightRevision
-  // vs PublishRevs.light_rev (observational lag → SourceMismatch storm).
-  if (!GreedyCache.empty())
-  {
-    const auto &sample_kv = *GreedyCache.begin();
-    const auto &sample = sample_kv.second;
-    if (sample.PublishRevs.geom_rev != 0)
-    {
-      uint64_t exp_g = sample.PublishRevs.geom_rev;
-      uint64_t exp_l = sample.PublishRevs.light_rev;
-      // A39 P5: expected = live demand desire when present (≠ tautology on
-      // got).
-      if (kChunkDemandShadow())
-      {
-        UChunkRenderDemandStore &demand = GetRenderDemandStore();
-        if (const ChunkRenderDemandRecord *rec = demand.Find(sample_kv.first))
-        {
-          if (rec->desired_geom_rev != 0)
-          {
-            exp_g = rec->desired_geom_rev;
-          }
-          if (rec->desired_light_rev != 0)
-          {
-            exp_l = rec->desired_light_rev;
-          }
-        }
-      }
-      const PublicationValidation xv = ValidateCrossOrShellPublication(
-          sample.PublishRevs.geom_rev, sample.PublishRevs.light_rev,
-          /*light_valid=*/true, exp_g, exp_l);
-      if (!PublicationCandidateAccepted(xv))
-      {
-        NotePublicationRejectClass(xv, PubRejectLightInvalidN,
-                                   PubRejectSourceMismatchN, PubRejectOtherN);
-        CrossBatchesDirty = true;
-        return;
-      }
-    }
   }
   CrossBatches.clear();
   CrossBatches.reserve(merged.size());
@@ -6512,7 +6504,7 @@ void UChunkMeshCache::RebuildFlatCrossInstances(const Frustum *frustum,
   {
     CrossBatches.push_back(std::move(pair.second));
   }
-  CrossBatchesDirty = false;
+  CrossBatchesDirty = retry;
 }
 void UChunkMeshCache::RebuildGreedyVisibleForCull(const Frustum *frustum,
                                                   const glm::vec3 *camera_pos,
@@ -6622,6 +6614,11 @@ void UChunkMeshCache::UpdateVisibleInstances(const Frustum &frustum,
   }
   if (Render.GreedyMeshing)
   {
+    // A retry can replace a subset without changing the camera, mesh
+    // revision or number of ready instances. Invalidate the GPU selection
+    // even when the ordinary greedy pass did not advance its cull key.
+    if (needs_cross_rebuild && !needs_greedy_rebuild && CrossBatchesDirty)
+      ++CullRevision;
     if (Render.FrustumCulling)
     {
       if (needs_greedy_rebuild)

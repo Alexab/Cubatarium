@@ -1,4 +1,5 @@
 #include "Render/Backend/RenderBackendCaps.h"
+#include "Render/Backend/DesktopCompute.h"
 #include "Render/Backend/RenderBackendFactory.h"
 
 #include <cstdlib>
@@ -46,6 +47,28 @@ int main()
   using cutum::RenderBackendSelection;
   using cutum::RenderPlatformKind;
   using cutum::URenderBackendFactory;
+
+  {
+    Expect(!cutum::SupportsDesktopCompute(3, 3) &&
+               !cutum::SupportsDesktopCompute(4, 2) &&
+               cutum::SupportsDesktopCompute(4, 3) &&
+               cutum::SupportsDesktopCompute(4, 6),
+           "desktop compute requires the GLSL 430 context");
+    RenderBackendCaps caps;
+    caps.HasCompute = caps.HasSsbo = caps.HasMultiDrawIndirect = true;
+    Expect(cutum::CanUseDesktopPacked(caps), "normal desktop packed path");
+    caps.ForceCpuBackends = true;
+    const auto selected = URenderBackendFactory::Select(caps);
+    Expect(!cutum::CanUseDesktopPacked(caps) &&
+               selected.Mesher == MesherBackendKind::CpuGreedy &&
+               selected.Cull == CullBackendKind::CpuFrustum &&
+               selected.Store == MeshStoreBackendKind::CpuStaging,
+           "CPU fallback also prevents packed-only mesh publication");
+    caps.ForceCpuBackends = false;
+    caps.HasCompute = false;
+    Expect(!cutum::CanUseDesktopPacked(caps),
+           "SSBO support alone cannot enable packed extraction");
+  }
 
   {
     CpuOverrideScope restore;

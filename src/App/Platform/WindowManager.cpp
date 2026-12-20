@@ -1,3 +1,5 @@
+#include <string_view>
+
 #include "App/Diagnostics/DiagnosticCameraStep.h"
 #include "App/Platform/WindowManager.h"
 #include "App/Platform/FlightCaptureGpuCheckpoint.h"
@@ -816,14 +818,13 @@ bool UWindowManager::Initialize(int width, int height, const char *title,
   const bool coordinator_gpu_qa = writer_path && *writer_path && writer_case &&
       std::string(writer_case) == "coordinator-O37";
 
-  auto createWindow = [&](bool multisample) -> GLFWwindow *
+  auto createWindow = [&](int major, bool multisample) -> GLFWwindow *
   {
     glfwDefaultWindowHints();
     glfwWindowHint(GLFW_VISIBLE, visible ? GLFW_TRUE : GLFW_FALSE);
-    // A resizable decorated window may be clamped to the desktop work area.
-    // Only the hidden QHD flight requires an oversized fixed client surface.
-    if (const char *trace = std::getenv("CUBA_FLIGHT_QHD_REPORT");
-        !visible && trace && *trace && width == 2560 && height == 1440)
+    // Windows clamps decorated windows to the session desktop, even when
+    // hidden. Both flight sizes need the requested framebuffer for comparisons.
+    if (!visible && title && std::string_view(title) == "flight-sim")
     {
       glfwWindowHint(GLFW_DECORATED, GLFW_FALSE);
       glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
@@ -832,7 +833,7 @@ bool UWindowManager::Initialize(int width, int height, const char *title,
     {
       glfwWindowHint(GLFW_FOCUS_ON_SHOW, GLFW_TRUE);
     }
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, coordinator_gpu_qa ? 4 : 3);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, major);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     if (multisample)
@@ -852,12 +853,17 @@ bool UWindowManager::Initialize(int width, int height, const char *title,
   // Prefer no MSAA: Wall≪Sim cases are often GPU/present bound; 4x MSAA
   // inflates fragment cost. Config msaa_samples>0 can request MSAA later only
   // at recreate (not supported yet) — create without MSAA by default.
-  Window = createWindow(false);
+  // Ask for the version used by the desktop compute programs. A 3.3
+  // request can return exactly 3.3 even on a modern graphics driver.
+  Window = createWindow(4, false);
   if (!Window)
+    Window = createWindow(4, true);
+  if (!Window && !coordinator_gpu_qa)
   {
-    CubatariumLogInfo("Window",
-                      "OpenGL window without MSAA failed, retrying with MSAA");
-    Window = createWindow(true);
+    CubatariumLogInfo("Window", "OpenGL 4.3 unavailable, retrying with 3.3 Core");
+    Window = createWindow(3, false);
+    if (!Window)
+      Window = createWindow(3, true);
   }
   if (!Window)
   {
@@ -1519,6 +1525,8 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
           if (observe_route)
           {
             row["route"] = {{"holes", pt.VisualHoles}, {"missing", pt.FocusMissingMesh},
+                {"hole_section", {pt.VisualHoleCx, pt.VisualHoleCy, pt.VisualHoleCz}},
+                {"near_mesh_repair_pressure", pt.NearMeshRepairPressure},
                 {"section", {pt.MissCx, pt.MissCy, pt.MissCz}}, {"distance", pt.MissHoriz},
                 {"stage", pt.FocusMissColumnJobStage}, {"dirty", pt.FocusMissMeshDirty},
                 {"building", pt.FocusMissBuildInFlight}, {"pending_upload", pt.FocusMissPendingGpuApply},
@@ -1663,7 +1671,8 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
             itemField->Frame.StreamingFrameEpoch == World->GetStreamingFrameEpoch())
           itemPhase = itemField->Phase(itemField->Frame.OwnSample, itemField->Frame.SampleCell);
         const bool periodic = capture_now >= next_capture ||
-            (observe_route && World->GetPhysicsTelemetry().VisualHoles > 0);
+            (observe_route && (World->GetPhysicsTelemetry().VisualHoles > 0 ||
+                               World->GetPhysicsTelemetry().NearMeshRepairPressure > 0));
         if (PendingDiagnosticCapture || itemPhase || periodic)
         {
           if (PendingDiagnosticCapture || periodic)

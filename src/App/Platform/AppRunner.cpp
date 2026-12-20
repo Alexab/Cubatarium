@@ -2160,7 +2160,8 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
       glm::vec3 eye;
       double physics, move, block, drain, stream, mesh, render;
       flight_timing::BlockPhases phases;
-      int blocked, missing, distance, holes, pending, underfeet;
+      int blocked, missing, distance, holes, pending, underfeet, repair_pressure;
+      MeshRadiusDiagnostics mesh_radii;
     };
     flight_timing::Scope timing_scope(record_timing);
     std::vector<FlightInterval> intervals;
@@ -2787,7 +2788,8 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                       t.PhysicsStepMs, t.MovementStepMs, t.BlockStepMs, t.DrainStepMs,
                       t.WorldStreamingPhaseMs, t.MeshEmergeMs, world->GetLastRenderTotalMs(),
                       timing_scope.phases, t.CameraMoveBlockedSubsteps, t.FocusMissingMesh,
-                      t.MissHoriz, t.VisualHoles, t.PendingLightFocus, t.UnderfeetHasMesh});
+                      t.MissHoriz, t.VisualHoles, t.PendingLightFocus, t.UnderfeetHasMesh,
+                      t.NearMeshRepairPressure, t.MeshRadii});
                 }
                 timing_scope.phases = {};
                 previous_forward = false;
@@ -3554,6 +3556,10 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
              "visual_ms,edits,columns,reused,sky_rows,blocked,missing,distance,holes,pending,underfeet";
       for (const auto name : flight_timing::LightOriginNames)
         out << ",light_" << name << "_calls,light_" << name << "_ms";
+      out << ",near_mesh_repair_pressure,mesh_effective_rd,mesh_radius_census_valid"
+             ",focus_missing_mesh_rd,focus_missing_mesh_rd_plus_one,focus_missing_mesh_unknown"
+             ",focus_visual_missing_mesh_rd_n,focus_visual_missing_mesh_rd_plus_one_n"
+             ",unfinished_visual_rd_n,unfinished_visual_rd_plus_one_n";
       out << '\n';
       for (const auto &f : intervals)
       {
@@ -3568,6 +3574,12 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
             << f.distance << ',' << f.holes << ',' << f.pending << ',' << f.underfeet;
         for (const auto &origin : p.light_origins)
           out << ',' << origin.calls << ',' << origin.elapsed;
+        const auto &bands = f.mesh_radii;
+        out << ',' << f.repair_pressure << ',' << bands.rd << ',' << bands.census_valid
+            << ',' << bands.witness_rd << ',' << bands.witness_rd_plus_one
+            << ',' << bands.witness_unknown << ',' << bands.missing_rd
+            << ',' << bands.missing_rd_plus_one << ',' << bands.unfinished_rd
+            << ',' << bands.unfinished_rd_plus_one;
         out << '\n';
       }
       out.close();

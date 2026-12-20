@@ -333,8 +333,8 @@ std::optional<glm::ivec3> UChunkBuffer::FindNewTerrainColumn(const UChunkManager
     return std::nullopt;
   };
   const auto &state = Payload->State;
-  // A nonresident column reads as AIR, so its stored block writes also pass
-  // ApplyTo's cross-owner conflict rules. Fluid bytes apply via those blocks.
+  // Conservative upper bound. ApplyTo can suppress cross-column writes
+  // when the live world's disk index owns their destination.
   if (state.HasChunkLight)
     if (auto column = new_column(state.ChunkLightCoord))
       return column;
@@ -349,11 +349,28 @@ std::optional<glm::ivec3> UChunkBuffer::FindNewTerrainColumn(const UChunkManager
 void UChunkBuffer::ApplyTo(UBlockWorld &world) const
 {
   if(!Payload) return;
+  std::optional<glm::ivec3> last_neighbor;
+  bool saved_neighbor = false;
   for (const auto &entry : Payload->Blocks)
   {
-    const bool ownerChunk =
-        !Payload->State.HasWorldGenOwnerChunk ||
-        UChunkManager::WorldToChunk(entry.first) == Payload->State.WorldGenOwnerChunk;
+    const auto target = UChunkManager::WorldToChunk(entry.first);
+    const auto &owner = Payload->State.WorldGenOwnerChunk;
+    const bool ownerChunk = !Payload->State.HasWorldGenOwnerChunk || target == owner;
+    if (!ownerChunk && (target.x != owner.x || target.z != owner.z))
+    {
+      // Missing RAM still reads as AIR during disk load. A tree fragment
+      // here would create an unvalidated section before its full frame
+      // arrives. Respect saved terrain (including saved air) in either
+      // commit order. Recheck ownership for each new generation result.
+      const glm::ivec3 column(target.x, 0, target.z);
+      if (last_neighbor != column)
+      {
+        last_neighbor = column;
+        saved_neighbor = world.HasSavedColumn(column);
+      }
+      if (saved_neighbor)
+        continue;
+    }
     const int incomingTreeRank =
         TreeFeatureBlockRank(entry.second, Payload->WorldGenTreeBlockRanks);
     const int currentTreeRank = TreeFeatureBlockRank(
@@ -367,7 +384,6 @@ void UChunkBuffer::ApplyTo(UBlockWorld &world) const
     {
       continue;
     }
-    const auto target = UChunkManager::WorldToChunk(entry.first);
     if (TraceChunkResidencyEnabled(target) &&
         !world.GetChunkManager().HasChunk(target))
       TraceChunkResidency(

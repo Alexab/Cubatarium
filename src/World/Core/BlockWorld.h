@@ -203,6 +203,21 @@ public:
   void SetCaptureBuffer(UChunkBuffer *buffer) { CaptureBuffer = buffer; }
   UChunkBuffer *GetCaptureBuffer() const { return CaptureBuffer; }
 
+  // Called on the commit thread for features crossing a generated column's
+  // horizontal boundary. Scratch worlds have no persistent terrain owner.
+  using SavedColumnQuery = bool (*)(const void *, glm::ivec3);
+  void SetSavedColumnQuery(SavedColumnQuery query, const void *owner)
+  {
+    SavedColumn = query;
+    SavedColumnOwner = owner;
+  }
+  bool HasSavedColumn(glm::ivec3 column) const
+  {
+    column.y = 0;
+    return Chunks.HasUnresolvedTerrainColumnRead(column) ||
+           (SavedColumn && SavedColumn(SavedColumnOwner, column));
+  }
+
   BlockId GetBlock(glm::ivec3 pos) const;
   BlockQueryResult QueryBlock(glm::ivec3 pos) const;
   FluidCellState GetFluidState(glm::ivec3 pos) const;
@@ -260,6 +275,8 @@ private:
   uint64_t LightingConfigurationIdentity{0};
   const UBlockDefinitionStorage *FluidDefinitions{nullptr};
   UChunkBuffer *CaptureBuffer{nullptr};
+  SavedColumnQuery SavedColumn{nullptr};
+  const void *SavedColumnOwner{nullptr};
   std::function<bool(glm::ivec3)> KnownOpenSkyAbsentQuery;
   std::function<std::optional<int>(glm::ivec3)> KnownAirColumnFloorQuery;
   std::function<KnownAirEvidenceVersion()> KnownAirEvidenceVersionQuery;

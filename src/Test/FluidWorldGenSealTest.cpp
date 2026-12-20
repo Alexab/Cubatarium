@@ -272,6 +272,46 @@ static void TestSealChain9()
   }
 }
 
+static void TestElevatedWaterDoesNotRaiseTheOcean()
+{
+  using namespace cutum;
+  for (bool committed : {false, true})
+  {
+    UBlockWorld world;
+    UBlockRegistry registry(nullptr, FluidTest::MakeTestFluidDecorDefinitions());
+    auto ctx = MakeSealContext(world, registry);
+    // One high river over a hole in the bank and a lower sea on both sides
+    // of the chunk seam. Include a resident air slice in the next column.
+    for (int x = 12; x <= 16; ++x)
+      world.SetBlock({x, 63, 8}, kWater);
+    world.GetChunkManager().EnsureChunk({1, 4, 0});
+    world.SetBlock({14, 68, 8}, kWater);
+    world.SetBlock({14, 65, 8}, kStone);
+    world.SetBlock({13, 64, 8}, 10);
+    for (int pass = 0; pass < 2; ++pass)
+    {
+      if (committed)
+        SealFluidShoreAirOnChunkCommitted(world, registry, ctx.Settings, "",
+                                         {0, 4, 0});
+      else
+        SealFluidPocketsInChunk(ctx, 0, 0);
+    }
+    FluidTest::Expect(world.GetBlock({14, 67, 8}) == kWater &&
+                      world.GetBlock({14, 66, 8}) == kWater,
+                      kTestName, "seal holes below high water");
+    FluidTest::Expect(world.GetBlock({14, 64, 8}) == BLOCK_AIR &&
+                      world.GetBlock({14, 65, 8}) == kStone,
+                      kTestName, "do not raise sea through a river bed");
+    for (int x : {12, 15, 16})
+      for (int y = 64; y <= 68; ++y)
+        FluidTest::Expect(world.GetBlock({x, y, 8}) == BLOCK_AIR, kTestName,
+                          "high river must not turn open air over the sea into sources");
+    FluidTest::Expect(world.GetBlock({13, 64, 8}) == 10 &&
+                      PackFluidCellState(world.GetFluidState({13, 64, 8})) == 0,
+                      kTestName, "open air decor stays dry beside a high river");
+  }
+}
+
 static void TestSealChunkBoundarySameWorld()
 {
   cutum::UBlockWorld world;
@@ -568,6 +608,7 @@ static void TestCommittedShoreSealReportsDeepNeighborMutations()
 
 int main()
 {
+  TestElevatedWaterDoesNotRaiseTheOcean();
   TestCommittedShoreSealPreservesRetiredNeighbors();
   TestFillColumnBelowSea();
   TestFillColumnAboveSea();
