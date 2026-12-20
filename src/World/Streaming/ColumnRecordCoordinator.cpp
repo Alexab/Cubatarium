@@ -12,7 +12,8 @@ namespace
 std::atomic<uint8_t> g_cutover_stage{
     static_cast<uint8_t>(ColumnCutoverStage::EvictionOwner)};
 std::atomic<uint64_t> g_shadow_mismatch_n{0};
-std::atomic<int> g_shadow_stage_disagree_focus_n{0};
+// No ring comparison has run. Zero is reserved for an observed agreement.
+std::atomic<int> g_shadow_stage_disagree_focus_n{-1};
 
 uint64_t NowMs()
 {

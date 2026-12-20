@@ -129,7 +129,8 @@ public:
   ColumnJobStage GetColumnJobStage(glm::ivec2 column) const;
   void SetColumnJobStage(UWorld &world, glm::ivec2 column, ColumnJobStage stage);
   /// R2.7: derive stage from world/mesh truth and sync stored map.
-  /// Returns true when legacy Derive ≠ record Derive (stage shadow disagree).
+  /// Define CUBATARIUM_COLUMN_STAGE_SHADOW to report legacy stage differences.
+  /// Otherwise the stage is still synchronized and the return value is false.
   bool SyncColumnJobStageFromWorld(UWorld &world, glm::ivec2 column);
   void SyncFocusRingColumnJobStages(UWorld &world, glm::ivec3 focus_ground,
                                     int focus_radius);

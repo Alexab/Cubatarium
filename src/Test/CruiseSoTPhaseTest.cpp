@@ -214,6 +214,8 @@ int main()
   Expect(!UColumnRecordCoordinator::RecordWantsFirstMeshEnqueue(pending_mesh),
          "Meshing pending still rejects FirstMesh");
   // Stage shadow disagree is a per-pass gauge, not the Decide* counter.
+  Expect(UColumnRecordCoordinator::ShadowStageDisagreeFocusN() == -1,
+         "no comparison is distinct from observed agreement");
   UColumnRecordCoordinator::SetShadowStageDisagreeFocusN(0);
   Expect(UColumnRecordCoordinator::ShadowStageDisagreeFocusN() == 0,
          "stage disagree gauge reset");

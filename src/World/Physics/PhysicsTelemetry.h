@@ -819,8 +819,8 @@ struct PhysicsTelemetry
   int ColumnJobRenderReadyN{0};
   /// Q6 Decide* shadow parity (cumulative) — cutover SoT, not Sync stage spam.
   int ColumnRecordShadowMismatchN{0};
-  /// Q6 last focus-ring sync: columns with legacy≠record stage (gauge 0..ring).
-  int ColumnRecordShadowStageDisagreeN{0};
+  /// Q6 last focus-ring comparison (0..ring), or -1 when unmeasured.
+  int ColumnRecordShadowStageDisagreeN{-1};
   /// A32 S2: UChunkRenderDemandStore::StopConverged (1=true, 0=false).
   int DemandStopConverged{0};
   /// A38 R1: unsatisfied demand class counts (last sample).

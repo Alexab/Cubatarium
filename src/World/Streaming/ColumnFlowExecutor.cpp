@@ -367,33 +367,40 @@ bool UColumnFlowExecutor::SyncColumnJobStageFromWorld(UWorld &world,
       MakeRecordBirthProducer(world,ColumnRecordProducerKind::FlowTruth,&truth,ground,protocol));
   const ColumnJobStage from_record =
       UColumnRecordCoordinator::SyncFromWorldTruth(rec, truth);
-  const ColumnJobStage legacy = DeriveColumnJobStage(
-      has_chunk, pending_light, lit_ready, meshing, gpu_pending, render_ready);
-  // Stage diffs counted once per SyncFocusRing (gauge). Do not
-  // LogShadowMismatch here — that exploded to ~10k+/flight (211857) and is not
-  // Decide* cutover SoT.
   SetColumnJobStage(world, column, from_record);
-  return from_record != legacy;
+#ifdef CUBATARIUM_COLUMN_STAGE_SHADOW
+  // Only the diagnostic gauge consumes the legacy result. Keep the
+  // coordinator's stage authoritative in both builds.
+  return from_record != DeriveColumnJobStage(
+      has_chunk, pending_light, lit_ready, meshing, gpu_pending, render_ready);
+#else
+  return false;
+#endif
 }
 
 void UColumnFlowExecutor::SyncFocusRingColumnJobStages(UWorld &world,
                                                        glm::ivec3 focus_ground,
                                                        int focus_radius)
 {
+#ifdef CUBATARIUM_COLUMN_STAGE_SHADOW
   int stage_disagree = 0;
+#endif
   const auto ring=ColumnInterestDomain::Read(focus_ground,focus_radius);
   for (int64_t z=ring.min_z; focus_radius>=0 && z<=ring.max_z; ++z)
   {
     for (int64_t x=ring.min_x; x<=ring.max_x; ++x)
     {
-      if (SyncColumnJobStageFromWorld(
-              world, glm::ivec2(int(x),int(z))) && stage_disagree<INT_MAX)
-      {
+      [[maybe_unused]] const bool disagrees =
+          SyncColumnJobStageFromWorld(world, {int(x), int(z)});
+#ifdef CUBATARIUM_COLUMN_STAGE_SHADOW
+      if (disagrees && stage_disagree < INT_MAX)
         ++stage_disagree;
-      }
+#endif
     }
   }
+#ifdef CUBATARIUM_COLUMN_STAGE_SHADOW
   UColumnRecordCoordinator::SetShadowStageDisagreeFocusN(stage_disagree);
+#endif
 }
 
 void UColumnFlowExecutor::CountFocusRingJobStages(
