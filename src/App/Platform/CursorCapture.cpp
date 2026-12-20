@@ -1,4 +1,5 @@
 #include "App/Platform/CursorCapture.h"
+#include "Render/Camera/CameraLookSettings.h"
 
 #include <GLFW/glfw3.h>
 
@@ -153,6 +154,15 @@ void ApplyCursorPolicy(GLFWwindow *window, AppCursorPolicy policy)
     if (previous != GLFW_CURSOR_DISABLED)
     {
       glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    }
+    // Settings > Controls: unaccelerated mouse look while captured.
+    if (glfwRawMouseMotionSupported())
+    {
+      const int raw = CameraLook::Get().RawMouseInput ? GLFW_TRUE : GLFW_FALSE;
+      if (glfwGetInputMode(window, GLFW_RAW_MOUSE_MOTION) != raw)
+      {
+        glfwSetInputMode(window, GLFW_RAW_MOUSE_MOTION, raw);
+      }
     }
     if (glfwGetInputMode(window, GLFW_CURSOR) != GLFW_CURSOR_DISABLED)
     {

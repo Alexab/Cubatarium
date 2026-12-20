@@ -154,8 +154,12 @@ void UAndroidPlatformWindow::OnAppCmd(int32_t cmd)
       }
     }
     break;
+  case APP_CMD_LOST_FOCUS:
+  case APP_CMD_PAUSE:
+    CancelTouchInput();
+    break;
   case APP_CMD_TERM_WINDOW:
-    Touch.ResetJoystick();
+    CancelTouchInput();
     Egl.Shutdown();
     break;
   case APP_CMD_WINDOW_RESIZED:
@@ -312,12 +316,18 @@ void UAndroidPlatformWindow::SetCharCallback(CharCallbackFn callback)
   CharCallback = std::move(callback);
 }
 
+void UAndroidPlatformWindow::CancelTouchInput()
+{
+  // Android CANCEL is not UP. Dispatching UP here can throw the item or
+  // activate a menu button as the app leaves the foreground.
+  UiPointerCapture.fill(false);
+  Touch.CancelGestures();
+  if (Application)
+    Application->CancelTouchInput();
+}
+
 void UAndroidPlatformWindow::ProcessInput()
 {
-  if (Application && Application->WantsCaptureKeyboard())
-  {
-    return;
-  }
   if (!World || !Application || Application->GetState() != AppState::InGame)
   {
     return;
@@ -333,6 +343,14 @@ void UAndroidPlatformWindow::ProcessInput()
   if (Touch.ConsumeBlockInputCancel() && BlockInput)
   {
     BlockInput->CancelPointerInteraction(ctx);
+  }
+
+  if (Application->WantsCaptureKeyboard() || Application->WantsCaptureMouse())
+  {
+    if (BlockInput)
+      BlockInput->CancelPointerInteraction(ctx);
+    Touch.CancelGestures();
+    return;
   }
 
   glm::vec2 placeTapPos{};
@@ -426,7 +444,8 @@ void UAndroidPlatformWindow::Update()
     }
     {
       const auto t0 = std::chrono::steady_clock::now();
-      World->DoMovement();
+      if (!Application->IsPaused())
+        World->DoMovement();
       World->GetPhysicsTelemetryMutable().DoMovementMs =
           std::chrono::duration<double, std::milli>(
               std::chrono::steady_clock::now() - t0)
@@ -447,7 +466,10 @@ void UAndroidPlatformWindow::Update()
       ctx.Geometries = Geometries.get();
       ctx.Ui = Core ? &Core->GetUiSettings() : nullptr;
       ctx.App = Application.get();
-      BlockInput->Tick(static_cast<float>(FrameDeltaTime), ctx);
+      if (Application->IsPaused())
+        BlockInput->CancelPointerInteraction(ctx);
+      else
+        BlockInput->Tick(static_cast<float>(FrameDeltaTime), ctx);
     }
     if (Core)
     {
@@ -523,6 +545,11 @@ bool UAndroidPlatformWindow::HandleGameMotionEvent(
 {
   const int Action = event.action;
   const int masked = Action & AMOTION_EVENT_ACTION_MASK;
+  if (masked == AMOTION_EVENT_ACTION_CANCEL)
+  {
+    CancelTouchInput();
+    return true;
+  }
   const int pointer = (Action & AMOTION_EVENT_ACTION_POINTER_INDEX_MASK) >>
                       AMOTION_EVENT_ACTION_POINTER_INDEX_SHIFT;
   if (pointer < 0 || static_cast<uint32_t>(pointer) >= event.pointerCount)
@@ -567,7 +594,7 @@ bool UAndroidPlatformWindow::HandleGameMotionEvent(
            masked == AMOTION_EVENT_ACTION_POINTER_UP)
   {
     const int pointerIndex = NormalizePointerIndex(pointerId);
-    if (Application)
+    if (Application && UiPointerCapture[pointerIndex])
     {
       Application->RouteMouseButton(static_cast<int>(MouseButton::Left), false,
                                     static_cast<int>(x), static_cast<int>(y),
@@ -576,29 +603,7 @@ bool UAndroidPlatformWindow::HandleGameMotionEvent(
     Touch.OnTouchUp(pointerId, x, y);
     UiPointerCapture[pointerIndex] = false;
   }
-  else if (masked == AMOTION_EVENT_ACTION_CANCEL)
-  {
-    for (uint32_t i = 0; i < event.pointerCount; ++i)
-    {
-      const int cancelPointerId = static_cast<int>(event.pointers[i].id);
-      const float cx = GameActivityPointerAxes_getX(&event.pointers[i]);
-      const float cy = GameActivityPointerAxes_getY(&event.pointers[i]);
-      const int pointerIndex = NormalizePointerIndex(cancelPointerId);
-      if (Application)
-      {
-        Application->RouteMouseButton(
-            static_cast<int>(MouseButton::Left), false, static_cast<int>(cx),
-            static_cast<int>(cy), cancelPointerId);
-      }
-      Touch.OnTouchUp(cancelPointerId, cx, cy, true);
-      UiPointerCapture[pointerIndex] = false;
-    }
-    Touch.ResetJoystick();
-    if (Application)
-    {
-      Application->ReleaseHudJoystickCapture();
-    }
-  }
+
   return true;
 }
 

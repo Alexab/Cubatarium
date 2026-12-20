@@ -20,10 +20,17 @@ struct TouchBlockedRegion
 class UTouchInputBridge
 {
 public:
-  static constexpr int kMaxPointers = 10;
-  static constexpr int kMaxBlockedRegions = 4;
+  static constexpr int kMaxPointers = 32;
+  static constexpr int kMaxBlockedRegions = 5;
 
   void Reset();
+  void CancelGestures();
+  float BreakHoldProgress(std::chrono::steady_clock::time_point now =
+                              std::chrono::steady_clock::now()) const;
+  bool IsPlaceTap(float seconds) const
+  {
+    return seconds < PlaceClickMaxSeconds && seconds < BreakHoldMinSeconds;
+  }
   void OnTouchDown(int PointerId, float x, float y, bool gameInput = true);
   void OnTouchMove(int PointerId, float x, float y, bool allowLook = true);
   void OnTouchUp(int PointerId, float x, float y, bool cancelled = false);
@@ -93,6 +100,7 @@ private:
     std::chrono::steady_clock::time_point DownTime{};
   };
 
+  void CancelBreakPointer();
   void ApplyJoystickToKeys();
   float ContentLeft() const { return static_cast<float>(ContentInsetLeft); }
   float ContentRight() const
@@ -143,6 +151,7 @@ private:
   bool ManualKeys[512]{};
   bool JoystickActive{false};
   bool SprintActive{false};
+  int BreakPointer{-1};
   bool PendingPlaceTap{false};
   bool CameraBaselinePending{false};
   bool BlockInputCancelPending{false};

@@ -2014,6 +2014,7 @@ void UWindowManager::Update()
 
   if (World && Application && Application->GetState() == AppState::InGame)
   {
+    if (!Application->IsPaused())
     {
       const auto t0 = clock::now();
       UFrameStageWatchdog::Scope stage("world.do_movement");
@@ -2507,6 +2508,17 @@ void UWindowManager::HandleKeyEvent(KeyCode key, KeyState state, int Mods)
         ctx.Window = Window;
         ctx.App = Application.get();
         BlockInput->OnKeyDelete(ctx);
+      }
+    }
+    else if (key == KeyCode::Key_F8 &&
+             !ModePolicy::AllowsWorldDebugKeys(
+                 World->GetGameMode(),
+                 Core && Core->GetUiSettings().DebugTools))
+    {
+      if (Geometries)
+      {
+        Geometries->ShowTransientMessage("Weather control is Creative-only",
+                                         2.0);
       }
     }
     else if (key == KeyCode::Key_F8)

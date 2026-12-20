@@ -8,6 +8,7 @@
 
 #include "Creatures/Core/CreatureBounds.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"
+#include "Game/Survival/PlayerMovementSafety.h"
 #include "Creatures/Player/PlayerCapsule.h"
 #include "Creatures/Player/PlayerController.h"
 #include "Render/Camera/CameraPerspective.h"
@@ -141,6 +142,7 @@ public:
   int GetLastPhysicsSubsteps() const { return LastPhysicsSubsteps; }
   float GetPhysicsAccumulatorSec() const { return PhysicsAccumulator; }
   bool IsOnGround() const;
+  float GetLandingDamage() const { return LandingDamage; }
   const UCreatureLocomotionController &GetLocomotionController() const
   {
     return Locomotion;
@@ -169,8 +171,6 @@ public:
   IsoViewPreset GetIsoViewPreset() const { return IsoBoomPreset; }
   void SetIsoViewPreset(IsoViewPreset preset);
   float GetIsoBoomDistance() const;
-  /// Max solid-block interact distance along the view ray (FPS eye vs iso boom).
-  float GetBlockInteractMaxDistance() const;
   float GetAimYawDeg() const { return AimYawDeg; }
   void SetAimYawDeg(float yaw_deg);
   void AddAimYawDeg(float delta_deg);
@@ -260,6 +260,8 @@ private:
 
   UViewEngine *ViewEngineInstance;
   PlayerController Locomotion;
+  PlayerMovementSafety::FallTracker Fall;
+  float LandingDamage{0.f};
 
   std::map<size_t, bool> KeysStatus;
   float DeltaTime;

@@ -1,4 +1,5 @@
 #include "App/Diagnostics/DiagnosticCameraStep.h"
+#include "Render/Camera/CameraLookSettings.h"
 #include "App/Platform/AppRunner.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "App/CatalogApplyEntry.h"
@@ -49,7 +50,6 @@
 #include "App/Platform/DesktopPlatformWindow.h"
 #include "App/Platform/FlightMenuCycles.h"
 #include "App/Platform/FlightSaveProgress.h"
-#include "App/Platform/GlfwKeyCompat.h"
 #include "App/Platform/InputManager.h"
 #endif
 #include "App/Platform/IUPlatformPaths.h"
@@ -1879,6 +1879,8 @@ static auto FlightSegmentProbe(const std::shared_ptr<UWorld> &world, bool diagno
 
 int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
 {
+  // Gate baselines and chunk warm-up assume FOV 90 and default look.
+  CameraLook::ReferenceLock() = true;
   if (options.StrictNoRelocation && options.TeleportToCruiseStart)
   {
     std::cerr << "flight-sim: strict route cannot teleport" << std::endl;

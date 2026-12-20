@@ -27,7 +27,8 @@ enum class TerrainGpuBufferRole
   GeometryCubeVertices, GeometryCubeIndices, GeometryCubeInstances,
   GeometryFaceVertices, GeometryFaceIndices, GeometryFaceInstances,
   GeometryPreviewVertices, GeometryPreviewIndices, GeometryOutlineVertices, GeometryOutlineIndices,
-  GeometryCrosshairVertices, SkyGradient, BlockCracks, BlockDebris, InfluenceLines, WeatherParticles, WindowCapture,
+  GeometryCrosshairVertices, GeometryChargeVertices,
+  SkyGradient, BlockCracks, BlockDebris, InfluenceLines, WeatherParticles, WindowCapture,
   FluidColumnScan, TransparentSort, BlocklightFlood, LightTransportScratch, Count
 };
 
@@ -46,7 +47,8 @@ inline constexpr std::array TerrainGpuBufferRoleNames{
     "geometry_cube_vertices", "geometry_cube_indices", "geometry_cube_instances",
     "geometry_face_vertices", "geometry_face_indices", "geometry_face_instances",
     "geometry_preview_vertices", "geometry_preview_indices", "geometry_outline_vertices", "geometry_outline_indices",
-    "geometry_crosshair_vertices", "sky_gradient", "block_cracks", "block_debris", "influence_lines", "weather_particles", "window_capture",
+    "geometry_crosshair_vertices", "geometry_charge_vertices",
+    "sky_gradient", "block_cracks", "block_debris", "influence_lines", "weather_particles", "window_capture",
     "fluid_column_scan", "transparent_sort", "blocklight_flood", "light_transport_scratch"};
 static_assert(TerrainGpuBufferRoleNames.size() == static_cast<std::size_t>(TerrainGpuBufferRole::Count));
 

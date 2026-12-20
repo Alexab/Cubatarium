@@ -47,6 +47,7 @@ public:
   bool HasSurface() const { return Egl.HasSurface(); }
 
 private:
+  void CancelTouchInput();
   void ProcessInput();
   void Update();
   void Render();

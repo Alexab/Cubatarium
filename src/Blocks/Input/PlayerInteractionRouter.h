@@ -9,6 +9,7 @@ namespace cutum
 {
 
 class UWorld;
+struct PlayerAimRay;
 
 /// Routes player LMB into InfluenceIntent (Melee vs Dig). Gesture timing and
 /// hold-min stay in BlockInputController; this owns dig/combat SoT writes.
@@ -19,9 +20,9 @@ struct PlayerInteractionRouter
 
   /// Survival: if a creature is under the crosshair within pick reach, set
   /// Melee InfluenceIntent on `controlled` and return true (caller skips dig).
+  /// Picks along the shared aim ray; reach is measured from `ray.Eye`.
   static bool TryRouteMeleeFromView(UWorld &world, UCreature &controlled,
-                                    const glm::vec3 &eye,
-                                    const glm::vec3 &front);
+                                    const PlayerAimRay &ray);
 
   /// Arm Dig InfluenceIntent for `blockPos` (session starts in Dig Apply).
   static void BeginDigIntent(UCreature &controlled, glm::ivec3 blockPos);

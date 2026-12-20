@@ -2,6 +2,7 @@
 #include "Creatures/Locomotion/RiderCarry.h"
 #include "Game/Survival/SurvivalSystems.h"
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
@@ -37,6 +38,7 @@
 #include "World/Diagnostics/JobStageTrace.h"
 #include "World/Diagnostics/MovementDiagnosticsRecorder.h"
 #include "World/Items/WorldItemSystem.h"
+#include "Items/ItemDefinitionStorage.h"
 #include "World/Math/GridMath.h"
 #include "World/Mesh/WorldMeshService.h"
 #include "World/Streaming/EmptyBacklogPolicy.h"
@@ -454,80 +456,238 @@ void UWorld::EnsurePlayerOnGround()
 
 bool UWorld::AddObjectByView()
 {
-  glm::vec3 position;
-  glm::vec3 front;
-  if (!ViewBinding ||
-      !ViewBinding->TryGetCurrentViewRay(*this, position, front))
+  PlayerAimRay ray;
+  if (!GetPlayerAimRay(ray))
   {
     return false;
   }
-  return AddObjectByView(position, front);
+  return AddObjectByView(ray.Origin, ray.Dir);
 }
 
 bool UWorld::DelObjectByView()
 {
-  glm::vec3 position;
-  glm::vec3 front;
-  if (!ViewBinding ||
-      !ViewBinding->TryGetCurrentViewRay(*this, position, front))
+  PlayerAimRay ray;
+  if (!GetPlayerAimRay(ray))
   {
     return false;
   }
-  return DelObjectByView(position, front);
+  return DelObjectByView(ray.Origin, ray.Dir);
 }
 
 bool UWorld::PlaceActiveObjectByView()
 {
-  glm::vec3 position;
-  glm::vec3 front;
-  if (!ViewBinding ||
-      !ViewBinding->TryGetCurrentViewRay(*this, position, front))
+  PlayerAimRay ray;
+  if (!GetPlayerAimRay(ray))
   {
     return false;
   }
-  return PlaceActiveObjectByView(position, front);
+  return PlaceActiveObjectByView(ray.Origin, ray.Dir);
 }
 
 void UWorld::UpdateIntersection(const glm::vec3 &position,
                                 const glm::vec3 &front)
 {
-  IsIntersectionExists = CheckRayIntersection(
-      position, front, Intersection, IntersectionDistance,
-      IntersectionCubeIndex, IntersectionCubeSide, IntersectionObjectIndex);
-
   const PlayerCapsule cap = ViewBinding
                                 ? ViewBinding->ResolvePlacementCapsule(*this)
                                 : PlayerCapsule::Standing();
-  float max_distance = 8.0f;
-  glm::vec3 player_eye = position;
-  if (auto camera = GetCurrentUserCamera())
+  PlayerAimRay ray;
+  ray.Origin = position;
+  ray.Dir = front;
+  ray.Eye = position;
+  bool isometric = false;
+  auto camera = GetCurrentUserCamera();
+  if (camera)
   {
-    max_distance = camera->GetBlockInteractMaxDistance();
-    player_eye = camera->GetPosition();
+    ray.Eye = camera->GetPosition();
+    isometric = camera->IsIsometricProjection();
+    const float len = glm::length(front);
+    if (!isometric && len > 1.0e-6f &&
+        camera->GetPerspective() != CameraPerspective::FirstPerson)
+    {
+      // F5: skip the stretch of the camera ray behind the player's back. A
+      // ray that already starts at the eye (flight-sim bot) is unchanged.
+      ray.Dir = front / len;
+      ray = InteractionReach::TrimBehindEye(ray);
+    }
   }
+  const float reach = InteractionReach::BlockReach(GetGameMode(), isometric);
+  // One resolve feeds the raw break target (bot, inspector), its in-reach
+  // flag (player input, outline) and the placement cell. The old separate
+  // 128-block CheckRayIntersection pass is gone: nothing read its result.
   const BlockPlacementResolve resolved = Collision.ResolveBlockPlacement(
-      position, front, cap, max_distance, player_eye);
+      ray.Origin, ray.Dir, cap, reach, ray.Eye);
 
   HasIntersectionBlock = resolved.break_hit.has_value();
+  BreakTargetInReach = resolved.break_in_reach;
+  IsIntersectionExists = HasIntersectionBlock;
   PlaceTargetActive = resolved.place_block_pos.has_value();
   if (resolved.break_hit)
   {
     IntersectionBlockPos = resolved.break_hit->blockPos;
+    IntersectionDistance = resolved.break_hit->distance;
   }
   else
   {
     IntersectionBlockPos = glm::ivec3(0);
+    IntersectionDistance = 0.0f;
   }
   PlaceBlockPos = resolved.place_block_pos.value_or(glm::ivec3(0));
 
   if (auto user = GetCurrentUser())
   {
-    if (auto camera = GetCurrentUserCamera())
+    if (camera)
     {
       user->SetPosition(camera->GetPosition());
       user->SetCameraOrientation(camera->GetYaw(), camera->GetPitch());
     }
   }
+}
+
+bool UWorld::GetPlayerAimRay(PlayerAimRay &out) const
+{
+  const auto camera = GetCurrentUserCamera();
+  if (!camera)
+  {
+    return false;
+  }
+  glm::vec3 origin(0.0f);
+  glm::vec3 dir(0.0f);
+  if (!camera->TryGetCenterViewRay(origin, dir))
+  {
+    return false;
+  }
+  const float len = glm::length(dir);
+  if (!(len > 1.0e-6f) || !std::isfinite(len))
+  {
+    return false;
+  }
+  out.Origin = origin;
+  out.Dir = dir / len;
+  out.Eye = camera->GetPosition();
+  if (!camera->IsIsometricProjection() &&
+      camera->GetPerspective() != CameraPerspective::FirstPerson)
+  {
+    out = InteractionReach::TrimBehindEye(out);
+  }
+  return true;
+}
+
+float UWorld::GetPlayerBlockReach() const
+{
+  const auto camera = GetCurrentUserCamera();
+  return InteractionReach::BlockReach(
+      GetGameMode(), camera && camera->IsIsometricProjection());
+}
+
+float UWorld::GetPlayerToolReach() const
+{
+  const auto camera = GetCurrentUserCamera();
+  return InteractionReach::ToolReach(GetGameMode(),
+                                     camera && camera->IsIsometricProjection());
+}
+
+std::optional<BlockRayHit>
+UWorld::RaycastAimBlock(const PlayerAimRay &ray, float reach,
+                        BlockRaycastTargetMode mode) const
+{
+  if (!BlockRegistry)
+  {
+    return std::nullopt;
+  }
+  const float cast = InteractionReach::AimRayCastDistance(ray, reach);
+  if (!(cast > 0.0f))
+  {
+    return std::nullopt;
+  }
+  auto hit = RaycastSolidBlocks(BlockWorld, *BlockRegistry, ray.Origin,
+                                ray.Dir, cast, mode);
+  if (!hit || !InteractionReach::IsAimHitInReach(ray, hit->distance, reach))
+  {
+    return std::nullopt;
+  }
+  return hit;
+}
+
+bool UWorld::IsHoldingPlaceableBlock() const
+{
+  const UCreature *controlled = GetControlledCreature();
+  if (!controlled)
+  {
+    return false;
+  }
+  const InventoryEntryRef *active =
+      controlled->GetInventory().GetActiveEntryRef();
+  if (!active || active->empty || active->Id.empty() ||
+      controlled->CarryHandCount > 0)
+  {
+    return false;
+  }
+  if (active->kind == InventoryEntryKind::Block)
+  {
+    return true;
+  }
+  if (active->kind != InventoryEntryKind::Item)
+  {
+    return false;
+  }
+  const UItemDefinitionStorage *items = GetItemDefinitionStorage();
+  const ItemDefinition *def = items ? items->Get(active->Id) : nullptr;
+  return def && (def->Use.Action == ItemUseActionKind::PlaceBlock ||
+                 !def->Use.PlaceBlockId.empty());
+}
+
+glm::vec3 UWorld::GetPlayerAimDirectionFromEye(const PlayerAimRay &ray,
+                                               float maxDistance) const
+{
+  float t = maxDistance;
+  if (BlockRegistry)
+  {
+    if (const auto hit =
+            RaycastSolidBlocks(BlockWorld, *BlockRegistry, ray.Origin, ray.Dir,
+                               maxDistance, BlockRaycastTargetMode::Pointable))
+    {
+      t = hit->distance;
+    }
+  }
+  const glm::vec3 toTarget = InteractionReach::PointAlong(ray, t) - ray.Eye;
+  const float len = glm::length(toTarget);
+  // Target right at the eye: keep the view direction.
+  if (!(len > 0.5f))
+  {
+    return ray.Dir;
+  }
+  return toTarget / len;
+}
+
+std::optional<CreatureId> UWorld::PickAimCreature(const PlayerAimRay &ray,
+                                                  float reach) const
+{
+  const float cast = InteractionReach::AimRayCastDistance(ray, reach);
+  if (!(cast > 0.0f))
+  {
+    return std::nullopt;
+  }
+  const auto id = PickCreatureByView(ray.Origin, ray.Dir, cast);
+  if (!id)
+  {
+    return std::nullopt;
+  }
+  const UCreature *creature = GetCreature(*id);
+  if (!creature)
+  {
+    return std::nullopt;
+  }
+  // Reach is eye -> nearest point of the body, so a large creature can be hit
+  // at its near side.
+  const CollisionVolume body = creature->GetCollisionVolume();
+  const glm::vec3 nearest =
+      glm::clamp(ray.Eye, body.center - body.halfExtents,
+                 body.center + body.halfExtents);
+  if (!InteractionReach::IsPointInReach(ray.Eye, nearest, reach))
+  {
+    return std::nullopt;
+  }
+  return id;
 }
 
 void UWorld::RunLegacyPhysicsFrame()
@@ -686,6 +846,13 @@ void UWorld::RunLegacyPhysicsFrame()
   if (controlled && camera && SyncControlledBodyFromCamera(controlled, camera))
   {
     is_moved = true;
+    if (controlled->IsPlayerCharacter() && camera->GetLandingDamage() > 0.f &&
+        GetGameMode() == WorldGameMode::Survival)
+    {
+      CreatureVitalsSystem::ApplyDamage(*this, *controlled,
+                                        camera->GetLandingDamage(),
+                                        GetGameMode(), "fall");
+    }
   }
 
   PhysicsTelemetryData.CameraSyncMs =

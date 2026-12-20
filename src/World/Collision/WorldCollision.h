@@ -25,7 +25,14 @@ class UWorldEnvironment;
 
 struct BlockPlacementResolve
 {
+  /// Raw first pointable block along the 128-block view ray, unclamped by
+  /// reach: the flight-sim bot and the block inspector target it directly.
   std::optional<BlockRayHit> break_hit;
+  /// `break_hit` lies within reach of the player's eye (eye -> hit point).
+  /// Player input, the selection outline and DelObjectByView use only this.
+  bool break_in_reach{false};
+  /// Placement cell; only set when the anchor hit is within reach and the
+  /// block would not overlap the player's body or a creature.
   std::optional<glm::ivec3> place_block_pos;
 };
 
@@ -128,15 +135,17 @@ public:
                  const PlayerCapsule &cap, float maxTriggerDistance) const;
 
   bool CheckPositionFree(const glm::vec3 &position, float size = 1.0f) const;
+  /// `reach` is measured from the eye to the hit point (InteractionReach.h).
   BlockPlacementResolve ResolveBlockPlacement(const glm::vec3 &eye,
                                               const glm::vec3 &front,
                                               const PlayerCapsule &cap,
-                                              float max_distance = 8.0f) const;
-  /// Ray from `ray_origin`; self/pit checks use `player_eye` (iso elevated cam).
+                                              float reach = 5.0f) const;
+  /// Ray from `ray_origin` (camera in F5 / iso); reach and the body-overlap
+  /// check use `player_eye`.
   BlockPlacementResolve ResolveBlockPlacement(const glm::vec3 &ray_origin,
                                               const glm::vec3 &front,
                                               const PlayerCapsule &cap,
-                                              float max_distance,
+                                              float reach,
                                               const glm::vec3 &player_eye) const;
   std::optional<glm::vec3>
   FindNearestFreeCubePosition(const glm::vec3 &position, const glm::vec3 &front,
@@ -162,8 +171,7 @@ public:
 private:
   bool IsPlaceableForSolidBlock(glm::ivec3 pos) const;
   bool CanPlaceClassic(glm::ivec3 place_pos, const glm::vec3 &eye,
-                       const glm::vec3 &front, const PlayerCapsule &cap,
-                       float max_distance) const;
+                       const PlayerCapsule &cap) const;
   bool QueryChunkMovementSolid(glm::ivec3 chunk_coord) const;
   uint64_t QueryChunkOccupancyMask(glm::ivec3 chunk_coord) const;
   bool MayContainSolid(const CollisionVolume &vol) const;

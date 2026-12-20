@@ -45,9 +45,10 @@ int main()
     Expect(ModePolicy::DropsFromCreatureDeath(WorldGameMode::Creative) &&
                ModePolicy::DropsFromCreatureDeath(WorldGameMode::Survival),
            "creatures drop loot in both modes");
-    Expect(ModePolicy::DropsBlocksOnBreak(WorldGameMode::Creative) &&
+    Expect(!ModePolicy::DropsBlocksOnBreak(WorldGameMode::Creative) &&
+               ModePolicy::DropsBlocksOnBreak(WorldGameMode::Survival) &&
                ModePolicy::AllowsWorldPickup(WorldGameMode::Creative),
-           "creative mining and pickup enabled");
+           "only survival mining drops blocks, creative pickup stays enabled");
     UCreatureInventory inventory;
     inventory.SetCreative(true);
     InventoryEntryRef seed{InventoryEntryKind::Item, "raw_meat", 1, false};

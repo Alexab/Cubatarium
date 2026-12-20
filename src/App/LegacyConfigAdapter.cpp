@@ -1,5 +1,8 @@
 #include "App/LegacyConfigAdapter.h"
+#include "Game/Survival/PlayerMovementSafety.h"
 
+#include "Render/Camera/CameraLookSettings.h"
+#include "World/Interaction/InteractionReach.h"
 #include "WorldGen/Core/ProceduralSettings.h"
 #include <algorithm>
 #include <iostream>
@@ -23,6 +26,7 @@ void ReadLegacyUiSettings(const nlohmann::json &ui, UiSettings &out)
   out.CraftKey = ui.value("craft_key", "k");
   out.GrabKey = ui.value("grab_key", "v");
   out.ThrowKey = ui.value("throw_key", "r");
+  out.DropKey = ui.value("drop_key", "q");
 
   std::string schemeStr = "classic";
   if (ui.contains("control_scheme") && ui["control_scheme"].is_string())
@@ -40,6 +44,32 @@ void ReadLegacyUiSettings(const nlohmann::json &ui, UiSettings &out)
   out.BreakDurationSeconds = ui.value("break_duration_seconds", 0.25f);
   out.RmbDragThresholdPx = ui.value("rmb_drag_threshold_px", 4);
   out.UiScaleUser = ui.value("ui_scale", 1.f);
+  const UiSettings defaults;
+  out.BlockReachSurvival =
+      InteractionReach::ClampReach(ui.value("block_reach_survival",
+                                            defaults.BlockReachSurvival),
+                                   defaults.BlockReachSurvival);
+  out.BlockReachCreative =
+      InteractionReach::ClampReach(ui.value("block_reach_creative",
+                                            defaults.BlockReachCreative),
+                                   defaults.BlockReachCreative);
+  out.IsoBlockReach = InteractionReach::ClampReach(
+      ui.value("iso_block_reach", defaults.IsoBlockReach),
+      defaults.IsoBlockReach);
+  out.DebugTools = ui.value("debug_tools", false);
+  out.FallDamage = ui.value("fall_damage", defaults.FallDamage);
+  out.SneakEdgeProtection =
+      ui.value("sneak_edge_protection", defaults.SneakEdgeProtection);
+  CameraLookSettings look;
+  look.SensitivityScale = ui.value("mouse_sensitivity", defaults.MouseSensitivity);
+  look.InvertY = ui.value("invert_mouse_y", defaults.InvertMouseY);
+  look.FovDegrees = ui.value("fov_degrees", defaults.FovDegrees);
+  look.RawMouseInput = ui.value("raw_mouse_input", defaults.RawMouseInput);
+  look = CameraLook::Sanitize(look);
+  out.MouseSensitivity = look.SensitivityScale;
+  out.InvertMouseY = look.InvertY;
+  out.FovDegrees = look.FovDegrees;
+  out.RawMouseInput = look.RawMouseInput;
 }
 
 void WriteLegacyUiSettings(nlohmann::json &ui, const UiSettings &settings)
@@ -55,6 +85,7 @@ void WriteLegacyUiSettings(nlohmann::json &ui, const UiSettings &settings)
   ui["craft_key"] = settings.CraftKey;
   ui["grab_key"] = settings.GrabKey;
   ui["throw_key"] = settings.ThrowKey;
+  ui["drop_key"] = settings.DropKey;
   ui["hotbar_count"] = settings.HotbarCount;
   const std::string scheme = ControlSchemeToString(settings.ControlScheme);
   ui["control_scheme"] = scheme;
@@ -64,6 +95,38 @@ void WriteLegacyUiSettings(nlohmann::json &ui, const UiSettings &settings)
   ui["break_duration_seconds"] = settings.BreakDurationSeconds;
   ui["rmb_drag_threshold_px"] = settings.RmbDragThresholdPx;
   ui["ui_scale"] = settings.UiScaleUser;
+  ui["block_reach_survival"] = settings.BlockReachSurvival;
+  ui["block_reach_creative"] = settings.BlockReachCreative;
+  ui["iso_block_reach"] = settings.IsoBlockReach;
+  ui["debug_tools"] = settings.DebugTools;
+  ui["fall_damage"] = settings.FallDamage;
+  ui["sneak_edge_protection"] = settings.SneakEdgeProtection;
+  ui["mouse_sensitivity"] = settings.MouseSensitivity;
+  ui["invert_mouse_y"] = settings.InvertMouseY;
+  ui["fov_degrees"] = settings.FovDegrees;
+  ui["raw_mouse_input"] = settings.RawMouseInput;
+}
+
+void ApplyInteractionReachFromUi(const UiSettings &settings)
+{
+  InteractionReachSettings reach = InteractionReach::Settings();
+  reach.BlockReachSurvival = settings.BlockReachSurvival;
+  reach.BlockReachCreative = settings.BlockReachCreative;
+  reach.IsoBlockReach = settings.IsoBlockReach;
+  InteractionReach::Apply(reach);
+}
+
+void ApplyPlayerControlsFromUi(const UiSettings &settings)
+{
+  ApplyInteractionReachFromUi(settings);
+  PlayerMovementSafety::Settings() =
+      {settings.FallDamage, settings.SneakEdgeProtection};
+  CameraLookSettings look;
+  look.SensitivityScale = settings.MouseSensitivity;
+  look.InvertY = settings.InvertMouseY;
+  look.FovDegrees = settings.FovDegrees;
+  look.RawMouseInput = settings.RawMouseInput;
+  CameraLook::Apply(look);
 }
 
 ProceduralGenerator ReadLegacyTerrainGenerator(const nlohmann::json &root)

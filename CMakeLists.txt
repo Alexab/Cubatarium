@@ -609,6 +609,7 @@ set(SOURCES
     src/Gui/Screens/CharacterSheetScreen.cpp
     src/Gui/Screens/CreativePaletteScreen.cpp
     src/Gui/Screens/DeathScreen.cpp
+    src/Gui/Screens/PauseScreen.cpp
     src/Gui/Screens/CraftingScreen.cpp
     src/Gui/Screens/AnvilScreen.cpp
     src/Gui/Screens/WorldGenPaletteScreen.cpp
@@ -1380,9 +1381,19 @@ cubatarium_add_test(NAME ownership_snapshot_test SOURCES src/Test/OwnershipSnaps
 add_test(NAME ownership_snapshot_test COMMAND $<TARGET_FILE:ownership_snapshot_test>)
 set_tests_properties(ownership_snapshot_test PROPERTIES LABELS "unit;items")
 
-cubatarium_add_test(NAME throw_math_test SOURCES src/Test/ThrowMathTest.cpp LIBRARIES glm::glm)
+cubatarium_add_test(NAME throw_math_test SOURCES src/Test/ThrowMathTest.cpp
+    DEFINITIONS CUBATARIUM_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME throw_math_test COMMAND $<TARGET_FILE:throw_math_test>)
 set_tests_properties(throw_math_test PROPERTIES LABELS "unit;items")
+cubatarium_add_test(NAME interaction_reach_test
+    SOURCES src/Test/InteractionReachTest.cpp LIBRARIES glm::glm)
+add_test(NAME interaction_reach_test COMMAND $<TARGET_FILE:interaction_reach_test>)
+set_tests_properties(interaction_reach_test PROPERTIES LABELS "unit;blocks")
+cubatarium_add_test(NAME player_controls_test
+    SOURCES src/Test/PlayerControlsTest.cpp LIBRARIES glm::glm)
+add_test(NAME player_controls_test COMMAND $<TARGET_FILE:player_controls_test>)
+set_tests_properties(player_controls_test PROPERTIES LABELS "unit;creatures")
 
 cubatarium_add_test(NAME inventory_transactions_test
     SOURCES
@@ -1788,7 +1799,7 @@ set_tests_properties(item_survival_hooks_test PROPERTIES LABELS "unit;items")
 cubatarium_add_test(NAME mode_policy_test
     SOURCES
         src/Test/ModePolicyTest.cpp
-    LIBRARIES glm::glm)
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME mode_policy_test COMMAND $<TARGET_FILE:mode_policy_test>)
 set_tests_properties(mode_policy_test PROPERTIES LABELS "unit;creatures")
 
@@ -2466,6 +2477,10 @@ cubatarium_add_test(NAME touch_input_bridge_lifecycle_test
         src/App/Platform/TouchInputBridge.cpp
         src/Test/TouchInputBridgeLifecycleTest.cpp
     LIBRARIES glm::glm)
+
+add_test(NAME touch_input_bridge_lifecycle_test
+    COMMAND $<TARGET_FILE:touch_input_bridge_lifecycle_test>)
+set_tests_properties(touch_input_bridge_lifecycle_test PROPERTIES LABELS "unit;input")
 
 cubatarium_add_test(NAME fluid_surface_slice_test
     SOURCES
@@ -3759,6 +3774,8 @@ cubatarium_add_test(NAME fluid_placement_test
         src/Test/FluidPlacementTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME fluid_placement_test COMMAND $<TARGET_FILE:fluid_placement_test>)
+set_tests_properties(fluid_placement_test PROPERTIES LABELS "unit;blocks")
 
 cubatarium_add_test(NAME block_placement_raycast_test
     SOURCES
@@ -3767,6 +3784,9 @@ cubatarium_add_test(NAME block_placement_raycast_test
         src/Test/BlockPlacementRaycastTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME block_placement_raycast_test
+    COMMAND $<TARGET_FILE:block_placement_raycast_test>)
+set_tests_properties(block_placement_raycast_test PROPERTIES LABELS "unit;blocks")
 
 cubatarium_add_test(NAME block_raycast_target_test
     SOURCES

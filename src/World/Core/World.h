@@ -30,6 +30,7 @@
 #include "World/Environment/WorldEnvironment.h"
 #include "World/IO/ChunkStorageTypes.h"
 #include "World/Interaction/BlockBreakService.h"
+#include "World/Interaction/InteractionReach.h"
 #include "World/Lighting/PendingLightCoverage.h"
 #include "World/Lighting/RelightRetryQueue.h"
 #include "World/Math/CollisionVolume.h"
@@ -960,11 +961,44 @@ public:
   size_t GetIntersectionObjectIndex() const;
   size_t GetIntersectionCubeIndex() const;
 
+  /// Raw break target along the view ray (unclamped; flight-sim bot and the
+  /// block inspector read it). Player input and the outline must use
+  /// IsBreakTargetInReach() as well.
   bool GetIsBlockIntersectionExists() const { return HasIntersectionBlock; }
   glm::ivec3 GetIntersectionBlockPos() const { return IntersectionBlockPos; }
   glm::ivec3 GetBreakBlockPos() const { return IntersectionBlockPos; }
+  /// Raw break target exists and lies within the player's block reach.
+  bool IsBreakTargetInReach() const
+  {
+    return HasIntersectionBlock && BreakTargetInReach;
+  }
   bool HasPlaceTarget() const { return PlaceTargetActive; }
   glm::ivec3 GetPlaceBlockPos() const { return PlaceBlockPos; }
+
+  /// The single aim ray for every "act where I look" player input (dig,
+  /// place, melee, tools, grab, pick-block, workstations, throw). Same ray as
+  /// the selection outline in first person, F5 and isometric (cursor).
+  bool GetPlayerAimRay(PlayerAimRay &out) const;
+  /// Block reach for the current mode and camera (InteractionReach.h).
+  float GetPlayerBlockReach() const;
+  /// Tool / held-item reach for the current mode and camera.
+  float GetPlayerToolReach() const;
+  /// First block along `ray` whose hit point is within `reach` of the eye.
+  std::optional<BlockRayHit> RaycastAimBlock(
+      const PlayerAimRay &ray, float reach,
+      BlockRaycastTargetMode mode = BlockRaycastTargetMode::Pointable) const;
+  /// First creature (not the player) along `ray` within `reach` of the eye;
+  /// terrain in front of it blocks the pick.
+  std::optional<CreatureId> PickAimCreature(const PlayerAimRay &ray,
+                                            float reach) const;
+  /// The active slot places a block (block entry, or an item whose use
+  /// places one): the green placement outline is shown only then.
+  bool IsHoldingPlaceableBlock() const;
+  /// Unit direction from the eye to what the aim ray points at (first block
+  /// within `maxDistance`, else a far point on the ray). Removes F5 parallax
+  /// and turns the isometric cursor into a world target (throws, arrows).
+  glm::vec3 GetPlayerAimDirectionFromEye(const PlayerAimRay &ray,
+                                         float maxDistance = 96.0f) const;
 
   uint64_t GetDurationDoMovementMks() const;
   uint64_t GetDurationDrawSceneMks() const { return DurationDrawSceneMks; }
@@ -2102,6 +2136,7 @@ private:
   size_t IntersectionObjectIndex;
 
   bool HasIntersectionBlock{false};
+  bool BreakTargetInReach{false};
   glm::ivec3 IntersectionBlockPos{0};
   bool PlaceTargetActive{false};
   glm::ivec3 PlaceBlockPos{0};

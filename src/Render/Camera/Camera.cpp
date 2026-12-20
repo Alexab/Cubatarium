@@ -1,5 +1,6 @@
 #include "App/Diagnostics/DiagnosticCameraStep.h"
 #include "Render/Camera/Camera.h"
+#include "Render/Camera/CameraLookSettings.h"
 #include "Render/Camera/WorldCameraSweep.h"
 #include "Render/Camera/CameraBasisLogic.h"
 #include "Render/Camera/CameraLens.h"
@@ -136,6 +137,7 @@ glm::vec3 UCamera::GetPosition() const { return Position; }
 
 void UCamera::SetPosition(const glm::vec3 &value, PositionAssignmentAudit::Origin origin)
 {
+  Fall.Reset();
   PositionAssignmentAudit_.NoteAssignment(Position, value, origin);
   if(glm::distance(Position,value)>.5f)CameraSafe=false;
   Position = value;
@@ -570,6 +572,20 @@ bool UCamera::ApplyHorizontalMovement(const UWorld *world, float deltaTime)
   else
   {
     Position = motor.eyePos;
+    if (moving && PlayerMovementSafety::ProtectEdge(
+                      world->GetGameMode(), stepInput.crouchHeld,
+                      Locomotion.IsOnGround(), Locomotion.IsSwimming(),
+                      Locomotion.GetMountSupportId() != 0))
+    {
+      const auto cap = GetPlayerCapsule();
+      Position = PlayerMovementSafety::KeepSupport(
+          start, Position, [&](const glm::vec3 &eye)
+          {
+            return world->HasGroundSupport(eye, cap) &&
+                   !world->CheckCollision(eye, cap,
+                                          world->GetMovementCollisionSkipId());
+          });
+    }
   }
   if (!motor.wantsStepUpAnim)
   {
@@ -693,8 +709,15 @@ void UCamera::ProcessKeyboard(const UWorld *world, Camera_Movement direction,
 void UCamera::ApplyFpsLookDelta(float Xoffset, float Yoffset,
                                 bool constrainPitch)
 {
-  Xoffset *= this->MouseSensitivity;
-  Yoffset *= this->MouseSensitivity;
+  // Settings > Controls: sensitivity multiplier and invert Y (both fixed to
+  // defaults for reference captures, see CameraLookSettings.h).
+  const float lookScale = CameraLook::EffectiveSensitivityScale();
+  Xoffset *= this->MouseSensitivity * lookScale;
+  Yoffset *= this->MouseSensitivity * lookScale;
+  if (CameraLook::EffectiveInvertY())
+  {
+    Yoffset = -Yoffset;
+  }
 
   this->Yaw += Xoffset;
   this->Pitch += Yoffset;
@@ -792,16 +815,6 @@ void UCamera::SetIsoViewPreset(IsoViewPreset preset)
 float UCamera::GetIsoBoomDistance() const
 {
   return IsoBoomDistanceForPreset(IsoBoomPreset);
-}
-
-float UCamera::GetBlockInteractMaxDistance() const
-{
-  if (IsIsometricProjection())
-  {
-    // View ray starts at the elevated camera near plane, not at the player eye.
-    return GetIsoBoomDistance() + GetOrthoSize() + 16.0f;
-  }
-  return 8.0f;
 }
 
 void UCamera::SetAimYawDeg(float yaw_deg)
@@ -950,6 +963,8 @@ void UCamera::UpdatePose()
   }
   else
   {
+    // Player FOV (Settings > Controls); 90 for the flight-sim bot.
+    Fov = CameraLook::EffectiveFovDegrees();
     Projection = CameraLens::BuildPerspective(Fov, AspectRatio, NearPlane,
                                               FarPlane);
   }
@@ -1073,6 +1088,8 @@ void UCamera::ApplyCreatureLocomotion(
 
 void UCamera::ResetVerticalPhysics()
 {
+  Fall.Reset();
+  LandingDamage = 0.f;
   Locomotion.Reset();
   InitLocomotionCollisionProfile();
   StepUpAnim.Active = false;
@@ -1083,6 +1100,8 @@ void UCamera::ResetVerticalPhysics()
 
 void UCamera::SuspendFallThroughUnloadedChunks()
 {
+  Fall.Reset();
+  LandingDamage = 0.f;
   if (GetFreeMove())
   {
     return;
@@ -1092,6 +1111,7 @@ void UCamera::SuspendFallThroughUnloadedChunks()
 
 bool UCamera::DoMovement(const UWorld *world)
 {
+  LandingDamage = 0.f;
   LastMoveRequestedXz = 0.0;
   LastMoveAppliedXz = 0.0;
   LastMoveAttemptSubsteps = 0;
@@ -1130,6 +1150,7 @@ bool UCamera::DoMovement(const UWorld *world)
 
   if (GetFreeMove())
   {
+    Fall.Reset();
     PhysicsAccumulator += frameDt;
     while (PhysicsAccumulator >= kFixedPhysicsDt &&
            LastPhysicsSubsteps < substep_cap)
@@ -1227,8 +1248,21 @@ bool UCamera::DoMovement(const UWorld *world)
 
       {
         const auto tl0 = std::chrono::high_resolution_clock::now();
+        const float feetBefore = GetPlayerCapsule().feetY(Position);
         Locomotion.UpdateLocomotion(world, Position, input, kFixedPhysicsDt,
                                     world->GetMovementCollisionSkipId());
+        const auto cap = GetPlayerCapsule();
+        const bool grounded = Locomotion.IsOnGround();
+        const bool enabled = PlayerMovementSafety::Settings().FallDamage &&
+                             world->GetGameMode() == WorldGameMode::Survival &&
+                             !world->IsPlayerDead() && !Locomotion.IsSwimming() &&
+                             Locomotion.GetMountSupportId() == 0;
+        const float damage = Fall.Step(feetBefore, cap.feetY(Position),
+                                       grounded, enabled);
+        // A shallow pool can provide solid support before the controller
+        // changes to swimming. Only probe the fluid on damaging landings.
+        if (damage > 0.f && !world->SampleFluidPhysics(Position, cap).inFluid)
+          LandingDamage += damage;
         LastLocomotionMs += std::chrono::duration<double, std::milli>(
             std::chrono::high_resolution_clock::now() - tl0).count();
       }

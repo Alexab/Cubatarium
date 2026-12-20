@@ -48,6 +48,40 @@ void AttachHudGroup(UGuiPanel &root, std::array<std::unique_ptr<Widget>, N> &wid
 }
 } // namespace
 
+class UInGameHudScreen::VitalBar final : public UGuiLabel
+{
+public:
+  explicit VitalBar(const GuiTheme *theme) : UGuiLabel(theme, "") {}
+
+  void SetValue(const char *name, float current, float maximum,
+                const glm::vec3 &color)
+  {
+    char buf[64];
+    std::snprintf(buf, sizeof(buf), "%s %.0f/%.0f", name, current, maximum);
+    SetText(buf);
+    SetVisible(true);
+    Fraction = maximum > 0.f ? std::clamp(current / maximum, 0.f, 1.f) : 0.f;
+    Fill = color;
+  }
+
+  void Draw(UGuiRenderer &renderer) override
+  {
+    if (!IsVisible())
+      return;
+    const GuiRect box = GetBounds();
+    renderer.DrawFilledRect(box, glm::vec4(0.035f, 0.045f, 0.06f, 0.88f));
+    const int width = static_cast<int>((box.W - 2) * Fraction);
+    if (width > 0 && box.H > 2)
+      renderer.DrawFilledRect({box.X + 1, box.Y + 1, width, box.H - 2},
+                              glm::vec4(Fill, 1.f));
+    renderer.DrawTextCenteredInRect(box, GetText(), glm::vec3(1.f));
+  }
+
+private:
+  float Fraction{0.f};
+  glm::vec3 Fill{0.f};
+};
+
 struct UInGameHudScreen::SelectSlotAction
 {
   UInGameHudScreen *owner;
@@ -127,7 +161,7 @@ InGameHudStorage UInGameHudScreen::InspectOwnedStorage(const UGuiContext &contex
     objects.Add(sizeof(Widget));
     slots.Buffer(child->GetChildren().capacity(), sizeof(std::unique_ptr<UGuiWidget>));
     ++out.widgets;
-    if constexpr (std::is_same_v<Widget, UGuiLabel>)
+    if constexpr (std::is_base_of_v<UGuiLabel, Widget>)
       text.Text(owner->GetText());
     else if constexpr (std::is_same_v<Widget, UGuiSlot>)
     {
@@ -586,7 +620,7 @@ UInGameHudScreen::FormatHotbarTooltip(const HotbarSlotView &slot) const
   return BuildItemTooltipText(slot.label, def, slot.wear, slot.broken);
 }
 
-void UInGameHudScreen::Update(double /*dt*/)
+void UInGameHudScreen::Update(double dt)
 {
   if (!RootPanel || !Session || !Theme)
   {
@@ -602,6 +636,7 @@ void UInGameHudScreen::Update(double /*dt*/)
   LayoutDebugInfo();
   UpdateDebugInfo();
   UpdateSlotData();
+  DamageFlashSeconds = std::max(0.f, DamageFlashSeconds - float(dt));
   UpdateVitalBars();
   UpdateModeBadge();
   UpdateTooltips();
@@ -684,8 +719,15 @@ void UInGameHudScreen::UpdateModeBadge()
       else if (actor->BowCharge > 0)
         text = "Bow charge " + std::to_string(int(actor->BowCharge * 100)) +
                "% | Release right mouse to fire";
-      else if (auto id = world->PickCreatureByView(camera->GetPosition(),
-                                                   camera->GetFront(), 2.6f))
+      else if (const auto id = [&]() -> std::optional<CreatureId>
+               {
+                 // Same aim ray and grab reach as the grab key itself.
+                 PlayerAimRay aim;
+                 if (!world->GetPlayerAimRay(aim))
+                   return std::nullopt;
+                 return world->PickAimCreature(aim,
+                                               InteractionReach::GrabReach());
+               }())
         if (auto *target = world->GetCreature(*id))
         {
           auto profile = UWorldItemSystem::Instance().Profile(*world, *target);
@@ -792,14 +834,13 @@ void UInGameHudScreen::EnsureVitalWidgets()
   {
     return;
   }
-  std::array<std::unique_ptr<UGuiLabel>, 5> labels;
+  std::array<std::unique_ptr<VitalBar>, 5> labels;
   for (auto &label : labels)
   {
-    label = std::make_unique<UGuiLabel>(Theme, "");
-    label->SetDrawBackground(true);
+    label = std::make_unique<VitalBar>(Theme);
     label->SetVisible(false);
   }
-  const std::array<UGuiLabel *, 5> aliases{
+  const std::array<VitalBar *, 5> aliases{
       labels[0].get(), labels[1].get(), labels[2].get(), labels[3].get(), labels[4].get()};
   AttachHudGroup(*RootPanel, labels);
   HealthLabel = aliases[0];
@@ -850,6 +891,8 @@ void UInGameHudScreen::UpdateVitalBars()
                          BreathLabel};
   if (!survival)
   {
+    LastHealth = -1.f;
+    DamageFlashSeconds = 0.f;
     for (UGuiLabel *lab : labels)
     {
       if (lab)
@@ -871,22 +914,26 @@ void UInGameHudScreen::UpdateVitalBars()
     }
     return;
   }
-  auto setBar = [](UGuiLabel *lab, const char *name, float cur, float max)
-  {
-    if (!lab)
-    {
-      return;
-    }
-    char buf[64];
-    std::snprintf(buf, sizeof(buf), "%s %.0f/%.0f", name, cur, max);
-    lab->SetText(buf);
-    lab->SetVisible(true);
-  };
-  setBar(HealthLabel, "HP", vitals->health, vitals->maxHealth);
-  setBar(SatietyLabel, "Food", vitals->satiety, vitals->maxSatiety);
-  setBar(ThirstLabel, "Water", vitals->thirst, vitals->maxThirst);
-  setBar(FatigueLabel, "Fatigue", vitals->fatigue, vitals->maxFatigue);
-  setBar(BreathLabel, "Breath", vitals->breath, vitals->maxBreath);
+  if (vitals->health < LastHealth)
+    DamageFlashSeconds = .4f;
+  LastHealth = vitals->health;
+  const bool hurt = DamageFlashSeconds > 0.f;
+  HealthLabel->SetValue(hurt ? "Hit! HP" : "HP", vitals->health, vitals->maxHealth,
+                        hurt ? glm::vec3(.87f, .08f, .08f)
+                             : glm::vec3(.57f, .13f, .15f));
+  SatietyLabel->SetValue("Food", vitals->satiety, vitals->maxSatiety,
+                         {.36f, .40f, .10f});
+  ThirstLabel->SetValue("Water", vitals->thirst, vitals->maxThirst,
+                        {.08f, .32f, .55f});
+  FatigueLabel->SetValue("Fatigue", vitals->fatigue, vitals->maxFatigue,
+                         {.48f, .29f, .08f});
+  const auto world = Session->GetWorld();
+  const auto *actor = world ? world->GetControlledCreature() : nullptr;
+  if (actor && actor->GetLocomotionFacts().headSubmerged)
+    BreathLabel->SetValue("Breath", vitals->breath, vitals->maxBreath,
+                          {.06f, .40f, .43f});
+  else
+    BreathLabel->SetVisible(false);
 }
 
 } // namespace cutum

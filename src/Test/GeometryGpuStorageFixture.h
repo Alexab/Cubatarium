@@ -37,6 +37,11 @@ struct GeometryGpuStorageProbe
   {
     engine.RenderCrosshair(width, height);
   }
+
+  static bool InitHalo(UGeometryEngine &engine)
+  {
+    return engine.InitOutlineHaloBuffers();
+  }
 };
 } // namespace cutum
 
@@ -259,12 +264,18 @@ inline nlohmann::json Run()
     Require(crosshair(96, 96) == 0 && reject.observed[1] && !glIsBuffer(reject.observed[1]) && preserved(),
             "rejected first crosshair upload retires its candidate and keeps bindings");
   }
-  Require(crosshair(96, 96) == 4 && preserved(), "draw both original crosshair strips");
+  Require(crosshair(96, 96) == 6 && preserved(), "draw three non-overlapping crosshair strips");
+  Require(GeometryGpuStorageProbe::InitHalo(*engine) && preserved(),
+          "selection halo allocation restores bindings");
   const auto liveNames = collect();
   const auto live = liveNames.Read();
-  Require(bytes(live, Role::GeometryCrosshairVertices) == 64 && crosshair(84, 84) == 4 &&
+  Require(bytes(live, Role::GeometryOutlineVertices) == 96 + 12 * 8 * 3 * sizeof(float) &&
+              bytes(live, Role::GeometryOutlineIndices) == 96 + 12 * 36 * sizeof(unsigned),
+          "selection census includes twelve edge prisms");
+  engine->SetOverlayUiScale(1.5f);
+  Require(bytes(live, Role::GeometryCrosshairVertices) == 96 && crosshair(84, 84) == 6 &&
               liveNames.Read().total.bytes == live.total.bytes && collect().Read().total.objects == live.total.objects && preserved(),
-          "crosshair resize reuses the same 64-byte store");
+          "crosshair resize and UI scaling reuse the same 96-byte store");
 
   TerrainGpuBufferCensus aliasPreview, aliasGeometry;
   aliasPreview.Add(Role::PreviewCubeVertices, sentinelBuffer);

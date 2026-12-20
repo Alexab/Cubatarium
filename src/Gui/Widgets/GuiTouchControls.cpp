@@ -1,6 +1,8 @@
 #include "Gui/Widgets/GuiTouchControls.h"
 
+#include "App/Input/InputRouter.h"
 #include "App/Platform/InputManager.h"
+#include "Gui/Widgets/TouchActionLayout.h"
 #include "App/Platform/TouchInputBridge.h"
 #include "Gui/Core/GuiRenderer.h"
 #include "Gui/Core/GuiScale.h"
@@ -26,7 +28,23 @@ constexpr int kTouchControlsZOrder = 100;
 class UTouchControlPanel : public UGuiPanel
 {
 public:
-  explicit UTouchControlPanel(const GuiTheme *theme) : UGuiPanel(theme) {}
+  UTouchControlPanel(const GuiTheme *theme, UTouchInputBridge *bridge)
+      : UGuiPanel(theme), Bridge(bridge) {}
+
+  void Draw(UGuiRenderer &renderer) override
+  {
+    UGuiPanel::Draw(renderer);
+    const float progress = Bridge->BreakHoldProgress();
+    if (!Visible || progress <= 0.f)
+      return;
+    const int width = std::clamp(Bounds.W / 12, 48, 144);
+    GuiRect bar{Bounds.X + (Bounds.W - width) / 2,
+                Bounds.Y + Bounds.H / 2 + width / 3, width, std::max(5, width / 12)};
+    renderer.DrawFilledRect(bar, {0.05f, 0.06f, 0.08f, .9f});
+    bar = bar.Inset(1);
+    bar.W = std::max(1, static_cast<int>(bar.W * progress));
+    renderer.DrawFilledRect(bar, {0.45f, .94f, .72f, 1.f});
+  }
 
   UGuiWidget *HitTest(int x, int y) override
   {
@@ -52,6 +70,57 @@ public:
     }
     return nullptr;
   }
+
+private:
+  UTouchInputBridge *Bridge;
+};
+
+class UTouchThrowButton : public UGuiButton
+{
+public:
+  UTouchThrowButton(const GuiTheme *theme, std::function<void(PlayerItemAction)> act)
+      : UGuiButton(theme, "Throw"), Act(std::move(act)) {}
+
+  bool OnMouseDown(const GuiMouseEvent &event) override
+  {
+    if (!Act || !Enabled || !Visible || !Bounds.Contains(event.X, event.Y) ||
+        event.Button != GuiMouseButton::Left || !Press.Begin(event.PointerId))
+      return false;
+    UGuiButton::OnMouseDown(event);
+    Act(PlayerItemAction::BeginThrow);
+    return true;
+  }
+
+  bool OnMouseMove(const GuiMouseEvent &event) override
+  {
+    if (!Press.Owns(event.PointerId))
+      return false;
+    if (!Bounds.Contains(event.X, event.Y))
+      ForceRelease();
+    return true;
+  }
+
+  bool OnMouseUp(const GuiMouseEvent &event) override
+  {
+    if (!Press.Owns(event.PointerId))
+      return false;
+    Press.Cancel();
+    ClearPressState();
+    Act(Enabled && Visible && Bounds.Contains(event.X, event.Y)
+            ? PlayerItemAction::ReleaseThrow : PlayerItemAction::CancelThrow);
+    return true;
+  }
+
+  void ForceRelease()
+  {
+    ClearPressState();
+    if (Press.Cancel())
+      Act(PlayerItemAction::CancelThrow);
+  }
+
+private:
+  TouchPress Press;
+  std::function<void(PlayerItemAction)> Act;
 };
 
 class UTouchHoldButton : public UGuiButton
@@ -67,7 +136,7 @@ public:
 
   bool OnMouseDown(const GuiMouseEvent &event) override
   {
-    if (!UGuiButton::OnMouseDown(event))
+    if (held_ || !UGuiButton::OnMouseDown(event))
     {
       return false;
     }
@@ -102,6 +171,7 @@ public:
 
   void ForceRelease()
   {
+    ClearPressState();
     held_ = false;
     capturePointerId_ = -1;
     if (Bridge)
@@ -143,6 +213,7 @@ public:
 
   void ForceRelease()
   {
+    ClearPressState();
     toggled_ = false;
     if (Bridge)
     {
@@ -298,6 +369,13 @@ private:
 class UTouchLookPad : public UGuiWidget
 {
 public:
+  void ForceRelease()
+  {
+    active_ = false;
+    Dragged = false;
+    capturePointerId_ = -1;
+  }
+
   UTouchLookPad(const GuiTheme *theme, const float *uiScale,
                 UTouchInputBridge *bridge)
       : Theme(theme), UiScale(uiScale), Bridge(bridge)
@@ -387,7 +465,7 @@ public:
           static_cast<float>((event.X - startX_) * (event.X - startX_) +
                              (event.Y - startY_) * (event.Y - startY_)));
       const float slop = UiScale ? std::min(36.f * *UiScale, 56.f) : 36.f;
-      if (dragDistance < slop && holdSeconds < 0.50f)
+      if (dragDistance < slop && Bridge->IsPlaceTap(holdSeconds))
       {
         Bridge->QueuePlaceTap(static_cast<float>(event.X),
                               static_cast<float>(event.Y));
@@ -463,7 +541,7 @@ void UGuiTouchControls::Build(UGuiPanel *parent)
   {
     return;
   }
-  auto panel = std::make_unique<UTouchControlPanel>(Theme);
+  auto panel = std::make_unique<UTouchControlPanel>(Theme, Bridge);
   panel->SetDrawBackground(false);
   panel->SetZOrder(kTouchControlsZOrder);
   Root = panel.get();
@@ -542,7 +620,7 @@ void UGuiTouchControls::Build(UGuiPanel *parent)
   LookPad = lookPad.get();
   Root->AddChild(std::move(lookPad));
 
-  auto makeIsoButton = [this](const char *label, std::function<void()> onClick)
+  auto makeButton = [this](const char *label, std::function<void()> onClick)
   {
     auto button = std::make_unique<UGuiButton>(Theme, label);
     button->SetOnClick(std::move(onClick));
@@ -552,41 +630,57 @@ void UGuiTouchControls::Build(UGuiPanel *parent)
     Root->AddChild(std::move(button));
     return raw;
   };
-  IsoSnapLeftButton = makeIsoButton("Q", [this]()
+  IsoSnapLeftButton = makeButton("Q", [this]()
                                     {
                                       if (IsoCallbacks.SnapYaw)
                                       {
                                         IsoCallbacks.SnapYaw(-1);
                                       }
                                     });
-  IsoSnapRightButton = makeIsoButton("E", [this]()
+  IsoSnapRightButton = makeButton("E", [this]()
                                      {
                                        if (IsoCallbacks.SnapYaw)
                                        {
                                          IsoCallbacks.SnapYaw(1);
                                        }
                                      });
-  IsoZoomInButton = makeIsoButton("+", [this]()
+  IsoZoomInButton = makeButton("+", [this]()
                                   {
                                     if (IsoCallbacks.Zoom)
                                     {
                                       IsoCallbacks.Zoom(1.0f);
                                     }
                                   });
-  IsoZoomOutButton = makeIsoButton("-", [this]()
+  IsoZoomOutButton = makeButton("-", [this]()
                                    {
                                      if (IsoCallbacks.Zoom)
                                      {
                                        IsoCallbacks.Zoom(-1.0f);
                                      }
                                    });
-  IsoCycleViewButton = makeIsoButton("Cam", [this]()
+  IsoCycleViewButton = makeButton("Cam", [this]()
                                      {
                                        if (IsoCallbacks.CycleView)
                                        {
                                          IsoCallbacks.CycleView();
                                        }
                                      });
+
+  GrabButton = makeButton("Grab", [this]()
+  {
+    if (IsoCallbacks.ItemAction)
+      IsoCallbacks.ItemAction(PlayerItemAction::Grab);
+  });
+  DropButton = makeButton("Drop", [this]()
+  {
+    if (IsoCallbacks.ItemAction)
+      IsoCallbacks.ItemAction(PlayerItemAction::DropOne);
+  });
+  auto charge = std::make_unique<UTouchThrowButton>(Theme, IsoCallbacks.ItemAction);
+  auto *throwWidget = charge.get();
+  ThrowButton = throwWidget;
+  ThrowButton->SetZOrder(kTouchControlsZOrder + 2);
+  Root->AddChild(std::move(charge));
 
   OnRouteCapturedMove =
       [joystickWidget, lookPad = LookPad](int PointerId, int x, int y)
@@ -605,19 +699,21 @@ void UGuiTouchControls::Build(UGuiPanel *parent)
   };
   OnReleaseJoystickCapture = [joystickWidget]()
   { joystickWidget->ForceRelease(); };
-  OnReleaseHoldButtons = [jumpWidget, sneakWidget, sprintWidget]()
+  OnReleaseHoldButtons = [jumpWidget, sneakWidget, sprintWidget, throwWidget]()
   {
     jumpWidget->ForceRelease();
     sneakWidget->ForceRelease();
     sprintWidget->ForceRelease();
+    throwWidget->ForceRelease();
   };
-  OnReleaseAllCaptures =
-      [joystickWidget, jumpWidget, sneakWidget, sprintWidget]()
+  OnReleaseAllCaptures = [this, joystickWidget]()
   {
     joystickWidget->ForceRelease();
-    jumpWidget->ForceRelease();
-    sneakWidget->ForceRelease();
-    sprintWidget->ForceRelease();
+    static_cast<UTouchLookPad *>(LookPad)->ForceRelease();
+    OnReleaseHoldButtons();
+    for (const auto &child : Root->GetChildren())
+      if (auto *button = dynamic_cast<UGuiButton *>(child.get()))
+        button->ClearPressState();
   };
 }
 
@@ -735,19 +831,19 @@ void UGuiTouchControls::Layout(int width, int height, int offsetX, int offsetY)
   UiScale = ui_scale;
   Root->SetBounds({0, 0, width, height});
 
-  const int buttonSize = Theme->TouchButtonSize;
-  const int margin = std::max(Theme->Padding * 3, Theme->TouchMargin);
-  const int shortEdge = std::min(width, height);
-  const int joystickTarget = Theme->TouchJoystickSize;
-  const int joystickMax = std::max(Theme->TouchJoystickSize * 3 / 5,
-                                   static_cast<int>(shortEdge * 0.20f));
-  const int joystickSize = std::min(joystickTarget, joystickMax);
-  const int buttonGap = Theme->TouchButtonGap;
-  const int controlLift = Theme->TouchControlLift;
+  const auto layout = MakeTouchActionLayout(
+      width, height, Theme->TouchButtonSize, std::max(Theme->Padding * 3, Theme->TouchMargin),
+      Theme->TouchButtonGap, Theme->TouchControlLift, Theme->TouchJoystickSize,
+      Theme->TouchTopRightStackOffset);
+  const int buttonSize = layout.Size;
+  const int margin = layout.Margin;
+  const int joystickSize = layout.Stick;
+  const int buttonGap = layout.Gap;
+  const int controlLift = layout.Lift;
 
   const int bottomRowY = height - buttonSize - margin;
   const int joystickY = bottomRowY - joystickSize - controlLift;
-  const int leftMargin = std::max(margin, offsetX + Theme->Padding);
+  const int leftMargin = margin;
   const int joystickX = leftMargin + buttonSize;
   const int leftControlsW = joystickX + joystickSize + margin;
   const int leftControlsTop = std::max(0, joystickY - controlLift);
@@ -755,7 +851,7 @@ void UGuiTouchControls::Layout(int width, int height, int offsetX, int offsetY)
   const int rightColX = width - margin - buttonSize;
   const int jumpX = rightColX - buttonSize - buttonGap;
   const int sprintX = jumpX - buttonSize - buttonGap;
-  const int topRightY = margin + Theme->TouchTopRightStackOffset;
+  const int topRightY = layout.Top;
   const int topRightStackH = buttonSize * 3 + buttonGap * 2 + margin;
   if (JoystickWidget)
   {
@@ -810,8 +906,12 @@ void UGuiTouchControls::Layout(int width, int height, int offsetX, int offsetY)
   placeIso(IsoZoomOutButton, leftMargin + (buttonSize + buttonGap) * 2,
            isoRowY);
   placeIso(IsoZoomInButton, leftMargin + (buttonSize + buttonGap) * 3, isoRowY);
-  placeIso(IsoCycleViewButton, leftMargin + (buttonSize + buttonGap) * 4,
-           isoRowY);
+  UGuiWidget *actions[] = {IsoCycleViewButton, GrabButton, ThrowButton, DropButton};
+  for (int i = 0; i < 4; ++i)
+  {
+    actions[i]->SetVisible(true);
+    actions[i]->SetBounds(layout.Items[i]);
+  }
 
   TopRightScreenOffsetX = offsetX;
   TopRightScreenOffsetY = offsetY;
@@ -833,6 +933,9 @@ void UGuiTouchControls::Layout(int width, int height, int offsetX, int offsetY)
   if (Bridge)
   {
     Bridge->ClearBlockedGameRegions();
+    Bridge->SetBlockedGameRegion(
+        4, {offsetX + layout.Items.front().X, offsetY + layout.Top,
+            buttonSize * 4 + buttonGap * 3, buttonSize});
     Bridge->SetBlockedGameRegion(0, {offsetX + leftMargin,
                                      offsetY + leftControlsTop, leftControlsW,
                                      leftControlsH});
@@ -848,7 +951,7 @@ void UGuiTouchControls::Layout(int width, int height, int offsetX, int offsetY)
             actionRowW + actionPad * 2, buttonSize + actionPad * 2});
     if (iso_enabled)
     {
-      const int isoRowW = buttonSize * 5 + buttonGap * 4;
+      const int isoRowW = buttonSize * 4 + buttonGap * 3;
       Bridge->SetBlockedGameRegion(
           3, {offsetX + leftMargin, offsetY + isoRowY, isoRowW, buttonSize});
     }
