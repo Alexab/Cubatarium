@@ -218,6 +218,19 @@ class ExpectedSetTest(TempDirTest):
         super().setUp()
         self.cmake = self.write("src/CMakeLists.txt", self.CMAKE)
 
+    def test_fallback_reads_only_included_test_modules(self):
+        self.write("src/cmake/Tests/Render.cmake", "add_test(NAME mesh_test COMMAND render_test)")
+        self.write("src/cmake/Tests/Unused.cmake", "add_test(NAME mesh_test COMMAND stale_test)")
+        self.cmake.write_text("include(cmake/Tests/Render.cmake)\n"
+                              "# include(cmake/Tests/Unused.cmake)\n", encoding="utf-8")
+        self.assertEqual(gate.target_for_test("mesh_test", gate.test_definitions(self.cmake)),
+                         "render_test")
+
+    def test_missing_module_fails_before_build(self):
+        self.cmake.write_text("include(cmake/Tests/Missing.cmake)", encoding="utf-8")
+        with self.assertRaises(FileNotFoundError):
+            gate.test_definitions(self.cmake)
+
     def test_stale_configure_time_list_fails_even_if_labels_match_it(self):
         self.write("visual_gate_tests.txt", "a_test;b_test;c_test\n")
         with self.assertRaisesRegex(gate.GateError, "re-run CMake configure"):
@@ -464,7 +477,7 @@ class RealTreeTest(unittest.TestCase):
     """The checked-in CMakeLists.txt (and a configured build tree when present)."""
 
     def setUp(self):
-        self.cmake = (gate.ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+        self.cmake = gate.test_definitions(gate.ROOT / "CMakeLists.txt")
         self.expected = gate.gate_tests_from_cmake(self.cmake)
 
     def test_fallback_maps_every_visual_test(self):

@@ -5,6 +5,7 @@ on:
     branches: [main, master, develop, thread_chunks, 'cursor_audit_impl*', 'cursor_audit2_impl*', 'codex/**', 'perf/**', 'feature/**']
     paths:
       - "CMakeLists.txt"
+      - "cmake/**"
       - ".github/workflows/windows-release-smoke.yml"
       - "vcpkg.json"
       - "src/**"
@@ -21,6 +22,7 @@ on:
     branches: [main, master, develop, thread_chunks]
     paths:
       - "CMakeLists.txt"
+      - "cmake/**"
       - ".github/workflows/windows-release-smoke.yml"
       - "vcpkg.json"
       - "src/**"

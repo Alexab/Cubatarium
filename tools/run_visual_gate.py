@@ -88,6 +88,13 @@ def _without_comments(cmake_text: str) -> str:
     return re.sub(r"#[^\n]*", "", cmake_text)
 
 
+def test_definitions(cmake_path: Path) -> str:
+    """Expand the project's explicit test includes for pre-configure target lookup."""
+    text = cmake_path.read_text(encoding="utf-8")
+    modules = re.compile(r"(?m)^[ \t]*include\((cmake/Tests/[A-Za-z0-9_]+\.cmake)\)[ \t]*$")
+    return modules.sub(lambda m: (cmake_path.parent / m[1]).read_text(encoding="utf-8"), text)
+
+
 def gate_tests_from_cmake(cmake_text: str) -> list[str]:
     """Names in the set(CUBATARIUM_VISUAL_GATE_TESTS ...) block of CMakeLists.txt."""
     match = re.search(r"\bset\s*\(\s*CUBATARIUM_VISUAL_GATE_TESTS\b([^)]*)\)", cmake_text)
@@ -478,7 +485,7 @@ def run_gate(args: argparse.Namespace) -> tuple[str, str]:
     tests = list_visual_tests(build_dir, args.config)
     check_expected(tests, build_dir, cmake_path)
     if not args.skip_build:
-        cmake_text = cmake_path.read_text(encoding="utf-8") if cmake_path.is_file() else ""
+        cmake_text = test_definitions(cmake_path) if cmake_path.is_file() else ""
         targets = target_names(tests, ctest_commands(build_dir, args.config), cmake_text, args.config)
         print(f"building {len(targets)} {args.config} target(s): {' '.join(targets)}", flush=True)
         built = _run(["cmake", "--build", str(build_dir), "--config", args.config,
