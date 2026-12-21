@@ -6543,9 +6543,9 @@ UFluidSurfaceMap *UGeometryEngine::BorrowFluidMediumForStreaming(const UWorld *w
   (void)world;
   return nullptr;
 #else
-  if (WorldInstance.get() != world || !FluidSurfaceProvider || !RenderBackends.Store ||
-      std::strcmp(RenderBackends.Store->BackendName(), "cpu_staging") != 0 ||
-      std::strcmp(FluidSurfaceProvider->BackendName(), "cpu_fluid_surface") != 0)
+  // Both desktop providers own the same paged volume. The mesh store and
+  // column scan backend do not determine the medium along the camera ray.
+  if (!world || WorldInstance.get() != world || !FluidSurfaceProvider || !RenderBackends.Store)
     return nullptr;
   return &FluidSurfaceProvider->Map();
 #endif

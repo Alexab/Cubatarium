@@ -26,6 +26,7 @@
 #include <vector>
 
 #include "Render/GlIncludes.h"
+#include "glog/logging.h"
 
 namespace cutum
 {
@@ -306,6 +307,12 @@ void UFluidSurfaceMap::BindMedium(const std::shared_ptr<UShaderProgram> &shader,
   glBindSampler(RenderTextureUnitIndex(Unit::FluidMediumTags), 0);
   glBindTexture(GL_TEXTURE_3D, qualified ? MediumHandles[1] : 0);
   glActiveTexture(GL_TEXTURE0);
+  if (qualified && tag >= 0)
+  {
+    LOG_FIRST_N(INFO, 1) << "[FluidMedium] Bound 3D pages, tag=" << Medium.CurrentTag()
+                         << " sections=" << domain.Extent.x << 'x' << domain.Extent.y
+                         << 'x' << domain.Extent.z;
+  }
 }
 
 namespace
