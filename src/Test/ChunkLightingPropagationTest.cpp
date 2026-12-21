@@ -541,6 +541,96 @@ static void TestFluidLightInputIdentity()
   std::cout << "fluid_light_input_identity: OK\n";
 }
 
+static void TestLightVolumeRevisions()
+{
+  using namespace cutum;
+  UBlockWorld world;
+  auto &manager = world.GetChunkManager();
+  const glm::ivec3 coord(-2, -1, 3);
+  manager.EnsureChunk(coord);
+  auto &chunk = *manager.GetChunk(coord);
+  const auto &field = chunk.GetSectionLightField();
+  SectionLightVolume volume;
+
+  // Independent byte-wise reference for both channels, the halo and the
+  // save plane. A halo-only change must leave the saved revision alone.
+  const auto check = [&](bool sky, bool block, bool preallocated)
+  {
+    const auto previous = field.GetPaddedData();
+    const auto domains = field.GetPaddedDomains();
+    auto padded = previous ? *previous : SectionLightVolume{};
+    const auto snapshot = padded;
+    auto packed = field.GetData();
+    const auto sky_revision = field.GetSkyRevision();
+    const auto block_revision = field.GetBlockRevision();
+    const auto revision = field.GetRevision();
+    const auto input = manager.GetInputRevision();
+    const auto stored = manager.CaptureTerrainSaveState(coord).light;
+    bool sky_changed = sky && !(domains & 1);
+    bool block_changed = block && !(domains & 2);
+    const auto merge = [&](uint8_t &dst, uint8_t src)
+    {
+      if (sky && (dst & 15) != (src & 15))
+      {
+        sky_changed = true;
+        dst = (dst & 0xf0) | (src & 15);
+      }
+      if (block && (dst >> 4) != (src >> 4))
+      {
+        block_changed = true;
+        dst = (dst & 15) | (src & 0xf0);
+      }
+    };
+    for (size_t i = 0; i < padded.cells.size(); ++i)
+      merge(padded.cells[i], volume.cells[i]);
+    for (int z = 0; z < CHUNK_SIZE; ++z)
+      for (int y = 0; y < CHUNK_SIZE; ++y)
+        for (int x = 0; x < CHUNK_SIZE; ++x)
+          merge(packed[UChunk::LocalIndex({x, y, z})],
+                volume.cells[SectionLightVolume::Index(x, y, z)]);
+    const bool saved = packed != field.GetData();
+    const bool changed = sky_changed || block_changed;
+    auto buffer = preallocated ? std::make_shared<SectionLightVolume>() : nullptr;
+    Expect(chunk.ReplaceComputedLightVolume(volume, sky, block, buffer) == changed,
+           "light installation reports only changed channels");
+    Expect(field.GetData() == packed && field.GetPaddedData() &&
+               field.GetPaddedData()->cells == padded.cells &&
+               field.GetPaddedDomains() == (domains | (sky ? 1 : 0) | (block ? 2 : 0)),
+           "the stored plane and sampling volume match independent channel merges");
+    Expect(field.GetRevision() == revision + changed &&
+               field.GetSkyRevision() == sky_revision + sky_changed &&
+               field.GetBlockRevision() == block_revision + block_changed &&
+               manager.GetInputRevision() == input + changed &&
+               manager.CaptureTerrainSaveState(coord).light == stored + saved,
+           "only affected revisions advance once per installation");
+    Expect((!previous || previous->cells == snapshot.cells) &&
+               (changed || previous == field.GetPaddedData()) &&
+               (!changed || !buffer || field.GetPaddedData() == buffer),
+           "old sampling snapshots are immutable and unchanged fields keep their owner");
+  };
+
+  check(true, false, false);
+  check(false, true, true);
+  for (size_t i = 0; i < volume.cells.size(); ++i)
+    volume.cells[i] = static_cast<uint8_t>(i * 37 + (i >> 4));
+  check(true, true, false);
+  check(true, true, true);
+  for (int bit = 0; bit < 8; ++bit)
+    for (int x = 0; x < CHUNK_SIZE; ++x)
+    {
+      const auto i = SectionLightVolume::Index(x, CHUNK_SIZE - 1, CHUNK_SIZE - 1);
+      const auto halo = volume.cells.size() - 1 - x;
+      volume.cells[halo] ^= 1u << bit;
+      check(true, true, x % 2 == 0);
+      volume.cells[i] ^= 1u << bit;
+      check(false, false, false);
+      check(bit >= 4, bit < 4, true);
+      check(bit < 4, bit >= 4, false);
+    }
+  chunk.ClearLightLocal({0, 0, 0});
+  check(true, true, true);
+}
+
 static void TestPaddedLightInterior()
 {
   using namespace cutum;
@@ -1134,6 +1224,7 @@ int main(int argc, char **argv)
     std::cout << "sync_light_contract_test: OK\n";
     return 0;
   }
+  TestLightVolumeRevisions();
   TestPaddedLightInterior();
   TestTallPhysicsSkylight();
   TestPersistedSectionLight();

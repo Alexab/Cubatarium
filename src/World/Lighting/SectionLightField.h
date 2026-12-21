@@ -5,6 +5,7 @@
 #include <array>
 #include <atomic>
 #include <cstdint>
+#include <cstring>
 #include <memory>
 #include <mutex>
 
@@ -73,43 +74,54 @@ private:
   friend class UBlockWorld;
   friend class UChunk;
   friend class UChunkManager;
+  // Merge eight packed cells at a time. Each set bit in the result marks
+  // a change in that channel somewhere in the span. memcpy permits unaligned
+  // rows in the padded volume without aliasing the byte arrays as words.
+  template <size_t Count>
+  static uint64_t MergeCells(uint8_t *dst, const uint8_t *src, uint64_t mask)
+  {
+    static_assert(Count % sizeof(uint64_t) == 0);
+    uint64_t changed = 0;
+    for (size_t i = 0; i < Count; i += sizeof(uint64_t))
+    {
+      uint64_t before, incoming;
+      std::memcpy(&before, dst + i, sizeof(before));
+      std::memcpy(&incoming, src + i, sizeof(incoming));
+      const uint64_t delta = (before ^ incoming) & mask;
+      changed |= delta;
+      const uint64_t next = before ^ delta;
+      std::memcpy(dst + i, &next, sizeof(next));
+    }
+    return changed;
+  }
+
   bool ReplaceComputedVolume(const SectionLightVolume &volume, bool sky,
                              bool block, std::shared_ptr<SectionLightVolume> merged = {})
   {
-    const uint8_t mask = (sky ? 0x0f : 0) | (block ? 0xf0 : 0);
+    constexpr uint64_t sky_bits = 0x0f0f0f0f0f0f0f0fULL;
+    constexpr uint64_t block_bits = ~sky_bits;
+    const uint64_t mask = (sky ? sky_bits : 0) | (block ? block_bits : 0);
     if (!mask)
       return false;
     if (!merged)
       merged = std::make_shared<SectionLightVolume>();
     if (PaddedLight)
       *merged = *PaddedLight;
-    bool stored_changed = false;
-    bool sky_changed = sky && !(PaddedDomains & 1);
-    bool block_changed = block && !(PaddedDomains & 2);
-    for (size_t i = 0; i < volume.cells.size(); ++i)
-    {
-      const auto previous = merged->cells[i];
-      const uint8_t next = (previous & ~mask) | (volume.cells[i] & mask);
-      sky_changed |= ((previous ^ next) & 0x0f) != 0;
-      block_changed |= ((previous ^ next) & 0xf0) != 0;
-      merged->cells[i] = next;
-    }
+    const uint64_t padded_delta = MergeCells<SectionLightVolume::CellCount>(
+        merged->cells.data(), volume.cells.data(), mask);
+    uint64_t stored_delta = 0;
     for (int z = 0; z < CHUNK_SIZE; ++z)
       for (int y = 0; y < CHUNK_SIZE; ++y)
-        for (int x = 0; x < CHUNK_SIZE; ++x)
-        {
-          const auto i = x + CHUNK_SIZE * (y + CHUNK_SIZE * z);
-          const uint8_t next =
-              (LightData[i] & ~mask) |
-              (volume.cells[SectionLightVolume::Index(x, y, z)] & mask);
-          sky_changed |= ((LightData[i] ^ next) & 0x0f) != 0;
-          block_changed |= ((LightData[i] ^ next) & 0xf0) != 0;
-          stored_changed |= LightData[i] != next;
-          LightData[i] = next;
-        }
+        stored_delta |= MergeCells<CHUNK_SIZE>(
+            LightData.data() + CHUNK_SIZE * (y + CHUNK_SIZE * z),
+            volume.cells.data() + SectionLightVolume::Index(0, y, z), mask);
+
+    const uint64_t delta = stored_delta | padded_delta;
+    const bool sky_changed = (delta & sky_bits) || (sky && !(PaddedDomains & 1));
+    const bool block_changed = (delta & block_bits) || (block && !(PaddedDomains & 2));
     if (!sky_changed && !block_changed)
       return false;
-    StoredLightRevision += stored_changed;
+    StoredLightRevision += stored_delta != 0;
     PaddedLight = std::move(merged);
     PaddedDomains |= (sky ? 1 : 0) | (block ? 2 : 0);
     ++LightFieldRevision;
