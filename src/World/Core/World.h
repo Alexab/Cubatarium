@@ -17,7 +17,6 @@
 #include "Game/Physics/ThrowSettings.h"
 #include "Game/WorldDifficulty.h"
 #include "Game/WorldGameMode.h"
-#include "Render/Mesh/GreedyMesher.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Chunks/StreamingAltitudePolicy.h"
 #include "World/Collision/WorldCollision.h"

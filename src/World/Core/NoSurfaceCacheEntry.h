@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Render/Mesh/GreedyMesher.h"
 #include "World/Core/BlockWorld.h"
+#include "World/Mesh/Contracts/SectionNoSurfaceProof.h"
 #include <cstdint>
 #include <memory>
 #include <optional>

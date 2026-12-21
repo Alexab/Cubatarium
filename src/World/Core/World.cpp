@@ -2984,8 +2984,8 @@ bool UWorld::HasCurrentNoSurfaceProof(glm::ivec3 coord) const
   NoSurfaceCacheEntry entry{inputs, std::nullopt};
   if (allow_reuse)
     entry.RememberResidentInputs(BlockWorld, StreamingFrameEpoch);
-  entry.proof = UGreedyMesher::CaptureNoSurface(BlockWorld, coord,
-                                                *BlockRegistry, catalog);
+  entry.proof = UWorldMeshService::CaptureNoSurface(
+      BlockWorld, coord, *BlockRegistry, catalog);
   // Bounded across long flights and world resets. Clearing only drops cached
   // evidence; it cannot make a section ready or preserve stale evidence.
   if (NoSurfaceCache.size() >= NoSurfaceCacheLimit)

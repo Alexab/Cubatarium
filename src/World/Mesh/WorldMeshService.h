@@ -7,12 +7,14 @@
 #include "Render/Mesh/CrossInstanceBatch.h"
 #include "Render/Mesh/GreedyMeshBatch.h"
 #include "World/Interfaces/IUWorldMeshSink.h"
+#include "World/Mesh/Contracts/SectionNoSurfaceProof.h"
 #include "World/Mesh/DigSeamQueue.h"
 #include "World/Streaming/MeshWorkAdmission.h"
 #include <chrono>
 #include <functional>
 #include <glm/glm.hpp>
 #include <memory>
+#include <optional>
 #include <unordered_set>
 #include <vector>
 
@@ -37,6 +39,11 @@ public:
   MemberCallbackStorageSnapshot InspectStoredDependencyCallback(bool known) const noexcept;
 
   UWorldMeshService();
+
+  static std::optional<SectionNoSurfaceProof>
+  CaptureNoSurface(const UBlockWorld &world, glm::ivec3 coord,
+                   UBlockRegistry &registry,
+                   const std::shared_ptr<const BlockDefinitionCatalog> &catalog);
 
   UChunkMeshCache &GetCache() { return Cache; }
   const UChunkMeshCache &GetCache() const { return Cache; }
