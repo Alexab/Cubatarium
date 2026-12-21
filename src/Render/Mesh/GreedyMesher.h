@@ -31,6 +31,11 @@ struct GreedyQuad
   /// fluid state (height from FluidCellHeight). 2 = surface cell whose
   /// fluid state packs to 0 (legacy source without a Kind) — assume the
   /// source 7/8 height. Minecraft-style truncated surface (W4/TD-FL-012).
+  /// 3 = source-water contact edge from the lowered surface to a roof.
+  static constexpr uint8_t RoofEdge = 3;
+  /// At a section corner the desktop shader must first confirm the roof.
+  static constexpr uint8_t RoofCorner = 4;
+  bool IsRoofEdge() const { return FluidSurface == RoofEdge || FluidSurface == RoofCorner; }
   uint8_t FluidSurface{0};
 };
 

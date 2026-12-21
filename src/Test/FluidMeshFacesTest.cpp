@@ -156,6 +156,77 @@ int main()
   Expect(fluid_faces_toward_stone == 0, "fluid hides face toward solid");
   Expect(stone_faces_toward_fluid >= 1, "solid keeps face toward fluid");
 
+  // Reproduce a lake at the top of a section. The stone ceiling is in
+  // the next section, so the mesh worker must also see the contact edge.
+  for (int axis : {0, 2})
+    for (int sign : {-1, 1})
+    {
+      cutum::UBlockWorld lake;
+      lake.SetFluidDefinitions(definitions.get());
+      const glm::ivec3 open(5, 63, 5);
+      auto covered = open;
+      covered[axis] += sign;
+      lake.SetBlock(open, kWater);
+      lake.SetBlock(covered, kWater);
+      const glm::ivec3 section(0, 3, 0);
+      auto count_edges = [&](bool roof)
+      {
+        const auto snapshot = cutum::ChunkMeshSnapshot::Capture(lake, section, 1);
+        int edges = 0;
+        for (const auto &quad : cutum::UGreedyMesher::BuildChunkMesh(snapshot, registry))
+        {
+          if (quad.FluidSurface != cutum::GreedyQuad::RoofEdge)
+            continue;
+          ++edges;
+          Expect(quad.Id == kWater && quad.axis == axis && quad.faceSign == sign,
+                 "contact edge faces the adjoining water under the rock");
+          std::vector<cutum::GreedyMeshVertex> vertices;
+          std::vector<uint32_t> indices;
+          cutum::AppendGreedyQuad(quad, section, vertices, indices);
+          int bottom = 0, top = 0;
+          for (const auto &p : vertices)
+          {
+            bottom += p.py == 63.375f;
+            top += p.py == 63.5f;
+          }
+          Expect(bottom == 2 && top == 2 && indices.size() == 12,
+                 "two-sided edge closes only the source inset");
+        }
+        Expect(edges == (roof ? 1 : 0), "only a stone overhang needs a contact edge");
+      };
+      lake.SetBlock(covered + glm::ivec3(0, 1, 0), kStone);
+      count_edges(true);
+      lake.SetBlock(covered + glm::ivec3(0, 1, 0), cutum::BLOCK_AIR);
+      count_edges(false);
+
+      cutum::UBlockWorld corner;
+      corner.SetFluidDefinitions(definitions.get());
+      auto end = open;
+      end[axis] = sign > 0 ? 15 : 0;
+      auto across = end;
+      across[axis] += sign;
+      corner.SetBlock(end, kWater);
+      corner.SetBlock(across, kWater);
+      corner.SetBlock(across + glm::ivec3(0, 1, 0), kStone);
+      const auto snapshot = cutum::ChunkMeshSnapshot::Capture(corner, section, 1);
+      int candidates = 0;
+      for (const auto &quad : cutum::UGreedyMesher::BuildChunkMesh(snapshot, registry))
+      {
+        if (!quad.IsRoofEdge())
+          continue;
+        ++candidates;
+        Expect(quad.FluidSurface == cutum::GreedyQuad::RoofCorner,
+               "diagonal roof requires per-fragment confirmation");
+        std::vector<cutum::GreedyMeshVertex> vertices;
+        std::vector<uint32_t> indices;
+        cutum::AppendGreedyQuad(quad, section, vertices, indices);
+        for (const auto &p : vertices)
+          Expect(p.u == (axis == 0 ? sign : 0) && p.v == (axis == 2 ? sign : 0),
+                 "every vertex points across the contact edge");
+      }
+      Expect(candidates == 1, "one candidate at the top corner");
+    }
+
   cutum::UBlockWorld log_water_world;
   log_water_world.SetFluidDefinitions(definitions.get());
   const glm::ivec3 lw_log(4, 10, 8);
