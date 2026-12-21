@@ -4356,6 +4356,20 @@ void LogMeshOwnerColumn(const UWorld &world, glm::ivec3 focus_ground_chunk, int 
   message += " epoch=" + std::to_string(world.GetStreamingFrameEpoch()) +
       " steady_us=" + std::to_string(steady_us) +
       " live_class=" + std::to_string(static_cast<int>(live));
+  VisualBlackTraceRecord queue{};
+  world.PopulateRendererRelightQueueTrace({cx, cz}, queue);
+  const auto camera = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
+  const auto *camera_slice = world.GetBlockWorld().GetChunkManager().GetChunk({cx, camera.y, cz});
+  message += " camera_y=" + std::to_string(camera.y) +
+      " camera_air=" + std::to_string(camera_slice ? int(camera_slice->IsAirOnly()) : -1) +
+      " relight_async=" + std::to_string(world.IsAsyncRelightColumnInFlight({cx, cz})) +
+      " relight_queue=" + std::to_string(queue.relight_queue_kind) +
+      " relight_index=" + std::to_string(queue.relight_queue_index) +
+      " relight_size=" + std::to_string(queue.relight_queue_size) +
+      " band_known=" + std::to_string(queue.relight_y_band_defined) +
+      " band_min=" + std::to_string(queue.relight_band_min_y) +
+      " band_max=" + std::to_string(queue.relight_band_max_y) +
+      " flow=" + std::to_string(queue.column_flow_ticket_flags);
   const auto &service = world.GetMeshService();
   const auto &settings = world.GetProceduralSettings();
   const auto &mesh = service.GetCache();
@@ -4383,7 +4397,12 @@ void LogMeshOwnerColumn(const UWorld &world, glm::ivec3 focus_ground_chunk, int 
                                  service.IsGpuExtractInFlight(coord)) +
         " deferred=" + std::to_string(mesh.IsRemeshDeferred(coord)) +
         " capture=" + std::to_string(mesh.HasPendingCaptureWork(coord)) +
-        " awaiting_light=" + std::to_string(mesh.IsGeometryAwaitingLight(coord));
+        " awaiting_light=" + std::to_string(mesh.IsGeometryAwaitingLight(coord)) +
+        " defer_lit=" + std::to_string(mesh.IsDeferMeshUntilLit(coord)) +
+        " settled=" + std::to_string(world.HasCurrentChunkSliceLightSettlement(coord)) +
+        " geom_rev=" + std::to_string(service.GetChunkMeshRevision(coord)) +
+        " published_rev=" + std::to_string(mesh.GetMeshPublishRevs(coord).geom_rev) +
+        " field_rev=" + std::to_string(chunk->GetLightFieldRevision());
   }
   CubatariumLogInfo(tag, message);
 }
@@ -5994,8 +6013,20 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
         col_horiz <= kVisualStageFirstMeshRelightApproachHoriz ||
         outer_reserved_column;
     const int y_cap = (col_horiz <= 2) ? 2 : 1;
-    // Rank Y by |cy-focus| then prefer unlit / missing mesh.
-    std::vector<int> ys;
+    // Beyond two chunks we can admit only one slice per column. A pristine
+    // air slice at camera height must not use that slot ahead of the missing
+    // surface below it. Keep edits, retained draws and lighting debt eligible
+    // in the original order, and always honor an explicit reserved target.
+    const auto visual = UnfinishedVisualCache.readiness_by_column.find(key);
+    const bool single_slot_missing = y_cap == 1 && !outer_reserved_column &&
+        visual != UnfinishedVisualCache.readiness_by_column.end() &&
+        visual->second == FocusColumnVisualClass::MissingMesh;
+    struct SliceCandidate
+    {
+      int cy;
+      bool idle_air;
+    };
+    std::vector<SliceCandidate> ys;
     // Chunk coordinates can be negative. Reserve the number of slices in
     // the configured range, not an upper coordinate converted to size_t.
     ys.reserve(vertical_slice_count);
@@ -6005,15 +6036,24 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
           cy != outer_target->second)
         continue;
       const glm::ivec3 coord(cx, cy, cz);
-      if (!BlockWorld.GetChunkManager().GetChunk(coord))
+      const auto *chunk = BlockWorld.GetChunkManager().GetChunk(coord);
+      if (!chunk)
       {
         continue;
       }
-      ys.push_back(cy);
+      const auto &cache = MeshService->GetCache();
+      const bool idle_air = single_slot_missing && chunk->IsAirOnly() &&
+          !MeshService->GetChunkMeshRevision(coord) &&
+          !cache.HasGreedyMesh(coord) && !cache.HasLiveGpuDraw(coord) &&
+          !cache.IsDeferMeshUntilLit(coord) && !cache.IsGeometryAwaitingLight(coord);
+      ys.push_back({cy, idle_air});
     }
     std::sort(ys.begin(), ys.end(),
-              [&](int a, int b)
+              [&](const SliceCandidate &lhs, const SliceCandidate &rhs)
               {
+                if (lhs.idle_air != rhs.idle_air)
+                  return !lhs.idle_air;
+                const int a = lhs.cy, b = rhs.cy;
                 if (outer_reserved_column)
                 {
                   if (a == outer_target->second)
@@ -6028,8 +6068,9 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
                 return std::abs(a - focus_g.y) < std::abs(b - focus_g.y);
               });
     int y_taken = 0;
-    for (int cy : ys)
+    for (const auto &candidate : ys)
     {
+      const int cy = candidate.cy;
       if (admitted >=
               (outer_reserved_column ? budget : ordinary_admission_limit) ||
           y_taken >= y_cap)

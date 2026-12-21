@@ -537,8 +537,61 @@ struct WorldOwnedStorageProbe {
       throw std::runtime_error("idle recovery reordered an existing first mesh");
   }
 
+  static void CheckMovingFirstMeshBelowAir()
+  {
+    auto definitions = MakePipelineStorageDefinitions();
+    UWorld world(nullptr, nullptr);
+    world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+    world.BlockWorld.SetFluidDefinitions(definitions.get());
+    world.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3){ return true; });
+    world.AllowProceduralFill = false;
+    ProceduralSettings settings;
+    settings.Generator = ProceduralGenerator::Flat;
+    settings.MinHeight = -4 * CHUNK_SIZE;
+    settings.MaxHeight = 5 * CHUNK_SIZE - 1;
+    // Include the terrain below the camera in the sea-level visibility band.
+    settings.FillWater = true;
+    settings.SeaLevel = 0;
+    settings.AsyncChunkIo = settings.AsyncChunkGeneration = settings.AsyncRelight = false;
+    world.SetProceduralSettings(settings);
+    RenderSettings render;
+    render.Lighting = LightingMode::Flat;
+    render.LightingModeExplicit = true;
+    render.AsyncMeshing = render.GpuPackedMeshing = false;
+    world.SetRenderSettings(render);
+    world.LightingPipeline = ULightingPipelineFactory::Create(LightingMode::Flat);
+    world.SetSpawnPoint(glm::vec3(-161.0f, 74.0f, 51.0f));
+    world.EffectiveRenderDistance = 4;
+    world.LastMovementDirXz = {-1.0f, 0.0f};
+    world.LastMovementSpeed = settings.MovementPrefetchThreshold + 1.0f;
+    const auto focus = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
+    const glm::ivec3 surface(-15, 1, 6), air(-15, 4, 6);
+    for (int cy = -4; cy <= air.y; ++cy)
+      world.BlockWorld.GetChunkManager().EnsureChunk({air.x, cy, air.z});
+    world.BlockWorld.SetBlock(surface * CHUNK_SIZE + glm::ivec3(8), 8);
+    world.GetLightingPipeline().FillAllLoadedChunks(world.BlockWorld);
+    world.NoteChunkSliceLightCalculationSettled(surface);
+    auto &mesh = world.GetMeshService();
+    mesh.GetCache().SetMeshRebuildFocus({focus.x, 0, focus.z}, 4);
+    MeshWorkAdmission admission{};
+    admission.dirty_admit_budget = 8;
+    mesh.GetCache().SetMeshWorkAdmission(admission);
+    world.CountUnfinishedVisualNear({focus.x, 0, focus.z}, world.GetStreamingFocusRadius());
+    if (focus != glm::ivec3(-11, 4, 3) || mesh.IsChunkMeshDirty(air) ||
+        mesh.IsChunkMeshDirty(surface) || mesh.HasMeshSatisfyingColumnReady(surface) ||
+        world.GetFocusRingVisualCensus().Get(FocusColumnVisualClass::MissingMesh) != 1)
+      throw std::runtime_error("expected one missing surface below an empty camera slice, found " +
+          std::to_string(world.GetFocusRingVisualCensus().Get(FocusColumnVisualClass::MissingMesh)));
+    const int admitted = world.AdmitUnfinishedVisualDemand(8);
+    if (admitted != 1 || !mesh.IsChunkMeshDirty(surface) || mesh.IsChunkMeshDirty(air))
+      throw std::runtime_error("moving RD4 first mesh admitted=" + std::to_string(admitted) +
+          " surface=" + std::to_string(mesh.IsChunkMeshDirty(surface)) +
+          " air=" + std::to_string(mesh.IsChunkMeshDirty(air)));
+  }
+
   static nlohmann::json VisualAdmissionHeightRanges(){
     CheckIdleApproachFirstMesh();
+    CheckMovingFirstMeshBelowAir();
     auto definitions=MakePipelineStorageDefinitions();
     nlohmann::json cases=nlohmann::json::array();
     for(const auto [min_y,max_y]:std::array<std::pair<int,int>,4>{{{-48,-33},{-16,-1},{-16,15},{16,47}}}){
