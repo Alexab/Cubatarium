@@ -15,6 +15,25 @@ import engine_smoke_run
 from flight_sim_run import owned_flight_info_logs, read_world_startup_identity
 
 
+def mock_environment(overrides):
+    # Restoring os.environ via patch.dict clears and recreates every variable.
+    # Windows drops empty entries in that process, breaking later Git children
+    # when a GIT_CONFIG_VALUE_n was deliberately set to an empty string.
+    return patch.object(os, "environ", {**os.environ, **overrides})
+
+
+class MockEnvironmentTest(unittest.TestCase):
+    def test_isolated_overrides_preserve_the_original_mapping(self):
+        parent = os.environ
+        name = "CUBA_FLIGHT_QA_TERRAIN_SAVE"
+        value = parent.get(name)
+        override = (value or "") + "-test"
+        with mock_environment({name: override}):
+            self.assertEqual(os.getenv(name), override)
+            self.assertEqual(parent.get(name), value)
+        self.assertIs(os.environ, parent)
+
+
 class FlightStartupArchiveTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -245,7 +264,7 @@ class IsolatedFixtureTest(unittest.TestCase):
                     self.assertNotIn("CUBA_FLIGHT_QA_TERRAIN_SAVE", env)
                 raise RuntimeError("controlled save probe launch failure")
             with patch.object(engine_smoke_run, "ROOT", self.root), \
-                 patch.dict(os.environ, {"CUBA_FLIGHT_QA_TERRAIN_SAVE": "foreign"}), \
+                 mock_environment({"CUBA_FLIGHT_QA_TERRAIN_SAVE": "foreign"}), \
                  patch("flight_sim_run.exe_writable", return_value=True), \
                  patch.object(engine_smoke_run.subprocess, "check_output", return_value="test-sha"), \
                  patch.object(engine_smoke_run.subprocess, "Popen", side_effect=fail_launch):
@@ -344,11 +363,11 @@ class IsolatedFixtureTest(unittest.TestCase):
                                         env["CUBA_CHUNK_RESIDENCY_TRACE_FILE"])
                 raise RuntimeError("controlled secondary launch failure")
             with patch.object(engine_smoke_run, "ROOT", self.root), \
-                 patch.dict(os.environ, {"CUBA_CHUNK_RESIDENCY_TRACE_SECONDARY": "99,99",
-                                         "CUBA_DISK_AIR_CANCEL_PROBE": "99,99",
-                                         "CUBA_DISK_READ_FAILURE_PROBE": "99,99",
-                                         "CUBA_DISK_READ_FAILURE_ARTIFACTS": "foreign",
-                                         "CUBA_CHUNK_RESIDENCY_TRACE_SECONDARY_FILE": "foreign.log"}), \
+                 mock_environment({"CUBA_CHUNK_RESIDENCY_TRACE_SECONDARY": "99,99",
+                                   "CUBA_DISK_AIR_CANCEL_PROBE": "99,99",
+                                   "CUBA_DISK_READ_FAILURE_PROBE": "99,99",
+                                   "CUBA_DISK_READ_FAILURE_ARTIFACTS": "foreign",
+                                   "CUBA_CHUNK_RESIDENCY_TRACE_SECONDARY_FILE": "foreign.log"}), \
                  patch("flight_sim_run.exe_writable", return_value=True), \
                  patch.object(engine_smoke_run.subprocess, "check_output", return_value="test-sha"), \
                  patch.object(engine_smoke_run.subprocess, "Popen", side_effect=fail_launch):
@@ -711,7 +730,7 @@ class IsolatedFixtureTest(unittest.TestCase):
             with patch.object(engine_smoke_run, "ROOT", self.root), \
                  patch("flight_sim_run.exe_writable", return_value=True), \
                  patch.object(engine_smoke_run.subprocess, "check_output", return_value="test-sha"), \
-                 patch.dict(engine_smoke_run.os.environ, {"CUBATARIUM_FORCE_CPU": "1"}), \
+                 mock_environment({"CUBATARIUM_FORCE_CPU": "1"}), \
                  patch.object(engine_smoke_run.subprocess, "Popen",
                               return_value=Mock(pid=123, returncode=0)) as launch:
                 engine_smoke_run.run("Saved", artifacts, startup_only=True, force_cpu_backends=enabled)
@@ -730,7 +749,7 @@ class IsolatedFixtureTest(unittest.TestCase):
             with patch.object(engine_smoke_run, "ROOT", self.root), \
                  patch("flight_sim_run.exe_writable", return_value=True), \
                  patch.object(engine_smoke_run.subprocess, "check_output", return_value="test-sha"), \
-                 patch.dict(engine_smoke_run.os.environ, {"CUBA_RGB_REFERENCE": "1"}), \
+                 mock_environment({"CUBA_RGB_REFERENCE": "1"}), \
                  patch.object(engine_smoke_run.subprocess, "Popen", return_value=child) as launch:
                 verdict = engine_smoke_run.run("Saved", artifacts, startup_only=True,
                                                observe_bound_light=enabled)
