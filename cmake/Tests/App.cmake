@@ -98,3 +98,31 @@ cubatarium_add_test(NAME music_manifest_test
         src/Audio/MusicManifest.cpp
         src/Test/MusicManifestTest.cpp
     LIBRARIES nlohmann_json::nlohmann_json)
+
+cubatarium_add_test(NAME audio_sound_bank_test
+    SOURCES
+        src/App/Settings/AudioSettings.cpp
+        src/Audio/AudioEngine.cpp
+        src/Audio/SoundBank.cpp
+        src/Audio/SoundManifest.cpp
+        src/ThirdParty/miniaudio.cpp
+        src/Audio/AudioApi.cpp
+        src/Audio/AudioDirector.cpp
+        src/Audio/AudioEventQueue.cpp
+        src/Audio/MaterialSoundMap.cpp
+        src/Audio/MusicManifest.cpp
+        src/Test/SoundBankTest.cpp
+    LIBRARIES nlohmann_json::nlohmann_json ${CMAKE_DL_LIBS})
+
+cubatarium_add_test(NAME audio_motion_test
+    SOURCES
+        src/Creatures/Locomotion/CreatureLocomotionFacts.cpp
+        src/Creatures/Locomotion/LocomotionStateDerive.cpp
+        src/Test/MotionAudioTest.cpp
+    LIBRARIES glm::glm)
+
+cubatarium_add_test(NAME audio_ambience_test
+    SOURCES
+        src/Audio/MaterialSoundMap.cpp
+        src/Test/AmbienceMixTest.cpp
+    LIBRARIES nlohmann_json::nlohmann_json)

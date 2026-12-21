@@ -2,122 +2,686 @@
   "//": "Maps blocks/dig-groups to surface materials, creatures to footstep sets, and biomes/weather to ambience sets. Set names must exist in sounds.json.",
   "surface_materials": {
     "grass": {
-      "blocks": ["grass"],
-      "dig_groups": ["crumbly"],
+      "blocks": [
+        "grass",
+        "moss_block",
+        "mtg_dirt_with_coniferous_litter",
+        "mtg_dirt_with_dry_grass",
+        "mtg_dirt_with_rainforest_litter",
+        "mtg_dry_dirt_with_dry_grass"
+      ],
+      "dig_groups": [
+        "crumbly"
+      ],
       "footstep_set": "footstep.grass",
-      "dig_set": "dig.soft",
-      "dug_set": "dug.soft"
+      "dig_set": "dig.grass",
+      "dug_set": "dug.grass",
+      "prefixes": [
+        "mtg_dirt_with_grass"
+      ],
+      "place_set": "place.grass"
     },
     "stone": {
-      "blocks": ["stone", "cobblestone", "sandstone", "bedrock", "hellrock", "obsidian", "granite", "basalt", "marble", "limestone", "slate", "amethyst_block", "mese_block", "diamond_block", "iron_block", "gold_block", "copper_block", "steel_block", "bricks", "furnace"],
-      "dig_groups": ["cracky"],
+      "blocks": [
+        "andesite",
+        "basalt",
+        "bedrock",
+        "blockDiamond",
+        "blockEmerald",
+        "blockLapis",
+        "blockRedstone",
+        "bricks",
+        "calcite",
+        "cobblestone",
+        "command_block",
+        "comparator",
+        "deepslate",
+        "diamond_block",
+        "diorite",
+        "dispenser",
+        "dropper",
+        "enchantment_table",
+        "end_portal_frame",
+        "end_portal_frame_eye",
+        "furnace",
+        "furnace_lit",
+        "granite",
+        "hellrock",
+        "limestone",
+        "marble",
+        "mese_block",
+        "mtg_coalblock",
+        "mtg_cobble",
+        "mtg_coral_brown",
+        "mtg_coral_cyan",
+        "mtg_coral_green",
+        "mtg_coral_orange",
+        "mtg_coral_pink",
+        "mtg_coral_skeleton",
+        "mtg_desert_cobble",
+        "mtg_desert_sandstone",
+        "mtg_desert_sandstone_block",
+        "mtg_desert_sandstone_brick",
+        "mtg_desert_stone",
+        "mtg_desert_stone_block",
+        "mtg_desert_stonebrick",
+        "mtg_diamondblock",
+        "mtg_mese",
+        "mtg_mossycobble",
+        "mtg_obsidian",
+        "mtg_obsidian_block",
+        "mtg_obsidianbrick",
+        "mtg_sandstone",
+        "mtg_sandstone_block",
+        "mtg_sandstonebrick",
+        "mtg_silver_sandstone",
+        "mtg_silver_sandstone_block",
+        "mtg_silver_sandstone_brick",
+        "mtg_stone",
+        "mtg_stonebrick",
+        "nether_quartz_ore",
+        "obsidian",
+        "oreCoal",
+        "oreDiamond",
+        "oreEmerald",
+        "oreGold",
+        "oreIron",
+        "oreLapis",
+        "oreRedstone",
+        "quartz_block",
+        "quartz_chiseled",
+        "quartz_pillar",
+        "repeater",
+        "sandstone",
+        "sandstone_carved",
+        "sandstone_smooth",
+        "slate",
+        "smooth_basalt",
+        "stone",
+        "stoneMoss",
+        "stone_slab",
+        "stone_slab_top",
+        "stonebrick",
+        "stonebricksmooth",
+        "stonebricksmooth_carved",
+        "stonebricksmooth_cracked",
+        "stonebricksmooth_mossy",
+        "tuff",
+        "whiteStone"
+      ],
+      "dig_groups": [
+        "cracky"
+      ],
       "footstep_set": "footstep.stone",
       "dig_set": "dig.stone",
-      "dug_set": "dug.stone"
+      "dug_set": "dug.stone",
+      "prefixes": [
+        "cu_rock_",
+        "cu_masonry_",
+        "mtg_stone_"
+      ],
+      "place_set": "place.stone"
     },
     "wood": {
-      "blocks": ["wood", "tree", "tree_bark", "planks", "fence", "door", "chest", "crafting_table", "anvil", "sign"],
-      "dig_groups": ["choppy"],
+      "blocks": [
+        "bookshelf",
+        "chest",
+        "cocoa",
+        "crafting_table",
+        "daylight_sensor",
+        "door",
+        "fence",
+        "item_frame",
+        "jukebox",
+        "ladder",
+        "lever",
+        "mtg_acacia_bush_stem",
+        "mtg_acacia_tree",
+        "mtg_acacia_wood",
+        "mtg_aspen_tree",
+        "mtg_aspen_wood",
+        "mtg_bush_stem",
+        "mtg_jungletree",
+        "mtg_junglewood",
+        "mtg_ladder_wood",
+        "mtg_pine_bush_stem",
+        "mtg_pine_tree",
+        "mtg_pine_wood",
+        "mtg_tree",
+        "mtg_wood",
+        "note_block",
+        "piston",
+        "planks",
+        "redstone_torch",
+        "redstone_torch_on",
+        "sign",
+        "sticky_piston",
+        "torch",
+        "trapdoor",
+        "tree",
+        "tree_bark",
+        "tree_birch",
+        "tree_branch",
+        "tree_log",
+        "wood"
+      ],
+      "dig_groups": [
+        "choppy"
+      ],
       "footstep_set": "footstep.wood",
       "dig_set": "dig.wood",
-      "dug_set": "dug.wood"
+      "dug_set": "dug.wood",
+      "prefixes": [
+        "cu_wood_",
+        "log_",
+        "planks_",
+        "wooden_"
+      ],
+      "place_set": "place.wood"
     },
     "sand": {
-      "blocks": ["sand", "desert_sand", "silver_sand"],
+      "blocks": [
+        "desert_sand",
+        "hellsand",
+        "mtg_desert_sand",
+        "mtg_sand",
+        "mtg_silver_sand",
+        "sand",
+        "silver_sand"
+      ],
       "dig_groups": [],
       "footstep_set": "footstep.sand",
-      "dig_set": "dig.soft",
-      "dug_set": "dug.soft"
+      "dig_set": "dig.sand",
+      "dug_set": "dug.sand",
+      "prefixes": [
+        "mtg_sand_with_"
+      ],
+      "place_set": "place.sand"
     },
     "snow": {
-      "blocks": ["snow", "snowblock", "ice", "caveblock"],
+      "blocks": [
+        "caveblock",
+        "mtg_dirt_with_snow",
+        "snow",
+        "snow_layer",
+        "snowblock"
+      ],
       "dig_groups": [],
       "footstep_set": "footstep.snow",
-      "dig_set": "dig.soft",
-      "dug_set": "dug.soft"
+      "dig_set": "dig.snow",
+      "dug_set": "dug.snow",
+      "prefixes": [
+        "mtg_snow"
+      ],
+      "place_set": "place.snow"
     },
     "gravel": {
-      "blocks": ["gravel", "dirt", "clay", "dry_dirt"],
+      "blocks": [
+        "gravel",
+        "mtg_gravel"
+      ],
       "dig_groups": [],
       "footstep_set": "footstep.gravel",
-      "dig_set": "dig.soft",
-      "dug_set": "dug.soft"
+      "dig_set": "dig.gravel",
+      "dug_set": "dug.gravel",
+      "prefixes": [],
+      "place_set": "place.gravel"
     },
     "leaf": {
-      "blocks": ["leaves", "bush", "shrubs", "papyrus", "grass_1", "grass_2", "grass_3", "grass_4", "cactus"],
-      "dig_groups": ["snappy"],
+      "blocks": [
+        "brown_mushroom",
+        "brown_mushroom_block",
+        "bush",
+        "cactus",
+        "carrots",
+        "deadbush",
+        "fern",
+        "flower",
+        "grass_1",
+        "grass_2",
+        "grass_3",
+        "grass_4",
+        "jack_o_lantern",
+        "leaves",
+        "lily_pad",
+        "melon",
+        "melon_stem",
+        "mtg_acacia_bush_leaves",
+        "mtg_acacia_bush_sapling",
+        "mtg_acacia_leaves",
+        "mtg_acacia_sapling",
+        "mtg_apple",
+        "mtg_aspen_leaves",
+        "mtg_aspen_sapling",
+        "mtg_blueberry_bush_leaves",
+        "mtg_blueberry_bush_leaves_with_berries",
+        "mtg_blueberry_bush_sapling",
+        "mtg_bush_leaves",
+        "mtg_bush_sapling",
+        "mtg_cactus",
+        "mtg_dry_grass_1",
+        "mtg_dry_shrub",
+        "mtg_emergent_jungle_sapling",
+        "mtg_fern_1",
+        "mtg_grass_1",
+        "mtg_junglegrass",
+        "mtg_jungleleaves",
+        "mtg_junglesapling",
+        "mtg_large_cactus_seedling",
+        "mtg_leaves",
+        "mtg_marram_grass_1",
+        "mtg_papyrus",
+        "mtg_pine_bush_needles",
+        "mtg_pine_bush_sapling",
+        "mtg_pine_needles",
+        "mtg_pine_sapling",
+        "mtg_sapling",
+        "mushroom_stem",
+        "nether_wart",
+        "papyrus",
+        "potatoes",
+        "pumpkin_stem",
+        "red_mushroom",
+        "red_mushroom_block",
+        "reeds",
+        "rose",
+        "shrubs",
+        "tall_grass",
+        "tree_leaves",
+        "vines",
+        "wheat"
+      ],
+      "dig_groups": [
+        "snappy"
+      ],
       "footstep_set": "footstep.leaf",
-      "dig_set": "dig.soft",
-      "dug_set": "dug.soft"
+      "dig_set": "dig.leaf",
+      "dug_set": "dug.leaf",
+      "prefixes": [
+        "cu_organic_",
+        "cu_crop_",
+        "leaves_",
+        "sapling_"
+      ],
+      "place_set": "place.leaf"
+    },
+    "metal": {
+      "blocks": [
+        "activator_rail",
+        "activator_rail_on",
+        "anvil",
+        "anvil_slightly_damaged",
+        "anvil_very_damaged",
+        "blockGold",
+        "blockIron",
+        "brewing_stand",
+        "cauldron",
+        "copper_block",
+        "detector_rail",
+        "detector_rail_on",
+        "gold_block",
+        "golden_rail",
+        "golden_rail_powered",
+        "hopper",
+        "iron_bars",
+        "iron_block",
+        "mob_spawner",
+        "mtg_bronzeblock",
+        "mtg_copperblock",
+        "mtg_goldblock",
+        "mtg_ladder_steel",
+        "mtg_steelblock",
+        "mtg_tinblock",
+        "rail",
+        "rail_curved",
+        "steel_block",
+        "tripwire"
+      ],
+      "dig_groups": [],
+      "prefixes": [
+        "cu_metal_"
+      ],
+      "footstep_set": "footstep.metal",
+      "dig_set": "dig.metal",
+      "dug_set": "dug.metal",
+      "place_set": "place.metal"
+    },
+    "glass": {
+      "blocks": [
+        "amethyst_block",
+        "beacon",
+        "glass",
+        "glowstone",
+        "mtg_glass",
+        "mtg_meselamp",
+        "mtg_obsidian_glass",
+        "redstone_lamp",
+        "redstone_lamp_on",
+        "thin_glass"
+      ],
+      "dig_groups": [],
+      "prefixes": [
+        "cu_glass_",
+        "cu_crystal_"
+      ],
+      "footstep_set": "footstep.glass",
+      "dig_set": "dig.glass",
+      "dug_set": "dug.glass",
+      "place_set": "place.glass"
+    },
+    "ceramic": {
+      "blocks": [
+        "brick",
+        "flower_pot",
+        "nether_brick"
+      ],
+      "dig_groups": [],
+      "prefixes": [
+        "cu_ceramic_"
+      ],
+      "footstep_set": "footstep.ceramic",
+      "dig_set": "dig.ceramic",
+      "dug_set": "dug.ceramic",
+      "place_set": "place.ceramic"
+    },
+    "cloth": {
+      "blocks": [
+        "mtg_cloud",
+        "sponge",
+        "tnt",
+        "web"
+      ],
+      "dig_groups": [],
+      "prefixes": [
+        "cu_fabric_",
+        "wool_"
+      ],
+      "footstep_set": "footstep.cloth",
+      "dig_set": "dig.cloth",
+      "dug_set": "dug.cloth",
+      "place_set": "place.cloth"
+    },
+    "ice": {
+      "blocks": [
+        "ice",
+        "mtg_cave_ice",
+        "mtg_ice",
+        "mtg_permafrost",
+        "mtg_permafrost_with_moss",
+        "mtg_permafrost_with_stones"
+      ],
+      "dig_groups": [],
+      "prefixes": [],
+      "footstep_set": "footstep.ice",
+      "dig_set": "dig.ice",
+      "dug_set": "dug.ice",
+      "place_set": "place.ice"
+    },
+    "soil": {
+      "blocks": [
+        "cake",
+        "clay",
+        "dirt",
+        "dry_dirt",
+        "mtg_clay",
+        "mtg_dirt",
+        "mtg_dry_dirt",
+        "mycelium",
+        "redstone_dust",
+        "redstone_dust_line",
+        "rooted_dirt"
+      ],
+      "dig_groups": [],
+      "prefixes": [
+        "cu_soil_",
+        "farmland_"
+      ],
+      "footstep_set": "footstep.soil",
+      "dig_set": "dig.soil",
+      "dug_set": "dug.soil",
+      "place_set": "place.soil"
+    },
+    "fluid": {
+      "blocks": [
+        "water",
+        "lava",
+        "fire",
+        "mtg_water_flowing",
+        "mtg_river_water_flowing",
+        "mtg_lava_flowing"
+      ],
+      "dig_groups": [],
+      "footstep_set": "",
+      "dig_set": "",
+      "dug_set": "",
+      "place_set": ""
     }
   },
   "creature_defaults": {
-    "terrestrial_biped": {"footstep_set": "footstep.barefoot", "pitch": 1.0, "interval_mul": 1.0},
-    "terrestrial_quadruped": {"footstep_set": "footstep.paws", "pitch": 0.85, "interval_mul": 1.3},
-    "aerial": {"footstep_set": "", "pitch": 1.0, "interval_mul": 1.0},
-    "aquatic": {"footstep_set": "splash.water", "pitch": 1.0, "interval_mul": 1.6},
-    "serpentine": {"footstep_set": "footstep.leaf", "pitch": 0.9, "interval_mul": 1.4}
+    "terrestrial_biped": {
+      "footstep_set": "footstep.barefoot",
+      "pitch": 1.0,
+      "interval_mul": 1.0
+    },
+    "terrestrial_quadruped": {
+      "footstep_set": "footstep.paws",
+      "pitch": 0.85,
+      "interval_mul": 1.3
+    },
+    "aerial": {
+      "footstep_set": "",
+      "pitch": 1.0,
+      "interval_mul": 1.0
+    },
+    "aquatic": {
+      "footstep_set": "splash.water",
+      "pitch": 1.0,
+      "interval_mul": 1.6
+    },
+    "serpentine": {
+      "footstep_set": "footstep.leaf",
+      "pitch": 0.9,
+      "interval_mul": 1.4
+    }
   },
   "biomes": {
     "forest": {
       "loop_set": "ambient.forest.loop",
-      "day_stingers": ["ambient.forest.bird"],
-      "night_stingers": ["ambient.forest.crickets"]
+      "day_stingers": [
+        "ambient.forest.bird",
+        "ambient.rustle"
+      ],
+      "night_stingers": [
+        "ambient.forest.crickets",
+        "ambient.owl"
+      ]
+    },
+    "plains": {
+      "loop_set": "ambient.meadow.loop",
+      "day_stingers": [
+        "ambient.lark",
+        "ambient.chirp"
+      ],
+      "night_stingers": [
+        "ambient.forest.crickets",
+        "ambient.gust"
+      ]
+    },
+    "hills": {
+      "loop_set": "ambient.meadow.loop",
+      "day_stingers": [
+        "ambient.lark",
+        "ambient.talus"
+      ],
+      "night_stingers": [
+        "ambient.chirp",
+        "ambient.owl"
+      ]
+    },
+    "foothills": {
+      "loop_set": "ambient.alpine.loop",
+      "day_stingers": [
+        "ambient.eagle",
+        "ambient.rustle"
+      ],
+      "night_stingers": [
+        "ambient.howl",
+        "ambient.talus"
+      ]
+    },
+    "mountains": {
+      "loop_set": "ambient.alpine.loop",
+      "day_stingers": [
+        "ambient.eagle",
+        "ambient.talus"
+      ],
+      "night_stingers": [
+        "ambient.howl",
+        "ambient.gust"
+      ]
+    },
+    "jagged_peaks": {
+      "loop_set": "ambient.alpine.loop",
+      "day_stingers": [
+        "ambient.gust",
+        "ambient.frost"
+      ],
+      "night_stingers": [
+        "ambient.talus",
+        "ambient.frost"
+      ]
+    },
+    "cold_steppe": {
+      "loop_set": "ambient.steppe.loop",
+      "day_stingers": [
+        "ambient.gust",
+        "ambient.rustle"
+      ],
+      "night_stingers": [
+        "ambient.frost",
+        "ambient.howl"
+      ]
+    },
+    "tundra": {
+      "loop_set": "ambient.tundra.loop",
+      "day_stingers": [
+        "ambient.frost",
+        "ambient.gust"
+      ],
+      "night_stingers": [
+        "ambient.howl",
+        "ambient.sift"
+      ]
+    },
+    "snowy_slopes": {
+      "loop_set": "ambient.snow.loop",
+      "day_stingers": [
+        "ambient.sift",
+        "ambient.frost"
+      ],
+      "night_stingers": [
+        "ambient.frost",
+        "ambient.gust"
+      ]
     },
     "desert": {
       "loop_set": "ambient.desert.loop",
-      "day_stingers": [],
-      "night_stingers": []
+      "day_stingers": [
+        "ambient.sift",
+        "ambient.gust"
+      ],
+      "night_stingers": [
+        "ambient.howl",
+        "ambient.sift"
+      ]
     },
-    "ocean": {
-      "loop_set": "ambient.ocean.loop",
-      "day_stingers": [],
-      "night_stingers": []
+    "savanna": {
+      "loop_set": "ambient.steppe.loop",
+      "day_stingers": [
+        "ambient.lark",
+        "ambient.cicada"
+      ],
+      "night_stingers": [
+        "ambient.chirp",
+        "ambient.forest.crickets"
+      ]
+    },
+    "scrubland": {
+      "loop_set": "ambient.scrub.loop",
+      "day_stingers": [
+        "ambient.cicada",
+        "ambient.rustle"
+      ],
+      "night_stingers": [
+        "ambient.forest.crickets",
+        "ambient.twig"
+      ]
     },
     "beach": {
       "loop_set": "ambient.ocean.loop",
-      "day_stingers": [],
-      "night_stingers": []
+      "day_stingers": [
+        "ambient.gull",
+        "ambient.pebbles"
+      ],
+      "night_stingers": [
+        "ambient.spray",
+        "ambient.pebbles"
+      ]
+    },
+    "ocean": {
+      "loop_set": "ambient.ocean.loop",
+      "day_stingers": [
+        "ambient.spray",
+        "ambient.gull"
+      ],
+      "night_stingers": [
+        "ambient.spray",
+        "ambient.gust"
+      ]
+    },
+    "deep_dark": {
+      "loop_set": "ambient.deep.loop",
+      "day_stingers": [
+        "ambient.rumble",
+        "ambient.cave.drip"
+      ],
+      "night_stingers": [
+        "ambient.rumble",
+        "ambient.cave.drip"
+      ]
+    },
+    "dripstone_caves": {
+      "loop_set": "ambient.dripstone.loop",
+      "day_stingers": [
+        "ambient.cave.drip",
+        "ambient.talus"
+      ],
+      "night_stingers": [
+        "ambient.cave.drip",
+        "ambient.rumble"
+      ]
+    },
+    "lush_caves": {
+      "loop_set": "ambient.lush.loop",
+      "day_stingers": [
+        "ambient.frog",
+        "ambient.cave.drip"
+      ],
+      "night_stingers": [
+        "ambient.frog",
+        "ambient.rustle"
+      ]
     },
     "caves": {
       "loop_set": "ambient.cave.loop",
-      "day_stingers": ["ambient.cave.drip"],
-      "night_stingers": ["ambient.cave.drip"]
-    },
-    "dripstone_caves": {
-      "loop_set": "ambient.cave.loop",
-      "day_stingers": ["ambient.cave.drip"],
-      "night_stingers": ["ambient.cave.drip"]
-    },
-    "lush_caves": {
-      "loop_set": "ambient.cave.loop",
-      "day_stingers": ["ambient.cave.drip"],
-      "night_stingers": ["ambient.cave.drip"]
-    },
-    "deep_dark": {
-      "loop_set": "ambient.cave.loop",
-      "day_stingers": ["ambient.cave.drip"],
-      "night_stingers": ["ambient.cave.drip"]
-    },
-    "tundra": {
-      "loop_set": "ambient.wind.loop",
-      "day_stingers": [],
-      "night_stingers": []
-    },
-    "snowy_slopes": {
-      "loop_set": "ambient.wind.loop",
-      "day_stingers": [],
-      "night_stingers": []
-    },
-    "jagged_peaks": {
-      "loop_set": "ambient.wind.loop",
-      "day_stingers": [],
-      "night_stingers": []
-    },
-    "savanna": {
-      "loop_set": "ambient.wind.loop",
-      "day_stingers": [],
-      "night_stingers": []
+      "day_stingers": [
+        "ambient.cave.drip",
+        "ambient.rumble"
+      ],
+      "night_stingers": [
+        "ambient.cave.drip",
+        "ambient.talus"
+      ]
     }
   },
   "fallback_biome": {
@@ -127,6 +691,247 @@
   },
   "weather": {
     "rain": "ambient.rain.loop",
-    "storm": "ambient.rain.loop"
+    "storm": "ambient.storm.loop",
+    "snow": "ambient.snow.loop"
+  },
+  "species": {
+    "badger": {
+      "motion": "footstep.paws",
+      "voice": "voice.badger"
+    },
+    "bee": {
+      "motion": "motion.bee",
+      "voice": "voice.bee",
+      "note": "movement only at rest; contact or defensive sound on interaction"
+    },
+    "bot": {
+      "motion": "",
+      "voice": "",
+      "note": "avatar or test model: shared reactions, no autonomous call"
+    },
+    "bunny": {
+      "motion": "footstep.paws",
+      "voice": "voice.bunny"
+    },
+    "butterfly": {
+      "motion": "motion.wings",
+      "voice": "voice.butterfly",
+      "note": "movement only at rest; contact or defensive sound on interaction"
+    },
+    "chicken": {
+      "motion": "footstep.barefoot",
+      "voice": "voice.chicken"
+    },
+    "cow": {
+      "motion": "footstep.hooves",
+      "voice": "voice.cow"
+    },
+    "crab": {
+      "motion": "water.swim",
+      "voice": "voice.crab"
+    },
+    "dirt_monster": {
+      "motion": "footstep.barefoot",
+      "voice": "voice.dirt_monster"
+    },
+    "dolphin": {
+      "motion": "water.swim",
+      "voice": "voice.dolphin"
+    },
+    "dungeon_master": {
+      "motion": "footstep.barefoot",
+      "voice": "voice.dungeon_master"
+    },
+    "fire_spirit": {
+      "motion": "motion.wings",
+      "voice": "voice.fire_spirit"
+    },
+    "fox": {
+      "motion": "footstep.paws",
+      "voice": "voice.fox"
+    },
+    "golem": {
+      "motion": "footstep.barefoot",
+      "voice": "voice.golem"
+    },
+    "hedgehog": {
+      "motion": "footstep.paws",
+      "voice": "voice.hedgehog"
+    },
+    "hermitcrab": {
+      "motion": "water.swim",
+      "voice": "voice.hermitcrab"
+    },
+    "human": {
+      "motion": "",
+      "voice": "",
+      "note": "avatar or test model: shared reactions, no autonomous call"
+    },
+    "kitten": {
+      "motion": "footstep.paws",
+      "voice": "voice.kitten"
+    },
+    "land_guard": {
+      "motion": "footstep.barefoot",
+      "voice": "voice.land_guard"
+    },
+    "lava_flan": {
+      "motion": "footstep.barefoot",
+      "voice": "voice.lava_flan"
+    },
+    "lobster": {
+      "motion": "water.swim",
+      "voice": "voice.lobster"
+    },
+    "manatee": {
+      "motion": "water.swim",
+      "voice": "voice.manatee"
+    },
+    "mese_monster": {
+      "motion": "footstep.barefoot",
+      "voice": "voice.mese_monster"
+    },
+    "octopus": {
+      "motion": "water.swim",
+      "voice": "voice.octopus",
+      "note": "movement only at rest; contact or defensive sound on interaction"
+    },
+    "oerkki": {
+      "motion": "footstep.barefoot",
+      "voice": "voice.oerkki"
+    },
+    "ogre": {
+      "motion": "footstep.barefoot",
+      "voice": "voice.ogre"
+    },
+    "orc": {
+      "motion": "footstep.barefoot",
+      "voice": "voice.orc"
+    },
+    "owl": {
+      "motion": "motion.wings",
+      "voice": "voice.owl"
+    },
+    "panda": {
+      "motion": "footstep.paws",
+      "voice": "voice.panda"
+    },
+    "penguin": {
+      "motion": "footstep.barefoot",
+      "voice": "voice.penguin"
+    },
+    "pig": {
+      "motion": "footstep.hooves",
+      "voice": "voice.pig"
+    },
+    "puffin": {
+      "motion": "motion.wings",
+      "voice": "voice.puffin"
+    },
+    "rat": {
+      "motion": "footstep.paws",
+      "voice": "voice.rat"
+    },
+    "rigid_demo_flyer": {
+      "motion": "motion.wings",
+      "voice": "",
+      "note": "avatar or test model: shared reactions, no autonomous call"
+    },
+    "rigid_demo_swimmer": {
+      "motion": "water.swim",
+      "voice": "",
+      "note": "avatar or test model: shared reactions, no autonomous call"
+    },
+    "rigid_demo_walker": {
+      "motion": "footstep.paws",
+      "voice": "",
+      "note": "avatar or test model: shared reactions, no autonomous call"
+    },
+    "sand_monster": {
+      "motion": "footstep.barefoot",
+      "voice": "voice.sand_monster"
+    },
+    "seahorse": {
+      "motion": "water.swim",
+      "voice": "voice.seahorse",
+      "note": "movement only at rest; contact or defensive sound on interaction"
+    },
+    "seal": {
+      "motion": "footstep.paws",
+      "voice": "voice.seal"
+    },
+    "shark": {
+      "motion": "water.swim",
+      "voice": "voice.shark",
+      "note": "movement only at rest; contact or defensive sound on interaction"
+    },
+    "sheep": {
+      "motion": "footstep.hooves",
+      "voice": "voice.sheep"
+    },
+    "skeleton": {
+      "motion": "footstep.barefoot",
+      "voice": "voice.skeleton"
+    },
+    "spider": {
+      "motion": "footstep.paws",
+      "voice": "voice.spider"
+    },
+    "squid": {
+      "motion": "water.swim",
+      "voice": "voice.squid",
+      "note": "movement only at rest; contact or defensive sound on interaction"
+    },
+    "stingray": {
+      "motion": "water.swim",
+      "voice": "voice.stingray",
+      "note": "movement only at rest; contact or defensive sound on interaction"
+    },
+    "stone_monster": {
+      "motion": "footstep.barefoot",
+      "voice": "voice.stone_monster"
+    },
+    "tortoise": {
+      "motion": "motion.slither",
+      "voice": "voice.tortoise"
+    },
+    "tree_monster": {
+      "motion": "footstep.barefoot",
+      "voice": "voice.tree_monster"
+    },
+    "treeman": {
+      "motion": "footstep.barefoot",
+      "voice": "voice.treeman"
+    },
+    "trout": {
+      "motion": "water.swim",
+      "voice": "voice.trout",
+      "note": "movement only at rest; contact or defensive sound on interaction"
+    },
+    "warthog": {
+      "motion": "footstep.hooves",
+      "voice": "voice.warthog"
+    },
+    "wasp": {
+      "motion": "motion.wasp",
+      "voice": "voice.wasp",
+      "note": "movement only at rest; contact or defensive sound on interaction"
+    },
+    "water_dragon": {
+      "motion": "water.swim",
+      "voice": "voice.water_dragon"
+    },
+    "whale": {
+      "motion": "water.swim",
+      "voice": "voice.whale"
+    },
+    "wolf": {
+      "motion": "footstep.paws",
+      "voice": "voice.wolf"
+    },
+    "zombie": {
+      "motion": "footstep.barefoot",
+      "voice": "voice.zombie"
+    }
   }
 }

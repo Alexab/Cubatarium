@@ -18,6 +18,7 @@
 
 namespace cutum
 {
+struct AudioCapture;
 
 /// Owns the audio thread: consumes gameplay events (immediate playback so
 /// action sounds stay in sync with activity), applies settings and — in
@@ -77,6 +78,7 @@ private:
   /// Variation so repeated samples don't machine-gun (±10%).
   float SampleJitter();
 
+  AudioCapture *Capture{nullptr};
   UAudioEventQueue Queue;
   UAudioEngine Engine;
   USoundManifest Manifest;

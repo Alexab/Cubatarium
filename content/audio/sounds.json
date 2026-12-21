@@ -4,20 +4,20 @@
     {
       "name": "footstep.grass",
       "bus": "sfx",
-      "gain": 0.9,
+      "gain": 0.63,
       "distance": 6.0,
       "min_interval_sec": 0.12,
       "files": [
-        "footstep/grass/variant_1.wav",
-        "footstep/grass/variant_2.wav",
-        "footstep/grass/variant_3.wav",
-        "footstep/grass/variant_4.wav"
+        "leveled/footstep/grass/variant_1.wav",
+        "leveled/footstep/grass/variant_2.wav",
+        "original/footstep/grass/3.wav",
+        "original/footstep/grass/4.wav"
       ]
     },
     {
       "name": "footstep.stone",
       "bus": "sfx",
-      "gain": 0.9,
+      "gain": 0.63,
       "distance": 6.0,
       "min_interval_sec": 0.12,
       "files": [
@@ -30,7 +30,7 @@
     {
       "name": "footstep.wood",
       "bus": "sfx",
-      "gain": 0.9,
+      "gain": 0.63,
       "distance": 6.0,
       "min_interval_sec": 0.12,
       "files": [
@@ -43,7 +43,7 @@
     {
       "name": "footstep.sand",
       "bus": "sfx",
-      "gain": 0.9,
+      "gain": 0.63,
       "distance": 6.0,
       "min_interval_sec": 0.12,
       "files": [
@@ -56,7 +56,7 @@
     {
       "name": "footstep.snow",
       "bus": "sfx",
-      "gain": 0.9,
+      "gain": 0.63,
       "distance": 6.0,
       "min_interval_sec": 0.14,
       "files": [
@@ -69,20 +69,20 @@
     {
       "name": "footstep.gravel",
       "bus": "sfx",
-      "gain": 0.9,
+      "gain": 0.63,
       "distance": 6.0,
       "min_interval_sec": 0.12,
       "files": [
-        "footstep/gravel/variant_1.wav",
-        "footstep/gravel/variant_2.wav",
-        "footstep/gravel/variant_3.wav",
-        "footstep/gravel/variant_4.wav"
+        "leveled/footstep/gravel/variant_1.wav",
+        "leveled/footstep/gravel/variant_2.wav",
+        "leveled/footstep/gravel/variant_3.wav",
+        "leveled/footstep/gravel/variant_4.wav"
       ]
     },
     {
       "name": "footstep.leaf",
       "bus": "sfx",
-      "gain": 0.8,
+      "gain": 0.63,
       "distance": 6.0,
       "min_interval_sec": 0.12,
       "files": [
@@ -94,100 +94,112 @@
     {
       "name": "footstep.paws",
       "bus": "sfx",
-      "gain": 0.7,
+      "gain": 0.63,
       "distance": 8.0,
       "min_interval_sec": 0.16,
       "files": [
-        "footstep/paws/variant_1.wav",
-        "footstep/paws/variant_2.wav",
-        "footstep/paws/variant_3.wav"
+        "leveled/footstep/paws/variant_1.wav",
+        "leveled/footstep/paws/variant_2.wav",
+        "original/footstep/paws/3.wav"
       ]
     },
     {
       "name": "footstep.hooves",
       "bus": "sfx",
-      "gain": 0.8,
+      "gain": 0.63,
       "distance": 10.0,
       "min_interval_sec": 0.16,
       "files": [
-        "footstep/hooves/variant_1.wav",
-        "footstep/hooves/variant_2.wav",
-        "footstep/hooves/variant_3.wav"
+        "leveled/footstep/hooves/variant_1.wav",
+        "leveled/footstep/hooves/variant_2.wav",
+        "leveled/footstep/hooves/variant_3.wav"
       ]
     },
     {
       "name": "footstep.barefoot",
       "bus": "sfx",
-      "gain": 0.6,
+      "gain": 0.63,
       "distance": 6.0,
       "min_interval_sec": 0.16,
       "files": [
-        "footstep/barefoot/variant_1.wav",
-        "footstep/barefoot/variant_2.wav",
-        "footstep/barefoot/variant_3.wav"
+        "leveled/footstep/barefoot/variant_1.wav",
+        "leveled/footstep/barefoot/variant_2.wav",
+        "original/footstep/barefoot/3.wav"
       ]
     },
     {
       "name": "dig.stone",
       "bus": "sfx",
-      "gain": 0.9,
+      "gain": 0.64,
       "distance": 10.0,
       "min_interval_sec": 0.15,
       "files": [
-        "dig/stone/variant_1.wav",
-        "dig/stone/variant_2.wav"
+        "original/dig/stone/1.wav",
+        "original/dig/stone/2.wav",
+        "original/dig/stone/3.wav",
+        "original/dig/stone/4.wav"
       ]
     },
     {
       "name": "dig.soft",
       "bus": "sfx",
-      "gain": 0.9,
+      "gain": 0.64,
       "distance": 8.0,
       "min_interval_sec": 0.15,
       "files": [
-        "dig/soft/variant_1.wav",
-        "dig/soft/variant_2.wav"
+        "original/dig/soft/1.wav",
+        "original/dig/soft/2.wav",
+        "original/dig/soft/3.wav",
+        "original/dig/soft/4.wav"
       ]
     },
     {
       "name": "dig.wood",
       "bus": "sfx",
-      "gain": 0.9,
+      "gain": 0.64,
       "distance": 10.0,
       "min_interval_sec": 0.15,
       "files": [
-        "dig/wood/variant_1.wav",
-        "dig/wood/variant_2.wav"
+        "original/dig/wood/1.wav",
+        "original/dig/wood/2.wav",
+        "original/dig/wood/3.wav",
+        "original/dig/wood/4.wav"
       ]
     },
     {
       "name": "dug.stone",
       "bus": "sfx",
-      "gain": 1.0,
+      "gain": 0.64,
       "distance": 10.0,
       "files": [
-        "dug/stone/variant_1.wav",
-        "dug/stone/variant_2.wav"
+        "original/dug/stone/1.wav",
+        "original/dug/stone/2.wav",
+        "original/dug/stone/3.wav",
+        "original/dug/stone/4.wav"
       ]
     },
     {
       "name": "dug.soft",
       "bus": "sfx",
-      "gain": 1.0,
+      "gain": 0.64,
       "distance": 8.0,
       "files": [
-        "dug/soft/variant_1.wav",
-        "dug/soft/variant_2.wav"
+        "original/dug/soft/1.wav",
+        "original/dug/soft/2.wav",
+        "original/dug/soft/3.wav",
+        "original/dug/soft/4.wav"
       ]
     },
     {
       "name": "dug.wood",
       "bus": "sfx",
-      "gain": 1.0,
+      "gain": 0.64,
       "distance": 10.0,
       "files": [
-        "dug/wood/variant_1.wav",
-        "dug/wood/variant_2.wav"
+        "original/dug/wood/1.wav",
+        "original/dug/wood/2.wav",
+        "original/dug/wood/3.wav",
+        "original/dug/wood/4.wav"
       ]
     },
     {
@@ -219,8 +231,8 @@
       "gain": 1.0,
       "distance": 16.0,
       "files": [
-        "ranged/shot/variant_1.wav",
-        "ranged/shot/variant_2.wav"
+        "leveled/ranged/shot/variant_1.wav",
+        "leveled/ranged/shot/variant_2.wav"
       ]
     },
     {
@@ -240,7 +252,7 @@
       "gain": 1.0,
       "distance": 14.0,
       "files": [
-        "creature/death/variant_1.wav"
+        "leveled/creature/death/variant_1.wav"
       ]
     },
     {
@@ -250,8 +262,8 @@
       "distance": 8.0,
       "min_interval_sec": 0.05,
       "files": [
-        "pickup/item/variant_1.wav",
-        "pickup/item/variant_2.wav"
+        "leveled/pickup/item/variant_1.wav",
+        "leveled/pickup/item/variant_2.wav"
       ]
     },
     {
@@ -271,7 +283,9 @@
       "gain": 0.9,
       "distance": 0.0,
       "files": [
-        "equip/armor/variant_1.wav"
+        "equip/armor/variant_1.wav",
+        "original/equip/armor/2.wav",
+        "original/equip/armor/3.wav"
       ]
     },
     {
@@ -292,8 +306,8 @@
       "distance": 12.0,
       "min_interval_sec": 0.3,
       "files": [
-        "splash/water/variant_1.wav",
-        "splash/water/variant_2.wav"
+        "leveled/splash/water/variant_1.wav",
+        "leveled/splash/water/variant_2.wav"
       ]
     },
     {
@@ -303,8 +317,8 @@
       "distance": 0.0,
       "min_interval_sec": 0.03,
       "files": [
-        "ui/click/variant_1.wav",
-        "ui/click/variant_2.wav"
+        "leveled/ui/click/variant_1.wav",
+        "leveled/ui/click/variant_2.wav"
       ]
     },
     {
@@ -313,7 +327,8 @@
       "gain": 0.8,
       "distance": 0.0,
       "files": [
-        "ui/open/variant_1.wav"
+        "ui/open/variant_1.wav",
+        "original/ui/open/2.wav"
       ]
     },
     {
@@ -322,17 +337,19 @@
       "gain": 0.8,
       "distance": 0.0,
       "files": [
-        "ui/close/variant_1.wav"
+        "ui/close/variant_1.wav",
+        "original/ui/close/2.wav"
       ]
     },
     {
       "name": "ambient.forest.loop",
       "loop": true,
       "bus": "ambient",
-      "gain": 0.45,
+      "gain": 1.85,
       "distance": 0.0,
       "files": [
-        "ambient/forest/loop_1.wav"
+        "ambient/forest/loop_1.wav",
+        "original/ambient/forest/loop/2.wav"
       ]
     },
     {
@@ -360,7 +377,7 @@
       "name": "ambient.wind.loop",
       "loop": true,
       "bus": "ambient",
-      "gain": 0.28,
+      "gain": 0.17,
       "distance": 0.0,
       "files": [
         "ambient/wind/loop_1.wav"
@@ -370,17 +387,18 @@
       "name": "ambient.desert.loop",
       "loop": true,
       "bus": "ambient",
-      "gain": 0.3,
+      "gain": 0.165,
       "distance": 0.0,
       "files": [
-        "ambient/desert/loop_1.wav"
+        "ambient/desert/loop_1.wav",
+        "original/ambient/desert/loop/2.wav"
       ]
     },
     {
       "name": "ambient.ocean.loop",
       "loop": true,
       "bus": "ambient",
-      "gain": 0.45,
+      "gain": 0.21,
       "distance": 0.0,
       "files": [
         "ambient/ocean/loop_1.wav"
@@ -390,10 +408,11 @@
       "name": "ambient.cave.loop",
       "loop": true,
       "bus": "ambient",
-      "gain": 0.4,
+      "gain": 1.12,
       "distance": 0.0,
       "files": [
-        "ambient/cave/loop_1.wav"
+        "ambient/cave/loop_1.wav",
+        "original/ambient/cave/loop/2.wav"
       ]
     },
     {
@@ -410,7 +429,7 @@
       "name": "ambient.rain.loop",
       "loop": true,
       "bus": "ambient",
-      "gain": 0.45,
+      "gain": 0.19,
       "distance": 0.0,
       "files": [
         "ambient/rain/loop_1.wav"
@@ -419,10 +438,3653 @@
     {
       "name": "ambient.torch.crackle",
       "bus": "ambient",
-      "gain": 0.5,
+      "gain": 0.23,
       "distance": 6.0,
       "files": [
-        "ambient/torch/crackle_1.wav"
+        "ambient/torch/crackle_1.wav",
+        "original/ambient/torch/crackle/2.wav",
+        "original/ambient/torch/crackle/3.wav"
+      ]
+    },
+    {
+      "name": "ambient.meadow.loop",
+      "bus": "ambient",
+      "gain": 0.22,
+      "distance": 0,
+      "min_interval_sec": 0,
+      "files": [
+        "original/ambient/meadow/loop/1.wav",
+        "original/ambient/meadow/loop/2.wav"
+      ],
+      "loop": true
+    },
+    {
+      "name": "ambient.alpine.loop",
+      "bus": "ambient",
+      "gain": 0.22,
+      "distance": 0,
+      "min_interval_sec": 0,
+      "files": [
+        "original/ambient/alpine/loop/1.wav",
+        "original/ambient/alpine/loop/2.wav"
+      ],
+      "loop": true
+    },
+    {
+      "name": "ambient.steppe.loop",
+      "bus": "ambient",
+      "gain": 0.22,
+      "distance": 0,
+      "min_interval_sec": 0,
+      "files": [
+        "original/ambient/steppe/loop/1.wav",
+        "original/ambient/steppe/loop/2.wav"
+      ],
+      "loop": true
+    },
+    {
+      "name": "ambient.snow.loop",
+      "bus": "ambient",
+      "gain": 0.22,
+      "distance": 0,
+      "min_interval_sec": 0,
+      "files": [
+        "original/ambient/snow/loop/1.wav",
+        "original/ambient/snow/loop/2.wav"
+      ],
+      "loop": true
+    },
+    {
+      "name": "ambient.storm.loop",
+      "bus": "ambient",
+      "gain": 0.22,
+      "distance": 0,
+      "min_interval_sec": 0,
+      "files": [
+        "original/ambient/storm/loop/1.wav",
+        "original/ambient/storm/loop/2.wav"
+      ],
+      "loop": true
+    },
+    {
+      "name": "ambient.deep.loop",
+      "bus": "ambient",
+      "gain": 0.22,
+      "distance": 0,
+      "min_interval_sec": 0,
+      "files": [
+        "original/ambient/deep/loop/1.wav",
+        "original/ambient/deep/loop/2.wav"
+      ],
+      "loop": true
+    },
+    {
+      "name": "ambient.dripstone.loop",
+      "bus": "ambient",
+      "gain": 0.22,
+      "distance": 0,
+      "min_interval_sec": 0,
+      "files": [
+        "original/ambient/dripstone/loop/1.wav",
+        "original/ambient/dripstone/loop/2.wav"
+      ],
+      "loop": true
+    },
+    {
+      "name": "ambient.lush.loop",
+      "bus": "ambient",
+      "gain": 0.22,
+      "distance": 0,
+      "min_interval_sec": 0,
+      "files": [
+        "original/ambient/lush/loop/1.wav",
+        "original/ambient/lush/loop/2.wav"
+      ],
+      "loop": true
+    },
+    {
+      "name": "ambient.tundra.loop",
+      "bus": "ambient",
+      "gain": 0.22,
+      "distance": 0,
+      "min_interval_sec": 0,
+      "files": [
+        "original/ambient/tundra/loop/1.wav",
+        "original/ambient/tundra/loop/2.wav"
+      ],
+      "loop": true
+    },
+    {
+      "name": "ambient.scrub.loop",
+      "bus": "ambient",
+      "gain": 0.22,
+      "distance": 0,
+      "min_interval_sec": 0,
+      "files": [
+        "original/ambient/scrub/loop/1.wav",
+        "original/ambient/scrub/loop/2.wav"
+      ],
+      "loop": true
+    },
+    {
+      "name": "ambient.thunder",
+      "bus": "ambient",
+      "gain": 0.63,
+      "distance": 38,
+      "min_interval_sec": 5,
+      "files": [
+        "original/ambient/thunder/1.wav",
+        "original/ambient/thunder/2.wav",
+        "original/ambient/thunder/3.wav"
+      ]
+    },
+    {
+      "name": "motion.bee",
+      "bus": "sfx",
+      "gain": 0.32,
+      "distance": 6,
+      "min_interval_sec": 0.22,
+      "files": [
+        "original/motion/bee/1.wav",
+        "original/motion/bee/2.wav",
+        "original/motion/bee/3.wav"
+      ]
+    },
+    {
+      "name": "motion.wasp",
+      "bus": "sfx",
+      "gain": 0.32,
+      "distance": 6,
+      "min_interval_sec": 0.22,
+      "files": [
+        "original/motion/wasp/1.wav",
+        "original/motion/wasp/2.wav",
+        "original/motion/wasp/3.wav"
+      ]
+    },
+    {
+      "name": "motion.wings",
+      "bus": "sfx",
+      "gain": 0.32,
+      "distance": 6,
+      "min_interval_sec": 0.22,
+      "files": [
+        "original/motion/wings/1.wav",
+        "original/motion/wings/2.wav",
+        "original/motion/wings/3.wav"
+      ]
+    },
+    {
+      "name": "motion.slither",
+      "bus": "sfx",
+      "gain": 0.32,
+      "distance": 6,
+      "min_interval_sec": 0.22,
+      "files": [
+        "original/motion/slither/1.wav",
+        "original/motion/slither/2.wav",
+        "original/motion/slither/3.wav"
+      ]
+    },
+    {
+      "name": "water.wade",
+      "bus": "sfx",
+      "gain": 0.63,
+      "distance": 8,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/water/wade/1.wav",
+        "original/water/wade/2.wav",
+        "original/water/wade/3.wav",
+        "original/water/wade/4.wav"
+      ]
+    },
+    {
+      "name": "water.swim",
+      "bus": "sfx",
+      "gain": 0.63,
+      "distance": 8,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/water/swim/1.wav",
+        "original/water/swim/2.wav",
+        "original/water/swim/3.wav",
+        "original/water/swim/4.wav"
+      ]
+    },
+    {
+      "name": "water.bottom",
+      "bus": "sfx",
+      "gain": 0.63,
+      "distance": 8,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/water/bottom/1.wav",
+        "original/water/bottom/2.wav",
+        "original/water/bottom/3.wav",
+        "original/water/bottom/4.wav"
+      ]
+    },
+    {
+      "name": "drink.water",
+      "bus": "sfx",
+      "gain": 0.59,
+      "distance": 6,
+      "min_interval_sec": 0.2,
+      "files": [
+        "original/drink/water/1.wav",
+        "original/drink/water/2.wav",
+        "original/drink/water/3.wav"
+      ]
+    },
+    {
+      "name": "break.metal",
+      "bus": "sfx",
+      "gain": 0.79,
+      "distance": 10,
+      "min_interval_sec": 0,
+      "files": [
+        "original/break/metal/1.wav",
+        "original/break/metal/2.wav",
+        "original/break/metal/3.wav"
+      ]
+    },
+    {
+      "name": "break.wood",
+      "bus": "sfx",
+      "gain": 0.79,
+      "distance": 10,
+      "min_interval_sec": 0,
+      "files": [
+        "original/break/wood/1.wav",
+        "original/break/wood/2.wav",
+        "original/break/wood/3.wav"
+      ]
+    },
+    {
+      "name": "break.stone",
+      "bus": "sfx",
+      "gain": 0.79,
+      "distance": 10,
+      "min_interval_sec": 0,
+      "files": [
+        "original/break/stone/1.wav",
+        "original/break/stone/2.wav",
+        "original/break/stone/3.wav"
+      ]
+    },
+    {
+      "name": "break.cloth",
+      "bus": "sfx",
+      "gain": 0.79,
+      "distance": 10,
+      "min_interval_sec": 0,
+      "files": [
+        "original/break/cloth/1.wav",
+        "original/break/cloth/2.wav",
+        "original/break/cloth/3.wav"
+      ]
+    },
+    {
+      "name": "place.stone",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/place/stone/1.wav",
+        "original/place/stone/2.wav",
+        "original/place/stone/3.wav"
+      ]
+    },
+    {
+      "name": "footstep.metal",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 8,
+      "min_interval_sec": 0.12,
+      "files": [
+        "original/footstep/metal/1.wav",
+        "original/footstep/metal/2.wav",
+        "original/footstep/metal/3.wav"
+      ]
+    },
+    {
+      "name": "dig.metal",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.12,
+      "files": [
+        "original/dig/metal/1.wav",
+        "original/dig/metal/2.wav",
+        "original/dig/metal/3.wav"
+      ]
+    },
+    {
+      "name": "dug.metal",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/dug/metal/1.wav",
+        "original/dug/metal/2.wav",
+        "original/dug/metal/3.wav"
+      ]
+    },
+    {
+      "name": "place.metal",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/place/metal/1.wav",
+        "original/place/metal/2.wav",
+        "original/place/metal/3.wav"
+      ]
+    },
+    {
+      "name": "place.wood",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/place/wood/1.wav",
+        "original/place/wood/2.wav",
+        "original/place/wood/3.wav"
+      ]
+    },
+    {
+      "name": "footstep.glass",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 8,
+      "min_interval_sec": 0.12,
+      "files": [
+        "original/footstep/glass/1.wav",
+        "original/footstep/glass/2.wav",
+        "original/footstep/glass/3.wav"
+      ]
+    },
+    {
+      "name": "dig.glass",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.12,
+      "files": [
+        "original/dig/glass/1.wav",
+        "original/dig/glass/2.wav",
+        "original/dig/glass/3.wav"
+      ]
+    },
+    {
+      "name": "dug.glass",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/dug/glass/1.wav",
+        "original/dug/glass/2.wav",
+        "original/dug/glass/3.wav"
+      ]
+    },
+    {
+      "name": "place.glass",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/place/glass/1.wav",
+        "original/place/glass/2.wav",
+        "original/place/glass/3.wav"
+      ]
+    },
+    {
+      "name": "footstep.ceramic",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 8,
+      "min_interval_sec": 0.12,
+      "files": [
+        "original/footstep/ceramic/1.wav",
+        "original/footstep/ceramic/2.wav",
+        "original/footstep/ceramic/3.wav"
+      ]
+    },
+    {
+      "name": "dig.ceramic",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.12,
+      "files": [
+        "original/dig/ceramic/1.wav",
+        "original/dig/ceramic/2.wav",
+        "original/dig/ceramic/3.wav"
+      ]
+    },
+    {
+      "name": "dug.ceramic",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/dug/ceramic/1.wav",
+        "original/dug/ceramic/2.wav",
+        "original/dug/ceramic/3.wav"
+      ]
+    },
+    {
+      "name": "place.ceramic",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/place/ceramic/1.wav",
+        "original/place/ceramic/2.wav",
+        "original/place/ceramic/3.wav"
+      ]
+    },
+    {
+      "name": "footstep.cloth",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 8,
+      "min_interval_sec": 0.12,
+      "files": [
+        "original/footstep/cloth/1.wav",
+        "original/footstep/cloth/2.wav",
+        "original/footstep/cloth/3.wav"
+      ]
+    },
+    {
+      "name": "dig.cloth",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.12,
+      "files": [
+        "original/dig/cloth/1.wav",
+        "original/dig/cloth/2.wav",
+        "original/dig/cloth/3.wav"
+      ]
+    },
+    {
+      "name": "dug.cloth",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/dug/cloth/1.wav",
+        "original/dug/cloth/2.wav",
+        "original/dug/cloth/3.wav"
+      ]
+    },
+    {
+      "name": "place.cloth",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/place/cloth/1.wav",
+        "original/place/cloth/2.wav",
+        "original/place/cloth/3.wav"
+      ]
+    },
+    {
+      "name": "dig.leaf",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.12,
+      "files": [
+        "original/dig/leaf/1.wav",
+        "original/dig/leaf/2.wav",
+        "original/dig/leaf/3.wav"
+      ]
+    },
+    {
+      "name": "dug.leaf",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/dug/leaf/1.wav",
+        "original/dug/leaf/2.wav",
+        "original/dug/leaf/3.wav"
+      ]
+    },
+    {
+      "name": "place.leaf",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/place/leaf/1.wav",
+        "original/place/leaf/2.wav",
+        "original/place/leaf/3.wav"
+      ]
+    },
+    {
+      "name": "dig.snow",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.12,
+      "files": [
+        "original/dig/snow/1.wav",
+        "original/dig/snow/2.wav",
+        "original/dig/snow/3.wav"
+      ]
+    },
+    {
+      "name": "dug.snow",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/dug/snow/1.wav",
+        "original/dug/snow/2.wav",
+        "original/dug/snow/3.wav"
+      ]
+    },
+    {
+      "name": "place.snow",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/place/snow/1.wav",
+        "original/place/snow/2.wav",
+        "original/place/snow/3.wav"
+      ]
+    },
+    {
+      "name": "footstep.ice",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 8,
+      "min_interval_sec": 0.12,
+      "files": [
+        "original/footstep/ice/1.wav",
+        "original/footstep/ice/2.wav",
+        "original/footstep/ice/3.wav"
+      ]
+    },
+    {
+      "name": "dig.ice",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.12,
+      "files": [
+        "original/dig/ice/1.wav",
+        "original/dig/ice/2.wav",
+        "original/dig/ice/3.wav"
+      ]
+    },
+    {
+      "name": "dug.ice",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/dug/ice/1.wav",
+        "original/dug/ice/2.wav",
+        "original/dug/ice/3.wav"
+      ]
+    },
+    {
+      "name": "place.ice",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/place/ice/1.wav",
+        "original/place/ice/2.wav",
+        "original/place/ice/3.wav"
+      ]
+    },
+    {
+      "name": "dig.sand",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.12,
+      "files": [
+        "original/dig/sand/1.wav",
+        "original/dig/sand/2.wav",
+        "original/dig/sand/3.wav"
+      ]
+    },
+    {
+      "name": "dug.sand",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/dug/sand/1.wav",
+        "original/dug/sand/2.wav",
+        "original/dug/sand/3.wav"
+      ]
+    },
+    {
+      "name": "place.sand",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/place/sand/1.wav",
+        "original/place/sand/2.wav",
+        "original/place/sand/3.wav"
+      ]
+    },
+    {
+      "name": "footstep.soil",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 8,
+      "min_interval_sec": 0.12,
+      "files": [
+        "original/footstep/soil/1.wav",
+        "original/footstep/soil/2.wav",
+        "original/footstep/soil/3.wav"
+      ]
+    },
+    {
+      "name": "dig.soil",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.12,
+      "files": [
+        "original/dig/soil/1.wav",
+        "original/dig/soil/2.wav",
+        "original/dig/soil/3.wav"
+      ]
+    },
+    {
+      "name": "dug.soil",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/dug/soil/1.wav",
+        "original/dug/soil/2.wav",
+        "original/dug/soil/3.wav"
+      ]
+    },
+    {
+      "name": "place.soil",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/place/soil/1.wav",
+        "original/place/soil/2.wav",
+        "original/place/soil/3.wav"
+      ]
+    },
+    {
+      "name": "dig.gravel",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.12,
+      "files": [
+        "original/dig/gravel/1.wav",
+        "original/dig/gravel/2.wav",
+        "original/dig/gravel/3.wav"
+      ]
+    },
+    {
+      "name": "dug.gravel",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/dug/gravel/1.wav",
+        "original/dug/gravel/2.wav",
+        "original/dug/gravel/3.wav"
+      ]
+    },
+    {
+      "name": "place.gravel",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/place/gravel/1.wav",
+        "original/place/gravel/2.wav",
+        "original/place/gravel/3.wav"
+      ]
+    },
+    {
+      "name": "dig.grass",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.12,
+      "files": [
+        "original/dig/grass/1.wav",
+        "original/dig/grass/2.wav",
+        "original/dig/grass/3.wav"
+      ]
+    },
+    {
+      "name": "dug.grass",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/dug/grass/1.wav",
+        "original/dug/grass/2.wav",
+        "original/dug/grass/3.wav"
+      ]
+    },
+    {
+      "name": "place.grass",
+      "bus": "sfx",
+      "gain": 0.65,
+      "distance": 8,
+      "min_interval_sec": 0.035,
+      "files": [
+        "original/place/grass/1.wav",
+        "original/place/grass/2.wav",
+        "original/place/grass/3.wav"
+      ]
+    },
+    {
+      "name": "voice.badger.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/badger/idle/1.wav",
+        "original/voice/badger/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.badger.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/badger/alert/1.wav",
+        "original/voice/badger/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.badger.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/badger/attack/1.wav",
+        "original/voice/badger/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.badger.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/badger/hurt/1.wav",
+        "original/voice/badger/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.badger.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/badger/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.bee.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/bee/alert/1.wav",
+        "original/voice/bee/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.bee.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/bee/attack/1.wav",
+        "original/voice/bee/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.bee.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/bee/hurt/1.wav",
+        "original/voice/bee/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.bee.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/bee/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.bunny.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/bunny/idle/1.wav",
+        "original/voice/bunny/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.bunny.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/bunny/alert/1.wav",
+        "original/voice/bunny/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.bunny.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/bunny/attack/1.wav",
+        "original/voice/bunny/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.bunny.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/bunny/hurt/1.wav",
+        "original/voice/bunny/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.bunny.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/bunny/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.butterfly.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/butterfly/alert/1.wav",
+        "original/voice/butterfly/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.butterfly.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/butterfly/attack/1.wav",
+        "original/voice/butterfly/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.butterfly.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/butterfly/hurt/1.wav",
+        "original/voice/butterfly/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.butterfly.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/butterfly/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.chicken.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "field/chicken/1.wav",
+        "field/chicken/2.wav"
+      ]
+    },
+    {
+      "name": "voice.chicken.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/chicken/alert/1.wav",
+        "original/voice/chicken/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.chicken.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/chicken/attack/1.wav",
+        "original/voice/chicken/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.chicken.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/chicken/hurt/1.wav",
+        "original/voice/chicken/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.chicken.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/chicken/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.cow.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "field/cow/1.wav",
+        "field/cow/2.wav"
+      ]
+    },
+    {
+      "name": "voice.cow.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/cow/alert/1.wav",
+        "original/voice/cow/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.cow.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/cow/attack/1.wav",
+        "original/voice/cow/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.cow.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/cow/hurt/1.wav",
+        "original/voice/cow/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.cow.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/cow/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.crab.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/crab/idle/1.wav",
+        "original/voice/crab/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.crab.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/crab/alert/1.wav",
+        "original/voice/crab/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.crab.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/crab/attack/1.wav",
+        "original/voice/crab/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.crab.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/crab/hurt/1.wav",
+        "original/voice/crab/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.crab.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/crab/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.dirt_monster.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/dirt_monster/idle/1.wav",
+        "original/voice/dirt_monster/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.dirt_monster.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/dirt_monster/alert/1.wav",
+        "original/voice/dirt_monster/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.dirt_monster.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/dirt_monster/attack/1.wav",
+        "original/voice/dirt_monster/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.dirt_monster.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/dirt_monster/hurt/1.wav",
+        "original/voice/dirt_monster/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.dirt_monster.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/dirt_monster/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.dolphin.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/dolphin/idle/1.wav",
+        "original/voice/dolphin/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.dolphin.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/dolphin/alert/1.wav",
+        "original/voice/dolphin/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.dolphin.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/dolphin/attack/1.wav",
+        "original/voice/dolphin/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.dolphin.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/dolphin/hurt/1.wav",
+        "original/voice/dolphin/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.dolphin.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/dolphin/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.dungeon_master.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/dungeon_master/idle/1.wav",
+        "original/voice/dungeon_master/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.dungeon_master.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/dungeon_master/alert/1.wav",
+        "original/voice/dungeon_master/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.dungeon_master.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/dungeon_master/attack/1.wav",
+        "original/voice/dungeon_master/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.dungeon_master.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/dungeon_master/hurt/1.wav",
+        "original/voice/dungeon_master/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.dungeon_master.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/dungeon_master/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.fire_spirit.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/fire_spirit/idle/1.wav",
+        "original/voice/fire_spirit/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.fire_spirit.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/fire_spirit/alert/1.wav",
+        "original/voice/fire_spirit/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.fire_spirit.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/fire_spirit/attack/1.wav",
+        "original/voice/fire_spirit/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.fire_spirit.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/fire_spirit/hurt/1.wav",
+        "original/voice/fire_spirit/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.fire_spirit.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/fire_spirit/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.fox.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/fox/idle/1.wav",
+        "original/voice/fox/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.fox.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/fox/alert/1.wav",
+        "original/voice/fox/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.fox.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/fox/attack/1.wav",
+        "original/voice/fox/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.fox.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/fox/hurt/1.wav",
+        "original/voice/fox/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.fox.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/fox/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.golem.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/golem/idle/1.wav",
+        "original/voice/golem/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.golem.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/golem/alert/1.wav",
+        "original/voice/golem/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.golem.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/golem/attack/1.wav",
+        "original/voice/golem/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.golem.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/golem/hurt/1.wav",
+        "original/voice/golem/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.golem.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/golem/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.hedgehog.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/hedgehog/idle/1.wav",
+        "original/voice/hedgehog/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.hedgehog.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/hedgehog/alert/1.wav",
+        "original/voice/hedgehog/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.hedgehog.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/hedgehog/attack/1.wav",
+        "original/voice/hedgehog/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.hedgehog.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/hedgehog/hurt/1.wav",
+        "original/voice/hedgehog/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.hedgehog.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/hedgehog/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.hermitcrab.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/hermitcrab/idle/1.wav",
+        "original/voice/hermitcrab/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.hermitcrab.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/hermitcrab/alert/1.wav",
+        "original/voice/hermitcrab/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.hermitcrab.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/hermitcrab/attack/1.wav",
+        "original/voice/hermitcrab/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.hermitcrab.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/hermitcrab/hurt/1.wav",
+        "original/voice/hermitcrab/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.hermitcrab.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/hermitcrab/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.kitten.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "field/kitten/1.wav",
+        "field/kitten/2.wav"
+      ]
+    },
+    {
+      "name": "voice.kitten.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/kitten/alert/1.wav",
+        "original/voice/kitten/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.kitten.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/kitten/attack/1.wav",
+        "original/voice/kitten/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.kitten.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/kitten/hurt/1.wav",
+        "original/voice/kitten/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.kitten.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/kitten/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.land_guard.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/land_guard/idle/1.wav",
+        "original/voice/land_guard/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.land_guard.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/land_guard/alert/1.wav",
+        "original/voice/land_guard/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.land_guard.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/land_guard/attack/1.wav",
+        "original/voice/land_guard/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.land_guard.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/land_guard/hurt/1.wav",
+        "original/voice/land_guard/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.land_guard.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/land_guard/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.lava_flan.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/lava_flan/idle/1.wav",
+        "original/voice/lava_flan/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.lava_flan.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/lava_flan/alert/1.wav",
+        "original/voice/lava_flan/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.lava_flan.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/lava_flan/attack/1.wav",
+        "original/voice/lava_flan/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.lava_flan.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/lava_flan/hurt/1.wav",
+        "original/voice/lava_flan/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.lava_flan.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/lava_flan/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.lobster.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/lobster/idle/1.wav",
+        "original/voice/lobster/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.lobster.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/lobster/alert/1.wav",
+        "original/voice/lobster/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.lobster.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/lobster/attack/1.wav",
+        "original/voice/lobster/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.lobster.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/lobster/hurt/1.wav",
+        "original/voice/lobster/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.lobster.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/lobster/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.manatee.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/manatee/idle/1.wav",
+        "original/voice/manatee/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.manatee.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/manatee/alert/1.wav",
+        "original/voice/manatee/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.manatee.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/manatee/attack/1.wav",
+        "original/voice/manatee/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.manatee.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/manatee/hurt/1.wav",
+        "original/voice/manatee/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.manatee.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/manatee/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.mese_monster.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/mese_monster/idle/1.wav",
+        "original/voice/mese_monster/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.mese_monster.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/mese_monster/alert/1.wav",
+        "original/voice/mese_monster/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.mese_monster.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/mese_monster/attack/1.wav",
+        "original/voice/mese_monster/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.mese_monster.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/mese_monster/hurt/1.wav",
+        "original/voice/mese_monster/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.mese_monster.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/mese_monster/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.octopus.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/octopus/alert/1.wav",
+        "original/voice/octopus/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.octopus.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/octopus/attack/1.wav",
+        "original/voice/octopus/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.octopus.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/octopus/hurt/1.wav",
+        "original/voice/octopus/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.octopus.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/octopus/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.oerkki.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/oerkki/idle/1.wav",
+        "original/voice/oerkki/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.oerkki.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/oerkki/alert/1.wav",
+        "original/voice/oerkki/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.oerkki.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/oerkki/attack/1.wav",
+        "original/voice/oerkki/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.oerkki.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/oerkki/hurt/1.wav",
+        "original/voice/oerkki/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.oerkki.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/oerkki/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.ogre.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/ogre/idle/1.wav",
+        "original/voice/ogre/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.ogre.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/ogre/alert/1.wav",
+        "original/voice/ogre/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.ogre.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/ogre/attack/1.wav",
+        "original/voice/ogre/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.ogre.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/ogre/hurt/1.wav",
+        "original/voice/ogre/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.ogre.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/ogre/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.orc.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/orc/idle/1.wav",
+        "original/voice/orc/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.orc.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/orc/alert/1.wav",
+        "original/voice/orc/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.orc.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/orc/attack/1.wav",
+        "original/voice/orc/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.orc.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/orc/hurt/1.wav",
+        "original/voice/orc/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.orc.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/orc/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.owl.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "field/owl/1.wav",
+        "field/owl/2.wav"
+      ]
+    },
+    {
+      "name": "voice.owl.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/owl/alert/1.wav",
+        "original/voice/owl/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.owl.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/owl/attack/1.wav",
+        "original/voice/owl/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.owl.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/owl/hurt/1.wav",
+        "original/voice/owl/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.owl.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/owl/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.panda.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/panda/idle/1.wav",
+        "original/voice/panda/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.panda.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/panda/alert/1.wav",
+        "original/voice/panda/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.panda.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/panda/attack/1.wav",
+        "original/voice/panda/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.panda.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/panda/hurt/1.wav",
+        "original/voice/panda/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.panda.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/panda/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.penguin.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/penguin/idle/1.wav",
+        "original/voice/penguin/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.penguin.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/penguin/alert/1.wav",
+        "original/voice/penguin/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.penguin.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/penguin/attack/1.wav",
+        "original/voice/penguin/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.penguin.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/penguin/hurt/1.wav",
+        "original/voice/penguin/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.penguin.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/penguin/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.pig.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "field/pig/1.wav",
+        "field/pig/2.wav"
+      ]
+    },
+    {
+      "name": "voice.pig.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/pig/alert/1.wav",
+        "original/voice/pig/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.pig.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/pig/attack/1.wav",
+        "original/voice/pig/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.pig.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/pig/hurt/1.wav",
+        "original/voice/pig/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.pig.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/pig/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.puffin.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/puffin/idle/1.wav",
+        "original/voice/puffin/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.puffin.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/puffin/alert/1.wav",
+        "original/voice/puffin/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.puffin.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/puffin/attack/1.wav",
+        "original/voice/puffin/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.puffin.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/puffin/hurt/1.wav",
+        "original/voice/puffin/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.puffin.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/puffin/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.rat.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/rat/idle/1.wav",
+        "original/voice/rat/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.rat.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/rat/alert/1.wav",
+        "original/voice/rat/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.rat.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/rat/attack/1.wav",
+        "original/voice/rat/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.rat.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/rat/hurt/1.wav",
+        "original/voice/rat/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.rat.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/rat/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.sand_monster.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/sand_monster/idle/1.wav",
+        "original/voice/sand_monster/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.sand_monster.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/sand_monster/alert/1.wav",
+        "original/voice/sand_monster/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.sand_monster.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/sand_monster/attack/1.wav",
+        "original/voice/sand_monster/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.sand_monster.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/sand_monster/hurt/1.wav",
+        "original/voice/sand_monster/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.sand_monster.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/sand_monster/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.seahorse.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/seahorse/alert/1.wav",
+        "original/voice/seahorse/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.seahorse.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/seahorse/attack/1.wav",
+        "original/voice/seahorse/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.seahorse.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/seahorse/hurt/1.wav",
+        "original/voice/seahorse/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.seahorse.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/seahorse/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.seal.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/seal/idle/1.wav",
+        "original/voice/seal/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.seal.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/seal/alert/1.wav",
+        "original/voice/seal/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.seal.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/seal/attack/1.wav",
+        "original/voice/seal/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.seal.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/seal/hurt/1.wav",
+        "original/voice/seal/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.seal.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/seal/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.shark.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/shark/alert/1.wav",
+        "original/voice/shark/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.shark.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/shark/attack/1.wav",
+        "original/voice/shark/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.shark.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/shark/hurt/1.wav",
+        "original/voice/shark/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.shark.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/shark/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.sheep.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "field/sheep/1.wav",
+        "field/sheep/2.wav"
+      ]
+    },
+    {
+      "name": "voice.sheep.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/sheep/alert/1.wav",
+        "original/voice/sheep/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.sheep.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/sheep/attack/1.wav",
+        "original/voice/sheep/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.sheep.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/sheep/hurt/1.wav",
+        "original/voice/sheep/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.sheep.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/sheep/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.skeleton.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/skeleton/idle/1.wav",
+        "original/voice/skeleton/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.skeleton.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/skeleton/alert/1.wav",
+        "original/voice/skeleton/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.skeleton.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/skeleton/attack/1.wav",
+        "original/voice/skeleton/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.skeleton.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/skeleton/hurt/1.wav",
+        "original/voice/skeleton/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.skeleton.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/skeleton/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.spider.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/spider/idle/1.wav",
+        "original/voice/spider/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.spider.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/spider/alert/1.wav",
+        "original/voice/spider/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.spider.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/spider/attack/1.wav",
+        "original/voice/spider/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.spider.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/spider/hurt/1.wav",
+        "original/voice/spider/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.spider.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/spider/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.squid.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/squid/alert/1.wav",
+        "original/voice/squid/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.squid.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/squid/attack/1.wav",
+        "original/voice/squid/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.squid.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/squid/hurt/1.wav",
+        "original/voice/squid/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.squid.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/squid/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.stingray.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/stingray/alert/1.wav",
+        "original/voice/stingray/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.stingray.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/stingray/attack/1.wav",
+        "original/voice/stingray/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.stingray.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/stingray/hurt/1.wav",
+        "original/voice/stingray/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.stingray.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/stingray/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.stone_monster.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/stone_monster/idle/1.wav",
+        "original/voice/stone_monster/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.stone_monster.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/stone_monster/alert/1.wav",
+        "original/voice/stone_monster/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.stone_monster.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/stone_monster/attack/1.wav",
+        "original/voice/stone_monster/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.stone_monster.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/stone_monster/hurt/1.wav",
+        "original/voice/stone_monster/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.stone_monster.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/stone_monster/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.tortoise.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/tortoise/idle/1.wav",
+        "original/voice/tortoise/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.tortoise.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/tortoise/alert/1.wav",
+        "original/voice/tortoise/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.tortoise.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/tortoise/attack/1.wav",
+        "original/voice/tortoise/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.tortoise.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/tortoise/hurt/1.wav",
+        "original/voice/tortoise/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.tortoise.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/tortoise/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.tree_monster.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/tree_monster/idle/1.wav",
+        "original/voice/tree_monster/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.tree_monster.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/tree_monster/alert/1.wav",
+        "original/voice/tree_monster/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.tree_monster.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/tree_monster/attack/1.wav",
+        "original/voice/tree_monster/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.tree_monster.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/tree_monster/hurt/1.wav",
+        "original/voice/tree_monster/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.tree_monster.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/tree_monster/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.treeman.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/treeman/idle/1.wav",
+        "original/voice/treeman/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.treeman.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/treeman/alert/1.wav",
+        "original/voice/treeman/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.treeman.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/treeman/attack/1.wav",
+        "original/voice/treeman/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.treeman.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/treeman/hurt/1.wav",
+        "original/voice/treeman/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.treeman.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/treeman/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.trout.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/trout/alert/1.wav",
+        "original/voice/trout/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.trout.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/trout/attack/1.wav",
+        "original/voice/trout/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.trout.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/trout/hurt/1.wav",
+        "original/voice/trout/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.trout.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/trout/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.warthog.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/warthog/idle/1.wav",
+        "original/voice/warthog/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.warthog.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/warthog/alert/1.wav",
+        "original/voice/warthog/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.warthog.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/warthog/attack/1.wav",
+        "original/voice/warthog/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.warthog.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/warthog/hurt/1.wav",
+        "original/voice/warthog/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.warthog.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/warthog/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.wasp.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/wasp/alert/1.wav",
+        "original/voice/wasp/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.wasp.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/wasp/attack/1.wav",
+        "original/voice/wasp/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.wasp.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/wasp/hurt/1.wav",
+        "original/voice/wasp/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.wasp.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/wasp/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.water_dragon.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/water_dragon/idle/1.wav",
+        "original/voice/water_dragon/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.water_dragon.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/water_dragon/alert/1.wav",
+        "original/voice/water_dragon/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.water_dragon.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/water_dragon/attack/1.wav",
+        "original/voice/water_dragon/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.water_dragon.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/water_dragon/hurt/1.wav",
+        "original/voice/water_dragon/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.water_dragon.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/water_dragon/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.whale.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/whale/idle/1.wav",
+        "original/voice/whale/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.whale.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/whale/alert/1.wav",
+        "original/voice/whale/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.whale.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/whale/attack/1.wav",
+        "original/voice/whale/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.whale.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/whale/hurt/1.wav",
+        "original/voice/whale/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.whale.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/whale/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.wolf.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/wolf/idle/1.wav",
+        "original/voice/wolf/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.wolf.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/wolf/alert/1.wav",
+        "original/voice/wolf/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.wolf.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/wolf/attack/1.wav",
+        "original/voice/wolf/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.wolf.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/wolf/hurt/1.wav",
+        "original/voice/wolf/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.wolf.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/wolf/death/1.wav"
+      ]
+    },
+    {
+      "name": "voice.zombie.idle",
+      "bus": "sfx",
+      "gain": 0.42,
+      "distance": 14,
+      "min_interval_sec": 6,
+      "files": [
+        "original/voice/zombie/idle/1.wav",
+        "original/voice/zombie/idle/2.wav"
+      ]
+    },
+    {
+      "name": "voice.zombie.alert",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 3,
+      "files": [
+        "original/voice/zombie/alert/1.wav",
+        "original/voice/zombie/alert/2.wav"
+      ]
+    },
+    {
+      "name": "voice.zombie.attack",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 1,
+      "files": [
+        "original/voice/zombie/attack/1.wav",
+        "original/voice/zombie/attack/2.wav"
+      ]
+    },
+    {
+      "name": "voice.zombie.hurt",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0.14,
+      "files": [
+        "original/voice/zombie/hurt/1.wav",
+        "original/voice/zombie/hurt/2.wav"
+      ]
+    },
+    {
+      "name": "voice.zombie.death",
+      "bus": "sfx",
+      "gain": 0.56,
+      "distance": 14,
+      "min_interval_sec": 0,
+      "files": [
+        "original/voice/zombie/death/1.wav"
+      ]
+    },
+    {
+      "name": "ambient.rustle",
+      "bus": "ambient",
+      "gain": 0.34,
+      "distance": 18,
+      "min_interval_sec": 0.4,
+      "files": [
+        "original/ambient/rustle/1.wav",
+        "original/ambient/rustle/2.wav",
+        "original/ambient/rustle/3.wav"
+      ]
+    },
+    {
+      "name": "ambient.owl",
+      "bus": "ambient",
+      "gain": 0.34,
+      "distance": 18,
+      "min_interval_sec": 0.4,
+      "files": [
+        "original/ambient/owl/1.wav",
+        "original/ambient/owl/2.wav",
+        "original/ambient/owl/3.wav"
+      ]
+    },
+    {
+      "name": "ambient.lark",
+      "bus": "ambient",
+      "gain": 0.34,
+      "distance": 18,
+      "min_interval_sec": 0.4,
+      "files": [
+        "original/ambient/lark/1.wav",
+        "original/ambient/lark/2.wav",
+        "original/ambient/lark/3.wav"
+      ]
+    },
+    {
+      "name": "ambient.chirp",
+      "bus": "ambient",
+      "gain": 0.34,
+      "distance": 18,
+      "min_interval_sec": 0.4,
+      "files": [
+        "original/ambient/chirp/1.wav",
+        "original/ambient/chirp/2.wav",
+        "original/ambient/chirp/3.wav"
+      ]
+    },
+    {
+      "name": "ambient.gust",
+      "bus": "ambient",
+      "gain": 0.34,
+      "distance": 18,
+      "min_interval_sec": 0.4,
+      "files": [
+        "original/ambient/gust/1.wav",
+        "original/ambient/gust/2.wav",
+        "original/ambient/gust/3.wav"
+      ]
+    },
+    {
+      "name": "ambient.talus",
+      "bus": "ambient",
+      "gain": 0.34,
+      "distance": 18,
+      "min_interval_sec": 0.4,
+      "files": [
+        "original/ambient/talus/1.wav",
+        "original/ambient/talus/2.wav",
+        "original/ambient/talus/3.wav"
+      ]
+    },
+    {
+      "name": "ambient.eagle",
+      "bus": "ambient",
+      "gain": 0.34,
+      "distance": 18,
+      "min_interval_sec": 0.4,
+      "files": [
+        "original/ambient/eagle/1.wav",
+        "original/ambient/eagle/2.wav",
+        "original/ambient/eagle/3.wav"
+      ]
+    },
+    {
+      "name": "ambient.howl",
+      "bus": "ambient",
+      "gain": 0.34,
+      "distance": 18,
+      "min_interval_sec": 0.4,
+      "files": [
+        "original/ambient/howl/1.wav",
+        "original/ambient/howl/2.wav",
+        "original/ambient/howl/3.wav"
+      ]
+    },
+    {
+      "name": "ambient.frost",
+      "bus": "ambient",
+      "gain": 0.34,
+      "distance": 18,
+      "min_interval_sec": 0.4,
+      "files": [
+        "original/ambient/frost/1.wav",
+        "original/ambient/frost/2.wav",
+        "original/ambient/frost/3.wav"
+      ]
+    },
+    {
+      "name": "ambient.sift",
+      "bus": "ambient",
+      "gain": 0.34,
+      "distance": 18,
+      "min_interval_sec": 0.4,
+      "files": [
+        "original/ambient/sift/1.wav",
+        "original/ambient/sift/2.wav",
+        "original/ambient/sift/3.wav"
+      ]
+    },
+    {
+      "name": "ambient.cicada",
+      "bus": "ambient",
+      "gain": 0.34,
+      "distance": 18,
+      "min_interval_sec": 0.4,
+      "files": [
+        "original/ambient/cicada/1.wav",
+        "original/ambient/cicada/2.wav",
+        "original/ambient/cicada/3.wav"
+      ]
+    },
+    {
+      "name": "ambient.twig",
+      "bus": "ambient",
+      "gain": 0.34,
+      "distance": 18,
+      "min_interval_sec": 0.4,
+      "files": [
+        "original/ambient/twig/1.wav",
+        "original/ambient/twig/2.wav",
+        "original/ambient/twig/3.wav"
+      ]
+    },
+    {
+      "name": "ambient.gull",
+      "bus": "ambient",
+      "gain": 0.34,
+      "distance": 18,
+      "min_interval_sec": 0.4,
+      "files": [
+        "original/ambient/gull/1.wav",
+        "original/ambient/gull/2.wav",
+        "original/ambient/gull/3.wav"
+      ]
+    },
+    {
+      "name": "ambient.pebbles",
+      "bus": "ambient",
+      "gain": 0.34,
+      "distance": 18,
+      "min_interval_sec": 0.4,
+      "files": [
+        "original/ambient/pebbles/1.wav",
+        "original/ambient/pebbles/2.wav",
+        "original/ambient/pebbles/3.wav"
+      ]
+    },
+    {
+      "name": "ambient.spray",
+      "bus": "ambient",
+      "gain": 0.34,
+      "distance": 18,
+      "min_interval_sec": 0.4,
+      "files": [
+        "original/ambient/spray/1.wav",
+        "original/ambient/spray/2.wav",
+        "original/ambient/spray/3.wav"
+      ]
+    },
+    {
+      "name": "ambient.rumble",
+      "bus": "ambient",
+      "gain": 0.34,
+      "distance": 18,
+      "min_interval_sec": 0.4,
+      "files": [
+        "original/ambient/rumble/1.wav",
+        "original/ambient/rumble/2.wav",
+        "original/ambient/rumble/3.wav"
+      ]
+    },
+    {
+      "name": "ambient.frog",
+      "bus": "ambient",
+      "gain": 0.34,
+      "distance": 18,
+      "min_interval_sec": 0.4,
+      "files": [
+        "original/ambient/frog/1.wav",
+        "original/ambient/frog/2.wav",
+        "original/ambient/frog/3.wav"
+      ]
+    },
+    {
+      "name": "unequip.armor",
+      "bus": "sfx",
+      "gain": 0.9,
+      "distance": 0.0,
+      "files": [
+        "original/unequip/armor/1.wav",
+        "original/unequip/armor/2.wav",
+        "original/unequip/armor/3.wav"
       ]
     }
   ]

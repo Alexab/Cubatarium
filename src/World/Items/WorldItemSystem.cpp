@@ -1,3 +1,4 @@
+#include "Audio/ItemAudio.h"
 #include "World/Items/WorldItemSystem.h"
 #include "App/Platform/Log.h"
 #include "Audio/AudioApi.h"
@@ -910,12 +911,15 @@ bool UWorldItemSystem::FireArrow(UWorld &world, UCreature &actor, glm::vec3 eye,
   if (!hit.ready || hit.found)
     return false;
   auto *tool = trial.GetActiveEntryRef();
-  if (tool)
+  const bool bowBroke = tool && BreaksOnWear(*tool, [&] {
     ApplyItemWear(
         *tool, *bow, 1.f / std::max(1, bow->Tool.PunchAttackUses),
         IsToolWearEnabled(world.GetGameMode(), world.GetDifficulty()));
+  });
   inv = std::move(trial);
   Add(i);
+  if (bowBroke)
+    PostBreakAudio(actor, bow->Id);
   UAudioEvent shot;
   shot.Kind = AudioEventKind::RangedShot;
   shot.X = eye.x;
@@ -1176,6 +1180,12 @@ void UWorldItemSystem::Step(UWorld &world, float dt)
       FeedbackTime = 2.f;
       if (accepted.transferred)
       {
+        UAudioEvent pickup;
+        pickup.Kind = AudioEventKind::Pickup;
+        pickup.X = i.position.x;
+        pickup.Y = i.position.y;
+        pickup.Z = i.position.z;
+        UAudioApi::Post(pickup);
         i.stack.count = accepted.remainder;
         if (!accepted.remainder)
           i.id = 0;
@@ -1249,6 +1259,12 @@ void UWorldItemSystem::Tick(UWorld &world, float dt)
       FeedbackTime = 2.f;
       if (accepted.transferred)
       {
+        UAudioEvent pickup;
+        pickup.Kind = AudioEventKind::Pickup;
+        pickup.X = it->position.x;
+        pickup.Y = it->position.y;
+        pickup.Z = it->position.z;
+        UAudioApi::Post(pickup);
         it->stack.count = accepted.remainder;
         if (accepted.remainder)
           it->stack.instanceId = 0;

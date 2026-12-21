@@ -34,6 +34,8 @@
 #include "App/SaveFailurePolicy.h"
 #include "App/Platform/Log.h"
 #include "Audio/AudioApi.h"
+#include "WorldGen/Sampling/BiomeSampler.h"
+#include "WorldGen/Sampling/BiomeRegistry.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Render/Camera/Camera.h"
 #include "Render/Camera/CameraPerspective.h"
@@ -3873,7 +3875,7 @@ void UApplication::Update(double dt)
 
     // World context for ambience/music, throttled — biome sampling touches
     // the chunk cache, so 4 Hz is plenty for crossfade-paced scheduling.
-    AudioAmbienceCooldown += dt;
+    AudioAmbienceCooldown = AudioAmbienceCooldown < 0. ? .25 : AudioAmbienceCooldown + dt;
     if (AudioAmbienceCooldown >= 0.25)
     {
       AudioAmbienceCooldown = 0.0;
@@ -3881,8 +3883,51 @@ void UApplication::Update(double dt)
       const glm::vec3 probe = World->GetCurrentUserCamera()
                                   ? World->GetCurrentUserCamera()->GetPosition()
                                   : World->GetSpawnPoint();
+      const auto environment = World->SampleBiomeEnvironmentAt(probe);
+      const auto weather = World->SampleWeatherAt(probe);
+      const auto pack = UWorldGenPack::GetSnapshot();
+      const auto &settings = World->GetProceduralSettings();
+      // Keep only the strongest contributors. No registry or world access
+      // from the mixer, even while the player switches worlds.
+      auto addBiome = [&](const std::string &key, float weight)
+      {
+        if (key.empty() || weight <= 0.f)
+          return;
+        AudioAmbienceSnapshot::Layer next;
+        std::snprintf(next.Id, sizeof(next.Id), "%s", key.c_str());
+        next.Weight = weight;
+        for (auto &layer : ambience.Biomes)
+          if (next.Weight > layer.Weight)
+            std::swap(next, layer);
+      };
+      if (probe.y <= environment.SurfaceHeight - 5)
+      {
+        UBiomeSampler sampler(settings.Seed, settings.Tuning,
+                              settings.WorldGenProfileVersion);
+        addBiome(sampler.At3DKey(int(std::floor(probe.x)), int(std::floor(probe.y)),
+                                 int(std::floor(probe.z)), environment.SurfaceHeight,
+                                 settings.SeaLevel, settings.MaxHeight), 1.f);
+      }
+      if (!ambience.Biomes[0].Weight)
+        for (const auto &entry : environment.BiomeWeights.entries)
+        {
+          const auto *key = pack && pack->BiomeRegistry
+                                ? pack->BiomeRegistry->Key(entry.biome) : nullptr;
+          addBiome(key ? *key : BiomeKeyForHandle(entry.biome), entry.weight);
+        }
       std::snprintf(ambience.BiomeId, sizeof(ambience.BiomeId), "%s",
-                    World->DominantBiomeIdAt(probe).c_str());
+                    ambience.Biomes[0].Id);
+      ambience.Wind = weather.WindStrength;
+      ambience.Rain = weather.PrecipitationIntensity;
+      ambience.Snow = weather.SnowFraction;
+      if (const auto *actor = World->GetControlledCreature())
+      {
+        const auto &inv = actor->GetInventory();
+        const auto *active = inv.GetActiveEntryRef();
+        const auto &off = inv.GetEquippedOffhand();
+        ambience.Torch = (active && active->Id == "wood_torch") ||
+                         (!off.empty && off.Id == "wood_torch");
+      }
       std::snprintf(ambience.WeatherName, sizeof(ambience.WeatherName), "%s",
                     World->GetWeatherName().c_str());
       ambience.InGame = (State == AppState::InGame);
@@ -3890,6 +3935,11 @@ void UApplication::Update(double dt)
       ambience.Valid = true;
       UAudioApi::UpdateAmbience(ambience);
     }
+  }
+  else if (AudioAmbienceCooldown >= 0.)
+  {
+    UAudioApi::UpdateAmbience({});
+    AudioAmbienceCooldown = -1.;
   }
   if (PendingEnterGame)
   {

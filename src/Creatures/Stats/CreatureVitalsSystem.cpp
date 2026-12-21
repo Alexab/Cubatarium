@@ -197,6 +197,7 @@ bool CreatureVitalsSystem::ApplyDamage(UWorld &world, UCreature &target,
   {
     UAudioEvent audio;
     audio.Kind = AudioEventKind::CreatureHurt;
+    audio.SetSubject(target.GetTypeId());
     const glm::vec3 pos = target.GetBodyOrigin();
     audio.X = pos.x;
     audio.Y = pos.y;
@@ -241,6 +242,7 @@ bool CreatureVitalsSystem::HandleLethal(UWorld &world, UCreature &target,
     {
       UAudioEvent audio;
       audio.Kind = AudioEventKind::CreatureDeath;
+      audio.SetSubject(target.GetTypeId());
       const glm::vec3 pos = target.GetBodyOrigin();
       audio.X = pos.x;
       audio.Y = pos.y;

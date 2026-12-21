@@ -1822,10 +1822,14 @@ def kill_process_tree(pid: int) -> None:
 
 
 def run_with_timeout(
-    cmd: list[str], cwd: Path, timeout_sec: float, *, sample_resources: bool = True
+    cmd: list[str], cwd: Path, timeout_sec: float, *, sample_resources: bool = True, audio_dir: Path | None = None
 ) -> tuple[int, dict]:
     """Run flight-sim while sampling host and app CPU/memory when psutil exists."""
-    proc = subprocess.Popen(cmd, cwd=str(cwd))
+    env = os.environ.copy()
+    env.pop("CUBATARIUM_AUDIO_QA", None)
+    if audio_dir is not None:
+        env["CUBATARIUM_AUDIO_QA"] = str(audio_dir.resolve())
+    proc = subprocess.Popen(cmd, cwd=str(cwd), env=env)
     _owned_flight_processes[proc.pid] = proc
     monitor = {
         "schema": "flight-runtime-resources.v1",
@@ -2058,6 +2062,7 @@ def resolve_process_timeout(requested: float, seconds: float, fly_stop: bool,
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--audio-check", type=Path, help="Record offline game audio in a new directory")
     ap.add_argument("--world", default="World_164")
     ap.add_argument(
         "--require-existing-world",
@@ -3518,7 +3523,7 @@ def main() -> int:
         ]
         if args.strict_no_relocation:
             sim_cmd.append("--strict-no-relocation")
-        if args.normal_shutdown:
+        if args.normal_shutdown or args.audio_check is not None:
             sim_cmd.append("--normal-shutdown")
         if args.diagnostic_route:
             sim_cmd.extend(["--diagnostic-route", str(args.diagnostic_route.resolve())])
@@ -3591,20 +3596,30 @@ def main() -> int:
             args.process_timeout, args.seconds, args.fly_stop, args.scenario)
 
         print("running:", " ".join(sim_cmd), flush=True)
-        with muted_test_audio(BIN / "config.json"):
-            print("test audio: disabled (master/music/ambient/sfx/ui); restoring after exit", flush=True)
+        audio_dir = args.audio_check
+        if audio_dir is not None:
+            audio_dir.mkdir(parents=True, exist_ok=False)
+        with muted_test_audio(BIN / "config.json", offline=audio_dir is not None):
+            print("test audio: offline capture" if audio_dir else "test audio: disabled (master/music/ambient/sfx/ui); restoring after exit", flush=True)
             native_started_at = time.time()
             rc, runtime_resources = run_with_timeout(
-                sim_cmd, BIN, process_timeout, sample_resources=metrics_enabled
+                sim_cmd, BIN, process_timeout, sample_resources=metrics_enabled, audio_dir=audio_dir
             )
             native_finished_at = time.time()
         info_shards = owned_flight_info_logs(
             logs_dir, runtime_resources["process_pid"], native_started_at, native_finished_at
         )
         info_log = info_shards[-1] if info_shards else None
-        runtime_resources["audio_disabled_for_test"] = True
+        runtime_resources["audio_disabled_for_test"] = audio_dir is None
+        if audio_dir is not None:
+            trace = (audio_dir / "events.tsv").read_text(encoding="utf-8").splitlines()
+            summary = trace[-1].split("\t") if trace else []
+            if (len(summary) != 5 or summary[0] != "end" or int(summary[1]) <= 0 or
+                    not 0. < float(summary[2]) < 1. or summary[3:] != ["0", "0"] or
+                    (audio_dir / "mix.wav").stat().st_size < 8 * int(summary[1])):
+                raise RuntimeError(f"Invalid offline game mix: {summary!r}")
         runtime_resources_summary = {
-            "audio_disabled_for_test": True,
+            "audio_disabled_for_test": audio_dir is None,
             "available": runtime_resources.get("available"),
             "sample_count": runtime_resources.get("sample_count"),
             "host_cpu_percent": runtime_resources.get(

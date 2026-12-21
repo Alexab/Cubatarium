@@ -24,7 +24,7 @@ public:
 
   /// Creates the device + bus groups. Returns false when no audio device is
   /// available (headless runs) — every other call then no-ops.
-  bool Init(const AudioSettings &settings);
+  bool Init(const AudioSettings &settings, bool offline = false);
   void Shutdown();
 
   bool IsReady() const { return Ready; }

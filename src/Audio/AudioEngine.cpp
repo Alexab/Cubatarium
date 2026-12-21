@@ -57,7 +57,7 @@ UAudioEngine::~UAudioEngine()
   }
 }
 
-bool UAudioEngine::Init(const AudioSettings &settings)
+bool UAudioEngine::Init(const AudioSettings &settings, bool offline)
 {
   if (Ready)
   {
@@ -72,8 +72,8 @@ bool UAudioEngine::Init(const AudioSettings &settings)
   {
     std::cerr << "Audio: resource manager init failed (" << result << ")"
               << std::endl;
-    CubatariumLogError("Audio",
-                       "resource manager init failed: " + std::to_string(result));
+    CubatariumLogError("Audio", "resource manager init failed: " +
+                                    std::to_string(result));
     delete State;
     State = nullptr;
     return false;
@@ -81,13 +81,20 @@ bool UAudioEngine::Init(const AudioSettings &settings)
   State->ResourceManagerReady = true;
 
   ma_engine_config engineConfig = ma_engine_config_init();
+  if (offline)
+  {
+    engineConfig.noDevice = MA_TRUE;
+    engineConfig.channels = 2;
+    engineConfig.sampleRate = 44100;
+  }
   engineConfig.pResourceManager = &State->ResourceManager;
   result = ma_engine_init(&engineConfig, &State->Engine);
   if (result != MA_SUCCESS)
   {
     std::cerr << "Audio: engine init failed (" << result
               << ") — running without audio device" << std::endl;
-    CubatariumLogError("Audio", "engine init failed: " + std::to_string(result));
+    CubatariumLogError("Audio",
+                       "engine init failed: " + std::to_string(result));
     ma_resource_manager_uninit(&State->ResourceManager);
     delete State;
     State = nullptr;
@@ -104,7 +111,8 @@ bool UAudioEngine::Init(const AudioSettings &settings)
     {
       CubatariumLogError("Audio",
                          "sound group init failed: " + std::to_string(result));
-      break;
+      Shutdown();
+      return false;
     }
     State->GroupsReady[i] = true;
   }
@@ -162,8 +170,8 @@ void UAudioEngine::ApplyVolumes(const AudioSettings &settings)
   }
   const float master = clamped.Enabled ? clamped.Master : 0.f;
   ma_engine_set_volume(&State->Engine, master);
-  const float busGains[kBusCount] = {clamped.Music, clamped.Ambient, clamped.Sfx,
-                                     clamped.Ui};
+  const float busGains[kBusCount] = {clamped.Music, clamped.Ambient,
+                                     clamped.Sfx, clamped.Ui};
   for (int i = 0; i < kBusCount; ++i)
   {
     if (State->GroupsReady[i])

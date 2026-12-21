@@ -1,3 +1,4 @@
+#include "Audio/ItemAudio.h"
 #include "Game/Survival/SurvivalSystems.h"
 #include "Blocks/BlockRegistry.h"
 #include "Creatures/Core/Creature.h"
@@ -297,12 +298,17 @@ bool USurvivalSystems::Use(UWorld &w, UCreature &actor,
   if (const auto *active = inv.GetActiveEntryRef())
     actor.ItemAction.Begin(active->Id, active->instanceId,
                            actor.ItemVisualSelection());
-  if (auto *active = inv.GetActiveEntryRef())
-    ApplyItemWear(*active, *def,
-                  1.f / std::max(1, def->Tool.PunchAttackUses > 0
-                                        ? def->Tool.PunchAttackUses
-                                        : 200),
-                  IsToolWearEnabled(w.GetGameMode(), w.GetDifficulty()));
+  if (auto *active = inv.GetActiveEntryRef(); active && !active->broken)
+  {
+    if (BreaksOnWear(*active, [&] {
+          ApplyItemWear(*active, *def,
+                        1.f / std::max(1, def->Tool.PunchAttackUses > 0
+                                              ? def->Tool.PunchAttackUses
+                                              : 200),
+                        IsToolWearEnabled(w.GetGameMode(), w.GetDifficulty()));
+        }))
+      PostBreakAudio(actor, def->Id);
+  }
   reason = "Used " + def->DisplayName;
   return true;
 }

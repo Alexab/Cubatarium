@@ -1,6 +1,7 @@
 #include "Audio/MaterialSoundMap.h"
 
 #include <algorithm>
+#include <atomic>
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
@@ -78,8 +79,23 @@ bool UMaterialSoundMap::Load(const void *jsonRoot)
       def.DigGroups = ReadStringArray(it.value()["dig_groups"]);
       def.FootstepSet = it.value().value("footstep_set", std::string());
       def.DigSet = it.value().value("dig_set", std::string());
+      def.Prefixes =
+          ReadStringArray(it.value().value("prefixes", json::array()));
+      def.PlaceSet = it.value().value("place_set", std::string());
       def.DugSet = it.value().value("dug_set", std::string());
       Materials.push_back(std::move(def));
+    }
+  }
+
+  Species.clear();
+  if (root->contains("species") && root->at("species").is_object())
+  {
+    for (auto &entry : root->at("species").items())
+    {
+      auto &d = Species[entry.key()];
+      const auto &node = entry.value();
+      d.Motion = node.value("motion", std::string());
+      d.Voice = node.value("voice", std::string());
     }
   }
 
@@ -171,6 +187,18 @@ UMaterialSoundMap::ResolveMaterial(const std::string &blockName,
       }
     }
   }
+  const SurfaceMaterialDef *best = nullptr;
+  std::size_t longest = 0;
+  for (const auto &def : Materials)
+    for (const auto &prefix : def.Prefixes)
+      if (prefix.size() > longest &&
+          blockName.compare(0, prefix.size(), prefix) == 0)
+      {
+        best = &def;
+        longest = prefix.size();
+      }
+  if (best)
+    return static_cast<std::uint32_t>(best - Materials.data()) + 1;
   // Luanti dig groups encode material semantics: cracky=stone,
   // crumbly=soft/soil, choppy=wood, snappy=leaf-like.
   static const char *const kGroupOrder[] = {"cracky", "crumbly", "choppy",
@@ -254,11 +282,14 @@ UMaterialSoundMap::FindWeather(const std::string &weatherName) const
 namespace
 {
 
-UMaterialSoundMap *LoadedMaterialMap = nullptr;
+std::atomic<UMaterialSoundMap *> LoadedMaterialMap{nullptr};
 
 } // namespace
 
-const UMaterialSoundMap *GetAudioMaterialMap() { return LoadedMaterialMap; }
+const UMaterialSoundMap *GetAudioMaterialMap()
+{
+  return LoadedMaterialMap.load();
+}
 
 bool LoadAudioMaterialMap(const std::string &path)
 {
@@ -271,7 +302,9 @@ bool LoadAudioMaterialMap(const std::string &path)
   {
     return false;
   }
-  LoadedMaterialMap = map.release();
+  UMaterialSoundMap *expected = nullptr;
+  if (LoadedMaterialMap.compare_exchange_strong(expected, map.get()))
+    map.release();
   return true;
 }
 

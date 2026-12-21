@@ -1,3 +1,4 @@
+#include "Audio/ItemAudio.h"
 #include "World/Interaction/BlockBreakService.h"
 #include "Game/Survival/SurvivalSystems.h"
 
@@ -65,6 +66,7 @@ bool UBlockBreakService::Complete(UWorld &world)
   auto *actor = world.GetControlledCreature();
   if (SourceOwner && (!actor || actor->GetId() != SourceOwner))
     return false;
+  bool toolBroke = false;
   std::optional<UCreatureInventory> trial;
   if (actor)
   {
@@ -83,9 +85,11 @@ bool UBlockBreakService::Complete(UWorld &world)
       auto *def = items ? items->Get(tool_id) : nullptr;
       if (!entry || entry->Id != tool_id || entry->broken || !def)
         return false;
-      ApplyItemWear(
-          *entry, *def, wear_delta,
-          IsToolWearEnabled(world.GetGameMode(), world.GetDifficulty()));
+      toolBroke = BreaksOnWear(*entry, [&] {
+        ApplyItemWear(
+            *entry, *def, wear_delta,
+            IsToolWearEnabled(world.GetGameMode(), world.GetDifficulty()));
+      });
     }
   }
   const bool drops = !blockTypeName.empty() &&
@@ -93,13 +97,27 @@ bool UBlockBreakService::Complete(UWorld &world)
   if (drops && !UWorldItemSystem::Instance().ReserveDrops(3))
     return false;
   world.GetPhysicsTelemetryMutable().BreakCompleteN++;
+  const auto material = world.ResolveAudioMaterialAt(pos);
   if (!world.DelBlockAt(pos))
   {
     world.GetPhysicsTelemetryMutable().BreakCompleteN--;
     return false;
   }
   if (actor && trial)
+  {
     actor->GetInventory() = std::move(*trial);
+    if (toolBroke)
+      PostBreakAudio(*actor, tool_id);
+  }
+  UAudioEvent audio;
+  audio.Kind = AudioEventKind::DigComplete;
+  audio.X = pos.x + .5f;
+  audio.Y = pos.y + .5f;
+  audio.Z = pos.z + .5f;
+  audio.MaterialId = material;
+  if (actor)
+    audio.EntityId = static_cast<std::uint32_t>(actor->GetId());
+  UAudioApi::Post(audio);
   if (drops)
     USurvivalSystems::Instance().BlockDrops(world, pos, blockTypeName);
   return true;

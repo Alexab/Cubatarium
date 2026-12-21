@@ -455,7 +455,7 @@ void UGameSession::BeginDragFromSlot(const SlotAddress &source,
   }
   if (World && World->GetControlledCreature())
     Drag.sourceOwner = World->GetControlledCreature()->GetId();
-  PostInventoryClickAudio(AudioEventKind::Pickup);
+  PostInventoryClickAudio(AudioEventKind::UiClick);
 }
 
 bool UGameSession::IsDragging() const { return Drag.Active; }

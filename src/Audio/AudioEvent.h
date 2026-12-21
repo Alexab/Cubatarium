@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstdint>
+#include <cstring>
+#include <string_view>
 
 namespace cutum
 {
@@ -38,6 +40,16 @@ enum class AudioEventKind : uint8_t
   CreatureDeath,
   CreatureVoice,
   Splash,
+  Wade,
+  BottomStep,
+  Swim,
+  Flutter,
+  Slither,
+  CreatureAlert,
+  CreatureAttack,
+  BreakItem,
+  Drink,
+  Torch,
 };
 
 struct UAudioEvent
@@ -61,6 +73,20 @@ struct UAudioEvent
   uint8_t RunState{0};
   /// Relative loudness multiplier (hit strength, splash depth...).
   float Strength{1.f};
+  // Copy the species or item key. The source may disappear before dequeue.
+  char Subject[48]{};
+  void SetSubject(std::string_view key)
+  {
+    if (key.size() >= sizeof Subject)
+    {
+      Subject[0] = 0;
+      return;
+    }
+    if (!key.empty())
+      std::memcpy(Subject, key.data(), key.size());
+    Subject[key.size()] = 0;
+  }
+  float Size{1.f};
 };
 
 /// Listener pose posted once per frame from the game thread. Copyable POD
@@ -95,10 +121,19 @@ enum class AudioRunState : uint8_t
 /// prefix containment matching still hits the right playlist family.
 struct AudioAmbienceSnapshot
 {
-  char BiomeId[48];
-  char WeatherName[24];
+  struct Layer
+  {
+    char Id[48]{};
+    float Weight{};
+  };
+  static constexpr unsigned MaxBiomes = 3;
+  Layer Biomes[MaxBiomes]{};
+  float Wind{}, Rain{}, Snow{};
+  char BiomeId[48]{};
+  char WeatherName[24]{};
   bool InGame{false};
   bool IsNight{false};
+  bool Torch{false};
   bool Valid{false};
 };
 

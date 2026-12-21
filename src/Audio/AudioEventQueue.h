@@ -2,6 +2,7 @@
 
 #include "Audio/AudioEvent.h"
 
+#include <atomic>
 #include <condition_variable>
 #include <cstdint>
 #include <deque>
@@ -39,7 +40,7 @@ private:
   std::deque<UAudioEvent> Items;
   mutable std::mutex Mutex;
   std::condition_variable WakeCv;
-  std::uint64_t DiscardedCount{0};
+  std::atomic<std::uint64_t> DiscardedCount{0};
 };
 
 } // namespace cutum

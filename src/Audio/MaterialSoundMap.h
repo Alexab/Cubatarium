@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace cutum
@@ -12,6 +13,8 @@ class UAudioNameRegistry;
 /// One surface material: which blocks map to it and which sound sets play.
 struct SurfaceMaterialDef
 {
+  std::vector<std::string> Prefixes;
+  std::string PlaceSet;
   std::string Name;                   // "grass"
   std::vector<std::string> Blocks;    // exact block names ("grass", "wood"...)
   std::vector<std::string> DigGroups; // Luanti dig group fallback ("crumbly")
@@ -25,7 +28,7 @@ struct SurfaceMaterialDef
 /// Flavor fields reshape the surface sound for heavier/lighter bodies.
 struct CreatureSoundDefaultDef
 {
-  std::string Archetype; // "terrestrial_biped", "terrestrial_quadruped"...
+  std::string Archetype;   // "terrestrial_biped", "terrestrial_quadruped"...
   std::string FootstepSet; // used when the surface material is unknown
   float PitchMul{1.f};     // hooves 0.85, paws 1.1, ...
   float IntervalMul{1.f};  // cooldown scale (bigger = slower repeats)
@@ -52,6 +55,15 @@ struct WeatherAmbienceDef
 class UMaterialSoundMap
 {
 public:
+  struct SpeciesDef
+  {
+    std::string Motion, Voice;
+  };
+  const SpeciesDef *FindSpecies(const std::string &name) const
+  {
+    const auto it = Species.find(name);
+    return it == Species.end() ? nullptr : &it->second;
+  }
   bool LoadFromFile(const std::string &path);
   bool Load(const void *jsonRoot);
 
@@ -72,8 +84,7 @@ public:
   const CreatureSoundDefaultDef *
   FindCreatureDefault(const std::string &archetype) const;
 
-  const WeatherAmbienceDef *
-  FindWeather(const std::string &weatherName) const;
+  const WeatherAmbienceDef *FindWeather(const std::string &weatherName) const;
 
   const std::vector<SurfaceMaterialDef> &GetMaterials() const
   {
@@ -90,6 +101,7 @@ public:
   }
 
 private:
+  std::unordered_map<std::string, SpeciesDef> Species;
   std::vector<SurfaceMaterialDef> Materials;
   std::vector<CreatureSoundDefaultDef> CreatureDefaults;
   std::vector<BiomeAmbienceDef> Biomes;

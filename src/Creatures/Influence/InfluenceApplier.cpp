@@ -1,3 +1,4 @@
+#include "Audio/ItemAudio.h"
 #include "Creatures/Influence/InfluenceApplier.h"
 #include "Audio/AudioApi.h"
 #include "Creatures/Core/Creature.h"
@@ -59,7 +60,10 @@ void ApplyArmorWearForHit(UWorld &world, UCreature &target, WorldGameMode mode,
         if (const ItemDefinition *def = items->Get(armor.Id))
         {
           const float armorWear = 0.01f * amount;
-          inv.WearArmor(pick, armorWear, *items);
+          if (BreaksOnWear(inv.GetEquippedArmor(pick), [&] {
+                inv.WearArmor(pick, armorWear, *items);
+              }))
+            PostBreakAudio(target, armor.Id);
         }
       }
     }
@@ -101,7 +105,10 @@ void ApplyShieldWearForBlock(UWorld &world, UCreature &target,
     uses = 100;
   }
   const float shieldWear = 1.f / static_cast<float>(uses);
-  inv.WearOffhand(shieldWear, *items);
+  if (BreaksOnWear(inv.GetEquippedOffhand(), [&] {
+        inv.WearOffhand(shieldWear, *items);
+      }))
+    PostBreakAudio(target, off.Id);
 }
 
 /// Consume one arrow from storage, then hotbar slots (negative storage
@@ -149,10 +156,10 @@ void ApplyMeleeToolWear(UWorld &world, UCreature &source,
   const float wear_delta = 1.f / static_cast<float>(cap.PunchAttackUses);
   const bool wear_on =
       IsToolWearEnabled(world.GetGameMode(), world.GetDifficulty());
-  if (ApplyItemWear(*active, *def, wear_delta, wear_on))
-  {
-    // Slot cleared (destroy).
-  }
+  if (BreaksOnWear(*active, [&] {
+        ApplyItemWear(*active, *def, wear_delta, wear_on);
+      }))
+    PostBreakAudio(source, def->Id);
 }
 
 } // namespace
@@ -281,10 +288,6 @@ InfluenceApplyResult InfluenceApplier::Apply(UWorld &world,
       return result;
     }
 
-    // Resolve the block material while the block is still in place; the
-    // completed-break thud must name the material that just disappeared.
-    const std::uint32_t digMaterialId =
-        world.ResolveAudioMaterialAt(pred.DigBlockPos);
     result.Applied = world.CompleteBreakSession();
     InfluenceEvent ev;
     ev.Kind = result.Applied ? InfluenceEventKind::Applied
@@ -301,17 +304,6 @@ InfluenceApplyResult InfluenceApplier::Apply(UWorld &world,
       ev.CancelReason = "dig_complete_failed";
     }
     InfluenceEvents::Emit(ev);
-    if (result.Applied)
-    {
-      UAudioEvent audio;
-      audio.Kind = AudioEventKind::DigComplete;
-      audio.X = ev.TargetPos.x + 0.5f;
-      audio.Y = ev.TargetPos.y + 0.5f;
-      audio.Z = ev.TargetPos.z + 0.5f;
-      audio.MaterialId = digMaterialId;
-      audio.EntityId = static_cast<std::uint32_t>(pred.SourceId);
-      UAudioApi::Post(audio);
-    }
     return result;
   }
 
@@ -361,7 +353,9 @@ InfluenceApplyResult InfluenceApplier::Apply(UWorld &world,
     InfluenceEvents::Emit(ev);
     // Eat/drink feedback right at the consume moment.
     UAudioEvent audio;
-    audio.Kind = AudioEventKind::Eat;
+    audio.Kind = (pred.UseItemId == "waterskin" || pred.UseItemId == "bucket" ||
+                  (pred.UseThirstDelta > 0 && pred.UseSatietyDelta <= 0))
+                     ? AudioEventKind::Drink : AudioEventKind::Eat;
     audio.X = pred.SourcePos.x;
     audio.Y = pred.SourcePos.y;
     audio.Z = pred.SourcePos.z;
@@ -444,6 +438,19 @@ InfluenceApplyResult InfluenceApplier::Apply(UWorld &world,
     ev.TargetIds.push_back(t.TargetId);
   }
   InfluenceEvents::Emit(ev);
+  if ((pred.Capability.Channel == InfluenceChannel::Melee ||
+       pred.Capability.Channel == InfluenceChannel::Ranged) &&
+      !source->IsPlayerCharacter())
+  {
+    UAudioEvent call;
+    call.Kind = AudioEventKind::CreatureAttack;
+    call.SetSubject(source->GetTypeId());
+    call.X = pred.SourcePos.x;
+    call.Y = pred.SourcePos.y;
+    call.Z = pred.SourcePos.z;
+    call.EntityId = static_cast<std::uint32_t>(pred.SourceId);
+    UAudioApi::Post(call);
+  }
   // Combat feedback: the bow reports at the shooter, the hit lands on the
   // target only when damage was actually dealt.
   if (pred.Capability.Channel == InfluenceChannel::Ranged)
