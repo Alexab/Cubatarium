@@ -1,4 +1,5 @@
 #pragma once
+#include "Test/WorldStorageLayout.h"
 #include "Test/TerrainUnionProtocolFixture.h"
 #include "Test/ColumnRelightProducerBoundFixture.h"
 #include "World/Streaming/ColumnFlowExecutor.h"
@@ -72,7 +73,7 @@ inline nlohmann::json CooperativeTerrainInputSourceProbe::RunFiveSourceJoin(cons
     current(interest);Require(!scheduler->IsPending({generation.x,0,generation.y})&&!world.IsAsyncRelightColumnInFlight(light)&&!world.Persistence->HasTerrainColumnIoOwner({disk.x,0,disk.y}),"actual guard release/cancel ACK completes");
     ColumnCoarseProducerBound expired;{UWorld temporary(nullptr,nullptr);CooperativeTerrainHandoffSourceProbe::Configure(temporary,root/"temporary");temporary.Streaming->GetStreamer()->SetRequiredDataDomain({0,0,0},0,false);expired=temporary.Streaming->ReadColumnCoarseProducerBound(temporary,{0,0},{0,0,0},0);Require(expired.ColumnsUpper().has_value(),"actual temporary join");}
     Require(expired.guard.clock.expired()&&!expired.ColumnsUpper(),"real manager destruction expires borrowed join");
-    const auto layout=ReadTerrainCreatorSourceLayout();Require(layout["manager_bytes"]==(1064+64)&&layout["world_bytes"]==(19752+sizeof(RelightRequestAdmission)+sizeof(RelightQueueInputs))&&layout["record_payload_bytes"]==240&&sizeof(Session)==1960,"original core layouts plus priced relight request provenance");
+    const auto layout=ReadTerrainCreatorSourceLayout();Require(layout["manager_bytes"]==(1064+64)&&layout["world_bytes"]==test::world_layout::World&&layout["record_payload_bytes"]==240&&sizeof(Session)==test::world_layout::CooperativeSession,"exact Release world, record and session layouts");
     pass("F06",{{"actual_frame_cancel_ack",true},{"actual_expired_manager",true},{"source_bytes",sizeof(ColumnCoarseProducerBound)},{"new_owned_fields",0},{"new_heap_owners",0},{"base_layout",layout}});
     out["status"]="PASS_SAME_CONTEXT_FIVE_SOURCE_COARSE_BOUND_T07";
   }
