@@ -6483,7 +6483,10 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
         if (Persistence)
         {
           const bool reserved_outer_candidate = outer_reserved_column;
-          const std::string admission_source =
+          // Only the two opt-in traces consume this per-slice description.
+          static const bool trace_admission =
+              TraceMeshOwners() || IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT");
+          const std::string admission_source = !trace_admission ? std::string{} :
               std::string(__FUNCTION__) + ":" +
               (trigger_reason ? trigger_reason : "unspecified") +
               "|outer=" + std::to_string(reserved_outer_candidate) +
