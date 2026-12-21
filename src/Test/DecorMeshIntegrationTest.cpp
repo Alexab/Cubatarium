@@ -145,8 +145,13 @@ struct CrossGpuBackendDriverTestAccess
   {
     return backend.StagingFence;
   }
+  static void Busy(UCrossGpuBackend &backend)
+  {
+    backend.PollStagingFence = [](void *) -> unsigned { return GL_TIMEOUT_EXPIRED; };
+  }
   static void Clear(UCrossGpuBackend &backend)
   {
+    backend.PollStagingFence = nullptr;
     backend.BeforeTransfer = nullptr;
     backend.TransferContext = nullptr;
   }
@@ -15076,12 +15081,16 @@ TestCrossPassFailureAtomicity(cutum::UBlockRegistry &registry,
          "Cross same-revision shortcut cannot bypass live desire validation");
   for (uint64_t revision = 3; revision <= 6; ++revision)
   {
+    if (revision == 3 || revision == 4)
+      CrossGpuBackendDriverTestAccess::Busy(backend);
+    else
+      CrossGpuBackendDriverTestAccess::Clear(backend);
     std::vector<Weak> next_weak;
     auto next = make_rows(next_weak);
     expected = words(next);
     Expect(
         backend.RefreshPass(pass, next, revision, revision, revision, revision),
-        "Cross scratch storage publishes repeated successors");
+        "Cross publishes each successor even when the previous GPU read is busy");
     next.clear();
     Expect(expired(committed_weak),
            "scratch buffers do not retain obsolete physical ownership");

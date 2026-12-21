@@ -118,8 +118,8 @@ bool UCrossGpuBackend::UploadBuffer(GLuint &buffer, size_t &capacity_bytes,
   if (!buffer)
     return false;
   glBindBuffer(target, buffer);
-  // RefreshPass retires scratch with a fence. Reuse its actual store only
-  // after queued readers finish, rather than accumulating orphaned stores.
+  // A busy staging pass has zero reusable capacity. Re-specify its store
+  // under the same VBO name so queued draws keep reading the old data.
   if (byte_size > capacity_bytes)
   {
     glBufferData(target, static_cast<GLsizeiptr>(byte_size), nullptr,
@@ -289,10 +289,15 @@ bool UCrossGpuBackend::RefreshPass(
     return false;
   if (StagingFence)
   {
-    const auto status =
-        glClientWaitSync(static_cast<GLsync>(StagingFence), 0, 0);
+    const auto status = PollStagingFence
+        ? PollStagingFence(StagingFence)
+        : glClientWaitSync(static_cast<GLsync>(StagingFence), 0, 0);
+    // Missing a reuse deadline used to cancel this frame's entire decor
+    // pass. Invalidate every busy store, including any that an interrupted
+    // upload might only reach on a subsequent retry. Keep VAOs and names.
     if (status == GL_TIMEOUT_EXPIRED)
-      return false; // Never stall a paint waiting to replace a valid pass.
+      for (auto &batch : Staging.batches)
+        batch.instanceCapacityBytes = 0;
     glDeleteSync(static_cast<GLsync>(StagingFence));
     StagingFence = nullptr;
     if (status == GL_WAIT_FAILED)

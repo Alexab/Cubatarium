@@ -83,9 +83,9 @@ private:
   std::array<TemplateMesh, 8> Templates{};
   CrossGpuPassCache Staging;
   void *StagingFence{nullptr};
-  // Narrow driver-test seam: inject an actual transfer error after allocation.
-  // Runtime never assigns this hook.
+  // Driver tests can force a busy staging fence or a failed transfer.
   friend struct CrossGpuBackendDriverTestAccess;
+  unsigned (*PollStagingFence)(void *){nullptr};
   void (*BeforeTransfer)(unsigned, void *){nullptr};
   void *TransferContext{nullptr};
 };
