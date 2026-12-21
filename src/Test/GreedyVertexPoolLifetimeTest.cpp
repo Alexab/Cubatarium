@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Render/Engine/GreedyVertexPoolLifetime.h"
 
 #include <cstdint>
@@ -7,16 +8,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 enum class MockFenceState : uint8_t
 {
@@ -148,9 +140,9 @@ int main()
   TestDrawGenerationRetireNotFreeTime();
   TestReserveBlockedWhileRetiredPending();
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << "greedy_vertex_pool_lifetime_test: " << gFails
+    std::cerr << "greedy_vertex_pool_lifetime_test: " << Expect.failures
               << " failures\n";
     return 1;
   }

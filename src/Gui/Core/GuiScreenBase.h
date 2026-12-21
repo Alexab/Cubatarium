@@ -36,6 +36,9 @@ public:
   UGuiContext *GetContext() const { return Context; }
 
 protected:
+  // Translate fixed interface labels only. Player input and identifiers
+  // are passed to widgets unchanged.
+  const char *Tr(const char *label) const;
   int Scaled(int design_px) const;
   void RelayoutOnMetricsChange();
 

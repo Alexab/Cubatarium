@@ -5,6 +5,7 @@
 #include "World/IO/BinaryChunkSerializer.h"
 #include "World/IO/ChunkStorageTypes.h"
 #include "World/IO/JsonChunkSerializer.h"
+#include "World/IO/WorldFileDurability.h"
 #include "World/Lighting/PersistedSectionLightTypes.h"
 #include <atomic>
 #include <cstdint>
@@ -113,7 +114,8 @@ public:
                          const std::string &worldFolder,
                          UBlockRegistry &registry, int maxWorldY,
                          int minWorldY = 0,
-                         std::error_code *failure = nullptr, bool verify_staged = false);
+                         std::error_code *failure = nullptr, bool verify_staged = false,
+                         const std::function<void()> &prepare_ids = {});
   static std::string ColumnLightFilePath(const std::string &worldFolder,
                                          glm::ivec3 column);
   std::shared_ptr<const PersistedColumnLight>
@@ -122,7 +124,8 @@ public:
   bool WriteColumnLight(const std::string &worldFolder, glm::ivec3 column,
                         const PersistedColumnLight &receipts,
                         std::error_code *failure = nullptr,
-                        const IoCodecProbe *probe = nullptr, bool verify_staged = false) const;
+                        const IoCodecProbe *probe = nullptr, bool verify_staged = false,
+                        const std::function<void()> &before_replace = {}) const;
   std::shared_ptr<const PersistedColumnLight>
   ReadColumnLight(const std::string &worldFolder, glm::ivec3 column,
                   const IoCodecProbe *probe = nullptr) const;
@@ -144,15 +147,60 @@ public:
                                 const IoCodecProbe *probe = nullptr) const;
   int ApplyBufferToWorld(const UChunkBuffer &buffer, UBlockWorld &world) const;
 
+  /// Terrain callers pass TerrainFileDurability(); metadata passes Flushed.
   bool WriteBytesAtomically(const std::string &filePath,
                             const std::vector<uint8_t> &bytes,
-                            std::error_code *failure = nullptr) const;
+                            std::error_code *failure = nullptr,
+                            WorldFileDurability durability =
+                                WorldFileDurability::Ordered,
+                            const std::function<void()> &before_replace = {}) const;
   bool ReadBytesFromFile(const std::string &filePath,
                          std::vector<uint8_t> &outBytes) const;
   static std::vector<uint8_t> ReadBinaryChunkBytes(std::istream &file);
 
+  /// chunks.json `format_version` this build writes and the newest it reads.
+  static constexpr int kStorageFormatVersion = 4;
+  /// Missing or unversioned markers are legacy. A damaged marker throws
+  /// instead of allowing an unknown format to be rewritten as this one.
+  static std::optional<int> ReadStorageFormatVersion(const std::string &worldFolder);
+  /// Player-facing refusal for a world saved by a newer build, or empty when
+  /// this build can open the folder.
+  static std::string DescribeUnsupportedStorageFormat(const std::string &worldFolder);
   bool WriteStorageMarker(const std::string &worldFolder,
                           std::error_code *failure = nullptr) const;
+
+  // Column commit records. A column is ~20 independent slice files, so a
+  // write that creates slice files above the committed top (or a column's
+  // first save) first publishes `pending_columns/<x>_<z>.json` naming the
+  // last committed top, and removes it once every slice is written. While a
+  // record exists, a missing slice is never known AIR; at world open the
+  // uncommitted slices are moved aside and the column returns to its last
+  // committed state (or to "never saved", which worldgen regenerates).
+  static std::string PendingColumnRecordPath(const std::string &worldFolder,
+                                             glm::ivec3 column);
+  static std::string QuarantineRoot(const std::string &worldFolder);
+  /// Keeps an existing record: it still names the older committed top.
+  bool BeginColumnCommit(const std::string &worldFolder, glm::ivec3 column,
+                         int committedTop, std::error_code *failure = nullptr) const;
+  /// Removes the record after every slice of the column write succeeded.
+  bool CompleteColumnCommit(const std::string &worldFolder, glm::ivec3 column,
+                            std::error_code *failure = nullptr) const;
+  bool HasPendingColumnCommit(const std::string &worldFolder, glm::ivec3 column) const;
+  struct ColumnCommitRecovery
+  {
+    size_t columns{0}, slices{0}, other_files{0};
+    std::string quarantine_folder;
+    std::string first_error;
+  };
+  /// World open, before any terrain read or disk index build for the folder.
+  ColumnCommitRecovery RecoverUncommittedColumns(const std::string &worldFolder) const;
+  /// Moves every file of a column (slices, light receipts, commit record)
+  /// into `destination` (mirroring chunks/ and light/) and forgets it in the
+  /// disk index, so the column reads as never saved.
+  bool MoveTerrainColumnToQuarantine(const std::string &worldFolder, glm::ivec3 column,
+                                     const std::string &destination,
+                                     size_t *movedSlices = nullptr,
+                                     std::string *outError = nullptr) const;
   void ApplyStorageMarkerFromDisk(const std::string &worldFolder);
 
   uint64_t GetKnownAirEvidenceRevision() const

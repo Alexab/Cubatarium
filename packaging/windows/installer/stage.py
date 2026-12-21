@@ -1,4 +1,5 @@
 """Assemble the Windows runtime from tracked assets and local sound effects."""
+import argparse
 import json
 import re
 import shutil
@@ -8,6 +9,27 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 OUT = Path(__file__).resolve().parent / "InstallSources"
 BIN = OUT / "bin"
+
+
+def check_stock_config(path):
+    """Keep the shipping defaults aligned with the RD4 visual checks."""
+    config = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(config, dict):
+        raise ValueError(f"{path}: expected a configuration object")
+    render = config.get("render")
+    ui = config.get("ui")
+    if not isinstance(render, dict) or not isinstance(ui, dict):
+        raise ValueError(f"{path}: expected render and ui objects")
+    if config.get("render_distance_chunks") != 4:
+        raise ValueError(f"{path}: render_distance_chunks must be 4")
+    for key in ("distance_fog", "greedy_meshing", "face_quads", "frustum_culling", "batch_cache"):
+        if render.get(key) is not True:
+            raise ValueError(f"{path}: render.{key} must be true")
+    for key in ("distance_fog_start_ratio", "distance_fog_end_margin_blocks"):
+        if key in render:
+            raise ValueError(f"{path}: remove render.{key} to use the engine default")
+    if ui.get("show_performance") is not False:
+        raise ValueError(f"{path}: ui.show_performance must be false")
 
 
 def copy(src, dest):
@@ -20,13 +42,42 @@ def copy(src, dest):
     shutil.copyfile(src, dest)
 
 
+def check_project(project, license_text, cmake):
+    """Keep the Windows publisher and release number tied to the source tree."""
+    owner = re.search(r"^Copyright \(c\) [0-9]{4} (.+)$", license_text, re.MULTILINE)
+    release = re.search(r"^project\(Cubatarium VERSION ([0-9.]+) ", cmake, re.MULTILINE)
+    if not owner or not release:
+        raise ValueError("Missing version or copyright in CMakeLists.txt or LICENSE")
+    expected = {"CompanyName": owner[1], "Copyright": owner[0], "GetCopyrightFromExe": "0",
+                "AppVersion": release[1], "ShowPublisher": "1"}
+    for key, value in expected.items():
+        if re.findall(rf"^{key}=(.*)$", project, re.MULTILINE) != [value]:
+            raise ValueError(f"Incorrect or missing {key} in Cubatarium.aip")
+    return release[1]
+
+
+def check_release_inputs():
+    check_stock_config(ROOT / "config.json.example")
+    return check_project((OUT.parent / "Cubatarium.aip").read_text(encoding="utf-8-sig"),
+                         (ROOT / "LICENSE").read_text(encoding="utf-8"),
+                         (ROOT / "CMakeLists.txt").read_text(encoding="utf-8"))
+
+
 def stage():
-    project = (OUT.parent / "Cubatarium.aip").read_text(encoding="utf-8-sig")
-    version = re.search(r"^AppVersion=([0-9.]+)$", project, re.MULTILINE).group(1)
+    version = check_release_inputs()
     header = ROOT / "build/desktop-msvc/generated/Version.h"
     built = re.search(r'kCubatariumVersion = "([^"]+)"', header.read_text()).group(1)
     if built.split("-", 1)[0] != version or built.endswith("-dirty"):
         raise ValueError(f"Clean Release build required: {built} vs installer {version}")
+    if subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT):
+        raise ValueError("Commit changes before staging a Release build")
+    head = subprocess.check_output(["git", "rev-parse", "--short=7", "HEAD"], cwd=ROOT, text=True).strip()
+    if built == version:
+        tags = subprocess.check_output(["git", "tag", "--points-at", "HEAD"], cwd=ROOT, text=True)
+        if not {version, f"v{version}"}.intersection(tags.splitlines()):
+            raise ValueError(f"Missing release tag for {built}")
+    elif not built.endswith(f"-{head}"):
+        raise ValueError(f"Rebuild from the current commit {head} before staging {built}")
     if OUT.exists():
         raise FileExistsError(OUT)
     trees = ["shaders", "content", "models", "objects", "fonts", "resource_packs"]
@@ -43,7 +94,7 @@ def stage():
     copy(ROOT / "bin/Cubatarium.exe", BIN / "Cubatarium.exe")
     copy(ROOT / "resources/branding/icon-64.png", BIN / "icon.png")
     copy(ROOT / "config.json.example", BIN / "config.json")
-    json.loads((BIN / "config.json").read_text(encoding="utf-8"))
+    check_stock_config(BIN / "config.json")
     sounds = Path("audio/sounds")
     manifest = json.loads((BIN / "content/audio/sounds.json").read_text(encoding="utf-8"))
     declared = {name for item in manifest["sets"] for name in item["files"]}
@@ -59,4 +110,9 @@ def stage():
 
 
 if __name__ == "__main__":
-    stage()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-config", action="store_true", help="validate the stock config and installer metadata")
+    if parser.parse_args().check_config:
+        check_release_inputs()
+    else:
+        stage()

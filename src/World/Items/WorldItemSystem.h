@@ -16,6 +16,7 @@ namespace cutum
 class UWorld;
 class UCreature;
 class CreatureDrawQueue;
+struct PlayerAimRay;
 struct WorldItem
 {
   int id{0};
@@ -25,6 +26,9 @@ struct WorldItem
   PhysicalProfile physical;
   float contactCooldown{0.f};
   float age{0.f}, heldTime{0.f}, charge{0.f}, damage{0.f};
+  /// Impact speed multiplier fixed at release (ThrowTuning
+  /// NormalizeImpactDamage); 1 for anything not thrown.
+  float impactSpeedScale{1.f};
   bool flying{false}, arrow{false}, pickupSeparated{true};
   InventoryDomain domain{InventoryDomain::Survival};
   InventoryDomain ActionDomain{InventoryDomain::Survival},
@@ -39,7 +43,14 @@ struct WorldItemDrawLight
 class UWorldItemSystem
 {
 public:
+  /// Arrow gravity (unchanged); thrown items use ThrowTuning::ItemGravity.
   static constexpr float Gravity = -20.0f;
+  /// Signed gravity for a flying body: arrows keep -20, items -ItemGravity.
+  static float FlightGravity(const WorldItem &item)
+  {
+    const ThrowTuning &t = GetThrowTuning();
+    return -(item.arrow ? t.ArrowGravity : t.ItemGravity);
+  }
   static UWorldItemSystem &Instance();
   int Spawn(const glm::vec3 &position, const std::string &itemId, int count,
             bool isBlock, InventoryDomain domain = InventoryDomain::Survival);
@@ -91,6 +102,9 @@ public:
   PhysicalProfile Profile(UWorld &world, const InventoryEntryRef &stack) const;
   PhysicalProfile Profile(UWorld &world, const UCreature &creature) const;
   bool Grab(UWorld &world, UCreature &actor, glm::vec3 eye, glm::vec3 direction,
+            std::string &reason);
+  /// Grab along the shared aim ray; GrabReach is measured from `ray.Eye`.
+  bool Grab(UWorld &world, UCreature &actor, const PlayerAimRay &ray,
             std::string &reason);
   bool CanThrow(UWorld &world, const InventoryEntryRef &entry,
                 std::string &reason) const;

@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Creatures/Influence/InfluenceHitMath.h"
 #include "Creatures/Influence/InfluenceCapability.h"
 #include "Creatures/Influence/InfluenceTypes.h"
@@ -7,14 +8,7 @@
 #include <cstdlib>
 #include <iostream>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "influence_hit_math_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"influence_hit_math_test"};
 
 static bool Approx(float a, float b, float eps = 0.05f)
 {

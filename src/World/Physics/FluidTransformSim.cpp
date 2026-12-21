@@ -214,14 +214,13 @@ int LevelFromNeighbor(const FluidCellState &neighbor_state,
   return 0;
 }
 
-// A horizontal flow at its last level proposes max_level + 1. That
-// exhausted path cannot dry a permeable host still supplied from above.
-// With no valid upper input, keep the ordinary drainage decision.
+// A continuous drop sets the level inside a wet permeable block. Taking
+// the maximum with lateral flow lets two adjacent hosts increment each
+// other's level until exhaustion, reset to the drop and repeat forever.
+// Source rules still take precedence. Without a drop, drain as usual.
 int ResolveIncomingLevel(int incoming, int upper, int limit, bool waterlogged)
 {
-  return waterlogged && incoming > limit && upper > 0 && upper <= limit
-             ? upper
-             : incoming;
+  return waterlogged && upper > 0 && upper <= limit ? upper : incoming;
 }
 
 bool HorizontalSpreadAllowed(const UBlockWorld &blockWorld,
@@ -592,7 +591,7 @@ bool TransformWouldChange(const UBlockWorld &blockWorld,
 FluidSpreadStats UFluidTransformSim::TickBlock(
     UBlockWorld &blockWorld, const UBlockDefinitionStorage &definitions,
     uint64_t physics_tick, glm::ivec3 block_pos, int sea_level,
-    bool shadow_mode, int min_world_y)
+    bool shadow_mode, int min_world_y, FluidSpreadPhase phase)
 {
   FluidSpreadStats stats;
   ++stats.Candidates;
@@ -665,9 +664,9 @@ FluidSpreadStats UFluidTransformSim::TickBlock(
       UFluidFillPolicy::CanReceiveFluid(blockWorld, definitions, below);
   const bool flowing_down = below_floodable;
 
-  if (is_liquid && below_floodable &&
-      UFluidSpreadSystem::ShouldProcessFluidTick(physics_tick, block_pos,
-                                                 spread_period))
+  const bool due = is_liquid && UFluidSpreadSystem::ShouldProcessFluidTick(
+      physics_tick, block_pos, spread_period, phase);
+  if (due && below_floodable)
   {
     const FluidCellState below_state = FluidCellState::Flowing(1, true);
     if (SpreadDownWouldChange(blockWorld, definitions, block_pos, fluid_id,
@@ -681,9 +680,7 @@ FluidSpreadStats UFluidTransformSim::TickBlock(
     }
   }
 
-  if (is_liquid &&
-      !UFluidSpreadSystem::ShouldProcessFluidTick(physics_tick, block_pos,
-                                                 spread_period))
+  if (is_liquid && !due)
   {
     // Keep the cell alive until its viscosity phase; PopBudgeted already
     // removed it from the queue.

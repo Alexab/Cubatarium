@@ -55,6 +55,7 @@ struct GreedyGpuRefreshTelem
 {
   int UploadFullN{0};
   int CmdReorderN{0};
+  bool reusedPass{false};
   /// 0 ok (reorder), 1 !mesh/pass_geom, 2 dirty, 3 !pool, 4 need_rebuild,
   /// 5 key_miss, 6 leftover, 7 not_attempted, 8 mesh_rev_absorb —
   /// set when sort-only was attempted or gated out.
@@ -187,6 +188,7 @@ public:
                        const std::vector<GreedyBatchRef> &refs,
                        uint64_t mesh_revision, uint64_t cull_revision,
                        uint64_t sort_revision, bool consume_dirty = true);
+  void ClearPass(GreedyGpuPassCache &cache);
   void DestroyPass(GreedyGpuPassCache &cache);
   void DestroyAll(GreedyGpuPassCache &opaque, GreedyGpuPassCache &cutout,
                   GreedyGpuPassCache &transparent);
@@ -211,6 +213,7 @@ private:
                    UGreedyVertexPool &pool);
   void UploadBuffer(GLuint &buffer, size_t &capacity_bytes, unsigned int target,
                     const void *data, size_t byte_size);
+  void ResetPass(GreedyGpuPassCache &cache, bool keep_pool);
   void DestroyBatchBuffers(GreedyGpuBatch &batch);
   void ReleasePooledBatch(GreedyGpuBatch &batch, UGreedyVertexPool &pool);
   void FillBatchCull(GreedyGpuBatch &dst, const GreedyBatchRef &ref);

@@ -4,6 +4,7 @@
 #include "World/Physics/BlockUpdateQueue.h"
 #include "World/Physics/FallingBlocksSystem.h"
 #include "World/Physics/FluidSpreadSystem.h"
+#include "World/Physics/FluidStepClock.h"
 #include "World/Physics/FluidUpdateSet.h"
 #include "World/Physics/IUBlockPhysicsService.h"
 #include "World/Physics/MaterialReactionRules.h"
@@ -39,6 +40,7 @@ public:
   void RetireBlockWork(std::optional<glm::ivec3> section);
   void ResetRuntimeState();
   void ClearFluidQueue();
+  uint64_t GetFluidStepTick() const { return FluidClock.tick; }
   const BlockUpdateQueueStats &GetBlockQueueStats() const
   {
     return BlockQueue.GetStats();
@@ -82,6 +84,7 @@ private:
       DeferredBlockBySection;
   bool GiveDeferredBlockTurn{false};
   UFluidUpdateSet FluidQueue;
+  FluidStepClock FluidClock;
   UFallingBlocksSystem FallingSystem;
   UFluidSpreadSystem FluidSystem;
   UMaterialReactionRules MaterialRules;

@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Activity/CreatureTickBudget.h"
 
 #include <cmath>
@@ -6,14 +7,7 @@
 #include <map>
 #include <vector>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "creature_tick_budget_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"creature_tick_budget_test"};
 
 int main()
 {

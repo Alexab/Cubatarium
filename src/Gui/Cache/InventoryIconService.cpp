@@ -9,6 +9,7 @@
 #include "Render/Textures/GlTextureOwner.h"
 #include "ThirdParty/stb_image.h"
 #include "WorldGen/Core/CatalogJsonSource.h"
+#include "World/IO/AtomicWorldFile.h"
 #include <array>
 #include <cstdio>
 #include <cstring>
@@ -81,20 +82,10 @@ bool PublishIconFile(const std::filesystem::path &path, const char *bytes, size_
     manifestProbe->sample(manifestProbe->context, {InventoryIconIoPhase::ManifestFile,
         storage.bytes.requested, 0, 0, length, storage.bytes.supported});
   }
-  std::ofstream out(temporary, std::ios::binary | std::ios::trunc);
-  if (!out)
-    return false;
-  out.write(bytes, static_cast<std::streamsize>(length));
-  out.close();
-  std::error_code ec;
-  if (out)
-  {
-    std::filesystem::rename(temporary, path, ec);
-    if (!ec)
-      return true;
-  }
-  std::filesystem::remove(temporary, ec);
-  return false;
+  // Rebuildable cache: the shared writer replaces without flushing.
+  return !WriteWorldFileAtomically(path, temporary, [&](std::ostream &out) {
+    out.write(bytes, static_cast<std::streamsize>(length));
+  }, WorldFileDurability::CacheOnly);
 }
 
 std::FILE *OpenIconPng(const std::filesystem::path &path)

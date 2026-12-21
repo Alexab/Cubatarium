@@ -1,6 +1,8 @@
 #ifndef PHYSICSTELEMETRY_H
 #define PHYSICSTELEMETRY_H
 
+#include "World/Diagnostics/MeshRadiusDiagnostics.h"
+
 #include <cstdint>
 #include <string>
 
@@ -37,9 +39,9 @@ struct PhysicsTelemetry
   int ChunkDemandReclaimDirtyN{0};
   int ColumnEmergeStageSampleCount{0};
   double ColumnEmergeStageSampleAgeMs{0.0};
+  // Entire block physics step. FlightFrameTiming measures fluid work separately.
   double BlockStepMs{0.0};
   double DrainStepMs{0.0};
-  double FluidStepMs{0.0};
   int SimulationStepsThisFrame{0};
   int PhysicsSubsteps{0};
   double PhysicsAccumMs{0.0};
@@ -737,6 +739,7 @@ struct PhysicsTelemetry
   int FocusVisualStickyRemeshN{0};
   int FocusVisualStaleDarkN{0};
   int FocusVisualMissingMeshN{0};
+  MeshRadiusDiagnostics MeshRadii;
   int FocusVisualGpuInFlightN{0};
   int FocusVisualNotLoadedN{0};
   int FocusVisualNotReadyStateN{0};
@@ -816,8 +819,8 @@ struct PhysicsTelemetry
   int ColumnJobRenderReadyN{0};
   /// Q6 Decide* shadow parity (cumulative) — cutover SoT, not Sync stage spam.
   int ColumnRecordShadowMismatchN{0};
-  /// Q6 last focus-ring sync: columns with legacy≠record stage (gauge 0..ring).
-  int ColumnRecordShadowStageDisagreeN{0};
+  /// Q6 last focus-ring comparison (0..ring), or -1 when unmeasured.
+  int ColumnRecordShadowStageDisagreeN{-1};
   /// A32 S2: UChunkRenderDemandStore::StopConverged (1=true, 0=false).
   int DemandStopConverged{0};
   /// A38 R1: unsatisfied demand class counts (last sample).
@@ -870,6 +873,9 @@ struct PhysicsTelemetry
   int NearFocusHoles{0};
   /// Missing GreedyCache in focus (visual holes only).
   int VisualHoles{0};
+  int VisualHoleCx{0}, VisualHoleCy{0}, VisualHoleCz{0};
+  /// Scheduler pressure includes short holds and stale, still drawable meshes.
+  int NearMeshRepairPressure{0};
   /// Missing-mesh radius query was invoked this frame; it may hit a memo.
   int NearFocusHoleProbeRan{0};
   /// Query result: 1 = missing mesh, 0 = no missing mesh, -1 = not sampled.
@@ -883,15 +889,16 @@ struct PhysicsTelemetry
   int NearFocusHoleProbeWitnessCy{-1};
   int NearFocusHoleProbeWitnessCz{-1};
   /// State sampled for the exact coordinate returned by the radius query.
-  /// -1 means no raw missing witness was returned this update.
-  int NearFocusHoleProbeWitnessResident{-1};
-  int NearFocusHoleProbeWitnessHasMesh{-1};
-  int NearFocusHoleProbeWitnessDrawable{-1};
-  int NearFocusHoleProbeWitnessSatisfying{-1};
-  int NearFocusHoleProbeWitnessDirty{-1};
-  int NearFocusHoleProbeWitnessBuildInFlight{-1};
-  int NearFocusHoleProbeWitnessPendingGpuApply{-1};
-  int NearFocusHoleProbeWitnessPendingGpuQueued{-1};
+  /// These eight flags only hold -1 (unsampled), 0 or 1. Keep them compact
+  /// so recording a second witness does not grow the fixed world storage.
+  int16_t NearFocusHoleProbeWitnessResident{-1};
+  int16_t NearFocusHoleProbeWitnessHasMesh{-1};
+  int16_t NearFocusHoleProbeWitnessDrawable{-1};
+  int16_t NearFocusHoleProbeWitnessSatisfying{-1};
+  int16_t NearFocusHoleProbeWitnessDirty{-1};
+  int16_t NearFocusHoleProbeWitnessBuildInFlight{-1};
+  int16_t NearFocusHoleProbeWitnessPendingGpuApply{-1};
+  int16_t NearFocusHoleProbeWitnessPendingGpuQueued{-1};
   int NearFocusHoleProbeWitnessSoftDeferHeld{-1};
   int NearFocusHoleProbeWitnessGeometryDebt{-1};
   int NearFocusHoleProbeWitnessRepairableDebt{-1};
@@ -933,7 +940,7 @@ struct PhysicsTelemetry
   uint64_t NearFocusTrackedWitnessResolvedAfterFogTotal{0};
   uint64_t NearFocusTrackedWitnessExitedFogUnreadyTotal{0};
   double NearFocusTrackedWitnessSampleMs{0.0};
-  /// NearFocusHoles held true without a positive raw probe this frame.
+  /// NearMeshRepairPressure held without a positive raw probe this frame.
   int NearFocusHolesLatched{0};
   /// Missing mesh or dark/unlit preview in focus (render contract).
   int UnfinishedVisual{0};

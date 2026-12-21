@@ -81,7 +81,6 @@
         "frustum_culling": true,
         "batch_cache": true,
         "distance_fog": true,
-        "distance_fog_start_ratio": 0.55,
         "distance_fog_density": 0.85,
         "distance_fog_horizontal": true,
         "altitude_adaptive_fog": true,
@@ -90,7 +89,6 @@
         "gradient_sky": true,
         "horizon_fog_radial": true,
         "horizon_fog_celestial_tint": true,
-        "distance_fog_end_margin_blocks": 12,
         "altitude_use_terrain_surface": true,
         "vsync": false,
         "msaa_samples": 0,
@@ -102,7 +100,7 @@
     },
     "ui": {
         "legacy_hud": false,
-        "show_performance": true,
+        "show_performance": false,
         "perf_log_interval_sec": 2.0,
         "console_key": "grave",
         "palette_key": "b"

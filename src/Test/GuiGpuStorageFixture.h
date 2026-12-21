@@ -1,6 +1,11 @@
 #pragma once
 
 #include "App/Application.h"
+#include "App/LegacyConfigAdapter.h"
+#include "Gui/Screens/PauseScreen.h"
+#include "Gui/Widgets/GuiButton.h"
+#include <array>
+#include <algorithm>
 #include "App/Platform/GameAssets.h"
 #include "Render/Engine/RenderImageStorageReport.h"
 #include "Render/Engine/TerrainGpuBufferReport.h"
@@ -193,12 +198,100 @@ inline nlohmann::json Run()
           "GUI shutdown retires both of its buffers and leaves the shared text owner live");
   Require(gui.Initialize(shaders, text) && buffers().Read().total.bytes == initial.total.bytes,
           "GUI restart recreates its initial stores while reusing the supplied text owner");
+  // A Russian menu extends the live font once. Startup and default English
+  // checks above still cover just the original ASCII textures.
+  const auto sameEnglish = text->GetTextSize("World", 1.f);
+  Require(gui.GetLanguage() == UiLanguage::English &&
+              gui.SetLanguage(UiLanguage::Russian),
+          "bundled font can display Russian menus");
+  const auto russianCensus = glyphs();
+  const auto russian = russianCensus.Read();
+  Require(!russian.failedQueries && !russian.overflow &&
+              russian.images.size() == newGlyphs.images.size() + 66 &&
+              newGlyphCensus.Read().logicalBytes == newGlyphs.logicalBytes &&
+              text->GetTextSize("World", 1.f) == sameEnglish,
+          "Russian letters including both forms of yo leave ASCII unchanged");
+  const auto upper = text->GetTextSize("\xd0\x81", 1.f);
+  const auto lower = text->GetTextSize("\xd1\x91", 1.f);
+  const auto pair = text->GetTextSize("\xd0\x81\xd1\x91", 1.f);
+  Require(upper.x > 0 && lower.x > 0 && pair.x == upper.x + lower.x &&
+              text->GetTextSize("\xd0", 1.f) == text->GetTextSize("?", 1.f) &&
+              text->GetTextSize("\xf0\x9f\x8c\x8d" "A", 1.f) == text->GetTextSize("?A", 1.f),
+          "UTF-8 measurement consumes one glyph per letter or unknown code point");
+  // Read the hidden fixture's 32x32 back buffer. Distinct nonempty
+  // silhouettes rule out byte-by-byte rendering or a shared fallback box.
+  text->SetWindowSize(32, 32);
+  const auto silhouette = [&](const char *glyph)
+  {
+    std::array<unsigned char, 32 * 32> pixels{};
+    const GLfloat black[4]{};
+    glClearBufferfv(GL_COLOR, 0, black);
+    text->RenderText(glyph, 2.f, 4.f, .75f);
+    glReadPixels(0, 0, 32, 32, GL_RED, GL_UNSIGNED_BYTE, pixels.data());
+    Require(*std::max_element(pixels.begin(), pixels.end()) > 64,
+            "a visible glyph is drawn in the hidden GL fixture");
+    return pixels;
+  };
+  const auto yo = silhouette("\xd0\x81");
+  const auto lowerYo = silhouette("\xd1\x91");
+  const auto fallback = silhouette("?");
+  Require(yo != lowerYo && yo != fallback && lowerYo != fallback,
+          "Russian letters have distinct glyphs on the GPU");
+  UPauseScreen pause(application);
+  pause.OnAttach(gui);
+  pause.Build(gui);
+  pause.SetVisible(true);
+  const auto &buttons = pause.GetRoot()->GetChildren();
+  Require(buttons.size() == 4, "pause tree contains the title and three buttons");
+  const auto *quit = dynamic_cast<const UGuiButton *>(buttons.back().get());
+  Require(quit && quit->GetLabel() == gui.Tr("Save and Quit to Menu") &&
+              quit->GetLabel() != "Save and Quit to Menu",
+          "the pause screen uses the selected language");
+  for (const float scale : {0.75f, 1.f, 1.5f})
+  {
+    gui.ApplyUiScale(scale);
+    pause.OnMetricsChanged(gui.GetMetrics());
+    // The font replacement above uses 32 px, twice the shipping size.
+    Require(text->GetTextSize(quit->GetLabel(), scale * .5f).x <
+                quit->GetBounds().W,
+            "Russian pause action fits its button at each supported scale");
+  }
+  gui.ApplyUiScale(1.f);
+  Require(gui.SetLanguage(UiLanguage::English), "English switch succeeds");
+  pause.SetVisible(false);
+  pause.SetVisible(true);
+  Require(quit->GetLabel() == "Save and Quit to Menu",
+          "a live pause overlay refreshes on its next opening");
+  pause.OnDetach();
+  Require(gui.GetLanguage() == UiLanguage::English &&
+              std::string_view(gui.Tr("Resume")) == "Resume" &&
+              gui.SetLanguage(UiLanguage::Russian) &&
+              glyphs().Read().logicalBytes == russian.logicalBytes &&
+              russianCensus.Read().namesWithoutObject == 0,
+          "language changes reuse the existing glyphs");
+
+  nlohmann::json config = nlohmann::json::object();
+  UiSettings settings;
+  settings.Language = UiLanguage::Russian;
+  WriteLegacyUiSettings(config, settings);
+  UiSettings loaded;
+  ReadLegacyUiSettings(config, loaded);
+  Require(config.at("language") == "ru" && loaded.Language == UiLanguage::Russian,
+          "language survives the config adapter round trip");
+  config["language"] = 17;
+  ReadLegacyUiSettings(config, loaded);
+  Require(loaded.Language == UiLanguage::English, "invalid language falls back to English");
+  config.erase("language");
+  loaded.Language = UiLanguage::Russian;
+  ReadLegacyUiSettings(config, loaded);
+  Require(loaded.Language == UiLanguage::English, "legacy settings keep the English default");
   gui.Shutdown();
   const auto lastText = buffers();
   text->Shutdown();
   const auto retired = buffers().Read();
   Require(!retired.references && !retired.total.bytes && lastText.Read().namesWithoutObject == 1 &&
-              newGlyphCensus.Read().namesWithoutObject == newGlyphs.images.size() && glGetError() == GL_NO_ERROR,
+              newGlyphCensus.Read().namesWithoutObject == newGlyphs.images.size() &&
+              russianCensus.Read().namesWithoutObject == russian.images.size() && glGetError() == GL_NO_ERROR,
           "text shutdown retires the final buffer and glyph images");
   glDeleteBuffers(1, &sentinel);
 
@@ -208,6 +301,7 @@ inline nlohmann::json Run()
           {"old_glyph_bytes", oldGlyphs.logicalBytes}, {"new_glyphs", newGlyphs.images.size()},
           {"new_glyph_bytes", newGlyphs.logicalBytes}, {"retired_old_glyphs", retiredText.namesWithoutObject},
           {"glyph_overlap_bytes", retry.overlap.logicalBytes}, {"refused_glyph", 33},
+          {"russian_glyphs", russian.images.size() - newGlyphs.images.size()},
           {"failed_font_preserved", true}, {"allocation_refusal_prefixes", {0, 32}},
           {"bindings_restored", true}, {"gui_restart", true}};
 }

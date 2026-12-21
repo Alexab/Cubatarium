@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Creatures/Locomotion/LocomotionStateDerive.h"
 #include "Creatures/Locomotion/CreatureLocomotionController.h"
 #include "Creatures/Locomotion/CreatureLocomotionFacts.h"
@@ -7,14 +8,7 @@
 #include <cstdlib>
 #include <iostream>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "locomotion_state_derive_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"locomotion_state_derive_test"};
 
 int main()
 {

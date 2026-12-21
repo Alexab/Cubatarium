@@ -37,6 +37,12 @@ std::optional<observation::Scope> *OverflowRefusal = nullptr;
 // The seam controls scheduling only; cancellation and debt delivery are real.
 struct AsyncRelightLifecycleTestAccess
 {
+  static bool SubmitRetry(UAsyncRelightBuilder &builder, const UBlockWorld &world,
+                          const RelightJobSpec &request, uint64_t id, const UBlockRegistry &registry,
+                          RelightRetryTiming::Clock::time_point deadline)
+  {
+    return builder.SubmitWorldDeferredJob(world, request, id, registry, {}, deadline);
+  }
   static void FillPendingSlot(UAsyncRelightBuilder &builder)
   {
     builder.Pool.SetMaxPendingJobCount(1);
@@ -1240,6 +1246,101 @@ bool TestDeferredRelightPressure()
   return exact;
 }
 
+bool TestStaleReadRetries()
+{
+  using namespace cutum;
+  using namespace std::chrono_literals;
+  using Clock = RelightRetryTiming::Clock;
+  const auto start = Clock::time_point{} + 1s;
+  RelightRetryTiming timing;
+  timing.last_compute_ms = 0.5f;
+  timing.RejectReadSet(start);
+  if (timing.stale_reads != 1 || timing.not_before != start || timing.FitsInline(start, start + 1s))
+    return false;
+  timing.RejectReadSet(start);
+  if (timing.not_before != start + 16ms || timing.FitsInline(start + 16ms, start + 1s))
+    return false;
+  timing.RejectReadSet(start + 16ms);
+  const auto due = start + 48ms;
+  if (timing.not_before != due || timing.FitsInline(due - 1ms, due + 1s) ||
+      timing.FitsInline(due, due + 999us) || !timing.FitsInline(due, due + 1ms)) return false;
+  auto saturated = timing;
+  for (int i = 0; i < 300; ++i) saturated.RejectReadSet(start);
+  if (saturated.stale_reads != 255 || saturated.not_before != start + 64ms) return false;
+
+  RelightRetryQueue queue;
+  const auto make = [&](uint64_t id, bool wait) {
+    RelightJobSpec job;
+    job.job_id = id;
+    job.follows_terrain_column_lifetime = true;
+    if (wait) job.retry_timing = timing;
+    return job;
+  };
+  queue.Append({make(1, true), make(2, true), make(3, false), make(4, true)});
+  queue.RetireTerrainColumns(1, [](const auto &) { return false; });
+  queue.Append({make(5, false)});
+  const auto early = due - 1ms;
+  std::vector<uint64_t> seen;
+  const auto take = [&](const auto &job) { seen.push_back(job.job_id); return true; };
+  queue.Suspend();
+  queue.DrainAt(3, early, take);
+  queue.Resume();
+  if (!seen.empty()) return false;
+  queue.DrainAt(2, early, [](const auto &) { return false; });
+  try { queue.DrainAt(2, early, [](const auto &) -> bool { throw std::bad_alloc{}; }); }
+  catch (const std::bad_alloc &) {}
+  if (queue.Size() != 5) return false;
+  queue.DrainAt(2, early, take);
+  const auto remaining = queue.RetireTerrainColumns(9, [](const auto &job) { return job.job_id == 4; });
+  if (remaining.visited != 2 || remaining.retired != 1 || seen != std::vector<uint64_t>{3, 5})
+    return false;
+  queue.DrainAt(3, due, take);
+  if (!queue.Empty() || seen != std::vector<uint64_t>{3, 5, 1, 2}) return false;
+
+  // A blocked worker distinguishes actual inline computation from queueing.
+  auto definitions = std::make_shared<UBlockDefinitionStorage>();
+  UBlockRegistry registry(nullptr, definitions);
+  UBlockWorld world;
+  world.SetVerticalProfile({-48, -1, -32});
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  UAsyncRelightBuilder builder(1);
+  RelightJobSpec spec;
+  spec.block_positions = {{-24, -40, -40}};
+  spec.min_world_y = -48;
+  spec.max_world_y = -33;
+  spec.column_center_only = true;
+  spec.known_air_output_sections = {{-2, -3, -3}};
+  spec.retry_timing = timing;
+  spec.retry_timing.not_before = Clock::now();
+  std::promise<void> entered, release;
+  auto started = entered.get_future();
+  AsyncRelightLifecycleTestAccess::BlockWorker(builder, entered, release.get_future().share());
+  const bool blocked = started.wait_for(5s) == std::future_status::ready;
+  const auto submit = [&](uint64_t id, Clock::time_point deadline) {
+    return AsyncRelightLifecycleTestAccess::SubmitRetry(builder, world, spec, id, registry, deadline);
+  };
+  const bool immediate = blocked && submit(9901, Clock::now() + 5s) &&
+      builder.GetCompletedSize() == 1 && builder.GetQueuedJobCount() == 0;
+  auto first = builder.DrainCompleted(1);
+  const bool expired = submit(9902, Clock::now()) && builder.GetCompletedSize() == 0 &&
+                       builder.GetQueuedJobCount() == 1;
+  release.set_value();
+  if (!builder.WaitIdleFor(5s)) return false;
+  auto second = builder.DrainCompleted(1);
+  auto expected = spec;
+  expected.job_id = 9901;
+  spec.job_id = 9902;
+  const bool exact = first.size() == 1 && second.size() == 1 &&
+      first.front().job_id == 9901 && second.front().job_id == 9902 &&
+      first.front().retry_spec.retry_timing.stale_reads == 3 &&
+      second.front().retry_spec.retry_timing.stale_reads == 3 &&
+      SameRequest(first.front().retry_spec, expected) && SameRequest(second.front().retry_spec, spec) &&
+      !builder.HasPendingWork() && UPipelineAdmission::Get().WorkSlotsInUse() == 0;
+  std::cout << "stale_read_retry inline=" << immediate << " expired_async=" << expired
+            << " exact=" << exact << '\n';
+  return immediate && expired && exact;
+}
+
 bool TestDeferredRelightRetirement()
 {
   using namespace cutum;
@@ -1334,7 +1435,7 @@ int main(int argc,char **argv)
   if (argc == 2 && std::string_view(argv[1]) == "--air-field-install")
     return TestAirFieldInstall() ? 0 : 1;
   if (argc == 2 && std::string_view(argv[1]) == "--retry-retirement")
-    return TestDeferredRelightRetirement() ? 0 : 1;
+    return TestDeferredRelightRetirement() && TestStaleReadRetries() ? 0 : 1;
   if (argc == 2 && std::string_view(argv[1]) == "--compute-storage")
   {
     const bool cpu = TestComputeStorage(false);

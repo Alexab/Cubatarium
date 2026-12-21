@@ -16,6 +16,7 @@
 #include <filesystem>
 #include <functional>
 #include <glm/glm.hpp>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -453,14 +454,18 @@ private:
   void QueueColumnLightFlagsSave(std::shared_ptr<AsyncIoCredit> credit,
       std::string worldFolder, uint64_t revision, std::vector<glm::ivec2> columns,
       std::string lightSignature);
+  /// `commitRecordTop`: slices above it are new files, so their job first
+  /// ensures the column commit record (kNoChunkSliceOnDisk = new column;
+  /// INT_MAX = the batch creates no new slice file).
   void QueueTerrainColumnSave(std::shared_ptr<AsyncIoCredit> credit,
       glm::ivec3 ground, int firstCy, int highestCy, int lastCy,
       UChunkStorageService &storage, const std::string &worldFolder,
       const UBlockWorld &world, std::shared_ptr<const PersistedColumnLight> light,
-      uint64_t saveBatchId);
+      uint64_t saveBatchId, int commitRecordTop = (std::numeric_limits<int>::max)());
   SaveJob MakeSaveJob(std::shared_ptr<AsyncIoCredit> credit, glm::ivec3 coord,
       const ChunkStorageSettings &settings, const std::string &worldFolder,
-      const UBlockWorld &world, uint64_t saveBatchId);
+      const UBlockWorld &world, uint64_t saveBatchId,
+      int commitRecordTop = (std::numeric_limits<int>::max)());
   CleanupJob MakeRemoveSlicesJob(std::shared_ptr<AsyncIoCredit> credit, glm::ivec3 ground,
       int firstCy, int lastCy, UChunkStorageService &storage,
       const std::string &worldFolder, uint64_t saveBatchId);

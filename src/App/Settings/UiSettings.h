@@ -6,6 +6,12 @@
 namespace cutum
 {
 
+enum class UiLanguage : unsigned char
+{
+  English,
+  Russian,
+};
+
 enum class ControlScheme
 {
   Classic,
@@ -38,6 +44,28 @@ struct UiSettings
   int RmbDragThresholdPx{4};
   /// User multiplier applied on top of automatic UI scale (0.5–2.0).
   float UiScaleUser{1.f};
+
+  /// Interaction reach in blocks, eye -> hit point (InteractionReach.h).
+  float BlockReachSurvival{5.0f};
+  float BlockReachCreative{6.0f};
+  float IsoBlockReach{8.0f};
+
+  /// Look controls (Settings > Controls), see CameraLookSettings.h.
+  float MouseSensitivity{1.f};
+  bool InvertMouseY{false};
+  float FovDegrees{90.f};
+  bool RawMouseInput{true};
+
+  /// Survival player movement. Creative and NPC motors are unaffected.
+  bool FallDamage{true};
+  bool SneakEdgeProtection{true};
+  std::string DropKey{"q"};
+
+  /// Developer shortcuts for players (off by default): Ctrl+LMB logs the
+  /// crosshair block (block_inspect.jsonl; Ctrl is also sprint), and F8
+  /// weather / G world generation work in survival too (always in creative).
+  bool DebugTools{false};
+  UiLanguage Language{UiLanguage::English};
 };
 
 ControlScheme ControlSchemeFromString(const std::string &value);

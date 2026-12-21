@@ -42,10 +42,7 @@ public:
     for (auto &job : jobs)
     {
       job.Admission = {};
-      auto next = Inputs;
-      next.Retain(job.GetAdmission());
-      Jobs.push_back(std::move(job));
-      Inputs = next;
+      AppendOwned(std::move(job));
     }
   }
   void Append(std::list<RelightJobSpec> &jobs) noexcept
@@ -125,24 +122,46 @@ public:
   }
   template <typename Submit> void Drain(size_t limit, Submit submit)
   {
+    if (Suspended || !limit || Jobs.empty()) return;
+    DrainAt(limit, RelightRetryTiming::Clock::now(), submit);
+  }
+  template <typename Submit>
+  void DrainAt(size_t limit, RelightRetryTiming::Clock::time_point now, Submit &&submit)
+  {
     if (Suspended) return;
-    while (limit-- && !Jobs.empty())
+    // A sleeping retry cannot block ready jobs. Track the original retirement
+    // window independently of appended work while removing from its middle.
+    size_t window = 0;
+    for (auto it = Jobs.begin(); limit && it != Jobs.end(); )
     {
+      const auto job = it++;
+      if (Uninspected && job == NextToInspect) window = Uninspected;
+      const bool pending_inspection = window != 0;
+      if (pending_inspection) --window;
+      if (job->retry_timing.not_before > now) continue;
       // The callback may throw or reject admission; retain the original then.
-      if (!submit(static_cast<const RelightJobSpec &>(Jobs.front()))) break;
-      if (Uninspected && NextToInspect == Jobs.begin())
+      if (!submit(static_cast<const RelightJobSpec &>(*job))) break;
+      if (pending_inspection)
       {
-        ++NextToInspect;
+        if (job == NextToInspect) NextToInspect = it;
         --Uninspected;
       }
-      Inputs.Release(Jobs.front().GetAdmission());
-      Jobs.pop_front();
+      Inputs.Release(job->GetAdmission());
+      Jobs.erase(job);
+      --limit;
     }
   }
 private:
   friend class UAsyncRelightBuilder;
   friend class UWorld;
   RelightQueueInputs Inputs;
+  void AppendOwned(RelightJobSpec &&job)
+  {
+    auto next = Inputs;
+    next.Retain(job.GetAdmission());
+    Jobs.push_back(std::move(job));
+    Inputs = next;
+  }
   void AppendOwned(std::list<RelightJobSpec> &jobs, RelightQueueInputs &incoming) noexcept
   {
     Inputs.TransferFrom(incoming);

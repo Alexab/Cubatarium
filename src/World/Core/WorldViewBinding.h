@@ -28,6 +28,10 @@ public:
   std::shared_ptr<UCamera> GetCurrentUserCamera(UWorld &world) const;
   std::shared_ptr<UCamera> GetCurrentUserCamera(const UWorld &world) const;
 
+  /// Raw pose for diagnostics. A picking ray may have a different origin.
+  static bool TryGetCurrentCameraPose(const UWorld &world, glm::vec3 &position,
+                                      glm::vec3 &front);
+
   void ApplySpawnToCamera(UWorld &world);
   void ApplyUserToCamera(UWorld &world, const std::shared_ptr<UUser> &user);
   void WarmupVisibleListAtCamera(UWorld &world);

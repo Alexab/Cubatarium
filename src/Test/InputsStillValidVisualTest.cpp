@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Render/Mesh/ChunkMeshSnapshot.h"
 #include "World/Chunks/ChunkInputStamp.h"
 #include "World/Core/BlockWorld.h"
@@ -8,16 +9,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 bool DrawableAlwaysFalse(void *, glm::ivec3) { return false; }
 bool DrawableAlwaysTrue(void *, glm::ivec3) { return true; }
@@ -143,9 +135,9 @@ int main()
     (void)ov0;
   }
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << gFails << " test(s) failed\n";
+    std::cerr << Expect.failures << " test(s) failed\n";
     return 1;
   }
   std::cout << "InputsStillValidVisualTest: PASS\n";

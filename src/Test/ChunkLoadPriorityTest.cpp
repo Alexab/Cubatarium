@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/Chunks/ChunkLoadPriority.h"
 
 #include <glm/glm.hpp>
@@ -5,14 +6,7 @@
 #include <cstdlib>
 #include <iostream>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "chunk_load_priority_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"chunk_load_priority_test"};
 
 int main()
 {

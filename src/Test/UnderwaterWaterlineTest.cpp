@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Render/Engine/FluidUnderwaterFogLogic.h"
 
 #include <cmath>
@@ -10,14 +11,7 @@ namespace
 
 constexpr const char *kTestName = "underwater_waterline_test";
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << kTestName << ": " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{kTestName};
 
 static void TestWaterlineAboveSurface()
 {

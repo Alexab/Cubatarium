@@ -26,6 +26,17 @@ class RoutePathEvidenceTest(unittest.TestCase):
                 trace.write_text("\n".join(json.dumps(r) for r in rows))
                 return evaluate(trace, report, route, minimum_chunks=8, scene=scene)
             self.assertEqual(check(baseline)["status"], "PASS")
+            transit = copy.deepcopy(baseline)
+            transit[1].update(state="travel", waypoints_visited=1)
+            self.assertEqual(check(transit)["status"], "FAIL")
+            route["waypoints"][0]["inspect"] = False
+            self.assertEqual(check(transit)["status"], "PASS")
+            for index, key, value in [(0, "waypoints_visited", 1), (1, "waypoints_visited", 0),
+                                      (1, "state", "blocked"), (1, "position", [0, 7, 0])]:
+                rows = copy.deepcopy(transit)
+                rows[index][key] = value
+                self.assertEqual(check(rows)["reason"], "ordered_waypoint_not_observed")
+            del route["waypoints"][0]["inspect"]
             for index, key, value in [(1, "position", [0, 8, 0]), (1, "waypoints_visited", 1),
                                        (0, "position", [0, 0, 2]), (1, "eye_in_fluid", True),
                                        (2, "time", 0), (3, "state", "blocked")]:

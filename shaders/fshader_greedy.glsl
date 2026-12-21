@@ -43,13 +43,12 @@ uniform int uAlphaCutout;
 uniform float uTextureVariation;
 uniform int uMaterialSeed;
 uniform float uMaterialTimePhase;
-// uGreedyShaderMode: 0 = color, 1 = shell depth (discard a < threshold), 2 = fuzzy (discard a >= threshold)
+// uGreedyShaderMode: 0 = color, 1 = shell depth (discard a < threshold)
 uniform int uGreedyShaderMode;
 uniform float uShellAlphaThreshold;
 
 const int kGreedyModeColor = 0;
 const int kGreedyModeShellDepth = 1;
-const int kGreedyModeFuzzyOnly = 2;
 uniform vec3 uCameraPos;
 uniform vec3 uFogColor;
 uniform float uFogStart;
@@ -94,7 +93,8 @@ uniform vec3 uUnderwaterFogColors[3];
 uniform sampler2D uOpaqueDepthMap;
 uniform float uOpaqueDepthGuard;
 uniform vec2 uOpaqueDepthScreenSize;
-uniform float uOpaqueDepthBias;
+uniform highp float uOpaqueDepthBias; // blocks along the view axis
+uniform highp vec4 uOpaqueDepthProjection;
 uniform float uDebugTransparentFragmentMarker;
 uniform float uDebugFluidFragmentMarker;
 
@@ -229,8 +229,10 @@ uniform highp uint uFluidMediumTag;
 bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
                       out highp float wet, out highp float dry, out highp float full,
                       out highp uint kind, out bool startsWet,
-                      out highp uint visits, out highp uint signature, out bool pagePending)
+                      out highp uint visits, out highp uint signature, out bool pagePending,
+                      out bool blocked)
 {
+    blocked = false;
     wet = 0.0; dry = 0.0; full = 0.0; kind = 0u; startsWet = false;
     visits = 0u; signature = 0u;
     pagePending = uFluidMediumTag == 0u || any(lessThanEqual(uFluidMediumSections, ivec3(0)));
@@ -283,8 +285,10 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
                 return false;
             }
             highp uint code = texelFetch(uFluidMediumPages, cell, 0).r;
-            if (code == 0u || code == 2u)
+            if (code == 0u || code == 2u) {
+                blocked = code == 2u;
                 return false;
+            }
             uint linear = uint(cell.x) + uint(extent.x) *
                           (uint(cell.y) + uint(extent.y) * uint(cell.z));
             pathHash = (pathHash ^ linear) * 16777619u;
@@ -331,6 +335,53 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
     }
     return false;
 }
+
+// A subpixel sample is usable only on a known opaque surface, in the
+// tagged volume that supplied its optical path.
+bool fluidSolidFace(highp vec3 eye, highp vec3 point, int axis)
+{
+    highp vec3 local = point - vec3(uFluidMediumOrigin) + vec3(0.5);
+    if (local[axis] != floor(local[axis]) || point[axis] == eye[axis])
+        return false;
+    highp ivec3 cell = ivec3(floor(local));
+    if (point[axis] < eye[axis])
+        --cell[axis];
+    if (any(lessThan(cell, ivec3(0))) || any(greaterThanEqual(cell, 16 * uFluidMediumSections)))
+        return false;
+    return texelFetch(uFluidMediumPageTags, cell / 16, 0).r == uFluidMediumTag &&
+           texelFetch(uFluidMediumPages, cell, 0).r == 2u;
+}
+
+// Raster coverage can select a face just beyond a voxel silhouette, where
+// the exact centre ray intersects a solid. Only in that case, sample the
+// footprint of the same plane within this pixel. Each ray has to pass the
+// entire volume walk independently, including the first and last interval.
+bool traceFluidPixel(highp vec3 eye, highp vec3 point, highp vec3 dx, highp vec3 dy,
+                     int faceAxis, out highp float wet, out highp float dry,
+                     out highp float full, out highp uint kind, out bool startsWet,
+                     out highp uint visits, out highp uint signature, out bool pagePending)
+{
+    pagePending = false;
+    for (int i = 0; i < 5; ++i) {
+        highp vec3 target = point;
+        if (i != 0)
+            target += (i <= 2 ? dy : dx) * ((i & 1) == 1 ? 0.25 : -0.25);
+        bool pending, blocked;
+        bool complete = traceFluidMedium(eye, target, wet, dry, full, kind,
+                                         startsWet, visits, signature, pending, blocked);
+        if (i == 0) {
+            pagePending = pending;
+            if (complete || !blocked || faceAxis < 0)
+                return complete;
+        } else if (complete && startsWet && wet > 0.0 && fluidSolidFace(eye, target, faceAxis)) {
+            return true;
+        }
+    }
+    wet = 0.0; dry = 0.0; full = 0.0; kind = 0u; startsWet = false;
+    visits = 0u; signature = 0u;
+    return false;
+}
+
 float computeUnderwaterFogFactor(float dist, float fogStart, float fogEnd,
                                  float minBlend) {
     float fogRange = max(fogEnd - fogStart, 0.001);
@@ -736,6 +787,42 @@ void recordProbeFragment(vec3 surface, uint lightCode) {
 }
 #endif
 
+// A smooth coordinate can land a few ULPs inside the solid behind the
+// visible face. End the volume walk on the actual plane without shortening
+// the ray or relaxing the rejection of a real blocked cell.
+highp vec3 fluidRayEndpoint(highp vec3 point)
+{
+#ifdef CUBA_GREEDY_SURFACE_POINT
+    // Indexed faces may include a lowered fluid top.
+    int axis = int(vGreedySourcePlane.x);
+    if (axis >= 0 && axis < 3)
+        point[axis] = vGreedySourcePlane.y;
+#else
+    // Packed quads are half-centred. Their normal coordinate is identical
+    // at all vertices, so the flat cell reconstructs it exactly.
+    if (vFaceIndex >= 0 && vFaceIndex < 6) {
+        int axis = (vFaceIndex == 1 || vFaceIndex == 3) ? 0
+                 : (vFaceIndex >= 4 ? 1 : 2);
+        point[axis] = vInstanceCell[axis] - 0.5;
+    }
+#endif
+    return point;
+}
+
+// For P's depth rows (a,b), (c,d), eye distance is (b - ndc*d) /
+// (a - ndc*c). Compare the difference in blocks without subtracting two
+// large distances. Both denominators have the same sign for our lenses.
+bool behindOpaqueDepth(highp float fragment, highp float opaque)
+{
+    if (fragment <= opaque || opaque >= 1.0)
+        return false;
+    highp vec4 p = uOpaqueDepthProjection;
+    highp float det = p.y * p.z - p.x * p.w;
+    highp float f = p.x - (2.0 * fragment - 1.0) * p.z;
+    highp float o = p.x - (2.0 * opaque - 1.0) * p.z;
+    return 2.0 * (fragment - opaque) * det > uOpaqueDepthBias * f * o;
+}
+
 void main()
 {
 #ifdef CUBA_GREEDY_SURFACE_POINT
@@ -744,6 +831,10 @@ void main()
 #else
     highp vec3 fragmentWorldPos = vWorldPos;
 #endif
+    // Derivatives must be taken before any non-uniform discard.
+    highp vec3 mediumPoint = fluidRayEndpoint(fragmentWorldPos);
+    highp vec3 mediumDx = dFdx(mediumPoint);
+    highp vec3 mediumDy = dFdy(mediumPoint);
     vec2 uv;
     vec2 materialPlane = vec2(0.0);
     vec4 materialFields = vec4(0.5);
@@ -884,8 +975,7 @@ void main()
             uOpaqueDepthScreenSize.x > 0.0) {
             vec2 depthUv = gl_FragCoord.xy / uOpaqueDepthScreenSize;
             float opaqueDepth = texture(uOpaqueDepthMap, depthUv).r;
-            depth_guard_candidate =
-                gl_FragCoord.z > opaqueDepth + uOpaqueDepthBias;
+            depth_guard_candidate = behindOpaqueDepth(gl_FragCoord.z, opaqueDepth);
         }
         if (alpha_cutout_candidate && depth_guard_candidate) {
             FragColor = vec4(1.0, 1.0, 0.0, 1.0); // yellow: both guards
@@ -920,17 +1010,11 @@ void main()
 #endif
         discard;
     }
-    if (uGreedyShaderMode == kGreedyModeFuzzyOnly && FragColor.a >= uShellAlphaThreshold) {
-#ifdef CUBA_WEST_TRANSPARENT_PACKET
-            wtEnd(wtSlot,4u,FragColor);
-#endif
-        discard;
-    }
     if (uOpaqueDepthGuard > 0.5 && uGreedyShaderMode != kGreedyModeShellDepth &&
         uOpaqueDepthScreenSize.x > 0.0) {
         vec2 depthUv = gl_FragCoord.xy / uOpaqueDepthScreenSize;
         float opaqueDepth = texture(uOpaqueDepthMap, depthUv).r;
-        if (gl_FragCoord.z > opaqueDepth + uOpaqueDepthBias) {
+        if (behindOpaqueDepth(gl_FragCoord.z, opaqueDepth)) {
 #ifdef CUBA_WEST_TRANSPARENT_PACKET
             wtEnd(wtSlot,5u,FragColor);
 #endif
@@ -964,9 +1048,13 @@ void main()
     bool mediumComplete = false;
     bool mediumPagePending = false;
     if (uFluidMediumPathMode != 0) {
-        mediumComplete = traceFluidMedium(uCameraPos, fragmentWorldPos, mediumWet, mediumDry,
-                                          mediumFull, mediumKind, mediumStartsWet,
-                                          mediumVisits, mediumSignature, mediumPagePending);
+        bool submergedFace = uUnderwaterFogSubmerged > 0.5 && vFaceIndex >= 0 && vFaceIndex < 6;
+        int faceAxis = !submergedFace ? -1 : (vFaceIndex == 1 || vFaceIndex == 3) ? 0
+                     : (vFaceIndex >= 4 ? 1 : 2);
+        mediumComplete = traceFluidPixel(uCameraPos, mediumPoint, mediumDx, mediumDy,
+                                         faceAxis, mediumWet, mediumDry, mediumFull,
+                                         mediumKind, mediumStartsWet, mediumVisits,
+                                         mediumSignature, mediumPagePending);
         if (mediumComplete && mediumWet > 0.0 &&
             (vFaceIndex != kCrossFaceIndex || mediumStartsWet)) {
             frag_underwater = true;

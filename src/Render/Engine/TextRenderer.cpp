@@ -117,6 +117,7 @@ bool UTextRenderer::InitializeWithUpload(const std::string &fontPath, int fontSi
   std::swap(VAO, pending.VAO);
   std::swap(VBO, pending.VBO);
   characters.swap(pending.characters);
+  FontSize = fontSize;
   std::swap(textColorLocation, pending.textColorLocation);
   std::swap(projectionLocation, pending.projectionLocation);
   std::swap(textSamplerLocation, pending.textSamplerLocation);
@@ -377,7 +378,8 @@ void main()
   return textColorLocation >= 0 && projectionLocation >= 0 && textSamplerLocation >= 0;
 }
 
-bool UTextRenderer::LoadCharacters(const std::string &fontPath, int fontSize, GlyphUpload upload)
+bool UTextRenderer::LoadCharacters(const std::string &fontPath, int fontSize,
+                                   GlyphUpload upload, bool russianOnly)
 {
   if (!ftInitialized)
   {
@@ -410,14 +412,21 @@ bool UTextRenderer::LoadCharacters(const std::string &fontPath, int fontSize, Gl
   if (maxSide <= 0)
     return false;
 
-  // Load first 128 ASCII characters
-  for (unsigned char c = 0; c < 128; c++)
+  const char32_t first = russianOnly ? 0x0401 : 0;
+  const char32_t last = russianOnly ? 0x0451 : 127;
+  for (char32_t c = first; c <= last; ++c)
   {
-    // Load character glyph
+    // Russian uses U+0410..U+044F and the two letters with diaeresis.
+    if (russianOnly && c != 0x0401 && c != 0x0451 && (c < 0x0410 || c > 0x044f))
+      continue;
+    if (russianOnly && FT_Get_Char_Index(face, c) == 0)
+      return false;
     if (FT_Load_Char(face, c, FT_LOAD_RENDER))
     {
       CubatariumLogInfo("Text", std::string("Failed to load glyph: ") +
                                    std::to_string(static_cast<unsigned int>(c)));
+      if (russianOnly)
+        return false;
       continue;
     }
 
@@ -427,10 +436,12 @@ bool UTextRenderer::LoadCharacters(const std::string &fontPath, int fontSize, Gl
     const auto bitmapWidth = static_cast<int>(face->glyph->bitmap.width);
     const auto bitmapRows = static_cast<int>(face->glyph->bitmap.rows);
 
-    auto &character = characters.try_emplace(static_cast<GLchar>(c)).first->second;
+    auto &character = characters.try_emplace(c).first->second;
     character = {0, glm::ivec2(bitmapWidth, bitmapRows),
                  glm::ivec2(face->glyph->bitmap_left, face->glyph->bitmap_top),
                  static_cast<GLuint>(face->glyph->advance.x)};
+    if (russianOnly && (!bitmapWidth || !bitmapRows))
+      return false;
     if (bitmapWidth > 0 && bitmapRows > 0)
     {
       glGenTextures(1, &character.textureID);
@@ -458,6 +469,52 @@ bool UTextRenderer::LoadCharacters(const std::string &fontPath, int fontSize, Gl
   }
 
   return true;
+}
+
+bool UTextRenderer::EnsureRussianGlyphs()
+{
+  if (characters.count(0x0401))
+    return true;
+  if (!TextShader || FontSize <= 0)
+    return false;
+
+  // Keep the active ASCII textures alive until every Russian glyph has
+  // uploaded. A failed candidate owns and retires its partial texture set.
+  UTextRenderer pending;
+  if (!pending.InitializeFreeType() ||
+      !pending.LoadCharacters(FindAvailableFont(), FontSize, UploadGlyphBitmap, true))
+    return false;
+  characters.merge(pending.characters);
+  return true;
+}
+
+// All supported non-ASCII glyphs use two UTF-8 bytes. Consume other complete
+// sequences as a single replacement so measurement and drawing stay aligned.
+const Character *UTextRenderer::NextGlyph(std::string_view &text) const
+{
+  const auto lead = static_cast<unsigned char>(text.front());
+  text.remove_prefix(1);
+  char32_t code = lead;
+  if (lead >= 0x80)
+  {
+    code = '?';
+    if (lead >= 0xc2 && lead <= 0xf4)
+    {
+      const size_t count = lead < 0xe0 ? 1 : lead < 0xf0 ? 2 : 3;
+      for (size_t i = 0; i < count; ++i)
+      {
+        if (text.empty() || (text.front() & 0xc0) != 0x80)
+          break;
+        if (count == 1)
+          code = ((lead & 0x1f) << 6) | (text.front() & 0x3f);
+        text.remove_prefix(1);
+      }
+    }
+  }
+  auto it = characters.find(code);
+  if (it == characters.end())
+    it = characters.find('?');
+  return it == characters.end() ? nullptr : &it->second;
 }
 
 void UTextRenderer::RenderText(const std::string &text, float x, float y,
@@ -502,17 +559,13 @@ void UTextRenderer::RenderText(const std::string &text, float x, float y,
   glUniformMatrix4fv(projectionLocation, 1, GL_FALSE,
                      glm::value_ptr(projection));
 
-  std::string::const_iterator c;
-  for (c = text.begin(); c != text.end(); c++)
+  std::string_view remaining(text);
+  while (!remaining.empty())
   {
-    // Check if character exists in our map
-    if (characters.find(*c) == characters.end())
-    {
-      std::cerr << "Character not found: " << *c << std::endl;
+    const auto *glyph = NextGlyph(remaining);
+    if (!glyph)
       continue;
-    }
-
-    Character ch = characters[*c];
+    const auto &ch = *glyph;
 
     if (ch.textureID == 0)
     {
@@ -562,15 +615,13 @@ glm::vec2 UTextRenderer::GetTextSize(const std::string &text, float scale)
   float width = 0.0f;
   float height = 0.0f;
 
-  std::string::const_iterator c;
-  for (c = text.begin(); c != text.end(); c++)
+  std::string_view remaining(text);
+  while (!remaining.empty())
   {
-    const auto it = characters.find(*c);
-    if (it == characters.end())
-    {
+    const auto *glyph = NextGlyph(remaining);
+    if (!glyph)
       continue;
-    }
-    const Character &ch = it->second;
+    const auto &ch = *glyph;
     width += (ch.advance >> 6) * scale;
     height = std::max(height, static_cast<float>(ch.size.y) * scale);
   }

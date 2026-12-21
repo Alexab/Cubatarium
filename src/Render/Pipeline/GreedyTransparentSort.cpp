@@ -1,6 +1,7 @@
 #include "Render/Pipeline/GreedyTransparentSort.h"
 
 #include "Blocks/BlockRegistry.h"
+#include "Blocks/BlockCatalogQueries.h"
 
 #include <algorithm>
 #include <cmath>
@@ -75,6 +76,7 @@ void SortTransparentGreedyBatches(std::vector<GreedyMeshBatch> &batches,
                                   const glm::vec3 &cameraPos,
                                   const UBlockRegistry &registry)
 {
+  const auto catalog = registry.GetDefinitionsCatalogSnapshot();
   std::vector<SortKey> keys;
   keys.reserve(batches.size());
   for (size_t i = 0; i < batches.size(); ++i)
@@ -82,7 +84,7 @@ void SortTransparentGreedyBatches(std::vector<GreedyMeshBatch> &batches,
     const GreedyMeshBatch &batch = batches[i];
     keys.push_back(
         SortKey{GreedyBatchViewDistance(batch, cameraPos),
-                TransparentBatchLayer(registry.GetRenderStyle(batch.blockId)),
+                TransparentBatchLayer(CatalogGetRenderStyle(catalog.get(), batch.blockId)),
                 batch.blockId, i});
   }
   std::sort(keys.begin(), keys.end(), [](const SortKey &a, const SortKey &b)
@@ -103,7 +105,7 @@ void SortTransparentGreedyBatches(std::vector<GreedyMeshBatch> &batches,
 void SortTransparentGreedyBatches(
     std::vector<GreedyBatchRef> &refs,
     const UChunkMeshCache &cache, const glm::vec3 &cameraPos,
-    const UBlockRegistry &registry)
+    const BlockDefinitionCatalog *catalog)
 {
   // P1a: CPU sort on hot path. GPU bitonic+SubData (TryGpuSort*) stays compiled
   // for future D-TRANSP-GPU zero-readback reorder; do not call here.
@@ -119,7 +121,7 @@ void SortTransparentGreedyBatches(
     }
     keys.push_back(SortKey{
         GreedyBatchViewDistance(*batch, cameraPos),
-        TransparentBatchLayer(registry.GetRenderStyle(batch->blockId)),
+        TransparentBatchLayer(CatalogGetRenderStyle(catalog, batch->blockId)),
         batch->blockId, i});
   }
   std::sort(keys.begin(), keys.end(), [&refs](const SortKey &a, const SortKey &b)

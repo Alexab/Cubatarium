@@ -105,10 +105,14 @@ public:
   FluidSpreadStats TickBlock(UBlockWorld &blockWorld,
                              const UBlockDefinitionStorage &definitions,
                              uint64_t physics_tick, glm::ivec3 block_pos,
-                             int sea_level, int min_world_y);
+                             int sea_level, int min_world_y,
+                             FluidSpreadPhase phase = FluidSpreadPhase::Cell);
 
+  static FluidSpreadPhase PhaseForSource(glm::ivec3 block_pos, glm::ivec3 focus_chunk,
+                                         int immediate_radius);
   static bool ShouldProcessFluidTick(uint64_t physics_tick,
-                                     glm::ivec3 block_pos, int spread_period);
+                                     glm::ivec3 block_pos, int spread_period,
+                                     FluidSpreadPhase phase = FluidSpreadPhase::Cell);
   static int SpreadPeriodForCell(const UBlockWorld &blockWorld,
                                  const UBlockDefinitionStorage &definitions,
                                  glm::ivec3 block_pos);

@@ -122,13 +122,13 @@ void main()
     vSectionLightValid = 1.0;
     if (uUseSectionLight)
     {
-        highp uint packed;
+        highp uint packedLight;
         bool valid = sectionLightFetch(
             uOverrideSectionLightHandle ? uSectionLightHandle : aRenderLightHandle,
-            ivec3(vInstanceCell), packed);
+            ivec3(vInstanceCell), packedLight);
         vSectionLightValid = valid ? 1.0 : 0.0;
-        vSkyLight = valid ? float(packed & 15u) / 15.0 : 0.0;
-        vBlockLight = valid ? float((packed >> 4u) & 15u) / 15.0 : 0.0;
+        vSkyLight = valid ? float(packedLight & 15u) / 15.0 : 0.0;
+        vBlockLight = valid ? float((packedLight >> 4u) & 15u) / 15.0 : 0.0;
     }
     vWetness = 0.0;
 }

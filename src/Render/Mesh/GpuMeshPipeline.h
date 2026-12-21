@@ -206,6 +206,8 @@ private:
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
   GLuint SortHistProgram{0};
   GLuint SortScatterProgram{0};
+  GLint SortHistCountLocation{-1};
+  GLint SortScatterCountLocation{-1};
   GLuint SortCountsSsbo{0};  // 1025 uint: hist[1024] + dark flag
   GLuint SortOffsetsSsbo{0}; // 1024 uint exclusive prefix (mutated by scatter)
   GLuint SortScratchSsbo{0}; // kMaxQuadsPerSlot PackedQuads

@@ -9,6 +9,7 @@
 #include "Render/Mesh/GpuGreedyOpaqueEmit.h"
 #include "Render/Mesh/GpuPackedKickStorage.h"
 #include "Render/Backend/RenderBackendCaps.h"
+#include "Render/Backend/DesktopCompute.h"
 #include "Render/GlIncludes.h"
 #include "glog/logging.h"
 #include <array>
@@ -423,6 +424,10 @@ bool UGpuMeshPipeline::Init(uint32_t max_slots)
   (void)max_slots;
   return false;
 #else
+  // The cache can request packed extraction independently of the mesher.
+  // Never publish packed-only sections if the draw program is unavailable.
+  if (!CanUseDesktopPacked(GetActiveRenderBackendCaps()))
+    return false;
 #if defined(_WIN32)
   const auto current = wglGetCurrentContext();
   if (!current || (OwningContext && OwningContext != current))
@@ -446,6 +451,8 @@ bool UGpuMeshPipeline::Init(uint32_t max_slots)
   SortScatterProgram = CompileSortCompute(kSortScatterCompute, "sort_scatter");
   if (SortHistProgram && SortScatterProgram)
   {
+    SortHistCountLocation = glGetUniformLocation(SortHistProgram, "numQuads");
+    SortScatterCountLocation = glGetUniformLocation(SortScatterProgram, "numQuads");
     glGenBuffers(1, &SortCountsSsbo);
     glGenBuffers(1, &SortOffsetsSsbo);
     glGenBuffers(1, &SortScratchSsbo);
@@ -503,6 +510,7 @@ void UGpuMeshPipeline::InspectGpuBuffers(TerrainGpuBufferCensus &out) const
 void UGpuMeshPipeline::ShutdownGpuSort()
 {
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  SortHistCountLocation = SortScatterCountLocation = -1;
   if (SortHistProgram)
   {
     glDeleteProgram(SortHistProgram);
@@ -1075,9 +1083,9 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, EmitState.OccSsbo);
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, EmitState.MaskSsbo);
   glUseProgram(EmitState.MaskProgram);
-  glUniform1ui(glGetUniformLocation(EmitState.MaskProgram, "volume"), volume);
-  glUniform1ui(glGetUniformLocation(EmitState.MaskProgram, "side"), side);
-  glUniform1ui(glGetUniformLocation(EmitState.MaskProgram, "pad"),
+  glUniform1ui(EmitState.MaskVolumeLocation, volume);
+  glUniform1ui(EmitState.MaskSideLocation, side);
+  glUniform1ui(EmitState.MaskPadLocation,
                static_cast<uint32_t>(kGpuFaceVisibilityPad));
   GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute((volume + 63u) / 64u, 1, 1);
@@ -1114,10 +1122,10 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 3, rects_ssbo);
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 4, EmitState.CountersSsbo);
   glUseProgram(EmitState.GreedyProgram);
-  glUniform1ui(glGetUniformLocation(EmitState.GreedyProgram, "bakedLight"),
+  glUniform1ui(EmitState.GreedyBakedLightLocation,
                snapshot.lightInputs == MeshLightInputs::Baked ? 1u : 0u);
-  glUniform1ui(glGetUniformLocation(EmitState.GreedyProgram, "side"), side);
-  glUniform1ui(glGetUniformLocation(EmitState.GreedyProgram, "lightPad"),
+  glUniform1ui(EmitState.GreedySideLocation, side);
+  glUniform1ui(EmitState.GreedyLightPadLocation,
                static_cast<uint32_t>(kGpuLightPad));
   GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute(102u, 1, 1);
@@ -1192,10 +1200,10 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
                       static_cast<GLintptr>(slot_offset * sizeof(PackedQuad)),
                       static_cast<GLsizeiptr>(rect_count * sizeof(PackedQuad)));
     glUseProgram(EmitState.PackedEmitProgram);
-    glUniform1ui(glGetUniformLocation(EmitState.PackedEmitProgram, "numRects"),
+    glUniform1ui(EmitState.PackedEmitNumRectsLocation,
                  rect_count);
     glUniform1ui(
-        glGetUniformLocation(EmitState.PackedEmitProgram, "lightPreview"),
+        EmitState.PackedEmitLightPreviewLocation,
         out_ticket.provisionalLightPreview ? 1u : 0u);
     GeometryWorkObservation::NoteGpuGeometryDispatch();
     glDispatchCompute((rect_count + 63u) / 64u, 1, 1);
@@ -1363,10 +1371,10 @@ UGpuMeshPipeline::GpuFinishStatus UGpuMeshPipeline::TryCompleteCountersAndEmit(
                     static_cast<GLintptr>(slot_offset * sizeof(PackedQuad)),
                     static_cast<GLsizeiptr>(rect_count * sizeof(PackedQuad)));
   glUseProgram(EmitState.PackedEmitProgram);
-  glUniform1ui(glGetUniformLocation(EmitState.PackedEmitProgram, "numRects"),
+  glUniform1ui(EmitState.PackedEmitNumRectsLocation,
                rect_count);
   glUniform1ui(
-      glGetUniformLocation(EmitState.PackedEmitProgram, "lightPreview"),
+      EmitState.PackedEmitLightPreviewLocation,
       ticket.provisionalLightPreview ? 1u : 0u);
   GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute((rect_count + 63u) / 64u, 1, 1);
@@ -1629,7 +1637,7 @@ bool UGpuMeshPipeline::GpuSortSlotQuads(
                       slot_byte_off, quad_bytes);
     glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, SortCountsSsbo);
     glUseProgram(SortHistProgram);
-    glUniform1ui(glGetUniformLocation(SortHistProgram, "numQuads"), num_quads);
+    glUniform1ui(SortHistCountLocation, num_quads);
     GeometryWorkObservation::NoteGpuGeometryDispatch();
     glDispatchCompute((num_quads + 63u) / 64u, 1, 1);
     glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);
@@ -1673,7 +1681,7 @@ bool UGpuMeshPipeline::GpuSortSlotQuads(
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, SortOffsetsSsbo);
   glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 2, SortScratchSsbo);
   glUseProgram(SortScatterProgram);
-  glUniform1ui(glGetUniformLocation(SortScatterProgram, "numQuads"), num_quads);
+  glUniform1ui(SortScatterCountLocation, num_quads);
   GeometryWorkObservation::NoteGpuGeometryDispatch();
   glDispatchCompute((num_quads + 63u) / 64u, 1, 1);
   glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT | GL_BUFFER_UPDATE_BARRIER_BIT);

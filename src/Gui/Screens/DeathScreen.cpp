@@ -31,15 +31,15 @@ void UDeathScreen::Build(UGuiContext &ctx)
   panel->SetVisible(Visible);
   panel->ReserveChildren(5);
 
-  auto title = std::make_unique<UGuiLabel>(theme, Hardcore ? "Hardcore World Lost" : "You Died");
+  auto title = std::make_unique<UGuiLabel>(theme, Hardcore ? Tr("Hardcore World Lost") : Tr("You Died"));
   auto cause = std::make_unique<UGuiLabel>(theme, CauseLabel ? CauseLabel->GetText() : std::string{});
   cause->SetUseSecondaryColor(true);
-  auto respawn = std::make_unique<UGuiButton>(theme, "Respawn");
+  auto respawn = std::make_unique<UGuiButton>(theme, Tr("Respawn"));
   respawn->SetVisible(!Hardcore);
   respawn->SetOnClick(ButtonAction<&UApplication::RespawnPlayerFromDeathScreen>{&Application});
-  auto spectate = std::make_unique<UGuiButton>(theme, "Spectate");
+  auto spectate = std::make_unique<UGuiButton>(theme, Tr("Spectate"));
   spectate->SetOnClick(ButtonAction<&UApplication::SpectateFromDeathScreen>{&Application});
-  auto returnToMenu = std::make_unique<UGuiButton>(theme, "Return to Menu");
+  auto returnToMenu = std::make_unique<UGuiButton>(theme, Tr("Return to Menu"));
   returnToMenu->SetVisible(Hardcore);
   returnToMenu->SetOnClick(ButtonAction<&UApplication::ScheduleReturnFromDeathScreen>{&Application});
 
@@ -130,6 +130,13 @@ void UDeathScreen::OnViewportChanged(int width, int height)
 
 void UDeathScreen::SetVisible(bool visible)
 {
+  if (visible && Title)
+  {
+    Title->SetText(Hardcore ? Tr("Hardcore World Lost") : Tr("You Died"));
+    RespawnBtn->SetLabel(Tr("Respawn"));
+    SpectateBtn->SetLabel(Tr("Spectate"));
+    ReturnToMenuBtn->SetLabel(Tr("Return to Menu"));
+  }
   Visible = visible;
   if (Root)
   {
@@ -142,7 +149,7 @@ void UDeathScreen::SetHardcore(bool hardcore)
   if (Hardcore == hardcore)
     return;
   if (Title)
-    Title->SetText(hardcore ? "Hardcore World Lost" : "You Died");
+    Title->SetText(hardcore ? Tr("Hardcore World Lost") : Tr("You Died"));
   Hardcore = hardcore;
   if (RespawnBtn)
   {
@@ -159,7 +166,7 @@ void UDeathScreen::SetCause(const std::string &cause)
 {
   if (CauseLabel)
   {
-    const std::string fallback = "Fatal wounds";
+    const std::string fallback = Tr("Fatal wounds");
     CauseLabel->SetText(cause.empty() ? fallback : cause);
   }
 }

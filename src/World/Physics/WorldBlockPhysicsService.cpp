@@ -201,8 +201,12 @@ void UWorldBlockPhysicsService::RetireBlockWork(std::optional<glm::ivec3> sectio
       DeferredBlockSections.erase(it->second);
       DeferredBlockBySection.erase(it);
     }
+    // Queued fluid cells belong to the retired terrain incarnation too.
+    FluidQueue.RemoveSection(*section);
     return;
   }
+  FluidQueue.Clear();
+  FluidQueue.SetBudgets(Budgets);
   BlockQueue.Clear();
   DeferredBlockSections.clear();
   decltype(DeferredBlockBySection){}.swap(DeferredBlockBySection);
@@ -212,13 +216,13 @@ void UWorldBlockPhysicsService::RetireBlockWork(std::optional<glm::ivec3> sectio
 void UWorldBlockPhysicsService::ResetRuntimeState()
 {
   RetireBlockWork(std::nullopt);
-  FluidQueue.Clear();
-  FluidQueue.SetBudgets(Budgets);
+  ClearFluidQueue();
   BlockQueue.SetBudgets(Budgets);
 }
 
 void UWorldBlockPhysicsService::ClearFluidQueue()
 {
+  FluidClock = {};
   FluidQueue.Clear();
   FluidQueue.SetBudgets(Budgets);
 }
@@ -359,7 +363,9 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
   }
 
   const auto after_blocks = stamp();
-  const std::vector<glm::ivec3> fluid_events = FluidQueue.PopBudgeted();
+  const auto fluid_events = FluidClock.Advance(world.GetWallFrameDelta())
+                                ? FluidQueue.PopBudgeted()
+                                : std::vector<glm::ivec3>{};
   for (glm::ivec3 pos : fluid_events)
   {
     if (!Flags.EnableFluids || definitions == nullptr)
@@ -368,7 +374,11 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
     }
     const auto &chunks = world.GetBlockWorld().GetChunkManager();
     const auto before_geometry = chunks.GetGeometryInputRevision();
-    const FluidSpreadStats stats = FluidSystem.Tick(world, pos);
+    const auto &settings = world.GetProceduralSettings();
+    const FluidSpreadStats stats = FluidSystem.TickBlock(
+        world.GetBlockWorld(), *definitions, FluidClock.tick, pos,
+        settings.FillWater ? settings.SeaLevel : -1, settings.MinHeight,
+        FluidSystem.PhaseForSource(pos, focus_chunk, Budgets.LiquidUpdateRadiusChunks));
     const bool changed = chunks.GetGeometryInputRevision() != before_geometry;
     world.AccumulateFluidStats(stats);
     if (stats.NeedsReschedule)

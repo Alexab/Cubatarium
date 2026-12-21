@@ -3,6 +3,7 @@
 #include "App/Settings/AudioSettings.h"
 #include "App/Settings/RenderSettings.h"
 #include "App/Settings/UiSettings.h"
+#include "App/Input/PlayerBindings.h"
 #include "Gui/Core/GuiScreenBase.h"
 #include "Gui/Core/GuiTypes.h"
 #include "Gui/Layout/GuiLayout.h"
@@ -50,6 +51,9 @@ private:
   void LayoutWorldPage(const GuiRect &area) const;
   int MeasurePacksPageHeight(const GuiRect &area) const;
   void LayoutPacksPage(const GuiRect &area) const;
+  std::vector<GuiGridItem> BuildControlsGridItems(const GuiGridSpec &spec) const;
+  int MeasureControlsPageHeight(const GuiRect &area) const;
+  void LayoutControlsPage(const GuiRect &area) const;
 
   IUGuiMenuHost *Host{nullptr};
   UGuiWindow *Window{nullptr};
@@ -58,6 +62,18 @@ private:
   UGuiPanel *AudioPanel{nullptr};
   UGuiPanel *WorldPanel{nullptr};
   UGuiPanel *PacksPanel{nullptr};
+  /// Controls tab: look sensitivity, FOV, invert Y, raw mouse.
+  UGuiPanel *ControlsPanel{nullptr};
+  UGuiLabel *SensitivityLabel{nullptr}, *SensitivityValueLabel{nullptr};
+  UGuiSlider *SensitivitySlider{nullptr};
+  UGuiLabel *FovLabel{nullptr}, *FovValueLabel{nullptr};
+  UGuiSlider *FovSlider{nullptr};
+  UGuiCheckbox *InvertYBox{nullptr};
+  UGuiCheckbox *RawMouseBox{nullptr};
+  UGuiCheckbox *FallDamageBox{nullptr};
+  UGuiCheckbox *SneakEdgeBox{nullptr};
+  float MouseSensitivity{1.f};
+  float FovDegrees{90.f};
   std::unique_ptr<UWorldGenSettingsForm> WorldForm;
   std::unique_ptr<UResourcePackPickerForm> PackForm;
 
@@ -73,12 +89,14 @@ private:
   UGuiLabel *DefaultUserLabel{nullptr};
   UGuiLabel *DefaultWorldLabel{nullptr};
   UGuiLabel *RenderDistLabel{nullptr};
-  UGuiLabel *ConsoleKeyLabel{nullptr};
-  UGuiLabel *PaletteKeyLabel{nullptr};
-  UGuiLabel *GrabKeyLabel{nullptr}, *ThrowKeyLabel{nullptr},
-      *CraftKeyLabel{nullptr};
+  UGuiLabel *BindingHelp{nullptr};
+  std::array<UGuiLabel *, PlayerBindings::Bindings.size()> BindingLabels{};
   UGuiLabel *HotbarCountLabel{nullptr};
   UGuiLabel *HotbarCountValueLabel{nullptr};
+  UGuiLabel *LanguageLabel{nullptr};
+  UGuiButton *LanguageButton{nullptr};
+  UiLanguage SelectedLanguage{UiLanguage::English};
+  std::string RenderDistanceLabel(float value) const;
   UGuiLabel *UiScaleLabel{nullptr};
   UGuiLabel *UiScaleValueLabel{nullptr};
   UGuiSlider *UiScaleSlider{nullptr};
@@ -98,21 +116,14 @@ private:
 
   UGuiTextInput *DefaultUserInput{nullptr};
   UGuiTextInput *DefaultWorldInput{nullptr};
-  UGuiTextInput *RenderDistInput{nullptr};
+  UGuiSlider *RenderDistSlider{nullptr};
   UGuiCheckbox *StreamingBox{nullptr};
   UGuiCheckbox *StepUpBox{nullptr};
   UGuiCheckbox *FoliageClimbBox{nullptr};
-  UGuiCheckbox *GreedyBox{nullptr};
-  UGuiCheckbox *FaceQuadsBox{nullptr};
-  UGuiCheckbox *FrustumBox{nullptr};
-  UGuiCheckbox *BatchCacheBox{nullptr};
   UGuiCheckbox *LegacyHudBox{nullptr};
   UGuiCheckbox *ShowPerformanceBox{nullptr};
   UGuiCheckbox *CreatureNamesBox{nullptr};
-  UGuiTextInput *ConsoleKeyInput{nullptr};
-  UGuiTextInput *PaletteKeyInput{nullptr};
-  UGuiTextInput *GrabKeyInput{nullptr}, *ThrowKeyInput{nullptr},
-      *CraftKeyInput{nullptr};
+  std::array<UGuiTextInput *, PlayerBindings::Bindings.size()> BindingInputs{};
   UGuiButton *HotbarMinusButton{nullptr};
   UGuiButton *HotbarPlusButton{nullptr};
   int HotbarCount{1};

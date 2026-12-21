@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/Physics/BlockUpdateQueue.h"
 #include "World/Physics/ChunkRebuildQueue.h"
 #include "World/Physics/FluidUpdateSet.h"
@@ -6,14 +7,7 @@
 #include <cstdlib>
 #include <iostream>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "physics_budget_guard_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"physics_budget_guard_test"};
 
 int main()
 {

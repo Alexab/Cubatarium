@@ -1,4 +1,5 @@
 #pragma once
+#include "Test/WorldStorageLayout.h"
 #include "Test/ColumnFlowSourceContextFixture.h"
 #include <type_traits>
 
@@ -105,7 +106,7 @@ CooperativeTerrainLifecycleSourceProbe::RunRecordSourceLifecycle(const std::file
       pass("L08",{{"actual_node_operand",native.node_request_bytes},{"wrong_actual_shapes_rejected",2},{"profile_policy_negative_variants",5},
         {"current_native_profile_executed",true},{"other_supported_profile_requires_historical_join",true},{"checked_arithmetic",true}});
       const auto root=GetRootStorageLayout();Require(sizeof(ColumnRecord)==240&&sizeof(ColumnFlowIntent)==16&&
-        UColumnRecordStore::GetBirthSourceInlineBytes()==344&&root.supported&&root.objects[0]==20072&&root.coallocated[0]==20088,
+        UColumnRecordStore::GetBirthSourceInlineBytes()==344&&root.supported&&root.objects[0]==test::world_layout::World&&root.coallocated[0]==test::world_layout::CoallocatedWorld,
         "B06 snapshot-only byte operand does not grow records,fixed store state or actual world root");
       pass("L09",{{"node",304},{"sentinel",304},{"fixed_source",344},{"world",root.objects[0]},{"coallocated_world",root.coallocated[0]},
         {"record_payload",sizeof(ColumnRecord)},{"new_per_record_fields",0},{"new_fixed_store_fields",0}});

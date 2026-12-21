@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Navigation/UNavigationPathfinder.h"
 #include "Navigation/UWaypointFollower.h"
 #include "Navigation/NavigationPathBudget.h"
@@ -82,14 +83,7 @@ public:
 
 } // namespace
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "navigation_pathfinder_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"navigation_pathfinder_test"};
 
 int main()
 {

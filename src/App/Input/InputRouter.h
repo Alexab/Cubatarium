@@ -8,10 +8,14 @@ namespace cutum
 
 class UApplication;
 
+enum class PlayerItemAction { Grab, BeginThrow, ReleaseThrow, CancelThrow, DropOne };
+
 /// GLFW input routing (extracted from UApplication).
 class UInputRouter
 {
 public:
+  static bool RouteItemAction(UApplication &app, PlayerItemAction action);
+  static void ToggleInventory(UApplication &app);
   static bool RoutePhysicalActions(UApplication &app, int key, int action);
   static GuiKeyEvent MakeGuiKeyEvent(int key, int action, int mods);
 

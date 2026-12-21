@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/Mesh/DigSeamQueue.h"
 
 #include <cstdlib>
@@ -6,16 +7,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 } // namespace
 
@@ -53,9 +45,9 @@ int main()
     Expect(!q.Empty(), "not empty");
   }
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << gFails << " DigSeamQueueTest failure(s)\n";
+    std::cerr << Expect.failures << " DigSeamQueueTest failure(s)\n";
     return EXIT_FAILURE;
   }
   std::cout << "DigSeamQueueTest OK\n";

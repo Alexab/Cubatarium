@@ -1,4 +1,5 @@
 #pragma once
+#include "Test/WorldStorageLayout.h"
 #include "World/Streaming/DirtyRelightDomain.h"
 #include "Test/BoundaryProjectionFixture.h"
 #include "World/Streaming/BoundaryOwnerDomain.h"
@@ -423,7 +424,7 @@ CooperativeTerrainLifecycleSourceProbe::RunFlowSourceContexts(const std::filesys
     }
     UColumnRecordStore bytes;const auto sentinel=bytes.GetAllocationSnapshot().live_bytes;bytes.GetOrCreate(key);
     const auto node=bytes.GetAllocationSnapshot().live_bytes-sentinel;const auto fixed=UColumnRecordStore::GetBirthSourceInlineBytes();const auto root=GetRootStorageLayout();
-    Require(sentinel==304&&node==304&&fixed==344&&root.supported&&root.objects[0]==20072&&root.coallocated[0]==20088&&
+    Require(sentinel==304&&node==304&&fixed==344&&root.supported&&root.objects[0]==test::world_layout::World&&root.coallocated[0]==test::world_layout::CoallocatedWorld&&
       sizeof(ColumnRecord)==240&&sizeof(ColumnFlowIntent)==16,"actual supported current host source/world/record pricing unchanged");
     pass("K08",{{"record_sentinel_bytes",sentinel},{"record_node_bytes",node},{"fixed_store_source_bytes",fixed},
       {"world_bytes",root.objects[0]},{"world_coallocated_bytes",root.coallocated[0]},{"record_payload_bytes",sizeof(ColumnRecord)},

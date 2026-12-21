@@ -94,6 +94,18 @@ inline WindowsMemoryCheckpoint ReadWindowsMemoryCheckpoint(WindowsMemoryDetail d
   return result;
 }
 
+inline nlohmann::json DescribeWindowsProcessHeap()
+{
+#ifdef _WIN32
+  HEAP_SUMMARY heap{};
+  heap.cb = sizeof(heap);
+  if (HeapSummary(GetProcessHeap(), 0, &heap))
+    return {{"observed", true}, {"allocated_bytes", heap.cbAllocated},
+            {"committed_bytes", heap.cbCommitted}};
+#endif
+  return {{"observed", false}};
+}
+
 inline nlohmann::json DescribeWindowsAddressSpace(const WindowsAddressSpace &space)
 {
   return {{"status", space.complete ? "PASS" : space.supported ? "PARTIAL" : "UNSUPPORTED"},

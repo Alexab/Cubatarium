@@ -97,6 +97,11 @@ public:
       return {};
     return *UnresolvedTerrainColumnReads.begin();
   }
+  template<class Visit> void ForEachUnresolvedTerrainColumnRead(Visit &&visit) const
+  {
+    for (const auto &column : UnresolvedTerrainColumnReads)
+      visit(column);
+  }
   /// Legacy serialization carrier only; never inserts geometry into the world.
   struct TerrainSaveState
   {

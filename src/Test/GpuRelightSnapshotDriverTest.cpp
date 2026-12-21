@@ -8,6 +8,7 @@
 #include "Blocks/BlockRegistry.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Diagnostics/JobStageTrace.h"
+#include "World/Diagnostics/FlightFrameTiming.h"
 #include "Render/GlIncludes.h"
 #include "Test/OrdinaryNewObservation.h"
 #include <GLFW/glfw3.h>
@@ -532,6 +533,50 @@ void TestInstalledChannels(Fixture &f, const RelightComputeResult &computed)
 }
 
 
+void TestTransmissionRows()
+{
+  // Exercise all sixteen possible exceptions to a uniform solid row. The
+  // liquid ID differs only in the high byte from the surrounding stone.
+  Fixture f;
+  constexpr BlockId water = 0x108;
+  f.definitions->ReplaceAll({{8, f.stone}, {water, f.water}}, {{"stone", 8}, {"water", water}});
+  for (int x = 0; x < CHUNK_SIZE; ++x)
+  {
+    for (int z = 0; z < CHUNK_SIZE; ++z)
+      f.world.SetBlock({x, -39, z - CHUNK_SIZE}, x == z ? water : 8);
+    f.world.SetBlock({x, -40, -1}, water);
+  }
+  auto snapshot = f.Capture();
+  const auto reference = snapshot.Compute(f.registry);
+  const auto result = snapshot.Compute(f.registry, [](
+      const LightTransportInput &input, std::vector<uint8_t> &out,
+      GpuLightTransportWork &work, std::string &reason)
+  {
+    unsigned lanes = 0;
+    bool full = false;
+    for (size_t i = 0; i < input.transmission.size(); i += CHUNK_SIZE)
+    {
+      const auto *row = input.transmission.data() + i;
+      const auto n = std::count(row, row + CHUNK_SIZE, 2);
+      if (n == CHUNK_SIZE) full = true;
+      if (n == 1 && std::count(row, row + CHUNK_SIZE, 0) == CHUNK_SIZE - 1)
+        lanes |= 1u << (std::find(row, row + CHUNK_SIZE, 2) - row);
+    }
+    return full && lanes == 0xffff && TryGpuTransportLight(input, out, work, reason);
+  });
+  Require(result.transport == RelightComputeResult::Transport::Gpu,
+          "uniform water and every mixed row reach the dense transport intact");
+  Equal(reference, result);
+
+  for (int x = 0; x < CHUNK_SIZE; ++x)
+    f.world.SetBlock({x, -40, -1}, 0x208);
+  auto unknown = f.Capture();
+  const auto incomplete = unknown.Compute(f.registry, TryGpuTransportLight);
+  Require(!incomplete.inputs_complete && !incomplete.content_certificate,
+          "a uniform row of unknown IDs cannot authorize publication");
+  std::cout << "transmission_rows uniform_water=1 mixed_lanes=16 unknown=refused PASS\n";
+}
+
 void TestUniformSkyRows()
 {
   // Exercise signed partial end sections, a read-only sky roof, rows
@@ -618,8 +663,13 @@ void TestSectionCertificates()
   };
   auto snapshot = UChunkRelightSnapshot::CaptureSections(f.world, f.spec, targets);
   snapshot.SetInputCatalog(f.registry.GetDefinitionsCatalogSnapshot());
+  flight_timing::Scope profile(true);
   const auto cpu = snapshot.Compute(f.registry);
   check(cpu);
+  const auto cold = profile.phases;
+  Require(cold.certificate_sections >= targets.size() && cold.certificate_hash_hits == 0,
+          "first certificate hashes the resident sections of this fixture");
+  profile.phases = {};
   std::vector<double> times;
   for (int i = 0; i < 21; ++i)
   {
@@ -634,11 +684,34 @@ void TestSectionCertificates()
   }
   std::sort(times.begin(), times.end());
   std::cout << "section_sums targets=35 repeats=21 median_ms=" << times[10] << '\n';
+  const auto warm = profile.phases;
+  Require(warm.certificate_sections == times.size() * cold.certificate_sections &&
+              warm.certificate_hash_hits == warm.certificate_sections,
+          "repeated certificates reuse every resident geometry hash");
+  std::cout << "certificate_inputs sections=" << cold.certificate_sections
+            << " cold_ms=" << cold.certificate_inputs_ms
+            << " warm_avg_ms=" << warm.certificate_inputs_ms / times.size()
+            << " warm_hits=" << warm.certificate_hash_hits << '\n';
+  profile.phases = {};
   f.world.SetBlock({-15, 1, 1}, 50);
   auto lit = UChunkRelightSnapshot::CaptureSections(f.world, f.spec, targets);
   lit.SetInputCatalog(f.registry.GetDefinitionsCatalogSnapshot());
   auto emitted = lit.Compute(f.registry, TryGpuTransportLight);
   check(emitted);
+  Require(profile.phases.certificate_sections == cold.certificate_sections &&
+              profile.phases.certificate_hash_hits + 1 == cold.certificate_sections,
+          "editing one resident section invalidates exactly one geometry hash");
+  // A worker can finish an older capture after the resident section was
+  // edited. Its content must still refer to the captured block ID array.
+  const auto replay = snapshot.Compute(f.registry);
+  Require(replay.content_certificate && cpu.content_certificate &&
+              replay.content_certificate->Inputs().size() == cpu.content_certificate->Inputs().size(),
+          "replaying a captured section keeps all dependencies");
+  for (size_t i = 0; i < cpu.content_certificate->Inputs().size(); ++i)
+    Require(replay.content_certificate->Inputs()[i].content ==
+                cpu.content_certificate->Inputs()[i].content,
+            "older snapshot uses its own revision");
+  check(lit.Compute(f.registry));
   TestInstalledChannels(f, emitted);
   Require(emitted.transport == RelightComputeResult::Transport::Gpu,
           "check both channels with actual GPU light");
@@ -734,7 +807,8 @@ int main(int argc,char **argv)
   while(glGetError()!=GL_NO_ERROR) {}
   std::cout<<"GPU: "<<glGetString(GL_RENDERER)<<" GL: "<<glGetString(GL_VERSION)<<'\n';
   int result=0;
-  try { Run(fixture); PipelineOwner(true); TestTransportHostScratch(); TestSnapshotHostScratch();
+  try { Run(fixture); PipelineOwner(true); TestTransmissionRows();
+    TestTransportHostScratch(); TestSnapshotHostScratch();
     TestVerticalLightRange(); TestLampBelowUnknownSky(); TestDenseSnapshotRows(); TestSectionCertificates(); TestUniformSkyRows();
     for (bool sky_only : {false, true})
     {

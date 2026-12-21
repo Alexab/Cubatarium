@@ -52,29 +52,29 @@ inline bool SoftDeferMeshUntilLitPolicy(bool underfeet, bool has_mesh,
 
 /// Prior-lit hold: never let an unlit/FullyDark candidate become sole image
 /// when a lit CPU or live lit GPU predecessor exists (zero-in-frame / R05).
-/// Sysreset I3t: after converge_deadline_frames expire hold → allow publish
-/// or PublishedEmpty (no infinite prior_lit plateau).
-inline constexpr int kPriorLitConvergeDeadlineFrames = 90;
+/// Three seconds corresponds to 90 frames at the 30 FPS desktop target.
+/// The deadline only changes the repair path. Dark replacement stays forbidden.
+inline constexpr int kPriorLitConvergeDeadlineMs = 3000;
 
-inline bool ShouldExpirePriorLitHold(int hold_age_frames,
-                                     int converge_deadline_frames =
-                                         kPriorLitConvergeDeadlineFrames)
+inline bool ShouldExpirePriorLitHold(int hold_age_ms,
+                                     int converge_deadline_ms =
+                                         kPriorLitConvergeDeadlineMs)
 {
-  return hold_age_frames >= converge_deadline_frames;
+  return hold_age_ms >= converge_deadline_ms;
 }
 
 inline bool ShouldRetainPriorLitOverUnlitCandidate(bool had_lit_mesh,
                                                   bool had_live_lit_gpu,
                                                   bool candidate_dark_or_unlit,
-                                                  int hold_age_frames = 0,
-                                                  int converge_deadline_frames =
-                                                      kPriorLitConvergeDeadlineFrames)
+                                                  int hold_age_ms = 0,
+                                                  int converge_deadline_ms =
+                                                      kPriorLitConvergeDeadlineMs)
 {
   if (!candidate_dark_or_unlit)
   {
     return false;
   }
-  if (ShouldExpirePriorLitHold(hold_age_frames, converge_deadline_frames))
+  if (ShouldExpirePriorLitHold(hold_age_ms, converge_deadline_ms))
   {
     return false;
   }
@@ -86,11 +86,11 @@ inline bool ShouldRetainPriorLitOverUnlitCandidate(bool had_lit_mesh,
 inline bool ShouldAvoidEmptyPublishOverPriorLit(bool had_live_lit_gpu,
                                                bool had_lit_mesh,
                                                bool had_gpu_resident,
-                                               int hold_age_frames = 0,
-                                               int converge_deadline_frames =
-                                                   kPriorLitConvergeDeadlineFrames)
+                                               int hold_age_ms = 0,
+                                               int converge_deadline_ms =
+                                                   kPriorLitConvergeDeadlineMs)
 {
-  if (ShouldExpirePriorLitHold(hold_age_frames, converge_deadline_frames))
+  if (ShouldExpirePriorLitHold(hold_age_ms, converge_deadline_ms))
   {
     return false;
   }
@@ -112,9 +112,9 @@ inline bool ShouldRejectDarkMeshCommit(bool new_surface_is_fully_dark,
                                        bool defer_until_lit,
                                        bool had_lit_mesh,
                                        bool had_live_lit_gpu = false,
-                                       int hold_age_frames = 0)
+                                       int hold_age_ms = 0)
 {
-  (void)hold_age_frames;
+  (void)hold_age_ms;
   if (!new_surface_is_fully_dark)
   {
     return false;
@@ -169,15 +169,15 @@ inline bool ShouldRejectDarkOnGeomStaleAccept(
 inline bool ShouldPublishedEmptyAfterPriorLitExpire(bool had_lit_mesh,
                                                     bool had_live_lit_gpu,
                                                     bool candidate_dark,
-                                                    int hold_age_frames,
-                                                    int converge_deadline_frames =
-                                                        kPriorLitConvergeDeadlineFrames)
+                                                    int hold_age_ms,
+                                                    int converge_deadline_ms =
+                                                        kPriorLitConvergeDeadlineMs)
 {
   if (!candidate_dark || !(had_lit_mesh || had_live_lit_gpu))
   {
     return false;
   }
-  return ShouldExpirePriorLitHold(hold_age_frames, converge_deadline_frames);
+  return ShouldExpirePriorLitHold(hold_age_ms, converge_deadline_ms);
 }
 
 /// After keeping lit SSBO under dark CPU replace: do not PreferKick a pending

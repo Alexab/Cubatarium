@@ -1,4 +1,5 @@
 #include "World/Streaming/ColumnWorldRecordDomain.h"
+#include "World/Streaming/VisualCacheChanges.h"
 #include "World/Streaming/ColumnFrameObservation.h"
 #include "World/Streaming/ColumnRelightInstallDomain.h"
 #include "World/Streaming/IdleLightBand.h"
@@ -19,6 +20,7 @@
 #include "App/Settings/RenderSettings.h"
 #include "Audio/MaterialSoundMap.h"
 #include "Core/Environment.h"
+#include "Core/FrameDeadline.h"
 #include "Core/FrameStageWatchdog.h"
 #include "Core/Progress/IUProgressSink.h"
 #include "Creatures/Core/Creature.h"
@@ -68,6 +70,7 @@
 #include "World/Lighting/AsyncRelightBuilder.h"
 #include "World/Lighting/ChunkLighting.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
+#include "World/Lighting/ColumnRelightInputs.h"
 #include "World/Lighting/IULightingPipeline.h"
 #include "World/Lighting/LightChangeSet.h"
 #include "World/Lighting/LightSampleApproach.h"
@@ -91,7 +94,6 @@
 #include "World/Physics/WorldBlockPhysicsService.h"
 #include "World/Physics/WorldChunkDirtyService.h"
 #include "World/Physics/WorldMovementPhysicsService.h"
-#include "World/Physics/WorldPhysicsScheduler.h"
 #include "World/Raycast/BlockRaycast.h"
 #include "World/Streaming/AntiFlickerPolicy.h"
 #include "World/Streaming/ChunkEmergeCoordinator.h"
@@ -501,7 +503,24 @@ UWorld::UWorld(std::shared_ptr<UTextureCubeStorage> texture_cube,
     Collision.SetBlockRegistry(BlockRegistry.get());
   }
   MeshService->GetCache().SetRepairGuardWorld(&BlockWorld);
+  BlockWorld.SetSavedColumnQuery([](const void *owner, glm::ivec3 column) {
+    const auto &world = *static_cast<const UWorld *>(owner);
+    const auto &folder = world.GetWorldFolderPath();
+    if (folder.empty())
+      return false;
+    const auto &storage = world.GetChunkStorage();
+    return storage.IsColumnSavePending(column) ||
+           storage.GetHighestChunkSliceOnDisk(folder, column) != kNoChunkSliceOnDisk;
+  }, this);
   BlockWorld.SetKnownAirColumnFloorQuery(WorldKnownAirFloorCallback{this},WorldKnownAirVersionCallback{this},WorldKnownAirSliceCallback{this});
+  // Fluids write only into resident, complete, readable columns.
+  BlockWorld.SetTerrainColumnWriteAdmission(
+      [](const void *context, glm::ivec3 column) {
+        const auto &world = *static_cast<const UWorld *>(context);
+        return !world.GetBlockWorld().GetChunkManager().HasUnresolvedTerrainColumnRead(column) &&
+               world.IsTerrainColumnCompleteFast(column);
+      },
+      this);
   SubscribeChunkPopulationInvalidation();
   IsIntersectionExists = false;
   HasIntersectionBlock = false;
@@ -2947,21 +2966,32 @@ bool UWorld::HasCurrentNoSurfaceProof(glm::ivec3 coord) const
   if (!BlockRegistry || !BlockWorld.GetChunkManager().HasChunk(coord))
     return false;
   const auto catalog = BlockRegistry->GetDefinitionsCatalogSnapshot();
+  const bool allow_reuse = !IsEnterSessionActive();
+  const auto found = NoSurfaceCache.find(coord);
+  if (allow_reuse && found != NoSurfaceCache.end() &&
+      found->second.CanReuseInputs(BlockWorld, catalog, StreamingFrameEpoch))
+    return found->second.proof && found->second.proof->Matches(found->second.inputs);
+
   const auto inputs = BlockWorld.CaptureGeometryRenderInputs(coord, catalog);
   if (!inputs.valid)
     return false;
-  const auto found = NoSurfaceCache.find(coord);
   if (found != NoSurfaceCache.end() && found->second.inputs.Matches(inputs))
+  {
+    if (allow_reuse)
+      found->second.RememberResidentInputs(BlockWorld, StreamingFrameEpoch);
     return found->second.proof && found->second.proof->Matches(inputs);
-  auto proof = UGreedyMesher::CaptureNoSurface(BlockWorld, coord,
-                                               *BlockRegistry, catalog);
+  }
+  NoSurfaceCacheEntry entry{inputs, std::nullopt};
+  if (allow_reuse)
+    entry.RememberResidentInputs(BlockWorld, StreamingFrameEpoch);
+  entry.proof = UWorldMeshService::CaptureNoSurface(
+      BlockWorld, coord, *BlockRegistry, catalog);
   // Bounded across long flights and world resets. Clearing only drops cached
   // evidence; it cannot make a section ready or preserve stale evidence.
   if (NoSurfaceCache.size() >= NoSurfaceCacheLimit)
     NoSurfaceCache.clear();
-  const bool ready = proof && proof->Matches(inputs);
-  NoSurfaceCache.insert_or_assign(
-      coord, NoSurfaceCacheEntry{inputs, std::move(proof)});
+  const bool ready = entry.proof && entry.proof->Matches(inputs);
+  NoSurfaceCache.insert_or_assign(coord, std::move(entry));
   return ready;
 }
 
@@ -3966,7 +3996,7 @@ UWorld::GetColumnRenderableState(glm::ivec2 ground_xz) const
   {
     const bool moving =
         LastMovementSpeed > ProceduralTemplate.MovementPrefetchThreshold;
-    const bool visual_holes = PhysicsTelemetryData.VisualHoles > 0;
+    const bool visual_holes = PhysicsTelemetryData.NearMeshRepairPressure > 0;
     const bool pending_uf = IsPendingLightBeforeMesh(ground_xz);
     const int mh = PhysicsTelemetryData.MissHoriz;
     const bool safety_full = visual_holes || pending_uf || (mh >= 0 && mh <= 2);
@@ -4304,6 +4334,128 @@ FocusColumnVisualClass ClassifyFocusColumnVisual(const UWorld &world,
   return FocusColumnVisualClass::Ready;
 }
 
+bool TraceMeshOwners()
+{
+  static const bool enabled = IsEnvironmentFlagEnabled("CUBATARIUM_MESH_OWNER_TRACE");
+  return enabled;
+}
+
+// Diagnostic tags only. Never use these summaries to validate an input or
+// to skip a calculation. Compare geometry separately from sampled lighting.
+void LogMeshOwnerRelightResult(uint64_t epoch, const RelightComputeResult &result,
+                               int changed, int certificates)
+{
+  const auto &spec = result.retry_spec;
+  if (!epoch || !TraceMeshOwners() || !spec.column_center_only ||
+      spec.block_positions.empty())
+    return;
+  uint64_t geometry = 14695981039346656037ull;
+  uint64_t light = geometry;
+  const auto mix = [](uint64_t &tag, uint64_t value)
+  { tag = (tag ^ value) * 1099511628211ull; };
+  for (const auto &stamp : result.read_set)
+  {
+    mix(geometry, stamp.coord.x);
+    mix(geometry, stamp.coord.y);
+    mix(geometry, stamp.coord.z);
+    mix(geometry, stamp.incarnation);
+    mix(geometry, static_cast<uint64_t>(stamp.missingEvidence));
+    mix(geometry, stamp.readsContent);
+    if (stamp.readsContent)
+    {
+      mix(geometry, static_cast<uint64_t>(stamp.contentInput));
+      mix(geometry, stamp.content);
+    }
+    mix(light, stamp.readsLight);
+    if (stamp.readsLight)
+    {
+      mix(light, stamp.lightIncarnation);
+      mix(light, stamp.light);
+    }
+  }
+  const auto pos = UChunkManager::WorldToChunk(spec.block_positions.front());
+  CubatariumLogInfo("MeshOwnerResult",
+      "epoch=" + std::to_string(epoch) +
+      " column=" + std::to_string(pos.x) + "," + std::to_string(pos.z) +
+      " job=" + std::to_string(result.job_id) +
+      " band=" + std::to_string(spec.min_world_y) + "," + std::to_string(spec.max_world_y) +
+      " inputs=" + std::to_string(result.read_set.size()) +
+      " geometry=" + std::to_string(geometry) + " light=" + std::to_string(light) +
+      " unknown=" + std::to_string(result.unknown_input_chunks) +
+      " complete=" + std::to_string(result.inputs_complete) +
+      " outputs=" + std::to_string(result.chunks.size()) +
+      " stale=" + std::to_string(changed < 0) +
+      " changed=" + std::to_string(changed) +
+      " certificates=" + std::to_string(certificates));
+}
+
+void LogMeshOwnerColumn(const UWorld &world, glm::ivec3 focus_ground_chunk, int cx, int cz,
+                        const char *tag, std::chrono::steady_clock::time_point now)
+{
+  const auto steady_us = std::chrono::duration_cast<std::chrono::microseconds>(
+      now.time_since_epoch()).count();
+  const auto live = ClassifyFocusColumnVisual(world, focus_ground_chunk,
+      cx - focus_ground_chunk.x, cz - focus_ground_chunk.z);
+  std::string message = "column=" + std::to_string(cx) + "," + std::to_string(cz) +
+      " focus=" + std::to_string(focus_ground_chunk.x) + "," +
+      std::to_string(focus_ground_chunk.z) + " live_missing=" +
+      std::to_string(live == FocusColumnVisualClass::MissingMesh) +
+      " pending=" + std::to_string(world.IsPendingLightBeforeMesh({cx, cz})) +
+      " rd=" + std::to_string(world.GetStreamingFocusRadius() - 1);
+  message += " epoch=" + std::to_string(world.GetStreamingFrameEpoch()) +
+      " steady_us=" + std::to_string(steady_us) +
+      " live_class=" + std::to_string(static_cast<int>(live));
+  VisualBlackTraceRecord queue{};
+  world.PopulateRendererRelightQueueTrace({cx, cz}, queue);
+  const auto camera = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
+  const auto *camera_slice = world.GetBlockWorld().GetChunkManager().GetChunk({cx, camera.y, cz});
+  message += " camera_y=" + std::to_string(camera.y) +
+      " camera_air=" + std::to_string(camera_slice ? int(camera_slice->IsAirOnly()) : -1) +
+      " relight_async=" + std::to_string(world.IsAsyncRelightColumnInFlight({cx, cz})) +
+      " relight_queue=" + std::to_string(queue.relight_queue_kind) +
+      " relight_index=" + std::to_string(queue.relight_queue_index) +
+      " relight_size=" + std::to_string(queue.relight_queue_size) +
+      " band_known=" + std::to_string(queue.relight_y_band_defined) +
+      " band_min=" + std::to_string(queue.relight_band_min_y) +
+      " band_max=" + std::to_string(queue.relight_band_max_y) +
+      " flow=" + std::to_string(queue.column_flow_ticket_flags);
+  const auto &service = world.GetMeshService();
+  const auto &settings = world.GetProceduralSettings();
+  const auto &mesh = service.GetCache();
+  const int first = FloorDiv(settings.MinHeight, CHUNK_SIZE);
+  const int last = FloorDiv(settings.MaxHeight, CHUNK_SIZE);
+  for (int cy = first; cy <= last && cy - first < 32; ++cy)
+  {
+    const glm::ivec3 coord(cx, cy, cz);
+    const auto *chunk = world.GetBlockWorld().GetChunkManager().GetChunk(coord);
+    if (!chunk || chunk->IsAirOnly() || service.HasMeshSatisfyingColumnReady(coord))
+      continue;
+    int32_t index = -1, size = 0;
+    const auto lane = mesh.GetDirtyQueueTrace(coord, index, size);
+    message += " cy=" + std::to_string(cy) + " lane=" + std::to_string(lane) +
+        " index=" + std::to_string(index) + " size=" + std::to_string(size) +
+        " published=" + std::to_string(mesh.HasPublishedSectionDraw(coord)) +
+        " live_gpu=" + std::to_string(mesh.HasLiveGpuDraw(coord)) +
+        " dark=" + std::to_string(mesh.ChunkHasFullyDarkFace(coord)) +
+        " incarnation=" + std::to_string(chunk->GetIncarnation()) +
+        " age=" + std::to_string(mesh.GetDirtyQueueAgeFrames(coord)) +
+        " outside=" + std::to_string(mesh.IsOutsideScheduleFocus(coord)) +
+        " drawable=" + std::to_string(service.HasDrawableGreedyMesh(coord)) +
+        " build=" + std::to_string(service.HasInflightMeshBuild(coord)) +
+        " gpu=" + std::to_string(service.IsPendingGpuApply(coord) ||
+                                 service.IsGpuExtractInFlight(coord)) +
+        " deferred=" + std::to_string(mesh.IsRemeshDeferred(coord)) +
+        " capture=" + std::to_string(mesh.HasPendingCaptureWork(coord)) +
+        " awaiting_light=" + std::to_string(mesh.IsGeometryAwaitingLight(coord)) +
+        " defer_lit=" + std::to_string(mesh.IsDeferMeshUntilLit(coord)) +
+        " settled=" + std::to_string(world.HasCurrentChunkSliceLightSettlement(coord)) +
+        " geom_rev=" + std::to_string(service.GetChunkMeshRevision(coord)) +
+        " published_rev=" + std::to_string(mesh.GetMeshPublishRevs(coord).geom_rev) +
+        " field_rev=" + std::to_string(chunk->GetLightFieldRevision());
+  }
+  CubatariumLogInfo(tag, message);
+}
+
 bool IsUnfinishedFocusColumnVisual(FocusColumnVisualClass visual_class)
 {
   switch (visual_class)
@@ -4360,8 +4512,7 @@ int UWorld::CountUnfinishedVisualNear(glm::ivec3 focus_ground_chunk,
   auto note_detail_trace = [&](const char *path, std::size_t work_n,
                                std::size_t source_n, std::size_t dirty_n)
   {
-    static const bool trace_owners = IsEnvironmentFlagEnabled("CUBATARIUM_MESH_OWNER_TRACE");
-    if (trace_owners && MeshService)
+    if (TraceMeshOwners() && MeshService)
     {
       static thread_local std::chrono::steady_clock::time_point next_sample;
       if (detail_trace_started >= next_sample)
@@ -4376,35 +4527,10 @@ int UWorld::CountUnfinishedVisualNear(glm::ivec3 focus_ground_chunk,
             continue;
           const int cx = static_cast<int>(static_cast<uint32_t>(key >> 32));
           const int cz = static_cast<int>(static_cast<uint32_t>(key));
-          const auto live = ClassifyFocusColumnVisual(*this, focus_ground_chunk,
-              cx - focus_ground_chunk.x, cz - focus_ground_chunk.z);
-          std::string message = "column=" + std::to_string(cx) + "," + std::to_string(cz) +
-              " focus=" + std::to_string(focus_ground_chunk.x) + "," +
-              std::to_string(focus_ground_chunk.z) + " live_missing=" +
-              std::to_string(live == FocusColumnVisualClass::MissingMesh) +
-              " pending=" + std::to_string(IsPendingLightBeforeMesh({cx, cz}));
-          const auto &mesh = MeshService->GetCache();
-          const int first = FloorDiv(ProceduralTemplate.MinHeight, CHUNK_SIZE);
-          const int last = FloorDiv(ProceduralTemplate.MaxHeight, CHUNK_SIZE);
-          for (int cy = first; cy <= last && cy - first < 32; ++cy)
-          {
-            const glm::ivec3 coord(cx, cy, cz);
-            const auto *chunk = BlockWorld.GetChunkManager().GetChunk(coord);
-            if (!chunk || chunk->IsAirOnly() || MeshService->HasMeshSatisfyingColumnReady(coord))
-              continue;
-            int32_t index = -1, size = 0;
-            const auto lane = mesh.GetDirtyQueueTrace(coord, index, size);
-            message += " cy=" + std::to_string(cy) + " lane=" + std::to_string(lane) +
-                " age=" + std::to_string(mesh.GetDirtyQueueAgeFrames(coord)) +
-                " outside=" + std::to_string(mesh.IsOutsideScheduleFocus(coord)) +
-                " drawable=" + std::to_string(MeshService->HasDrawableGreedyMesh(coord)) +
-                " build=" + std::to_string(MeshService->HasInflightMeshBuild(coord)) +
-                " gpu=" + std::to_string(MeshService->IsPendingGpuApply(coord) ||
-                                         MeshService->IsGpuExtractInFlight(coord)) +
-                " deferred=" + std::to_string(mesh.IsRemeshDeferred(coord));
-          }
-          CubatariumLogInfo("MeshOwnerSample", message);
-          if (++sampled == 8)
+          LogMeshOwnerColumn(*this, focus_ground_chunk, cx, cz, "MeshOwnerSample",
+                             detail_trace_started);
+          // Cover the complete RD4 + preload census in the opt-in trace.
+          if (++sampled == 121)
             break;
         }
         CubatariumLogInfo("MeshOwnerSample", "sampled=" + std::to_string(sampled) +
@@ -5175,49 +5301,18 @@ int UWorld::CountUnfinishedVisualNear(glm::ivec3 focus_ground_chunk,
     note_detail_trace("cache_hit", 0, cache.unfinished_keys.size(), 0);
     return cache.count;
   }
-  // Incremental: recheck dirty columns ∪ rim±1 and adjust cached count/set.
-  // No hard wipe on overflow — always incremental when focus/radius match.
-  constexpr int kIncrementalDirtyMax = 96;
+  // Recheck the dirty neighborhoods without discarding the readiness map.
   if (cache.valid && cache.focus == focus_ground_chunk &&
       cache.radius == radius_chunks && !cache.dirty_cols.empty())
   {
     const std::size_t dirty_source_n = cache.dirty_cols.size();
-    if (static_cast<int>(cache.dirty_cols.size()) > kIncrementalDirtyMax)
-    {
-      // Truncate oldest dirty; keep cache.valid (Phase 1a: no full wipe).
-      const size_t keep = static_cast<size_t>(kIncrementalDirtyMax / 2);
-      cache.dirty_cols.erase(cache.dirty_cols.begin(),
-                             cache.dirty_cols.end() -
-                                 static_cast<std::ptrdiff_t>(keep));
-      ++cache.prep_overflow_n;
-    }
-    std::unordered_set<uint64_t> recheck;
-    recheck.reserve(cache.dirty_cols.size() * 9u);
-    for (const glm::ivec2 &col : cache.dirty_cols)
-    {
-      for (int dz = -1; dz <= 1; ++dz)
-      {
-        for (int dx = -1; dx <= 1; ++dx)
-        {
-          const int cx = col.x + dx;
-          const int cz = col.y + dz;
-          const int rdx = cx - focus_ground_chunk.x;
-          const int rdz = cz - focus_ground_chunk.z;
-          if (std::max(std::abs(rdx), std::abs(rdz)) > radius_chunks)
-          {
-            continue;
-          }
-          recheck.insert(PackUnfinishedColKey(cx, cz));
-        }
-      }
-    }
     int count = cache.count;
-    for (uint64_t key : recheck)
+    const auto rechecked = visual_cache::VisitChanges(
+        cache.dirty_cols, focus_ground_chunk.x, focus_ground_chunk.z,
+        radius_chunks, [&](int rdx, int rdz)
     {
-      const int cx = static_cast<int>(static_cast<uint32_t>(key >> 32));
-      const int cz = static_cast<int>(static_cast<uint32_t>(key));
-      const int rdx = cx - focus_ground_chunk.x;
-      const int rdz = cz - focus_ground_chunk.z;
+      const auto key = PackUnfinishedColKey(focus_ground_chunk.x + rdx,
+                                             focus_ground_chunk.z + rdz);
       const FocusColumnVisualClass visual_class =
           ClassifyFocusColumnVisual(*this, focus_ground_chunk, rdx, rdz);
       const auto old_it = cache.readiness_by_column.find(key);
@@ -5235,9 +5330,7 @@ int UWorld::CountUnfinishedVisualNear(glm::ivec3 focus_ground_chunk,
       const bool now = IsUnfinishedFocusColumnVisual(visual_class);
       const bool was = cache.unfinished_keys.count(key) != 0;
       if (now == was)
-      {
-        continue;
-      }
+        return;
       if (now)
       {
         cache.unfinished_keys.insert(key);
@@ -5248,14 +5341,14 @@ int UWorld::CountUnfinishedVisualNear(glm::ivec3 focus_ground_chunk,
         cache.unfinished_keys.erase(key);
         --count;
       }
-    }
+    });
     cache.count = std::max(0, count);
     cache.dirty_cols.clear();
     ++cache.prep_incremental_n;
     refresh_data_mesh_census();
     LastUnfinishedVisualSample = cache.count;
     LastUnfinishedVisualSampleValid = true;
-    note_detail_trace("incremental", recheck.size(), dirty_source_n,
+    note_detail_trace("incremental", rechecked, dirty_source_n,
                       dirty_source_n);
     return cache.count;
   }
@@ -5299,9 +5392,49 @@ int UWorld::CountUnfinishedVisualNear(glm::ivec3 focus_ground_chunk,
   return unfinished;
 }
 
+std::optional<int> UWorld::RecheckInnerMissingMeshes(glm::ivec3 focus, int radius) const
+{
+  auto &cache = UnfinishedVisualCache;
+  const auto checked = visual_cache::RecheckInnerMissing(
+      cache, focus.x, focus.z, radius, FocusColumnVisualClass::MissingMesh,
+      [&](int dx, int dz) { return ClassifyFocusColumnVisual(*this, focus, dx, dz); },
+      IsUnfinishedFocusColumnVisual);
+  if (!checked)
+    return std::nullopt;
+  ++cache.prep_calls_n;
+  ++cache.prep_incremental_n;
+  return cache.count;
+}
+
 FocusRingVisualCensus UWorld::GetFocusRingVisualCensus() const
 {
   FocusRingVisualCensus census = UnfinishedVisualCache.readiness;
+  // The periodic trace only sees census refreshes. Record the live state
+  // of inner misses when the cached sample is consumed, including frames
+  // that reuse it. This probe must never refresh or repair the cache.
+  if (StreamingFrameEpoch && TraceMeshOwners() && MeshService &&
+      census.Get(FocusColumnVisualClass::MissingMesh))
+  {
+    const auto &cache = UnfinishedVisualCache;
+    const auto focus = UChunkManager::WorldToChunk(GetPreferredLoadFocusBlock());
+    const int rd = GetStreamingFocusRadius() - 1;
+    if (cache.valid && cache.radius == rd + 1 && cache.focus.x == focus.x &&
+        cache.focus.z == focus.z)
+    {
+      const auto now = std::chrono::steady_clock::now();
+      for (const auto key : cache.unfinished_keys)
+      {
+        const auto it = cache.readiness_by_column.find(key);
+        if (it == cache.readiness_by_column.end() ||
+            it->second != FocusColumnVisualClass::MissingMesh)
+          continue;
+        const int cx = static_cast<int32_t>(key >> 32);
+        const int cz = static_cast<int32_t>(key);
+        if (std::abs(int64_t(cx) - focus.x) <= rd && std::abs(int64_t(cz) - focus.z) <= rd)
+          LogMeshOwnerColumn(*this, cache.focus, cx, cz, "MeshOwnerFrame", now);
+      }
+    }
+  }
   if (census.data_mesh_valid &&
       StreamingFrameEpoch >= UnfinishedVisualCache.data_mesh_sample_frame_epoch)
   {
@@ -5434,7 +5567,8 @@ ColumnWorldRecordDomain UWorld::ReadWorldRecordDomain(int max_n) const noexcept
   return {ColumnRecords.ReadBirthSource(), &UnfinishedVisualCache.unfinished_keys,
           &PendingLightBeforeMesh, UnfinishedVisualCache.unfinished_keys.size(),
           PendingLightBeforeMesh.size(), ProceduralTemplate.MinHeight,
-          ProceduralTemplate.MaxHeight, max_n};
+          ProceduralTemplate.MaxHeight, max_n,
+          GetLastMovementSpeed() > ProceduralTemplate.MovementPrefetchThreshold};
 }
 
 int UWorld::AdmitUnfinishedVisualDemand(int max_n)
@@ -5447,7 +5581,8 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
     return 0;
   }
   const auto &raw_keys = UnfinishedVisualCache.unfinished_keys;
-  if (raw_keys.empty() && PendingLightBeforeMesh.empty())
+  const bool moving = GetLastMovementSpeed() > ProceduralTemplate.MovementPrefetchThreshold;
+  if (raw_keys.empty() && PendingLightBeforeMesh.empty() && !moving)
   {
     return 0;
   }
@@ -5519,6 +5654,17 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
   constexpr size_t kFirstMeshVisibleRelightLimit = 8;
   UChunkRenderDemandStore &demand = GetRenderDemandStore();
   const double demand_now_ms = VisualObligationNowMs();
+  const auto retry_on_cooldown = [&](glm::ivec3 coord, uint64_t revision)
+  {
+    const auto *rec = demand.Find(coord);
+    if (!rec || rec->unowned_geometry_retry_geom_rev != revision ||
+        rec->last_unowned_geometry_retry_ms <= 0.0)
+      return false;
+    const double cooldown = rec->unowned_geometry_retry_cooldown_ms > 0.0
+                                ? rec->unowned_geometry_retry_cooldown_ms
+                                : kUnownedGeometryOwnerRetryCooldownMs;
+    return demand_now_ms - rec->last_unowned_geometry_retry_ms < cooldown;
+  };
   const auto has_deferred_visible_relight = [&](glm::ivec2 block_key)
   {
     return Persistence &&
@@ -5599,8 +5745,7 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
       const int approach_ring = kVisualStageFirstMeshRelightForwardHoriz;
       const int pending_light_ring_min =
           kVisualStageFirstMeshRelightApproachHoriz;
-      const int geometry_debt_ring_min =
-          kVisualStageFirstMeshRelightApproachHoriz;
+      const int geometry_debt_ring_min = kVisualStageNearFovHoriz;
       const int camera_band_min =
           int(std::max<int64_t>(ProceduralTemplate.MinHeight, int64_t(focus_block.y) - CHUNK_SIZE));
       const int camera_band_max =
@@ -5709,11 +5854,10 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
         }
       }
 
-      // Settled but unpublished geometry is a different debt source from
-      // PendingLightBeforeMesh. The h4 unfinished cache does not enumerate
-      // it at h5–h7, and h5 still relies on the saturated global Dirty-admit
-      // pool, so inspect the full approach-to-forward band in the resident
-      // camera sector and retain the nearest slice per column.
+      // The h4 census can report Ready for a drawable predecessor even after
+      // its ordinary remesh was shed. Recover that exact revision at h2–h4
+      // before it reaches the camera, sharing the existing h5–h7 slots.
+      // Leave ordinary census and pending-light columns in their own order.
       for (int dz = -approach_ring; dz <= approach_ring; ++dz)
       {
         for (int dx = -approach_ring; dx <= approach_ring; ++dx)
@@ -5739,7 +5883,9 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
           const int cz = focus_g.z + dz;
           if (!RepairChunkBlockOrigin(cx) || !RepairChunkBlockOrigin(cz)) continue;
           const uint64_t key = PackUnfinishedColKey(cx, cz);
-          if (candidate_columns.count(key) != 0)
+          const bool inner = horiz <= kVisualStageLitDrawableHoriz;
+          if (candidate_columns.count(key) != 0 ||
+              (inner && key_set.count(key) != 0))
           {
             continue;
           }
@@ -5750,14 +5896,7 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
           {
             const glm::ivec3 coord(cx, cy, cz);
             const UChunk *chunk = BlockWorld.GetChunkManager().GetChunk(coord);
-            if (!chunk || chunk->GetNonAirCount() <= 0 ||
-                has_slice_work_owner(coord) ||
-                MeshService->IsPendingGpuApply(coord) ||
-                MeshService->HasInflightMeshBuild(coord) ||
-                MeshService->IsGpuExtractInFlight(coord) ||
-                MeshService->IsRemeshAfterApplyPending(coord) ||
-                (RequiresLightingLitGate() &&
-                 !HasCurrentChunkSliceLightSettlement(coord)))
+            if (!chunk || chunk->IsAirOnly())
             {
               continue;
             }
@@ -5765,7 +5904,15 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
                 MeshService->GetChunkMeshRevision(coord);
             const MeshPublishRevs published =
                 MeshService->GetCache().GetMeshPublishRevs(coord);
-            if (desired_geom == 0 || desired_geom <= published.geom_rev)
+            if (desired_geom <= published.geom_rev ||
+                has_slice_work_owner(coord) ||
+                (inner && (!MeshService->HasDrawableGreedyMesh(coord) ||
+                           !MeshService->HasMeshSatisfyingColumnReady(coord) ||
+                           MeshService->GetCache().HasPendingCaptureWork(coord) ||
+                           MeshService->GetCache().IsGeometryAwaitingLight(coord) ||
+                           retry_on_cooldown(coord, desired_geom))) ||
+                (RequiresLightingLitGate() &&
+                 !HasCurrentChunkSliceLightSettlement(coord)))
             {
               continue;
             }
@@ -5915,23 +6062,47 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
         col_horiz <= kVisualStageFirstMeshRelightApproachHoriz ||
         outer_reserved_column;
     const int y_cap = (col_horiz <= 2) ? 2 : 1;
-    // Rank Y by |cy-focus| then prefer unlit / missing mesh.
-    std::vector<int> ys;
+    // Beyond two chunks we can admit only one slice per column. A pristine
+    // air slice at camera height must not use that slot ahead of the missing
+    // surface below it. Keep edits, retained draws and lighting debt eligible
+    // in the original order, and always honor an explicit reserved target.
+    const auto visual = UnfinishedVisualCache.readiness_by_column.find(key);
+    const bool single_slot_missing = y_cap == 1 && !outer_reserved_column &&
+        visual != UnfinishedVisualCache.readiness_by_column.end() &&
+        visual->second == FocusColumnVisualClass::MissingMesh;
+    struct SliceCandidate
+    {
+      int cy;
+      bool idle_air;
+    };
+    std::vector<SliceCandidate> ys;
     // Chunk coordinates can be negative. Reserve the number of slices in
     // the configured range, not an upper coordinate converted to size_t.
     ys.reserve(vertical_slice_count);
     for (int cy = cy0; cy <= cy1; ++cy)
     {
+      if (outer_reserved_column && col_horiz <= kVisualStageLitDrawableHoriz &&
+          cy != outer_target->second)
+        continue;
       const glm::ivec3 coord(cx, cy, cz);
-      if (!BlockWorld.GetChunkManager().GetChunk(coord))
+      const auto *chunk = BlockWorld.GetChunkManager().GetChunk(coord);
+      if (!chunk)
       {
         continue;
       }
-      ys.push_back(cy);
+      const auto &cache = MeshService->GetCache();
+      const bool idle_air = single_slot_missing && chunk->IsAirOnly() &&
+          !MeshService->GetChunkMeshRevision(coord) &&
+          !cache.HasGreedyMesh(coord) && !cache.HasLiveGpuDraw(coord) &&
+          !cache.IsDeferMeshUntilLit(coord) && !cache.IsGeometryAwaitingLight(coord);
+      ys.push_back({cy, idle_air});
     }
     std::sort(ys.begin(), ys.end(),
-              [&](int a, int b)
+              [&](const SliceCandidate &lhs, const SliceCandidate &rhs)
               {
+                if (lhs.idle_air != rhs.idle_air)
+                  return !lhs.idle_air;
+                const int a = lhs.cy, b = rhs.cy;
                 if (outer_reserved_column)
                 {
                   if (a == outer_target->second)
@@ -5946,8 +6117,9 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
                 return std::abs(a - focus_g.y) < std::abs(b - focus_g.y);
               });
     int y_taken = 0;
-    for (int cy : ys)
+    for (const auto &candidate : ys)
     {
+      const int cy = candidate.cy;
       if (admitted >=
               (outer_reserved_column ? budget : ordinary_admission_limit) ||
           y_taken >= y_cap)
@@ -5986,8 +6158,24 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
       const bool geometry_revision_debt =
           current_mesh_revision > current_published_revs.geom_rev;
       const bool has_geometry_slice_owner = has_slice_work_owner(coord);
+      // An untouched solid slice has revision 0 on both sides. Under red
+      // pressure the ordinary remesh budget can stay at zero indefinitely.
+      // At rest let an orphaned first publication on the approach ring use
+      // the same bounded admission and retry cooldown as unpublished edits.
+      // Keep unsettled lighting on its existing queue and retry cadence.
+      const auto &mesh_cache = MeshService->GetCache();
+      const bool first_publication_debt =
+          !moving && !has_geometry_slice_owner &&
+          col_horiz == GetStreamingFocusRadius() &&
+          col_horiz <= kVisualStageFirstMeshRelightApproachHoriz &&
+          current_mesh_revision == 0 && current_published_revs.geom_rev == 0 &&
+          raw_keys.count(key) && !ch->IsAirOnly() &&
+          !mesh_cache.HasGreedyMesh(coord) &&
+          !mesh_cache.HasPendingCaptureWork(coord) &&
+          !mesh_cache.IsGeometryAwaitingLight(coord) &&
+          (!RequiresLightingLitGate() || HasCurrentChunkSliceLightSettlement(coord));
       const bool unowned_geometry_debt =
-          geometry_revision_debt && !has_geometry_slice_owner;
+          (geometry_revision_debt && !has_geometry_slice_owner) || first_publication_debt;
       const bool approach_geometry_revision_debt =
           geometry_revision_debt &&
           col_horiz <= kVisualStageFirstMeshRelightApproachHoriz;
@@ -5997,7 +6185,7 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
       // first-mesh relight approach ring use the bounded world-admission slot
       // below instead of retrying forever behind the h4-only fallback.
       const bool approach_geometry_debt =
-          unowned_geometry_debt && approach_geometry_revision_debt;
+          unowned_geometry_debt && col_horiz <= kVisualStageFirstMeshRelightApproachHoriz;
       const bool approach_owned_geometry_debt =
           geometry_revision_debt && has_geometry_slice_owner &&
           col_horiz <= kVisualStageFirstMeshRelightApproachHoriz;
@@ -6125,24 +6313,10 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
                   std::to_string(attempt_stage));
         }
       };
-      if (unowned_geometry_debt)
+      if (unowned_geometry_debt &&
+          retry_on_cooldown(coord, current_mesh_revision))
       {
-        if (ChunkRenderDemandRecord *rec = demand.Find(coord))
-        {
-          const bool same_retry_revision =
-              rec->unowned_geometry_retry_geom_rev == current_mesh_revision;
-          const double retry_cooldown_ms =
-              rec->unowned_geometry_retry_cooldown_ms > 0.0
-                  ? rec->unowned_geometry_retry_cooldown_ms
-                  : kUnownedGeometryOwnerRetryCooldownMs;
-          if (same_retry_revision &&
-              rec->last_unowned_geometry_retry_ms > 0.0 &&
-              demand_now_ms - rec->last_unowned_geometry_retry_ms <
-                  retry_cooldown_ms)
-          {
-            continue;
-          }
-        }
+        continue;
       }
       if (const ChunkRenderDemandRecord *rec = demand.Find(coord))
       {
@@ -6309,7 +6483,10 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
         if (Persistence)
         {
           const bool reserved_outer_candidate = outer_reserved_column;
-          const std::string admission_source =
+          // Only the two opt-in traces consume this per-slice description.
+          static const bool trace_admission =
+              TraceMeshOwners() || IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT");
+          const std::string admission_source = !trace_admission ? std::string{} :
               std::string(__FUNCTION__) + ":" +
               (trigger_reason ? trigger_reason : "unspecified") +
               "|outer=" + std::to_string(reserved_outer_candidate) +
@@ -6755,8 +6932,10 @@ void UWorld::NoteUnfinishedColumnDirty(glm::ivec2 col) const
   {
     return;
   }
+  const auto &focus = UnfinishedVisualCache.focus;
+  if (!visual_cache::TouchesRing(col.x, col.y, focus.x, focus.z, UnfinishedVisualCache.radius))
+    return;
   auto &dirty = UnfinishedVisualCache.dirty_cols;
-  constexpr size_t kDirtyCap = 96;
   for (const glm::ivec2 &existing : dirty)
   {
     if (existing.x == col.x && existing.y == col.y)
@@ -6764,9 +6943,9 @@ void UWorld::NoteUnfinishedColumnDirty(glm::ivec2 col) const
       return;
     }
   }
-  if (dirty.size() >= kDirtyCap)
+  if (dirty.size() >= visual_cache::DirtyLimit)
   {
-    // Ring-buffer: drop oldest, keep cache.valid (no full O(R²) next frame).
+    // A saturated list requests an in-place recheck of all cached entries.
     dirty.erase(dirty.begin());
     ++UnfinishedVisualCache.prep_overflow_n;
   }
@@ -9645,13 +9824,33 @@ bool UWorld::EnqueueAsyncTerrainColumnRelight(
   const glm::ivec2 col(chunk.x, chunk.z);
   NotePendingLightBeforeMesh(glm::ivec3(col.x, 0, col.y), min_y, max_y,
                              audit_source);
+  const auto trace = [&](const char *outcome, uint64_t job = 0,
+                         const ChunkInputStamp *missing = nullptr)
+  {
+    if (!StreamingFrameEpoch || !TraceMeshOwners())
+      return;
+    std::string line = "epoch=" + std::to_string(StreamingFrameEpoch) +
+        " column=" + std::to_string(col.x) + "," + std::to_string(col.y) +
+        " band=" + std::to_string(min_y) + "," + std::to_string(max_y) +
+        " outcome=" + outcome + " job=" + std::to_string(job) +
+        " finalize=" + std::to_string(finalize_pending_gate) +
+        " visible=" + std::to_string(visible_draw_gate_repair) +
+        " source=" + (audit_source ? audit_source : "unspecified");
+    if (missing)
+      line += " missing=" + std::to_string(missing->coord.x) + "," +
+          std::to_string(missing->coord.y) + "," + std::to_string(missing->coord.z);
+    CubatariumLogInfo("MeshOwnerCapture", line);
+  };
   if (IsAsyncRelightColumnInFlight(col))
+  {
+    trace("inflight");
     return true;
+  }
   std::vector<glm::ivec3> output_sections;
   std::vector<glm::ivec3> air_outputs;
   std::vector<glm::ivec3> sample_outputs;
   size_t resident_sample_outputs = 0;
-  bool has_transient = false;
+  std::shared_ptr<const RelightComputeResult> transient;
   const auto catalog = BlockRegistry->GetDefinitionsCatalogSnapshot();
   for (int cy = FloorDiv(ProceduralTemplate.MinHeight, CHUNK_SIZE);
        cy <= FloorDiv(ProceduralTemplate.MaxHeight, CHUNK_SIZE); ++cy)
@@ -9686,38 +9885,69 @@ bool UWorld::EnqueueAsyncTerrainColumnRelight(
       resident_sample_outputs += has_geometry ? 1 : 0;
     }
     output_sections.push_back(coord);
-    has_transient |=
-        (include_skylight && BlockWorld.GetLightCalculationState(
-                                 coord, LightDomain::Sky, catalog) ==
-                                 LightCalculationState::Transient) ||
-        (include_block_light && BlockWorld.GetLightCalculationState(
-                                    coord, LightDomain::Block, catalog) ==
-                                    LightCalculationState::Transient);
+    if (!transient)
+    {
+      if (include_skylight && BlockWorld.GetLightCalculationState(
+              coord, LightDomain::Sky, catalog) == LightCalculationState::Transient)
+        transient = BlockWorld.GetRecordedLightInputContext(coord, LightDomain::Sky);
+      else if (include_block_light && BlockWorld.GetLightCalculationState(
+                   coord, LightDomain::Block, catalog) == LightCalculationState::Transient)
+        transient = BlockWorld.GetRecordedLightInputContext(coord, LightDomain::Block);
+    }
   }
-  if (has_transient && !output_sections.empty() &&
+  if (transient && !output_sections.empty() &&
       BlockWorld.LightCalculationsStillCurrent(
           output_sections, include_skylight, include_block_light, catalog,
           true))
   {
-    // The same unknown geometry will produce the same lower bound. Preserve
-    // obligations and wait for a dependency/evidence change instead of
-    // occupying a worker every time the FIFO re-admits this column.
-    std::vector<glm::ivec3> complete;
-    for (const auto &coord : output_sections)
-      if (BlockWorld.HasCompleteLightSamplingCalculation(coord, catalog))
-        complete.push_back(coord);
-    if (!complete.empty())
-      MarkRelitChunksForMesh(complete, true, {col}, finalize_pending_gate,
-                             false, true);
-    ClearPendingLightBeforeMesh(col);
-    ReleaseInactiveAsyncRelightColumn(col);
-    if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
-      CubatariumLogInfo("RelightAudit", "pending wait_inputs column=(" +
-                                            std::to_string(col.x) + "," +
-                                            std::to_string(col.y) +
-                                            ") band=" + std::to_string(min_y) +
-                                            ":" + std::to_string(max_y));
-    return true;
+    // A multi-column calculation shares one read set across all outputs.
+    // An unknown input of a different output need not block this column.
+    // Only the normal snapshot/validation path may establish new coverage.
+    ColumnRelightInputs inputs{col, FloorDiv(min_y, CHUNK_SIZE),
+                               FloorDiv(max_y, CHUNK_SIZE), include_skylight};
+    for (const auto sample : sample_outputs)
+      inputs.IncludeSample(sample.y);
+    const ChunkInputStamp *missing = nullptr;
+    for (const auto &stamp : transient->read_set)
+    {
+      if (stamp.incarnation || stamp.missingEvidence != MissingChunkEvidence::Unknown)
+        continue;
+      missing = &stamp;
+      if (inputs.Contains(stamp.coord))
+        break;
+    }
+    const bool narrower = missing && !inputs.Contains(missing->coord);
+    if (missing && (narrower || StreamingFrameEpoch % 64 == 0) &&
+        IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
+      CubatariumLogInfo("RelightAudit", "column_inputs column=(" +
+          std::to_string(col.x) + "," + std::to_string(col.y) +
+          ") missing=(" + std::to_string(missing->coord.x) + "," +
+          std::to_string(missing->coord.y) + "," + std::to_string(missing->coord.z) +
+          ") band=" + std::to_string(inputs.bottom) + ":" +
+          std::to_string(inputs.top) + " retry=" + std::to_string(narrower));
+    if (!narrower)
+    {
+      // The same unknown geometry will produce the same lower bound. Preserve
+      // obligations and wait for a dependency/evidence change instead of
+      // occupying a worker every time the FIFO re-admits this column.
+      std::vector<glm::ivec3> complete;
+      for (const auto &coord : output_sections)
+        if (BlockWorld.HasCompleteLightSamplingCalculation(coord, catalog))
+          complete.push_back(coord);
+      if (!complete.empty())
+        MarkRelitChunksForMesh(complete, true, {col}, finalize_pending_gate,
+                               false, true);
+      ClearPendingLightBeforeMesh(col);
+      ReleaseInactiveAsyncRelightColumn(col);
+      trace("wait_inputs", 0, missing);
+      if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
+        CubatariumLogInfo("RelightAudit", "pending wait_inputs column=(" +
+                                              std::to_string(col.x) + "," +
+                                              std::to_string(col.y) +
+                                              ") band=" + std::to_string(min_y) +
+                                              ":" + std::to_string(max_y));
+      return true;
+    }
   }
   EnsureAsyncRelightBuilder();
   RelightJobSpec spec;
@@ -9735,8 +9965,12 @@ bool UWorld::EnqueueAsyncTerrainColumnRelight(
   spec.light_sample_output_sections = std::move(sample_outputs);
   if (DeferredRelightRetries.ContainsColumnRequest(spec) ||
       AsyncRelight->HasDeferredColumnRequest(spec))
+  {
+    trace("deferred");
     return true;
+  }
   spec.job_id = ++NextAsyncRelightJobId;
+  trace("builder", spec.job_id);
   spec.Admission = MakeRelightAdmission(spec, spec.job_id, nullptr,
       RelightRequestAdmission::Path::NewWorld);
   AsyncRelightColumnsInFlight[col] = spec.job_id;
@@ -9988,6 +10222,8 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
   // apart from slow compute, starved workers, or undrained completed work.
   TraceRelightWatchdog();
   const auto t0 = std::chrono::high_resolution_clock::now();
+  const double miss_reserved_ms =
+      static_cast<double>(URuntimeTuning::Get().MissReservedMs);
   int applied = 0;
   AsyncRelight->TransferOverflowJobs(DeferredRelightRetries);
   AsyncRelight->TransferDiscardedJobs(DeferredRelightRetries);
@@ -9995,6 +10231,7 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
   {
     const int free_slots = std::max(
         0, AsyncRelight->GetMaxPipelineDepth() - AsyncRelight->GetInFlightCount());
+    bool inline_available = !ReturnedRelightResult;
     DeferredRelightRetries.Drain(
         static_cast<size_t>(std::max(0, std::min(max_per_frame, free_slots))),
         [&](const RelightJobSpec &original)
@@ -10017,8 +10254,25 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
           }
           try
           {
+            // Spend at most one synchronous retry from this drain's reserve.
+            // Expired or uncertain budgets leave the regular worker path open.
+            using Clock = RelightRetryTiming::Clock;
+            Clock::time_point deadline{};
+            if (inline_available && original.retry_timing.stale_reads >= RelightRetryTiming::InlineAfter)
+            {
+              const auto now = Clock::now();
+              const double elapsed = std::chrono::duration<double, std::milli>(
+                  std::chrono::high_resolution_clock::now() - t0).count();
+              const double remaining = std::min(miss_reserved_ms - elapsed,
+                                                 UFrameDeadline::Get().RemainingMs());
+              if (remaining > 0.0)
+                deadline = now + std::chrono::duration_cast<Clock::duration>(
+                    std::chrono::duration<double, std::milli>(remaining));
+              inline_available = false;
+            }
             if (!AsyncRelight->SubmitWorldDeferredJob(BlockWorld, original, job_id, *BlockRegistry,
-                    MakeRelightAdmission(original, job_id, &original, RelightRequestAdmission::Path::DeferredSuccessor)))
+                    MakeRelightAdmission(original, job_id, &original,
+                        RelightRequestAdmission::Path::DeferredSuccessor), deadline))
             {
               if (inserted)
                 AsyncRelightColumnsInFlight.erase(indexed);
@@ -10037,8 +10291,6 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
           return true;
         });
   }
-  const double miss_reserved_ms =
-      static_cast<double>(URuntimeTuning::Get().MissReservedMs);
   const bool moving =
       LastMovementSpeed > ProceduralTemplate.MovementPrefetchThreshold;
   const bool enter_pass = EnterFovLitPassActive;
@@ -10212,6 +10464,7 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
     if (reject_stale)
     {
       if (Install::observer) ++Install::observer->rejected;
+      LogMeshOwnerRelightResult(StreamingFrameEpoch, result, -1, 0);
       if (audit_relight)
       {
         std::string reason = "input_validation=" +
@@ -10244,22 +10497,36 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
                           "retry job=" + std::to_string(result.job_id) + " " +
                               reason);
       }
-      // Keep the original until the builder owns a successor with the same
-      // band, domains, target lists and finalization flags.
+      // Keep the original until either the retry queue or builder owns the
+      // same band, domains, target lists and finalization flags.
       if (!HasAsyncRelightJobIdRoom())
         break;
       try
       {
         auto retry = result.retry_spec;
+        if (input_validation == RelightInputValidation::ReadSet)
+        {
+          const auto now = RelightRetryTiming::Clock::now();
+          retry.retry_timing.RejectReadSet(now);
+          if (retry.retry_timing.not_before > now)
+          {
+            if (audit_relight)
+              CubatariumLogInfo("RelightAudit", "stale_deferred job=" + std::to_string(retry.job_id) +
+                  " stale_reads=" + std::to_string(retry.retry_timing.stale_reads) +
+                  " last_compute_ms=" + std::to_string(retry.retry_timing.last_compute_ms));
+            // Transfer the exact predecessor. Allocate a fresh ID only when
+            // the next capture can acquire a slot.
+            DeferredRelightRetries.AppendOwned(std::move(retry));
+            ReturnedRelightResult.reset();
+            continue;
+          }
+        }
+        else
+          retry.retry_timing = {}; // Epoch or configuration change starts a new series.
         const auto successor = NextAsyncRelightJobId + 1;
         retry.job_id = successor;
         retry.Admission = MakeRelightAdmission(retry, successor, &result.retry_spec,
             RelightRequestAdmission::Path::ReturnedSuccessor);
-        if (retry.column_center_only && !retry.block_positions.empty())
-        {
-          const auto center = UChunkManager::WorldToChunk(retry.block_positions.front());
-          AsyncRelightColumnsInFlight[{center.x, center.z}] = successor;
-        }
         if (audit_relight)
         {
           std::string column = "unknown";
@@ -10277,8 +10544,28 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
                   " finalize=" + std::to_string(retry.finalize_pending_gate) +
                   " visible=" + std::to_string(retry.visible_draw_gate_repair));
         }
-        AccumulateRelightEnqueueTimings(PhysicsTelemetryData,
-            AsyncRelight->EnqueueWorldJob(BlockWorld, std::move(retry), *BlockRegistry));
+        auto indexed = AsyncRelightColumnsInFlight.end();
+        bool inserted = false;
+        if (retry.column_center_only && !retry.block_positions.empty())
+        {
+          const auto center = UChunkManager::WorldToChunk(retry.block_positions.front());
+          const auto entry = AsyncRelightColumnsInFlight.try_emplace(glm::ivec2(center.x, center.z), 0);
+          indexed = entry.first;
+          inserted = entry.second;
+        }
+        try
+        {
+          AccumulateRelightEnqueueTimings(PhysicsTelemetryData,
+              AsyncRelight->EnqueueWorldJob(BlockWorld, std::move(retry), *BlockRegistry));
+        }
+        catch (...)
+        {
+          if (inserted)
+            AsyncRelightColumnsInFlight.erase(indexed);
+          throw;
+        }
+        if (indexed != AsyncRelightColumnsInFlight.end())
+          indexed->second = successor;
         NextAsyncRelightJobId = successor;
       }
       catch (const std::bad_alloc &)
@@ -10674,6 +10961,9 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
     }
     // Record provenance only after every selected channel has been installed.
     const int certificate_sections = BlockWorld.PublishLightCalculation(result, proof_context);
+    LogMeshOwnerRelightResult(StreamingFrameEpoch, result,
+                               static_cast<int>(light_changes.changed_coords.size()),
+                               certificate_sections);
     int air_complete = 0;
     if (audit_relight && air_outputs)
       for (const auto &data : result.chunks)
@@ -15662,6 +15952,8 @@ void UWorld::Load(const std::string &world_folder_path)
 
 void UWorld::Save(const std::string &world_folder_path)
 {
+  // A synchronous full save is always explicit: flush terrain files too.
+  const ScopedDurableTerrainWrites durable_terrain;
   UNullProgressSink sink;
   BeginCooperativeSave(world_folder_path);
   while (!TickCooperativeSave(sink, 64))
@@ -15674,7 +15966,7 @@ void UWorld::Save(const std::string &world_folder_path)
 void UWorld::SaveSessionSnapshotMetadataOnly(
     const std::string &world_folder_path)
 {
-  if (BlockWorld.GetChunkManager().GetUnresolvedTerrainColumnRead())
+  if (GetSaveBlockingUnresolvedTerrainColumn())
     throw std::runtime_error("Cannot save unread terrain; saved files and "
                              "local edits were preserved");
   if (world_folder_path.empty())
@@ -15684,7 +15976,11 @@ void UWorld::SaveSessionSnapshotMetadataOnly(
   std::filesystem::create_directories(world_folder_path);
   std::filesystem::create_directories(world_folder_path + "/chunks");
   SetWorldFolderPath(world_folder_path);
-  GetChunkStorage().WriteStorageMarker(world_folder_path);
+  Persistence->PrepareBlockIdTableForSave(*this, world_folder_path);
+  std::error_code marker_error;
+  if (!GetChunkStorage().WriteStorageMarker(world_folder_path, &marker_error))
+    throw std::filesystem::filesystem_error("Cannot save the storage marker",
+                                            world_folder_path, marker_error);
   SaveUsers(world_folder_path + "/users.json");
   SaveCreatures(world_folder_path + "/creatures.json");
   SaveOwnershipBundle(world_folder_path);
@@ -15696,7 +15992,7 @@ void UWorld::SaveSessionSnapshotMetadataOnly(
 void UWorld::SaveSessionSnapshot(const std::string &world_folder_path,
                                  const bool skip_quiesce)
 {
-  if (BlockWorld.GetChunkManager().GetUnresolvedTerrainColumnRead())
+  if (GetSaveBlockingUnresolvedTerrainColumn())
     throw std::runtime_error("Cannot save unread terrain; saved files and "
                              "local edits were preserved");
   if (world_folder_path.empty())
@@ -15712,7 +16008,7 @@ void UWorld::SaveSessionSnapshot(const std::string &world_folder_path,
     QuiesceBackgroundWork(std::chrono::milliseconds(2000));
   }
   // Draining pending reads can discover a fault after the entry check.
-  if (BlockWorld.GetChunkManager().GetUnresolvedTerrainColumnRead())
+  if (GetSaveBlockingUnresolvedTerrainColumn())
     throw std::runtime_error("Cannot save unread terrain; saved files and "
                              "local edits were preserved");
   if (Persistence && !Persistence->IsAsyncChunkIoQuiescent())
@@ -15722,6 +16018,7 @@ void UWorld::SaveSessionSnapshot(const std::string &world_folder_path,
   std::filesystem::create_directories(world_folder_path);
   std::filesystem::create_directories(world_folder_path + "/chunks");
   SetWorldFolderPath(world_folder_path);
+  Persistence->PrepareBlockIdTableForSave(*this, world_folder_path);
 
   if (BlockRegistry)
   {
@@ -15740,6 +16037,8 @@ void UWorld::SaveSessionSnapshot(const std::string &world_folder_path,
     }
     for (const glm::ivec3 &ground : grounds)
     {
+      if (IsTerrainColumnQuarantined(ground))
+        continue; // Its files are in quarantine; nothing resident is complete.
       if (!IsTerrainChunkComplete(
               BlockWorld, ground, ProceduralTemplate.MaxHeight,
               kNoTerrainChunkSlice, ProceduralTemplate.MinHeight) ||
@@ -15751,12 +16050,19 @@ void UWorld::SaveSessionSnapshot(const std::string &world_folder_path,
     }
   }
 
-  GetChunkStorage().WriteStorageMarker(world_folder_path);
+  std::error_code marker_error;
+  if (!GetChunkStorage().WriteStorageMarker(world_folder_path, &marker_error))
+    throw std::filesystem::filesystem_error("Cannot save the storage marker",
+                                            world_folder_path, marker_error);
   SaveUsers(world_folder_path + "/users.json");
   SaveCreatures(world_folder_path + "/creatures.json");
   SaveOwnershipBundle(world_folder_path);
   SaveWorldData(world_folder_path + "/world_data.json");
-  ModifiedChunks.clear();
+  for (auto it = ModifiedChunks.begin(); it != ModifiedChunks.end();)
+    if (IsTerrainColumnQuarantined(*it))
+      ++it;
+    else
+      it = ModifiedChunks.erase(it);
   // Quit path must not recreate the chunk scheduler (join while populate
   // finishes). Autosave / menu save still resume streaming.
   if (!BackgroundQuiesceFinished)
@@ -15872,6 +16178,59 @@ const std::string &UWorld::GetCooperativeSaveError() const
 std::error_code UWorld::GetCooperativeSaveErrorCode() const
 {
   return CoopSession ? CoopSession->SaveErrorCode() : std::error_code{};
+}
+
+bool UWorld::IsCooperativeSaveBlockedByUnreadableTerrain() const
+{
+  return IsUnreadableTerrainSaveError(GetCooperativeSaveErrorCode());
+}
+
+std::optional<glm::ivec3> UWorld::GetSaveBlockingUnresolvedTerrainColumn() const
+{
+  std::optional<glm::ivec3> blocking;
+  BlockWorld.GetChunkManager().ForEachUnresolvedTerrainColumnRead([&](glm::ivec3 column) {
+    if (!blocking && !QuarantinedTerrain.Contains(column))
+      blocking = column;
+  });
+  return blocking;
+}
+
+size_t UWorld::QuarantineUnreadableTerrainColumns(std::string *quarantine_folder,
+                                                  std::string *error)
+{
+  const auto &folder = GetWorldFolderPath();
+  if (folder.empty() || !CoopSession || !IsCooperativeSaveBlockedByUnreadableTerrain())
+    return 0;
+  const auto approved = CoopSession->UnreadableColumnForQuarantine(folder);
+  if (!approved || !BlockWorld.GetChunkManager().HasUnresolvedTerrainColumnRead(*approved) ||
+      QuarantinedTerrain.Contains(*approved) || GetChunkStorage().IsColumnSavePending(*approved))
+  {
+    if (error)
+      *error = "The damaged area changed. Retry the save.";
+    return 0;
+  }
+  if (QuarantinedTerrain.Full())
+  {
+    if (error)
+      *error = "Too many damaged areas in one session.";
+    return 0;
+  }
+  const auto stamp = std::chrono::duration_cast<std::chrono::seconds>(
+                         std::chrono::system_clock::now().time_since_epoch())
+                         .count();
+  const std::string destination =
+      UChunkStorageService::QuarantineRoot(folder) + "/unreadable-" + std::to_string(stamp);
+  size_t slices = 0;
+  if (!GetChunkStorage().MoveTerrainColumnToQuarantine(folder, *approved, destination,
+                                                       &slices, error))
+    return 0;
+  QuarantinedTerrain.Add(*approved);
+  CubatariumLogInfo("Save", "quarantined_unreadable_column column=(" +
+                                std::to_string(approved->x) + "," + std::to_string(approved->z) +
+                                ") slices=" + std::to_string(slices) + " folder=" + destination);
+  if (quarantine_folder)
+    *quarantine_folder = destination;
+  return 1;
 }
 
 bool UWorld::IsCooperativeSaveDiskFull() const
@@ -16619,9 +16978,23 @@ bool UWorld::DelBlockAt(glm::ivec3 blockPos)
 
 bool UWorld::DelObjectByView(const glm::vec3 &position, const glm::vec3 &front)
 {
-  const auto hit =
-      RaycastSolidBlocks(BlockWorld, *BlockRegistry, position, front, 128.0f,
-                         BlockRaycastTargetMode::Pointable);
+  // Player instant delete (creative Delete key): only within block reach of
+  // the eye, along the same ray as the outline.
+  const float len = glm::length(front);
+  if (!BlockRegistry || !(len > 1.0e-6f))
+  {
+    return false;
+  }
+  PlayerAimRay ray;
+  ray.Origin = position;
+  ray.Dir = front / len;
+  ray.Eye = position;
+  if (auto camera = GetCurrentUserCamera())
+  {
+    ray.Eye = camera->GetPosition();
+  }
+  const auto hit = RaycastAimBlock(ray, GetPlayerBlockReach(),
+                                   BlockRaycastTargetMode::Pointable);
   if (!hit)
   {
     return false;
@@ -16939,9 +17312,6 @@ void UWorld::ConfigurePhysicsServices()
   {
     ChunkDirtyService->SetBudgets(PhysicsBudgetConfig);
   }
-  PhysicsScheduler = std::make_unique<UWorldPhysicsScheduler>(
-      MovementPhysicsService.get(), BlockPhysicsService.get(),
-      ChunkDirtyService.get());
   Collision.SetTelemetry(&PhysicsTelemetryData);
 }
 
@@ -17049,9 +17419,12 @@ void UWorld::TryEnqueueFluidAt(glm::ivec3 blockPos)
   {
     return;
   }
-  if (!UFluidSpreadSystem::HasSpreadTargetForTick(BlockWorld, *definitions,
-                                                  blockPos, PhysicsTickCounter,
-                                                  ProceduralTemplate.MinHeight))
+  // This is a speculative neighbour wake. Keep the viscosity admission
+  // check on the same clock as TickBlock. Changed cells and explicit player
+  // edits use ForceEnqueueFluidAt and stay queued through their next phase.
+  if (!UFluidSpreadSystem::HasSpreadTargetForTick(
+          BlockWorld, *definitions, blockPos,
+          BlockPhysicsService->GetFluidStepTick(), ProceduralTemplate.MinHeight))
   {
     return;
   }
@@ -17177,17 +17550,12 @@ void UWorld::DoMovement()
         std::chrono::duration<double, std::milli>(clock::now() - t0).count();
   }
   ++PhysicsTickCounter;
-  if (PhysicsScheduler)
+  if (MovementPhysicsService)
   {
     using clock = std::chrono::high_resolution_clock;
     const auto t_begin = clock::now();
-    auto t_after_move = t_begin;
-
-    if (MovementPhysicsService)
-    {
-      MovementPhysicsService->TickMovement(*this);
-      t_after_move = clock::now();
-    }
+    MovementPhysicsService->TickMovement(*this);
+    const auto t_after_move = clock::now();
 
     double block_ms = 0.0;
     double drain_ms = 0.0;
@@ -17212,7 +17580,6 @@ void UWorld::DoMovement()
             .count();
     PhysicsTelemetryData.BlockStepMs = block_ms;
     PhysicsTelemetryData.DrainStepMs = drain_ms;
-    PhysicsTelemetryData.FluidStepMs = block_ms;
     PhysicsTelemetryData.SimulationStepsThisFrame = 1;
     PhysicsTelemetryData.PhysicsStepMs =
         std::chrono::duration<double, std::milli>(t_end - t_begin).count();

@@ -11,6 +11,38 @@ import flight_sim_run
 
 
 class EngineSmokeVerdictTest(unittest.TestCase):
+    def test_gate_requires_clean_events_final_light_and_stationary_hold(self):
+        trace = self.perf.with_name("bot.jsonl")
+        clean = dict(kind="period", visual_holes=0, visible_black_fully_dark_stalled_n=0,
+                     pending_light_focus_n=0, focus_visual_pending_light_n=0)
+
+        def result(*events, seconds=20, drift=0, frame_holes=0, missing=False):
+            trace.write_text("\n".join(json.dumps(dict(time=t, state="complete", position=[x,0,0]))
+                                       for t, x in [(8, 0), (8+seconds, drift)]))
+            frames = trace.with_name("flight-frames.csv")
+            if missing:
+                frames.unlink(missing_ok=True)
+            else:
+                frames.write_text("time_s,holes,stopped,x,y,z\n"
+                                  f"1,{frame_holes},0,3,0,0\n8.1,0,1,0,0,0\n{8+seconds},0,1,0,0,0\n")
+            self.perf.write_text("\n".join(map(json.dumps, events)))
+            return classify(self.report, self.perf, gate_trace=trace)["components"]["gate_counters"]
+
+        self.assertEqual(result(dict(clean, pending_light_focus_n=1), clean)["status"], "PASS")
+        for event in [dict(kind="visual_holes_enter"), dict(kind="spike", visual_holes=1),
+                      dict(visible_black_fully_dark_stalled_n=2), dict(visual_fault=True)]:
+            self.assertEqual(result(event, clean)["status"], "FAIL")
+        for field in ("pending_light_focus_n", "focus_visual_pending_light_n"):
+            self.assertEqual(result(clean, {**clean, field: 1})["reason"], "pending_light_after_hold")
+        self.assertEqual(result(clean, seconds=18)["status"], "FAIL")
+        self.assertEqual(result(clean, frame_holes=1)["status"], "FAIL")
+        self.assertEqual(result(clean, missing=True)["status"], "UNTESTED")
+        self.assertEqual(result(clean, drift=1)["status"], "UNTESTED")
+        self.assertEqual(result()["status"], "UNTESTED")
+        self.assertEqual(result(dict(kind="period"), clean)["status"], "UNTESTED")
+        self.assertEqual(result(dict(clean, visual_holes=False))["status"], "UNTESTED")
+        self.assertNotIn("gate_counters", classify(self.report, self.perf)["components"])
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

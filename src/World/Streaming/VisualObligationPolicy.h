@@ -1,4 +1,5 @@
 #pragma once
+// BUDGET_MS: 0.05  // per-frame classification target, excludes repair work
 
 #include <chrono>
 #include <cstdint>

@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/Diagnostics/CreatureMovementDiagnostics.h"
 
 #include <cstdlib>
@@ -15,14 +16,7 @@ std::filesystem::path GetExecutableDirectory()
 }
 } // namespace cutum
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "creature_movement_diag_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"creature_movement_diag_test"};
 
 int main()
 {

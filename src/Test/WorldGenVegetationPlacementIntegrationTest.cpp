@@ -1622,8 +1622,77 @@ static void TestScatterSurfaceConstraint(cutum::UBlockRegistry &registry)
                     "near-water scatter placement rejects dry locations");
 }
 
+static void TestGeneratedSectionWrites(cutum::UBlockRegistry &registry)
+{
+  using namespace cutum;
+  const auto stone = registry.GetIdByTypeName("mtg_stone");
+  const auto water = registry.GetIdByTypeName("water");
+  const auto trunk = registry.GetIdByTypeName("mtg_tree");
+  const auto leaves = registry.GetIdByTypeName("mtg_leaves");
+  FluidTest::Expect(stone && water && trunk && leaves, kTestName, "buffer fixture blocks");
+  const auto flow = FluidCellState::Flowing(3).WithKind(FluidKind::Water);
+  const auto packed = PackFluidCellState(flow);
+  UBlockWorld world;
+  world.SetFluidDefinitions(registry.GetDefinitions());
+  auto &chunks = world.GetChunkManager();
+  const glm::ivec3 owner(-6, 0, -6);
+  chunks.EnsureChunk(owner);
+  int wakes = 0;
+  chunks.OnChunkBecameNonAir = [&](glm::ivec3) { ++wakes; };
+
+  // Mix a preallocated empty chunk and a missing section. The ordinary
+  // first block path owns the notification regardless of iteration order.
+  UChunkBuffer generated, capture;
+  generated.SetWorldGenOwnerChunk(owner, registry, {{trunk, 3}, {leaves, 1}});
+  for (int y : {-2, 1})
+    for (int x = -96; x < -80; ++x)
+    {
+      const glm::ivec3 p(x, y, -94);
+      generated.SetBlock(p, x % 2 ? stone : water);
+      if (x % 2 == 0)
+        generated.SetFluidPacked(p, packed);
+    }
+  world.SetCaptureBuffer(&capture);
+  generated.ApplyTo(world);
+  world.SetCaptureBuffer(nullptr);
+  FluidTest::Expect(wakes == 2, kTestName, "one first-block event for each section");
+  for (int y : {-2, 1})
+    for (int x = -96; x < -80; ++x)
+    {
+      const glm::ivec3 p(x, y, -94);
+      const auto expected = x % 2 ? 0 : packed;
+      FluidTest::Expect(world.GetBlock(p) == generated.GetBlock(p) &&
+                            capture.GetBlock(p) == generated.GetBlock(p) &&
+                            PackFluidCellState(world.GetFluidState(p)) == expected &&
+                            capture.GetFluidPacked(p) == expected,
+                        kTestName, "generated blocks and packed water survive capture");
+    }
+
+  UChunkBuffer overlay;
+  overlay.SetWorldGenOwnerChunk(owner, registry, {{trunk, 3}, {leaves, 1}});
+  const glm::ivec3 own(-96, 1, -94), adjacent(-96, -2, -94);
+  overlay.SetBlock(own, stone);
+  overlay.SetBlock(adjacent, stone);
+  overlay.ApplyTo(world);
+  FluidTest::Expect(wakes == 2 && world.GetBlock(own) == stone &&
+                        !PackFluidCellState(world.GetFluidState(own)) &&
+                        world.GetBlock(adjacent) == water &&
+                        PackFluidCellState(world.GetFluidState(adjacent)) == packed,
+                    kTestName, "owner can replace water, adjacent section retains its terrain");
+  overlay.SetBlock(own, leaves);
+  overlay.ApplyTo(world);
+  FluidTest::Expect(world.GetBlock(own) == leaves, kTestName, "owner can replace non-tree terrain");
+  overlay.SetBlock(own, trunk);
+  overlay.ApplyTo(world);
+  overlay.SetBlock(own, leaves);
+  overlay.ApplyTo(world);
+  FluidTest::Expect(world.GetBlock(own) == trunk && wakes == 2, kTestName,
+                    "higher tree rank wins on an occupied owner section");
+}
+
 static void TestCrossChunkTreeConflictStable(cutum::UBlockRegistry &registry)
 {
+  TestGeneratedSectionWrites(registry);
   const cutum::BlockId trunk = registry.GetIdByTypeName("mtg_tree");
   const cutum::BlockId leaves = registry.GetIdByTypeName("mtg_leaves");
   FluidTest::Expect(trunk != cutum::BLOCK_AIR && leaves != cutum::BLOCK_AIR,
@@ -1649,6 +1718,39 @@ static void TestCrossChunkTreeConflictStable(cutum::UBlockRegistry &registry)
                         rightThenLeft.GetBlock(overlap) == trunk,
                     kTestName,
                     "cross-chunk procedural tree overlap resolves identically");
+
+  // A saved neighbor owns its empty cells too. The generator can finish
+  // before the disk worker, or after the player has edited the resident tree.
+  cutum::UBlockWorld saved;
+  const glm::ivec3 diskColumn(-6, 0, -6);
+  const glm::ivec3 edge(-93, 72, -96);
+  const glm::ivec3 own(-93, 72, -97);
+  const glm::ivec3 fresh(-97, 72, -97);
+  saved.SetSavedColumnQuery([](const void *context, glm::ivec3 column) {
+    return column == *static_cast<const glm::ivec3 *>(context);
+  }, &diskColumn);
+  cutum::UChunkBuffer tree;
+  tree.SetWorldGenOwnerChunk({-6, 0, -7}, registry, ranks);
+  tree.SetBlock(edge, trunk);
+  tree.SetBlock(own, trunk);
+  tree.SetBlock(fresh, leaves);
+  tree.ApplyTo(saved);
+  FluidTest::Expect(!saved.GetChunkManager().HasChunk({-6, 4, -6}) &&
+                        saved.GetBlock(own) == trunk && saved.GetBlock(fresh) == leaves,
+                    kTestName, "a saved neighbor stays unallocated while fresh neighbors receive foliage");
+  saved.SetBlock(edge, leaves);
+  tree.ApplyTo(saved);
+  FluidTest::Expect(saved.GetBlock(edge) == leaves, kTestName,
+                    "saved foliage survives a later higher-ranked cross-column write");
+  saved.SetSavedColumnQuery(nullptr, nullptr);
+  tree.ApplyTo(saved);
+  FluidTest::Expect(saved.GetBlock(edge) == trunk, kTestName,
+                    "the next apply rechecks ownership of each neighbor");
+  saved.SetBlock(edge, leaves);
+  saved.GetChunkManager().MarkTerrainColumnReadUnresolved(diskColumn);
+  tree.ApplyTo(saved);
+  FluidTest::Expect(saved.GetBlock(edge) == leaves, kTestName,
+                    "unresolved disk reads still exclude procedural writes");
 }
 
 static void

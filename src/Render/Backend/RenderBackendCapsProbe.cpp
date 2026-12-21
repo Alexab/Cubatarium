@@ -1,8 +1,10 @@
 #include "Render/Backend/RenderBackendCaps.h"
+#include "Render/Backend/DesktopCompute.h"
 #include "Render/GlIncludes.h"
 #include "glog/logging.h"
 
 #include <cctype>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 
@@ -10,6 +12,28 @@ namespace cutum
 {
 namespace
 {
+
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+void GLAPIENTRY LogGlMessage(GLenum, GLenum type, GLuint id, GLenum severity,
+                             GLsizei, const GLchar *message, const void *)
+{
+  if (type == GL_DEBUG_TYPE_ERROR || severity == GL_DEBUG_SEVERITY_HIGH)
+    LOG(WARNING) << "[KHR_debug] id=" << id << " " << message;
+}
+
+void EnableGlDiagnostics()
+{
+  // Opt in on Release diagnostic runs without changing normal frame timing.
+  const char *request = std::getenv("CUBA_GL_DEBUG");
+  if (!request || std::strcmp(request, "1") != 0 ||
+      !(GLEW_VERSION_4_3 || GLEW_KHR_debug) || !glDebugMessageCallback)
+    return;
+  glEnable(GL_DEBUG_OUTPUT);
+  glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+  glDebugMessageCallback(LogGlMessage, nullptr);
+  LOG(INFO) << "[KHR_debug] GL error reporting enabled";
+}
+#endif
 
 bool ParseMajorMinor(const char *s, int &major, int &minor)
 {
@@ -93,6 +117,7 @@ void ProbeOpenGLRenderBackendCaps(RenderBackendCaps &caps)
   {
     LOG(WARNING) << "[RenderBackendCaps] failed to parse GL_VERSION=\""
                  << caps.GlVersion << "\"";
+    caps.HasCompute = caps.HasSsbo = caps.HasMultiDrawIndirect = false;
     caps.ProbeCompleted = true;
     return;
   }
@@ -114,8 +139,8 @@ void ProbeOpenGLRenderBackendCaps(RenderBackendCaps &caps)
   }
   else
   {
-    const bool gl43 = major > 4 || (major == 4 && minor >= 3);
-    caps.HasCompute = gl43 || ExtensionPresent("GL_ARB_compute_shader");
+    const bool gl43 = SupportsDesktopCompute(major, minor);
+    caps.HasCompute = gl43;
     caps.HasSsbo =
         gl43 || ExtensionPresent("GL_ARB_shader_storage_buffer_object");
     caps.HasMultiDrawIndirect =
@@ -135,6 +160,9 @@ void ProbeOpenGLRenderBackendCaps(RenderBackendCaps &caps)
 void RefreshRenderBackendCapsFromGl()
 {
   RenderBackendCaps caps = DetectRenderBackendCaps();
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  EnableGlDiagnostics();
+#endif
   ProbeOpenGLRenderBackendCaps(caps);
   SetActiveRenderBackendCaps(caps);
 }

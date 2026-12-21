@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Render/Backend/AndroidGpuPolicy.h"
 #include "Render/Backend/RenderBackendCaps.h"
 
@@ -7,16 +8,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 } // namespace
 
@@ -119,9 +111,9 @@ int main()
                  DetectRenderBackendCaps().Platform,
          "cache invalidate resets");
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << "android_gpu_policy_test: " << gFails << " failures\n";
+    std::cerr << "android_gpu_policy_test: " << Expect.failures << " failures\n";
     return 1;
   }
   std::cout << "android_gpu_policy_test: ok\n";

@@ -859,7 +859,7 @@ void UWorld::MarkRelitChunksForMesh(const std::vector<glm::ivec3> &relit_chunks,
       const bool damp_cruise_ingress =
           PhysicsTelemetryData.EditImmediateN <= 0 &&
           ShouldDampCruiseIngressSeamRemesh(
-              moving, PhysicsTelemetryData.VisualHoles > 0,
+              moving, PhysicsTelemetryData.NearMeshRepairPressure > 0,
               PhysicsTelemetryData.MissHoriz);
       const bool damp_stand_vb = ShouldDampMarkRelitRemeshOnStandVbDebt(
           moving, PhysicsTelemetryData.VisibleBlackNoTicketN,

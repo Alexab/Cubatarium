@@ -8,6 +8,7 @@
 #include "World/Core/BlockWorld.h"
 #include "World/Core/RuntimeTuning.h"
 #include "World/Environment/WorldEnvironment.h"
+#include "World/Interaction/InteractionReach.h"
 #include "World/Math/FluidCellState.h"
 #include "World/Math/GridMath.h"
 #include "World/Physics/PhysicsTelemetry.h"
@@ -1139,9 +1140,7 @@ bool UWorldCollision::IsPlaceableForSolidBlock(glm::ivec3 pos) const
 
 bool UWorldCollision::CanPlaceClassic(glm::ivec3 place_pos,
                                       const glm::vec3 &eye,
-                                      const glm::vec3 &front,
-                                      const PlayerCapsule &cap,
-                                      float max_distance) const
+                                      const PlayerCapsule &cap) const
 {
   if (!IsPlaceableForSolidBlock(place_pos))
   {
@@ -1153,17 +1152,10 @@ bool UWorldCollision::CanPlaceClassic(glm::ivec3 place_pos,
     return false;
   }
 
-  const glm::ivec3 feet_block =
-      WorldPosToBlock(glm::vec3(eye.x, cap.feetY(eye) + 0.01f, eye.z));
-  const int xz_radius = place_pos.y <= feet_block.y
-                            ? std::max(4, static_cast<int>(max_distance))
-                            : 1;
-  const bool placing_into_pit =
-      place_pos.y <= feet_block.y &&
-      std::abs(place_pos.x - feet_block.x) <= xz_radius &&
-      std::abs(place_pos.z - feet_block.z) <= xz_radius;
-
-  if (!placing_into_pit)
+  // A block never goes into the player's own body, including the cells
+  // below the feet: there used to be a "pit" bypass that skipped this check
+  // (and the distance gate) and let a block land in the player's legs.
+  // Touching is fine (strict AABB overlap), so pillar-jumping still works.
   {
     const CollisionVolume vol = CollisionVolumeFromEye(eye, cap);
     const glm::vec3 blockCenter = BlockCenter(place_pos);
@@ -1176,7 +1168,7 @@ bool UWorldCollision::CanPlaceClassic(glm::ivec3 place_pos,
   }
 
   // Creatures are solid: a block may touch one but not overlap its body. The
-  // controlled (player) creature is covered by the capsule rules above.
+  // controlled (player) creature is covered by the capsule rule above.
   if (Environment)
   {
     constexpr float kTouchEpsilon = 0.02f;
@@ -1195,20 +1187,26 @@ bool UWorldCollision::CanPlaceClassic(glm::ivec3 place_pos,
 
 BlockPlacementResolve UWorldCollision::ResolveBlockPlacement(
     const glm::vec3 &eye, const glm::vec3 &front, const PlayerCapsule &cap,
-    float max_distance) const
+    float reach) const
 {
-  return ResolveBlockPlacement(eye, front, cap, max_distance, eye);
+  return ResolveBlockPlacement(eye, front, cap, reach, eye);
 }
 
 BlockPlacementResolve UWorldCollision::ResolveBlockPlacement(
     const glm::vec3 &ray_origin, const glm::vec3 &front, const PlayerCapsule &cap,
-    float max_distance, const glm::vec3 &player_eye) const
+    float reach, const glm::vec3 &player_eye) const
 {
   BlockPlacementResolve result;
   if (!BlockRegistry)
   {
     return result;
   }
+  const float front_len = glm::length(front);
+  if (!(front_len > 1.0e-6f))
+  {
+    return result;
+  }
+  const glm::vec3 dir = front / front_len;
 
   constexpr float kRaycastDistance = 128.0f;
 
@@ -1216,36 +1214,36 @@ BlockPlacementResolve UWorldCollision::ResolveBlockPlacement(
   // placement anchor keeps passing through them so aiming at grass still
   // places against the ground below/behind.
   const auto break_ray = RaycastSolidBlocks(BlockWorld, *BlockRegistry,
-                                            ray_origin, front, kRaycastDistance,
+                                            ray_origin, dir, kRaycastDistance,
                                             BlockRaycastTargetMode::Pointable);
   const auto hit = RaycastSolidBlocks(BlockWorld, *BlockRegistry, ray_origin,
-                                      front, kRaycastDistance);
+                                      dir, kRaycastDistance);
   if (!hit && !break_ray)
   {
     return result;
   }
 
+  // The raw hit is reported unclamped (flight-sim bot, block inspector); the
+  // in-reach flag is what player input and the outline act on.
   result.break_hit = break_ray;
+  if (break_ray)
+  {
+    result.break_in_reach = InteractionReach::IsPointInReach(
+        player_eye, ray_origin + dir * break_ray->distance, reach);
+  }
   if (!hit)
+  {
+    return result;
+  }
+  if (!InteractionReach::IsPointInReach(player_eye,
+                                        ray_origin + dir * hit->distance, reach))
   {
     return result;
   }
 
   const glm::ivec3 place_pos =
       hit->blockPos + InferPlacementNormal(*hit, ray_origin);
-  const glm::ivec3 feet_block = WorldPosToBlock(
-      glm::vec3(player_eye.x, cap.feetY(player_eye) + 0.01f, player_eye.z));
-  const int pit_xz_radius = std::max(4, static_cast<int>(max_distance));
-  const bool pit_placement =
-      place_pos.y <= feet_block.y &&
-      std::abs(place_pos.x - feet_block.x) <= pit_xz_radius &&
-      std::abs(place_pos.z - feet_block.z) <= pit_xz_radius;
-  if (!pit_placement && hit->distance > max_distance)
-  {
-    return result;
-  }
-
-  if (CanPlaceClassic(place_pos, player_eye, front, cap, max_distance))
+  if (CanPlaceClassic(place_pos, player_eye, cap))
   {
     result.place_block_pos = place_pos;
   }

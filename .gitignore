@@ -11,6 +11,8 @@
 *.iobj*
 *.opendb
 *.zip
+# Pinned gate worlds are tracked through LFS (see .gitattributes).
+!/tests/fixtures/worlds/*.zip
 *.pdb
 *.ilk
 *_u.spv
@@ -76,8 +78,7 @@
 # Nested mistaken runtime copy (bin synced under bin/)
 /bin/bin/
 
-# Autofly / analyze local dumps. Already-tracked goldens stay tracked;
-# promote a new checkpoint with: git add -f bin/iter_reports/<path>
+# Flight diagnostics are local artifacts. Historical baselines are in fb6bffde5.
 /bin/iter_reports/
 
 # Desktop CMake build trees
@@ -174,8 +175,9 @@ tools/debug_uv_overlays/
 /bin/_v*_commit*.bat
 /bin/tmp_commit_*.bat
 
-# Local editor plans and dated investigation notes, not project source docs.
-/.cursor/plans/
+# Local editor settings, plans and dated investigation notes.
+/.cursor/
+.idea/
 /.zcode/
 /docs/streaming/A40_*.md
 
@@ -196,9 +198,15 @@ tools/debug_uv_overlays/
 /textures/
 *.log
 
-# Archived creature research runs: bulk generated captures and intermediate exports.
-# Release reports, review inputs and sheets already committed remain tracked.
-# Keep future research in a new run directory; use git add -f for selected new evidence here.
+# Historical binaries can be recovered with the instructions in BUILD_INSTRUCTIONS.md.
+# Store new evidence outside the checkout or through Git LFS.
+/docs/research/**/*.png
+/docs/research/**/*.gif
+/docs/research/**/*.bin
+/docs/research/**/*.gz
+/docs/research/**/*.zip
+
+# Archived creature research runs and intermediate exports.
 /docs/research/creature-aquatic-aerial-pilots-v2/
 /docs/research/creature-aquatic-fish-v2/
 /docs/research/creature-arboreal-v2/
@@ -233,7 +241,7 @@ tools/debug_uv_overlays/
 # Local Windows installer diagnostic output.
 /packaging/windows/installer/stall_log.txt
 
-# Item/inventory native QA scratch; promoted evidence lives in docs/research.
+# Item/inventory native QA scratch.
 /bin/items_acceptance/
 /bin/items_checkout/
 /bin/items_performance/

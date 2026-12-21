@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Test/FluidTestHelpers.h"
 
 #include "App/Platform/Log.h"
@@ -18,15 +19,7 @@ namespace cutum
 void CubatariumLogInfo(const char *, const std::string &) {}
 } // namespace cutum
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "greedy_cross_plant_ground_face_test: " << message
-              << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"greedy_cross_plant_ground_face_test"};
 
 int main()
 {

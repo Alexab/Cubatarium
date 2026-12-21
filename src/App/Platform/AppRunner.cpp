@@ -1,4 +1,5 @@
 #include "App/Diagnostics/DiagnosticCameraStep.h"
+#include "Render/Camera/CameraLookSettings.h"
 #include "App/Platform/AppRunner.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "App/CatalogApplyEntry.h"
@@ -36,6 +37,22 @@
 #include "App/Platform/TerrainSaveFailureProbe.h"
 #include "App/Platform/ColumnRecordWritersProbe.h"
 #include "App/Platform/CatalogRuntimeDomainProbe.h"
+#include "Gui/Preview/ItemLabSceneRenderer.h"
+#include "Gui/Core/GuiIconSource.h"
+#include "Gui/Preview/ContentPreviewRenderer.h"
+#include "Gui/Screens/ItemLabScreen.h"
+#include "WorldGen/Core/CatalogResourceProjection.h"
+#include "WorldGen/Core/CatalogMemberProjection.h"
+#include "WorldGen/Core/CatalogRootSources.h"
+#include "WorldGen/Core/CatalogWorkerSources.h"
+#include "WorldGen/Core/WorldGenPublicationHistory.h"
+#include "World/Lighting/LightFieldOwnerSource.h"
+#include "App/Platform/WindowsMemoryCheckpoint.h"
+#include "Creatures/Visual/CreatureBonePaletteGpu.h"
+#include "Creatures/Visual/CreatureMeshGpuCache.h"
+#include "Render/Gl/PersistentComputeStorage.h"
+#include "Render/Engine/RenderImageStorageReport.h"
+#include "Render/Engine/TerrainGpuBufferReport.h"
 #include "Game/CreatureVisualQaPlacement.h"
 
 #include "App/Application.h"
@@ -49,7 +66,6 @@
 #include "App/Platform/DesktopPlatformWindow.h"
 #include "App/Platform/FlightMenuCycles.h"
 #include "App/Platform/FlightSaveProgress.h"
-#include "App/Platform/GlfwKeyCompat.h"
 #include "App/Platform/InputManager.h"
 #endif
 #include "App/Platform/IUPlatformPaths.h"
@@ -100,6 +116,9 @@
 #include <nlohmann/json.hpp>
 #include <sstream>
 #include <vector>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 namespace cutum
 {
@@ -1879,6 +1898,8 @@ static auto FlightSegmentProbe(const std::shared_ptr<UWorld> &world, bool diagno
 
 int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
 {
+  // Gate baselines and chunk warm-up assume FOV 90 and default look.
+  CameraLook::ReferenceLock() = true;
   if (options.StrictNoRelocation && options.TeleportToCruiseStart)
   {
     std::cerr << "flight-sim: strict route cannot teleport" << std::endl;
@@ -2160,7 +2181,16 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
       glm::vec3 eye;
       double physics, move, block, drain, stream, mesh, render;
       flight_timing::BlockPhases phases;
-      int blocked, missing, distance, holes, pending, underfeet;
+      int blocked, missing, distance, holes, pending, underfeet, repair_pressure;
+      MeshRadiusDiagnostics mesh_radii;
+      int64_t steady_us, main_cpu_us;
+      int processor;
+      double commit_apply, commit_light, io_apply, io_finalize;
+      double light_capture, light_apply, light_install, autosave, swap;
+      // The visual census can span several frames. Keep the actual refresh
+      // counts beside the held values, including pressure from evicted edits.
+      int census_calls, census_full, census_incremental, census_hits, census_overflow;
+      double refresh_unfinished, refresh_pressure, mesh_dirty, mesh_immediate;
     };
     flight_timing::Scope timing_scope(record_timing);
     std::vector<FlightInterval> intervals;
@@ -2430,6 +2460,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
     const auto sampleMenuCycle = [&]()
     {
       const auto memory = ReadWindowsMemoryCheckpoint();
+      const auto heap = DescribeWindowsProcessHeap();
       TerrainGpuBufferCensus buffers;
       geometry_engine->InspectTerrainGpuBuffers(buffers);
       InspectWorldPackedBuffers(*world, buffers);
@@ -2457,6 +2488,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
       imageStats.erase("images");
       return nlohmann::json{{"pid", memory.processId},
           {"process", DescribeWindowsProcessCommit(memory.before)},
+          {"process_heap", heap},
           {"gpu", DescribeWindowsGpuMemory(memory.driver)},
           {"buffers", DescribeSelectedGpuBuffers({&buffers})},
           {"images", std::move(imageStats)}, {"chunks", chunks.GetResidentChunkCount()},
@@ -2781,13 +2813,37 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                 if (ingame_frames_seen > 1 && intervals.size() < max_intervals)
                 {
                   const auto &t = world->GetPhysicsTelemetry();
+                  // The Windows steady clock and Python perf_counter use QPC.
+                  // Keep raw elapsed time even across gaps excluded from route time.
+                  const auto steady_us = std::chrono::duration_cast<std::chrono::microseconds>(
+                      now.time_since_epoch()).count();
+                  int processor = -1;
+                  int64_t main_cpu_us = -1;
+#ifdef _WIN32
+                  processor = static_cast<int>(GetCurrentProcessorNumber());
+                  FILETIME creation{}, exit{}, kernel{}, user{};
+                  if (GetThreadTimes(GetCurrentThread(), &creation, &exit, &kernel, &user))
+                  {
+                    const auto ticks = [](FILETIME t) {
+                      return (uint64_t(t.dwHighDateTime) << 32) | t.dwLowDateTime;
+                    };
+                    main_cpu_us = static_cast<int64_t>((ticks(kernel) + ticks(user)) / 10);
+                  }
+#endif
                   intervals.push_back({
                       ingame_frames_seen, clock_gap_sec * 1000.0, ingame_sec,
                       previous_forward, previous_stop, camera->GetPosition(),
                       t.PhysicsStepMs, t.MovementStepMs, t.BlockStepMs, t.DrainStepMs,
                       t.WorldStreamingPhaseMs, t.MeshEmergeMs, world->GetLastRenderTotalMs(),
                       timing_scope.phases, t.CameraMoveBlockedSubsteps, t.FocusMissingMesh,
-                      t.MissHoriz, t.VisualHoles, t.PendingLightFocus, t.UnderfeetHasMesh});
+                      t.MissHoriz, t.VisualHoles, t.PendingLightFocus, t.UnderfeetHasMesh,
+                      t.NearMeshRepairPressure, t.MeshRadii, steady_us, main_cpu_us, processor,
+                      t.CommitApplyMs, t.CommitRelightMs, t.AsyncChunkIoWorldApplyMs,
+                      t.AsyncChunkIoColumnFinalizeMs, t.RelightCaptureMs, t.RelightApplyMs,
+                      t.RelightApplyInstallMs, world->GetLastAutosaveMs(), world->GetLastSwapWaitMs(),
+                      t.PrepUnfinishedCallsN, t.PrepUnfinishedFullN, t.PrepUnfinishedIncrementalN,
+                      t.UnfinishedCacheHitN, t.UnfinishedCacheOverflowN, t.PrepRefreshUnfinishedMs,
+                      t.PrepRefreshPressureMs, t.MeshDirtyTickMs, t.MeshImmediateMs});
                 }
                 timing_scope.phases = {};
                 previous_forward = false;
@@ -3554,6 +3610,17 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
              "visual_ms,edits,columns,reused,sky_rows,blocked,missing,distance,holes,pending,underfeet";
       for (const auto name : flight_timing::LightOriginNames)
         out << ",light_" << name << "_calls,light_" << name << "_ms";
+      out << ",near_mesh_repair_pressure,mesh_effective_rd,mesh_radius_census_valid"
+             ",focus_missing_mesh_rd,focus_missing_mesh_rd_plus_one,focus_missing_mesh_unknown"
+             ",focus_visual_missing_mesh_rd_n,focus_visual_missing_mesh_rd_plus_one_n"
+             ",unfinished_visual_rd_n,unfinished_visual_rd_plus_one_n"
+             ",steady_us,main_cpu_us,processor,commit_apply_ms,commit_light_ms"
+             ",io_apply_ms,io_finalize_ms,light_capture_ms,light_apply_ms,light_install_ms"
+             ",autosave_ms,swap_ms,certificate_inputs_ms,certificate_outputs_ms,certificate_sections,certificate_hash_hits"
+             ",census_calls,census_full,census_incremental,census_hits,census_overflow"
+             ",refresh_unfinished_ms,refresh_pressure_ms,mesh_dirty_ms,mesh_immediate_ms"
+             ",physics_light_over_budget,sky_rows_trimmed,physics_light_capture_ms"
+             ",physics_light_compute_ms,physics_light_publish_ms";
       out << '\n';
       for (const auto &f : intervals)
       {
@@ -3568,6 +3635,26 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
             << f.distance << ',' << f.holes << ',' << f.pending << ',' << f.underfeet;
         for (const auto &origin : p.light_origins)
           out << ',' << origin.calls << ',' << origin.elapsed;
+        const auto &bands = f.mesh_radii;
+        out << ',' << f.repair_pressure << ',' << bands.rd << ',' << bands.census_valid
+            << ',' << bands.witness_rd << ',' << bands.witness_rd_plus_one
+            << ',' << bands.witness_unknown << ',' << bands.missing_rd
+            << ',' << bands.missing_rd_plus_one << ',' << bands.unfinished_rd
+            << ',' << bands.unfinished_rd_plus_one
+            << ',' << f.steady_us << ',' << f.main_cpu_us << ',' << f.processor
+            << ',' << f.commit_apply << ',' << f.commit_light << ',' << f.io_apply
+            << ',' << f.io_finalize << ',' << f.light_capture << ',' << f.light_apply
+            << ',' << f.light_install << ',' << f.autosave << ',' << f.swap
+            << ',' << p.certificate_inputs_ms << ',' << p.certificate_outputs_ms
+            << ',' << p.certificate_sections
+            << ',' << p.certificate_hash_hits
+            << ',' << f.census_calls << ',' << f.census_full << ',' << f.census_incremental
+            << ',' << f.census_hits << ',' << f.census_overflow
+            << ',' << f.refresh_unfinished << ',' << f.refresh_pressure
+            << ',' << f.mesh_dirty << ',' << f.mesh_immediate
+            << ',' << p.physics_light_over_budget << ',' << p.sky_rows_trimmed
+            << ',' << p.physics_light_capture_ms << ',' << p.physics_light_compute_ms
+            << ',' << p.physics_light_publish_ms;
         out << '\n';
       }
       out.close();

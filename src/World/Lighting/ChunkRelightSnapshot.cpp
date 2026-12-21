@@ -25,26 +25,28 @@ using TileIndices = std::unordered_map<glm::ivec3, size_t, IVec3Hash>;
 
 
 // Preserve the persisted byte order within each section. Interleaving
-// independent sections lets the CPU overlap consecutive multiplications
-// without changing the order of the dependency list or keeping a cache.
+// independent light domains lets the CPU overlap consecutive multiplications.
 constexpr uint64_t kSectionHashBasis = 14695981039346656037ull;
 inline uint64_t AppendContentByte(uint64_t hash, uint8_t value)
 {
   return (hash ^ value) * 1099511628211ull;
 }
 
-std::array<uint64_t, 4> GeometryHashes(const std::array<const Geometry *, 4> &blocks)
+// CaptureRelightInputStamp identifies the immutable block ID array copied
+// from a resident chunk. Reuse and managed assignment create new incarnations.
+// Never cache a pointer into the snapshot or a light-readiness decision.
+struct GeometryHashEntry
 {
-  std::array<uint64_t, 4> sums;
-  sums.fill(kSectionHashBasis);
-  for (size_t i = 0; i < CHUNK_VOLUME; ++i)
-  {
-    for (size_t j = 0; j < sums.size(); ++j)
-      sums[j] = AppendContentByte(sums[j], uint8_t((*blocks[j])[i]));
-    for (size_t j = 0; j < sums.size(); ++j)
-      sums[j] = AppendContentByte(sums[j], uint8_t((*blocks[j])[i] >> 8));
-  }
-  return sums;
+  uint64_t incarnation, revision, sum;
+};
+
+GeometryHashEntry *GeometryHashSlot(const ChunkInputStamp &stamp)
+{
+  if (!stamp.incarnation || stamp.contentInput != ChunkContentInput::BlockIds)
+    return nullptr;
+  // Fixed 12 KiB per thread. Collisions only evict an older result.
+  static thread_local std::array<GeometryHashEntry, 512> cache{};
+  return &cache[stamp.incarnation % cache.size()];
 }
 
 std::array<uint64_t, 4> PaddedLightHashes(const SectionLightVolume &a,
@@ -140,18 +142,24 @@ private:
 };
 
 #if defined(_M_X64) || defined(__x86_64__)
-// A row has sixteen independent vertical light levels. Only identical
-// block IDs may share one material lookup, including unknown materials.
-bool SeedUniformSkyRow(const BlockId *blocks, LightMaterials &materials,
-                       uint8_t *incoming, uint8_t *output, bool block_light,
-                       bool &has_block_frontier)
+// Only identical block IDs may share a material lookup. Even a uniform
+// row must call Get once, so an unknown material invalidates the solve.
+bool UniformMaterialRow(const BlockId *blocks)
 {
-  static_assert(CHUNK_SIZE == 16 && sizeof(BlockId) == 2 && kMaxLightLevel == 15);
+  static_assert(CHUNK_SIZE == 16 && sizeof(BlockId) == 2);
   const auto left = _mm_loadu_si128(reinterpret_cast<const __m128i *>(blocks));
   const auto right = _mm_loadu_si128(reinterpret_cast<const __m128i *>(blocks + 8));
   const auto first = _mm_set1_epi16(static_cast<short>(blocks[0]));
   const auto same = _mm_and_si128(_mm_cmpeq_epi16(left, first), _mm_cmpeq_epi16(right, first));
-  if (_mm_movemask_epi8(same) != 0xffff)
+  return _mm_movemask_epi8(same) == 0xffff;
+}
+
+bool SeedUniformSkyRow(const BlockId *blocks, LightMaterials &materials,
+                       uint8_t *incoming, uint8_t *output, bool block_light,
+                       bool &has_block_frontier)
+{
+  static_assert(kMaxLightLevel == 15);
+  if (!UniformMaterialRow(blocks))
     return false;
 
   const auto &info = materials.Get(blocks[0]);
@@ -618,15 +626,23 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
       const uint64_t full_height = (int64_t(high.y) - low.y + 1) * CHUNK_SIZE;
       const uint64_t depth = (int64_t(high.z) - low.z + 1) * CHUNK_SIZE;
       constexpr uint64_t max_cells = 1u << 20;
-      if (width > max_cells || full_height > max_cells || depth > max_cells ||
-          width * full_height > max_cells || width * full_height * depth > max_cells)
+      const uint64_t max_height = max_cells / width / depth;
+      const bool gpu_admitted = full_height <= max_height;
+      if (!gpu_admitted)
+      {
         result.transport_fallback_reason = "snapshot_dense_domain_over_budget";
-      else
+        if (flight_timing::Active && ScopedPhysicsLight::Active())
+          ++flight_timing::Active->physics_light_over_budget;
+      }
+      // Physics can solve sky-only rows on the CPU. A tall edit halo may
+      // exceed the scratch limit even when its active light band fits.
+      // Keep the original full-volume requirement for any GPU dispatch.
+      if (gpu_admitted || (ScopedPhysicsLight::Active() && !has_block_frontier &&
+                           max_height >= CHUNK_SIZE))
       {
         // Direct skylight already followed the full column. From these
         // seeds each transport step costs at least one level in both
         // channels, so no light can cross an entire unseeded section.
-        // Leave the original admission bound and all CPU inputs intact.
         static_assert(CHUNK_SIZE >= kMaxLightLevel);
         int first_seed = high.y, last_seed = low.y;
         for (const auto &[coord, cells] : Light)
@@ -644,7 +660,10 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
           low.y = std::max(low.y, first_seed - 1);
           high.y = std::min(high.y, last_seed + 1);
         }
-        const uint64_t height = (int64_t(high.y) - low.y + 1) * CHUNK_SIZE;
+      }
+      const uint64_t height = (int64_t(high.y) - low.y + 1) * CHUNK_SIZE;
+      if (height <= max_height)
+      {
         const auto in_range = [&](glm::ivec3 coord)
         { return coord.y >= low.y && coord.y <= high.y; };
         LightTransportInput input;
@@ -681,11 +700,21 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
                 std::fill_n(transmission, CHUNK_SIZE, uint8_t{1});
                 continue;
               }
-              for (int x = 0; x < CHUNK_SIZE; ++x)
+              const auto *blocks = geometry->data() + row;
+              const auto attenuation = [&](BlockId id) -> uint8_t
               {
-                const auto &info = materials.Get((*geometry)[row + x]);
-                transmission[x] = !info.transparent ? 0 : info.liquid ? 2 : 1;
+                const auto &info = materials.Get(id);
+                return !info.transparent ? 0 : info.liquid ? 2 : 1;
+              };
+#if defined(_M_X64) || defined(__x86_64__)
+              if (UniformMaterialRow(blocks))
+              {
+                std::fill_n(transmission, CHUNK_SIZE, attenuation(blocks[0]));
+                continue;
               }
+#endif
+              for (int x = 0; x < CHUNK_SIZE; ++x)
+                transmission[x] = attenuation(blocks[x]);
             }
         }
         std::vector<uint8_t> transported;
@@ -694,8 +723,9 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
         try
         {
           sky_rows = ScopedPhysicsLight::Active() && TryDenseSkyRows(input, transported);
-          transported_ok = sky_rows || gpu(input, transported, result.transport_work,
-                                           result.transport_fallback_reason);
+          transported_ok = sky_rows ||
+              (gpu_admitted && gpu(input, transported, result.transport_work,
+                                   result.transport_fallback_reason));
         }
         catch (const std::exception &)
         {
@@ -720,7 +750,11 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
           result.transport = sky_rows ? RelightComputeResult::Transport::Cpu
                                       : RelightComputeResult::Transport::Gpu;
           if (sky_rows && flight_timing::Active)
+          {
             ++flight_timing::Active->sky_rows;
+            if (!gpu_admitted)
+              ++flight_timing::Active->sky_rows_trimmed;
+          }
           result.transport_fallback_reason.clear();
         }
         else if (result.transport_fallback_reason.empty())
@@ -1000,9 +1034,19 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
     certificate->Catalog = result.input_catalog;
     certificate->Sky = result.include_skylight;
     certificate->Block = result.include_block_light;
+    auto *const profile = flight_timing::Active;
+    using ProfileClock = std::chrono::steady_clock;
+    const auto input_begin = profile ? ProfileClock::now() : ProfileClock::time_point{};
     certificate->Contents.reserve(ReadSet.size());
     std::array<const Geometry *, 4> sections;
     std::array<size_t, 4> indices;
+    const auto publish_sum = [&](size_t index, uint64_t sum)
+    {
+      certificate->Contents[index].content = sum;
+      const auto &stamp = ReadSet[index];
+      if (auto *slot = GeometryHashSlot(stamp))
+        *slot = {stamp.incarnation, stamp.content, sum};
+    };
     size_t pending = 0;
     for (const auto &stamp : ReadSet)
     {
@@ -1011,19 +1055,30 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
       certificate->Contents.push_back({stamp.coord, SectionGeometryContentHash(nullptr)});
       if (!blocks)
         continue;
+      if (profile)
+        ++profile->certificate_sections;
+      if (const auto *slot = GeometryHashSlot(stamp);
+          slot && slot->incarnation == stamp.incarnation && slot->revision == stamp.content)
+      {
+        certificate->Contents[index].content = slot->sum;
+        if (profile)
+          ++profile->certificate_hash_hits;
+        continue;
+      }
       sections[pending] = blocks;
       indices[pending++] = index;
       if (pending == sections.size())
       {
-        const auto sums = GeometryHashes(sections);
+        const auto sums = HashSectionGeometryLanes(sections);
         for (size_t j = 0; j < pending; ++j)
-          certificate->Contents[indices[j]].content = sums[j];
+          publish_sum(indices[j], sums[j]);
         pending = 0;
       }
     }
     for (size_t j = 0; j < pending; ++j)
-      certificate->Contents[indices[j]].content = SectionGeometryContentHash(sections[j]);
+      publish_sum(indices[j], SectionGeometryContentHash(sections[j]));
 
+    const auto output_begin = profile ? ProfileClock::now() : ProfileClock::time_point{};
     size_t i = 0;
     for (; i + 1 < result.chunks.size(); i += 2)
     {
@@ -1040,6 +1095,11 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
           data.coord, std::array<uint64_t, 2>{
                           SectionLightDomainHash(*data.padded_light, 0),
                           SectionLightDomainHash(*data.padded_light, 1)});
+    }
+    if (profile)
+    {
+      profile->certificate_inputs_ms += flight_timing::Milliseconds(output_begin - input_begin);
+      profile->certificate_outputs_ms += flight_timing::Milliseconds(ProfileClock::now() - output_begin);
     }
     result.content_certificate = std::move(certificate);
   }

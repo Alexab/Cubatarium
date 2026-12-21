@@ -7,6 +7,9 @@
 #include <unordered_set>
 #include <vector>
 
+// Fluid cells can be retired with their terrain section (RemoveSection).
+#define CUBATARIUM_FLUID_TERRAIN_ADMISSION 1
+
 namespace cutum
 {
 
@@ -32,6 +35,9 @@ public:
   std::vector<glm::ivec3> PopBudgeted();
   const FluidUpdateSetStats &GetStats() const { return Stats; }
   void Clear();
+  /// Drops queued and retry cells of a retired terrain section; a later
+  /// incarnation of the section must not inherit them. Returns cells removed.
+  size_t RemoveSection(glm::ivec3 section);
   size_t Size() const { return Keys.size(); }
 
 private:

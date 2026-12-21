@@ -50,8 +50,16 @@ def evaluate(trace: Path, report: dict, route: dict, *, minimum_chunks: int,
             found = None
             for at in range(cursor, len(rows)):
                 row = rows[at]
-                if (row.get("state") == "inspect" and row.get("waypoints_visited") == index and
-                        math.dist(row["position"], target) <= .7):
+                if point.get("inspect") is False:
+                    # A transit point has no inspection state. Require the
+                    # observed visit-counter edge at the authored location.
+                    observed = (at > 0 and row.get("state") == "travel" and
+                                rows[at-1].get("waypoints_visited") == index and
+                                row.get("waypoints_visited") == index + 1)
+                else:
+                    observed = (row.get("state") == "inspect" and
+                                row.get("waypoints_visited") == index)
+                if observed and math.dist(row["position"], target) <= .7:
                     found = at
                     break
             if found is None:

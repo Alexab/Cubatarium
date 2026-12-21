@@ -1,11 +1,17 @@
 #pragma once
+#include "Core/FrameDeadline.h"
+#include "Core/Jobs/PipelineAdmission.h"
 #include "World/Streaming/ColumnWorldRecordDomain.h"
+#include "World/Streaming/ColumnRecordNodeLayout.h"
+#include "World/Streaming/NearMeshGap.h"
 #include "World/Core/World.h"
 #include "World/Core/WorldOwnedCallbacks.h"
 #include "World/Core/WorldOwnedStorageTransition.h"
+#include "World/Diagnostics/JobStageTrace.h"
 #include "World/Lighting/LightingPipelineFactory.h"
 #include "World/Lighting/FullLightingPipeline.h"
 #include "World/Mesh/WorldMeshService.h"
+#include "World/Persistence/WorldPersistence.h"
 #include "Render/Lighting/SectionRenderLightBinding.h"
 #include "Test/PipelineRetainedStorageFixture.h"
 #include <algorithm>
@@ -16,6 +22,138 @@ namespace cutum {
 // Friend fixture uses actual UWorld paths and factory-owned members. No world,
 // generator,callback,lighting or filesystem implementation is replaced.
 struct WorldOwnedStorageProbe {
+  static void CheckFirstMeshBoundaryTurn()
+  {
+    // At focus (-6,3), a stream of one-section requests at (-9,0)
+    // overtook the pending full column at (-9,-1) for consecutive frames.
+    const auto check = [](int closest, int edge, bool boundary, bool multiple,
+                          int epoch, bool expect_edge) {
+      auto definitions = MakePipelineStorageDefinitions();
+      UWorld world(nullptr, nullptr);
+      world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+      world.BlockWorld.SetFluidDefinitions(definitions.get());
+      world.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+      world.ProceduralTemplate.MinHeight = -64;
+      world.ProceduralTemplate.MaxHeight = 319;
+      world.ProceduralTemplate.AsyncRelight = true;
+      world.BlockWorld.SetVerticalProfile(world.ProceduralTemplate.GetVerticalProfile());
+      auto render = world.GetRenderSettings();
+      render.Lighting = LightingMode::Full;
+      render.AsyncMeshing = false;
+      render.GpuPackedMeshing = false;
+      world.SetRenderSettings(render);
+      world.SetSpawnPoint({-88, 74, 56});
+      const glm::ivec2 slice(-6 - closest, 3 - closest), waiting(-9, 3 - edge);
+      const auto a = slice * CHUNK_SIZE, b = waiting * CHUNK_SIZE;
+      world.BlockWorld.SetBlock({a.x + 8, 40, a.y + 8}, 8);
+      world.BlockWorld.SetBlock({b.x + 8, 40, b.y + 8}, 8);
+      auto &fifo = *world.Persistence;
+      const int low = multiple ? -64 : 32, high = multiple ? 96 : 47;
+      world.NotePendingLightBeforeMesh({waiting.x, 0, waiting.y}, low, high, "boundary_turn");
+      if (boundary)
+        fifo.EnqueueBoundaryDependencyRelight(world, b.x, b.y, low, high);
+      else
+        fifo.EnqueueTerrainColumnRelight(b.x, b.y, true, low, high);
+      fifo.NoteVisibleFirstMeshRelight(b, 32, 47);
+      fifo.PrioritizeTerrainColumnRelight(b);
+      fifo.EnqueueTerrainColumnRelight(a.x, a.y, true, 32, 47);
+      fifo.NoteVisibleFirstMeshRelight(a, 32, 47);
+      fifo.PrioritizeTerrainColumnRelight(a);
+
+      // Leave exactly one ID available even if adaptive draining raises
+      // the capture budget. Check both the winner and the surviving owner.
+      world.NextAsyncRelightJobId = UINT64_MAX - 1;
+      world.StreamingFrameEpoch = epoch;
+      UFrameDeadline::Get().BeginFrame(5000);
+      fifo.DrainTerrainColumnRelights(world, 1);
+      const auto retained = fifo.GetTerrainColumnRelightQueueInfo(expect_edge ? a : b);
+      if (world.NextAsyncRelightJobId != UINT64_MAX ||
+          !world.AsyncRelightColumnsInFlight.count(expect_edge ? waiting : slice) ||
+          fifo.GetPendingTerrainColumnRelightCount() != 1 || !retained.in_deque ||
+          !retained.y_band_defined || retained.boundary_dependency != (!expect_edge && boundary) ||
+          retained.min_world_y != (expect_edge ? 32 : low) ||
+          retained.max_world_y != (expect_edge ? 47 : high) ||
+          !world.WaitForPendingRelightJobsFor(std::chrono::seconds(5)) ||
+          world.GetRelightCompletedSize() != 1)
+        throw std::runtime_error("first mesh boundary turn at epoch " + std::to_string(epoch) +
+            " edge selected=" + std::to_string(world.AsyncRelightColumnsInFlight.count(waiting)) +
+            " expected=" + std::to_string(expect_edge));
+    };
+    check(2, 4, true, true, 1504, false);   // near FOV
+    check(3, 5, true, true, 1504, false);   // preload ring
+    check(3, 4, false, true, 1504, false);  // no boundary dependency
+    check(3, 4, true, false, 1504, false);  // single section
+    check(3, 4, true, true, 1505, false);   // nearest turn
+    check(3, 4, true, true, 1504, true);    // waiting boundary turn
+  }
+
+  static void CheckRelightWorkerPressure()
+  {
+    auto definitions = MakePipelineStorageDefinitions();
+    UWorld world(nullptr, nullptr);
+    world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+    world.BlockWorld.SetFluidDefinitions(definitions.get());
+    world.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+    world.ProceduralTemplate.MinHeight = -48;
+    world.ProceduralTemplate.MaxHeight = -1;
+    world.ProceduralTemplate.AsyncRelight = true;
+    world.BlockWorld.SetVerticalProfile(world.ProceduralTemplate.GetVerticalProfile());
+    auto render = world.GetRenderSettings();
+    render.Lighting = LightingMode::Full;
+    render.AsyncMeshing = false;
+    render.GpuPackedMeshing = false;
+    world.SetRenderSettings(render);
+    world.SetSpawnPoint({-24, -40, -40});
+    world.BlockWorld.SetBlock({-24, -40, -40}, 8);
+
+    auto &fifo = *world.Persistence;
+    const glm::ivec2 column(-2, -3), key = column * CHUNK_SIZE;
+    fifo.EnqueueBoundaryDependencyRelight(world, key.x, key.y, -48, -33);
+    const auto first_id = world.NextAsyncRelightJobId;
+    const auto capture = [&] {
+      world.AdvanceStreamingFrameEpoch();
+      UFrameDeadline::Get().BeginFrame(5000);
+      fifo.DrainTerrainColumnRelights(world, 1);
+    };
+    {
+      // Occupy the real shared pool without changing its limit. There is
+      // still room in the world request queue and in the relight builder.
+      struct Slots
+      {
+        UPipelineAdmission &pool;
+        size_t held{};
+        ~Slots() { for (size_t i = 0; i < held; ++i) pool.ReleaseWorkSlot(); }
+      } slots{UPipelineAdmission::Get()};
+      const auto limit = slots.pool.ReadReservations().work_slot_limit;
+      while (slots.held < limit && slots.pool.TryAcquireWorkSlot())
+        ++slots.held;
+      if (!slots.held || slots.held != limit || !world.HasAsyncRelightAdmissionRoom())
+        throw std::runtime_error("relight worker pressure control did not isolate the shared limit");
+      for (int tick = 0; tick < 3; ++tick)
+      {
+        capture();
+        const auto info = fifo.GetTerrainColumnRelightQueueInfo(key);
+        if (!info.in_deque || !info.boundary_dependency || !info.y_band_defined ||
+            info.min_world_y != -48 || info.max_world_y != -33 ||
+            fifo.GetPendingTerrainColumnRelightCount() != 1 ||
+            world.NextAsyncRelightJobId != first_id || world.HasPendingAsyncRelightWork())
+          throw std::runtime_error("saturated relight FIFO entries=" +
+              std::to_string(fifo.GetPendingTerrainColumnRelightCount()) + " new jobs=" +
+              std::to_string(world.NextAsyncRelightJobId - first_id));
+      }
+    }
+    capture();
+    if (world.NextAsyncRelightJobId != first_id + 1 ||
+        fifo.GetPendingTerrainColumnRelightCount() != 0 ||
+        !world.WaitForPendingRelightJobsFor(std::chrono::seconds(5)) ||
+        world.GetRelightCompletedSize() != 1)
+      throw std::runtime_error("released worker slot did not run the retained band exactly once");
+    world.DrainAsyncRelightResults(1, false, false);
+    if (!world.HasCurrentColumnLightCoverage(column, -48, -33) ||
+        world.HasPendingAsyncRelightWork())
+      throw std::runtime_error("released worker slot did not settle the retained band");
+  }
+
   static nlohmann::json ColumnLightReconciliation()
   {
     using Json = nlohmann::json;
@@ -141,6 +279,38 @@ struct WorldOwnedStorageProbe {
                              {"ready_after_ordinary", ready_after_ordinary},
                              {"recovery_retired", recovery_cleared}});
     }
+
+    // A current band with no dark faces needs exactly one coverage pass.
+    // Count input requests (including memo hits) relative to a direct call so
+    // this control does not assume a particular number of light domains.
+    auto &queue = *world.Persistence;
+    const auto requests = [&] { return world.BlockWorld.GetLightInputValidationStats().requests; };
+    const auto before = requests();
+    if (world.IsPendingLightBeforeMesh(ready) ||
+        !world.HasCurrentColumnLightCoverage(ready, -48, -33))
+      throw std::runtime_error("relight admission needs a current lower proof");
+    const auto one_pass = requests() - before;
+    const auto skipped = world.GetPhysicsTelemetryMutable().RelightSkippedNoOpEnqueueN;
+    const int queued = queue.GetPendingTerrainColumnRelightCount();
+    const auto start = requests();
+    if (queue.TryEnqueueTerrainColumnRelight(world, 0, 0, false, -48, -33))
+      throw std::runtime_error("current lower proof did not suppress relight");
+    const auto tried = requests() - start;
+    const auto direct_start = requests();
+    queue.EnqueueTerrainColumnRelight(0, 0, false, -48, -33, __FUNCTION__, &world);
+    const auto direct = requests() - direct_start;
+    if (!one_pass || tried != one_pass || direct != one_pass ||
+        world.GetPhysicsTelemetryMutable().RelightSkippedNoOpEnqueueN != skipped + 2 ||
+        queue.GetPendingTerrainColumnRelightCount() != queued)
+      throw std::runtime_error("relight coverage requests per pass=" + std::to_string(one_pass) +
+                               " try=" + std::to_string(tried) + " direct=" + std::to_string(direct));
+
+    // The result is local to one admission. A new edit must invalidate it.
+    world.BlockWorld.SetBlock({10, -40, 8}, 8);
+    if (world.HasCurrentColumnLightCoverage(ready, -48, -33) ||
+        !queue.TryEnqueueTerrainColumnRelight(world, 0, 0, false, -48, -33) ||
+        queue.GetPendingTerrainColumnRelightCount() != queued + 1)
+      throw std::runtime_error("changed lower proof failed to reach the relight queue");
     return {{"initial_waiters", initial_waiters}, {"visits_per_lane", visits_per_lane},
             {"profile_sections", profile_sections}, {"arrivals_per_tick", 1},
             {"ordinary_pending_visits", ordinary.pending_visits},
@@ -372,7 +542,223 @@ struct WorldOwnedStorageProbe {
             {"ordinary_sticky_ticks", ordinary}, {"ordinary_legal_dark_ticks", dark_passes}};
   }
 
+  static void CheckNearMeshGap(UWorld &world, glm::ivec3 focus, glm::ivec3 outside)
+  {
+    auto &mesh = world.GetMeshService();
+    auto &blocks = world.BlockWorld;
+    const auto &cache = mesh.GetCache();
+    const auto gap = [&](bool underfeet, glm::ivec3 &witness) {
+      // Mutation and publication below deliberately share one query epoch.
+      return HasNearMeshGap(mesh, blocks, focus, underfeet, witness);
+    };
+    glm::ivec3 witness{};
+    if (!mesh.IsChunkMeshDirty(focus) || !mesh.HasDrawableGreedyMesh(focus) ||
+        mesh.GetChunkMeshRevision(focus) <= cache.GetMeshPublishRevs(focus).geom_rev)
+      throw std::runtime_error("near-gap control needs a retained drawable awaiting remesh");
+    // The original, unmeshed focus is now three columns behind the camera.
+    mesh.BeginHoleQueryFrame(focus);
+    if (!mesh.FindNearestMissingGreedyMesh(blocks, focus, 3, witness) ||
+        witness != outside || gap(false, witness) || !gap(true, witness) ||
+        witness != focus)
+      throw std::runtime_error("near-gap radius, retained drawable or underfeet control");
+
+    const auto nearest_gap = focus + glm::ivec3(0, 0, 1);
+    const auto edge = focus + glm::ivec3(0, 0, 2);
+    blocks.SetBlock(edge * CHUNK_SIZE + glm::ivec3(8), 8);
+    if (!gap(false, witness) || witness != edge)
+      throw std::runtime_error("near-gap detector missed a cold slice at radius two");
+    blocks.SetBlock(nearest_gap * CHUNK_SIZE + glm::ivec3(8), 8);
+    if (!gap(false, witness) || witness != nearest_gap || mesh.HasGreedyMesh(nearest_gap))
+      throw std::runtime_error("near-gap detector did not select the cold radius-one slice");
+
+    world.GetLightingPipeline().FillAllLoadedChunks(blocks);
+    const auto publish = [&](glm::ivec3 coord) {
+      world.NoteChunkSliceLightCalculationSettled(coord);
+      mesh.RebuildChunkImmediate(blocks, world.GetBlockRegistry(), coord);
+      if (!mesh.HasDrawableGreedyMesh(coord))
+        throw std::runtime_error("near-gap control publication failed");
+    };
+    publish(focus);
+    if (!gap(false, witness) || witness != nearest_gap)
+      throw std::runtime_error("republishing the retained mesh hid a different gap");
+    publish(nearest_gap);
+    if (!gap(false, witness) || witness != edge)
+      throw std::runtime_error("first publication hid the remaining radius-two gap");
+    publish(edge);
+    if (gap(false, witness))
+      throw std::runtime_error("near-gap detector retained a resolved witness");
+  }
+
+  static void CheckForwardGeometryAdmission(UWorld &world, glm::ivec3 focus)
+  {
+    auto &mesh = world.GetMeshService();
+    auto &cache = mesh.GetCache();
+    world.LastMovementDirXz = {1.0f, 0.0f};
+    world.LastMovementSpeed = world.GetProceduralSettings().MovementPrefetchThreshold + 1.0f;
+    cache.SetMeshRebuildFocus({focus.x, 0, focus.z}, 4);
+    // The existing radius-zero census drives admission but cannot see these
+    // predecessors. A closer column behind the player must not win a slot.
+    const std::array<glm::ivec3, 4> coords{{
+        focus + glm::ivec3(2, 0, 0), focus + glm::ivec3(3, 0, 0),
+        focus + glm::ivec3(4, 0, 0), focus - glm::ivec3(2, 0, 0)}};
+    std::array<uint64_t, 4> Revisions{};
+    for (const auto coord : coords)
+      world.BlockWorld.SetBlock(coord * CHUNK_SIZE + glm::ivec3(8), 8);
+    world.GetLightingPipeline().FillAllLoadedChunks(world.BlockWorld);
+    for (const auto coord : coords)
+    {
+      world.NoteChunkSliceLightCalculationSettled(coord);
+      mesh.RebuildChunkImmediate(world.BlockWorld, world.GetBlockRegistry(), coord);
+      if (!mesh.HasDrawableGreedyMesh(coord) || mesh.IsChunkMeshDirty(coord))
+        throw std::runtime_error("forward admission needs a clean drawable predecessor");
+    }
+    for (const auto coord : coords)
+      world.BlockWorld.SetBlock(coord * CHUNK_SIZE + glm::ivec3(9, 8, 8), 8);
+    world.GetLightingPipeline().FillAllLoadedChunks(world.BlockWorld);
+    for (size_t i = 0; i < coords.size(); ++i)
+    {
+      const auto coord = coords[i];
+      world.NoteChunkSliceLightCalculationSettled(coord);
+      cache.MarkDirtyPriority(coord, MeshRevisionBumpReason::PriorityWorldCoreRepair);
+      Revisions[i] = mesh.GetChunkMeshRevision(coord);
+      if (Revisions[i] <= cache.GetMeshPublishRevs(coord).geom_rev)
+        throw std::runtime_error("forward admission requires a changed geometry input");
+    }
+    if (mesh.DropRemeshDirtyBeyondRadius(focus, 1, 2, true) != 4)
+      throw std::runtime_error("forward admission must start with four shed remesh owners");
+    for (int pass = 0; pass < 2; ++pass)
+    {
+      if (pass == 1)
+      {
+        // Only one approaching remesh remains. Simulate a clean census.
+        world.UnfinishedVisualCache.unfinished_keys.clear();
+        if (!world.PendingLightBeforeMesh.empty())
+          throw std::runtime_error("isolated forward admission has unrelated light demand");
+        const auto moving = world.ReadWorldRecordDomain(8);
+        const auto bound = moving.FocusUpper();
+        auto idle = moving;
+        idle.moving = false;
+        if (!bound || bound->keys != ColumnWorldRecordDomain::ForwardSlots ||
+            moving.Same(idle) || !idle.FocusUpper() || idle.FocusUpper()->calls)
+          throw std::runtime_error("empty census must account for forward slots only in motion");
+      }
+      world.AdmitUnfinishedVisualDemand(8);
+      for (size_t i = 0; i < coords.size(); ++i)
+      {
+        const auto coord = coords[i];
+        int32_t index = -1, size = 0;
+        const bool expected = i < (pass == 0 ? 2u : 3u);
+        if (cache.GetDirtyQueueTrace(coord, index, size) != (expected ? 2 : 0) ||
+            mesh.GetChunkMeshRevision(coord) != Revisions[i] ||
+            !mesh.HasDrawableGreedyMesh(coord))
+          throw std::runtime_error("forward admission lost priority, budget, revision or predecessor");
+      }
+    }
+    CheckNearMeshGap(world, coords[1], focus);
+  }
+
+  static void CheckIdleApproachFirstMesh()
+  {
+    auto definitions = MakePipelineStorageDefinitions();
+    UWorld world(nullptr, nullptr);
+    world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+    world.BlockWorld.SetFluidDefinitions(definitions.get());
+    world.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3){ return true; });
+    world.AllowProceduralFill = false;
+    ProceduralSettings settings;
+    settings.Generator = ProceduralGenerator::Flat;
+    settings.MinHeight = 0;
+    settings.MaxHeight = CHUNK_SIZE - 1;
+    settings.FillWater = false;
+    settings.AsyncChunkIo = settings.AsyncChunkGeneration = settings.AsyncRelight = false;
+    world.SetProceduralSettings(settings);
+    RenderSettings render;
+    render.Lighting = LightingMode::Flat;
+    render.LightingModeExplicit = true;
+    render.AsyncMeshing = render.GpuPackedMeshing = false;
+    world.SetRenderSettings(render);
+    world.LightingPipeline = ULightingPipelineFactory::Create(LightingMode::Flat);
+    world.SetSpawnPoint(glm::vec3(8));
+    world.EffectiveRenderDistance = 4;
+    const auto focus = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
+    const auto section = focus + glm::ivec3(-5, 0, 5);
+    world.BlockWorld.SetBlock(section * CHUNK_SIZE + glm::ivec3(8), 8);
+    world.GetLightingPipeline().FillAllLoadedChunks(world.BlockWorld);
+    world.NoteChunkSliceLightCalculationSettled(section);
+    auto &mesh = world.GetMeshService();
+    auto &cache = mesh.GetCache();
+    MeshWorkAdmission admission{};
+    admission.dirty_admit_budget = 0;
+    cache.SetMeshWorkAdmission(admission);
+    world.CountUnfinishedVisualNear(focus, world.GetStreamingFocusRadius());
+    if (mesh.GetChunkMeshRevision(section) || mesh.IsChunkMeshDirty(section) ||
+        mesh.HasMeshSatisfyingColumnReady(section) ||
+        world.GetFocusRingVisualCensus().Get(FocusColumnVisualClass::MissingMesh) != 1)
+      throw std::runtime_error("expected a loaded first mesh with no revision or owner at RD+1");
+    world.AdmitUnfinishedVisualDemand(1);
+    if (!mesh.IsChunkMeshDirty(section))
+      throw std::runtime_error("idle RD+1 first publication lost under zero remesh budget");
+    const auto revision = mesh.GetChunkMeshRevision(section);
+    world.AdmitUnfinishedVisualDemand(1);
+    if (!mesh.IsChunkMeshDirty(section) || mesh.GetChunkMeshRevision(section) != revision)
+      throw std::runtime_error("idle recovery reordered an existing first mesh");
+  }
+
+  static void CheckMovingFirstMeshBelowAir()
+  {
+    auto definitions = MakePipelineStorageDefinitions();
+    UWorld world(nullptr, nullptr);
+    world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+    world.BlockWorld.SetFluidDefinitions(definitions.get());
+    world.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3){ return true; });
+    world.AllowProceduralFill = false;
+    ProceduralSettings settings;
+    settings.Generator = ProceduralGenerator::Flat;
+    settings.MinHeight = -4 * CHUNK_SIZE;
+    settings.MaxHeight = 5 * CHUNK_SIZE - 1;
+    // Include the terrain below the camera in the sea-level visibility band.
+    settings.FillWater = true;
+    settings.SeaLevel = 0;
+    settings.AsyncChunkIo = settings.AsyncChunkGeneration = settings.AsyncRelight = false;
+    world.SetProceduralSettings(settings);
+    RenderSettings render;
+    render.Lighting = LightingMode::Flat;
+    render.LightingModeExplicit = true;
+    render.AsyncMeshing = render.GpuPackedMeshing = false;
+    world.SetRenderSettings(render);
+    world.LightingPipeline = ULightingPipelineFactory::Create(LightingMode::Flat);
+    world.SetSpawnPoint(glm::vec3(-161.0f, 74.0f, 51.0f));
+    world.EffectiveRenderDistance = 4;
+    world.LastMovementDirXz = {-1.0f, 0.0f};
+    world.LastMovementSpeed = settings.MovementPrefetchThreshold + 1.0f;
+    const auto focus = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
+    const glm::ivec3 surface(-15, 1, 6), air(-15, 4, 6);
+    for (int cy = -4; cy <= air.y; ++cy)
+      world.BlockWorld.GetChunkManager().EnsureChunk({air.x, cy, air.z});
+    world.BlockWorld.SetBlock(surface * CHUNK_SIZE + glm::ivec3(8), 8);
+    world.GetLightingPipeline().FillAllLoadedChunks(world.BlockWorld);
+    world.NoteChunkSliceLightCalculationSettled(surface);
+    auto &mesh = world.GetMeshService();
+    mesh.GetCache().SetMeshRebuildFocus({focus.x, 0, focus.z}, 4);
+    MeshWorkAdmission admission{};
+    admission.dirty_admit_budget = 8;
+    mesh.GetCache().SetMeshWorkAdmission(admission);
+    world.CountUnfinishedVisualNear({focus.x, 0, focus.z}, world.GetStreamingFocusRadius());
+    if (focus != glm::ivec3(-11, 4, 3) || mesh.IsChunkMeshDirty(air) ||
+        mesh.IsChunkMeshDirty(surface) || mesh.HasMeshSatisfyingColumnReady(surface) ||
+        world.GetFocusRingVisualCensus().Get(FocusColumnVisualClass::MissingMesh) != 1)
+      throw std::runtime_error("expected one missing surface below an empty camera slice, found " +
+          std::to_string(world.GetFocusRingVisualCensus().Get(FocusColumnVisualClass::MissingMesh)));
+    const int admitted = world.AdmitUnfinishedVisualDemand(8);
+    if (admitted != 1 || !mesh.IsChunkMeshDirty(surface) || mesh.IsChunkMeshDirty(air))
+      throw std::runtime_error("moving RD4 first mesh admitted=" + std::to_string(admitted) +
+          " surface=" + std::to_string(mesh.IsChunkMeshDirty(surface)) +
+          " air=" + std::to_string(mesh.IsChunkMeshDirty(air)));
+  }
+
   static nlohmann::json VisualAdmissionHeightRanges(){
+    CheckIdleApproachFirstMesh();
+    CheckMovingFirstMeshBelowAir();
     auto definitions=MakePipelineStorageDefinitions();
     nlohmann::json cases=nlohmann::json::array();
     for(const auto [min_y,max_y]:std::array<std::pair<int,int>,4>{{{-48,-33},{-16,-1},{-16,15},{16,47}}}){
@@ -396,6 +782,10 @@ struct WorldOwnedStorageProbe {
       world.GetMeshService().GetCache().SetMeshWorkAdmission(admission);
       const auto input=world.ReadWorldRecordDomain(1);
       const auto bound=input.FocusUpper();
+      if (!bound && !ColumnRecordNativeNodeProfileSupported())
+        throw std::runtime_error(
+            "height range pre-admission world domain requires a supported MSVC STL "
+            "node layout (see ColumnRecordNodeLayout.h)");
       if(!bound || input.unfinished!=1 || input.pending || bound->keys!=3 ||
          bound->visits!=3ull*(FloorDiv(max_y,CHUNK_SIZE)-FloorDiv(min_y,CHUNK_SIZE)+1))
         throw std::runtime_error("height range pre-admission world domain");
@@ -406,6 +796,7 @@ struct WorldOwnedStorageProbe {
           " admitted="+std::to_string(admitted)+" queued="+std::to_string(queued));
       const auto bytes=world.GetColumnRecords().GetAllocationSnapshot().live_bytes;
       if(bytes>bound->bytes)throw std::runtime_error("height range world storage");
+      CheckForwardGeometryAdmission(world, section);
       cases.push_back({{"min_y",min_y},{"max_y",max_y},{"unfinished",unfinished},
                        {"admitted",admitted},{"queued",queued},{"keys",bound->keys},
                        {"visits",bound->visits},{"bytes",bytes},{"byte_bound",bound->bytes}});

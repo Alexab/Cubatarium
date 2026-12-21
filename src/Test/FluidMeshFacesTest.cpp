@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Test/FluidTestHelpers.h"
 
 #include "App/Platform/Log.h"
@@ -21,14 +22,7 @@ namespace cutum
 void CubatariumLogInfo(const char *, const std::string &) {}
 } // namespace cutum
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "fluid_mesh_faces_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"fluid_mesh_faces_test"};
 
 static std::shared_ptr<cutum::UBlockDefinitionStorage> MakeDefinitions()
 {

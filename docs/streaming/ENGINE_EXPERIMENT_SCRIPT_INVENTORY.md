@@ -1,6 +1,6 @@
 # Engine experiment script inventory
 
-Updated 2026-10-17. This file inventories the versioned source scripts used by the rendering/streaming investigations. It is a path catalog; invocation, test conditions, interpretation limits, and run history live in `FLIGHT_EXPERIMENT_SCRIPTS.md` and `ENGINE_RENDER_DIAGNOSTIC_RUNBOOK.md`.
+This inventory describes the repository at `daffdeb4c` on 2026-10-17. All paths below refer to that snapshot. Some runners have since moved to `tools/archive/tmp/` and `bin/` now contains local outputs. Use `git show daffdeb4c:bin/iter_reports/_validate_sticky_miss_go.py` to read an archived script. Invocation, test conditions and run history are in `FLIGHT_EXPERIMENT_SCRIPTS.md` and `ENGINE_RENDER_DIAGNOSTIC_RUNBOOK.md`.
 
 ## Ownership and use
 

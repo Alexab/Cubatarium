@@ -10,6 +10,11 @@ namespace cutum
 
 UGuiScreenBase::~UGuiScreenBase() = default;
 
+const char *UGuiScreenBase::Tr(const char *label) const
+{
+  return Context ? Context->Tr(label) : label;
+}
+
 void UGuiScreenBase::OnAttach(UGuiContext &ctx)
 {
   Context = &ctx;

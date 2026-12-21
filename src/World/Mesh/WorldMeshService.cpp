@@ -4,6 +4,7 @@
 #include "Render/Camera/Camera.h"
 #include "Render/Camera/Frustum.h"
 #include "Render/Mesh/GpuMeshPipeline.h"
+#include "Render/Mesh/GreedyMesher.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
@@ -22,6 +23,13 @@
 
 namespace cutum
 {
+
+std::optional<SectionNoSurfaceProof> UWorldMeshService::CaptureNoSurface(
+    const UBlockWorld &world, glm::ivec3 coord, UBlockRegistry &registry,
+    const std::shared_ptr<const BlockDefinitionCatalog> &catalog)
+{
+  return UGreedyMesher::CaptureNoSurface(world, coord, registry, catalog);
+}
 
 auto UWorldMeshService::MakeStoredUWorldMeshService0()
 {

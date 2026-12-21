@@ -4,6 +4,7 @@
 #include "World/Core/BlockWorld.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "World/Lighting/LightUtil.h"
+#include <cstring>
 
 namespace cutum
 {
@@ -125,13 +126,25 @@ inline bool ComputedLightInteriorMatches(const RelightChunkLightData &computed,
 {
   if (!computed.padded_light)
     return false;
+  // Both layouts are contiguous along X. Compare only the interior of
+  // each padded row, preserving the unselected nibble on a partial job.
   const uint8_t mask = (sky ? 0x0f : 0) | (block ? 0xf0 : 0);
+  const auto *packed = computed.light_packed.data();
   for (int z = 0; z < CHUNK_SIZE; ++z)
-    for (int y = 0; y < CHUNK_SIZE; ++y)
-      for (int x = 0; x < CHUNK_SIZE; ++x)
-        if (((computed.light_packed[UChunk::LocalIndex({x,y,z})] ^
-              computed.padded_light->cells[SectionLightVolume::Index(x,y,z)]) & mask) != 0)
+    for (int y = 0; y < CHUNK_SIZE; ++y, packed += CHUNK_SIZE)
+    {
+      const auto *row = computed.padded_light->cells.data() +
+                        SectionLightVolume::Index(0, y, z);
+      if (mask == 0xff)
+      {
+        if (std::memcmp(packed, row, CHUNK_SIZE) != 0)
           return false;
+      }
+      else
+        for (int x = 0; x < CHUNK_SIZE; ++x)
+          if (((packed[x] ^ row[x]) & mask) != 0)
+            return false;
+    }
   return true;
 }
 

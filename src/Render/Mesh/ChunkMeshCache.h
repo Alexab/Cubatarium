@@ -2107,12 +2107,18 @@ private:
   uint64_t PubAcceptFirstPublishN{0};
   /// Prior-lit hold: dark/unlit commit rejected because lit prior exists (R05).
   uint64_t PriorLitHoldN{0};
-  /// Sysreset I3t: max age (frames) of any PriorLit hold this session.
+  /// Keep the historical maximum retry count for existing telemetry only.
   int PriorLitHoldAgeMax{0};
-  std::unordered_map<glm::ivec3, int, IVec3Hash> PriorLitHoldAge;
-  int NotePriorLitHold(glm::ivec3 coord);
+  struct PriorLitHold
+  {
+    std::chrono::steady_clock::time_point started{};
+    int attempts{0};
+    int ElapsedMs(std::chrono::steady_clock::time_point now) const;
+  };
+  std::unordered_map<glm::ivec3, PriorLitHold, IVec3Hash> PriorLitHolds;
+  void NotePriorLitHold(glm::ivec3 coord);
   void ClearPriorLitHoldAge(glm::ivec3 coord);
-  int GetPriorLitHoldAge(glm::ivec3 coord) const;
+  int GetPriorLitHoldAgeMs(glm::ivec3 coord) const;
   /// Era46: RemeshAfterApply erase → MarkDirtyPriority (not PreferKick).
   uint64_t RaaCommitMarkDirtyN{0};
   /// Era46: MarkDirty*/Active → RemeshAfterApply insert.

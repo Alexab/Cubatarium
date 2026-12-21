@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Creatures/Visual/CreatureBonePaletteGpu.h"
 
 #include <cstdlib>
@@ -5,14 +6,7 @@
 #include <iostream>
 #include <vector>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "creature_skinned_draw_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"creature_skinned_draw_test"};
 
 int main()
 {

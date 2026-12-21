@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/Streaming/VisibleBlackAttribution.h"
 
 #include <iostream>
@@ -5,16 +6,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 void ExpectCause(cutum::VisibleBlackCause expected, cutum::VisibleBlackCause actual,
                  const char *msg)
@@ -23,7 +15,7 @@ void ExpectCause(cutum::VisibleBlackCause expected, cutum::VisibleBlackCause act
   {
     std::cerr << "FAIL: " << msg << " (expected " << static_cast<int>(expected)
               << " got " << static_cast<int>(actual) << ")\n";
-    ++gFails;
+    ++Expect.failures;
   }
 }
 
@@ -97,9 +89,9 @@ int main()
            "no census mismatch when unfinished>0");
   }
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << gFails << " test(s) failed\n";
+    std::cerr << Expect.failures << " test(s) failed\n";
     return 1;
   }
   std::cout << "VisibleBlackAttributionTest: PASS\n";

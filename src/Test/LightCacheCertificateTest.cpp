@@ -1,4 +1,5 @@
 #include "World/Lighting/LightCacheCertificate.h"
+#include "World/Lighting/SectionLightContentHash.h"
 #include <cstdlib>
 #include <iostream>
 
@@ -11,8 +12,29 @@ static void Expect(bool condition, const char *message)
   }
 }
 
+static void CheckGeometryHashEncoding()
+{
+  using namespace cutum;
+  std::array<BlockId, CHUNK_VOLUME> air{}, ones{}, sequence{}, high{};
+  ones.fill(0xffff);
+  high.fill(0x1234);
+  for (size_t i = 0; i < sequence.size(); ++i)
+    sequence[i] = static_cast<BlockId>(251 * i + 19);
+  const std::array<const std::array<BlockId, CHUNK_VOLUME> *, 4> inputs{
+      &air, &ones, &sequence, &high};
+  // Frozen values from the original persisted low/high byte stream.
+  constexpr std::array<uint64_t, 4> expected{
+      0xb9d103fd6854a325ull, 0x9c50825ef0adc325ull,
+      0x2f99c143ed607005ull, 0x385b69c0f0ed2325ull};
+  Expect(HashSectionGeometryLanes(inputs) == expected, "interleaved geometry hash");
+  for (size_t i = 0; i < inputs.size(); ++i)
+    Expect(SectionGeometryContentHash(inputs[i]) == expected[i], "scalar geometry hash");
+  Expect(SectionGeometryContentHash(nullptr) == expected.front(), "implicit air hash");
+}
+
 int main()
 {
+  CheckGeometryHashEncoding();
   using namespace cutum;
   BlockDefinitionCatalog catalog;
   BlockDefinition stone, water;

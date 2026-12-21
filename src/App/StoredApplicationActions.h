@@ -13,6 +13,8 @@ struct ApplicationScheduleRetrySaveAction {UApplication *owner;void operator()()
 struct ApplicationScheduleShowMenuAction {UApplication *owner;void operator()() const;};
 struct ApplicationChooseSaveFolderAction {UApplication *owner;void operator()() const;};
 struct ApplicationScheduleChooseSaveFolderAction {UApplication *owner;void operator()() const;};
+struct ApplicationQuarantineTerrainAction {UApplication *owner;void operator()() const;};
+struct ApplicationScheduleQuarantineTerrainAction {UApplication *owner;void operator()() const;};
 struct ApplicationShutdownCompleteAction {UApplication *owner;void operator()() const;};
 // The host owns the pending slot. Its dialog may retire before dispatch.
 // Const fields preserve the original by-value lambda capture types,including

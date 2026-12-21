@@ -2,12 +2,16 @@ name: Windows release smoke
 
 on:
   push:
-    branches: [main, master, thread_chunks, 'cursor_audit_impl*', 'cursor_audit2_impl*', 'codex/**', 'perf/**', 'feature/**']
+    branches: [main, master, develop, thread_chunks, 'cursor_audit_impl*', 'cursor_audit2_impl*', 'codex/**', 'perf/**', 'feature/**']
     paths:
       - "CMakeLists.txt"
+      - "cmake/**"
       - ".github/workflows/windows-release-smoke.yml"
       - "vcpkg.json"
       - "src/**"
+      - "shaders/**"
+      - "config.json.example"
+      - "packaging/windows/installer/stage.py"
       - "scripts/build/**"
       - "scripts/doctor-windows.ps1"
       - "resource_packs/**"
@@ -15,12 +19,16 @@ on:
       - "content/**"
       - "models/**"
   pull_request:
-    branches: [main, master, thread_chunks]
+    branches: [main, master, develop, thread_chunks]
     paths:
       - "CMakeLists.txt"
+      - "cmake/**"
       - ".github/workflows/windows-release-smoke.yml"
       - "vcpkg.json"
       - "src/**"
+      - "shaders/**"
+      - "config.json.example"
+      - "packaging/windows/installer/stage.py"
       - "scripts/build/**"
       - "scripts/doctor-windows.ps1"
       - "resource_packs/**"
@@ -42,6 +50,13 @@ on:
         type: boolean
         default: false
 
+# Superseded runs on feature refs and pull requests are cancelled. main and
+# develop get one group per run, so no run there is cancelled while in progress
+# or dropped while queued behind another run.
+concurrency:
+  group: windows-release-smoke-${{ github.event_name }}-${{ github.ref }}${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop') && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
+
 jobs:
   windows-desktop:
     runs-on: windows-latest
@@ -60,6 +75,13 @@ jobs:
       - name: Block id assignment check
         shell: pwsh
         run: ./tools/assign_pack_block_ids.ps1 -Check
+
+      - name: Cache vcpkg binary packages
+        uses: actions/cache@v4
+        with:
+          path: ~/AppData/Local/vcpkg/archives
+          key: vcpkg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}
+          restore-keys: vcpkg-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Bootstrap vcpkg
         shell: pwsh
@@ -97,6 +119,10 @@ jobs:
       - name: Module include rules
         shell: pwsh
         run: python tools/audit/check_include_rules.py
+
+      - name: Release CTest suite without GPU
+        shell: pwsh
+        run: ctest --test-dir build/desktop-msvc -C Release -LE '^gpu$' --no-tests=error --output-on-failure --timeout 900
 
       - name: clang-format (changed src files)
         shell: pwsh

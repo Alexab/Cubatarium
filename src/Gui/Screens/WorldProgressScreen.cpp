@@ -55,8 +55,8 @@ void UWorldProgressScreen::Build(UGuiContext &ctx)
   card->SetStackLayout(kStackSpacingDesign, kStackPaddingDesign);
   card->SetDrawBackground(true);
 
-  auto title = std::make_unique<UGuiLabel>(&ctx.GetTheme(), TitleForKind(
-                                                              WorldOperationKind::Load));
+  auto title = std::make_unique<UGuiLabel>(&ctx.GetTheme(), Tr(TitleForKind(
+                           WorldOperationKind::Load)));
   title->SetTextAlign(GuiTextAlign::Center);
   auto *title_label = title.get();
   card->AddChild(std::move(title));
@@ -79,11 +79,11 @@ void UWorldProgressScreen::Build(UGuiContext &ctx)
   auto *progress_bar = bar.get();
   card->AddChild(std::move(bar));
 
-  auto retry = std::make_unique<UGuiButton>(&ctx.GetTheme(), "Retry save");
+  auto retry = std::make_unique<UGuiButton>(&ctx.GetTheme(), Tr("Retry save"));
   retry->SetVisible(false);
   auto *retry_button = retry.get();
   card->AddChild(std::move(retry));
-  auto back = std::make_unique<UGuiButton>(&ctx.GetTheme(), "Back to menu");
+  auto back = std::make_unique<UGuiButton>(&ctx.GetTheme(), Tr("Back to menu"));
   back->SetVisible(false);
   auto *back_button = back.get();
   card->AddChild(std::move(back));
@@ -114,7 +114,8 @@ WorldProgressScreenStorage UWorldProgressScreen::InspectOwnedStorage(
     return out;
   const auto &card = static_cast<const UGuiPanel &>(*outer_children[0]);
   const auto &children = card.GetChildren();
-  if (children.size() != (ChooseFolderButton ? 7 : 6))
+  const size_t optional_buttons = size_t(ChooseFolderButton != nullptr) + size_t(QuarantineButton != nullptr);
+  if (children.size() != 6 + optional_buttons)
     return out;
 
   const auto *theme = &context.GetTheme();
@@ -126,15 +127,19 @@ WorldProgressScreenStorage UWorldProgressScreen::InspectOwnedStorage(
   out.bindings_match = outer.Theme == theme && card.Theme == theme &&
       matches(children[0], TitleLabel) && matches(children[1], PhaseLabel) &&
       matches(children[2], SubstageLabel) && matches(children[3], ProgressBar) &&
-      matches(children[4], RetryButton) && matches(children[5], BackButton) &&
-      (!ChooseFolderButton || matches(children[6], ChooseFolderButton));
+      matches(children[4], RetryButton) && matches(children[5], BackButton);
+  // Optional buttons are appended on first use, in either order.
+  for (size_t i = 6; i < children.size(); ++i)
+    out.bindings_match = out.bindings_match &&
+        ((ChooseFolderButton && matches(children[i], ChooseFolderButton)) ||
+         (QuarantineButton && matches(children[i], QuarantineButton)));
   if (!out.bindings_match)
     return out;
 
   out.screen_bytes = sizeof(*this);
   out.widgets = 2 + children.size();
   out.widget_bytes = 2 * sizeof(UGuiPanel) + 3 * sizeof(UGuiLabel) +
-                     sizeof(UGuiProgressBar) + (ChooseFolderButton ? 3 : 2) * sizeof(UGuiButton);
+                     sizeof(UGuiProgressBar) + (2 + optional_buttons) * sizeof(UGuiButton);
   StlSourceStorage slots, texts, total;
   const auto count_children = [&slots](const UGuiWidget &widget) {
     slots.Buffer(widget.GetChildren().capacity(), sizeof(std::unique_ptr<UGuiWidget>));
@@ -159,10 +164,17 @@ WorldProgressScreenStorage UWorldProgressScreen::InspectOwnedStorage(
       : decltype(back){};
   if (ChooseFolderButton)
     texts.Text(ChooseFolderButton->GetLabel());
+  const auto quarantine = QuarantineButton
+      ? InspectKnownOwnerCallback<ApplicationScheduleQuarantineTerrainAction>(
+          QuarantineButton->OnClick, application, StlSourceStorage::SupportedProfile())
+      : decltype(back){};
+  if (QuarantineButton)
+    texts.Text(QuarantineButton->GetLabel());
   const bool choose_supported = !ChooseFolderButton || choose.supported;
-  out.callback_present = {retry.present, back.present, choose.present};
-  out.callback_supported = {retry.supported, back.supported, choose_supported};
-  out.callback_bytes = retry.requests + back.requests + choose.requests;
+  const bool quarantine_supported = !QuarantineButton || quarantine.supported;
+  out.callback_present = {retry.present, back.present, choose.present, quarantine.present};
+  out.callback_supported = {retry.supported, back.supported, choose_supported, quarantine_supported};
+  out.callback_bytes = retry.requests + back.requests + choose.requests + quarantine.requests;
   out.children_bytes = slots.bytes.requested;
   out.text_bytes = texts.bytes.requested;
   for (const auto amount : {out.screen_bytes, out.widget_bytes, out.children_bytes,
@@ -170,7 +182,7 @@ WorldProgressScreenStorage UWorldProgressScreen::InspectOwnedStorage(
     total.Add(amount);
   out.requested = total.bytes.requested;
   out.supported = slots.bytes.supported && texts.bytes.supported && total.bytes.supported &&
-                  retry.supported && back.supported && choose_supported;
+                  retry.supported && back.supported && choose_supported && quarantine_supported;
   return out;
 }
 
@@ -235,10 +247,12 @@ void UWorldProgressScreen::LayoutCentered()
 void UWorldProgressScreen::ApplySnapshot(const ProgressSnapshot &snapshot)
 {
   const bool failed = !snapshot.active && !snapshot.succeeded;
+  const bool load_failed = failed && snapshot.kind == WorldOperationKind::Load;
   FailureMessage = failed ? snapshot.errorMessage : std::string{};
   if (TitleLabel)
   {
-    TitleLabel->SetText(failed ? "Save failed" : TitleForKind(snapshot.kind));
+    TitleLabel->SetText(load_failed ? Tr("World could not be opened")
+                         : failed ? Tr("Save failed") : Tr(TitleForKind(snapshot.kind)));
   }
   if (PhaseLabel)
   {
@@ -247,7 +261,7 @@ void UWorldProgressScreen::ApplySnapshot(const ProgressSnapshot &snapshot)
   if (SubstageLabel)
   {
     // Structured counters from the snapshot - no message-string parsing.
-    SubstageLabel->SetText(failed ? "Your changes are still in memory."
+    SubstageLabel->SetText(load_failed ? " " : failed ? Tr("Your changes are still in memory.")
                            : snapshot.subTotal > 0
                                ? std::to_string(std::max(0, snapshot.subDone)) +
                                      "/" + std::to_string(snapshot.subTotal)
@@ -270,12 +284,13 @@ void UWorldProgressScreen::ApplySnapshot(const ProgressSnapshot &snapshot)
 
 void UWorldProgressScreen::SetFailureActions(std::function<void()> retry,
                                              std::function<void()> back,
-                                             std::function<void()> choose_folder)
+                                             std::function<void()> choose_folder,
+                                             std::function<void()> quarantine_terrain)
 {
   if (RetryButton)
   {
+    RetryButton->SetVisible(bool(retry));
     RetryButton->SetOnClick(std::move(retry));
-    RetryButton->SetVisible(true);
   }
   if (BackButton)
   {
@@ -284,7 +299,7 @@ void UWorldProgressScreen::SetFailureActions(std::function<void()> retry,
   }
   if (choose_folder && !ChooseFolderButton)
   {
-    auto button = std::make_unique<UGuiButton>(&Context->GetTheme(), "Choose save folder");
+    auto button = std::make_unique<UGuiButton>(&Context->GetTheme(), Tr("Choose save folder"));
     auto *alias = button.get();
     Root->GetChildren().front()->AddChild(std::move(button));
     ChooseFolderButton = alias;
@@ -293,6 +308,19 @@ void UWorldProgressScreen::SetFailureActions(std::function<void()> retry,
   {
     ChooseFolderButton->SetVisible(bool(choose_folder));
     ChooseFolderButton->SetOnClick(std::move(choose_folder));
+  }
+  if (quarantine_terrain && !QuarantineButton)
+  {
+    auto button = std::make_unique<UGuiButton>(&Context->GetTheme(),
+                                               Tr("Quarantine damaged area and save"));
+    auto *alias = button.get();
+    Root->GetChildren().front()->AddChild(std::move(button));
+    QuarantineButton = alias;
+  }
+  if (QuarantineButton)
+  {
+    QuarantineButton->SetVisible(bool(quarantine_terrain));
+    QuarantineButton->SetOnClick(std::move(quarantine_terrain));
   }
   LayoutCentered();
 }

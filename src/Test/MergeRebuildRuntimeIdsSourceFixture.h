@@ -60,7 +60,7 @@ inline Scene Prepare(const fs::path &root,int mode)
   if(mode==4||mode==5||mode==6)
   {
     s.runtime=mode==4?2:1;s.published=mode==5?0:s.runtime;
-    for(size_t i=0;i<s.runtime;++i){BlockDefinition d;d.Name=Name(mode==5?0:100+i);d.DisplayName=std::string(32,'d');d.Types={std::string(24,'t')};d.DigGroups.emplace(std::string(24,'g'),1.f);
+    for(size_t i=0;i<s.runtime;++i){BlockDefinition d;d.Name=Name(mode==5?0:100+i);d.DisplayName=std::string(32,'d');d.Types={std::string(24,'t')};d.DigGroups.emplace(std::string(24,'g'),1);
       std::array<std::string,6> stems;stems.fill(Stem());s.owner->RegisterRuntimeBlock(d,stems);if(mode!=5)s.expected.emplace_back(d.Name,0);}
   }
   s.rows=packCount+s.published;

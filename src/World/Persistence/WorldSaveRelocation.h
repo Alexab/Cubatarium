@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Core/Memory/StlSourceStorage.h"
+#include "World/IO/AtomicWorldFile.h"
 #include "WorldGen/Core/CatalogFilesystemSourceEnvelope.h"
 #include <algorithm>
 #include <array>
@@ -111,6 +112,9 @@ public:
         if (!fs::copy_file(path, target) || !SameFileContents(path, target))
           throw fs::filesystem_error("Copied world file could not be verified", path, target,
                                      std::make_error_code(std::errc::io_error));
+        // The source is retired after publication: copies must be on disk.
+        if (const auto error = atomic_world_file_detail::FlushFileData(target))
+          throw fs::filesystem_error("Copied world file could not be flushed", target, error);
       }
       else
       {

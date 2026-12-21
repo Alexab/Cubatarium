@@ -10,17 +10,20 @@
 #include <limits>
 namespace cutum
 {
+bool UGreedyVertexPool::SyncRequested()
+{
+  // Opt-in only: per-batch fence waits made wall≈2s (<1 FPS) on full pool
+  // rewrite. CUBATARIUM_POOL_SYNC=1 → wait once in Reserve before bump reset.
+  static const bool sync = [] {
+    const char *env = std::getenv("CUBATARIUM_POOL_SYNC");
+    return env && env[0] == '1';
+  }();
+  return sync;
+}
 namespace
 {
 constexpr unsigned int kArrayBuffer = GL_ARRAY_BUFFER;
 constexpr unsigned int kElementArrayBuffer = GL_ELEMENT_ARRAY_BUFFER;
-bool PoolSyncRequested()
-{
-  // Opt-in only: per-batch fence waits made wall≈2s (<1 FPS) on full pool
-  // rewrite. CUBATARIUM_POOL_SYNC=1 → wait once in Reserve before bump reset.
-  const char *env = std::getenv("CUBATARIUM_POOL_SYNC");
-  return env && env[0] == '1';
-}
 enum class PoolFencePoll : uint8_t
 {
   Signaled = 0,
@@ -409,15 +412,28 @@ UGreedyVertexPool::Allocate(const GreedyMeshBatch &batch)
   const size_t index_bytes = alloc.indexCount * sizeof(uint32_t);
   if (!TryAllocateFromFreeList(vertex_bytes, index_bytes, alloc))
   {
+    if (vertex_bytes > (std::numeric_limits<size_t>::max)() - VertexUsedBytes ||
+        index_bytes > (std::numeric_limits<size_t>::max)() - IndexUsedBytes)
+      return {};
     const size_t needed_vertex = VertexUsedBytes + vertex_bytes;
     const size_t needed_index = IndexUsedBytes + index_bytes;
     if (needed_vertex > VertexCapacityBytes ||
         needed_index > IndexCapacityBytes)
     {
-      if (!EnsureCapacity(needed_vertex, needed_index))
-      {
-        return GreedyGpuPoolAllocation{};
-      }
+      // Only speculative growth for transparent appends. Explicit reserves
+      // retain their exact size contract. Near a limit, request just the
+      // required space instead of refusing an otherwise admissible draw.
+      const auto target = [&](size_t used, size_t capacity) {
+        if (!batch.Transparent || used <= capacity ||
+            capacity > (std::numeric_limits<size_t>::max)() - capacity / 2)
+          return used;
+        return (std::max)(used, capacity + capacity / 2);
+      };
+      const size_t v = target(needed_vertex, VertexCapacityBytes);
+      const size_t i = target(needed_index, IndexCapacityBytes);
+      const bool extra = v != needed_vertex || i != needed_index;
+      if (!(extra && EnsureCapacity(v, i)) && !EnsureCapacity(needed_vertex, needed_index))
+        return {};
     }
     alloc.vertexByteOffset = VertexUsedBytes;
     alloc.indexByteOffset = IndexUsedBytes;
@@ -530,7 +546,7 @@ void UGreedyVertexPool::SignalDrawComplete()
 void UGreedyVertexPool::SignalUploadComplete()
 {
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
-  if (!PoolSyncRequested())
+  if (!SyncRequested())
   {
     return;
   }

@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Render/Pipeline/GreedyTransparentSort.h"
 #include "Render/Mesh/GreedyMeshBatch.h"
 #include "Blocks/BlockDefinitionStorage.h"
@@ -13,16 +14,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 } // namespace
 
@@ -86,9 +78,9 @@ int main()
   Expect(batches.front().vertices.front().px == 1.2f,
          "same material in one band draws farther geometry first");
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << "greedy_transparent_sort_test: " << gFails << " failures\n";
+    std::cerr << "greedy_transparent_sort_test: " << Expect.failures << " failures\n";
     return 1;
   }
   std::cout << "greedy_transparent_sort_test: ok\n";

@@ -19,8 +19,18 @@ automatically. The executable is bin\Cubatarium.exe. The setup file is
 packaging/windows/installer/Cubatarium-<version>.exe. Use -StageOnly for
 validation without compilation or -Gui to build manually in Actual Installer.
 
-Build from a clean Git tree. The numeric part of the generated version must
-match AppVersion in Cubatarium.aip. The staging script verifies static linkage,
+Build from a clean Git tree. CMake uses the upcoming project version when
+it is newer than the latest reachable release tag. The application and its
+Windows file properties keep the branch and commit until the release is tagged.
+Match AppVersion in Cubatarium.aip to the CMake project version. Use the same
+publisher and copyright from LICENSE in the installer and the application.
+Run `python -B packaging/windows/installer/stage.py --check-config` to check
+these settings. The local installer is unsigned. The command-line build
+checks the Windows file properties of the resulting setup file and fills in
+generic installer defaults before any signing step. For a GUI build, check
+the setup file properties and run `python -B packaging/windows/installer/stamp_setup.py`
+if they still show the default company. This script requires an unsigned
+Actual Installer 10.7 output and preserves the payload bytes and offset. The staging script verifies static linkage,
 copies tracked shaders, objects,
 models, content, fonts and resource packs, rejects LFS pointers, adds the
 default configuration, icon, license and third-party notices, then runs

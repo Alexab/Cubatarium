@@ -28,6 +28,11 @@ struct GpuGreedyEmitState
   GLuint GreedyProgram{0};
   GLuint EmitProgram{0};
   GLuint PackedEmitProgram{0};
+  // Rebuilt on each successful program link and cleared with this state.
+  GLint MaskVolumeLocation{-1}, MaskSideLocation{-1}, MaskPadLocation{-1};
+  GLint GreedyBakedLightLocation{-1}, GreedySideLocation{-1}, GreedyLightPadLocation{-1};
+  GLint EmitNumRectsLocation{-1}, EmitChunkCoordLocation{-1}, EmitSideLocation{-1};
+  GLint PackedEmitNumRectsLocation{-1}, PackedEmitLightPreviewLocation{-1};
   GLuint OccSsbo{0};
   GLuint MaskSsbo{0};
   GLuint BlocksSsbo{0};

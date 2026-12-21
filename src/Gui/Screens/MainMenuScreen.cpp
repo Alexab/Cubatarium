@@ -129,26 +129,26 @@ void UMainMenuScreen::Build(UGuiContext &ctx)
 
   const bool resume = Actions && Actions->HasPausedSession();
   auto primary = std::make_unique<UGuiButton>(
-      &theme, resume ? "Resume" : "Load Last World");
+      &theme, resume ? Tr("Resume") : Tr("Load Last World"));
   primary->SetOnClick(PrimaryAction{this, resume});
 
-  auto loadWorld = std::make_unique<UGuiButton>(&theme, "Load World");
+  auto loadWorld = std::make_unique<UGuiButton>(&theme, Tr("Load World"));
   loadWorld->SetOnClick(MenuAction<&IUGuiGameActions::OpenLoadWorld>{this});
 
   std::unique_ptr<UGuiButton> worldSettings;
   if (resume)
   {
-    worldSettings = std::make_unique<UGuiButton>(&theme, "World settings");
+    worldSettings = std::make_unique<UGuiButton>(&theme, Tr("World settings"));
     worldSettings->SetOnClick(MenuAction<&IUGuiGameActions::OpenWorldSettings>{this});
   }
 
-  auto newWorld = std::make_unique<UGuiButton>(&theme, "New World");
+  auto newWorld = std::make_unique<UGuiButton>(&theme, Tr("New World"));
   newWorld->SetOnClick(MenuAction<&IUGuiGameActions::OpenNewWorld>{this});
 
-  auto settings = std::make_unique<UGuiButton>(&theme, "Settings");
+  auto settings = std::make_unique<UGuiButton>(&theme, Tr("Settings"));
   settings->SetOnClick(MenuAction<&IUGuiGameActions::OpenSettings>{this});
 
-  auto quit = std::make_unique<UGuiButton>(&theme, "Quit");
+  auto quit = std::make_unique<UGuiButton>(&theme, Tr("Quit"));
   quit->SetOnClick(QuitDialogAction<true>{this});
 
   std::vector<UGuiButton *> buttons;
@@ -177,17 +177,17 @@ void UMainMenuScreen::Build(UGuiContext &ctx)
   auto *dialog_panel = quitDialog.get();
 
   auto quitMessage =
-      std::make_unique<UGuiLabel>(&theme, "Exit the application?");
+      std::make_unique<UGuiLabel>(&theme, Tr("Exit the application?"));
   quitMessage->SetTextAlign(GuiTextAlign::Center);
   quitMessage->SetVisible(false);
   auto *quit_label = quitMessage.get();
 
-  auto quitYes = std::make_unique<UGuiButton>(&theme, "Yes");
+  auto quitYes = std::make_unique<UGuiButton>(&theme, Tr("Yes"));
   quitYes->SetVisible(false);
   quitYes->SetOnClick(MenuAction<&IUGuiGameActions::QuitApplication>{this});
   auto *yes_button = quitYes.get();
 
-  auto quitNo = std::make_unique<UGuiButton>(&theme, "No");
+  auto quitNo = std::make_unique<UGuiButton>(&theme, Tr("No"));
   quitNo->SetVisible(false);
   quitNo->SetOnClick(QuitDialogAction<false>{this});
   auto *no_button = quitNo.get();

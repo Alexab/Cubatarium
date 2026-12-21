@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "World/Chunks/Chunk.h"
@@ -13,14 +14,7 @@
 #include <unordered_map>
 #include <vector>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "fluid_chunk_io_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"fluid_chunk_io_test"};
 
 static std::shared_ptr<cutum::UBlockDefinitionStorage> MakeDefinitions()
 {

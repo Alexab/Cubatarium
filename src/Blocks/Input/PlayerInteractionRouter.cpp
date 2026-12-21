@@ -4,6 +4,7 @@
 #include "Game/WorldGameMode.h"
 #include "Items/ItemToolInfluenceProvider.h"
 #include "World/Core/World.h"
+#include "World/Interaction/InteractionReach.h"
 #include "World/Raycast/BlockRaycast.h"
 #include <algorithm>
 #include <cmath>
@@ -19,8 +20,7 @@ float PlayerInteractionRouter::MeleePickReachBlocks()
 
 bool PlayerInteractionRouter::TryRouteMeleeFromView(UWorld &world,
                                                     UCreature &controlled,
-                                                    const glm::vec3 &eye,
-                                                    const glm::vec3 &front)
+                                                    const PlayerAimRay &ray)
 {
   if (world.GetGameMode() != WorldGameMode::Survival &&
       world.GetGameMode() != WorldGameMode::Creative)
@@ -33,8 +33,7 @@ bool PlayerInteractionRouter::TryRouteMeleeFromView(UWorld &world,
   InfluenceCapability cap;
   UItemToolInfluenceProvider provider(world.GetItemDefinitionStorage());
   provider.TryGetCapability(controlled, InfluenceChannel::Melee, cap);
-  const auto target =
-      world.PickCreatureByView(eye, front, cap.RangeBlocks + .35f);
+  const auto target = world.PickAimCreature(ray, cap.RangeBlocks + .35f);
   if (!target || *target == controlled.GetId())
   {
     return false;

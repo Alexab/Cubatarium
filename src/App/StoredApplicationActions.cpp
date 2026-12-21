@@ -24,6 +24,14 @@ void ApplicationScheduleChooseSaveFolderAction::operator()() const
 {
   owner->ScheduleDeferredMenuAction(ApplicationChooseSaveFolderAction{owner});
 }
+void ApplicationQuarantineTerrainAction::operator()() const
+{
+  owner->QuarantineUnreadableTerrainAndSave();
+}
+void ApplicationScheduleQuarantineTerrainAction::operator()() const
+{
+  owner->ScheduleDeferredMenuAction(ApplicationQuarantineTerrainAction{owner});
+}
 void ApplicationShutdownCompleteAction::operator()()const {
   if(owner->GameSession)owner->GameSession->SaveCommandHistory();
   if(owner->Core)owner->Core->SaveConfigFile();

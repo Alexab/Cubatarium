@@ -1,0 +1,47 @@
+{
+  "schema": "cubatarium.fixture_worlds.v1",
+  "note": "Pinned gate worlds. world_fingerprint uses tools/engine_smoke_run.py:world_fingerprint over the extracted world directory. Use with: python -B tools/engine_smoke_run.py --world <world> --world-archive tests/fixtures/worlds/<archive> ...",
+  "worlds": [
+    {
+      "world": "World_261",
+      "archive": "World_261.zip",
+      "archive_sha256": "2e3eb5a7f04c593fd535963420cbd424ba00ac0b3277c28a02ebc34c797875d9",
+      "world_fingerprint": "820e89c6c84294655a4f38b0abdc009439799e81edbe8d629c2c11fbfe3fee75",
+      "files": 1554,
+      "bytes": 21568042,
+      "seed": 3940561794,
+      "generator": "overworld",
+      "role": "Release acceptance reference for 0.0.4.2 (R1-R8 routes: play, fast, shore, floor-light, cycles, water GPU/CPU, saves).",
+      "source": "user@10.245.1.14:C:/Projects/Cubatarium/bin/worlds/World_261.zip, verified 2026-12-19 equal to the World_261 directory and to the release record docs/streaming/WINDOWS_0_0_4_2_2026_12_17.json"
+    },
+    {
+      "world": "Gate_Hills",
+      "seed": 7,
+      "generator": "overworld",
+      "role": "Rolling terrain and caves",
+      "block_fingerprint": "f2196537b314c269f442714c8f0f8e716bb347554c081c4aa0e05c23bc7b92eb",
+      "generation_change": {
+        "from": "f2196537b314c269f442714c8f0f8e716bb347554c081c4aa0e05c23bc7b92eb",
+        "to": "293ac2820a2eea2d3faf163e4ee6f2cc72a9666b2a85da81baf0eeb5f9e769b0",
+        "reason": "Seal gaps directly below elevated rivers without flooding lower shores above sea level. Keep the original flooded archive for streaming regression tests."
+      },
+      "archive": "Gate_Hills.zip",
+      "archive_sha256": "f784ad928eb7d8f11c722d2117813417a4eb0de1d3eb028eec94b86e6099f2fd",
+      "world_fingerprint": "d90246e9e26b76e882c8a1dfbc283b7648aab4f3d945917bce6d89f7346f93d3",
+      "files": 1614,
+      "bytes": 12409636
+    },
+    {
+      "world": "Gate_Shore",
+      "seed": 20261020,
+      "generator": "overworld",
+      "role": "Coast and sea",
+      "block_fingerprint": "ef38df2906d7b0751e0e28a41f950647afd4af848f3f7640768f290e702a79f0",
+      "archive": "Gate_Shore.zip",
+      "archive_sha256": "204bc44dc02d43498573f066c2781534d185a313855d29d90e2a70c102286def",
+      "world_fingerprint": "079720d62190196554a2540e57b9515d2c862f5b01e4a8101a95f319cfb77258",
+      "files": 1577,
+      "bytes": 12027804
+    }
+  ]
+}

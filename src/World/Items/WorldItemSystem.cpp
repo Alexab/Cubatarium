@@ -21,6 +21,7 @@
 #include "Items/ToolCapabilities.h"
 #include "Render/Engine/CreatureLightCache.h"
 #include "World/Core/World.h"
+#include "World/Interaction/InteractionReach.h"
 #include "World/Diagnostics/JobStageTrace.h"
 #include "World/Lighting/IULightingPipeline.h"
 #include "World/Lighting/LightUtil.h"
@@ -69,6 +70,7 @@ nlohmann::json SerializePhysicalBody(const WorldItem &i)
       {"flying", i.flying},
       {"arrow", i.arrow},
       {"damage", i.damage},
+      {"impact_speed_scale", i.impactSpeedScale},
       {"domain",
        i.domain == InventoryDomain::Creative ? "creative" : "survival"},
       {"action_domain",
@@ -76,6 +78,30 @@ nlohmann::json SerializePhysicalBody(const WorldItem &i)
       {"carrier_domain",
        i.CarrierDomain == InventoryDomain::Creative ? "creative" : "survival"},
       {"pickup_separated", i.pickupSeparated}};
+}
+/// Player-facing name for pickup messages: definition display name, else
+/// the id with underscores as spaces (internal ids used to leak into the HUD).
+std::string PickupDisplayName(UWorld &world, const InventoryEntryRef &stack)
+{
+  if (stack.kind == InventoryEntryKind::Item)
+  {
+    if (const auto *defs = world.GetItemDefinitionStorage())
+      if (const auto *def = defs->Get(stack.Id); def && !def->DisplayName.empty())
+        return def->DisplayName;
+  }
+  else if (stack.kind == InventoryEntryKind::Block)
+  {
+    const auto &registry = world.GetBlockRegistry();
+    if (const auto *blocks = registry.GetDefinitions())
+      if (const auto *def = blocks->GetById(registry.GetIdByTypeName(stack.Id));
+          def && !def->DisplayName.empty())
+        return def->DisplayName;
+  }
+  std::string name = stack.Id;
+  for (char &c : name)
+    if (c == '_')
+      c = ' ';
+  return name;
 }
 } // namespace
 UWorldItemSystem &UWorldItemSystem::Instance()
@@ -459,6 +485,27 @@ UWorldItemSystem::Hit UWorldItemSystem::Sweep(UWorld &world, glm::vec3 p,
 bool UWorldItemSystem::Grab(UWorld &world, UCreature &actor, glm::vec3 eye,
                             glm::vec3 direction, std::string &reason)
 {
+  const float len = glm::length(direction);
+  if (!std::isfinite(len) || len < 1e-5f)
+  {
+    reason = "No physical target in reach";
+    return false;
+  }
+  PlayerAimRay ray;
+  ray.Origin = eye;
+  ray.Dir = direction / len;
+  ray.Eye = eye;
+  return Grab(world, actor, ray, reason);
+}
+bool UWorldItemSystem::Grab(UWorld &world, UCreature &actor,
+                            const PlayerAimRay &ray, std::string &reason)
+{
+  const glm::vec3 eye = ray.Eye;
+  const glm::vec3 direction = ray.Dir;
+  const float reach = InteractionReach::GrabReach();
+  float alongBegin = 0.f, alongEnd = 0.f;
+  const bool rayInReach =
+      InteractionReach::AimRayReachInterval(ray, reach, alongBegin, alongEnd);
   if (HasCargo(actor.GetId()))
     return Release(world, actor, direction, true);
   if (!ReserveDrops(1))
@@ -481,7 +528,7 @@ bool UWorldItemSystem::Grab(UWorld &world, UCreature &actor, glm::vec3 eye,
     reason = "Cannot grab while carried";
     return false;
   }
-  const auto id = world.PickCreatureByView(eye, direction, 2.6f);
+  const auto id = world.PickAimCreature(ray, reach);
   if (id && *id != actor.GetId())
   {
     auto *target = world.GetCreature(*id);
@@ -523,11 +570,13 @@ bool UWorldItemSystem::Grab(UWorld &world, UCreature &actor, glm::vec3 eye,
   }
   if (Items.size() < 512)
   {
-    for (auto it = Dormant.begin(); it != Dormant.end(); ++it)
+    for (auto it = Dormant.begin(); it != Dormant.end() && rayInReach; ++it)
     {
-      auto d = it->position - eye;
+      auto d = it->position - ray.Origin;
       auto along = glm::dot(d, direction);
-      if (along > 0 && along < 2.6f && glm::length(d - direction * along) < .6f)
+      if (along >= alongBegin && along <= alongEnd &&
+          glm::length(d - direction * along) < .6f &&
+          InteractionReach::IsPointInReach(eye, it->position, reach))
       {
         Items.push_back(std::move(*it));
         Dormant.erase(it);
@@ -536,14 +585,15 @@ bool UWorldItemSystem::Grab(UWorld &world, UCreature &actor, glm::vec3 eye,
     }
   }
   WorldItem *nearest = nullptr;
-  float closest = 2.6f;
+  float closest = alongEnd;
   for (auto &i : Items)
-    if (!i.creatureId && !i.carrierId)
+    if (rayInReach && !i.creatureId && !i.carrierId)
     {
-      auto d = i.position - eye;
+      auto d = i.position - ray.Origin;
       float along = glm::dot(d, direction);
-      if (along > 0 && along < closest &&
-          glm::length(d - direction * along) < .6f)
+      if (along >= alongBegin && along < closest &&
+          glm::length(d - direction * along) < .6f &&
+          InteractionReach::IsPointInReach(eye, i.position, reach))
       {
         nearest = &i;
         closest = along;
@@ -730,13 +780,16 @@ bool UWorldItemSystem::Release(UWorld &world, UCreature &actor,
       i.ActionDomain = DomainForMode(world.GetGameMode());
       if (i.creatureId)
         i.domain = DomainForMode(world.GetGameMode());
-      float speed =
-          gentle
-              ? 0
-              : ThrowSpeed(
-                    i.physical,
-                    StatusEffectSystem::GetEffectiveAttributes(actor).strength,
-                    i.charge, actor.GetCollisionSize().y);
+      const ThrowTuning &tuning = GetThrowTuning();
+      const int strength =
+          StatusEffectSystem::GetEffectiveAttributes(actor).strength;
+      float speed = gentle ? 0
+                           : ThrowSpeed(i.physical, strength, i.charge,
+                                        actor.GetCollisionSize().y, tuning);
+      const float legacySpeed =
+          gentle ? 0
+                 : LegacyThrowSpeed(i.physical, strength, i.charge,
+                                    actor.GetCollisionSize().y);
       i.charge = 0;
       if (gentle)
       {
@@ -763,7 +816,23 @@ bool UWorldItemSystem::Release(UWorld &world, UCreature &actor,
       i.carrierId = 0;
       i.throwerId = actor.GetId();
       i.pickupSeparated = false;
-      i.velocity = direction * speed;
+      // Slight loft so a level aim still carries, plus part of a running
+      // thrower's horizontal velocity.
+      i.velocity = LoftThrowDirection(direction, tuning.LoftDegrees) * speed;
+      if (speed > 0.f)
+      {
+        glm::vec3 run = actor.GetLocomotionFacts().actualVelocity;
+        run.y = 0.f;
+        if (std::isfinite(run.x) && std::isfinite(run.z))
+          i.velocity += run * tuning.RunnerCarry;
+      }
+      // Impact damage keeps the legacy throw's strength (no damage growth
+      // from the longer throw).
+      const float launch = glm::length(i.velocity);
+      i.impactSpeedScale =
+          tuning.NormalizeImpactDamage && launch > 1e-3f && legacySpeed > 0.f
+              ? std::min(1.f, legacySpeed / launch)
+              : 1.f;
       i.flying = true;
       i.age = 0;
       i.heldTime = 0;
@@ -860,6 +929,7 @@ void UWorldItemSystem::Settle(UWorld &world, WorldItem &i)
 {
   i.velocity = {};
   i.flying = false;
+  i.impactSpeedScale = 1.f;
   if (i.creatureId)
     if (auto *c = world.GetCreature(i.creatureId))
     {
@@ -960,7 +1030,8 @@ void UWorldItemSystem::Step(UWorld &world, float dt)
         CancelCharge(*holder);
       i.heldTime += dt;
       if (i.charge > 0)
-        i.charge = std::min(1.f, i.charge + dt / 1.1f);
+        i.charge =
+            std::min(1.f, i.charge + dt / GetThrowTuning().ChargeSeconds);
       holder->ThrowCharge = i.charge;
       if (world.GetGameMode() == WorldGameMode::Survival)
         holder->GetVitals().fatigue =
@@ -1007,8 +1078,9 @@ void UWorldItemSystem::Step(UWorld &world, float dt)
     else if (i.flying || !i.creatureId)
     {
       const auto half = i.physical.size * .5f;
+      const float gravity = FlightGravity(i);
       const auto delta =
-          i.velocity * dt + glm::vec3(0, .5f * Gravity * dt * dt, 0);
+          i.velocity * dt + glm::vec3(0, .5f * gravity * dt * dt, 0);
       uint64_t excluded = i.age < .25f ? i.throwerId : 0;
       if (auto *owner = world.GetCreature(i.throwerId);
           owner && glm::dot(i.position - owner->GetCollisionVolume().center,
@@ -1019,7 +1091,7 @@ void UWorldItemSystem::Step(UWorld &world, float dt)
       if (!hit.ready)
         continue;
       i.position += delta * std::max(0.f, hit.time - .001f);
-      i.velocity.y += Gravity * dt;
+      i.velocity.y += gravity * dt;
       if (hit.found)
       {
         float normalSpeed = std::max(0.f, -glm::dot(i.velocity, hit.normal));
@@ -1035,16 +1107,17 @@ void UWorldItemSystem::Step(UWorld &world, float dt)
             float m = Profile(world, *other).mass;
             mass = mass * m / (mass + m);
           }
+        const float impactSpeed = normalSpeed * i.impactSpeedScale;
         float damage =
             i.arrow ? i.damage
-                    : ImpactDamage(mass, normalSpeed, i.physical.hardness);
+                    : ImpactDamage(mass, impactSpeed, i.physical.hardness);
         auto sourcePos = i.position + hit.normal * .01f;
         if (hit.creature)
           InfluenceApplier::ApplyImpact(world, hit.creature, i.throwerId,
                                         damage, sourcePos, i.ActionDomain);
         if (i.creatureId)
           InfluenceApplier::ApplyImpact(
-              world, i.creatureId, i.throwerId, ImpactDamage(mass, normalSpeed),
+              world, i.creatureId, i.throwerId, ImpactDamage(mass, impactSpeed),
               i.position - hit.normal, i.ActionDomain);
         i.lastContact = hit.creature;
         i.contactCooldown = .25f;
@@ -1097,7 +1170,8 @@ void UWorldItemSystem::Step(UWorld &world, float dt)
       auto accepted = inv.Insert(i.stack);
       Feedback =
           accepted.transferred
-              ? "+" + std::to_string(accepted.transferred) + " " + i.stack.Id
+              ? "+" + std::to_string(accepted.transferred) + " " +
+                    PickupDisplayName(world, i.stack)
               : "Backpack full: item remains in world";
       FeedbackTime = 2.f;
       if (accepted.transferred)
@@ -1169,7 +1243,8 @@ void UWorldItemSystem::Tick(UWorld &world, float dt)
       auto accepted = actor->GetInventory().Insert(it->stack);
       Feedback =
           accepted.transferred
-              ? "+" + std::to_string(accepted.transferred) + " " + it->stack.Id
+              ? "+" + std::to_string(accepted.transferred) + " " +
+                    PickupDisplayName(world, it->stack)
               : "Backpack full: item remains in world";
       FeedbackTime = 2.f;
       if (accepted.transferred)
@@ -1284,7 +1359,7 @@ void UWorldItemSystem::ForEachRenderItemMotion(
     for (const auto &item : *list)
       if (!item.creatureId)
         visit(item.position, item.velocity,
-              item.flying && !item.carrierId ? Gravity : 0);
+              item.flying && !item.carrierId ? FlightGravity(item) : 0);
 }
 
 WorldItemDrawLight UWorldItemSystem::RequestDrawLight(UWorld &world,
@@ -1551,6 +1626,8 @@ void UWorldItemSystem::Deserialize(const nlohmann::json &root)
       i.flying = j.value("flying", false);
       i.arrow = j.value("arrow", false);
       i.damage = j.value("damage", 0.f);
+      i.impactSpeedScale =
+          std::clamp(j.value("impact_speed_scale", 1.f), 0.f, 1.f);
       i.domain = j.value("domain", j.value("creative_copy", false)
                                        ? std::string("creative")
                                        : std::string("survival")) == "creative"

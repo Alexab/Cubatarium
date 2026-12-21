@@ -12,7 +12,9 @@
 #include "World/Math/BlockTypes.h"
 #include "World/Math/WorldVerticalProfile.h"
 #include "World/Streaming/WorkToken.h"
+#include <algorithm>
 #include <array>
+#include <chrono>
 #include <cstdint>
 #include <cstring>
 #include <glm/glm.hpp>
@@ -32,6 +34,34 @@ struct RelightTransportTotals
 RelightTransportTotals ReadRelightTransportTotals() noexcept;
 class UBlockWorld;
 
+// Timing belongs to this exact request chain. It is not part of the input
+// domain, its content certificate or the equivalence of two requests.
+struct RelightRetryTiming
+{
+  using Clock = std::chrono::steady_clock;
+  static constexpr uint8_t InlineAfter = 3;
+  Clock::time_point not_before{};
+  float last_compute_ms{0};
+  uint8_t stale_reads{0};
+
+  void RejectReadSet(Clock::time_point now) noexcept
+  {
+    if (stale_reads < UINT8_MAX) ++stale_reads;
+    // One immediate recapture, then yield to writers for 16, 32 or 64 ms.
+    const int delay = stale_reads == 1 ? 0 : stale_reads == 2 ? 16 :
+                      stale_reads == 3 ? 32 : 64;
+    not_before = now + std::chrono::milliseconds(delay);
+  }
+
+  bool FitsInline(Clock::time_point now, Clock::time_point deadline) const noexcept
+  {
+    // Recheck after capture. Allow for runtime variation and publication.
+    return stale_reads >= InlineAfter && now >= not_before && last_compute_ms > 0 &&
+           deadline > now && std::chrono::duration<double, std::milli>(deadline - now).count()
+               >= (std::max)(0.5, 1.5 * last_compute_ms + 0.25);
+  }
+};
+
 struct RelightJobSpec
 {
   void AddBackingStorage(StlSourceStorage &out) const noexcept
@@ -47,6 +77,7 @@ struct RelightJobSpec
   bool include_skylight{true};
   int frontier_iterations{2};
   uint64_t job_id{0};
+  RelightRetryTiming retry_timing;
   /// False while more Y-bands remain for this column (SoftDefer keeps Pending).
   bool finalize_pending_gate{true};
   /// Renderer-rejected exact slice may remesh before the column gate finalizes.

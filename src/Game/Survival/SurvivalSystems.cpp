@@ -4,6 +4,7 @@
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ToolCapabilities.h"
 #include "World/Core/World.h"
+#include "World/Interaction/InteractionReach.h"
 #include "World/Items/WorldItemSystem.h"
 #include "World/Math/GridMath.h"
 #include "World/Physics/CollisionReadiness.h"
@@ -58,6 +59,20 @@ bool USurvivalSystems::NearStation(UWorld &w, glm::vec3 position,
 bool USurvivalSystems::Use(UWorld &w, UCreature &actor, glm::vec3 eye,
                            glm::vec3 dir, std::string &reason)
 {
+  const float len = glm::length(dir);
+  if (!(len > 1.0e-6f))
+    return false;
+  PlayerAimRay ray;
+  ray.Origin = eye;
+  ray.Dir = dir / len;
+  ray.Eye = eye;
+  return Use(w, actor, ray, reason);
+}
+bool USurvivalSystems::Use(UWorld &w, UCreature &actor,
+                           const PlayerAimRay &ray, std::string &reason)
+{
+  const glm::vec3 eye = ray.Eye;
+  const float reach = w.GetPlayerToolReach();
   auto &inv = actor.GetInventory();
   auto *e = inv.GetActiveEntryRef();
   if (!e || e->kind != InventoryEntryKind::Item)
@@ -74,17 +89,20 @@ bool USurvivalSystems::Use(UWorld &w, UCreature &actor, glm::vec3 eye,
     reason = "Item is broken";
     return true;
   }
-  auto hit = RaycastSolidBlocks(w.GetBlockWorld(), w.GetBlockRegistry(), eye,
-                                dir, 4.f, BlockRaycastTargetMode::Pointable);
+  auto hit = w.RaycastAimBlock(ray, reach, BlockRaycastTargetMode::Pointable);
   if (action == "container")
   {
     // Stop at the first opaque node: a water source behind a wall is
     // unreachable.
     std::optional<glm::ivec3> water;
-    float limit = hit ? hit->distance : 4.f;
+    float limit = hit ? hit->distance
+                      : InteractionReach::AimRayCastDistance(ray, reach);
     for (float t = 0; t <= limit; t += .05f)
     {
-      auto p = WorldPosToBlock(eye + dir * t);
+      const glm::vec3 point = InteractionReach::PointAlong(ray, t);
+      if (!InteractionReach::IsPointInReach(eye, point, reach))
+        continue;
+      auto p = WorldPosToBlock(point);
       if (Water(w, p))
       {
         water = p;
@@ -142,7 +160,7 @@ bool USurvivalSystems::Use(UWorld &w, UCreature &actor, glm::vec3 eye,
   }
   if (action == "shear")
   {
-    auto target = w.PickCreatureByView(eye, dir, 3.f);
+    auto target = w.PickAimCreature(ray, reach);
     if (target)
     {
       auto *c = w.GetCreature(*target);

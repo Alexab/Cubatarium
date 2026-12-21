@@ -1,6 +1,9 @@
+#include "Test/TestSupport.h"
 #include "World/Streaming/MissProbeHold.h"
+#include "World/Streaming/VisualCacheChanges.h"
 #include "Render/Camera/GpuPassRefreshPolicy.h"
 #include "World/Diagnostics/EnterLitDiagnostics.h"
+#include "World/Diagnostics/MeshRadiusDiagnostics.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "World/Mesh/Contracts/MeshApplyPolicy.h"
 #include "World/Streaming/AntiFlickerPolicy.h"
@@ -25,6 +28,7 @@
 #include "World/Streaming/SoftDeferEmptyPolicy.h"
 #include "World/Streaming/SoftDeferFramePolicy.h"
 #include "World/Streaming/StreamIngressPolicy.h"
+#include "World/Streaming/StreamingPressure.h"
 #include "World/Streaming/UnderfeetTelemetryPolicy.h"
 #include "World/Streaming/VisualObligationPolicy.h"
 #include "World/Streaming/VisualStagePolicy.h"
@@ -33,26 +37,143 @@
 #include <array>
 #include <cstdlib>
 #include <iostream>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 } // namespace
 
 int main()
 {
+  {
+    using namespace cutum::visual_cache;
+    const int fx = -27, fz = 17;
+    Expect(TouchesRing(fx - 6, fz + 6, fx, fz, 5) &&
+               !TouchesRing(fx + 7, fz, fx, fz, 5),
+           "keep adjacent invalidations and ignore changes beyond the one-column halo");
+    for (int radius : {0, 5, 7, 9, 31, 32, 63})
+    {
+      std::vector<glm::ivec2> changes{{fx, fz}, {fx, fz},
+                                      {fx + radius + 1, fz - radius},
+                                      {fx - radius, fz + radius}, {fx + 400, fz}};
+      std::unordered_set<int> visited;
+      const auto count = VisitChanges(changes, fx, fz, radius, [&](int dx, int dz)
+      {
+        Expect(std::abs(dx) <= radius && std::abs(dz) <= radius,
+               "incremental visual update remains in the current square");
+        visited.insert(dx + dz * 256);
+      });
+      Expect(count == visited.size(), "overlapping visual updates visit each column once");
+      for (int z = -radius; z <= radius; ++z)
+        for (int x = -radius; x <= radius; ++x)
+        {
+          const bool affected = std::any_of(changes.begin(), changes.end(), [&](glm::ivec2 c)
+          { return std::abs(c.x - fx - x) <= 1 && std::abs(c.y - fz - z) <= 1; });
+          Expect(affected == (visited.count(x + z * 256) != 0),
+                 "incremental visual update matches the direct neighborhood test");
+        }
+    }
+    // The old capped queue lost the first dirty column even when no
+    // remaining entry overlapped it. This must work for either transition.
+    std::vector<glm::ivec2> saturated;
+    for (int x = -7; x <= 7 && saturated.size() < DirtyLimit; ++x)
+      for (int z = -7; z <= 7 && saturated.size() < DirtyLimit; ++z)
+        saturated.emplace_back(fx + x, fz + z);
+    int oldest = 0;
+    const auto count = VisitChanges(saturated, fx, fz, 7, [&](int dx, int dz)
+    { oldest += dx == 7 && dz == 7; });
+    Expect(count == 225 && oldest == 1, "an evicted dirty corner is still reclassified");
+  }
+  {
+    cutum::MeshRadiusDiagnostics bands;
+    bands.rd = 4;
+    bands.SetWitness(true, true, 4);
+    Expect(bands.witness_rd && !bands.witness_rd_plus_one && !bands.witness_unknown,
+           "RD edge is inside render distance");
+    bands.SetWitness(true, true, 5);
+    Expect(!bands.witness_rd && bands.witness_rd_plus_one && !bands.witness_unknown,
+           "RD+1 is the preload ring");
+    bands.SetWitness(true, false, 0);
+    Expect(!bands.witness_rd && !bands.witness_rd_plus_one && bands.witness_unknown,
+           "held miss without a witness does not imply a hole at the origin");
+    bands.SetWitness(true, true, 6);
+    Expect(bands.witness_unknown, "out-of-range witness has no band");
+    bands.SetWitness(false, true, 5);
+    Expect(!bands.witness_rd && !bands.witness_rd_plus_one && !bands.witness_unknown,
+           "inactive probe clears the witness");
+    struct Census
+    {
+      bool valid{true};
+      struct { int x{-1}, z{-2}; } focus;
+      int radius{5}, count{3};
+      struct { std::array<int, 4> counts{0, 2, 1, 0}; } readiness;
+      std::unordered_set<uint64_t> unfinished_keys;
+      std::unordered_map<uint64_t, int> readiness_by_column;
+    } cache;
+    const auto key = [](int x, int z)
+    { return (uint64_t(uint32_t(x)) << 32) | uint32_t(z); };
+    cache.readiness_by_column = {{key(-5, -6), 1}, {key(-6, 3), 1}, {key(-1, -7), 2}};
+    for (const auto &entry : cache.readiness_by_column)
+      cache.unfinished_keys.insert(entry.first);
+    bands.Count(cache, -1, -2, 1, 2);
+    Expect(bands.census_valid && bands.missing_rd == 1 && bands.missing_rd_plus_one == 1 &&
+           bands.unfinished_rd == 1 && bands.unfinished_rd_plus_one == 2,
+           "Chebyshev corners and a different readiness class in the same census");
+    bands.Count(cache, 0, -2, 1, 2);
+    Expect(!bands.census_valid, "stale focus cannot certify an empty radius");
+    bands.Count(cache, -1, -2, 1, 3);
+    Expect(!bands.census_valid, "aggregate must match the census");
+    // Publication during the cruise cooldown. Keep unresolved siblings,
+    // a different kind of work and the preload ring intact.
+    auto held = cache;
+    held.readiness_by_column.emplace(key(-2, -2), 1);
+    held.unfinished_keys.insert(key(-2, -2));
+    ++held.count;
+    ++held.readiness.counts[1];
+    int calls = 0;
+    auto recheck = [&](int fx, int fz, int radius, int corner, int inner)
+    {
+      return cutum::visual_cache::RecheckInnerMissing(
+          held, fx, fz, radius, 1, [&](int dx, int dz)
+          {
+            ++calls;
+            Expect((dx == -4 && dz == -4) || (dx == -1 && dz == 0),
+                   "only inner missing columns are rechecked");
+            return dz == -4 ? corner : inner;
+          }, [](int state) { return state == 1 || state == 2; });
+    };
+    Expect(!recheck(0, -2, 5, 0, 0) && !recheck(-1, -2, 4, 0, 0) && calls == 0,
+           "shifted focus and changed radius cannot consume a stale sample");
+    held.valid = false;
+    Expect(!recheck(-1, -2, 5, 0, 0) && calls == 0, "invalid samples stay invalid");
+    held.valid = true;
+    Expect(recheck(-1, -2, 5, 0, 1) == 2 && calls == 2 && held.count == 3 &&
+               held.readiness.counts == std::array<int, 4>{1, 2, 1, 0} &&
+               held.readiness_by_column.at(key(-5, -6)) == 0 &&
+               !held.unfinished_keys.count(key(-5, -6)),
+           "completed corner leaves both the count and unfinished keys");
+    bands.Count(held, -1, -2, 1, 2);
+    Expect(bands.census_valid && bands.missing_rd == 1 && bands.missing_rd_plus_one == 1,
+           "unresolved inner mesh and outer work are still visible");
+    Expect(recheck(-1, -2, 5, 0, 2) == 1 && held.count == 3 &&
+               held.readiness.counts == std::array<int, 4>{1, 1, 2, 0} &&
+               held.unfinished_keys.count(key(-2, -2)),
+           "a different unfinished reason preserves the repair key");
+    Expect(!recheck(-1, -2, 5, 0, 0) && calls == 3,
+           "no rescans of ready, non-mesh or preload entries");
+    held = cache;
+    Expect(recheck(-1, -2, 5, 3, 0) == 1 && held.count == 2 &&
+               held.readiness.counts == std::array<int, 4>{0, 1, 1, 1},
+           "GPU ownership changes the class without implying a drawable");
+    cache.readiness_by_column.erase(key(-5, -6));
+    bands.Count(cache, -1, -2, 1, 2);
+    Expect(!bands.census_valid, "partial classification is unknown");
+  }
   using cutum::ComputeMeshWorkAdmission;
   using cutum::IsMissFirstMeshClass;
   using cutum::IsNearFocusMissUrgent;
@@ -2283,8 +2404,14 @@ int main()
     Expect(cutum::DeferredRelightServiceRadius(2) == 4 &&
            cutum::DeferredRelightServiceRadius(4) == 4 &&
            cutum::DeferredRelightServiceRadius(5) == 5 &&
-           cutum::DeferredRelightServiceRadius(64) == 5,
-           "Deferred light retry adds at most one streaming rim");
+           cutum::DeferredRelightServiceRadius(7) == 7 &&
+           cutum::DeferredRelightServiceRadius(9) == 9 &&
+           cutum::DeferredRelightServiceRadius(64) == 64,
+           "Deferred light retry covers RD6/RD8 and their streaming rim");
+    Expect(!cutum::ShouldAdmitRelightFifoEnqueue(16, 8) &&
+               cutum::ShouldAdmitRelightFifoEnqueue(0, 8) &&
+               RelightMissPinMaxHoriz() == 4,
+           "RD8 retry still waits for FIFO room without expanding the miss pin");
     Expect(ShouldForceMissColumnFifoEnqueue(true, true, false),
            "Era40: force enqueue miss+pending even if not in FIFO");
     Expect(ShouldForceMissColumnFifoEnqueue(false, false, false, 12),
@@ -3703,6 +3830,17 @@ int main()
            "retain negative final slice");
     Expect(PendingBoundaryCaptureTop(-256, 95, 64, complete) == -33,
            "limit coverage probes on tall columns");
+    const auto proven_sky = [](int lo, int hi) { return lo >= 96 && hi <= 319; };
+    Expect(PendingBoundaryCaptureTop(-64, 319, 64, proven_sky, 95) == 95,
+           "a coalesced full column must reach the pending terrain below three sky bands");
+    const auto changed_sky = [](int lo, int hi) { return lo > 175 || hi < 175; };
+    Expect(PendingBoundaryCaptureTop(-64, 319, 64, changed_sky, 95) == 191,
+           "a changed sample above the pending range prevents skipping its band");
+    Expect(PendingBoundaryCaptureTop(-64, 319, 64, complete, -49) == -49,
+           "retain the final underground obligation even if covered");
+    const auto shore_surface = [](int lo, int) { return lo >= -48; };
+    Expect(PendingBoundaryCaptureTop(-64, 95, 64, shore_surface, -49) == -49,
+           "idle focus can re-create -64..95 without a boundary marker");
     using cutum::RelightConsumeSliceMs;
     using cutum::ShouldPrioritizeMeshDrainForTicketedConsume;
     using cutum::ShouldPrioritizeMeshScheduleForTicketedConsume;
@@ -4683,9 +4821,40 @@ int main()
            "calm keeps full sync R");
   }
 
-  if (gFails != 0)
   {
-    std::cerr << gFails << " failures\n";
+    using namespace cutum;
+    using Level = StreamingPressureLevel;
+    StreamingPressureInput in;
+    StreamingPressureState state;
+    in.pending_light = PendingLightPressure(49, 46, 80);
+    AdvanceStreamingPressure(in, state);
+    Expect(state.level == Level::Red, "active backlog enters red");
+    in.pending_light = PendingLightPressure(49, 0, 80);
+    Expect(RawStreamingPressureLevel(in) == Level::Yellow,
+           "deferred-only backlog preserves background drain");
+    for (int i = 0; i < streaming_pressure::kLevelHoldFrames - 1; ++i)
+      AdvanceStreamingPressure(in, state);
+    in.frame_ms = 80;
+    AdvanceStreamingPressure(in, state);
+    Expect(state.level == Level::Red && state.deescalate_hold_frames == 1,
+           "isolated render hitch pauses recovery");
+    in.frame_ms = 20;
+    AdvanceStreamingPressure(in, state);
+    Expect(state.level == Level::Yellow, "leave red after 45 quiet frames");
+    in.pending_light = PendingLightPressure(80, 0, 80);
+    AdvanceStreamingPressure(in, state);
+    Expect(state.level == Level::Red, "global soft cap retains backpressure");
+    in.pending_light = 0;
+    AdvanceStreamingPressure(in, state);
+    in.stream_phase_ms = 61;
+    AdvanceStreamingPressure(in, state);
+    Expect(state.deescalate_hold_frames == streaming_pressure::kLevelHoldFrames,
+           "streaming overrun restarts the full hold");
+  }
+
+  if (Expect.failures != 0)
+  {
+    std::cerr << Expect.failures << " failures\n";
     return EXIT_FAILURE;
   }
   std::cout << "miss_first_mesh_class_test: OK\n";

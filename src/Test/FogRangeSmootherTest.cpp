@@ -1,5 +1,6 @@
 // Fog distance smoothing: eases in/out, never overshoots, contracts faster
 // than it expands, and stays continuous in velocity.
+#include "Test/TestSupport.h"
 #include "World/View/FogRangeSmoother.h"
 #include "World/View/DistanceFog.h"
 
@@ -7,14 +8,7 @@
 #include <cstdlib>
 #include <iostream>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "fog_range_smoother_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"fog_range_smoother_test"};
 
 using cutum::FogRangeSmootherParams;
 using cutum::FogRangeSmootherState;

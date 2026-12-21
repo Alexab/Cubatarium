@@ -535,9 +535,9 @@ void Run()
       Compile(GL_FRAGMENT_SHADER,
               "#version 330 core\n"
               "uniform usampler3D field; uniform ivec3 origin;"
-              "layout(location=0) out uint packed;"
+              "layout(location=0) out uint packedLight;"
               "void main(){ivec2 p=ivec2(gl_FragCoord.xy);"
-              "packed=texelFetch(field,origin+ivec3(p.x,p.y%20,p.y/20),0).r;}");
+              "packedLight=texelFetch(field,origin+ivec3(p.x,p.y%20,p.y/20),0).r;}");
   const auto program = glCreateProgram();
   glAttachShader(program, vertex);
   glAttachShader(program, fragment);

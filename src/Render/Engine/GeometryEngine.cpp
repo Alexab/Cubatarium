@@ -3,6 +3,8 @@
 #include "Core/Memory/RootStorageSource.h"
 #include "Render/Engine/GeometryEngine.h"
 #include "Render/Engine/RenderThreadState.h"
+#include "Render/Mesh/PackedDrawRange.h"
+#include "Render/Lighting/RetainedSectionLightDraw.h"
 #include <map>
 #include <tuple>
 #include <fstream>
@@ -27,6 +29,7 @@
 #include "Render/Backend/AndroidGpuPolicy.h"
 #include "Render/Backend/GpuHotPathFallback.h"
 #include "Render/Backend/RenderBackendCaps.h"
+#include "Render/Backend/DesktopCompute.h"
 #include "Render/Backend/RenderBackendFactory.h"
 #include "Render/Camera/Camera.h"
 #include "Render/Camera/CameraPerspective.h"
@@ -121,8 +124,6 @@ namespace
 // PERF holes: the fluid surface map reference for the probe diagnostics.
 // Set once per frame by the engine before the probe capture walks.
 const UFluidSurfaceMap *g_probe_fluid_map = nullptr;
-
-constexpr int kPackedNearHoriz = 4;
 
 bool FluidRenderDiagnosticWindowContains(const glm::vec3 &camera_position);
 
@@ -1633,6 +1634,7 @@ void RecordFullTransparentDraw(UWorld &world, const GreedyGpuBatch &gpu,
                            "uDebugFluidFragmentMarker"})
     uniform(name, 1, false);
   uniform("uOpaqueDepthScreenSize", 2, false);
+  uniform("uOpaqueDepthProjection", 4, false);
   uniform("uFogColor", 3, false);
   uniform("uCameraPos", 3, false);
   uniform("mvp_matrix", 16, false);
@@ -4410,9 +4412,8 @@ void NoteFrustumCoverageGaps(
                  static_cast<int>(std::floor(camera_position.z))));
   for (const GpuPackedChunkRef &ref : cache.GetGpuPackedOpaqueRefs())
   {
-    if (std::max(std::abs(ref.chunkCoord.x - camera_chunk.x),
-                 std::abs(ref.chunkCoord.z - camera_chunk.z)) >
-        kPackedNearHoriz)
+    if (!InPackedDrawRange(ref.chunkCoord, camera_chunk,
+                           world.GetEffectiveRenderDistance()))
     {
       continue;
     }
@@ -5223,10 +5224,16 @@ UGeometryEngine::~UGeometryEngine()
   InfluenceFx.DestroyGpuResources();
   DestroyPreviewBuffers();
   DestroyOutlineBuffers();
+  DestroyOutlineHaloBuffers();
   if (crosshairVAO)
     glDeleteVertexArrays(1, &crosshairVAO);
   if (crosshairVBO)
     glDeleteBuffers(1, &crosshairVBO);
+  if (chargeBarVAO)
+    glDeleteVertexArrays(1, &chargeBarVAO);
+  if (chargeBarVBO)
+    glDeleteBuffers(1, &chargeBarVBO);
+  chargeBarVAO = chargeBarVBO = 0;
   CreatureDraw_.DestroyBuffers();
   CreatureMeshGpuCache::Instance().DestroyAll();
   OverlayQuad.Reset();
@@ -5372,7 +5379,10 @@ void UGeometryEngine::InspectGeometryGpuBuffers(TerrainGpuBufferCensus &out) con
   out.Add(Role::GeometryPreviewIndices, previewEBO);
   out.Add(Role::GeometryOutlineVertices, outlineVBO);
   out.Add(Role::GeometryOutlineIndices, outlineEBO);
+  out.Add(Role::GeometryOutlineVertices, outlineHaloVBO);
+  out.Add(Role::GeometryOutlineIndices, outlineHaloEBO);
   out.Add(Role::GeometryCrosshairVertices, crosshairVBO);
+  out.Add(Role::GeometryChargeVertices, chargeBarVBO);
 }
 
 void UGeometryEngine::InspectEffectsGpuBuffers(TerrainGpuBufferCensus &out) const
@@ -5401,16 +5411,6 @@ void UGeometryEngine::InspectRenderImages(RenderImageCensus &out) const
 
 bool UGeometryEngine::InitEngine()
 {
-  EnsureRenderBackendsBound();
-  if (WorldInstance && !PackedRepresentationSwitchBound_)
-  {
-    WorldInstance->GetMeshService()
-        .GetCache()
-        .SetOnPackedRepresentationSwitchFn(
-            MakeStoredPackedSwitchCallback());
-    PackedRepresentationSwitchBound_ = true;
-  }
-
   // Initialize UShaderManager
   shaderManager = std::make_shared<UShaderManager>();
   if (!shaderManager->Initialize())
@@ -5421,6 +5421,9 @@ bool UGeometryEngine::InitEngine()
 
   if (!InitShaders())
     return false;
+
+  // Bind once, after shader validation has selected the session backend.
+  EnsureRenderBackendsBound();
 
   // Initialize static cube buffers
   if (!InitCubeBuffers())
@@ -5537,75 +5540,9 @@ bool UGeometryEngine::InitShaders()
 #else
       "shaders/fshader.glsl");
 #endif
-  if (!instancedFaceShader || !instancedFaceShader->IsValid())
-  {
-#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
-    std::cerr << "Failed to create instanced face shader from files, trying "
-                 "inline sources"
-              << std::endl;
-    const char *instancedFaceVS = R"(
- #version 330 core
- layout (location = 0) in vec3 aPos;
- layout (location = 1) in vec2 aTexCoord;
- layout (location = 2) in mat4 instanceModel;
- layout (location = 6) in float instanceFaceIndex;
- uniform mat4 uVP;
-uniform sampler2D texture0;
- out vec2 TexCoord;
- float voxelTile(float w) { return w - floor(w - 0.5) - 0.5; }
-vec2 atlasHalfTexelInset() {
-    ivec2 atlasSize = textureSize(texture0, 0);
-    vec2 safeSize = vec2(max(atlasSize.x, 1), max(atlasSize.y, 1));
-    return 0.5 / safeSize;
-}
-float insetMix(float a, float b, float t, float inset) {
-    float span = b - a;
-    float dir = sign(span);
-    float safeInset = min(inset, abs(span) * 0.25);
-    return mix(a + dir * safeInset, b - dir * safeInset, t);
-}
- vec2 atlasUVFromWorldPos(int face, vec3 wp) {
-     float cubeShift = 1.0 / 6.0;
-     float u0 = float(face) * cubeShift;
-     float u1 = float(face + 1) * cubeShift;
-    vec2 inset = atlasHalfTexelInset();
-     float tx = voxelTile(wp.x);
-     float ty = voxelTile(wp.y);
-     float tz = voxelTile(wp.z);
-    if (face == 0) return vec2(insetMix(u0, u1, tx, inset.X), insetMix(1.0, 0.0, ty, inset.Y));
-    if (face == 1) return vec2(insetMix(u0, u1, 1.0 - tz, inset.X), insetMix(1.0, 0.0, ty, inset.Y));
-    if (face == 2) return vec2(insetMix(u0, u1, 1.0 - tx, inset.X), insetMix(1.0, 0.0, ty, inset.Y));
-    if (face == 3) return vec2(insetMix(u0, u1, tz, inset.X), insetMix(1.0, 0.0, ty, inset.Y));
-    if (face == 4) return vec2(insetMix(u0, u1, tx, inset.X), insetMix(0.0, 1.0, 1.0 - tz, inset.Y));
-    return vec2(insetMix(u0, u1, tx, inset.X), insetMix(0.0, 1.0, tz, inset.Y));
- }
- void main() {
-     vec4 worldPos = instanceModel * vec4(aPos, 1.0);
-     gl_Position = uVP * worldPos;
-     int face = int(instanceFaceIndex + 0.5);
-     TexCoord = atlasUVFromWorldPos(face, worldPos.xyz);
- }
- )";
-    const char *commonFS = R"(
- #version 330 core
- in vec2 TexCoord;
- out vec4 FragColor;
- uniform sampler2D texture0;
- void main()
- {
-     FragColor = texture(texture0, TexCoord);
- }
- )";
-    instancedFaceShader = shaderManager->CreateShaderFromStrings(
-        "instanced_face", instancedFaceVS, commonFS);
-    if (!instancedFaceShader || !instancedFaceShader->IsValid())
-    {
-      std::cerr << "Failed to create instanced face shader" << std::endl;
-      return false;
-    }
-#endif
-  }
-
+  // The former inline fallback for this program never compiled (invalid
+  // `inset.X` swizzle, caught by tools/validate_shaders.py), so a missing file
+  // shader already failed here; the shipped file shader is validated offline.
   if (!instancedFaceShader || !instancedFaceShader->IsValid())
   {
     std::cerr << "Failed to create instanced face shader" << std::endl;
@@ -5624,17 +5561,19 @@ float insetMix(float a, float b, float t, float inset) {
   // GLES must not require its desktop430 shader (nor a missing GLES asset).
   packedGreedyShader.reset();
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
-  const auto packed_caps = GetActiveRenderBackendCaps();
-  if (packed_caps.HasCompute && packed_caps.HasSsbo &&
-      !packed_caps.ForceCpuBackends)
+  auto packed_caps = GetActiveRenderBackendCaps();
+  if (CanUseDesktopPacked(packed_caps))
   {
     packedGreedyShader = shaderManager->CreateShader(
         "packed_greedy", "shaders/vshader_packed_greedy.glsl",
         "shaders/fshader_greedy.glsl");
     if (!packedGreedyShader || !packedGreedyShader->IsValid())
     {
-      std::cerr << "Failed to create packed greedy mesh shader" << std::endl;
-      return false;
+      packedGreedyShader.reset();
+      packed_caps.ForceCpuBackends = true;
+      SetActiveRenderBackendCaps(packed_caps);
+      CubatariumLogInfo("RenderBackend",
+                        "Packed greedy shader failed, using CPU backends for this context");
     }
   }
 #endif
@@ -5737,7 +5676,6 @@ void UGeometryEngine::Paint(int width_size, int height_size,
       RenderCrosshair(width_size, height_size);
     }
   }
-
   // Render simple text
   if (ShowHud)
   {
@@ -5791,6 +5729,34 @@ void UGeometryEngine::DrawCubeGeometry()
   {
     return;
   }
+
+  double entities_ms = 0.0;
+  const auto draw_world_entities = [&]()
+  {
+    if (!WorldInstance)
+      return;
+    UScopedPhase entities_phase(&entities_ms);
+    CUBA_ZONE("Scene.Entities");
+    UGlStateScope restore(kGlMaskDrawCubeRestore | GlStateBit::DepthMask |
+                          GlStateBit::DepthFunc);
+    glEnable(GL_DEPTH_TEST);
+    glDepthMask(GL_TRUE);
+    CreatureDraw_.Render(*WorldInstance, *this, Render);
+
+    // Blended particles are visible through glass and water but must not
+    // become opaque occluders in the depth copy used by BehindShell.
+    glDepthMask(GL_FALSE);
+    const glm::mat4 view = camera->GetViewMatrix();
+    const glm::mat4 view_proj = camera->GetProjection() * view;
+    const glm::mat4 view_inv = glm::inverse(view);
+    const float dt = static_cast<float>(camera->GetDeltaTime());
+    BlockBreakFx.UpdateAndRender(*WorldInstance, dt, view_proj,
+                                 glm::normalize(glm::vec3(view_inv[0])),
+                                 glm::normalize(glm::vec3(view_inv[1])));
+    SetInfluenceFxWorld(WorldInstance.get());
+    UInfluenceFxSystem::Get().RegisterSink();
+    InfluenceFx.UpdateAndRender(view_proj, dt);
+  };
 
   // IsChunkSliceRenderReady is also sampled during the world streaming tick.
   // That tick can publish a relight or mesh after the first sample, so the
@@ -6160,13 +6126,17 @@ void UGeometryEngine::DrawCubeGeometry()
 #endif
     }
     west_wet_packet_scope.AfterOpaque();
+    // ShellDepth writes the nearest qualifying transparent surface. Draw
+    // actors against solids first so that the shell blends over them and
+    // opaque actors also reject transparent fragments behind their bodies.
+    draw_world_entities();
     west_transparent_packet::Scope west_transparent_packet_scope;
     // Skip full-FB depth copy when nothing transparent needs soft particles.
     if (!filtered_transparent.empty())
     {
       UScopedPhase depth_phase(&depth_ms);
       CUBA_ZONE("Scene.DepthCapture");
-      OpaqueDepthCapture.CaptureFromDefaultFramebuffer();
+      OpaqueDepthCapture.CaptureFromDefaultFramebuffer(camera->GetProjection());
     }
     GLboolean blendWasEnabled;
     glGetBooleanv(GL_BLEND, &blendWasEnabled);
@@ -6237,6 +6207,7 @@ void UGeometryEngine::DrawCubeGeometry()
     PrepareRenderBatchesFromBlocks(ready, textures, meshRevision, useBatchCache);
     glm::mat4 dummy_mvp = camera->GetMvpMatrix();
     RenderBatches(dummy_mvp);
+    draw_world_entities();
   }
 
   {
@@ -6244,35 +6215,13 @@ void UGeometryEngine::DrawCubeGeometry()
     CUBA_ZONE("Scene.Overlays");
     RenderSelectionOutline();
     RenderBlockCrackOverlay();
-    if (WorldInstance)
-    {
-      if (auto break_camera = WorldInstance->GetCurrentUserCamera())
-      {
-        const glm::mat4 view = break_camera->GetViewMatrix();
-        const glm::mat4 proj = break_camera->GetProjection();
-        const glm::mat4 view_inv = glm::inverse(view);
-        const glm::vec3 camera_right = glm::normalize(glm::vec3(view_inv[0]));
-        const glm::vec3 camera_up = glm::normalize(glm::vec3(view_inv[1]));
-        const float dt = static_cast<float>(break_camera->GetDeltaTime());
-        BlockBreakFx.UpdateAndRender(*WorldInstance, dt, proj * view,
-                                     camera_right, camera_up);
-      }
-    }
     RenderBiomeDebugOverlay();
     if (WorldInstance)
-    {
-      CreatureDraw_.Render(*WorldInstance, *this, Render);
-      SetInfluenceFxWorld(WorldInstance.get());
-      UInfluenceFxSystem::Get().RegisterSink();
-      if (auto camera = WorldInstance->GetCurrentUserCamera())
-      {
-        const glm::mat4 view_proj =
-            camera->GetProjection() * camera->GetViewMatrix();
-        InfluenceFx.UpdateAndRender(view_proj,
-                                    static_cast<float>(camera->GetDeltaTime()));
-      }
-    }
+      CreatureDraw_.DrawCreatureLabels(camera->GetProjection() * camera->GetViewMatrix(),
+                                       *this);
   }
+
+  overlays_ms += entities_ms;
 
   // Active object preview disabled to avoid per-frame resource churn
 
@@ -6595,9 +6544,9 @@ UFluidSurfaceMap *UGeometryEngine::BorrowFluidMediumForStreaming(const UWorld *w
   (void)world;
   return nullptr;
 #else
-  if (WorldInstance.get() != world || !FluidSurfaceProvider || !RenderBackends.Store ||
-      std::strcmp(RenderBackends.Store->BackendName(), "cpu_staging") != 0 ||
-      std::strcmp(FluidSurfaceProvider->BackendName(), "cpu_fluid_surface") != 0)
+  // Both desktop providers own the same paged volume. The mesh store and
+  // column scan backend do not determine the medium along the camera ray.
+  if (!world || WorldInstance.get() != world || !FluidSurfaceProvider || !RenderBackends.Store)
     return nullptr;
   return &FluidSurfaceProvider->Map();
 #endif
@@ -7930,44 +7879,6 @@ void UGeometryEngine::DrawGreedyGpuBatches(
       }
     }
     phys.GpuCullMs = WorldInstance->GetMeshService().GetLastGpuCullMs();
-    if (RenderBackends.Mesher)
-    {
-      phys.BackendMesher = RenderBackends.Mesher->BackendName();
-    }
-    if (RenderBackends.Store)
-    {
-      phys.BackendStore = RenderBackends.Store->BackendName();
-    }
-    if (RenderBackends.Cull)
-    {
-      phys.BackendCull = RenderBackends.Cull->BackendName();
-    }
-    if (FluidSurfaceProvider)
-    {
-      phys.BackendFluid = FluidSurfaceProvider->BackendName();
-      phys.GpuFluidScanOn = PreferGpuFluidColumnScan() ? 1.0 : 0.0;
-    }
-    {
-      const LightingMode mode = WorldInstance->GetLightingPipeline().GetMode();
-      phys.BackendLightingMode =
-          mode == LightingMode::Flat
-              ? "flat"
-              : ((phys.BackendMesher.find("gpu_") != std::string::npos ||
-                  phys.BackendMesher.find("android_gpu") == 0)
-                     ? "gpu_full"
-                     : "full");
-    }
-    {
-      const RenderBackendCaps &caps = GetActiveRenderBackendCaps();
-      phys.CapsHasCompute = caps.HasCompute ? 1.0 : 0.0;
-      phys.CapsHasSsbo = caps.HasSsbo ? 1.0 : 0.0;
-      phys.CapsProbeCompleted = caps.ProbeCompleted ? 1.0 : 0.0;
-      phys.AndroidGpuUserPref = Render.AndroidGpuEnabled ? 1.0 : 0.0;
-      phys.AndroidGpuEffective = caps.AllowAndroidGpu ? 1.0 : 0.0;
-      phys.AndroidGpuDenyReason = caps.AndroidGpuDenyReason;
-      phys.GlVersion = caps.GlVersion;
-      phys.GlRenderer = caps.GlRenderer;
-    }
   }
 
   glBindVertexArray(0);
@@ -8250,11 +8161,8 @@ void UGeometryEngine::DrawCrossInstancedBatches(
         const auto current =
             WorldInstance->GetBlockWorld().CaptureRenderLightSnapshot(
                 range.binding->GeometryInputs().coord);
-        if (!current ||
-            !SectionLightOwner->Refresh(range.binding,
-                                        range.binding->WorldEpoch(), *current))
-          continue;
-        const auto words = SectionLightOwner->PrepareDraw(range.binding);
+        const auto words = PrepareRetainedSectionLightDraw(
+            *SectionLightOwner, range.binding, current);
         if (!words)
           continue;
         glUniform4uiv(
@@ -8271,7 +8179,8 @@ void UGeometryEngine::DrawCrossInstancedBatches(
               "first_physical_draw coord=(" + std::to_string(coord.x) + "," +
                   std::to_string(coord.y) + "," + std::to_string(coord.z) +
                   ") count=" + std::to_string(range.count) +
-                  " revision=" + std::to_string(current->FieldRevision()));
+                  " revision=" +
+                  std::to_string(range.binding->LightSnapshot().FieldRevision()));
         }
       }
     }
@@ -8412,6 +8321,7 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
   const float max_cull_distance = cache.MaxCullDistance();
   const bool horizontal_cull = cache.UseHorizontalCullDistance();
 
+  bool opaque_cull_submitted = false;
   if (!opaque_draw.empty())
   {
     // Phase 5.2.1: Begin only on opaque here. Transparent Begin moves to
@@ -8422,8 +8332,7 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
     {
       const bool enter_diet =
           WorldInstance && WorldInstance->IsEnterLitGateActive();
-      const char *pool_sync = std::getenv("CUBATARIUM_POOL_SYNC");
-      const bool sync_only_enter = pool_sync && pool_sync[0] == '1';
+      const bool sync_only_enter = UGreedyVertexPool::SyncRequested();
       GreedyGpuOpaque.VertexPool.SetMaxUnsyncUploadsPerFrame(
           enter_diet ? (sync_only_enter ? 0 : 32) : 64);
     }
@@ -8562,7 +8471,10 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
         const uint64_t cmd_on = mdi->LastCullOpaqueOn();
         CachedOpaqueCmdOnPrev =
             CachedOpaqueCmdOnValid ? CachedOpaqueCmdOn : cmd_on;
+        CachedOpaqueCmdTotal = mdi->LastCullOpaqueTotal();
+        CachedOpaqueAabbWouldOn = mdi->LastCpuAabbWouldOn();
         CachedOpaqueCmdOn = cmd_on;
+        opaque_cull_submitted = true;
         CachedOpaqueCmdOnValid = true;
       }
       else if (WorldInstance)
@@ -8676,9 +8588,11 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
                          GreedyGpuTransparent.VertexPool.FreeSlotCount());
     if (mdi)
     {
-      phys.OpaqueCmdTotal = mdi->LastCullOpaqueTotal();
-      phys.OpaqueCmdOn = mdi->LastCullOpaqueOn();
-      phys.CpuAabbWouldOn = mdi->LastCpuAabbWouldOn();
+      // The transparent pass shares this store. During opaque reuse its
+      // LastCull* values can still describe transparent draws from last frame.
+      phys.OpaqueCmdTotal = CachedOpaqueCmdOnValid ? CachedOpaqueCmdTotal : 0;
+      phys.OpaqueCmdOn = CachedOpaqueCmdOnValid ? CachedOpaqueCmdOn : 0;
+      phys.CpuAabbWouldOn = CachedOpaqueCmdOnValid ? CachedOpaqueAabbWouldOn : 0;
       phys.ChunkMeshedCulled0 = phys.OpaqueCmdTotal > phys.OpaqueCmdOn
                                     ? phys.OpaqueCmdTotal - phys.OpaqueCmdOn
                                     : 0;
@@ -8694,6 +8608,10 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
                                          /*cull_decision=*/1);
       }
       phys.GpuCullIndirect = 1.0;
+    }
+    // A reused draw list has no fresh opaque cull cost to attribute.
+    if (mdi && opaque_cull_submitted)
+    {
       phys.CullSubmitCpuMs = mdi->LastCullSubmitCpuMs();
       phys.OpaqueMdiCullTotalMs = mdi->LastCullTotalMs();
       phys.OpaqueMdiCullAabbProbeCpuMs = mdi->LastCullAabbProbeCpuMs();
@@ -8723,8 +8641,8 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
     }
   }
 
-  // Phase 5.1 T4 / 5.2.1: leftovers-only packed; near/underfeet radius only
-  // (full leftover dual-path still too hot on fly-heavy). Never skip-all.
+  // A published packed mesh can replace its last MDI batch at any RD.
+  // Keep the per-draw ordered light fallback when permanent slots run out.
   const auto &packed_opaque_refs = cache.GetGpuPackedOpaqueRefs();
   std::vector<GpuPackedChunkRef> packed_opaque_draw;
   const std::vector<GpuPackedChunkRef> *packed_to_draw = &packed_opaque_refs;
@@ -8732,10 +8650,10 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
       glm::ivec3(static_cast<int>(std::floor(cameraPos.x)),
                  static_cast<int>(std::floor(cameraPos.y)),
                  static_cast<int>(std::floor(cameraPos.z))));
-  auto packed_near = [&](const glm::ivec3 &coord)
+  const int packed_radius = WorldInstance ? WorldInstance->GetEffectiveRenderDistance() : 4;
+  const auto packed_near = [&](const glm::ivec3 &coord)
   {
-    return std::max(std::abs(coord.x - cam_chunk.x),
-                    std::abs(coord.z - cam_chunk.z)) <= kPackedNearHoriz;
+    return InPackedDrawRange(coord, cam_chunk, packed_radius);
   };
   auto mdi_has_drawable_batch = [&](const glm::ivec3 &coord) -> bool
   {
@@ -8839,6 +8757,46 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
     phys.SceneOpaquePackedMs = packed_ms;
     phys.OpaqueGpuPackedN = static_cast<uint64_t>(packed_opaque_drawn);
     phys.OpaqueDrawN = phys.OpaqueCmdOn + phys.OpaqueGpuPackedN;
+    // A packed-only world can skip every conventional greedy batch.
+    // Report the selected backends even when that pass never runs.
+    if (RenderBackends.Mesher)
+    {
+      phys.BackendMesher = RenderBackends.Mesher->BackendName();
+    }
+    if (RenderBackends.Store)
+    {
+      phys.BackendStore = RenderBackends.Store->BackendName();
+    }
+    if (RenderBackends.Cull)
+    {
+      phys.BackendCull = RenderBackends.Cull->BackendName();
+    }
+    if (FluidSurfaceProvider)
+    {
+      phys.BackendFluid = FluidSurfaceProvider->BackendName();
+      phys.GpuFluidScanOn = PreferGpuFluidColumnScan() ? 1.0 : 0.0;
+    }
+    {
+      const LightingMode mode = WorldInstance->GetLightingPipeline().GetMode();
+      phys.BackendLightingMode =
+          mode == LightingMode::Flat
+              ? "flat"
+              : ((phys.BackendMesher.find("gpu_") != std::string::npos ||
+                  phys.BackendMesher.find("android_gpu") == 0)
+                     ? "gpu_full"
+                     : "full");
+    }
+    {
+      const RenderBackendCaps &caps = GetActiveRenderBackendCaps();
+      phys.CapsHasCompute = caps.HasCompute ? 1.0 : 0.0;
+      phys.CapsHasSsbo = caps.HasSsbo ? 1.0 : 0.0;
+      phys.CapsProbeCompleted = caps.ProbeCompleted ? 1.0 : 0.0;
+      phys.AndroidGpuUserPref = Render.AndroidGpuEnabled ? 1.0 : 0.0;
+      phys.AndroidGpuEffective = caps.AllowAndroidGpu ? 1.0 : 0.0;
+      phys.AndroidGpuDenyReason = caps.AndroidGpuDenyReason;
+      phys.GlVersion = caps.GlVersion;
+      phys.GlRenderer = caps.GlRenderer;
+    }
   }
 }
 
@@ -9036,12 +8994,8 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
       const auto current =
           WorldInstance->GetBlockWorld().CaptureRenderLightSnapshot(
               binding->GeometryInputs().coord);
-      // A retained predecessor keeps its own compatible field when geometry
-      // has changed or a replacement field cannot be uploaded yet.
-      if (current && current->MatchesGeometry(binding->GeometryInputs()))
-        (void)SectionLightOwner->Refresh(binding, binding->WorldEpoch(),
-                                         *current);
-      const auto words = SectionLightOwner->PrepareDraw(binding);
+      const auto words = PrepareRetainedSectionLightDraw(
+          *SectionLightOwner, binding, current);
       if (!words)
         continue;
       direct_light_words = words;
@@ -9227,6 +9181,7 @@ void UGeometryEngine::PrepareTransparent(
     const GreedyTransparentDrawContext &ctx)
 {
   PreparedTransparentCache = &ctx.cache;
+  const auto catalog = ctx.blockRegistry.GetDefinitionsCatalogSnapshot();
   const bool fluid_trace = FluidRenderTraceEnabled(ctx.cameraPos);
   if (WorldInstance)
   {
@@ -9251,15 +9206,12 @@ void UGeometryEngine::PrepareTransparent(
     {
       continue;
     }
-    if (ctx.blockRegistry.GetRenderStyle(batch->blockId) ==
-        BlockRenderStyle::Cross)
+    const auto style = CatalogGetRenderStyle(catalog.get(), batch->blockId);
+    if (style == BlockRenderStyle::Cross)
     {
       continue;
     }
-    if (fluid_trace &&
-        ctx.blockRegistry.GetRenderStyle(batch->blockId) ==
-            BlockRenderStyle::Fluid &&
-        WorldInstance)
+    if (fluid_trace && style == BlockRenderStyle::Fluid && WorldInstance)
     {
       auto &phys = WorldInstance->GetPhysicsTelemetryMutable();
       ++phys.FluidTransparentRefN;
@@ -9269,7 +9221,7 @@ void UGeometryEngine::PrepareTransparent(
   }
   if (filtered.empty())
   {
-    MeshStore().DestroyPass(GreedyGpuTransparent);
+    MeshStore().ClearPass(GreedyGpuTransparent);
     PreparedTransparentTextures = nullptr;
     CachedTransparentSortedRefs.clear();
     CachedTransparentSortRevision = 0;
@@ -9308,8 +9260,7 @@ void UGeometryEngine::PrepareTransparent(
   }
   else
   {
-    SortTransparentGreedyBatches(filtered, ctx.cache, ctx.cameraPos,
-                                 ctx.blockRegistry);
+    SortTransparentGreedyBatches(filtered, ctx.cache, ctx.cameraPos, catalog.get());
     CachedTransparentSortedRefs = filtered;
     CachedTransparentSortRevision = sortRevision;
     CachedTransparentMeshRevision = ctx.meshRevision;
@@ -9328,8 +9279,7 @@ void UGeometryEngine::PrepareTransparent(
   {
     const bool enter_diet =
         WorldInstance && WorldInstance->IsEnterLitGateActive();
-    const char *pool_sync = std::getenv("CUBATARIUM_POOL_SYNC");
-    const bool sync_only_enter = pool_sync && pool_sync[0] == '1';
+    const bool sync_only_enter = UGreedyVertexPool::SyncRequested();
     GreedyGpuTransparent.VertexPool.SetMaxUnsyncUploadsPerFrame(
         enter_diet ? (sync_only_enter ? 0 : 32) : 64);
   }
@@ -9351,7 +9301,7 @@ void UGeometryEngine::PrepareTransparent(
     {
       for (const GreedyGpuBatch &batch : GreedyGpuTransparent.batches)
       {
-        if (ctx.blockRegistry.GetRenderStyle(batch.blockId) !=
+        if (CatalogGetRenderStyle(catalog.get(), batch.blockId) !=
             BlockRenderStyle::Fluid)
         {
           continue;
@@ -9366,7 +9316,7 @@ void UGeometryEngine::PrepareTransparent(
         for (const GpuBlockDrawRange &range : chunk.blockRanges)
         {
           if (!range.Transparent ||
-              ctx.blockRegistry.GetRenderStyle(range.blockId) !=
+              CatalogGetRenderStyle(catalog.get(), range.blockId) !=
                   BlockRenderStyle::Fluid)
           {
             continue;
@@ -10106,21 +10056,45 @@ void UGeometryEngine::RenderCrosshair(int width_size, int height_size)
   // Set screen size
   uiShader->SetVec2("screenSize", glm::vec2(width_size, height_size));
 
-  // Set yellow color for crosshair
-  uiShader->SetVec4("color", glm::vec4(1.0f, 1.0f, 0.0f, 1.0f)); // Yellow color
+  // Inverted-colour crosshair: white with ONE_MINUS_DST_COLOR reads on both
+  // bright sky and dark caves (the old fixed yellow vanished on sand/snow).
+  uiShader->SetVec4("color", glm::vec4(1.0f, 1.0f, 1.0f, 1.0f));
+  GLint savedBlend[4] = {GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE,
+                         GL_ONE_MINUS_SRC_ALPHA};
+  glGetIntegerv(GL_BLEND_SRC_RGB, &savedBlend[0]);
+  glGetIntegerv(GL_BLEND_DST_RGB, &savedBlend[1]);
+  glGetIntegerv(GL_BLEND_SRC_ALPHA, &savedBlend[2]);
+  glGetIntegerv(GL_BLEND_DST_ALPHA, &savedBlend[3]);
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_ONE_MINUS_DST_COLOR, GL_ZERO);
+  struct RestoreBlendFunc
+  {
+    const GLint *Saved;
+    ~RestoreBlendFunc()
+    {
+      glBlendFuncSeparate(Saved[0], Saved[1], Saved[2], Saved[3]);
+    }
+  } restoreBlendFunc{savedBlend};
 
-  const float centerX = static_cast<float>(width_size) * 0.5f;
-  const float centerY = static_cast<float>(height_size) * 0.5f;
-  const float crosshairSize = 20.0f;
-  const float lineThickness = 2.0f;
+  // Size follows the GUI scale (auto * user), rounded to whole pixels.
+  const float scale = std::clamp(OverlayUiScale, 0.5f, 4.0f);
+  const float centerX = std::floor(static_cast<float>(width_size) * 0.5f);
+  const float centerY = std::floor(static_cast<float>(height_size) * 0.5f);
+  const float crosshairSize = std::round(10.0f * scale);
+  const float lineThickness = std::max(2.0f, std::round(2.0f * scale));
   const float halfThick = lineThickness * 0.5f;
 
+  // Inverting the same pixel twice restores the background. Split the
+  // vertical strip at the horizontal one so the center stays visible.
   const float vertices[] = {
       centerX - crosshairSize, centerY - halfThick,     centerX + crosshairSize,
       centerY - halfThick,     centerX - crosshairSize, centerY + halfThick,
       centerX + crosshairSize, centerY + halfThick,
       centerX - halfThick,     centerY - crosshairSize, centerX + halfThick,
-      centerY - crosshairSize, centerX - halfThick,     centerY + crosshairSize,
+      centerY - crosshairSize, centerX - halfThick,     centerY - halfThick,
+      centerX + halfThick,     centerY - halfThick,
+      centerX - halfThick,     centerY + halfThick,     centerX + halfThick,
+      centerY + halfThick,     centerX - halfThick,     centerY + crosshairSize,
       centerX + halfThick,     centerY + crosshairSize,
   };
 
@@ -10160,6 +10134,7 @@ void UGeometryEngine::RenderCrosshair(int width_size, int height_size)
   }
   glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
   glDrawArrays(GL_TRIANGLE_STRIP, 4, 4);
+  glDrawArrays(GL_TRIANGLE_STRIP, 8, 4);
 
   // Отключаем шейдер
   uiShader->Unuse();
@@ -10183,7 +10158,6 @@ void UGeometryEngine::RenderSimpleText(int width_size, int height_size)
 
   const float scale = 0.8f;
   const glm::vec3 helpColor(1.0f, 1.0f, 1.0f);
-  const glm::vec3 statusColor(1.0f, 0.85f, 0.2f);
   const glm::vec3 headerColor(0.0f, 1.0f, 1.0f);
 
   const std::string header = WorldInstance->GetCurrentUserName() + " [" +
@@ -10197,10 +10171,10 @@ void UGeometryEngine::RenderSimpleText(int width_size, int height_size)
       "Space - Jump / Fly up",
       "Shift - Crouch / Fly down",
       "2xSpace - Toggle flight",
-      "0-9 / mouse wheel - Primary hotbar; objects via HUD / palette",
+      "0-9 / mouse wheel - Active hotbar; Alt - Free cursor",
       "Classic: mouse look, hold LMB break, RMB place/use slot",
       "Cubatarium: RMB drag look, LMB tap place/use slot / hold break",
-      "Delete - Instant break, F8 weather",
+      "Creative: Delete - Instant break, F8 - Weather",
   };
 
   constexpr float helpX = 20.0f;
@@ -10233,13 +10207,27 @@ void UGeometryEngine::RenderSimpleText(int width_size, int height_size)
                              glm::vec3(0.9f, 0.95f, 1.0f));
     weatherY -= 18.0f;
   }
+}
 
+void UGeometryEngine::RenderGameplayFeedback(int width, int height)
+{
+  // ShowHud controls the legacy help panel. The current HUD is independent
+  // of that switch and is explicitly hidden in benchmark captures.
+  if (DiagnosticAnimationSeconds >= 0.0f)
+    return;
+  RenderChargeBar(width, height);
   const double now = std::chrono::duration<double>(
                          std::chrono::steady_clock::now().time_since_epoch())
                          .count();
-  if (!TransientMessage.empty() && now < TransientMessageUntil)
+  if (textRenderer && !TransientMessage.empty() && now < TransientMessageUntil)
   {
-    textRenderer->RenderTextCentered(TransientMessage, 8.0f, 1.0f, statusColor);
+    UGlStateScope glGuard(kGlMaskOverlay2D);
+    glDisable(GL_DEPTH_TEST);
+    textRenderer->SetWindowSize(width, height);
+    const glm::vec3 statusColor(1.0f, 0.85f, 0.2f);
+    const float uiScale = std::clamp(OverlayUiScale, .5f, 4.f);
+    textRenderer->RenderTextCentered(TransientMessage, 8.f * uiScale,
+                                     uiScale, statusColor);
   }
 }
 
@@ -10930,6 +10918,285 @@ void UGeometryEngine::RenderBlockCrackOverlay()
   }
 }
 
+namespace
+{
+// Twelve cube edges as index pairs into kOutlineVertices.
+constexpr int kHaloEdges[12][2] = {{0, 1}, {1, 3}, {3, 2}, {2, 0},
+                                   {4, 5}, {5, 7}, {7, 6}, {6, 4},
+                                   {0, 4}, {1, 5}, {2, 6}, {3, 7}};
+constexpr size_t kHaloVertexFloats = 12 * 8 * 3;
+constexpr size_t kHaloIndexCount = 12 * 36;
+} // namespace
+
+bool UGeometryEngine::InitOutlineHaloBuffers()
+{
+  if (outlineHaloVAO != 0)
+  {
+    return true;
+  }
+  const GlVertexBufferScope restore;
+  glGenVertexArrays(1, &outlineHaloVAO);
+  glGenBuffers(1, &outlineHaloVBO);
+  glGenBuffers(1, &outlineHaloEBO);
+  if (!outlineHaloVAO || !outlineHaloVBO || !outlineHaloEBO)
+  {
+    DestroyOutlineHaloBuffers();
+    return false;
+  }
+  // Box topology per edge prism (8 corners -> 12 triangles).
+  static constexpr unsigned kBox[36] = {0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5,
+                                        0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6,
+                                        0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3};
+  unsigned indices[kHaloIndexCount];
+  for (unsigned e = 0; e < 12; ++e)
+  {
+    for (unsigned i = 0; i < 36; ++i)
+    {
+      indices[e * 36 + i] = e * 8 + kBox[i];
+    }
+  }
+  glBindVertexArray(outlineHaloVAO);
+  glBindBuffer(GL_ARRAY_BUFFER, outlineHaloVBO);
+  glBufferData(GL_ARRAY_BUFFER, kHaloVertexFloats * sizeof(float), nullptr,
+               GL_DYNAMIC_DRAW);
+  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, outlineHaloEBO);
+  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
+               GL_STATIC_DRAW);
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), nullptr);
+  glEnableVertexAttribArray(0);
+  if (glGetError() != GL_NO_ERROR)
+  {
+    DestroyOutlineHaloBuffers();
+    return false;
+  }
+  return true;
+}
+
+void UGeometryEngine::DestroyOutlineHaloBuffers()
+{
+  if (outlineHaloEBO)
+  {
+    glDeleteBuffers(1, &outlineHaloEBO);
+  }
+  if (outlineHaloVBO)
+  {
+    glDeleteBuffers(1, &outlineHaloVBO);
+  }
+  if (outlineHaloVAO)
+  {
+    glDeleteVertexArrays(1, &outlineHaloVAO);
+  }
+  outlineHaloVAO = outlineHaloVBO = outlineHaloEBO = 0;
+}
+
+void UGeometryEngine::DrawOutlineHalo(const glm::mat4 &viewProj,
+                                      const glm::ivec3 &cell, float widthPx,
+                                      const glm::vec4 &color)
+{
+  if (!outlineShader || !outlineShader->IsValid() || !InitOutlineHaloBuffers())
+  {
+    return;
+  }
+  GLint viewport[4] = {0, 0, 0, 0};
+  glGetIntegerv(GL_VIEWPORT, viewport);
+  if (viewport[2] <= 0 || viewport[3] <= 0)
+  {
+    return;
+  }
+  // World units per pixel at the block: project a unit step along the
+  // camera's screen-right axis (works for perspective and isometric).
+  const glm::vec3 center = BlockCenter(cell);
+  const glm::vec3 right =
+      glm::normalize(glm::vec3(viewProj[0][0], viewProj[1][0], viewProj[2][0]));
+  const glm::vec4 a = viewProj * glm::vec4(center, 1.0f);
+  const glm::vec4 b = viewProj * glm::vec4(center + right, 1.0f);
+  if (a.w <= 1e-4f || b.w <= 1e-4f)
+  {
+    return;
+  }
+  const glm::vec2 ndc =
+      glm::vec2(b) / b.w - glm::vec2(a) / a.w;
+  const float pixelsPerUnit =
+      glm::length(ndc * glm::vec2(viewport[2], viewport[3]) * 0.5f);
+  if (!(pixelsPerUnit > 1e-3f) || !std::isfinite(pixelsPerUnit))
+  {
+    return;
+  }
+  const float half =
+      std::clamp(widthPx * 0.5f / pixelsPerUnit, 0.008f, 0.08f);
+
+  float vertices[kHaloVertexFloats];
+  for (int e = 0; e < 12; ++e)
+  {
+    const glm::vec3 p0(kOutlineVertices[kHaloEdges[e][0] * 3 + 0],
+                       kOutlineVertices[kHaloEdges[e][0] * 3 + 1],
+                       kOutlineVertices[kHaloEdges[e][0] * 3 + 2]);
+    const glm::vec3 p1(kOutlineVertices[kHaloEdges[e][1] * 3 + 0],
+                       kOutlineVertices[kHaloEdges[e][1] * 3 + 1],
+                       kOutlineVertices[kHaloEdges[e][1] * 3 + 2]);
+    // Axis-aligned prism around the edge, extended at the ends so corners
+    // close.
+    const glm::vec3 lo = glm::min(p0, p1) - glm::vec3(half);
+    const glm::vec3 hi = glm::max(p0, p1) + glm::vec3(half);
+    for (int c = 0; c < 8; ++c)
+    {
+      const glm::vec3 v((c & 1) ? hi.x : lo.x, (c & 2) ? hi.y : lo.y,
+                        (c & 4) ? hi.z : lo.z);
+      float *out = vertices + (e * 8 + c) * 3;
+      out[0] = v.x;
+      out[1] = v.y;
+      out[2] = v.z;
+    }
+  }
+
+  GLboolean depthMask = GL_TRUE;
+  glGetBooleanv(GL_DEPTH_WRITEMASK, &depthMask);
+  const GLboolean blend = glIsEnabled(GL_BLEND);
+  const GLboolean offset = glIsEnabled(GL_POLYGON_OFFSET_FILL);
+  GLfloat offsetFactor = 0.f, offsetUnits = 0.f;
+  glGetFloatv(GL_POLYGON_OFFSET_FACTOR, &offsetFactor);
+  glGetFloatv(GL_POLYGON_OFFSET_UNITS, &offsetUnits);
+  GLint savedBlend[4] = {GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE,
+                         GL_ONE_MINUS_SRC_ALPHA};
+  glGetIntegerv(GL_BLEND_SRC_RGB, &savedBlend[0]);
+  glGetIntegerv(GL_BLEND_DST_RGB, &savedBlend[1]);
+  glGetIntegerv(GL_BLEND_SRC_ALPHA, &savedBlend[2]);
+  glGetIntegerv(GL_BLEND_DST_ALPHA, &savedBlend[3]);
+
+  {
+    const GlVertexBufferScope restore;
+    glDepthMask(GL_FALSE);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glEnable(GL_POLYGON_OFFSET_FILL);
+    glPolygonOffset(-1.0f, -1.0f);
+    outlineShader->Use();
+    outlineShader->SetMat4("mvp_matrix",
+                           viewProj * glm::translate(glm::mat4(1.0f), center));
+    outlineShader->SetVec4("color", color);
+    glBindVertexArray(outlineHaloVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, outlineHaloVBO);
+    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
+    glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(kHaloIndexCount),
+                   GL_UNSIGNED_INT, nullptr);
+    if (auto *audit = UNaturalWornBodyFieldAuditScope::Current)
+      ++audit->Outline.HaloDraws;
+  }
+
+  glPolygonOffset(offsetFactor, offsetUnits);
+  if (!offset)
+  {
+    glDisable(GL_POLYGON_OFFSET_FILL);
+  }
+  glBlendFuncSeparate(savedBlend[0], savedBlend[1], savedBlend[2],
+                      savedBlend[3]);
+  if (!blend)
+  {
+    glDisable(GL_BLEND);
+  }
+  glDepthMask(depthMask);
+}
+
+void UGeometryEngine::RenderChargeBar(int width_size, int height_size)
+{
+  if (!WorldInstance || !uiShader || !uiShader->IsValid())
+  {
+    return;
+  }
+  const UCreature *actor = WorldInstance->GetControlledCreature();
+  if (!actor)
+  {
+    return;
+  }
+  const bool throwing = actor->CarryHandCount > 0 && actor->ThrowCharge > 0.f;
+  const bool bow = actor->BowCharge > 0.f;
+  if (!throwing && !bow)
+  {
+    return;
+  }
+  const float charge =
+      std::clamp(throwing ? actor->ThrowCharge : actor->BowCharge, 0.f, 1.f);
+
+  const float scale = std::clamp(OverlayUiScale, 0.5f, 4.0f);
+  float cx = std::floor(static_cast<float>(width_size) * 0.5f);
+  float cy = std::floor(static_cast<float>(height_size) * 0.5f);
+  if (auto camera = WorldInstance->GetCurrentUserCamera())
+  {
+    // Isometric aims with the cursor: keep the bar next to it.
+    if (camera->IsIsometricProjection() && camera->HasPointerScreenPos())
+    {
+      cx = std::floor(camera->GetPointerScreenX());
+      cy = std::floor(static_cast<float>(height_size) -
+                      camera->GetPointerScreenY());
+    }
+  }
+  const float w = std::round(56.0f * scale);
+  const float h = std::max(3.0f, std::round(5.0f * scale));
+  const float x0 = cx - w * 0.5f;
+  const float y1 = cy - std::round(20.0f * scale); // below the crosshair
+  const float y0 = y1 - h;
+  const float fill = x0 + 1.0f + (w - 2.0f) * charge;
+  // Two strips: track, then fill (inset by one pixel).
+  const float vertices[] = {x0,          y0,        x0 + w,     y0,
+                            x0,          y1,        x0 + w,     y1,
+                            x0 + 1.0f,   y0 + 1.0f, fill,       y0 + 1.0f,
+                            x0 + 1.0f,   y1 - 1.0f, fill,       y1 - 1.0f};
+
+  UGlStateScope glGuard(kGlMaskOverlay2D);
+  glDisable(GL_DEPTH_TEST);
+  const GlVertexBufferScope restore;
+  if (!chargeBarVAO)
+  {
+    glGenVertexArrays(1, &chargeBarVAO);
+    glGenBuffers(1, &chargeBarVBO);
+    if (!chargeBarVAO || !chargeBarVBO)
+    {
+      if (chargeBarVAO)
+        glDeleteVertexArrays(1, &chargeBarVAO);
+      if (chargeBarVBO)
+        glDeleteBuffers(1, &chargeBarVBO);
+      chargeBarVAO = chargeBarVBO = 0;
+      return;
+    }
+    glBindVertexArray(chargeBarVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, chargeBarVBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_DYNAMIC_DRAW);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), nullptr);
+    glEnableVertexAttribArray(0);
+  }
+  else
+  {
+    glBindVertexArray(chargeBarVAO);
+    glBindBuffer(GL_ARRAY_BUFFER, chargeBarVBO);
+    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
+  }
+  if (glGetError() != GL_NO_ERROR)
+  {
+    return;
+  }
+  GLint savedBlend[4] = {GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE,
+                         GL_ONE_MINUS_SRC_ALPHA};
+  glGetIntegerv(GL_BLEND_SRC_RGB, &savedBlend[0]);
+  glGetIntegerv(GL_BLEND_DST_RGB, &savedBlend[1]);
+  glGetIntegerv(GL_BLEND_SRC_ALPHA, &savedBlend[2]);
+  glGetIntegerv(GL_BLEND_DST_ALPHA, &savedBlend[3]);
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+  uiShader->Use();
+  uiShader->SetVec2("screenSize", glm::vec2(width_size, height_size));
+  uiShader->SetVec4("color", glm::vec4(0.0f, 0.0f, 0.0f, 0.55f));
+  glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+  // Full charge turns from white to warm yellow.
+  const glm::vec4 fillColor =
+      charge >= 0.999f ? glm::vec4(1.0f, 0.85f, 0.2f, 0.95f)
+                       : glm::vec4(1.0f, 1.0f, 1.0f, 0.9f);
+  uiShader->SetVec4("color", fillColor);
+  glDrawArrays(GL_TRIANGLE_STRIP, 4, 4);
+  uiShader->Unuse();
+  glBlendFuncSeparate(savedBlend[0], savedBlend[1], savedBlend[2],
+                      savedBlend[3]);
+}
+
 void UGeometryEngine::RenderSelectionOutline()
 {
   if (!outlineShader || !outlineShader->IsValid() || outlineVAO == 0)
@@ -10996,12 +11263,40 @@ void UGeometryEngine::RenderSelectionOutline()
     }
     DrawBlockOutline(outlineShader.get(), outlineVAO, mvp, color, issue);
   };
-  if (WorldInstance->GetIsBlockIntersectionExists())
+  // Only what the player can act on: the break target within reach, and the
+  // green placement cell only while a placeable block is in hand.
+  const bool showBreak = WorldInstance->IsBreakTargetInReach();
+  const bool hasPlaceCell = WorldInstance->HasPlaceTarget();
+  const bool holdingBlock = WorldInstance->IsHoldingPlaceableBlock();
+  const bool showPlace = hasPlaceCell && holdingBlock;
+  if (audit)
+  {
+    audit->Outline.BreakInReach = showBreak;
+    audit->Outline.HasPlaceCell = hasPlaceCell;
+    audit->Outline.HoldingBlock = holdingBlock;
+  }
+  // Contrast halo (light rim + dark band) drawn as geometry: glLineWidth is
+  // ignored by core profiles, so the 1px line alone was hard to see. Depth
+  // writes stay off so the audited line pass below keeps its depth.
+  const float haloScale = std::clamp(OverlayUiScale, 0.5f, 4.0f);
+  if (showBreak)
+  {
+    DrawOutlineHalo(viewProj, WorldInstance->GetBreakBlockPos(),
+                    5.0f * haloScale, glm::vec4(1.0f, 1.0f, 1.0f, 0.35f));
+    DrawOutlineHalo(viewProj, WorldInstance->GetBreakBlockPos(),
+                    2.5f * haloScale, glm::vec4(0.0f, 0.0f, 0.0f, 0.85f));
+  }
+  if (showPlace)
+  {
+    DrawOutlineHalo(viewProj, WorldInstance->GetPlaceBlockPos(),
+                    2.5f * haloScale, glm::vec4(0.2f, 0.8f, 0.2f, 0.6f));
+  }
+  if (showBreak)
   {
     draw(WorldInstance->GetBreakBlockPos(), glm::vec4(0.0f, 0.0f, 0.0f, 1.0f), true);
   }
 
-  if (WorldInstance->HasPlaceTarget())
+  if (showPlace)
   {
     draw(WorldInstance->GetPlaceBlockPos(), glm::vec4(0.2f, 0.8f, 0.2f, 1.0f), false);
   }

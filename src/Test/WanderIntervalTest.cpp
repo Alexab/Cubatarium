@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Activity/Agents/WanderActivityAgent.h"
 
 #include <cstdlib>
@@ -12,14 +13,7 @@ std::filesystem::path GetExecutableDirectory()
 }
 } // namespace cutum
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "wander_interval_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"wander_interval_test"};
 
 int main()
 {

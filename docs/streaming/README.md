@@ -1,5 +1,7 @@
 # Streaming Visualization
 
+[Указатель рабочих документов и архива по месяцам](INDEX.md)
+
 Этот каталог собирает техническую историю и дорожную карту по проблемам
 визуализации мира при входе в новые области.
 
@@ -12,7 +14,8 @@
 ## Документы
 
 - `A31_REAUDIT_2026-09-23.md` — повторная оценка HEAD после A30; актуальные статусы и findings.
-- `../../.cursor/plans/remediation_after_a30_open.plan.md` — подробный план исправлений, согласованный с A31.
+- План исправлений после A30, согласованный с A31, доступен по команде `git show fb6bffde5:.cursor/plans/remediation_after_a30_open.plan.md`.
+- Исторические планы и результаты полётов можно выгрузить командой `git archive --format=zip -o build/streaming-history.zip fb6bffde5 .cursor/plans bin/iter_reports` из корня репозитория.
 - `A30_CONFORMANCE_AUDIT_2026-09-22.md` — исторический итог цикла A30; детали реализации уточнены в A31.
 
 - `ROOT_CAUSE_2026-07.md` — почему фиксы не кончаются (Era 13 / manual_1752).
@@ -22,9 +25,9 @@
 - `MEMORY_BUDGET.md` — byte-budget, overflow/expand policies, knobs, gates.
 - `ARCHITECTURE_OPTIONS.md` — варианты архитектуры, Era 13–14 decisions, anti-zoo.
 - `BEST_PRACTICES.md` — industry gap (Hide⇒Ticket, async floor, SoT, frame contract).
-- `IMPLEMENTATION_PLAN.md` — целевая архитектура, фазы реализации и критерии
+- [IMPLEMENTATION_PLAN.md](archive/2026-07/IMPLEMENTATION_PLAN.md) — целевая архитектура, фазы реализации и критерии
   приёмки.
-- `PHASE_EXECUTION.md` — лог прогонов и memory-crisis notes (`214430` / `220018` / `221846`).
+- [PHASE_EXECUTION.md](archive/2026-07/PHASE_EXECUTION.md) — лог прогонов и memory-crisis notes (`214430` / `220018` / `221846`).
 
 ## Текущий pipeline (до V2)
 

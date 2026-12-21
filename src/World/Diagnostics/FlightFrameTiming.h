@@ -22,6 +22,11 @@ struct BlockPhases
 {
   double blocks{}, fluids{}, relight{}, visual{};
   size_t edits{}, columns{}, reused{}, sky_rows{};
+  size_t physics_light_over_budget{}, sky_rows_trimmed{};
+  double physics_light_capture_ms{}, physics_light_compute_ms{}, physics_light_publish_ms{};
+  // The main-thread observer is thread-local. Workers do not share counters.
+  double certificate_inputs_ms{}, certificate_outputs_ms{};
+  size_t certificate_sections{}, certificate_hash_hits{};
   std::array<LightOrigin, LightOriginNames.size()> light_origins{};
 };
 

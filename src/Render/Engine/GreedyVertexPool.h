@@ -73,6 +73,7 @@ public:
   {
     MaxUnsyncUploadsPerFrame = std::max(0, n);
   }
+  static bool SyncRequested();
   void BeginUploadFrame();
   /// Fence after the pass draw completes (M05/A01 default safety path).
   void SignalDrawComplete();

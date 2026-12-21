@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Creatures/Visual/Gltf/CreatureGltfBonePalette.h"
 #include "Creatures/Visual/Gltf/CreatureGltfClipClock.h"
 #include "Creatures/Visual/Gltf/GltfDistancePlayback.h"
@@ -14,14 +15,7 @@
 #include <iostream>
 #include <limits>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "creature_gltf_clip_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"creature_gltf_clip_test"};
 
 static bool Near(float a, float b, float eps = 1e-4f)
 {

@@ -13,12 +13,6 @@ void SetTestSkylightSeedAvailable(bool available)
 // Headless provisional-seed stub, disabled by default. The enabled CPU
 // primitive reproduces the formerly successful seed shortcut for regressions.
 
-bool TryGpuSeedSkylightColumns(const std::array<uint8_t, CHUNK_VOLUME> & /*occ*/,
-                               std::array<uint8_t, CHUNK_VOLUME> & /*sky_out*/)
-{
-  return false;
-}
-
 bool ApplyCpuSkylightSeedToChunk(UChunk &chunk, UBlockRegistry &registry)
 {
   if (!gTestSkylightSeedAvailable)
@@ -46,10 +40,6 @@ bool ApplyCpuSkylightSeedToChunk(UChunk &chunk, UBlockRegistry &registry)
   return true;
 }
 
-uint64_t GpuSkylightSeedDispatchCount() { return 0; }
-uint64_t ConsumeGpuSkylightSeedReadbackCount() { return 0; }
-
-uint64_t ConsumeGpuSkylightSeedApplyCount() { return 0; }
 uint64_t ConsumeCpuSkylightSeedApplyCount() { return 0; }
 
 } // namespace cutum

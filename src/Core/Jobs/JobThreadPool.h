@@ -36,6 +36,14 @@ struct JobThreadPoolSnapshot
 class UJobThreadPool
 {
 public:
+  // Called on the worker thread for an exception escaping a job, before it is
+  // rethrown (which still terminates the process). The default reporter
+  // writes to stderr; the application installs one that reaches the log.
+  using WorkerExceptionReporter = void (*)(const char *job_kind, uint64_t job_tag,
+                                           const char *what) noexcept;
+  static void SetWorkerExceptionReporter(WorkerExceptionReporter reporter) noexcept;
+  static void ReportWorkerException(const char *job_kind, uint64_t job_tag,
+                                    const char *what) noexcept;
   struct WorkerStorageSnapshot { size_t workers{0},thread_slots{0},thread_bytes{0}; };
   struct StackStorageSnapshot { bool observed{false}; size_t reservation_bytes{0},committed_bytes{0}; };
   // Calling thread's native stack allocation. Committed bytes are a point

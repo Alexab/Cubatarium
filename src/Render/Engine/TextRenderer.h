@@ -8,6 +8,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 #include FT_FREETYPE_H
 
@@ -33,6 +34,7 @@ public:
   // Initialize text rendering system
   bool Initialize(int fontSize = 16);
   bool Initialize(const std::string &fontPath, int fontSize);
+  bool EnsureRussianGlyphs();
   void Shutdown();
   void InspectGpuBuffers(class TerrainGpuBufferCensus &out) const;
   void InspectRenderImages(class RenderImageCensus &out) const;
@@ -54,7 +56,9 @@ public:
 private:
   GLuint TextShader;
   GLuint VAO, VBO;
-  std::map<GLchar, Character> characters;
+  std::map<char32_t, Character> characters;
+  int FontSize{0};
+  const Character *NextGlyph(std::string_view &text) const;
   int WindowWidth, WindowHeight;
 
   // FreeType
@@ -73,7 +77,8 @@ private:
   static bool UploadGlyphBitmap(int width, int rows, unsigned char *buffer);
   bool InitializeWithUpload(const std::string &fontPath, int fontSize, GlyphUpload upload);
   bool InitializeResources(const std::string &fontPath, int fontSize, GlyphUpload upload);
-  bool LoadCharacters(const std::string &fontPath, int fontSize, GlyphUpload upload);
+  bool LoadCharacters(const std::string &fontPath, int fontSize,
+                      GlyphUpload upload, bool russianOnly = false);
   bool InitializeFreeType();
   void CleanupFreeType();
 

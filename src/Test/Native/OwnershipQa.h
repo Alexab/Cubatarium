@@ -204,7 +204,8 @@ inline void RunOwnershipQa(UWorld &world, UGameSession &session,
     return j["world_physical_v2"];
   };
   std::string reason;
-  // Creative instant mining, distinct reference and finite stock.
+  // Creative mining must not create finite stock. A separately spawned
+  // pickup must still coexist with the catalog reference and stay local.
   reset(WorldGameMode::Creative);
   auto reference = entry("wood", true);
   reference.form = InventoryEntryForm::CatalogReference;
@@ -216,17 +217,22 @@ inline void RunOwnershipQa(UWorld &world, UGameSession &session,
       InfluenceResolver::Resolve(world, *actor, world.GetGameMode(), nullptr);
   InfluenceApplier::Apply(world, prediction, world.GetGameMode(), 1.f / 60);
   actor->ClearIntent();
+  check("creative instant mining removes the block without a drop",
+        world.GetBlockWorld().GetBlock(node) == BLOCK_AIR &&
+            finite("wood") == 0 && physics.Count() == 0 &&
+            inv.GetSlot(39).IsCatalogReference());
+  physics.SpawnStack(feet + glm::vec3(0, .6f, 1.f), entry("wood", true),
+                     InventoryDomain::Creative);
   tick(100);
-  check(
-      "creative instant mining produces finite pickup beside catalog reference",
-      world.GetBlockWorld().GetBlock(node) == BLOCK_AIR &&
-          finite("wood") == 1 && inv.GetSlot(39).IsCatalogReference());
-  auto survivalBefore = inv;
+  check("creative pickup coexists with the catalog reference",
+        finite("wood") == 1 && physics.Count() == 0 &&
+            inv.GetSlot(39).IsCatalogReference());
   world.SetGameMode(WorldGameMode::Survival);
   check("mode change preserves independent survival inventory",
         finite("wood") == 0);
   world.SetGameMode(WorldGameMode::Creative);
-  check("creative mined stock survives mode roundtrip", finite("wood") == 1);
+  check("creative picked-up stock survives mode roundtrip",
+        finite("wood") == 1 && inv.GetSlot(39).IsCatalogReference());
   inv.AssignToHotbar(3, 8,
                      []
                      {

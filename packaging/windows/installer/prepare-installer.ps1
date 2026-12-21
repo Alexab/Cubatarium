@@ -18,6 +18,21 @@ if (-not (Test-Path (Join-Path $srcBin "Cubatarium.exe"))) {
     Write-Error "Release build not found: $srcBin\Cubatarium.exe. Run scripts\build\windows-configure.ps1 and cmake --build build\desktop-msvc --config Release first."
 }
 
+$builtExe = Join-Path $srcBin "Cubatarium.exe"
+$versionInfo = (Get-Item -LiteralPath $builtExe).VersionInfo
+$versionLine = Select-String -LiteralPath (Join-Path $repoRoot "build\desktop-msvc\generated\Version.h") -Pattern 'kCubatariumVersion = "([^"]+)"'
+if (-not $versionLine -or $versionInfo.ProductVersion -cne $versionLine.Matches.Groups[1].Value -or
+    -not $versionInfo.ProductVersion -or $versionInfo.ProductVersion.EndsWith("-dirty")) {
+    throw "Rebuild Cubatarium in Release from a clean checkout before staging."
+}
+$project = Get-Content -LiteralPath (Join-Path $installerDir "Cubatarium.aip") -Encoding UTF8
+if ($project -cnotcontains "CompanyName=$($versionInfo.CompanyName)" -or
+    $project -cnotcontains "Copyright=$($versionInfo.LegalCopyright)") {
+    throw "The executable and installer publishers differ."
+}
+& python -B (Join-Path $installerDir 'stage.py') --check-config
+if ($LASTEXITCODE -ne 0) { throw "Invalid release configuration" }
+
 if (-not $SkipVerify) {
     & $verifyScript -ExePath (Join-Path $srcBin "Cubatarium.exe")
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -109,6 +124,22 @@ finally {
 $version = (Select-String -LiteralPath $aipPath -Pattern '^AppVersion=([0-9.]+)$').Matches.Groups[1].Value
 $setup = Get-Item -LiteralPath (Join-Path $installerDir "Cubatarium-$version.exe") -ErrorAction SilentlyContinue
 if ($setup -and $setup.LastWriteTime -ge $buildStarted) {
+    # Actual Installer can leave generic file properties on the outer EXE.
+    # Only update our unsigned installer and verify what Explorer will show.
+    $properties = $setup.VersionInfo
+    if ($properties.CompanyName -cne $versionInfo.CompanyName -or
+        $properties.ProductVersion -cne $version -or
+        $properties.LegalCopyright -cne $versionInfo.LegalCopyright) {
+        & python -B (Join-Path $installerDir 'stamp_setup.py')
+        if ($LASTEXITCODE -ne 0) { throw "Failed to stamp installer metadata" }
+        $setup = Get-Item -LiteralPath $setup.FullName
+        $properties = $setup.VersionInfo
+    }
+    if ($properties.CompanyName -cne $versionInfo.CompanyName -or
+        $properties.ProductVersion -cne $version -or
+        $properties.LegalCopyright -cne $versionInfo.LegalCopyright) {
+        throw "The generated installer metadata does not match the project"
+    }
     $sizeMb = [math]::Round($setup.Length / 1MB, 2)
     Write-Host ">> Setup created: $($setup.FullName) ($sizeMb MB)"
     exit 0

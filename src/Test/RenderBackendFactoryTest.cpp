@@ -1,4 +1,6 @@
+#include "Test/TestSupport.h"
 #include "Render/Backend/RenderBackendCaps.h"
+#include "Render/Backend/DesktopCompute.h"
 #include "Render/Backend/RenderBackendFactory.h"
 
 #include <cstdlib>
@@ -8,7 +10,7 @@
 namespace
 {
 
-int gFails = 0;
+cutum::test::Expectations Expect;
 
 struct CpuOverrideScope
 {
@@ -26,15 +28,6 @@ struct CpuOverrideScope
   ~CpuOverrideScope() { Set(present ? previous.c_str() : nullptr); }
 };
 
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
-
 } // namespace
 
 int main()
@@ -46,6 +39,28 @@ int main()
   using cutum::RenderBackendSelection;
   using cutum::RenderPlatformKind;
   using cutum::URenderBackendFactory;
+
+  {
+    Expect(!cutum::SupportsDesktopCompute(3, 3) &&
+               !cutum::SupportsDesktopCompute(4, 2) &&
+               cutum::SupportsDesktopCompute(4, 3) &&
+               cutum::SupportsDesktopCompute(4, 6),
+           "desktop compute requires the GLSL 430 context");
+    RenderBackendCaps caps;
+    caps.HasCompute = caps.HasSsbo = caps.HasMultiDrawIndirect = true;
+    Expect(cutum::CanUseDesktopPacked(caps), "normal desktop packed path");
+    caps.ForceCpuBackends = true;
+    const auto selected = URenderBackendFactory::Select(caps);
+    Expect(!cutum::CanUseDesktopPacked(caps) &&
+               selected.Mesher == MesherBackendKind::CpuGreedy &&
+               selected.Cull == CullBackendKind::CpuFrustum &&
+               selected.Store == MeshStoreBackendKind::CpuStaging,
+           "CPU fallback also prevents packed-only mesh publication");
+    caps.ForceCpuBackends = false;
+    caps.HasCompute = false;
+    Expect(!cutum::CanUseDesktopPacked(caps),
+           "SSBO support alone cannot enable packed extraction");
+  }
 
   {
     CpuOverrideScope restore;
@@ -181,9 +196,9 @@ int main()
     Expect(!PreferGpuLightingSeed(caps), "no ssbo → cpu seed");
   }
 
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << "render_backend_factory_test: " << gFails << " failures\n";
+    std::cerr << "render_backend_factory_test: " << Expect.failures << " failures\n";
     return 1;
   }
   std::cout << "render_backend_factory_test: ok\n";

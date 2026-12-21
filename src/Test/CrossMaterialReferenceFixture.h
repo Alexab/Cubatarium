@@ -258,9 +258,15 @@ inline void Run(UBlockRegistry &registry, const UBlockDefinitionStorage *definit
       glClearBufferfv(GL_DEPTH, 0, &clear);
       std::array<float, width> values{};
       Require(gles_depth->Read(values), "GLES depth bridge reads actual depth and restores GL transfer state");
-      Require(std::all_of(values.begin(), values.end(), [&](float value) {
-                return clear == .5f ? std::abs(value - clear) <= depth_quantum : value == clear;
-              }), "actual GLES cleared-depth endpoints and midpoint round-trip");
+      for (int x = 0; x < width; ++x)
+      {
+        const bool matches = clear == .5f ? std::abs(values[x] - clear) <= depth_quantum
+                                          : values[x] == clear;
+        if (!matches)
+          std::fprintf(stderr, "cross_gles_clear_mismatch x=%d expected=%.9g actual=%.9g quantum=%.9g\n",
+                       x, double(clear), double(values[x]), double(depth_quantum));
+        Require(matches, "actual GLES cleared-depth endpoints and midpoint round-trip");
+      }
     }
     std::cout << "cross_gles_depth_readback bits=24 normalized=1 clear0=1 clear_half=1 clear1=1 state_restored=1 PASS\n";
   }

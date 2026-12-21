@@ -1,6 +1,7 @@
 #include "World/IO/JsonChunkSerializer.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Blocks/BlockRegistry.h"
+#include "World/IO/BlockIdTable.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Math/FluidCellState.h"
 #include <algorithm>
@@ -88,8 +89,8 @@ private:
 class ChunkJsonReader : public nlohmann::json_sax<json>
 {
 public:
-  ChunkJsonReader(glm::ivec3 coord, UBlockRegistry &registry)
-      : Coord(coord), Registry(registry) {}
+  ChunkJsonReader(glm::ivec3 coord, UBlockRegistry &registry, const BlockIdRemap *remap)
+      : Coord(coord), Registry(registry), Remap(remap) {}
 
   bool null() override { return Value(nullptr); }
   bool boolean(bool) override { return Value(nullptr); }
@@ -253,7 +254,10 @@ private:
     if (Fields[Id] ? !IntegerIn(Fields[Id], 0, UINT16_MAX) :
         (!HasType || (TypeId == BLOCK_AIR && !ExplicitAir)))
       return false;
-    const auto id = Fields[Id] ? Fields[Id]->get<BlockId>() : TypeId;
+    // Numeric ids are disk ids; legacy type names already resolve at runtime.
+    BlockId id = Fields[Id] ? Fields[Id]->get<BlockId>() : TypeId;
+    if (Fields[Id] && Remap && !Remap->Decode(id, id))
+      return false;
     if (Fields[Fluid] && !IntegerIn(Fields[Fluid], 0, id == BLOCK_AIR ? 0 : UINT8_MAX))
       return false;
     if (id != BLOCK_AIR)
@@ -324,6 +328,7 @@ private:
 
   glm::ivec3 Coord;
   UBlockRegistry &Registry;
+  const BlockIdRemap *Remap{nullptr};
   std::array<std::optional<json>, Count> Fields;
   Location Place{Location::Document};
   Field Member{None};
@@ -338,10 +343,10 @@ private:
 };
 
 template<class Parse, class Seal>
-UChunkBuffer DecodeJson(glm::ivec3 coord, UBlockRegistry &registry, size_t input_bytes,
-                        const IoCodecProbe *probe, Parse parse, Seal seal)
+UChunkBuffer DecodeJson(glm::ivec3 coord, UBlockRegistry &registry, const BlockIdRemap *remap,
+                        size_t input_bytes, const IoCodecProbe *probe, Parse parse, Seal seal)
 {
-  ChunkJsonReader reader(coord, registry);
+  ChunkJsonReader reader(coord, registry, remap);
   if (!RunIoCodecWindow(probe, IoCodecWindow::JsonParse, [&] { return parse(reader); }))
     return {};
   if (reader.ReadHeader())
@@ -392,7 +397,8 @@ bool ParseJson(Iterator first, Iterator last, ChunkJsonReader &reader)
 constexpr size_t kJsonNumberBufferBytes = 64;
 
 template<class Append>
-void EncodeChunkJson(glm::ivec3 coord, const UChunk &chunk, Append append)
+void EncodeChunkJson(glm::ivec3 coord, const UChunk &chunk, const BlockIdRemap *remap,
+                     Append append)
 {
   std::array<char, kJsonNumberBufferBytes> number;
   const auto integer = [&](auto value) {
@@ -440,7 +446,7 @@ void EncodeChunkJson(glm::ivec3 coord, const UChunk &chunk, Append append)
           append(",");
         }
         append(R"("id":)");
-        integer(id);
+        integer(remap ? remap->ToDisk(id) : id);
         append(R"(,"lx":)");
         integer(x);
         append(R"(,"ly":)");
@@ -478,11 +484,11 @@ SerializedChunk UJsonChunkSerializer::Serialize(glm::ivec3 chunkCoord,
   out.format = ChunkDiskFormat::Json;
   RunIoCodecWindow(probe, IoCodecWindow::JsonDump, [&] {
     size_t extent = 0;
-    EncodeChunkJson(chunkCoord, chunk, [&](std::string_view text) { extent += text.size(); });
+    EncodeChunkJson(chunkCoord, chunk, Remap, [&](std::string_view text) { extent += text.size(); });
     if (extent > MaxFrameBytes())
       throw std::length_error("Terrain JSON frame exceeds its v4 byte limit");
     out.bytes.reserve(extent);
-    EncodeChunkJson(chunkCoord, chunk, [&](std::string_view text) {
+    EncodeChunkJson(chunkCoord, chunk, Remap, [&](std::string_view text) {
       out.bytes.insert(out.bytes.end(), text.begin(), text.end());
     });
   });
@@ -506,7 +512,7 @@ UJsonChunkSerializer::Deserialize(const std::vector<uint8_t> &bytes,
     return {};
   StlSourceStorage input;
   input.Buffer(bytes.capacity(), sizeof(uint8_t));
-  return DecodeJson(chunkCoord, registry, input.bytes.requested, probe,
+  return DecodeJson(chunkCoord, registry, Remap, input.bytes.requested, probe,
       [&](ChunkJsonReader &reader) { return ParseJson(bytes.begin(), bytes.end(), reader); },
       [chunkCoord](UChunkBuffer &buffer) { buffer.MarkDecodedFrame(chunkCoord); });
 }
@@ -517,7 +523,7 @@ UChunkBuffer UJsonChunkSerializer::DeserializeStream(std::istream &file, glm::iv
 {
   if (!file || !TerrainSliceInstallDomain::Addressable(chunkCoord,CHUNK_SIZE))
     return {};
-  return DecodeJson(chunkCoord, registry, 0, probe,
+  return DecodeJson(chunkCoord, registry, Remap, 0, probe,
       [&](ChunkJsonReader &reader) {
         return ParseJson(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>(), reader) &&
                !file.bad();

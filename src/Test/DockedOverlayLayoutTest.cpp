@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Gui/Core/GuiTheme.h"
 #include "Gui/Layout/DockedOverlayLayout.h"
 
@@ -9,14 +10,7 @@ namespace
 
 constexpr const char *kTestName = "docked_overlay_layout_test";
 
-void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << kTestName << ": " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{kTestName};
 
 void TestSinglePaneOnNarrowViewport()
 {

@@ -260,7 +260,16 @@ def evaluate(artifacts, *, flat_publication=False, face_repair_only=False, flow_
 
     def ui_proof(report):
         validate_ui(report)
-        return {"fatal_autosave_fault_count": report["fatal_autosave"]["fault_count"]}
+        proof = {"fatal_autosave_fault_count": report["fatal_autosave"]["fault_count"]}
+        if save_recovery_only:
+            decision = report.get("quarantine")
+            exact(decision, stale_click_revoked=True, preserved_bad_files=1, other_edit_reopened=True)
+            require(isinstance(decision.get("warning"), str) and "(112, -32)" in decision["warning"],
+                    "the warning must identify the disposable damaged column")
+            exact(report.get("newer_format"), preflight_retained_session=True,
+                  direct_load_refused=True, marker_unchanged=True)
+            proof.update(quarantine_verified=True, newer_format_refused=True)
+        return proof
 
     return {
         "terrain_save_failure": component(

@@ -17,12 +17,12 @@
 #include "Game/Physics/ThrowSettings.h"
 #include "Game/WorldDifficulty.h"
 #include "Game/WorldGameMode.h"
-#include "Render/Mesh/GreedyMesher.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Chunks/StreamingAltitudePolicy.h"
 #include "World/Collision/WorldCollision.h"
 #include "World/Core/BlockCountTracker.h"
 #include "World/Core/BlockWorld.h"
+#include "World/Core/NoSurfaceCacheEntry.h"
 #include "World/Core/FluidColumnSurfaceQuery.h"
 #include "World/Core/WorldCooperativeOps.h"
 #include "World/Environment/EnvironmentConfig.h"
@@ -30,6 +30,7 @@
 #include "World/Environment/WorldEnvironment.h"
 #include "World/IO/ChunkStorageTypes.h"
 #include "World/Interaction/BlockBreakService.h"
+#include "World/Interaction/InteractionReach.h"
 #include "World/Lighting/PendingLightCoverage.h"
 #include "World/Lighting/RelightRetryQueue.h"
 #include "World/Math/CollisionVolume.h"
@@ -72,6 +73,7 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
+#include "World/Persistence/UnreadableTerrain.h"
 
 namespace cutum
 {
@@ -219,7 +221,6 @@ struct TerrainRelightQueueSizes;
 class UWorldStreaming;
 struct FastGenerationExitObservation;
 class UChunkEmergeCoordinator;
-class IUPhysicsScheduler;
 class UWorldBlockPhysicsService;
 class UWorldMovementPhysicsService;
 class UWorldChunkDirtyService;
@@ -406,6 +407,21 @@ public:
   const std::string &GetCooperativeSaveError() const;
   std::error_code GetCooperativeSaveErrorCode() const;
   bool IsCooperativeSaveDiskFull() const;
+  /// The last save stopped on terrain that repeatedly could not be read.
+  bool IsCooperativeSaveBlockedByUnreadableTerrain() const;
+  /// First unreadable column that still blocks saves (quarantined ones don't).
+  std::optional<glm::ivec3> GetSaveBlockingUnresolvedTerrainColumn() const;
+  bool IsTerrainColumnQuarantined(glm::ivec3 column) const
+  {
+    return QuarantinedTerrain.Contains(column);
+  }
+  /// Player choice after a save stopped on unreadable terrain: moves every
+  /// file of each unreadable column into <world>/quarantine/<stamp>/ (kept
+  /// for recovery), so the rest of the world can be saved. The columns are
+  /// never written this session and regenerate when the world is next loaded.
+  size_t QuarantineUnreadableTerrainColumns(std::string *quarantine_folder = nullptr,
+                                            std::string *error = nullptr);
+  void ClearQuarantinedTerrainColumns() noexcept { QuarantinedTerrain.Clear(); }
   void BeginCooperativeCreate(const std::string &world_name,
                               bool prepare_visuals = true);
   bool TickCooperativeCreate(class IUProgressSink &sink, int columnBudget);
@@ -960,11 +976,44 @@ public:
   size_t GetIntersectionObjectIndex() const;
   size_t GetIntersectionCubeIndex() const;
 
+  /// Raw break target along the view ray (unclamped; flight-sim bot and the
+  /// block inspector read it). Player input and the outline must use
+  /// IsBreakTargetInReach() as well.
   bool GetIsBlockIntersectionExists() const { return HasIntersectionBlock; }
   glm::ivec3 GetIntersectionBlockPos() const { return IntersectionBlockPos; }
   glm::ivec3 GetBreakBlockPos() const { return IntersectionBlockPos; }
+  /// Raw break target exists and lies within the player's block reach.
+  bool IsBreakTargetInReach() const
+  {
+    return HasIntersectionBlock && BreakTargetInReach;
+  }
   bool HasPlaceTarget() const { return PlaceTargetActive; }
   glm::ivec3 GetPlaceBlockPos() const { return PlaceBlockPos; }
+
+  /// The single aim ray for every "act where I look" player input (dig,
+  /// place, melee, tools, grab, pick-block, workstations, throw). Same ray as
+  /// the selection outline in first person, F5 and isometric (cursor).
+  bool GetPlayerAimRay(PlayerAimRay &out) const;
+  /// Block reach for the current mode and camera (InteractionReach.h).
+  float GetPlayerBlockReach() const;
+  /// Tool / held-item reach for the current mode and camera.
+  float GetPlayerToolReach() const;
+  /// First block along `ray` whose hit point is within `reach` of the eye.
+  std::optional<BlockRayHit> RaycastAimBlock(
+      const PlayerAimRay &ray, float reach,
+      BlockRaycastTargetMode mode = BlockRaycastTargetMode::Pointable) const;
+  /// First creature (not the player) along `ray` within `reach` of the eye;
+  /// terrain in front of it blocks the pick.
+  std::optional<CreatureId> PickAimCreature(const PlayerAimRay &ray,
+                                            float reach) const;
+  /// The active slot places a block (block entry, or an item whose use
+  /// places one): the green placement outline is shown only then.
+  bool IsHoldingPlaceableBlock() const;
+  /// Unit direction from the eye to what the aim ray points at (first block
+  /// within `maxDistance`, else a far point on the ray). Removes F5 parallax
+  /// and turns the isometric cursor into a world target (throws, arrows).
+  glm::vec3 GetPlayerAimDirectionFromEye(const PlayerAimRay &ray,
+                                         float maxDistance = 96.0f) const;
 
   uint64_t GetDurationDoMovementMks() const;
   uint64_t GetDurationDrawSceneMks() const { return DurationDrawSceneMks; }
@@ -1777,6 +1826,7 @@ private:
   friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
                                   UDesktopPlatformWindow &desktop);
   friend class UWorldStreaming;
+  std::optional<int> RecheckInnerMissingMeshes(glm::ivec3 focus, int radius) const;
   void ResetColumnHistoryWindows();
   friend class UWorldPersistence;
   friend class UChunkEmergeCoordinator;
@@ -2094,6 +2144,7 @@ private:
   int MaxLoadOpsPerFrame{4};
   int MaxUnloadOpsPerFrame{2};
   std::unordered_set<glm::ivec3, IVec3Hash> ModifiedChunks;
+  QuarantinedTerrainColumns QuarantinedTerrain;
   bool IsIntersectionExists;
   glm::vec3 Intersection;
   float IntersectionDistance;
@@ -2102,6 +2153,7 @@ private:
   size_t IntersectionObjectIndex;
 
   bool HasIntersectionBlock{false};
+  bool BreakTargetInReach{false};
   glm::ivec3 IntersectionBlockPos{0};
   bool PlaceTargetActive{false};
   glm::ivec3 PlaceBlockPos{0};
@@ -2188,11 +2240,6 @@ private:
   mutable uint64_t SliceReadyMemoEpoch{UINT64_MAX};
   mutable std::unordered_map<glm::ivec3, bool, IVec3Hash> SliceReadyMemo;
   static constexpr size_t NoSurfaceCacheLimit=16384;
-  struct NoSurfaceCacheEntry
-  {
-    SectionGeometryRenderInputs inputs;
-    std::optional<SectionNoSurfaceProof> proof;
-  };
   mutable std::unordered_map<glm::ivec3, NoSurfaceCacheEntry, IVec3Hash>
       NoSurfaceCache;
 
@@ -2227,7 +2274,6 @@ private:
   std::unique_ptr<class UWorldBlockPhysicsService> BlockPhysicsService;
   std::unique_ptr<class UWorldMovementPhysicsService> MovementPhysicsService;
   std::unique_ptr<class UWorldChunkDirtyService> ChunkDirtyService;
-  std::unique_ptr<IUPhysicsScheduler> PhysicsScheduler;
 
   friend class UWorldChunkDirtyService;
   friend class UWorldFluidFacade;

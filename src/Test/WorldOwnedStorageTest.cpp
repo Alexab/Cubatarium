@@ -116,11 +116,182 @@
 #include "Test/Native/RelitGpuQueueReadiness.h"
 #include "Test/RelitGpuRepairFixture.h"
 #include "Test/RootSourceGlContext.h"
+#include "World/Persistence/WorldPersistence.h"
 #include <fstream>
 #include <iostream>
 
 namespace
 {
+void CheckPinnedRelightOrder()
+{
+  using namespace cutum;
+  const glm::ivec2 pin(-15, 6), target(-15, 7), other(-14, 7);
+  const glm::ivec2 pin_key = pin * CHUNK_SIZE;
+  const glm::ivec2 target_key = target * CHUNK_SIZE;
+  const glm::ivec2 other_key = other * CHUNK_SIZE;
+  for (const bool priority : {false, true})
+  {
+    UWorldPersistence fifo;
+    fifo.EnqueueTerrainColumnRelight(pin_key.x, pin_key.y, priority, -64, 15);
+    fifo.EnqueueTerrainColumnRelight(target_key.x, target_key.y, !priority, -16, 63);
+    fifo.EnqueueTerrainColumnRelight(other_key.x, other_key.y, true, 0, 31);
+    fifo.SetRelightFifoPin(pin, true);
+    for (int pass = 0; pass < 128; ++pass)
+    {
+      const auto key = pass % 2 ? other_key : target_key;
+      if (!fifo.PrioritizeTerrainColumnRelight(key + glm::ivec2(1, 3)))
+        throw std::runtime_error("existing relight target was not promoted");
+      const auto sizes = fifo.GetTerrainRelightQueueSizes();
+      if (sizes.fifo_entries != 3 || sizes.fifo_keys != 3)
+        throw std::runtime_error("pinned relight promotion changed queue size: entries=" +
+            std::to_string(sizes.fifo_entries) + " keys=" + std::to_string(sizes.fifo_keys));
+      const auto head = fifo.GetTerrainColumnRelightQueueInfo(pin_key);
+      const auto next = fifo.GetTerrainColumnRelightQueueInfo(key);
+      if (!head.priority || head.queue_index != 0 || !next.priority || next.queue_index != 1 ||
+          !head.y_band_defined || head.min_world_y != -64 || head.max_world_y != 15)
+        throw std::runtime_error("relight pin lost its position or light interval");
+    }
+    if (!fifo.PrioritizeTerrainColumnRelight(target_key, /*pin_in_flight=*/true) ||
+        fifo.GetTerrainColumnRelightQueueInfo(target_key).queue_index != 0 ||
+        !fifo.PrioritizeTerrainColumnRelight(pin_key) ||
+        fifo.GetTerrainColumnRelightQueueInfo(pin_key).queue_index != 0 ||
+        fifo.GetPendingTerrainColumnRelightCount() != 3)
+      throw std::runtime_error("in-flight or self promotion duplicated a relight key");
+    fifo.CancelTerrainColumnRelight(pin_key);
+    fifo.CancelTerrainColumnRelight(target_key);
+    fifo.CancelTerrainColumnRelight(other_key);
+    const auto empty = fifo.GetTerrainRelightQueueSizes();
+    if (empty.fifo_entries || empty.fifo_keys)
+      throw std::runtime_error("relight cancellation left a queue entry");
+  }
+}
+
+void CheckFirstMeshRelightCompetition()
+{
+  using namespace cutum;
+  const glm::ivec3 focus(-13, 0, 3);
+  const glm::ivec2 waiting = glm::ivec2(-9, 6) * CHUNK_SIZE;
+  const glm::ivec2 closer = glm::ivec2(-10, 6) * CHUNK_SIZE;
+  UWorldPersistence fifo;
+  for (int i = 0; i < 15; ++i)
+    fifo.EnqueueTerrainColumnRelight((-15 + i % 5) * CHUNK_SIZE,
+                                     (2 + i / 5) * CHUNK_SIZE, false, 0, 15);
+  if (!fifo.EnqueueVisibleRelight(waiting.x, waiting.y, -16, 31, focus, 4, {}))
+    throw std::runtime_error("could not queue first visible column");
+  fifo.NoteVisibleFirstMeshRelight(waiting, 0, 15);
+
+  // The next request is nearer. It should win the next slot without
+  // repeatedly transferring the waiting first mesh to DeferredFar.
+  for (int pass = 0; pass < 32; ++pass)
+  {
+    uint8_t outcome = 0;
+    int victim = -1;
+    if (!fifo.EnqueueVisibleRelight(closer.x, closer.y, 0, 15, focus, 4, {},
+                                    &outcome, &victim))
+      throw std::runtime_error("could not queue nearer visible column");
+    const auto prior = fifo.GetTerrainColumnRelightQueueInfo(waiting);
+    const auto head = fifo.GetTerrainColumnRelightQueueInfo(closer);
+    const auto sizes = fifo.GetTerrainRelightQueueSizes();
+    if (!prior.keyed || !prior.in_deque || prior.deferred_far || !prior.priority ||
+        !prior.y_band_defined || prior.min_world_y != -16 || prior.max_world_y != 31 ||
+        !head.priority || head.queue_index != 0 || outcome != 9 || victim != -1 ||
+        sizes.fifo_entries != 17 || sizes.fifo_keys != 17 || sizes.deferred_columns)
+      throw std::runtime_error("visible relight displaced despite available reserve: fifo=" +
+          std::to_string(sizes.fifo_entries) + " victim=" + std::to_string(victim) +
+          " deferred=" + std::to_string(prior.deferred_far));
+    fifo.CancelTerrainColumnRelight(closer);
+  }
+  // A non-visible column at the same distance can still make room.
+  const glm::ivec2 ordinary = glm::ivec2(-9, 2) * CHUNK_SIZE;
+  fifo.EnqueueTerrainColumnRelight(ordinary.x, ordinary.y, true, -32, 63);
+  int victim = -1;
+  if (!fifo.EnqueueVisibleRelight(closer.x, closer.y, 0, 15, focus, 4, {},
+                                  nullptr, &victim) || victim != 4 ||
+      !fifo.GetTerrainColumnRelightQueueInfo(waiting).in_deque)
+    throw std::runtime_error("visible relight displaced instead of ordinary peer");
+  const auto displaced = fifo.GetTerrainColumnRelightQueueInfo(ordinary);
+  if (!displaced.deferred_far || displaced.keyed || !displaced.y_band_defined ||
+      displaced.min_world_y != -32 || displaced.max_world_y != 63)
+    throw std::runtime_error("displaced peer lost deferred light coverage");
+
+  // Fill the eight shared reserve slots. A closer request must still be
+  // admitted by displacing the farther first mesh once the reserve is full.
+  fifo.CancelTerrainColumnRelight(closer);
+  for (int i = 0; i < 8; ++i)
+  {
+    const glm::ivec2 key = glm::ivec2(-15 + i % 4, i < 4 ? 1 : 5) * CHUNK_SIZE;
+    if (!fifo.EnqueueVisibleRelight(key.x, key.y, 0, 15, focus, 4, {}))
+      throw std::runtime_error("could not fill shared relight reserve");
+  }
+  if (fifo.GetPendingTerrainColumnRelightCount() != 24 ||
+      !fifo.EnqueueVisibleRelight(closer.x, closer.y, 0, 15, focus, 4, {},
+                                  nullptr, &victim) || victim != 4 ||
+      fifo.GetPendingTerrainColumnRelightCount() != 24 ||
+      !fifo.GetTerrainColumnRelightQueueInfo(waiting).deferred_far)
+    throw std::runtime_error("first mesh blocked nearer work at the reserve limit");
+}
+
+void CheckReservedFirstMeshRelightRetry()
+{
+  using namespace cutum;
+  const glm::ivec3 focus(-12, 0, 3);
+  const glm::ivec2 key = glm::ivec2(-16, 4) * CHUNK_SIZE;
+  UWorldPersistence fifo;
+  for (int i = 0; i < 24; ++i)
+    fifo.EnqueueTerrainColumnRelight((-14 + i % 5) * CHUNK_SIZE,
+                                     (1 + i / 5) * CHUNK_SIZE, false, 0, 15);
+  fifo.TrimFarRelightFifoFarthest(focus, 24);
+  if (!fifo.EnqueueVisibleRelight(key.x, key.y, -64, 96, focus, 4, {}) ||
+      !fifo.GetTerrainColumnRelightQueueInfo(key).deferred_visible)
+    throw std::runtime_error("could not reserve visible first mesh");
+  fifo.NoteVisibleFirstMeshRelight(key, 16, 31);
+
+  // The new upper range still needs an owner until the next visible demand
+  // transfers it into the reservation.
+  fifo.EnqueueTerrainColumnRelight(key.x, key.y, true, 97, 319);
+  if (!fifo.GetTerrainColumnRelightQueueInfo(key).deferred_far ||
+      !fifo.EnqueueVisibleRelight(key.x, key.y, 16, 31, focus, 4, {}))
+    throw std::runtime_error("uncovered relight range lost before transfer");
+  for (int pass = 0; pass < 32; ++pass)
+  {
+    const bool whole = pass % 2 == 0;
+    fifo.EnqueueTerrainColumnRelight(key.x + 1, key.y + 3, whole,
+                                     whole ? -64 : 0, whole ? 319 : 15);
+    const auto owner = fifo.GetTerrainColumnRelightQueueInfo(key);
+    const auto sizes = fifo.GetTerrainRelightQueueSizes();
+    if (owner.keyed || !owner.deferred_visible || owner.deferred_far ||
+        !owner.y_band_defined || owner.min_world_y != -64 || owner.max_world_y != 319 ||
+        sizes.deferred_columns || sizes.visible_reservations != 1 ||
+        sizes.fifo_keys != 24 || sizes.fifo_entries != 24)
+      throw std::runtime_error("covered first mesh retry duplicated the reservation: far=" +
+          std::to_string(sizes.deferred_columns) + " visible=" +
+          std::to_string(sizes.visible_reservations));
+  }
+
+  // Replacing a reserved target must preserve the whole merged interval.
+  for (int i = 0; i < 7; ++i)
+    if (!fifo.EnqueueVisibleRelight((-15 + i) * CHUNK_SIZE, 6 * CHUNK_SIZE,
+                                   0, 15, focus, 4, {}))
+      throw std::runtime_error("could not fill visible reservations");
+  uint8_t outcome = 0;
+  if (!fifo.EnqueueVisibleRelight(-10 * CHUNK_SIZE, 5 * CHUNK_SIZE,
+                                  0, 15, focus, 4, {}, &outcome) || outcome != 14)
+    throw std::runtime_error("could not replace reserved first mesh");
+  const auto displaced = fifo.GetTerrainColumnRelightQueueInfo(key);
+  if (displaced.deferred_visible || !displaced.deferred_far || !displaced.y_band_defined ||
+      displaced.min_world_y != -64 || displaced.max_world_y != 319)
+    throw std::runtime_error("replaced reservation lost merged relight range");
+
+  fifo.CancelTerrainColumnRelight(glm::ivec2(-10, 5) * CHUNK_SIZE);
+  if (!fifo.EnqueueVisibleRelight(key.x, key.y, 16, 31, focus, 4, {}))
+    throw std::runtime_error("could not restore displaced reservation");
+  const auto restored = fifo.GetTerrainColumnRelightQueueInfo(key);
+  if (!restored.deferred_visible || restored.deferred_far ||
+      !restored.y_band_defined || restored.min_world_y != -64 ||
+      restored.max_world_y != 319)
+    throw std::runtime_error("readmission lost merged relight range");
+}
+
 nlohmann::json CheckStickyRemeshOrderStorage()
 {
   struct Hash
@@ -1032,6 +1203,11 @@ int main(int argc,char **argv){
       return 0;
     }
     if(argc>1 && std::string(argv[1])=="--column-light-reconciliation"){
+      CheckPinnedRelightOrder();
+      CheckFirstMeshRelightCompetition();
+      CheckReservedFirstMeshRelightRetry();
+      WorldOwnedStorageProbe::CheckRelightWorkerPressure();
+      WorldOwnedStorageProbe::CheckFirstMeshBoundaryTurn();
       const auto receipt=WorldOwnedStorageProbe::ColumnLightReconciliation();
       const auto owner=WorldOwnedStorageProbe::HeldSectionPublication();
       std::cout<<Json({{"status","PASS"},{"column_light_reconciliation",receipt},

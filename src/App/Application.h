@@ -23,6 +23,7 @@
 #include "Gui/Screens/CraftingScreen.h"
 #include "Gui/Screens/CreativePaletteScreen.h"
 #include "Gui/Screens/DeathScreen.h"
+#include "Gui/Screens/PauseScreen.h"
 #include "Gui/Screens/InGameHudScreen.h"
 #include "Gui/Screens/PlayerWindowScreen.h"
 #include "Gui/Screens/WorldGenPaletteScreen.h"
@@ -89,9 +90,12 @@ class UApplication : public IUGuiMenuHost
   friend struct ApplicationScheduleShowMenuAction;
   friend struct ApplicationChooseSaveFolderAction;
   friend struct ApplicationScheduleChooseSaveFolderAction;
+  friend struct ApplicationQuarantineTerrainAction;
+  friend struct ApplicationScheduleQuarantineTerrainAction;
   friend struct ApplicationShutdownCompleteAction;
   friend struct ApplicationOperationSourceProbe;
   friend class UDeathScreen;
+  friend class UPauseScreen;
   friend class UScreenNavigator;
   friend class UInputRouter;
 public:
@@ -177,6 +181,7 @@ public:
   bool RouteMouseMove(int x, int y, int PointerId = -1);
   bool RouteScroll(double Xoffset, double Yoffset, int mouseX, int mouseY);
 #if defined(__ANDROID__)
+  void CancelTouchInput();
   void ReleaseHudJoystickCapture();
   void ReleaseHudJoystickCaptureForPointer(int pointerId);
   void TryToggleFlightOnJumpPress();
@@ -184,6 +189,7 @@ public:
 #endif
 
   AppState GetState() const { return State; }
+  bool IsPaused() const { return State == AppState::InGame && PauseOpen; }
   bool HasWorldSession() const { return WorldSessionActive; }
   UGuiContext &GetGui() { return *GuiContext; }
   const UGuiContext &GetGui() const { return *GuiContext; }
@@ -271,6 +277,9 @@ private:
   void ShowWorldProgressScreen();
   void InstallSaveRecoveryActions();
   void ChooseSaveFolder();
+  /// Save-failure choice for terrain that cannot be read: quarantine it, then
+  /// retry the save for everything else.
+  void QuarantineUnreadableTerrainAndSave();
   void TickWorldMetadataSave(std::chrono::steady_clock::time_point now);
   void ShowMainMenu();
   void SaveActiveWorldIfNeeded();
@@ -290,6 +299,13 @@ private:
   void RespawnPlayerFromDeathScreen();
   void SpectateFromDeathScreen();
   void ScheduleReturnFromDeathScreen();
+  /// In-game pause menu (Esc).
+  void BuildPauseOverlay();
+  void SetPauseOverlayVisible(bool visible);
+  void OpenPauseMenu();
+  void ResumeFromPause();
+  void OpenSettingsFromPause();
+  void SaveAndQuitFromPause();
   void SyncCursorVisibility();
   void SyncGameplayLookCapture();
   /// After projection change: visible cursor for iso, refresh aim ray.
@@ -337,6 +353,7 @@ private:
   bool CraftingOpen{false};
   bool AnvilOpen{false};
   bool DeathScreenOpen{false};
+  bool PauseOpen{false};
   bool DeathSpectating{false};
   bool FreeCursor{false};
   /// Подавить следующий glfw char после открытия консоли (символ
@@ -352,10 +369,17 @@ private:
     CharacterSheet,
     Crafting,
     Anvil,
-    Death
+    Death,
+    Pause
   };
   void CancelOverlayCapture(OverlayPointerCapture capture);
+#if defined(__ANDROID__)
+  // Android pointer IDs span 0..31, independent of the number of fingers down.
+  static constexpr int kMaxOverlayPointers = 32;
+  std::array<UGuiWidget *, kMaxOverlayPointers> HudTouches{};
+#else
   static constexpr int kMaxOverlayPointers = 10;
+#endif
   std::array<OverlayPointerCapture, kMaxOverlayPointers> OverlayCaptures{};
   /// Leaf widget that received overlay mouse-down (slot owner for teardown).
   UGuiWidget *OverlayPressedWidget{nullptr};
@@ -390,6 +414,7 @@ private:
   std::unique_ptr<UCraftingScreen> CraftingScreen;
   std::unique_ptr<UAnvilScreen> AnvilScreen;
   std::unique_ptr<UDeathScreen> DeathScreen;
+  std::unique_ptr<UPauseScreen> PauseScreen;
   std::unique_ptr<UCharacterSheetScreen> CharacterSheetScreen;
   std::unique_ptr<UPlayerWindowScreen> PlayerWindowScreen;
   std::unique_ptr<UWorldGenPaletteScreen> WorldGenScreen;

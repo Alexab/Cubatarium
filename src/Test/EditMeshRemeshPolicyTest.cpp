@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/Mesh/EditMeshRemeshPolicy.h"
 
 #include <cstdlib>
@@ -8,16 +9,7 @@
 namespace
 {
 
-int gFails = 0;
-
-void Expect(bool cond, const char *msg)
-{
-  if (!cond)
-  {
-    std::cerr << "FAIL: " << msg << "\n";
-    ++gFails;
-  }
-}
+cutum::test::Expectations Expect;
 
 } // namespace
 
@@ -194,9 +186,9 @@ int main()
     Expect(faces.size()==3 && cutum::CollectEditRemeshChunkCoords({p},true,false).size()==4,
            "valid signed corners retain three seams");
   }
-  if (gFails != 0)
+  if (Expect.failures != 0)
   {
-    std::cerr << "edit_mesh_remesh_policy_test: " << gFails << " failures\n";
+    std::cerr << "edit_mesh_remesh_policy_test: " << Expect.failures << " failures\n";
     return 1;
   }
   std::cout << "edit_mesh_remesh_policy_test: ok\n";

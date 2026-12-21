@@ -1,6 +1,7 @@
 #ifndef GUI_CONTEXT_H
 #define GUI_CONTEXT_H
 
+#include "App/Settings/UiSettings.h"
 #include "Gui/Core/GuiMetrics.h"
 #include "Gui/Core/GuiTheme.h"
 #include "Gui/Core/GuiTypes.h"
@@ -75,6 +76,9 @@ public:
   void SetClipboard(IUGuiClipboard *clipboard) { Clipboard = clipboard; }
   IUGuiClipboard *GetClipboard() const { return Clipboard; }
 
+  bool SetLanguage(UiLanguage language);
+  UiLanguage GetLanguage() const { return Language; }
+  const char *Tr(const char *label) const;
   void ApplyUiScale(float scale);
   float GetUiScale() const { return UiScale; }
 
@@ -90,6 +94,7 @@ private:
 
   GuiTheme BaseTheme;
   float UiScale{1.f};
+  UiLanguage Language{UiLanguage::English};
   GuiMetrics Metrics;
   IUGuiClipboard *Clipboard{nullptr};
   GuiTheme Theme;

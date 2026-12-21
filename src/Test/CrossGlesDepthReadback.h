@@ -4,11 +4,12 @@
 #include "Render/GlIncludes.h"
 #include <array>
 #include <cstdint>
+#include <cstring>
 
 namespace cutum::test::cross_material_reference
 {
 /// Reads the fixture's actual single-sample D24 attachment through an
-/// independent RGBA8 target. GLES permits the color read on this profile.
+/// independent RGBA32UI target. Keep the exact sampled float through readback.
 template <size_t Width>
 class GlesDepthReadback
 {
@@ -39,12 +40,12 @@ void main() {
 precision highp float;
 precision highp int;
 uniform highp sampler2D uDepth;
-layout(location = 0) out highp vec4 encoded;
+layout(location = 0) out highp uvec4 encoded;
 void main() {
     highp float d = texelFetch(uDepth, ivec2(gl_FragCoord.xy), 0).r;
-    highp uint bits = min(0xffffffu, uint(floor(d * 16777215.0 + 0.5)));
-    encoded = vec4(float(bits & 255u), float((bits >> 8) & 255u),
-                   float((bits >> 16) & 255u), 255.0) / 255.0;
+    // Re-quantizing to D24 can add an extra unit at the midpoint if
+    // d * 16777215.0 + 0.5 is contracted to a single multiply-add.
+    encoded = uvec4(floatBitsToUint(d), 0u, 0u, 255u);
 })"))
       return false;
     const State previous = State::Capture();
@@ -57,8 +58,8 @@ void main() {
       glGenTextures(1, &Encoded);
       glActiveTexture(GL_TEXTURE0);
       glBindTexture(GL_TEXTURE_2D, Encoded);
-      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, static_cast<GLsizei>(Width), 1,
-                   0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32UI, static_cast<GLsizei>(Width), 1,
+                   0, GL_RGBA_INTEGER, GL_UNSIGNED_INT, nullptr);
       glGenFramebuffers(1, &Framebuffer);
       glBindFramebuffer(GL_FRAMEBUFFER, Framebuffer);
       glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, Encoded, 0);
@@ -74,7 +75,7 @@ void main() {
     if (glGetError() != GL_NO_ERROR || !Framebuffer ||
         previous.DrawFramebuffer != static_cast<GLint>(SourceFramebuffer))
       return false;
-    std::array<uint8_t, Width * 4> rgba{};
+    std::array<uint32_t, Width * 4> rgba{};
     GLenum readError = GL_NO_ERROR;
     {
       const Restore restore{previous};
@@ -93,8 +94,10 @@ void main() {
       glPixelStorei(GL_PACK_ROW_LENGTH, 0);
       glPixelStorei(GL_PACK_SKIP_ROWS, 0);
       glPixelStorei(GL_PACK_SKIP_PIXELS, 0);
+      const GLuint clear[4]{};
+      glClearBufferuiv(GL_COLOR, 0, clear); // Each covered texel must overwrite the alpha sentinel.
       glDrawArrays(GL_TRIANGLES, 0, 3);
-      glReadPixels(0, 0, static_cast<GLsizei>(Width), 1, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data());
+      glReadPixels(0, 0, static_cast<GLsizei>(Width), 1, GL_RGBA_INTEGER, GL_UNSIGNED_INT, rgba.data());
       readError = glGetError();
     }
     if (!Restored(previous) || readError != GL_NO_ERROR)
@@ -103,9 +106,8 @@ void main() {
     {
       if (rgba[i * 4 + 3] != 255)
         return false;
-      const uint32_t word = uint32_t(rgba[i * 4]) | (uint32_t(rgba[i * 4 + 1]) << 8) |
-                            (uint32_t(rgba[i * 4 + 2]) << 16);
-      depths[i] = static_cast<float>(word) / 16777215.f;
+      static_assert(sizeof(float) == sizeof(uint32_t));
+      std::memcpy(&depths[i], &rgba[i * 4], sizeof(float));
     }
     return true;
   }

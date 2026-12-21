@@ -17,8 +17,10 @@ flowchart TD
 Внутри `DrawCubeGeometry` (greedy mesh):
 
 1. **Opaque** — `DrawGreedyOpaqueBatches`
-2. **Transparent** — `GreedyTransparentPipeline::Draw` (4 прохода, см. ниже)
-3. Outline / HUD — в `GeometryEngine::Paint` после мира
+2. `CreatureDraw_` рисует существ и предметы с записью глубины. Эффекты частиц не записывают глубину.
+3. Перед прозрачными поверхностями `OpaqueDepthCapture` сохраняет глубину мира и существ.
+4. **Transparent** — `GreedyTransparentPipeline::Draw` (три прохода при наличии stencil).
+5. Контур, трещины блоков и подписи существ рисуются поверх сцены. Далее выводится HUD.
 
 ## Контракт OpenGL
 
@@ -45,11 +47,18 @@ sampler-ы могут одновременно использовать greedy s
 | 3 | Нижний блок столба жидкости |
 | 4 | Глубина сцены для погоды |
 | 5 | Opaque depth для прозрачного прохода |
+| 6 | Поле погоды |
+| 7, 8 | Освещение секций |
+| 9, 10 | Объём жидкости и метки актуальности его страниц |
+
+На ПК оба способа построения мешей используют один алгоритм расчёта длины луча в жидкости.
+Выбор CPU или GPU для поиска поверхности столбца не меняет этот расчёт.
+Пока данные нужных страниц недоступны, под водой используется запасной расчёт тумана.
 
 Opaque depth остаётся на unit 5, потому что underwater-fog привязывает карту
 нижнего блока к unit 3 при настройке того же greedy shader.
 
-## Четыре прохода прозрачности
+## Три прохода прозрачности
 
 Реализация: [`GreedyTransparentPipeline.cpp`](GreedyTransparentPipeline.cpp), таблица: [`TransparentPass.cpp`](TransparentPass.cpp).
 
@@ -58,18 +67,22 @@ Opaque depth остаётся на unit 5, потому что underwater-fog п
 | ShellDepth | LESS | on | off | REPLACE 1 | ShellDepthPrepass | «Оболочка» в depth + метка stencil |
 | BehindShell | GREATER | off | on | EQUAL 1 | TransparentColor | Полупрозрачное **за** оболочкой |
 | ShellSurface | LEQUAL | off | on | EQUAL 1 | TransparentColor | Плотная часть грани |
-| FuzzyEdges | LESS | off | on | NOTEQUAL 1 | FuzzyOnly | Мягкие края (α &lt; shellAlpha) |
 
-Порог оболочки: `GreedyTransparentSettings::shellAlpha` (по умолчанию **0.35**). Выше — плотнее оболочка, меньше «дырок» в mutual occlusion.
+По умолчанию `GreedyTransparentSettings::shellAlpha` равен **0.42**. При увеличении порога меньше фрагментов записывают глубину оболочки.
 
-**Android / GLES:** вместо 4 проходов — один `TransparentColor` pass (`GL_LESS`, без stencil, без alpha cutout). Desktop shell technique ненадёжен на GLES (жидкости не видны вообще).
+На GLES и на настольном OpenGL без подтверждённого буфера stencil выполняется один проход `TransparentColor` с `GL_LESS`, отключённой записью глубины и отключённой проверкой stencil.
+
+Оба цветовых прохода на ПК сверяют глубину с копией до прохода ShellDepth.
+Шейдер использует матрицу проекции этого же кадра и допускает расхождение
+в 0,001 блока вдоль оси камеры. Допуск одинаков для перспективы и изометрии.
+В GLES эта проверка отключена из-за ограничений копирования буфера глубины.
 
 ## С чего начать при баге
 
 | Симптом | Смотреть |
 |---------|---------|
 | Вода видна **сквозь камень** | `BehindShell` + stencil (должен быть EQUAL 1, не рисовать где stencil 0) |
-| Лава/вода **сквозь воду на opaque-блоке** (пень) | `UOpaqueDepthCapture` + `uOpaqueDepthGuard` в `fshader_greedy.glsl` (color/fuzzy passes) |
+| Лава/вода **сквозь воду на opaque-блоке** (пень) | `UOpaqueDepthCapture` + `uOpaqueDepthGuard` в `fshader_greedy.glsl` (цветовые проходы) |
 | Нет **затемнения** между водой/стеклом | `ShellDepth` + `ShellSurface` |
 | Не видно **стекло за водой** | `BehindShell` (GREATER) + сортировка в `GreedyTransparentSort.cpp` |
 | Не видно **жидкости на Android** (вода/лава) | `GreedyTransparentPipeline` GLES single-pass; не stencil shell |
@@ -91,7 +104,7 @@ Opaque depth остаётся на unit 5, потому что underwater-fog п
 |------|------|
 | `GlStateScope` | RAII save/restore GL |
 | `GreedyTransparentSort` | Сортировка прозрачных батчей (fluid → default → cross) |
-| `TransparentPass` | Имена и параметры 4 проходов |
+| `TransparentPass` | Имена и параметры трёх проходов |
 | `GreedyTransparentPipeline` | Цикл проходов + blend/cull |
 | `IUGreedyTransparentBackend` | `PrepareTransparent` + `DrawPreparedTransparent` |
 | `GreedyShaderMode` | Режимы fragment shader (`uGreedyShaderMode`) |

@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/Physics/FluidEditLightBatch.h"
 #include "App/Platform/Log.h"
 #include "Blocks/BlockDefinitionStorage.h"
@@ -6,13 +7,16 @@
 #include "Test/OrdinaryNewObservation.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Core/BlockWorld.h"
+#include "World/Diagnostics/FlightFrameTiming.h"
 #include "World/Diagnostics/JobStageTrace.h"
 #include "World/Lighting/ChunkLighting.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "World/Lighting/GpuFullLightingPipeline.h"
 #include "World/Lighting/LightUtil.h"
+#include "World/Lighting/DenseSkyRows.h"
 #include "World/Lighting/PersistedSectionLight.h"
 #include "World/Lighting/RelightInputValidation.h"
+#include "World/Lighting/RelightResultInstall.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -49,14 +53,7 @@ void CubatariumLogInfo(const char *tag, const std::string &phase)
 }
 } // namespace cutum
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "chunk_lighting_propagation_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"chunk_lighting_propagation_test"};
 
 static std::shared_ptr<cutum::UBlockRegistry> MakeRegistry()
 {
@@ -544,6 +541,209 @@ static void TestFluidLightInputIdentity()
   std::cout << "fluid_light_input_identity: OK\n";
 }
 
+static void TestLightVolumeRevisions()
+{
+  using namespace cutum;
+  UBlockWorld world;
+  auto &manager = world.GetChunkManager();
+  const glm::ivec3 coord(-2, -1, 3);
+  manager.EnsureChunk(coord);
+  auto &chunk = *manager.GetChunk(coord);
+  const auto &field = chunk.GetSectionLightField();
+  SectionLightVolume volume;
+
+  // Independent byte-wise reference for both channels, the halo and the
+  // save plane. A halo-only change must leave the saved revision alone.
+  const auto check = [&](bool sky, bool block, bool preallocated)
+  {
+    const auto previous = field.GetPaddedData();
+    const auto domains = field.GetPaddedDomains();
+    auto padded = previous ? *previous : SectionLightVolume{};
+    const auto snapshot = padded;
+    auto packed = field.GetData();
+    const auto sky_revision = field.GetSkyRevision();
+    const auto block_revision = field.GetBlockRevision();
+    const auto revision = field.GetRevision();
+    const auto input = manager.GetInputRevision();
+    const auto stored = manager.CaptureTerrainSaveState(coord).light;
+    bool sky_changed = sky && !(domains & 1);
+    bool block_changed = block && !(domains & 2);
+    const auto merge = [&](uint8_t &dst, uint8_t src)
+    {
+      if (sky && (dst & 15) != (src & 15))
+      {
+        sky_changed = true;
+        dst = (dst & 0xf0) | (src & 15);
+      }
+      if (block && (dst >> 4) != (src >> 4))
+      {
+        block_changed = true;
+        dst = (dst & 15) | (src & 0xf0);
+      }
+    };
+    for (size_t i = 0; i < padded.cells.size(); ++i)
+      merge(padded.cells[i], volume.cells[i]);
+    for (int z = 0; z < CHUNK_SIZE; ++z)
+      for (int y = 0; y < CHUNK_SIZE; ++y)
+        for (int x = 0; x < CHUNK_SIZE; ++x)
+          merge(packed[UChunk::LocalIndex({x, y, z})],
+                volume.cells[SectionLightVolume::Index(x, y, z)]);
+    const bool saved = packed != field.GetData();
+    const bool changed = sky_changed || block_changed;
+    auto buffer = preallocated ? std::make_shared<SectionLightVolume>() : nullptr;
+    Expect(chunk.ReplaceComputedLightVolume(volume, sky, block, buffer) == changed,
+           "light installation reports only changed channels");
+    Expect(field.GetData() == packed && field.GetPaddedData() &&
+               field.GetPaddedData()->cells == padded.cells &&
+               field.GetPaddedDomains() == (domains | (sky ? 1 : 0) | (block ? 2 : 0)),
+           "the stored plane and sampling volume match independent channel merges");
+    Expect(field.GetRevision() == revision + changed &&
+               field.GetSkyRevision() == sky_revision + sky_changed &&
+               field.GetBlockRevision() == block_revision + block_changed &&
+               manager.GetInputRevision() == input + changed &&
+               manager.CaptureTerrainSaveState(coord).light == stored + saved,
+           "only affected revisions advance once per installation");
+    Expect((!previous || previous->cells == snapshot.cells) &&
+               (changed || previous == field.GetPaddedData()) &&
+               (!changed || !buffer || field.GetPaddedData() == buffer),
+           "old sampling snapshots are immutable and unchanged fields keep their owner");
+  };
+
+  check(true, false, false);
+  check(false, true, true);
+  for (size_t i = 0; i < volume.cells.size(); ++i)
+    volume.cells[i] = static_cast<uint8_t>(i * 37 + (i >> 4));
+  check(true, true, false);
+  check(true, true, true);
+  for (int bit = 0; bit < 8; ++bit)
+    for (int x = 0; x < CHUNK_SIZE; ++x)
+    {
+      const auto i = SectionLightVolume::Index(x, CHUNK_SIZE - 1, CHUNK_SIZE - 1);
+      const auto halo = volume.cells.size() - 1 - x;
+      volume.cells[halo] ^= 1u << bit;
+      check(true, true, x % 2 == 0);
+      volume.cells[i] ^= 1u << bit;
+      check(false, false, false);
+      check(bit >= 4, bit < 4, true);
+      check(bit < 4, bit >= 4, false);
+    }
+  chunk.ClearLightLocal({0, 0, 0});
+  check(true, true, true);
+}
+
+static void TestPaddedLightInterior()
+{
+  using namespace cutum;
+  RelightChunkLightData result;
+  Expect(!ComputedLightInteriorMatches(result, true, true),
+         "missing sampling volume cannot confirm an interior");
+  auto volume = std::make_shared<SectionLightVolume>();
+  result.padded_light = volume;
+  volume->cells.fill(0xa7); // The halo is outside the interior comparison.
+  for (int z = 0; z < CHUNK_SIZE; ++z)
+    for (int y = 0; y < CHUNK_SIZE; ++y)
+      for (int x = 0; x < CHUNK_SIZE; ++x)
+      {
+        const auto value = static_cast<uint8_t>(17 * x + 23 * y + 31 * z);
+        result.light_packed[UChunk::LocalIndex({x, y, z})] = value;
+        volume->cells[SectionLightVolume::Index(x, y, z)] = value;
+      }
+  Expect(ComputedLightInteriorMatches(result, true, true),
+         "packed interior and padded rows share the chunk coordinate order");
+  for (auto &value : result.light_packed)
+  {
+    value ^= 0x01;
+    Expect(!ComputedLightInteriorMatches(result, true, true) &&
+               !ComputedLightInteriorMatches(result, true, false) &&
+               ComputedLightInteriorMatches(result, false, true),
+           "every sky nibble must match when selected");
+    value ^= 0x81;
+    Expect(!ComputedLightInteriorMatches(result, true, true) &&
+               ComputedLightInteriorMatches(result, true, false) &&
+               !ComputedLightInteriorMatches(result, false, true),
+           "every block nibble must match when selected");
+    value ^= 0x80;
+  }
+}
+
+static void TestTallPhysicsSkylight()
+{
+  using namespace cutum;
+  using Transport = RelightComputeResult::Transport;
+  auto registry = MakeRegistry();
+  UBlockWorld world;
+  world.SetVerticalProfile({-64, 319, 63});
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  world.SetFluidDefinitions(registry->GetDefinitions());
+  RelightJobSpec spec;
+  spec.min_world_y = -64;
+  spec.max_world_y = 319;
+  spec.include_known_air_outputs = true;
+
+  // A 3x3 edit footprint plus its halo spans 80 x 176 x 80 cells.
+  // Block direct sun below Y=32, leaving a side-lit opening under a ledge.
+  std::vector<glm::ivec3> targets;
+  for (int z = -1; z <= 1; ++z)
+    for (int x = -1; x <= 1; ++x)
+      for (int y = -4; y <= 5; ++y)
+        targets.emplace_back(x, y, z);
+  for (int z = -32; z < 48; ++z)
+    for (int x = -32; x < 48; ++x)
+      world.SetBlock({x, 32, z}, 8);
+  world.SetBlock({-1, 32, 0}, BLOCK_AIR);
+  world.SetBlock({-1, 33, 0}, 8);
+  world.SetBlock({-2, 32, 0}, BLOCK_AIR);
+  world.SetBlock({-2, 31, 0}, 8);
+  world.SetBlock({0, 49, 0}, 9);
+
+  const auto check = [&](bool expect_rows)
+  {
+    auto snapshot = UChunkRelightSnapshot::CaptureSections(world, spec, targets);
+    const auto reference = snapshot.Compute(*registry);
+    const auto no_gpu = [](const LightTransportInput &, std::vector<uint8_t> &,
+                           GpuLightTransportWork &, std::string &) {
+      Expect(false, "a tall physics volume must not extend GPU admission");
+      return false;
+    };
+    flight_timing::Scope timing(true);
+    const auto manual = snapshot.Compute(*registry, no_gpu);
+    Expect(manual.transport == Transport::CpuFallback &&
+               manual.transport_fallback_reason == "snapshot_dense_domain_over_budget",
+           "manual relight retains the full-volume limit");
+    ScopedPhysicsLight physics;
+    const auto actual = snapshot.Compute(*registry, no_gpu);
+    Expect(reference.inputs_complete && actual.inputs_complete &&
+               actual.chunks.size() == targets.size() && reference.chunks.size() == targets.size() &&
+               ValidateRelightInputs(actual, world, registry->GetDefinitionsCatalogSnapshot(), true) ==
+                   RelightInputValidation::Current,
+           "the full set of outputs and input stamps survives trimming");
+    bool side_lit = false;
+    for (size_t i = 0; i < reference.chunks.size(); ++i)
+    {
+      const auto &a = reference.chunks[i], &b = actual.chunks[i];
+      Expect(a.coord == b.coord && a.light_packed == b.light_packed &&
+                 a.padded_light->cells == b.padded_light->cells,
+             "tall physics relight matches the sparse solver including padding");
+      if (a.coord == glm::ivec3(-1, 1, 0))
+        side_lit = (b.light_packed[UChunk::LocalIndex({15, 14, 0})] & 15) > 0;
+    }
+    Expect(side_lit, "the first dark section receives light from the adjacent opening");
+    Expect(timing.phases.physics_light_over_budget == 1 &&
+               timing.phases.sky_rows_trimmed == size_t(expect_rows) &&
+               timing.phases.sky_rows == size_t(expect_rows),
+           "flight timing counts only the physics attempt and successful row solves");
+    Expect(actual.transport == (expect_rows ? Transport::Cpu : Transport::CpuFallback),
+           "only a bounded sky-only physics band may use dense rows");
+  };
+  world.SetBlock({0, 55, 0}, 50);
+  check(false); // emitter in a narrow light band
+  world.SetBlock({0, 55, 0}, BLOCK_AIR);
+  world.SetBlock({3, 32, 0}, BLOCK_AIR);
+  check(false); // open shaft keeps the entire height active
+  world.SetBlock({3, 32, 0}, 8);
+  check(true);
+}
+
 static void TestSynchronousRelightMemory()
 {
   using namespace cutum;
@@ -1024,6 +1224,9 @@ int main(int argc, char **argv)
     std::cout << "sync_light_contract_test: OK\n";
     return 0;
   }
+  TestLightVolumeRevisions();
+  TestPaddedLightInterior();
+  TestTallPhysicsSkylight();
   TestPersistedSectionLight();
   constexpr cutum::BlockId kStone = 8;
   constexpr cutum::BlockId kTorch = 50;

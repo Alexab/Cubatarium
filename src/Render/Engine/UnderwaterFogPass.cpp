@@ -3,6 +3,7 @@
 #include <cstdlib>
 
 #include "App/Platform/Log.h"
+#include "Core/Environment.h"
 #include "Render/Camera/Camera.h"
 #include "Render/Engine/FluidUnderwaterFogLogic.h"
 #include "Render/Engine/HorizonFogColor.h"
@@ -93,9 +94,10 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
     {
       last_diag = now_diag;
       const auto &stats = surface_map.GetLastFrameStats();
-      // PERF holes: every 2 s, a bounded cube scan around the camera
-      // classifies every water face as surface (at the column's mapped
-      // surface) or internal (below it — the "water under water" planes).
+      // The 25^3 face scan is a diagnostic only. Medium pages, surface
+      // updates and the cheaper coverage counters remain live independently.
+      static const bool scan_faces = IsEnvironmentFlagEnabledUncached("CUBA_WATER_FACE_SCAN");
+      if (scan_faces)
       {
         static std::chrono::steady_clock::time_point last_scan{};
         if (last_scan.time_since_epoch().count() == 0 ||
@@ -109,7 +111,6 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
           const BlockId water = registry.GetIdByTypeName("water");
           int surface_faces = 0, internal_faces = 0;
           std::string internal_samples;
-          auto &chunks = world.GetBlockWorld().GetChunkManager();
           for (int dx = -kScanR; dx <= kScanR; ++dx)
           {
             for (int dy = -kScanR; dy <= kScanR; ++dy)

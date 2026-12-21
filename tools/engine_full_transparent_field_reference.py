@@ -27,7 +27,7 @@ RAY_TOLERANCE = .005
 GEOMETRY_TOLERANCE = .01
 WINDOW_TOLERANCE = .01
 DEPTH_TOLERANCE = .00002
-OPAQUE_GUARD_BIAS = .00002
+OPAQUE_GUARD_BIAS = .001  # blocks along the camera axis
 RGB_TOLERANCE = 2.
 PASS_DRAW_CAP = 32
 MINIMUM_FRAMES = 3
@@ -375,6 +375,14 @@ def verify_opaque_composition(state, fluid_alpha):
     close(fluid_alpha, 1., 0., "actual opaque background does not have a unit shader alpha multiplier")
 
 
+def eye_depth(depth, projection):
+    """Independently invert the lens at a window depth in [0, 1]."""
+    a, b, c, d = projection
+    ndc = 2. * depth - 1.
+    require(0. <= depth <= 1. and (a - ndc * c) != 0., "invalid opaque-depth projection")
+    return (b - ndc * d) / (a - ndc * c)
+
+
 def verify_depth_guard(uniforms, viewport, color_pass):
     # GeometryEngine disables sampling for both the opaque draw and the
     # colorless shell prepass. Their unused sampler parameters can persist.
@@ -384,6 +392,8 @@ def verify_depth_guard(uniforms, viewport, color_pass):
         require(int_in(uniforms["uOpaqueDepthMap"], 5, 5), "wrong source sampler for transparent opaque-depth guard")
         same_vector(uniforms["uOpaqueDepthScreenSize"], viewport[2:], 0., "wrong opaque-depth guard viewport")
         close(uniforms["uOpaqueDepthBias"], OPAQUE_GUARD_BIAS, 1e-9, "actual opaque-depth guard bias differs")
+        lens = vector(uniforms.get("uOpaqueDepthProjection"), 4, "missing opaque-depth projection")
+        require(eye_depth(0., lens) < eye_depth(1., lens), "non-monotone opaque-depth projection")
 
 
 def verify_pass_state(draw, row):
@@ -425,6 +435,14 @@ def verify_pass_state(draw, row):
             and color_mask == [pass_index != 0] * 4 and state["depth_test"] is True
             and state["depth_write"] is (pass_index < 1), "actual draw color or depth writes are wrong for the pass")
     verify_depth_guard(uniforms, row["viewport"], pass_index > 0)
+    if pass_index > 0:
+        # The fixed scene uses a perspective camera. Recover the lens from
+        # the actual view-projection and the camera's world-space origin.
+        vp = row["view_projection"]
+        z = vp[2:12:4]
+        expected_lens = [-math.sqrt(dot(z, z)), vp[14] + dot(z, row["camera"]), -1., 0.]
+        same_vector(uniforms["uOpaqueDepthProjection"], expected_lens, 1e-5,
+                    "opaque-depth projection differs from the fixed camera")
     if pass_index == -1:
         verify_opaque_composition(state, uniforms["uFluidAlpha"])
         return
@@ -437,17 +455,18 @@ def verify_pass_state(draw, row):
             "actual transparent shell/depth/stencil/straight-alpha state differs")
 
 
-def color_contributors(groups, alphas, depths, opaque_depth):
+def color_contributors(groups, alphas, depths, opaque_depth, projection):
     require(set(groups[-1]) == {"opaque"}
             and all(set(groups[index]) == {"near", "far", "hidden"} for index in (0, 1, 2)),
             "actual pass witnesses do not cover exactly the fixed opaque and three transparent hits")
     candidates = [role for role in groups[0] if alphas[role] >= SHELL_ALPHA and depths[role] < opaque_depth]
     require(candidates == ["far"], "wrong source layer establishes the actual depth/stencil shell")
     shell = depths["far"]
-    guard_limit = opaque_depth + OPAQUE_GUARD_BIAS
-    behind = [role for role in groups[1] if depths[role] > shell and depths[role] <= guard_limit]
-    surface = [role for role in groups[2] if depths[role] <= shell and depths[role] <= guard_limit]
-    require(not behind and surface == ["far", "near"] and depths["hidden"] > guard_limit,
+    guard_limit = eye_depth(opaque_depth, projection) + OPAQUE_GUARD_BIAS
+    linear = {role: eye_depth(depth, projection) for role, depth in depths.items()}
+    behind = [role for role in groups[1] if depths[role] > shell and linear[role] <= guard_limit]
+    surface = [role for role in groups[2] if depths[role] <= shell and linear[role] <= guard_limit]
+    require(not behind and surface == ["far", "near"] and linear["hidden"] > guard_limit,
             "actual draw order/depth does not yield the authored far-then-near blend with hidden opaque rejection")
     return surface
 
@@ -489,7 +508,9 @@ def verify_paint(row, materials, pack, field_proof, expected):
     require(set(depths) == set(SURFACES), "missing one of the four authored CPU hit identities")
     close(row["opaque_depth"], depths["opaque"], DEPTH_TOLERANCE,
           "actual pre-transparent D24 does not match the independently projected background")
-    contributors = color_contributors(groups, expected["source_alpha"], depths, depths["opaque"])
+    projection = next(draw["uniforms"]["uOpaqueDepthProjection"] for draw in row["draws"]
+                      if draw["pass_index"] > 0)
+    contributors = color_contributors(groups, expected["source_alpha"], depths, row["opaque_depth"], projection)
     for name, prediction in (("opaque", expected["opaque_rgb"]), ("final", expected["final_rgb"])):
         same_vector(row[f"{name}_rgba"][:3], prediction, RGB_TOLERANCE,
                     f"native {name} RGB differs from the independent Full-field reference")

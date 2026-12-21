@@ -209,10 +209,6 @@ void UGreedyTransparentPipeline::Draw(IUGreedyTransparentBackend &backend,
 
   for (const TransparentPassDesc &pass : GetGreedyTransparentPasses())
   {
-    if (pass.shaderMode == GreedyShaderMode::FuzzyOnly)
-    {
-      continue;
-    }
     if (settings.logPassNames)
     {
       std::cout << "[Transparent] " << pass.debugName << std::endl;

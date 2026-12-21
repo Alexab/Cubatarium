@@ -167,6 +167,39 @@ void UGreedyGpuBackend::RefreshPass(GreedyGpuPassCache &cache,
     if (gpu.pooled) { gpu.vbo = cache.poolVbo; gpu.ebo = cache.poolEbo; }
 }
 
+namespace
+{
+// Matching revisions alone do not prove that the filtered refs still name
+// the same resident resources. Hidden rows need the full reconciliation too.
+bool CanReusePass(const GreedyGpuPassCache &cache, const UChunkMeshCache &mesh,
+                  const std::vector<GreedyBatchRef> &refs)
+{
+  if (cache.passId == GreedyGpuPassId::Unknown || refs.size() != cache.batches.size() ||
+      !cache.usesVertexPool || cache.poolVbo != cache.VertexPool.VertexBuffer() ||
+      cache.poolEbo != cache.VertexPool.IndexBuffer())
+    return false;
+  const bool transparent = cache.passId == GreedyGpuPassId::Transparent;
+  for (size_t i = 0; i < refs.size(); ++i)
+  {
+    const auto &ref = refs[i];
+    const auto &row = cache.batches[i];
+    if (!row.pooled || row.chunkCoord != ref.chunkCoord || row.batchIndex != ref.batchIndex ||
+        row.vbo != cache.poolVbo || row.ebo != cache.poolEbo ||
+        BatchCullAabbDegenerate(row.cullAabbMin, row.cullAabbMax))
+      return false;
+    const auto *batch = mesh.TryGetGreedyBatch(ref);
+    if (!batch || batch->Transparent != transparent || batch->blockId != row.blockId ||
+        (ref.blockId != BLOCK_AIR && ref.blockId != row.blockId) ||
+        batch->vertices.empty() || batch->indices.empty() ||
+        batch->vertices.size() != row.vertexCount || batch->indices.size() != row.indexCount ||
+        batch->AlphaCutout != row.AlphaCutout ||
+        mesh.GetPublishedRenderLightBinding(ref.chunkCoord) != row.renderLightBinding)
+      return false;
+  }
+  return true;
+}
+} // namespace
+
 void UGreedyGpuBackend::RefreshPassRefs(
     GreedyGpuPassCache &cache, const UChunkMeshCache &meshCache,
     const std::vector<GreedyBatchRef> &refs,
@@ -179,6 +212,16 @@ void UGreedyGpuBackend::RefreshPassRefs(
     for (const auto &ref : refs)
       if (meshCache.GpuPassDirtyHitsChunk(ref.chunkCoord))
         dirty.insert(ref.chunkCoord);
+  ApplyPoolBudget(cache.VertexPool);
+  if (dirty.empty() && cache.PendingGeometryDirty.empty() &&
+      mesh_revision == cache.meshRevision && cull_revision == cache.cullRevision &&
+      sort_revision == cache.sortRevision && CanReusePass(cache, meshCache, refs))
+  {
+    if (gRefreshTelem) gRefreshTelem->reusedPass = true;
+    NoteOrderOnlyFail(TransparentOrderOnlyFailReason::Ok);
+    LastAppliedDeltaKind_ = PublicationDeltaKind::Replace;
+    return;
+  }
   std::vector<GreedyGpuUploadInput> inputs;
   inputs.reserve(refs.size());
   struct SeenKey
@@ -269,7 +312,6 @@ void UGreedyGpuBackend::RefreshPassRefs(
       }
     }
   }
-  ApplyPoolBudget(cache.VertexPool);
   const auto previous = cache.publicationVersion;
   if (!PublishPassInputs(cache, inputs, dirty, mesh_revision, cull_revision,
                          sort_revision, &meshCache))
@@ -283,12 +325,26 @@ void UGreedyGpuBackend::RefreshPassRefs(
     NotePassMeshRevLag(mesh_revision - cache.meshRevision);
 }
 
+void UGreedyGpuBackend::ClearPass(GreedyGpuPassCache &cache)
+{
+  ResetPass(cache, true);
+}
+
 void UGreedyGpuBackend::DestroyPass(GreedyGpuPassCache &cache)
+{
+  ResetPass(cache, false);
+}
+
+void UGreedyGpuBackend::ResetPass(GreedyGpuPassCache &cache, bool keep_pool)
 {
   cache.LightDrawTable.Reset();
   for (GreedyGpuBatch &batch : cache.batches)
   {
-    DestroyBatchBuffers(batch);
+    // Reuse only after the last submitted draw fence has retired.
+    if (keep_pool)
+      ReleasePooledBatch(batch, cache.VertexPool);
+    else
+      DestroyBatchBuffers(batch);
   }
   cache.batches.clear();
   cache.PendingGeometryDirty.clear();
@@ -301,7 +357,7 @@ void UGreedyGpuBackend::DestroyPass(GreedyGpuPassCache &cache)
   cache.usesVertexPool = false;
   cache.poolVbo = 0;
   cache.poolEbo = 0;
-  cache.VertexPool.Destroy();
+  if (!keep_pool) cache.VertexPool.Destroy();
   if (cache.IndirectCmdsBuffer)
   {
     glDeleteBuffers(1, &cache.IndirectCmdsBuffer);
@@ -333,6 +389,7 @@ void UGreedyGpuBackend::DestroyPass(GreedyGpuPassCache &cache)
   cache.IndirectCullReady = false;
   cache.GpuCompactActive = false;
   cache.IndirectUsesLightRows = false;
+  cache.CompactVisCpuSynced = false;
 }
 
 void UGreedyGpuBackend::DestroyAll(GreedyGpuPassCache &opaque,

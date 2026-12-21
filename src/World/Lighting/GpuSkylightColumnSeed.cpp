@@ -8,23 +8,11 @@ namespace
 uint64_t gCpuSkylightApplies = 0;
 }
 
-// Compatibility diagnostics: there is currently no authoritative GPU sky
-// dispatch or readback. CPU work must never count as successful GPU work.
-uint64_t GpuSkylightSeedDispatchCount() { return 0; }
-uint64_t ConsumeGpuSkylightSeedReadbackCount() { return 0; }
-uint64_t ConsumeGpuSkylightSeedApplyCount() { return 0; }
-
 uint64_t ConsumeCpuSkylightSeedApplyCount()
 {
   const auto result = gCpuSkylightApplies;
   gCpuSkylightApplies = 0;
   return result;
-}
-
-bool TryGpuSeedSkylightColumns(const std::array<uint8_t, CHUNK_VOLUME> &,
-                               std::array<uint8_t, CHUNK_VOLUME> &)
-{
-  return false;
 }
 
 bool ApplyCpuSkylightSeedToChunk(UChunk &chunk, UBlockRegistry &registry)

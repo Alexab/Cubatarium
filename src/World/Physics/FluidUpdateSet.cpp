@@ -97,6 +97,31 @@ std::vector<glm::ivec3> UFluidUpdateSet::PopBudgeted()
   return out;
 }
 
+size_t UFluidUpdateSet::RemoveSection(glm::ivec3 section)
+{
+  if (Keys.empty() && DroppedRetry.empty())
+    return 0;
+  const auto in_section = [section](const glm::ivec3 &cell) {
+    return UChunkManager::WorldToChunk(cell) == section;
+  };
+  // Remove both representations. A stale FIFO entry could otherwise
+  // consume the key for a newly loaded incarnation of the same cell.
+  const auto queued = Fifo.size();
+  Fifo.erase(std::remove_if(Fifo.begin(), Fifo.end(), [&](const glm::ivec3 &cell) {
+    if (!in_section(cell))
+      return false;
+    Keys.erase(cell);
+    return true;
+  }), Fifo.end());
+  size_t removed = queued - Fifo.size();
+  const auto retry_before = DroppedRetry.size();
+  DroppedRetry.erase(std::remove_if(DroppedRetry.begin(), DroppedRetry.end(), in_section),
+                     DroppedRetry.end());
+  removed += retry_before - DroppedRetry.size();
+  Stats.Depth = Keys.size();
+  return removed;
+}
+
 void UFluidUpdateSet::Clear()
 {
   Keys.clear();

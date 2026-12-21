@@ -1,0 +1,74 @@
+name: G0 gate
+
+# Stage-0 gate, no build and no GPU needed:
+#   * offline GLSL validation: every shipped shader file (with the section-light
+#     interface expanded and shipping define variants) and every self-contained
+#     embedded GLSL literal must compile with glslang and pass the reserved-word
+#     lint; catches driver-specific failures such as the NVIDIA-only `packed`
+#     identifier fixed in 4722e77bf;
+#   * unit tests of the shader validator, the visual gate verdict logic and the
+#     pinned fixture-world tooling;
+#   * byte-exact verification of the pinned gate worlds (LFS archives listed in
+#     tests/fixtures/worlds/manifest.json).
+# Runs on every push so no branch can skip it.
+
+on:
+  push:
+  pull_request:
+    branches: [main, master, develop]
+  workflow_dispatch:
+
+# Superseded runs on feature refs and pull requests are cancelled. main and
+# develop get one group per run, so no run there is cancelled while in progress
+# or dropped while queued behind another run.
+concurrency:
+  group: g0-gate-${{ github.event_name }}-${{ github.ref }}${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop') && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
+
+jobs:
+  g0:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Reject new Git blobs over 1 MB
+        run: python3 -B tools/check_large_files.py
+
+      - name: Install glslang
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y glslang-tools
+          glslangValidator --version
+
+      - name: Gate tool unit tests
+        working-directory: tools
+        run: >-
+          python3 -B -m unittest -v
+          test_validate_shaders test_run_visual_gate test_fixture_worlds test_shipping_config
+          test_engine_smoke_run test_engine_smoke_verdict test_engine_route_path_evidence
+          test_compare_views test_engine_terrain_probe_evidence test_git_version_env test_profile_flight_cpu test_check_environment test_check_large_files test_check_test_includes
+
+      - name: Check direct test includes in the application
+        run: python3 -B tools/check_test_includes.py
+
+      - name: Check runtime environment variable registry
+        run: python3 -B tools/check_environment.py
+
+      - name: Verify the stock Windows configuration
+        run: python3 -B packaging/windows/installer/stage.py --check-config
+
+      - name: Validate shaders
+        run: python3 -B tools/validate_shaders.py --json shader-gate-report.json
+
+      - name: Verify pinned fixture worlds
+        run: python3 -B tools/fixture_worlds.py --verify
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shader-gate-report
+          path: shader-gate-report.json

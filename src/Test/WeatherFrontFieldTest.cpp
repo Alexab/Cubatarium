@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/Environment/WeatherField.h"
 
 #include "Render/Engine/SkyCoverageField.h"
@@ -7,14 +8,7 @@
 #include <cstdlib>
 #include <iostream>
 
-static void Expect(bool condition, const char *message)
-{
-  if (!condition)
-  {
-    std::cerr << "weather_front_field_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"weather_front_field_test"};
 
 namespace
 {
