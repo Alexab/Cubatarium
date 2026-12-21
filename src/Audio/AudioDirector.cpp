@@ -77,6 +77,7 @@ struct UAudioDirector::HousekeepingState
   std::map<std::string, AmbientBed> Beds;
   std::map<std::string, std::size_t> LastClip;
   AmbientMix Mix;
+  AmbientLevel Water;
   float NextStingerSec = 0.f, NextThunder = 0.f, NextTorch = 0.f,
         NextContext = 0.f;
   std::string LastBiomeId, LastDetail;
@@ -951,6 +952,10 @@ void UAudioDirector::TickHousekeeping(float dt)
     }
   }
 
+  // The surface closes over the listener's head within a fifth of a second.
+  Engine.SetSubmerged(Hk->Water.Advance(
+      amb.Valid && amb.InGame && amb.Submerged ? 1.f : 0.f,
+      dt * AmbientLevel::TransitionSeconds / .2f));
   for (auto it = Hk->Beds.begin(); it != Hk->Beds.end();)
   {
     auto &bed = it->second;
@@ -977,14 +982,14 @@ void UAudioDirector::TickHousekeeping(float dt)
     return;
   }
   const auto listener = UAudioApi::ReadListener();
-  auto detail = [&](const std::string &name, float radius)
+  auto detail = [&](const std::string &name, float radius, float gain = 1.f)
   {
     auto id = Bank.ResolveId(name);
     if (!id)
       return;
     std::uniform_real_distribution<float> offset(-radius, radius);
     auto file = Bank.Play(id, listener.X + offset(Random), listener.Y,
-                          listener.Z + offset(Random), 1.f, 1.f, 1.f);
+                          listener.Z + offset(Random), 1.f, gain, 1.f);
     if (file && Capture && Capture->Ready)
       Capture->Trace << NowSec << "\tdetail\t" << name << '\t' << file << '\n';
   };
@@ -994,13 +999,14 @@ void UAudioDirector::TickHousekeeping(float dt)
     Hk->NextTorch =
         NowSec + std::uniform_real_distribution<float>(1.2f, 3.8f)(Random);
   }
-  if (std::string_view(amb.WeatherName) == "storm" && Hk->Mix.Outside > .4f)
+  if (amb.Storm && Hk->Mix.Outside > .4f)
   {
     if (!Hk->NextThunder)
       Hk->NextThunder = NowSec + 2.f;
     if (NowSec >= Hk->NextThunder)
     {
-      detail("ambient.thunder", 15.f);
+      // Low thunder passes through walls better than rain.
+      detail("ambient.thunder", 15.f, std::sqrt(Hk->Mix.Weather));
       Hk->NextThunder =
           NowSec + std::uniform_real_distribution<float>(9.f, 32.f)(Random);
     }
@@ -1036,7 +1042,7 @@ void UAudioDirector::TickHousekeeping(float dt)
         if (pool.size() > 1 && Hk->LastDetail == pool[index])
           index = (index + 1) % pool.size();
         Hk->LastDetail = pool[index];
-        detail(Hk->LastDetail, 8.f);
+        detail(Hk->LastDetail, 8.f, Hk->Mix.Weather);
       }
     }
   }

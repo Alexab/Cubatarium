@@ -35,12 +35,30 @@ static int Run()
   check(std::abs(layers.at("ambient.rain.loop") - .6f) < .001f);
   check(std::abs(layers.at("ambient.snow.loop") - .2f) < .001f);
   check(layers.at("ambient.forest.loop") == .6f);
+  const float rain = layers.at("ambient.rain.loop");
+  check(!layers.count("ambient.storm.loop") &&
+        !layers.count("ambient.underwater.loop"));
+  a.SkyExposure = 0.f;
+  auto indoors = AmbientMix::From(a, map);
+  check(indoors.Layers.at("ambient.rain.loop") < .3f * rain &&
+        indoors.Layers.at("ambient.forest.loop") == .6f &&
+        indoors.Weather < .3f);
+  a.SkyExposure = 1.f;
+  a.Storm = true;
+  check(AmbientMix::From(a, map).Layers.count("ambient.storm.loop"));
+  a.Submerged = true;
+  auto dive = AmbientMix::From(a, map).Layers;
+  check(dive.at("ambient.underwater.loop") == 1.f &&
+        dive.at("ambient.rain.loop") < .4f * rain);
+  a.Storm = a.Submerged = false;
   a.Biomes[0] = {"beach", .5f};
   a.Biomes[1] = {"ocean", .5f};
   check(AmbientMix::From(a, map).Layers.at("ambient.ocean.loop") == 1.f);
   a.Biomes[0] = {"deep_dark", 1.f};
   a.Biomes[1] = {};
-  check(AmbientMix::From(a, map).Layers.size() == 1);
+  a.SkyExposure = 0.f;
+  check(AmbientMix::From(a, map).Layers.size() == 1 &&
+        AmbientMix::From(a, map).Weather == 1.f);
   for (int hz : {10, 50, 240, 1000})
   {
     AmbientLevel e;

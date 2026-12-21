@@ -186,7 +186,7 @@ static void CaptureRoute(const fs::path &sounds, const fs::path &dir)
   auto mix = [&](const char *weather, float rain, float snow, int ms)
   {
     std::snprintf(amb.BiomeId, sizeof amb.BiomeId, "%s", amb.Biomes[0].Id);
-    std::snprintf(amb.WeatherName, sizeof amb.WeatherName, "%s", weather);
+    amb.Storm = std::string(weather) == "storm";
     amb.Rain = rain;
     amb.Snow = snow;
     UAudioApi::UpdateAmbience(amb);
@@ -344,6 +344,30 @@ static int Run(int argc, char **argv)
               !SurvivesBankLoad(AudioEventKind::Footstep),
           "events from loading");
     bank.SetListener(0, 0, 0);
+  }
+  {
+    // A bright tone nearly disappears under water, a low one stays.
+    auto *mixer = static_cast<ma_engine *>(engine.GetRawEngine());
+    auto level = [&](float pitch)
+    {
+      root["sets"] = json::array({{{"name", "tone"}, {"files", {"5.wav"}}}});
+      check(manifest.Load(&root) &&
+                bank.Init(&engine, manifest, clips.dir) == 1 &&
+                bank.Play(1, 0, 0, 0, pitch, 1, 1),
+            "tone");
+      float pcm[2048]{};
+      check(ma_engine_read_pcm_frames(mixer, pcm, 1024, nullptr) == MA_SUCCESS,
+            "tone mix");
+      double sum = 0;
+      for (int i = 512; i < 2048; ++i)
+        sum += pcm[i] * pcm[i];
+      return std::sqrt(sum / 1536);
+    };
+    const double high = level(4.f), low = level(.25f);
+    engine.SetSubmerged(1.f);
+    check(level(4.f) < .15 * high && level(.25f) > .7 * low, "water filter");
+    engine.SetSubmerged(0.f);
+    check(std::abs(level(4.f) - high) < .01 * high, "dry route is unchanged");
   }
   root["sets"] = json::array();
   check(manifest.Load(&root) && bank.Init(&engine, manifest, clips.dir) == 0 &&

@@ -18,6 +18,14 @@ constexpr int kAmbientBus = 1;
 constexpr int kSfxBus = 2;
 constexpr int kUiBus = 3;
 
+/// Water passes the body of a sound and loses its attack.
+constexpr double kWaterCutoffHz = 620.0;
+
+constexpr bool HasWaterFilter(int bus)
+{
+  return bus == kAmbientBus || bus == kSfxBus;
+}
+
 int BusIndex(AudioBus bus)
 {
   switch (bus)
@@ -47,6 +55,14 @@ struct UAudioEngine::MiniaudioState
   bool EngineReady{false};
   ma_sound_group Groups[kBusCount]{};
   bool GroupsReady[kBusCount]{};
+  // bus -> splitter -> [dry] endpoint, [wet] low pass -> endpoint
+  struct WaterFilter
+  {
+    ma_splitter_node Split{};
+    ma_lpf_node LowPass{};
+    bool SplitReady{false}, LowPassReady{false};
+  };
+  WaterFilter Water[kBusCount]{};
 };
 
 UAudioEngine::~UAudioEngine()
@@ -115,6 +131,30 @@ bool UAudioEngine::Init(const AudioSettings &settings, bool offline)
       return false;
     }
     State->GroupsReady[i] = true;
+    if (!HasWaterFilter(i))
+      continue;
+    auto &water = State->Water[i];
+    ma_node_graph *graph = ma_engine_get_node_graph(&State->Engine);
+    ma_node *endpoint = ma_engine_get_endpoint(&State->Engine);
+    const ma_uint32 channels = ma_engine_get_channels(&State->Engine);
+    const auto split = ma_splitter_node_config_init(channels);
+    const auto lowPass = ma_lpf_node_config_init(
+        channels, ma_engine_get_sample_rate(&State->Engine), kWaterCutoffHz, 2);
+    water.SplitReady = ma_splitter_node_init(graph, &split, nullptr,
+                                             &water.Split) == MA_SUCCESS;
+    water.LowPassReady = ma_lpf_node_init(graph, &lowPass, nullptr,
+                                          &water.LowPass) == MA_SUCCESS;
+    // Without the filter the bus keeps its direct route.
+    if (!water.SplitReady || !water.LowPassReady)
+    {
+      CubatariumLogError("Audio", "water filter init failed");
+      continue;
+    }
+    ma_node_attach_output_bus(&water.LowPass, 0, endpoint, 0);
+    ma_node_attach_output_bus(&water.Split, 0, endpoint, 0);
+    ma_node_attach_output_bus(&water.Split, 1, &water.LowPass, 0);
+    ma_node_set_output_bus_volume(&water.Split, 1, 0.f);
+    ma_node_attach_output_bus(&State->Groups[i], 0, &water.Split, 0);
   }
 
   {
@@ -141,6 +181,12 @@ void UAudioEngine::Shutdown()
       ma_sound_group_uninit(&State->Groups[i]);
       State->GroupsReady[i] = false;
     }
+    auto &water = State->Water[i];
+    if (water.SplitReady)
+      ma_splitter_node_uninit(&water.Split, nullptr);
+    if (water.LowPassReady)
+      ma_lpf_node_uninit(&water.LowPass, nullptr);
+    water.SplitReady = water.LowPassReady = false;
   }
   if (State->EngineReady)
   {
@@ -193,6 +239,19 @@ void UAudioEngine::SetListener(const AudioListenerSnapshot &snapshot)
                                    snapshot.FwdY, snapshot.FwdZ);
   ma_engine_listener_set_world_up(&State->Engine, 0, snapshot.UpX, snapshot.UpY,
                                   snapshot.UpZ);
+}
+
+void UAudioEngine::SetSubmerged(float amount)
+{
+  if (!State || !State->EngineReady)
+    return;
+  const float wet = amount < 0.f ? 0.f : amount > 1.f ? 1.f : amount;
+  for (auto &water : State->Water)
+    if (water.SplitReady && water.LowPassReady)
+    {
+      ma_node_set_output_bus_volume(&water.Split, 0, 1.f - wet);
+      ma_node_set_output_bus_volume(&water.Split, 1, wet);
+    }
 }
 
 float UAudioEngine::GetBusVolume(AudioBus bus) const

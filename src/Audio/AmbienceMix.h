@@ -25,6 +25,10 @@ struct AmbientMix
 {
   std::map<std::string, float> Layers;
   float Outside = 0.f;
+  /// Gain for one-shot weather and biome details at the listener.
+  float Weather = 1.f;
+  static constexpr float kIndoorLeak = .22f;
+  static constexpr float kSurfaceUnderwater = .3f;
   static bool Cave(const std::string &key)
   {
     return key.find("cave") != std::string::npos || key == "deep_dark";
@@ -63,16 +67,28 @@ struct AmbientMix
     const float wet = mix.Outside * std::clamp(a.Rain, 0.f, 1.f);
     const float snow = std::clamp(a.Snow, 0.f, 1.f);
     const float wind = std::clamp(a.Wind, 0.f, 1.f);
-    mix.Add("ambient.wind.loop", mix.Outside * wind * .68f);
+    // Walls and a roof keep out most of the weather but not all of it.
+    const float open = kIndoorLeak + (1.f - kIndoorLeak) *
+                                         std::clamp(a.SkyExposure, 0.f, 1.f);
+    mix.Add("ambient.wind.loop", mix.Outside * wind * .68f * open);
     auto weather = [&](const char *key, float weight)
     {
       if (auto *def = map.FindWeather(key))
         mix.Add(def->LoopSet, weight);
     };
-    weather("rain", wet * (1.f - snow));
-    weather("snow", wet * snow);
-    if (std::string_view(a.WeatherName) == "storm")
-      weather("storm", std::max(wet, mix.Outside * wind));
+    weather("rain", wet * (1.f - snow) * open);
+    weather("snow", wet * snow * open);
+    if (a.Storm)
+      weather("storm", std::max(wet, mix.Outside * wind) * open);
+    // Drips belong to the cave itself. Its ceiling must not muffle them.
+    mix.Weather = 1.f - std::min(1.f, mix.Outside) * (1.f - open);
+    if (a.Submerged)
+    {
+      for (auto &layer : mix.Layers)
+        layer.second *= kSurfaceUnderwater;
+      mix.Weather *= kSurfaceUnderwater;
+      mix.Add("ambient.underwater.loop", 1.f);
+    }
     return mix;
   }
 };

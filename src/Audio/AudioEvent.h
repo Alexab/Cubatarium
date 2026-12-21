@@ -137,8 +137,13 @@ struct AudioAmbienceSnapshot
   static constexpr unsigned MaxBiomes = 3;
   Layer Biomes[MaxBiomes]{};
   float Wind{}, Rain{}, Snow{};
+  /// 1 under open sky, 0 in a closed room (SampleSkyExposure01).
+  float SkyExposure{1.f};
+  /// Thunderstorm at the listener, not in the global forecast.
+  bool Storm{false};
+  /// The listener's head is in a fluid.
+  bool Submerged{false};
   char BiomeId[48]{};
-  char WeatherName[24]{};
   bool InGame{false};
   bool IsNight{false};
   bool Torch{false};

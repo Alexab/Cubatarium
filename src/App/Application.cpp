@@ -34,6 +34,7 @@
 #include "App/SaveFailurePolicy.h"
 #include "App/Platform/Log.h"
 #include "Audio/AudioApi.h"
+#include "Render/Weather/WeatherExposure.h"
 #include "WorldGen/Sampling/BiomeSampler.h"
 #include "WorldGen/Sampling/BiomeRegistry.h"
 #include "Blocks/BlockDefinitionStorage.h"
@@ -3920,6 +3921,16 @@ void UApplication::Update(double dt)
       ambience.Wind = weather.WindStrength;
       ambience.Rain = weather.PrecipitationIntensity;
       ambience.Snow = weather.SnowFraction;
+      ambience.SkyExposure = SampleSkyExposure01(*World, probe);
+      ambience.Submerged = World->IsCameraInsideFluid(probe);
+      // Automatic weather is local: heavy rain here is a storm here, whatever
+      // the forecast says. A chosen weather names itself.
+      const auto &environmentConfig = World->GetEnvironmentConfig();
+      ambience.Storm =
+          World->IsWeatherAutoEnabled() &&
+                  !environmentConfig.WeatherRuntime.ManualOverride
+              ? weather.PrecipitationIntensity >= .75f && weather.SnowFraction < .5f
+              : World->GetWeatherName() == "storm";
       if (const auto *actor = World->GetControlledCreature())
       {
         const auto &inv = actor->GetInventory();
@@ -3928,8 +3939,6 @@ void UApplication::Update(double dt)
         ambience.Torch = (active && active->Id == "wood_torch") ||
                          (!off.empty && off.Id == "wood_torch");
       }
-      std::snprintf(ambience.WeatherName, sizeof(ambience.WeatherName), "%s",
-                    World->GetWeatherName().c_str());
       ambience.InGame = (State == AppState::InGame);
       ambience.IsNight = World->IsNightTime();
       ambience.Valid = true;
