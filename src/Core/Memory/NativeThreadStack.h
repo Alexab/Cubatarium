@@ -7,10 +7,7 @@
 #include <cstdint>
 #include <cstdlib>
 #ifdef _WIN32
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
+#include "Core/WindowsHeaders.h"
 #include <tlhelp32.h>
 #endif
 
