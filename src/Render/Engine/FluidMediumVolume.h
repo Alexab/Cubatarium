@@ -317,6 +317,30 @@ public:
     SweepAnchorY = EyePageY;
     Next = 0;
     VisitPhase = 0;
+    // A cold sweep used to visit two whole layers below the eye before
+    // reaching adjacent water. Start at the eye and visit the immediate
+    // neighbours by distance to their nearest block, within the same budget.
+    // Freeze this order for the initial pass so motion cannot restart it.
+    NearCount = 0;
+    NearNext = 0;
+    const auto center = glm::ivec3(radius, EyePageY, radius);
+    const auto localEye = glm::clamp(eye - (domain.Origin + center) * CHUNK_SIZE,
+                                     glm::ivec3(0), glm::ivec3(CHUNK_SIZE - 1));
+    std::array<int, 27> distances{};
+    for (int n = 0; n < 27; ++n)
+    {
+      const auto offset = Neighbour(n);
+      if (!domain.Contains(center + offset))
+        continue;
+      const auto low = offset * CHUNK_SIZE;
+      const auto d = localEye - glm::clamp(localEye, low, low + (CHUNK_SIZE - 1));
+      distances[n] = d.x * d.x + d.y * d.y + d.z * d.z;
+      NearOrder[NearCount++] = static_cast<uint8_t>(n);
+    }
+    std::sort(NearOrder.begin(), NearOrder.begin() + NearCount,
+              [&](uint8_t a, uint8_t b) {
+                return distances[a] != distances[b] ? distances[a] < distances[b] : a < b;
+              });
     if (Tag == std::numeric_limits<uint32_t>::max())
     {
       Wrapped = true;
@@ -355,18 +379,24 @@ public:
       const bool local = Domain.Count > 27 && VisitPhase % 4 == 3;
       const int regular = Domain.SweepIndex(Next, SweepAnchorY);
       int index = regular;
-      if (local)
+      const bool initial = NearNext < NearCount;
+      if (initial || local)
       {
-        const int n = VisitPhase / 4;
+        const int n = initial ? NearOrder[NearNext] : VisitPhase / 4;
         const int radius = Domain.Extent.x / 2;
-        const glm::ivec3 page(radius + n % 3 - 1, EyePageY + n / 3 % 3 - 1,
-                              radius + n / 9 - 1);
+        const auto page = glm::ivec3(radius, initial ? SweepAnchorY : EyePageY, radius)
+                          + Neighbour(n);
         if (Domain.Contains(page))
           index = Domain.Index(page);
       }
       // Refusing a budget leaves both cursors on the same candidate.
       const auto consumed = [&]()
       {
+        if (initial)
+        {
+          ++NearNext;
+          return;
+        }
         if (index == regular)
         {
           Next = (Next + 1) % Domain.Count;
@@ -532,6 +562,12 @@ private:
   int Next{}, Active{-1}, EyePageY{}, SweepAnchorY{};
   uint32_t Tag{};
   bool Wrapped{};
+  static glm::ivec3 Neighbour(int n)
+  {
+    return {n % 3 - 1, n / 3 % 3 - 1, n / 9 - 1};
+  }
+  std::array<uint8_t, 27> NearOrder{};
+  uint8_t NearCount{}, NearNext{};
   uint8_t VisitPhase{};
   FluidMediumPageSource Candidate{};
   std::vector<FluidMediumPageSource> PublishedSources;

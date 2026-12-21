@@ -4836,6 +4836,15 @@ static void TestFluidMediumVolume(cutum::UBlockRegistry &registry,
       local.Advance(scene, budget);
       if (local.CanUpload(scene))
         Expect(local.Publish(scene), "admitted medium publication");
+      if (tick == 2)
+        Expect(local.SourceOf(center) && local.SourceOf(center - glm::ivec3(0,0,1)),
+               "the closest section across the cave wall boundary is second");
+      if (tick == 27)
+        for (int z = -1; z <= 1; ++z)
+          for (int y = -1; y <= 1; ++y)
+            for (int x = -1; x <= 1; ++x)
+              Expect(local.SourceOf(center + glm::ivec3(x, y, z)) != nullptr,
+                     "all adjacent pages precede distant layers at startup");
       if (tick == 134)
         for (int z = -2; z <= 2; ++z)
           for (int y = -1; y <= 2; ++y)
