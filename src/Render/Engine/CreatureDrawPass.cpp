@@ -1428,8 +1428,7 @@ static void RecordCreatureLightBench(bool lightBench, int lightSamples,
 }
 
 void UCreatureDrawPass::FinishCreatureFrame(
-    UWorld &world, const glm::mat4 &viewProj, UGeometryEngine &engine,
-    bool labels, bool lightBench, int lightSamples, double lightSampleMs,
+    UWorld &world, bool lightBench, int lightSamples, double lightSampleMs,
     bool localLight)
 {
   // Other users of the creature programs (GUI previews) draw unlit.
@@ -1439,16 +1438,13 @@ void UCreatureDrawPass::FinishCreatureFrame(
 
   RecordCreatureLightBench(lightBench, lightSamples, lightSampleMs, localLight);
 
-  if (labels)
-  {
-    DrawCreatureLabels(world, viewProj, engine);
-  }
   TimingProbe.EndFrame(Stats);
 }
 
 void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
                                const RenderSettings &render)
 {
+  PendingLabels.clear();
   auto camera = world.GetCurrentUserCamera();
   if (!camera)
   {
@@ -1612,7 +1608,6 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
   const bool labels = debugLabels || nameLabels;
   // Names only for creatures this close (keeps a crowd readable).
   constexpr float kNameLabelMaxDistance = 32.0f;
-  PendingLabels.clear();
   static const bool lightBench =
       std::getenv("CUBA_CREATURE_LIGHT_BENCH") != nullptr;
   double lightSampleMs = 0.0;
@@ -1901,8 +1896,7 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
       });
   FlushDrawQueue(world, engine, viewProj);
 
-  FinishCreatureFrame(world, viewProj, engine, labels, lightBench, lightSamples,
-                      lightSampleMs, localLight);
+  FinishCreatureFrame(world, lightBench, lightSamples, lightSampleMs, localLight);
 }
 
 void UCreatureDrawPass::FlushDrawQueue(UWorld &world, UGeometryEngine &engine,
@@ -2179,11 +2173,9 @@ glm::vec2 UCreatureDrawPass::SampleCreatureLight(UWorld &world,
   return light;
 }
 
-void UCreatureDrawPass::DrawCreatureLabels(UWorld &world,
-                                           const glm::mat4 &viewProj,
+void UCreatureDrawPass::DrawCreatureLabels(const glm::mat4 &viewProj,
                                            UGeometryEngine &engine)
 {
-  (void)world;
   UTextRenderer *text = engine.GetTextRenderer();
   if (!text || PendingLabels.empty())
   {

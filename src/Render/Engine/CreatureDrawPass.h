@@ -37,6 +37,8 @@ public:
 
   void Render(UWorld &world, UGeometryEngine &engine,
               const RenderSettings &render);
+  /// Screen-space text stays above the composited water and glass.
+  void DrawCreatureLabels(const glm::mat4 &viewProj, UGeometryEngine &engine);
 
   void DrawTexturedPart(const glm::mat4 &mvp, GLuint texture,
                         CreaturePartMesh mesh = CreaturePartMesh::Box);
@@ -64,9 +66,7 @@ private:
   friend struct ItemFieldConsumerQaProbe;
   void FlushDrawQueue(UWorld &world, UGeometryEngine &engine,
                       const glm::mat4 &viewProj);
-  void FinishCreatureFrame(UWorld &world, const glm::mat4 &viewProj,
-                           UGeometryEngine &engine, bool labels,
-                           bool lightBench, int lightSamples,
+  void FinishCreatureFrame(UWorld &world, bool lightBench, int lightSamples,
                            double lightSampleMs, bool localLight);
   void SubmitCreatureVisual(UWorld &world, UCreature &creature,
                             const CreatureDefinition &def, float dt,
@@ -87,8 +87,6 @@ private:
   void ApplyCreatureLightUniforms(const UWorld &world, bool enabled);
   void ApplyCreatureFogUniforms(const RenderSettings &render,
                                 const glm::vec3 &fogColor);
-  void DrawCreatureLabels(UWorld &world, const glm::mat4 &viewProj,
-                          UGeometryEngine &engine);
 
   struct PendingLabel
   {

@@ -17,8 +17,10 @@ flowchart TD
 Внутри `DrawCubeGeometry` (greedy mesh):
 
 1. **Opaque** — `DrawGreedyOpaqueBatches`
-2. **Transparent** — `GreedyTransparentPipeline::Draw` (три прохода при наличии stencil)
-3. Outline / HUD — в `GeometryEngine::Paint` после мира
+2. `CreatureDraw_` рисует существ и предметы с записью глубины. Эффекты частиц не записывают глубину.
+3. Перед прозрачными поверхностями `OpaqueDepthCapture` сохраняет глубину мира и существ.
+4. **Transparent** — `GreedyTransparentPipeline::Draw` (три прохода при наличии stencil).
+5. Контур, трещины блоков и подписи существ рисуются поверх сцены. Далее выводится HUD.
 
 ## Контракт OpenGL
 
@@ -59,7 +61,7 @@ Opaque depth остаётся на unit 5, потому что underwater-fog п
 | BehindShell | GREATER | off | on | EQUAL 1 | TransparentColor | Полупрозрачное **за** оболочкой |
 | ShellSurface | LEQUAL | off | on | EQUAL 1 | TransparentColor | Плотная часть грани |
 
-Порог оболочки: `GreedyTransparentSettings::shellAlpha` (по умолчанию **0.35**). Выше — плотнее оболочка, меньше «дырок» в mutual occlusion.
+По умолчанию `GreedyTransparentSettings::shellAlpha` равен **0.42**. При увеличении порога меньше фрагментов записывают глубину оболочки.
 
 На GLES и на настольном OpenGL без подтверждённого буфера stencil выполняется один проход `TransparentColor` с `GL_LESS`, отключённой записью глубины и отключённой проверкой stencil.
 

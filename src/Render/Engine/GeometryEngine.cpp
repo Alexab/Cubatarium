@@ -5729,6 +5729,34 @@ void UGeometryEngine::DrawCubeGeometry()
     return;
   }
 
+  double entities_ms = 0.0;
+  const auto draw_world_entities = [&]()
+  {
+    if (!WorldInstance)
+      return;
+    UScopedPhase entities_phase(&entities_ms);
+    CUBA_ZONE("Scene.Entities");
+    UGlStateScope restore(kGlMaskDrawCubeRestore | GlStateBit::DepthMask |
+                          GlStateBit::DepthFunc);
+    glEnable(GL_DEPTH_TEST);
+    glDepthMask(GL_TRUE);
+    CreatureDraw_.Render(*WorldInstance, *this, Render);
+
+    // Blended particles are visible through glass and water but must not
+    // become opaque occluders in the depth copy used by BehindShell.
+    glDepthMask(GL_FALSE);
+    const glm::mat4 view = camera->GetViewMatrix();
+    const glm::mat4 view_proj = camera->GetProjection() * view;
+    const glm::mat4 view_inv = glm::inverse(view);
+    const float dt = static_cast<float>(camera->GetDeltaTime());
+    BlockBreakFx.UpdateAndRender(*WorldInstance, dt, view_proj,
+                                 glm::normalize(glm::vec3(view_inv[0])),
+                                 glm::normalize(glm::vec3(view_inv[1])));
+    SetInfluenceFxWorld(WorldInstance.get());
+    UInfluenceFxSystem::Get().RegisterSink();
+    InfluenceFx.UpdateAndRender(view_proj, dt);
+  };
+
   // IsChunkSliceRenderReady is also sampled during the world streaming tick.
   // That tick can publish a relight or mesh after the first sample, so the
   // tick-scoped memo must not carry a stale rejection into this render frame.
@@ -6097,6 +6125,10 @@ void UGeometryEngine::DrawCubeGeometry()
 #endif
     }
     west_wet_packet_scope.AfterOpaque();
+    // ShellDepth writes the nearest qualifying transparent surface. Draw
+    // actors against solids first so that the shell blends over them and
+    // opaque actors also reject transparent fragments behind their bodies.
+    draw_world_entities();
     west_transparent_packet::Scope west_transparent_packet_scope;
     // Skip full-FB depth copy when nothing transparent needs soft particles.
     if (!filtered_transparent.empty())
@@ -6174,6 +6206,7 @@ void UGeometryEngine::DrawCubeGeometry()
     PrepareRenderBatchesFromBlocks(ready, textures, meshRevision, useBatchCache);
     glm::mat4 dummy_mvp = camera->GetMvpMatrix();
     RenderBatches(dummy_mvp);
+    draw_world_entities();
   }
 
   {
@@ -6181,35 +6214,13 @@ void UGeometryEngine::DrawCubeGeometry()
     CUBA_ZONE("Scene.Overlays");
     RenderSelectionOutline();
     RenderBlockCrackOverlay();
-    if (WorldInstance)
-    {
-      if (auto break_camera = WorldInstance->GetCurrentUserCamera())
-      {
-        const glm::mat4 view = break_camera->GetViewMatrix();
-        const glm::mat4 proj = break_camera->GetProjection();
-        const glm::mat4 view_inv = glm::inverse(view);
-        const glm::vec3 camera_right = glm::normalize(glm::vec3(view_inv[0]));
-        const glm::vec3 camera_up = glm::normalize(glm::vec3(view_inv[1]));
-        const float dt = static_cast<float>(break_camera->GetDeltaTime());
-        BlockBreakFx.UpdateAndRender(*WorldInstance, dt, proj * view,
-                                     camera_right, camera_up);
-      }
-    }
     RenderBiomeDebugOverlay();
     if (WorldInstance)
-    {
-      CreatureDraw_.Render(*WorldInstance, *this, Render);
-      SetInfluenceFxWorld(WorldInstance.get());
-      UInfluenceFxSystem::Get().RegisterSink();
-      if (auto camera = WorldInstance->GetCurrentUserCamera())
-      {
-        const glm::mat4 view_proj =
-            camera->GetProjection() * camera->GetViewMatrix();
-        InfluenceFx.UpdateAndRender(view_proj,
-                                    static_cast<float>(camera->GetDeltaTime()));
-      }
-    }
+      CreatureDraw_.DrawCreatureLabels(camera->GetProjection() * camera->GetViewMatrix(),
+                                       *this);
   }
+
+  overlays_ms += entities_ms;
 
   // Active object preview disabled to avoid per-frame resource churn
 
