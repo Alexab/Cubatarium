@@ -912,10 +912,10 @@ static void TestProductionGreedyPrograms(bool gles, bool packed)
     Expect(tint == std::array<float, 4>({1, 1, 1, 1}),
            "production creature default tint is white on desktop and GLES");
     const std::pair<const char *, float> defaults[] = {
-        {"uCreatureLitEnabled", 0}, {"uEnvMinAmbient", .12f},
-        {"uEnvDayFactor", 1},       {"uEnvNightFactor", 0},
-        {"uEnvSkyLightScale", 1},   {"uCreatureFogFactor", 0},
-        {"uFogEnabled", 0}};
+        {"uCreatureLitEnabled", 0.f}, {"uEnvMinAmbient", .12f},
+        {"uEnvDayFactor", 1.f},       {"uEnvNightFactor", 0.f},
+        {"uEnvSkyLightScale", 1.f},   {"uCreatureFogFactor", 0.f},
+        {"uFogEnabled", 0.f}};
     for (const auto &entry : defaults)
     {
       float value = -1;
