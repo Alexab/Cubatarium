@@ -7,7 +7,7 @@ static void check(bool result)
   if (!result)
     throw std::runtime_error("ambience mix");
 }
-int main()
+static int Run()
 {
   UMaterialSoundMap map;
   check(map.LoadFromFile("content/audio/material_sounds.json"));
@@ -55,4 +55,17 @@ int main()
           e.Value - mid < .04f);
   }
   std::cout << "Ambience checks passed\n";
+  return 0;
+}
+int main()
+{
+  try
+  {
+    return Run();
+  }
+  catch (const std::exception &e)
+  {
+    std::cerr << "FAILED: " << e.what() << '\n';
+    return 1;
+  }
 }

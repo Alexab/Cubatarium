@@ -3,7 +3,7 @@
 #include <stdexcept>
 using namespace cutum;
 using K = AudioEventKind;
-int main()
+static int Run()
 {
   CreatureLocomotionFacts f;
   CreatureFootstepAudioState s;
@@ -53,5 +53,47 @@ int main()
   step(K::Flutter);
   f.state = LocomotionState::Glide;
   step({});
+  // A hunt with a strike every second: one alert, no idle calls.
+  CreatureFootstepAudioState calls;
+  int alerts = 0, idle = 0;
+  auto listen = [&](bool hunting, float seconds, bool player = false)
+  {
+    alerts = idle = 0;
+    for (float t = 0; t < seconds; t += .05f)
+    {
+      const auto call = CreatureCall(calls, 7, hunting, player, .05f);
+      alerts += call == K::CreatureAlert;
+      idle += call == K::CreatureVoice;
+    }
+  };
+  listen(false, 31.f);
+  if (alerts || !idle)
+    throw std::runtime_error("idle calls");
+  listen(true, 60.f);
+  if (alerts != 1 || idle)
+    throw std::runtime_error("one alert per hunt");
+  listen(false, 5.f);
+  if (alerts || idle)
+    throw std::runtime_error("call right after a hunt");
+  listen(true, 1.f);
+  if (alerts != 1)
+    throw std::runtime_error("new hunt");
+  calls = {};
+  listen(false, 90.f, true);
+  if (alerts || idle)
+    throw std::runtime_error("player calls");
   std::cout << "Motion checks passed\n";
+  return 0;
+}
+int main()
+{
+  try
+  {
+    return Run();
+  }
+  catch (const std::exception &e)
+  {
+    std::cerr << "FAILED: " << e.what() << '\n';
+    return 1;
+  }
 }

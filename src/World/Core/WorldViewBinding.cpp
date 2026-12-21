@@ -81,32 +81,16 @@ namespace
 constexpr float kMaxCreatureStepDt = 0.1f;
 
 // One source per creature, independent of render frequency.
-void EmitCreatureMotionAudio(UWorld &world, UCreature &creature, float dt,
-                             bool threatening = false)
+void EmitCreatureMotionAudio(UWorld &world, UCreature &creature, float dt)
 {
   const auto &facts = creature.GetLocomotionFacts();
   auto &state = creature.GetFootstepAudioState();
-  const bool first = !state.Seeded;
   const auto kind = MotionSound(facts, state, dt);
   const auto feet = creature.GetFeetPosition();
   const auto id = static_cast<std::uint32_t>(creature.GetId());
-  const auto schedule = [&]()
-  {
-    // Desynchronise calls across a herd without feeding back into simulation
-    // RNG.
-    const auto seed = (id * 2654435761u) ^ (++state.Calls * 2246822519u);
-    state.VoiceDelay = (first ? 4.f : 14.f) + float(seed % 2600u) * .01f;
-  };
-  if (first)
-    schedule();
-  state.VoiceDelay -= dt;
-  const bool alert = threatening && !state.WasThreatening;
-  state.WasThreatening = threatening;
-  const bool idle =
-      state.VoiceDelay <= 0.f && !threatening && !creature.IsPlayerCharacter();
-  if (idle || alert)
-    schedule();
-  if (!kind && !idle && !alert)
+  const auto call = CreatureCall(state, id, creature.GetIntent().hunting,
+                                 creature.IsPlayerCharacter(), dt);
+  if (!kind && !call)
     return;
   auto camera = world.GetCurrentUserCamera();
   if (camera && glm::distance(camera->GetPosition(), feet) > 72.f)
@@ -120,10 +104,9 @@ void EmitCreatureMotionAudio(UWorld &world, UCreature &creature, float dt,
   const auto &size = creature.GetCollisionSize();
   event.Size = std::clamp(std::cbrt(size.x * size.y * size.z), .25f, 2.5f);
   event.Archetype = static_cast<std::uint8_t>(facts.archetype);
-  if (idle || alert)
+  if (call)
   {
-    event.Kind =
-        alert ? AudioEventKind::CreatureAlert : AudioEventKind::CreatureVoice;
+    event.Kind = *call;
     UAudioApi::Post(event);
   }
   if (!kind)
@@ -1249,8 +1232,7 @@ void UWorld::TickNpcCreatureIntents(float dt, bool tick_world_ai,
           // parity - entity simulation is not gated on frame time).
           ++world_creatures_skipped;
           creature.ExecuteIntent(*this, dt);
-          EmitCreatureMotionAudio(*this, creature, dt,
-                                  creature.GetFootstepAudioState().WasThreatening);
+          EmitCreatureMotionAudio(*this, creature, dt);
           if (CreatureQaWorldMotionEnabled())
             RecordCreatureQaWorldMotion(
                 creature,
@@ -1268,8 +1250,7 @@ void UWorld::TickNpcCreatureIntents(float dt, bool tick_world_ai,
           CreatureCombat::TryMeleeStrike(*this, creature, GetGameMode());
         }
         creature.ExecuteIntent(*this, dt);
-        EmitCreatureMotionAudio(*this, creature, dt,
-                                intent.Influence.TargetId != 0);
+        EmitCreatureMotionAudio(*this, creature, dt);
         if (CreatureQaWorldMotionEnabled())
           RecordCreatureQaWorldMotion(
               creature,

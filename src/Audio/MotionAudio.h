@@ -7,6 +7,38 @@
 
 namespace cutum
 {
+// Species calls: one alert when a hunt starts, sparse idle calls otherwise.
+// Strikes have their own CreatureAttack event and never restart the alert.
+inline std::optional<AudioEventKind>
+CreatureCall(CreatureFootstepAudioState &s, std::uint32_t id, bool hunting,
+             bool player, float dt)
+{
+  const auto schedule = [&](float base)
+  {
+    // Desynchronise calls across a herd without feeding back into simulation
+    // RNG.
+    const auto seed = (id * 2654435761u) ^ (++s.Calls * 2246822519u);
+    s.VoiceDelay = base + float(seed % 2600u) * .01f;
+  };
+  if (!s.Calls)
+    schedule(4.f);
+  if (!hunting) // A calm call must not follow the last strike.
+    s.VoiceDelay -= dt;
+  const bool alert = hunting && !s.WasThreatening;
+  s.WasThreatening = hunting;
+  if (player)
+    return {};
+  if (alert)
+  {
+    schedule(14.f);
+    return AudioEventKind::CreatureAlert;
+  }
+  if (s.VoiceDelay > 0.f || hunting)
+    return {};
+  schedule(14.f);
+  return AudioEventKind::CreatureVoice;
+}
+
 // Classify actual motion independently from the camera's animated eye.
 // An unsupported swimmer is never allowed to select a surface step.
 inline std::optional<AudioEventKind>
