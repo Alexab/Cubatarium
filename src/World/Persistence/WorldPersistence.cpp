@@ -4869,7 +4869,14 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
     world.Streaming->QueueLoadedTerrainPhysics(world, ground_coord,
                                                state.highest_cy_on_disk);
 
-  if (has_disk || complete)
+  // Initial spatial loading has not restored the player yet. Its own
+  // relight phase consumes all complete columns at the saved focus, then
+  // queues the approach meshes. Per-slice streaming work here would target
+  // the old focus and create meshes for the outer, input-only ring.
+  const bool initial_load = world.CoopSession && world.CoopSession->Active &&
+      world.CoopSession->Kind == WorldCoopKind::Load && !world.BlockWorldReady &&
+      world.IsLightingRelightDeferred() && world.BlockRegistry;
+  if ((has_disk || complete) && !initial_load)
   {
     const glm::ivec3 focus_ground =
         UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());

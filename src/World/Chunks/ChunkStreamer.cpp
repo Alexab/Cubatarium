@@ -606,8 +606,10 @@ bool UChunkStreamer::EnsureChunkLoaded(glm::ivec3 chunkCoord, bool forceSync,
   // reloads low terrain through the collision/underfeet path.
   if (IsTerrainChunkCompleteCached(chunkCoord))
   {
-    ++TerrainEvidenceRevision;
-    ProcedurallyGenerated.insert(chunkCoord);
+    // Collision checks revisit the same nine columns every frame. Reusing
+    // an existing marker publishes no new evidence for light validation.
+    if (ProcedurallyGenerated.insert(chunkCoord).second)
+      ++TerrainEvidenceRevision;
     MarkTerrainColumnMeshDirty(OnMarkDirty, chunkCoord,
                                TerrainSeamRemeshNotified);
     return true;

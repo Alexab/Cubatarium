@@ -11,6 +11,7 @@
 #include "App/Platform/Log.h"
 #include "App/Settings/GraphicsQualityProfile.h"
 #include "Blocks/BlockCatalogQueries.h"
+#include "World/Physics/FluidKindPresetUtil.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/FrameDeadline.h"
 #include "Creatures/Core/Creature.h"
@@ -1622,7 +1623,7 @@ void RecordFullTransparentDraw(UWorld &world, const GreedyGpuBatch &gpu,
   };
   for (const char *name : {"texture0", "uUseSurfaceSectionLight", "uUseSurfaceSectionLightDrawTable",
                            "uSectionLightAtlas", "uSectionLightBindings", "uAlphaCutout", "uGreedyShaderMode",
-                           "uAnimFrame", "uAnimFrameCount", "uMaterialSeed", "uOpaqueDepthMap"})
+                           "uAnimFrame", "uAnimFrameCount", "uMaterialSeed", "uWaterMaterial", "uOpaqueDepthMap"})
     uniform(name, 1, true);
   for (const char *name : {"uShellAlphaThreshold", "uFluidAlpha", "uTextureVariation", "uMaterialTimePhase",
                            "uOpaqueDepthGuard", "uOpaqueDepthBias", "uFogEnabled", "uFogHorizontal",
@@ -6525,6 +6526,7 @@ void UGeometryEngine::SetBlockAnimUniforms(
   shader->SetInt("uMaterialSeed", static_cast<int>(blockId));
   shader->SetFloat("uMaterialTimePhase", materialTimePhase);
   float textureVariation = 0.0f;
+  bool waterMaterial = false;
   if (WorldInstance)
   {
     const auto catalog =
@@ -6533,9 +6535,11 @@ void UGeometryEngine::SetBlockAnimUniforms(
             FindCatalogDefinition(catalog.get(), blockId))
     {
       textureVariation = definition->Render.TextureVariation;
+      waterMaterial = IsWaterFluidDefinition(definition);
     }
   }
   shader->SetFloat("uTextureVariation", textureVariation);
+  shader->SetInt("uWaterMaterial", waterMaterial ? 1 : 0);
 }
 
 UFluidSurfaceMap *UGeometryEngine::BorrowFluidMediumForStreaming(const UWorld *world)

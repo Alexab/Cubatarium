@@ -145,8 +145,13 @@ struct CrossGpuBackendDriverTestAccess
   {
     return backend.StagingFence;
   }
+  static void Busy(UCrossGpuBackend &backend)
+  {
+    backend.PollStagingFence = [](void *) -> unsigned { return GL_TIMEOUT_EXPIRED; };
+  }
   static void Clear(UCrossGpuBackend &backend)
   {
+    backend.PollStagingFence = nullptr;
     backend.BeforeTransfer = nullptr;
     backend.TransferContext = nullptr;
   }
@@ -883,9 +888,21 @@ static void TestFluidSilhouetteCoverage(const std::string &directory)
             vec3(0.02,0,0), vec3(0,0,0.02), axis, wet, dry, full, kind, starts,
             visits, signature, pending) && wet > 0.0 && !pending;
     }
+    bool roofPrefix() {
+        float wet, dry, full;
+        uint kind, visits, signature;
+        bool starts, pending;
+        bool complete = traceFluidPixel(vec3(9,15,8), vec3(9,16.5,8),
+            vec3(0), vec3(0), 1, wet, dry, full, kind, starts, visits, signature, pending);
+        return !complete && !pending && starts && kind == 1u &&
+            abs(wet - 0.375) < 0.0001 && abs(dry - 0.125) < 0.0001 &&
+            abs(full - 1.5) < 0.0001;
+    }
     void main() {
         bool ok = !visible(6.5001, disabledAxis) && !visible(6.52, 1)
                   && visible(6.5001, 1) == (expected == 1);
+        if (uFluidMediumSections.y > 1)
+            ok = ok && (roofPrefix() == (expected == 1));
         color = vec4(ok ? uValue : 0.0, 0, 0, 1);
     })";
   cutum::UShaderProgram program;
@@ -923,6 +940,30 @@ static void TestFluidSilhouetteCoverage(const std::string &directory)
     program.Use();
     program.SetInt("expected", mode == 1);
     ProbeWorkingProgram(program, "uValue", "fluid silhouette, full wall, unknown and absent floor");
+    // Same view after an X/Z slide. Only the wrapped physical slot
+    // contains water and the wall. A logical lookup would read unknown.
+    std::array<uint16_t, 8> tags{};
+    tags[0] = tag;
+    upload(0, 2, tags.data());
+    std::vector<uint16_t> ring(32 * 32 * 32);
+    for (int z = 0; z < 16; ++z)
+      for (int y = 0; y < 16; ++y)
+        for (int x = 0; x < 16; ++x)
+          ring[x + 16 + 32 * (y + 32 * (z + 16))] = cells[x + 16 * (y + 16 * z)];
+    // Under a missing ceiling page the source surface is 1/8 below
+    // the boundary. Only water contributes a verified wet segment.
+    const std::array<uint16_t, 4> cap{2, 0x170, 0, 1};
+    ring[25 + 32 * (15 + 32 * 24)] = cap[mode];
+    upload(1, 32, ring.data());
+    program.Use();
+    glUniform3i(program.GetUniformLocation("uFluidMediumSections"), 2, 2, 2);
+    glUniform3i(program.GetUniformLocation("uFluidMediumCellOffset"), 16, 0, 16);
+    ProbeWorkingProgram(program, "uValue", "fluid silhouette and solid endpoint use the same ring slot");
+    program.Use();
+    glUniform3i(program.GetUniformLocation("uFluidMediumSections"), 1, 1, 1);
+    glUniform3i(program.GetUniformLocation("uFluidMediumCellOffset"), 0, 0, 0);
+    program.Unuse();
+    upload(0, 1, &tag);
   }
   glDeleteTextures(2, textures);
 }
@@ -4811,6 +4852,15 @@ static void TestFluidMediumVolume(cutum::UBlockRegistry &registry,
       local.Advance(scene, budget);
       if (local.CanUpload(scene))
         Expect(local.Publish(scene), "admitted medium publication");
+      if (tick == 2)
+        Expect(local.SourceOf(center) && local.SourceOf(center - glm::ivec3(0,0,1)),
+               "the closest section across the cave wall boundary is second");
+      if (tick == 27)
+        for (int z = -1; z <= 1; ++z)
+          for (int y = -1; y <= 1; ++y)
+            for (int x = -1; x <= 1; ++x)
+              Expect(local.SourceOf(center + glm::ivec3(x, y, z)) != nullptr,
+                     "all adjacent pages precede distant layers at startup");
       if (tick == 134)
         for (int z = -2; z <= 2; ++z)
           for (int y = -1; y <= 2; ++y)
@@ -4825,6 +4875,27 @@ static void TestFluidMediumVolume(cutum::UBlockRegistry &registry,
                      "near water pages published within 108 funded ticks");
     }
     Expect(local.SourceOf(distantPage) != nullptr, "full domain retains fair service");
+    const auto slot = local.PhysicalPage(center - local.GetDomain().Origin);
+    const auto firstTag = local.CurrentTag();
+    const auto edited = center + glm::ivec3(0, 1, 1);
+    scene.SetBlock(edited * CHUNK_SIZE, kStone);
+    const auto shifted = camera + glm::ivec3(CHUNK_SIZE, 0, -CHUNK_SIZE);
+    Expect(local.RefreshDomain(scene, registry, 1, shifted, 4, 1024) &&
+               local.CurrentTag() != firstTag && local.NeedsTagRemap() &&
+               local.SourceOf(center) && local.SourceOf(center)->Page == center &&
+               local.PhysicalPage(center - local.GetDomain().Origin) == slot,
+           "camera crossing retains a ready underwater page in the same physical slot");
+    Expect(!local.SourceOf(edited) && !local.SourceOf(edited - glm::ivec3(0,1,0)) &&
+               !local.SourceOf(distantPage + glm::ivec3(9,0,0)),
+           "neither invalidated halos nor newly exposed slots inherit old tags");
+    local.AcceptTagRemap();
+    Expect(local.RefreshDomain(scene, registry, 1, camera, 4, 1024) &&
+               local.SourceOf(center) && !local.SourceOf(distantPage) &&
+               local.PhysicalPage(center - local.GetDomain().Origin) == slot,
+           "reverse crossing keeps the overlap and cannot revive an evicted page");
+    Expect(local.RefreshDomain(scene, registry, 2, shifted, 4, 1024) &&
+               !local.SourceOf(center) && !local.NeedsTagRemap(),
+           "a different world epoch never inherits a medium page");
   }
   UBlockWorld world;
   world.SetVerticalProfile(WorldVerticalProfile(-64, -6));
@@ -15076,12 +15147,16 @@ TestCrossPassFailureAtomicity(cutum::UBlockRegistry &registry,
          "Cross same-revision shortcut cannot bypass live desire validation");
   for (uint64_t revision = 3; revision <= 6; ++revision)
   {
+    if (revision == 3 || revision == 4)
+      CrossGpuBackendDriverTestAccess::Busy(backend);
+    else
+      CrossGpuBackendDriverTestAccess::Clear(backend);
     std::vector<Weak> next_weak;
     auto next = make_rows(next_weak);
     expected = words(next);
     Expect(
         backend.RefreshPass(pass, next, revision, revision, revision, revision),
-        "Cross scratch storage publishes repeated successors");
+        "Cross publishes each successor even when the previous GPU read is busy");
     next.clear();
     Expect(expired(committed_weak),
            "scratch buffers do not retain obsolete physical ownership");

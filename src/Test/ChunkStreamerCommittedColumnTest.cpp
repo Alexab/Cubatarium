@@ -646,8 +646,11 @@ int main(int argc,char **argv)
   const glm::ivec3 feet(center.x * cutum::CHUNK_SIZE + 8, -60,
                         center.z * cutum::CHUNK_SIZE + 8);
   const auto resident_count = world.GetChunkManager().GetResidentChunkCount();
+  const auto evidence = streamer.GetTerrainEvidenceRevision();
   for (int frame = 0; frame < 32; ++frame)
     streamer.EnsureCollisionChunks(feet);
+  Expect(streamer.GetTerrainEvidenceRevision() == evidence,
+         "unchanged collision queries preserve known-air light validation");
   Expect(disk_requests == 0 && async_requests == 0,
          "repeated collision checks must not reload complete low columns");
   Expect(!world.GetChunkManager().HasChunk(center) &&

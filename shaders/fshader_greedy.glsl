@@ -42,6 +42,7 @@ uniform int uAnimFrameCount;
 uniform int uAlphaCutout;
 uniform float uTextureVariation;
 uniform int uMaterialSeed;
+uniform int uWaterMaterial;
 uniform float uMaterialTimePhase;
 // uGreedyShaderMode: 0 = color, 1 = shell depth (discard a < threshold)
 uniform int uGreedyShaderMode;
@@ -223,8 +224,19 @@ uniform int uFluidMediumPathMode;
 uniform highp usampler3D uFluidMediumPages;
 uniform highp ivec3 uFluidMediumOrigin;
 uniform highp ivec3 uFluidMediumSections;
+uniform highp ivec3 uFluidMediumCellOffset;
 uniform highp usampler3D uFluidMediumPageTags;
 uniform highp uint uFluidMediumTag;
+
+// Tags use logical pages. Cells stay in a ring when the camera changes
+// chunks. Both terms are in [0, extent), so a single wrap is sufficient.
+highp uint fluidMediumCell(highp ivec3 cell)
+{
+    highp ivec3 extent = 16 * uFluidMediumSections;
+    highp ivec3 slot = cell + uFluidMediumCellOffset;
+    slot -= ivec3(greaterThanEqual(slot, extent)) * extent;
+    return texelFetch(uFluidMediumPages, slot, 0).r;
+}
 
 bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
                       out highp float wet, out highp float dry, out highp float full,
@@ -265,6 +277,11 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
         highp float face = float(cell[axis]) + (stepAxis[axis] > 0 ? 0.5 : -0.5);
         next[axis] = face == end[axis] ? 1.0 : (face - start[axis]) / delta[axis];
     }
+    // Keep ties simultaneous. Only crossed axes are updated, and a
+    // step of zero cannot cross a face.
+    highp vec3 faceOffset = mix(vec3(-0.5), vec3(0.5), greaterThan(stepAxis, ivec3(0)));
+    highp vec3 safeDelta = mix(delta, vec3(1.0), equal(stepAxis, ivec3(0)));
+    highp ivec3 checkedPage = ivec3(-1);
     highp float t = 0.0;
     highp float wetPath = 0.0, dryPath = 0.0;
     highp uint mediumKind = 0u;
@@ -277,14 +294,20 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
             return false;
         highp float finish = min(1.0, min(next.x, min(next.y, next.z)));
         if (finish > t) {
-            highp ivec3 page = cell / 16;
-            if (texelFetch(uFluidMediumPageTags, page, 0).r != uFluidMediumTag) {
-                // A moving volume changes its tag at a chunk boundary.
-                // Keep dry gaps and blocked intervals authoritative.
+            highp ivec3 page = cell >> 4;
+            if (page != checkedPage && texelFetch(uFluidMediumPageTags, page, 0).r != uFluidMediumTag) {
+                // A ray may have left water just before crossing into a
+                // pending roof page. Keep only the measured wet prefix.
+                // A dry interval still forbids a column approximation.
                 pagePending = dryPath == 0.0;
+                if (!pagePending && firstWet && wetPath > 0.0) {
+                    wet = wetPath; dry = dryPath; full = len;
+                    kind = mediumKind; startsWet = true;
+                }
                 return false;
             }
-            highp uint code = texelFetch(uFluidMediumPages, cell, 0).r;
+            checkedPage = page;
+            highp uint code = fluidMediumCell(cell);
             if (code == 0u || code == 2u) {
                 blocked = code == 2u;
                 return false;
@@ -324,13 +347,11 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
             visits = count; signature = pathHash;
             return true;
         }
-        for (int axis = 0; axis < 3; ++axis) {
-            if (next[axis] == finish) {
-                cell[axis] += stepAxis[axis];
-                highp float face = float(cell[axis]) + (stepAxis[axis] > 0 ? 0.5 : -0.5);
-                next[axis] = face == end[axis] ? 1.0 : (face - start[axis]) / delta[axis];
-            }
-        }
+        bvec3 crossed = equal(next, vec3(finish));
+        cell += stepAxis * ivec3(crossed);
+        highp vec3 face = vec3(cell) + faceOffset;
+        highp vec3 nextFace = mix((face - start) / safeDelta, vec3(1.0), equal(face, end));
+        next = mix(next, nextFace, crossed);
         t = finish;
     }
     return false;
@@ -349,7 +370,7 @@ bool fluidSolidFace(highp vec3 eye, highp vec3 point, int axis)
     if (any(lessThan(cell, ivec3(0))) || any(greaterThanEqual(cell, 16 * uFluidMediumSections)))
         return false;
     return texelFetch(uFluidMediumPageTags, cell / 16, 0).r == uFluidMediumTag &&
-           texelFetch(uFluidMediumPages, cell, 0).r == 2u;
+           fluidMediumCell(cell) == 2u;
 }
 
 // Raster coverage can select a face just beyond a voxel silhouette, where
@@ -366,6 +387,10 @@ bool traceFluidPixel(highp vec3 eye, highp vec3 point, highp vec3 dx, highp vec3
         highp vec3 target = point;
         if (i != 0)
             target += (i <= 2 ? dy : dx) * ((i & 1) == 1 ? 0.25 : -0.25);
+        // A retry can only contribute on a known opaque face. In
+        // particular a water surface never needs four further walks.
+        if (i != 0 && !fluidSolidFace(eye, target, faceAxis))
+            continue;
         bool pending, blocked;
         bool complete = traceFluidMedium(eye, target, wet, dry, full, kind,
                                          startsWet, visits, signature, pending, blocked);
@@ -373,7 +398,7 @@ bool traceFluidPixel(highp vec3 eye, highp vec3 point, highp vec3 dx, highp vec3
             pagePending = pending;
             if (complete || !blocked || faceAxis < 0)
                 return complete;
-        } else if (complete && startsWet && wet > 0.0 && fluidSolidFace(eye, target, faceAxis)) {
+        } else if (complete && startsWet && wet > 0.0) {
             return true;
         }
     }
@@ -997,6 +1022,28 @@ void main()
     // Water surfaces render through the transparent pass with a tuned
     // alpha: an opaque fluid texture turns the surface (seen from below)
     // and level-step planes into solid navy walls.
+#ifdef CUBA_GREEDY_SURFACE_POINT
+    // Indexed water has zero UV except for section-corner contact edges.
+    // Sample the far side of the edge one cell higher, regardless of which
+    // side the camera is on. A missing page cannot prove a roof.
+    if (uWaterMaterial != 0 && vUV != vec2(0.0)) {
+        highp vec3 roof = mediumPoint + vec3(0.0, 0.5, 0.0);
+        highp vec3 from = roof - vec3(vUV.x, 0.0, vUV.y);
+        if (uFluidMediumPathMode == 0 || uFluidMediumTag == 0u ||
+            !fluidSolidFace(from, roof, vUV.x != 0.0 ? 0 : 2))
+            discard;
+    }
+#endif
+    // An air pocket below the lake exposes vertical and downward water
+    // faces. From inside the lake, keep the optical path to the rock behind
+    // them without painting another sheet of water across the view. Keep the
+    // free surface and the narrow contact edge under an overhang. Apply the
+    // same test to shell depth and colour so hidden faces own no stencil.
+    if (uWaterMaterial != 0 && uUnderwaterFogSubmerged > 0.5 &&
+        uCameraColumnFluidIndex == 1.0 && uCameraColumnSurfaceY < 1e8 &&
+        vFaceIndex >= 0 && vFaceIndex < 6 && vFaceIndex != 4 &&
+        fragmentWorldPos.y < uCameraColumnSurfaceY - 0.125)
+        discard;
     FragColor.a *= uFluidAlpha;
     if (uAlphaCutout != 0 && FragColor.a < 0.1) {
 #ifdef CUBA_WEST_TRANSPARENT_PACKET
@@ -1038,6 +1085,12 @@ void main()
     bool westEntered=false, westInSpan=false, westUnderSurface=false;
     int westBlock=0, westSurfaceBlock=0, westBottomBlock=0;
 #endif
+#if !defined(CUBA_WEST_TRANSPARENT_PACKET) && !defined(CUBA_WEST_WET_PACKET) && !defined(CUBA_QHD_FRAGMENT) && !defined(CUBA_QHD_OWNER)
+    // The depth/stencil pass has no colour writes. All coverage tests,
+    // including the physical light fetch and alpha guards, have run.
+    if (uGreedyShaderMode == kGreedyModeShellDepth)
+        return;
+#endif
     bool frag_underwater = false;
     float underwater_sky_fog = 0.0;
     vec3 underwater_fog_color = uFogColor;
@@ -1055,7 +1108,9 @@ void main()
                                          faceAxis, mediumWet, mediumDry, mediumFull,
                                          mediumKind, mediumStartsWet, mediumVisits,
                                          mediumSignature, mediumPagePending);
-        if (mediumComplete && mediumWet > 0.0 &&
+        bool emergedBeforeMissingPage = !mediumComplete && submergedFace &&
+            mediumStartsWet && mediumDry > 0.0;
+        if ((mediumComplete || emergedBeforeMissingPage) && mediumWet > 0.0 &&
             (vFaceIndex != kCrossFaceIndex || mediumStartsWet)) {
             frag_underwater = true;
             underwater_fog_color = uUnderwaterFogColors[int(mediumKind)];
@@ -1116,11 +1171,23 @@ void main()
 #ifdef CUBA_WEST_WET_PACKET
         westInSpan=in_fluid_span; westUnderSurface=under_local_surface;
 #endif
-        if (in_fluid_span && fi > 0u && sy < 1e8 && under_local_surface) {
+        // A cave roof can be separated from the water by an air gap.
+        // While the 3D page is pending, a hard cutoff at the column top
+        // leaves the upper part of the same wall abruptly black. Use the
+        // wet segment up to the shared surface for the adjoining air cell.
+        // A traced dry gap, solid or unknown cell never enters this path.
+        bool pendingRoof = mediumPagePending && uUnderwaterFogSubmerged > 0.5 &&
+            !under_local_surface && vFaceIndex >= 0 && vFaceIndex < 6 &&
+            vFaceIndex != 4 && fi == uint(round(uCameraColumnFluidIndex)) &&
+            abs(sy - uCameraColumnSurfaceY) < 0.01 && sy > uCameraPos.y;
+        if (in_fluid_span && fi > 0u && sy < 1e8 && (under_local_surface || pendingRoof)) {
             frag_underwater = true;
             underwater_fog_color = uUnderwaterFogColors[int(fi)];
             float dist = length(fragmentWorldPos - uCameraPos);
             float min_blend = uUnderwaterFogMinBlend;
+            if (pendingRoof) {
+                dist *= (sy - uCameraPos.y) / (fragmentWorldPos.y - uCameraPos.y);
+            }
             if (uUnderwaterFogSubmerged < 0.5) {
                 // Camera above the surface: the tint comes from the water
                 // thickness along the view ray, not from camera distance.

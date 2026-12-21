@@ -119,12 +119,31 @@ inline void AppendGreedyQuad(const GreedyQuad &q, glm::ivec3 chunkCoord,
     }
   }
 
+  if (q.IsRoofEdge())
+  {
+    const float lower = corner.y + FluidCellHeight(0);
+    p0.y = std::max(p0.y, lower);
+    p1.y = std::max(p1.y, lower);
+    p2.y = std::max(p2.y, lower);
+    p3.y = std::max(p3.y, lower);
+  }
+
   const int faceIndex = FaceIndexFromGreedy(q.axis, q.faceSign);
   const uint32_t base = static_cast<uint32_t>(vertices.size());
   vertices.push_back(MakeVertex(p0, faceIndex));
   vertices.push_back(MakeVertex(p1, faceIndex));
   vertices.push_back(MakeVertex(p2, faceIndex));
   vertices.push_back(MakeVertex(p3, faceIndex));
+  if (q.FluidSurface == GreedyQuad::RoofCorner)
+  {
+    // Water uses world-space texture coordinates. Pass the horizontal
+    // direction to the diagonal roof through its unused UV pair.
+    for (uint32_t i = base; i < base + 4; ++i)
+    {
+      vertices[i].u = nDir.x;
+      vertices[i].v = nDir.z;
+    }
+  }
 
   const bool flipWinding = glm::dot(glm::cross(uDir, vDir), nDir) < 0.0f;
   auto pushTri = [&](uint32_t a, uint32_t b, uint32_t c)
@@ -147,7 +166,7 @@ inline void AppendGreedyQuad(const GreedyQuad &q, glm::ivec3 chunkCoord,
   // when submerged); shell pass disables cull but backfaces still miss stencil.
   // Below-surface column tint is opaque-only (see
   // ShouldApplyBelowSurfaceFogToPass).
-  if (q.FluidPacked != 0 && q.axis == 1)
+  if (q.FluidPacked != 0 && (q.axis == 1 || q.IsRoofEdge()))
   {
     if (flipWinding)
     {

@@ -1,5 +1,6 @@
 #include "World/Core/WorldCooperativeOps.h"
 #include "World/Streaming/ColumnStreamingDriver.h"
+#include "World/Streaming/RequiredWorldDomain.h"
 #include "World/Streaming/MeshDeliveryBudget.h"
 #include "World/Streaming/CooperativeDirtyPatch.h"
 #include "App/Platform/Log.h"
@@ -334,7 +335,8 @@ void MarkSpawnAreaPreparedAfterCooperativeLoad(UWorld &world,
   world.MarkSpawnAreaPreparedByCooperativeLoad();
 }
 
-void FinalizeCooperativeLoadForEnterGame(UWorld &world, WorldCoopKind kind)
+void FinalizeCooperativeLoadForEnterGame(UWorld &world, WorldCoopKind kind,
+                                         bool spatial_load)
 {
   // PERF holes H-1/H-2 (World_245 witness): the load skylight bulk queue is
   // built from the chunks loaded at that moment; columns generated later are
@@ -346,10 +348,22 @@ void FinalizeCooperativeLoadForEnterGame(UWorld &world, WorldCoopKind kind)
   // relight with all neighbors present.
   if (world.HasBlockRegistry())
   {
+    // The outer data ring only supplies neighbours. Reconciling its own
+    // lighting would read beyond the lease, create transient results and
+    // strand pending requests. Once the camera moves, the required light
+    // scan takes ownership of columns entering the light ring.
+    const auto focus = UChunkManager::WorldToChunk(world.GetPreferredLoadFocusBlock());
+    const int light_radius = RequiredWorldDomain::ForRenderDistance(
+        world.GetRequiredPresentationRadius(), world.RequiresLightingLitGate()).light;
     int reconciled = 0;
     world.GetBlockWorld().GetChunkManager().ForEachChunk(
         [&](const UChunk &chunk)
         {
+          const auto coord = chunk.GetCoord();
+          if (spatial_load && kind == WorldCoopKind::Load &&
+              std::max(std::abs(int64_t(coord.x) - focus.x),
+                       std::abs(int64_t(coord.z) - focus.z)) > light_radius)
+            return;
           if (chunk.IsAirOnly() || chunk.GetLightFieldRevision() > 1)
           {
             return;
@@ -485,6 +499,13 @@ void UWorldCooperativeSession::BeginColumnRelightQueue(UWorld &world)
       {
         const glm::ivec3 coord = chunk.GetCoord();
         const glm::ivec3 ground(coord.x, 0, coord.z);
+        // The last saved ring supplies inputs to the light ring. It cannot
+        // itself be lit completely until more terrain enters the domain.
+        if (Kind == WorldCoopKind::Load && Spatial.SpatialStreamingLoad &&
+            std::max(std::abs(int64_t(ground.x) - Spatial.SpatialCenter.x),
+                     std::abs(int64_t(ground.z) - Spatial.SpatialCenter.z)) >=
+                Spatial.SpatialRadius)
+          return;
         if (ground_columns.insert(ground).second)
         {
           Relight.ColumnRelightQueue.push_back(
@@ -527,7 +548,8 @@ void UWorldCooperativeSession::FinishEmissiveBlockLightRelight(UWorld &world)
     FinishHeadlessCreate(world);
     return;
   }
-  world.MeshService->MarkAllDirtyFromWorld(world.BlockWorld);
+  if (Kind != WorldCoopKind::Load || !Spatial.SpatialStreamingLoad)
+    world.MeshService->MarkAllDirtyFromWorld(world.BlockWorld);
   BeginMeshWarmupInner(world);
 }
 
@@ -600,7 +622,8 @@ void UWorldCooperativeSession::BeginEmissiveBlockLightQueue(UWorld &world)
       FinishHeadlessCreate(world);
       return;
     }
-    world.MeshService->MarkAllDirtyFromWorld(world.BlockWorld);
+    if (Kind != WorldCoopKind::Load || !Spatial.SpatialStreamingLoad)
+      world.MeshService->MarkAllDirtyFromWorld(world.BlockWorld);
     BeginMeshWarmupInner(world);
     return;
   }
@@ -640,8 +663,23 @@ void UWorldCooperativeSession::BeginMeshWarmupInner(UWorld &world)
                                                   { has_chunks = true; });
   if (has_chunks)
   {
-    world.MeshService->GetCache().MarkAllDirtyFromWorld(world.BlockWorld,
-                                                        false);
+    auto &cache = world.MeshService->GetCache();
+    if (Kind == WorldCoopKind::Load && Spatial.SpatialStreamingLoad)
+    {
+      // Only presentation and approach columns consume meshes. The light
+      // and data rings remain resident for sampling. Streaming schedules
+      // them as the approach ring moves, just like ordinary prefetched data.
+      const int approach = world.GetRenderDistanceChunks() + 1;
+      world.BlockWorld.GetChunkManager().ForEachChunk([&](const UChunk &chunk)
+      {
+        const auto coord = chunk.GetCoord();
+        if (std::max(std::abs(int64_t(coord.x) - Spatial.SpatialCenter.x),
+                     std::abs(int64_t(coord.z) - Spatial.SpatialCenter.z)) <= approach)
+          cache.MarkDirty(coord);
+      });
+    }
+    else
+      cache.MarkAllDirtyFromWorld(world.BlockWorld, false);
     if (Kind == WorldCoopKind::Create)
     {
       const auto &settings = world.GetProceduralSettings();
@@ -865,7 +903,7 @@ bool UWorldCooperativeSession::ForceCapEnterGameVisual(UWorld &world,
     world.ApplySpawnToCamera();
   }
   world.WarmupVisibleListAtCamera();
-  FinalizeCooperativeLoadForEnterGame(world, Kind);
+  FinalizeCooperativeLoadForEnterGame(world, Kind, Spatial.SpatialStreamingLoad);
   CurrentPhase = Phase::Done;
   Active = false;
   StreamingWarmup.StreamingWarmupTicks = 0;
@@ -1987,9 +2025,13 @@ try
       world.Persistence->ApplyBlockIdTable(world);
     Spatial.SpatialStreamingLoad =
         world.IsStreamingEnabled() && world.HasPersistedSave;
-    const int64_t spatial_radius=int64_t(world.RenderDistanceChunks)+1;
-    if(spatial_radius<0 || spatial_radius>INT_MAX)throw std::length_error("Cooperative spatial radius overflow");
-    Spatial.SpatialRadius = int(spatial_radius);
+    // Read the saved halo before warming meshes. Otherwise the approach
+    // ring repeatedly requests transient light until gameplay has applied
+    // hundreds of already persisted sections one by one.
+    if (world.RenderDistanceChunks < 0 || world.RenderDistanceChunks > INT_MAX - 3)
+      throw std::length_error("Cooperative spatial radius overflow");
+    Spatial.SpatialRadius = RequiredWorldDomain::ForRenderDistance(
+        world.RenderDistanceChunks, world.RequiresLightingLitGate()).data;
     Spatial.SpatialCenter = ResolveSpatialLoadCenter(world);
     CurrentPhase = Phase::ScanChunks;
     Report(sink, "entities", -1.f, "Loading entities...");
@@ -2848,10 +2890,15 @@ void UWorldCooperativeSession::HandlePhaseRelightColumns(UWorld &world,
     {
       const glm::ivec2 &col =
           Relight.ColumnRelightQueue[Relight.ColumnRelightScheduledIndex];
+      // ColumnRelightQueue holds block origins, as in the synchronous
+      // branch below. Scaling again sends every nonzero column elsewhere.
+      // Physical rendering requires both domains for the first publication.
+      const bool full = world.RequiresLightingLitGate() &&
+                        (Kind == WorldCoopKind::Load || PrepareCreateVisuals);
       if (!world.EnqueueAsyncTerrainColumnRelight(
-          col.x * CHUNK_SIZE, col.y * CHUNK_SIZE, min_y, max_y,
-          /*include_skylight=*/true, /*include_block_light=*/false,
-          /*finalize_pending_gate=*/false,
+          col.x, col.y, min_y, max_y,
+          /*include_skylight=*/true, /*include_block_light=*/full,
+          /*finalize_pending_gate=*/full,
           /*visible_draw_gate_repair=*/false, "world_load"))
         break;
       ++Relight.ColumnRelightScheduledIndex;
@@ -3059,6 +3106,7 @@ void UWorldCooperativeSession::HandlePhaseMeshWarmup(UWorld &world,
       world.MarkEnterMissingMeshesDirty();
     }
   }
+  const size_t dirty_before = world.MeshService->GetDirtyCount();
   MeshRebuildTickStats tick_stats;
   // UX U2/S11: the create path forces sync meshing (8 passes x up to
   // budget*4 chunks); a wall cap keeps each frame bounded on heavy chunks.
@@ -3160,7 +3208,31 @@ void UWorldCooperativeSession::HandlePhaseMeshWarmup(UWorld &world,
                    : FormatMeshWarmupProgress(pending_now, display_total),
          static_cast<int>(MeshWarmupResolved(pending_now, display_total)),
          static_cast<int>(display_total));
-  if (mesh_done)
+  // Neither spatial loads nor world creation run the streaming producers in this
+  // phase. Reacquiring identical snapshots until the wall timeout cannot
+  // supply a missing neighbour. Leave dirty entries and retained geometry
+  // owned by the cache, then let PrepareView service the dependencies under
+  // the normal enter gate. This is a handoff, never a readiness proof.
+  // A synchronous rebuild can report Processed while retaining the same
+  // dirty ticket. Count progress by the queue drained across the entire
+  // tick. Require prior progress and exclude a newly re-dirtied patch.
+  const bool stalled_create = create_mesh_warmup && world.IsStreamingEnabled() &&
+      !mesh_done_raw && dirty_before < MeshWarmup.MeshWarmupStartPending &&
+      pending_now == dirty_before;
+  const bool stalled_load = Kind == WorldCoopKind::Load && Spatial.SpatialStreamingLoad &&
+      tick_stats.Scheduled == 0 && tick_stats.Completed == 0 &&
+      (world.MeshService->GetLastMeshSnapshotDeferStats().MissingNeighborFaces > 0 ||
+       world.MeshService->GetCache().GetGeometryAwaitingLightCount() > 0);
+  const bool needs_streaming = !mesh_done && world.MeshService->GetAsyncInFlightCount() == 0 &&
+                               (stalled_create || stalled_load);
+  if (needs_streaming)
+    CubatariumLogInfo("WorldLoad", "mesh warmup waiting for streaming inputs dirty=" +
+        std::to_string(world.MeshService->GetDirtyCount()) + " sync_rebuilt=" +
+        std::to_string(tick_stats.SyncRebuilt) + " missing_neighbors=" +
+        std::to_string(world.MeshService->GetLastMeshSnapshotDeferStats().MissingNeighborFaces) +
+        " awaiting_light=" +
+        std::to_string(world.MeshService->GetCache().GetGeometryAwaitingLightCount()));
+  if (mesh_done || needs_streaming)
   {
     world.SetLightingRelightDeferred(false);
     world.SetLightingSkylightBulkComplete(false);
@@ -3324,7 +3396,7 @@ void UWorldCooperativeSession::HandlePhasePrepareView(UWorld &world,
   WarnIfTerrainMeshesMissing(world, "PrepareView after warmup");
   // Mark before EndEnterLitGate — vis-ready uses the enter snapshot while
   // the gate is still active. Consume happens after GpuWarmup.
-  FinalizeCooperativeLoadForEnterGame(world, Kind);
+  FinalizeCooperativeLoadForEnterGame(world, Kind, Spatial.SpatialStreamingLoad);
   if (world.IsEnterLitGateActive())
   {
     // Capture the exact pre-exit blockers before EndEnterLitGate changes the

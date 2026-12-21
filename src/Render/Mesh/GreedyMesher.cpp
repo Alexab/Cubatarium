@@ -20,6 +20,7 @@
 #include "World/Lighting/LightUtil.h"
 #include "World/Math/FluidCellState.h"
 #include "World/Physics/FluidBlockResolver.h"
+#include "World/Physics/FluidKindPresetUtil.h"
 
 #include <algorithm>
 #include <array>
@@ -734,6 +735,51 @@ int MaxMeshLocalY(IUChunkMeshReader &reader, UBlockRegistry &registry,
   return max_y;
 }
 
+// An open source top ends 1/8 block below an opaque neighbour's underside.
+// Close just that exposed edge. A full face between the two water cells
+// would leave a visible sheet throughout the lake.
+void AppendSourceRoofEdges(IUChunkMeshReader &reader, UBlockRegistry &registry,
+                           const BlockDefinitionCatalog *catalog, BlockId id,
+                           glm::ivec3 pos, glm::ivec3 local, uint8_t packed,
+                           uint8_t light, std::vector<GreedyQuad> &quads)
+{
+  const auto fallback = catalog ? nullptr : registry.GetDefinitionsCatalogSnapshot();
+  const auto *def = FindCatalogDefinition(catalog ? catalog : fallback.get(), id);
+  if (!IsWaterFluidDefinition(def) || !UnpackFluidCellState(packed).IsSource())
+    return;
+  for (int axis : {0, 2})
+    for (int sign : {-1, 1})
+    {
+      glm::ivec3 adjacent = pos;
+      adjacent[axis] += sign;
+      const auto roof = adjacent + glm::ivec3(0, 1, 0);
+      if (reader.GetBlock(adjacent) != id)
+        continue;
+      // The snapshot includes axial neighbours only. At a top corner
+      // the diagonal roof is outside the geometry stamps. Resolve it
+      // against the live tagged medium instead of guessing it is solid.
+      const bool corner = local.y == CHUNK_SIZE - 1 &&
+                          (local[axis] + sign < 0 || local[axis] + sign >= CHUNK_SIZE);
+#ifdef __ANDROID__
+      if (corner)
+        continue; // GLES has no tagged medium.
+#endif
+      if (!corner)
+      {
+        if (ShouldSkipFaceForNeighbor(reader.GetNeighborLoadState(roof)))
+          continue;
+        const auto above = reader.GetBlock(roof);
+        if (above == BLOCK_AIR || (catalog ? CatalogIsTransparent(catalog, above)
+                                          : registry.IsTransparent(above)))
+          continue;
+      }
+      quads.push_back({axis, local[axis], local[(axis + 1) % 3],
+                       local[(axis + 2) % 3], 1, 1, id, sign, light,
+                       packed ? packed : uint8_t{1},
+                       corner ? GreedyQuad::RoofCorner : GreedyQuad::RoofEdge});
+    }
+}
+
 std::vector<GreedyQuad>
 BuildChunkMeshImpl(IUChunkMeshReader &reader, UBlockRegistry &registry,
                    const BlockDefinitionCatalog *catalog)
@@ -851,6 +897,9 @@ BuildChunkMeshImpl(IUChunkMeshReader &reader, UBlockRegistry &registry,
             {
               fluid_mask[v][u] =
                   packed_fluid != 0 ? packed_fluid : static_cast<uint8_t>(1);
+              if (axis == 1 && sign > 0)
+                AppendSourceRoofEdges(reader, registry, catalog, id, world_pos,
+                                      local, packed_fluid, light_mask[v][u], quads);
               // W4: liquid cells with no renderable fluid above carry the
               // fluid surface; their quads are truncated to FluidCellHeight.
               fluid_surface_mask[v][u] =

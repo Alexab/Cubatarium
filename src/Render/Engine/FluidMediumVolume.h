@@ -236,6 +236,8 @@ public:
     World = nullptr;
     Catalog.reset();
     Changes.reset();
+    RemapPending = false;
+    StorageOffset = {};
     std::vector<FluidMediumPageSource>().swap(PublishedSources);
     Active = -1;
   }
@@ -254,17 +256,23 @@ public:
     EyePageY = std::clamp(FloorDiv(eye.y, CHUNK_SIZE) - domain.Origin.y,
                           0, domain.Extent.y - 1);
     const auto &chunks = world.GetChunkManager();
-    if (World == &world && Epoch == epoch && Catalog == catalog &&
-        Domain == domain && MinY == profile.MinY && MaxY == profile.MaxY &&
-        Changes && !Changes->WasCleared() && chunks.OwnsFluidMediumChanges(Changes))
+    const bool sameSource = World == &world && Epoch == epoch && Catalog == catalog &&
+        Domain.Extent == domain.Extent && MinY == profile.MinY && MaxY == profile.MaxY &&
+        Changes && !Changes->WasCleared() && chunks.OwnsFluidMediumChanges(Changes);
+    if (sameSource && Domain == domain)
       return true;
 
+    // On a horizontal shift keep the overlapping cells at their existing
+    // physical addresses. Only the logical tag table needs to move.
+    const auto delta = domain.Origin - Domain.Origin;
+    const bool slide = sameSource && std::abs(delta.x) < domain.Extent.x &&
+                       std::abs(delta.z) < domain.Extent.z;
     std::shared_ptr<FluidMediumChangeGrid> next;
     std::vector<FluidMediumPageSource> stamps;
     try
     {
       next = std::make_shared<FluidMediumChangeGrid>(domain.Origin, domain.Extent, domain.Count);
-      if (PublishedSources.size() != static_cast<size_t>(domain.Count))
+      if (slide || PublishedSources.size() != static_cast<size_t>(domain.Count))
         stamps.resize(static_cast<size_t>(domain.Count));
     }
     catch (const std::bad_alloc &)
@@ -275,8 +283,27 @@ public:
     {
       return false;
     }
+    bool retained = false;
+    if (slide)
+      for (int i = 0; i < domain.Count; ++i)
+      {
+        const auto old = domain.Page(i) + delta;
+        if (!Domain.Contains(old))
+          continue;
+        const int from = Domain.Index(old);
+        // Ready excludes changed own/above sources, pending clears and
+        // candidates which have not completed both GL transfers.
+        if (!Changes->Ready(from))
+          continue;
+        stamps[i] = PublishedSources[from];
+        next->Publish(i);
+        retained = true;
+      }
     if (!chunks.AttachFluidMediumChanges(Changes, next))
       return false;
+    StorageOffset = retained ? (StorageOffset + delta + domain.Extent) % domain.Extent
+                             : glm::ivec3(0);
+    RemapPending = retained;
     if (!stamps.empty())
       PublishedSources.swap(stamps);
     World = &world;
@@ -290,6 +317,30 @@ public:
     SweepAnchorY = EyePageY;
     Next = 0;
     VisitPhase = 0;
+    // A cold sweep used to visit two whole layers below the eye before
+    // reaching adjacent water. Start at the eye and visit the immediate
+    // neighbours by distance to their nearest block, within the same budget.
+    // Freeze this order for the initial pass so motion cannot restart it.
+    NearCount = 0;
+    NearNext = 0;
+    const auto center = glm::ivec3(radius, EyePageY, radius);
+    const auto localEye = glm::clamp(eye - (domain.Origin + center) * CHUNK_SIZE,
+                                     glm::ivec3(0), glm::ivec3(CHUNK_SIZE - 1));
+    std::array<int, 27> distances{};
+    for (int n = 0; n < 27; ++n)
+    {
+      const auto offset = Neighbour(n);
+      if (!domain.Contains(center + offset))
+        continue;
+      const auto low = offset * CHUNK_SIZE;
+      const auto d = localEye - glm::clamp(localEye, low, low + (CHUNK_SIZE - 1));
+      distances[n] = d.x * d.x + d.y * d.y + d.z * d.z;
+      NearOrder[NearCount++] = static_cast<uint8_t>(n);
+    }
+    std::sort(NearOrder.begin(), NearOrder.begin() + NearCount,
+              [&](uint8_t a, uint8_t b) {
+                return distances[a] != distances[b] ? distances[a] < distances[b] : a < b;
+              });
     if (Tag == std::numeric_limits<uint32_t>::max())
     {
       Wrapped = true;
@@ -328,18 +379,24 @@ public:
       const bool local = Domain.Count > 27 && VisitPhase % 4 == 3;
       const int regular = Domain.SweepIndex(Next, SweepAnchorY);
       int index = regular;
-      if (local)
+      const bool initial = NearNext < NearCount;
+      if (initial || local)
       {
-        const int n = VisitPhase / 4;
+        const int n = initial ? NearOrder[NearNext] : VisitPhase / 4;
         const int radius = Domain.Extent.x / 2;
-        const glm::ivec3 page(radius + n % 3 - 1, EyePageY + n / 3 % 3 - 1,
-                              radius + n / 9 - 1);
+        const auto page = glm::ivec3(radius, initial ? SweepAnchorY : EyePageY, radius)
+                          + Neighbour(n);
         if (Domain.Contains(page))
           index = Domain.Index(page);
       }
       // Refusing a budget leaves both cursors on the same candidate.
       const auto consumed = [&]()
       {
+        if (initial)
+        {
+          ++NearNext;
+          return;
+        }
         if (index == regular)
         {
           Next = (Next + 1) % Domain.Count;
@@ -450,6 +507,12 @@ public:
   const FluidMediumDomain &GetDomain() const { return Domain; }
   const CellArray &GetCells() const { return Cells; }
   glm::ivec3 UploadPage() const { return Domain.Page(Active); }
+  glm::ivec3 PhysicalPage(glm::ivec3 page) const
+  {
+    return (page + StorageOffset) % Domain.Extent;
+  }
+  bool NeedsTagRemap() const { return RemapPending; }
+  void AcceptTagRemap() { RemapPending = false; }
   uint32_t CurrentTag() const { return Tag; }
   static size_t PageMetadataBytes() { return sizeof(FluidMediumPageSource); }
 
@@ -493,10 +556,18 @@ private:
   std::shared_ptr<FluidMediumChangeGrid> Changes;
   uint64_t Epoch{};
   FluidMediumDomain Domain;
+  glm::ivec3 StorageOffset{0};
+  bool RemapPending{};
   int MinY{}, MaxY{};
   int Next{}, Active{-1}, EyePageY{}, SweepAnchorY{};
   uint32_t Tag{};
   bool Wrapped{};
+  static glm::ivec3 Neighbour(int n)
+  {
+    return {n % 3 - 1, n / 3 % 3 - 1, n / 9 - 1};
+  }
+  std::array<uint8_t, 27> NearOrder{};
+  uint8_t NearCount{}, NearNext{};
   uint8_t VisitPhase{};
   FluidMediumPageSource Candidate{};
   std::vector<FluidMediumPageSource> PublishedSources;
