@@ -18,6 +18,21 @@ if (-not (Test-Path (Join-Path $srcBin "Cubatarium.exe"))) {
     Write-Error "Release build not found: $srcBin\Cubatarium.exe. Run scripts\build\windows-configure.ps1 and cmake --build build\desktop-msvc --config Release first."
 }
 
+$builtExe = Join-Path $srcBin "Cubatarium.exe"
+$versionInfo = (Get-Item -LiteralPath $builtExe).VersionInfo
+$versionLine = Select-String -LiteralPath (Join-Path $repoRoot "build\desktop-msvc\generated\Version.h") -Pattern 'kCubatariumVersion = "([^"]+)"'
+if (-not $versionLine -or $versionInfo.ProductVersion -cne $versionLine.Matches.Groups[1].Value -or
+    -not $versionInfo.ProductVersion -or $versionInfo.ProductVersion.EndsWith("-dirty")) {
+    throw "Rebuild Cubatarium in Release from a clean checkout before staging."
+}
+$project = Get-Content -LiteralPath (Join-Path $installerDir "Cubatarium.aip") -Encoding UTF8
+if ($project -cnotcontains "CompanyName=$($versionInfo.CompanyName)" -or
+    $project -cnotcontains "Copyright=$($versionInfo.LegalCopyright)") {
+    throw "The executable and installer publishers differ."
+}
+& python -B (Join-Path $installerDir 'stage.py') --check-config
+if ($LASTEXITCODE -ne 0) { throw "Invalid release configuration" }
+
 if (-not $SkipVerify) {
     & $verifyScript -ExePath (Join-Path $srcBin "Cubatarium.exe")
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

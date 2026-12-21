@@ -1,3 +1,7 @@
+#ifdef RC_INVOKED
+#define CUBATARIUM_FILE_VERSION @CUBATARIUM_FILE_VERSION@
+#define CUBATARIUM_BUILD_LABEL "@CUBATARIUM_VERSION_STRING@"
+#else
 #pragma once
 
 namespace cutum {
@@ -5,3 +9,4 @@ namespace cutum {
 inline constexpr const char* kCubatariumVersion = "@CUBATARIUM_VERSION_STRING@";
 
 } // namespace cutum
+#endif

@@ -1,2 +1,33 @@
 // Application icon (resource ID 1) — used by Windows shell for shortcuts and taskbar.
 1 ICON "Cubatarium.ico"
+
+#include "Version.h"
+
+1 VERSIONINFO
+FILEVERSION CUBATARIUM_FILE_VERSION
+PRODUCTVERSION CUBATARIUM_FILE_VERSION
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "Alexandr Bakhshiev"
+            VALUE "FileDescription", "Cubatarium"
+            VALUE "FileVersion", CUBATARIUM_BUILD_LABEL
+            VALUE "InternalName", "Cubatarium"
+            VALUE "LegalCopyright", "Copyright (c) 2024 Alexandr Bakhshiev"
+            VALUE "OriginalFilename", "Cubatarium.exe"
+            VALUE "ProductName", "Cubatarium"
+            VALUE "ProductVersion", CUBATARIUM_BUILD_LABEL
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

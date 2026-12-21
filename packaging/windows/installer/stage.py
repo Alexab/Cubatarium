@@ -42,14 +42,42 @@ def copy(src, dest):
     shutil.copyfile(src, dest)
 
 
-def stage():
+def check_project(project, license_text, cmake):
+    """Keep the Windows publisher and release number tied to the source tree."""
+    owner = re.search(r"^Copyright \(c\) [0-9]{4} (.+)$", license_text, re.MULTILINE)
+    release = re.search(r"^project\(Cubatarium VERSION ([0-9.]+) ", cmake, re.MULTILINE)
+    if not owner or not release:
+        raise ValueError("Missing version or copyright in CMakeLists.txt or LICENSE")
+    expected = {"CompanyName": owner[1], "Copyright": owner[0], "GetCopyrightFromExe": "0",
+                "AppVersion": release[1], "ShowPublisher": "1"}
+    for key, value in expected.items():
+        if re.findall(rf"^{key}=(.*)$", project, re.MULTILINE) != [value]:
+            raise ValueError(f"Incorrect or missing {key} in Cubatarium.aip")
+    return release[1]
+
+
+def check_release_inputs():
     check_stock_config(ROOT / "config.json.example")
-    project = (OUT.parent / "Cubatarium.aip").read_text(encoding="utf-8-sig")
-    version = re.search(r"^AppVersion=([0-9.]+)$", project, re.MULTILINE).group(1)
+    return check_project((OUT.parent / "Cubatarium.aip").read_text(encoding="utf-8-sig"),
+                         (ROOT / "LICENSE").read_text(encoding="utf-8"),
+                         (ROOT / "CMakeLists.txt").read_text(encoding="utf-8"))
+
+
+def stage():
+    version = check_release_inputs()
     header = ROOT / "build/desktop-msvc/generated/Version.h"
     built = re.search(r'kCubatariumVersion = "([^"]+)"', header.read_text()).group(1)
     if built.split("-", 1)[0] != version or built.endswith("-dirty"):
         raise ValueError(f"Clean Release build required: {built} vs installer {version}")
+    if subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT):
+        raise ValueError("Commit changes before staging a Release build")
+    head = subprocess.check_output(["git", "rev-parse", "--short=7", "HEAD"], cwd=ROOT, text=True).strip()
+    if built == version:
+        tags = subprocess.check_output(["git", "tag", "--points-at", "HEAD"], cwd=ROOT, text=True)
+        if not {version, f"v{version}"}.intersection(tags.splitlines()):
+            raise ValueError(f"Missing release tag for {built}")
+    elif not built.endswith(f"-{head}"):
+        raise ValueError(f"Rebuild from the current commit {head} before staging {built}")
     if OUT.exists():
         raise FileExistsError(OUT)
     trees = ["shaders", "content", "models", "objects", "fonts", "resource_packs"]
@@ -83,8 +111,8 @@ def stage():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check-config", action="store_true", help="validate only the stock config")
+    parser.add_argument("--check-config", action="store_true", help="validate the stock config and installer metadata")
     if parser.parse_args().check_config:
-        check_stock_config(ROOT / "config.json.example")
+        check_release_inputs()
     else:
         stage()

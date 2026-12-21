@@ -12,7 +12,7 @@ if(WIN32)
     set(VCPKG_MANIFEST_MODE ON CACHE BOOL "vcpkg manifest mode" FORCE)
 endif()
 
-project(Cubatarium VERSION 0.0.1.1 LANGUAGES CXX)
+project(Cubatarium VERSION 0.0.5 LANGUAGES CXX)
 
 enable_testing()
 

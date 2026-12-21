@@ -16,6 +16,20 @@ class ShippingConfigTest(unittest.TestCase):
     def test_published_defaults(self):
         stage.check_stock_config(ROOT / "config.json.example")
 
+    def test_release_metadata(self):
+        actual = stage.check_release_inputs()
+        self.assertRegex(actual, r"^[0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?$")
+
+    def test_invalid_installer_identity(self):
+        project = (stage.OUT.parent / "Cubatarium.aip").read_text(encoding="utf-8-sig")
+        license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
+        cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+        for key in ("CompanyName", "Copyright", "AppVersion", "GetCopyrightFromExe", "ShowPublisher"):
+            with self.subTest(key=key):
+                for broken in (project.replace(f"\n{key}=", f"\n{key}=bad"), project + f"\n{key}=\n"):
+                    with self.assertRaisesRegex(ValueError, key):
+                        stage.check_project(broken, license_text, cmake)
+
     def test_rejects_overrides_and_unsafe_defaults(self):
         changes = [
             ("render", "distance_fog_end_margin_blocks", 12),
