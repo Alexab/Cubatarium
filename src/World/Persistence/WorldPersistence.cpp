@@ -124,6 +124,31 @@ std::optional<glm::ivec2> RelightBlockOrigin(glm::ivec2 column)
   return glm::ivec2(static_cast<int>(x), static_cast<int>(z));
 }
 
+// The per-frame mesh census cannot distinguish a newly deferred column from
+// one that was admitted and displaced again within the same frame.
+void TraceMeshRelight(const UWorld *world, const UTerrainRelightMarkers &markers,
+                      glm::ivec2 column, int queued, const char *event,
+                      const char *reason, int distance = -1)
+{
+  static const bool enabled = IsEnvironmentFlagEnabled("CUBATARIUM_MESH_OWNER_TRACE");
+  if (!enabled || !world || !world->GetStreamingFrameEpoch())
+    return;
+  const auto key = RelightBlockOrigin(column);
+  const auto kind = key ? markers.VisibleKind(*key) : std::nullopt;
+  const auto steady_us = std::chrono::duration_cast<std::chrono::microseconds>(
+      std::chrono::steady_clock::now().time_since_epoch()).count();
+  CubatariumLogInfo("MeshOwnerRelight",
+      "epoch=" + std::to_string(world->GetStreamingFrameEpoch()) +
+      " steady_us=" + std::to_string(steady_us) +
+      " column=" + std::to_string(column.x) + "," + std::to_string(column.y) +
+      " event=" + event + " reason=" + (reason ? reason : "unknown") +
+      " fifo=" + std::to_string(queued) +
+      " distance=" + std::to_string(distance) +
+      " first=" + std::to_string(kind == RelightBandKind::FirstMesh) +
+      " draw=" + std::to_string(kind == RelightBandKind::DrawGate) +
+      " pending=" + std::to_string(world->IsPendingLightBeforeMesh(column)));
+}
+
 int ColumnTopBlockY(const UWorld &world, glm::ivec2 ground_xz, int max_y)
 {
   const glm::ivec3 ground(ground_xz.x, 0, ground_xz.y);
@@ -1582,6 +1607,8 @@ bool UWorldPersistence::EnqueueVisibleRelight(
     return false;
   }
 
+  TraceMeshRelight(WorldContext, RelightMarkers, ground_xz, fifo_n,
+                   "replace", producer, horiz);
   if (out_victim_horiz)
   {
     *out_victim_horiz = victim_horiz;
@@ -1635,6 +1662,8 @@ int UWorldPersistence::EvictFarthestTerrainRelight(
     return -1;
 
   const glm::ivec2 key = *victim;
+  TraceMeshRelight(WorldContext, RelightMarkers, key / CHUNK_SIZE,
+                   GetPendingTerrainColumnRelightCount(), "evict", reason, victim_horiz);
   PreserveRelightFifoVictimAsDeferred(
       key, victim_queue == &PendingTerrainColumnRelightsPriority, reason);
   victim_queue->erase(victim);
@@ -1721,6 +1750,8 @@ void UWorldPersistence::DeferFarRelightColumn(glm::ivec2 ground_xz, int min_y,
   {
     it->second.y_band = glm::ivec2(min_y, max_y);
     it->second.first_deferred_at = std::chrono::steady_clock::now();
+    TraceMeshRelight(WorldContext, RelightMarkers, ground_xz,
+                     GetPendingTerrainColumnRelightCount(), "defer", reason);
     DeferredFarRelightRetirement.Append(it->second.retirement, ground_xz,
                                        DeferredFarRelightColumns.size());
   }
@@ -1805,6 +1836,8 @@ void UWorldPersistence::ClearDeferredFarRelightColumn(glm::ivec2 ground_xz,
             std::to_string(it->second.priority) + " deferred_far_n=" +
             std::to_string(DeferredFarRelightColumns.size()));
   }
+  TraceMeshRelight(WorldContext, RelightMarkers, ground_xz,
+                   GetPendingTerrainColumnRelightCount(), "clear", reason);
   DeferredFarRelightRetirement.Forget(it->second.retirement);
   DeferredFarRelightColumns.erase(it);
   DeferredColumnAdmissions.Erased(DeferredFarRelightColumns.empty());
@@ -3640,6 +3673,9 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
       return false;
     }
     const glm::ivec2 col = *next_column;
+    TraceMeshRelight(&world, RelightMarkers, col / CHUNK_SIZE,
+                     GetPendingTerrainColumnRelightCount(),
+                     "pop", dequeued_priority ? "priority" : "ordinary");
     const int queue_size_after_dequeue = static_cast<int>(
         dequeued_priority ? PendingTerrainColumnRelightsPriority.size()
                           : PendingTerrainColumnRelights.size());
@@ -3989,6 +4025,9 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
     {
       world.GetPhysicsTelemetryMutable().RelightCaptureHotSkipDrawGate = 1;
     }
+    TraceMeshRelight(&world, RelightMarkers, ground_xz,
+                     GetPendingTerrainColumnRelightCount(), "submit",
+                     async_bg ? "async" : "sync", horiz_dist);
     if (exact_draw_gate_band)
     {
       // Keep the precise rejected slice attached while the request is merely
