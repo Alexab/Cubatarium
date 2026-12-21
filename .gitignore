@@ -78,8 +78,7 @@
 # Nested mistaken runtime copy (bin synced under bin/)
 /bin/bin/
 
-# Autofly / analyze local dumps. Already-tracked goldens stay tracked;
-# promote a new checkpoint with: git add -f bin/iter_reports/<path>
+# Flight diagnostics are local artifacts. Historical baselines are in fb6bffde5.
 /bin/iter_reports/
 
 # Desktop CMake build trees
@@ -176,8 +175,9 @@ tools/debug_uv_overlays/
 /bin/_v*_commit*.bat
 /bin/tmp_commit_*.bat
 
-# Local editor plans and dated investigation notes, not project source docs.
-/.cursor/plans/
+# Local editor settings, plans and dated investigation notes.
+/.cursor/
+.idea/
 /.zcode/
 /docs/streaming/A40_*.md
 

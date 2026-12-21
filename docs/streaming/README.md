@@ -12,7 +12,8 @@
 ## Документы
 
 - `A31_REAUDIT_2026-09-23.md` — повторная оценка HEAD после A30; актуальные статусы и findings.
-- `../../.cursor/plans/remediation_after_a30_open.plan.md` — подробный план исправлений, согласованный с A31.
+- План исправлений после A30, согласованный с A31, доступен по команде `git show fb6bffde5:.cursor/plans/remediation_after_a30_open.plan.md`.
+- Исторические планы и результаты полётов можно выгрузить командой `git archive --format=zip -o build/streaming-history.zip fb6bffde5 .cursor/plans bin/iter_reports` из корня репозитория.
 - `A30_CONFORMANCE_AUDIT_2026-09-22.md` — исторический итог цикла A30; детали реализации уточнены в A31.
 
 - `ROOT_CAUSE_2026-07.md` — почему фиксы не кончаются (Era 13 / manual_1752).
