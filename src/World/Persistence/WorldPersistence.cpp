@@ -1247,9 +1247,23 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
         }
         return;
       }
-    }
-    if (!visible_admission && fifo_backpressured && !saturated_pin)
-    {
+
+      // A reserved first mesh already owns its complete Y interval. Promotion
+      // merges that interval into the FIFO, and expiry or displacement moves
+      // it to DeferredFar. Repeated producers must not create another owner
+      // between visible retries. Keep boundary and draw-gate work independent.
+      if (const auto visible = DeferredVisibleDrawGateRelightYBands.find(key);
+          visible != DeferredVisibleDrawGateRelightYBands.end() &&
+          !is_pin && min_y <= max_y && visible->second.x <= min_y &&
+          visible->second.y >= max_y && !RelightMarkers.HasBoundary(key) &&
+          RelightMarkers.FindBand(key, RelightBandKind::FirstMesh) &&
+          !RelightMarkers.FindBand(key, RelightBandKind::DrawGate))
+      {
+        ClearColumnLightComplete(ground_xz, "relight_deferred_backpressure");
+        log_queue_request("covered_by_visible_first_mesh");
+        return;
+      }
+
       TraceDeniedRelightAdmission(ground_xz, min_y, max_y, world_context,
                                   producer, fifo_n, horiz, key, priority);
       // A FIFO admission denial is backpressure, not completion. Keep the
@@ -4401,8 +4415,11 @@ UWorldPersistence::GetTerrainColumnRelightQueueInfo(
     out.min_world_y = visible_it->second.x;
     out.max_world_y = visible_it->second.y;
   }
+  // After displacement the deferred interval owns all merged heights. The
+  // narrower first-mesh marker is only a fallback for an unknown interval.
   else if (const auto first_mesh_band =
-               RelightMarkers.FindBand(world_block_key, RelightBandKind::FirstMesh))
+               RelightMarkers.FindBand(world_block_key, RelightBandKind::FirstMesh);
+           !out.y_band_defined && first_mesh_band)
   {
     out.y_band_defined = true;
     out.min_world_y = first_mesh_band->x;
