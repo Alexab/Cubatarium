@@ -48,14 +48,17 @@ ctest --test-dir build/desktop-msvc -C Release -R '^(dense_sky_rows_test|environ
 python -B tools/validate_shaders.py
 python -B tools/fixture_worlds.py --verify
 python -B tools/check_environment.py
+python -B tools/check_large_files.py
 python -B packaging/windows/installer/stage.py --check-config
 Push-Location tools
 try {
-    python -B -m unittest test_validate_shaders test_run_visual_gate test_fixture_worlds test_shipping_config test_engine_smoke_run test_engine_smoke_verdict test_engine_route_path_evidence test_compare_views test_engine_terrain_probe_evidence test_git_version_env test_profile_flight_cpu test_check_environment
+    python -B -m unittest test_validate_shaders test_run_visual_gate test_fixture_worlds test_shipping_config test_engine_smoke_run test_engine_smoke_verdict test_engine_route_path_evidence test_compare_views test_engine_terrain_probe_evidence test_git_version_env test_profile_flight_cpu test_check_environment test_check_large_files
 } finally {
     Pop-Location
 }
 ```
+
+Проверка размера читает индекс Git после `git add`. Для новых или изменённых файлов объёмом свыше 1 000 000 байт используйте Git LFS или внешнее хранилище. [Список ранее добавленных файлов](.github/large-files.json) фиксирует пути и идентификаторы объектов Git в `fb6bffde5`. При переносе прежнего файла без изменения содержимого переместите соответствующую запись с сохранением идентификатора. Локально распакованные файлы LFS проверяются по размеру указателя в индексе.
 
 Проверяйте код возврата каждой команды. Нулевой код отдельного теста не подтверждает прохождение всего набора.
 
