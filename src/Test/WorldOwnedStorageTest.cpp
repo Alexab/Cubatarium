@@ -116,11 +116,56 @@
 #include "Test/Native/RelitGpuQueueReadiness.h"
 #include "Test/RelitGpuRepairFixture.h"
 #include "Test/RootSourceGlContext.h"
+#include "World/Persistence/WorldPersistence.h"
 #include <fstream>
 #include <iostream>
 
 namespace
 {
+void CheckPinnedRelightOrder()
+{
+  using namespace cutum;
+  const glm::ivec2 pin(-15, 6), target(-15, 7), other(-14, 7);
+  const glm::ivec2 pin_key = pin * CHUNK_SIZE;
+  const glm::ivec2 target_key = target * CHUNK_SIZE;
+  const glm::ivec2 other_key = other * CHUNK_SIZE;
+  for (const bool priority : {false, true})
+  {
+    UWorldPersistence fifo;
+    fifo.EnqueueTerrainColumnRelight(pin_key.x, pin_key.y, priority, -64, 15);
+    fifo.EnqueueTerrainColumnRelight(target_key.x, target_key.y, !priority, -16, 63);
+    fifo.EnqueueTerrainColumnRelight(other_key.x, other_key.y, true, 0, 31);
+    fifo.SetRelightFifoPin(pin, true);
+    for (int pass = 0; pass < 128; ++pass)
+    {
+      const auto key = pass % 2 ? other_key : target_key;
+      if (!fifo.PrioritizeTerrainColumnRelight(key + glm::ivec2(1, 3)))
+        throw std::runtime_error("existing relight target was not promoted");
+      const auto sizes = fifo.GetTerrainRelightQueueSizes();
+      if (sizes.fifo_entries != 3 || sizes.fifo_keys != 3)
+        throw std::runtime_error("pinned relight promotion changed queue size: entries=" +
+            std::to_string(sizes.fifo_entries) + " keys=" + std::to_string(sizes.fifo_keys));
+      const auto head = fifo.GetTerrainColumnRelightQueueInfo(pin_key);
+      const auto next = fifo.GetTerrainColumnRelightQueueInfo(key);
+      if (!head.priority || head.queue_index != 0 || !next.priority || next.queue_index != 1 ||
+          !head.y_band_defined || head.min_world_y != -64 || head.max_world_y != 15)
+        throw std::runtime_error("relight pin lost its position or light interval");
+    }
+    if (!fifo.PrioritizeTerrainColumnRelight(target_key, /*pin_in_flight=*/true) ||
+        fifo.GetTerrainColumnRelightQueueInfo(target_key).queue_index != 0 ||
+        !fifo.PrioritizeTerrainColumnRelight(pin_key) ||
+        fifo.GetTerrainColumnRelightQueueInfo(pin_key).queue_index != 0 ||
+        fifo.GetPendingTerrainColumnRelightCount() != 3)
+      throw std::runtime_error("in-flight or self promotion duplicated a relight key");
+    fifo.CancelTerrainColumnRelight(pin_key);
+    fifo.CancelTerrainColumnRelight(target_key);
+    fifo.CancelTerrainColumnRelight(other_key);
+    const auto empty = fifo.GetTerrainRelightQueueSizes();
+    if (empty.fifo_entries || empty.fifo_keys)
+      throw std::runtime_error("relight cancellation left a queue entry");
+  }
+}
+
 nlohmann::json CheckStickyRemeshOrderStorage()
 {
   struct Hash
@@ -1032,6 +1077,7 @@ int main(int argc,char **argv){
       return 0;
     }
     if(argc>1 && std::string(argv[1])=="--column-light-reconciliation"){
+      CheckPinnedRelightOrder();
       const auto receipt=WorldOwnedStorageProbe::ColumnLightReconciliation();
       const auto owner=WorldOwnedStorageProbe::HeldSectionPublication();
       std::cout<<Json({{"status","PASS"},{"column_light_reconciliation",receipt},

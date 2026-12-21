@@ -2320,15 +2320,11 @@ bool UWorldPersistence::PrioritizeTerrainColumnRelight(
     return false;
   }
 
-  auto erase_key = [&](std::deque<glm::ivec2> &queue)
+  const auto erase_key = [](std::deque<glm::ivec2> &queue, glm::ivec2 key)
   {
-    const auto it = std::find(queue.begin(), queue.end(), world_block_key);
-    if (it == queue.end())
-    {
-      return false;
-    }
-    queue.erase(it);
-    return true;
+    const auto it = std::find(queue.begin(), queue.end(), key);
+    if (it != queue.end())
+      queue.erase(it);
   };
 
   const glm::ivec2 pin_key(RelightFifoPinCx * CHUNK_SIZE,
@@ -2339,14 +2335,15 @@ bool UWorldPersistence::PrioritizeTerrainColumnRelight(
                           PendingTerrainColumnRelightKeys.count(pin_key) != 0;
   if (pin_queued)
   {
-    // The witness owns the first slot even if it was left in the far deque.
-    erase_key(PendingTerrainColumnRelightsPriority);
-    erase_key(PendingTerrainColumnRelights);
+    // Move the witness itself. Removing the target here instead would leave
+    // an extra copy of the pin in the FIFO on every promotion.
+    erase_key(PendingTerrainColumnRelightsPriority, pin_key);
+    erase_key(PendingTerrainColumnRelights, pin_key);
     PendingTerrainColumnRelightsPriority.push_front(pin_key);
   }
 
-  erase_key(PendingTerrainColumnRelightsPriority);
-  erase_key(PendingTerrainColumnRelights);
+  erase_key(PendingTerrainColumnRelightsPriority, world_block_key);
+  erase_key(PendingTerrainColumnRelights, world_block_key);
   auto insert_at = PendingTerrainColumnRelightsPriority.begin();
   if (pin_queued && !target_is_pin)
   {
