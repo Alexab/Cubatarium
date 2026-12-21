@@ -14356,6 +14356,16 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
         const int dx = MeshScheduleBudget::Axis(it->x, MeshFocusGroundChunk.x);
         const int dz = MeshScheduleBudget::Axis(it->z, MeshFocusGroundChunk.z);
         const int horiz = std::max(dx, dz);
+        // At entry a fixed prefix can wait indefinitely for neighbors beyond
+        // the data currently available. Keep the ordinary skip limit outside
+        // RD, but visit the remaining required slices in this bounded walk.
+        // try_schedule still enforces the time, pipeline and capture budgets.
+        if (outer_soft_defer_skips >= kMaxOuterSoftDeferSkips &&
+            horiz > RenderDistanceChunks)
+        {
+          ++it;
+          continue;
+        }
         // A drawable mesh with an unpublished geometry desire is still owed a
         // rebuild: pass-1's unconditional HasDrawableGreedyMesh skip left
         // such entries unscheduled forever (the demand attempt churned
@@ -14400,7 +14410,8 @@ MeshRebuildTickStats UChunkMeshCache::RebuildDirtyChunksWithStats(
             horiz > kVisualStageNearFovHoriz)
         {
           ++outer_soft_defer_skips;
-          if (outer_soft_defer_skips >= kMaxOuterSoftDeferSkips)
+          if (outer_soft_defer_skips >= kMaxOuterSoftDeferSkips &&
+              !EnterGpuQuiesceDrain)
           {
             break; // avoid thrash-walking entire FirstMeshQ for skip telem
           }

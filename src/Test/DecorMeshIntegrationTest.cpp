@@ -1400,8 +1400,84 @@ TestOverflowRetryWithNoDirtyAdmission(cutum::UBlockRegistry &registry)
   Expect(!cache.HasPendingDirty(), "retry leaves no orphan demand");
 }
 
+// A returning world can have a long queue of outer slices waiting on
+// neighbors. A lower slice in the presentation ring still needs its first
+// mesh, even when it misses the forward and rear reservations.
+static void TestEnterFirstMeshProgress(cutum::UBlockRegistry &registry)
+{
+  using namespace cutum;
+  UBlockWorld world;
+  world.SetLightingConfigurationIdentity(static_cast<uint64_t>(LightingMode::Full));
+  const glm::ivec3 target(4, -4, 3);
+  world.SetBlock(target * CHUNK_SIZE + glm::ivec3(8), kStone);
+  world.SetKnownOpenSkyAbsentQuery([target](glm::ivec3 key) {
+    return std::abs(key.x - target.x) + std::abs(key.y - target.y) +
+               std::abs(key.z - target.z) == 1;
+  });
+  UChunkMeshCache cache;
+  auto settings = MakeFrustumMeshSettings();
+  settings.AsyncMeshing = true;
+  settings.Lighting = LightingMode::Full;
+  cache.SetPrepareRenderLightFn([](uint64_t, const SectionGeometryRenderInputs &,
+                                   const SectionRenderLightSnapshot &)
+      -> std::shared_ptr<SectionRenderLightBinding> { return nullptr; });
+  cache.SetRenderSettings(settings);
+  cache.DrainPendingGpuMeshes(world, registry, 0, 0);
+  cache.SetRenderDistanceChunks(4);
+  cache.SetMeshRebuildFocus({0, 4, 0}, 5, 1);
+  cache.SetMeshVerticalPriority(4, false);
+  cache.SetMeshForwardBias(1.0f, {1, 0});
+  cache.SetEnterGpuQuiesceDrain(true);
+  cache.SetMeshSnapshotBudgetMs(1000);
+  cache.SetMeshEmergeTotalBudgetMs(1000);
+  MeshWorkAdmission admission;
+  admission.enforce_schedule_lanes = true;
+  admission.max_schedule = 16;
+  admission.first_mesh_schedule = 16;
+  admission.remesh_schedule = 1;
+  cache.SetMeshWorkAdmission(admission);
+  cache.MarkDirtyPriority(target);
+  for (int z = -5; z <= 5; ++z)
+    for (int x = -5; x <= 5; ++x)
+      if (std::max(std::abs(x), std::abs(z)) == 5)
+        for (int y = -2; y <= 5; ++y)
+        {
+          const glm::ivec3 key(x, y, z);
+          world.SetBlock(key * CHUNK_SIZE + glm::ivec3(8), kStone);
+          if (key == glm::ivec3(-5, 0, 0))
+            cache.MarkDirty(key);
+          else
+            cache.MarkDirtyPriority(key);
+        }
+  Expect(cache.GetLiveDirtyFirstMeshCount() > UChunkDirtySet::OrderingVisits,
+         "entry fixture has a large first-mesh queue");
+  Expect(cache.GetCaptureStore().LightInputsPolicy() == MeshLightInputs::PhysicalField,
+         "entry fixture has a large physical first-mesh queue");
+  const auto witness = ChunkMeshSnapshot::Capture(world, target, 1, nullptr, nullptr,
+                                                  MeshLightInputs::PhysicalField);
+  Expect(witness.boundaryOverlay.missingNeighborFaces == 0,
+         "entry target has all geometry inputs");
+  for (int tick = 0; tick < 32; ++tick)
+  {
+    auto stats = cache.RebuildDirtyChunksWithStats(world, registry, 8, 16, false, 0);
+    if (cache.WasScheduledThisFrame(target))
+    {
+      Expect(stats.Scheduled == 1, "unresolved outer faces remain deferred");
+      Expect(cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)), "entry worker completed");
+      return;
+    }
+  }
+  int32_t index = -1, size = 0;
+  auto kind = cache.GetDirtyQueueTrace(target, index, size);
+  std::cerr << "entry lane=" << int(kind) << " index=" << index << " size=" << size
+            << " missing_neighbor=" << cache.GetLastMeshSnapshotDeferStats().MissingNeighborFaces
+            << " first=" << cache.GetLastScheduleLaneFmN() << " remesh=" << cache.GetLastScheduleLaneRemeshN() << std::endl;
+  Expect(false, "entry must schedule the ready bottom slice behind unresolved outer faces");
+}
+
 static int TestMeshDispatchBound(cutum::UBlockRegistry &registry)
 {
+  TestEnterFirstMeshProgress(registry);
   using namespace cutum;
   UBlockWorld world;
   const auto farKey = [](int i) { return glm::ivec3(20 + i % 17, 0, i / 17); };
