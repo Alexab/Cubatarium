@@ -236,6 +236,8 @@ public:
     World = nullptr;
     Catalog.reset();
     Changes.reset();
+    RemapPending = false;
+    StorageOffset = {};
     std::vector<FluidMediumPageSource>().swap(PublishedSources);
     Active = -1;
   }
@@ -254,17 +256,23 @@ public:
     EyePageY = std::clamp(FloorDiv(eye.y, CHUNK_SIZE) - domain.Origin.y,
                           0, domain.Extent.y - 1);
     const auto &chunks = world.GetChunkManager();
-    if (World == &world && Epoch == epoch && Catalog == catalog &&
-        Domain == domain && MinY == profile.MinY && MaxY == profile.MaxY &&
-        Changes && !Changes->WasCleared() && chunks.OwnsFluidMediumChanges(Changes))
+    const bool sameSource = World == &world && Epoch == epoch && Catalog == catalog &&
+        Domain.Extent == domain.Extent && MinY == profile.MinY && MaxY == profile.MaxY &&
+        Changes && !Changes->WasCleared() && chunks.OwnsFluidMediumChanges(Changes);
+    if (sameSource && Domain == domain)
       return true;
 
+    // On a horizontal shift keep the overlapping cells at their existing
+    // physical addresses. Only the logical tag table needs to move.
+    const auto delta = domain.Origin - Domain.Origin;
+    const bool slide = sameSource && std::abs(delta.x) < domain.Extent.x &&
+                       std::abs(delta.z) < domain.Extent.z;
     std::shared_ptr<FluidMediumChangeGrid> next;
     std::vector<FluidMediumPageSource> stamps;
     try
     {
       next = std::make_shared<FluidMediumChangeGrid>(domain.Origin, domain.Extent, domain.Count);
-      if (PublishedSources.size() != static_cast<size_t>(domain.Count))
+      if (slide || PublishedSources.size() != static_cast<size_t>(domain.Count))
         stamps.resize(static_cast<size_t>(domain.Count));
     }
     catch (const std::bad_alloc &)
@@ -275,8 +283,27 @@ public:
     {
       return false;
     }
+    bool retained = false;
+    if (slide)
+      for (int i = 0; i < domain.Count; ++i)
+      {
+        const auto old = domain.Page(i) + delta;
+        if (!Domain.Contains(old))
+          continue;
+        const int from = Domain.Index(old);
+        // Ready excludes changed own/above sources, pending clears and
+        // candidates which have not completed both GL transfers.
+        if (!Changes->Ready(from))
+          continue;
+        stamps[i] = PublishedSources[from];
+        next->Publish(i);
+        retained = true;
+      }
     if (!chunks.AttachFluidMediumChanges(Changes, next))
       return false;
+    StorageOffset = retained ? (StorageOffset + delta + domain.Extent) % domain.Extent
+                             : glm::ivec3(0);
+    RemapPending = retained;
     if (!stamps.empty())
       PublishedSources.swap(stamps);
     World = &world;
@@ -450,6 +477,12 @@ public:
   const FluidMediumDomain &GetDomain() const { return Domain; }
   const CellArray &GetCells() const { return Cells; }
   glm::ivec3 UploadPage() const { return Domain.Page(Active); }
+  glm::ivec3 PhysicalPage(glm::ivec3 page) const
+  {
+    return (page + StorageOffset) % Domain.Extent;
+  }
+  bool NeedsTagRemap() const { return RemapPending; }
+  void AcceptTagRemap() { RemapPending = false; }
   uint32_t CurrentTag() const { return Tag; }
   static size_t PageMetadataBytes() { return sizeof(FluidMediumPageSource); }
 
@@ -493,6 +526,8 @@ private:
   std::shared_ptr<FluidMediumChangeGrid> Changes;
   uint64_t Epoch{};
   FluidMediumDomain Domain;
+  glm::ivec3 StorageOffset{0};
+  bool RemapPending{};
   int MinY{}, MaxY{};
   int Next{}, Active{-1}, EyePageY{}, SweepAnchorY{};
   uint32_t Tag{};

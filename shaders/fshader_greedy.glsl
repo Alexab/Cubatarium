@@ -223,8 +223,19 @@ uniform int uFluidMediumPathMode;
 uniform highp usampler3D uFluidMediumPages;
 uniform highp ivec3 uFluidMediumOrigin;
 uniform highp ivec3 uFluidMediumSections;
+uniform highp ivec3 uFluidMediumCellOffset;
 uniform highp usampler3D uFluidMediumPageTags;
 uniform highp uint uFluidMediumTag;
+
+// Tags use logical pages. Cells stay in a ring when the camera changes
+// chunks. Both terms are in [0, extent), so a single wrap is sufficient.
+highp uint fluidMediumCell(highp ivec3 cell)
+{
+    highp ivec3 extent = 16 * uFluidMediumSections;
+    highp ivec3 slot = cell + uFluidMediumCellOffset;
+    slot -= ivec3(greaterThanEqual(slot, extent)) * extent;
+    return texelFetch(uFluidMediumPages, slot, 0).r;
+}
 
 bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
                       out highp float wet, out highp float dry, out highp float full,
@@ -284,7 +295,7 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
                 pagePending = dryPath == 0.0;
                 return false;
             }
-            highp uint code = texelFetch(uFluidMediumPages, cell, 0).r;
+            highp uint code = fluidMediumCell(cell);
             if (code == 0u || code == 2u) {
                 blocked = code == 2u;
                 return false;
@@ -349,7 +360,7 @@ bool fluidSolidFace(highp vec3 eye, highp vec3 point, int axis)
     if (any(lessThan(cell, ivec3(0))) || any(greaterThanEqual(cell, 16 * uFluidMediumSections)))
         return false;
     return texelFetch(uFluidMediumPageTags, cell / 16, 0).r == uFluidMediumTag &&
-           texelFetch(uFluidMediumPages, cell, 0).r == 2u;
+           fluidMediumCell(cell) == 2u;
 }
 
 // Raster coverage can select a face just beyond a voxel silhouette, where

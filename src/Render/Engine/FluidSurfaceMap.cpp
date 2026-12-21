@@ -166,7 +166,7 @@ UFluidSurfaceMap::MediumUpload UFluidSurfaceMap::UploadMediumPage()
 
       {
         glBindTexture(GL_TEXTURE_3D, names[0]);
-        const auto offset = page * CHUNK_SIZE;
+        const auto offset = Medium.PhysicalPage(page) * CHUNK_SIZE;
         glTexSubImage3D(GL_TEXTURE_3D, 0, offset.x, offset.y, offset.z,
                         CHUNK_SIZE, CHUNK_SIZE, CHUNK_SIZE, GL_RED_INTEGER,
                         GL_UNSIGNED_SHORT, Medium.GetCells().data());
@@ -262,6 +262,41 @@ void UFluidSurfaceMap::PrepareMedium(const UBlockWorld &world,
       !Medium.RefreshDomain(world, registry, cache.GetCaptureStore().WorldEpoch(),
                             eye, cache.GetRenderDistanceChunks(), MediumTextureEdge))
     return;
+  if (Medium.NeedsTagRemap())
+  {
+    // Tags stay in camera-relative order. Republish only the ready overlap
+    // under the new generation, leaving all other cells unreachable. On a
+    // failed transfer the whole view stays unqualified until a full retry.
+    const auto &domain = Medium.GetDomain();
+    if (!MediumHandles[1] || MediumExtent != domain.Extent || glGetError() != GL_NO_ERROR)
+      return;
+    std::vector<uint32_t> tags;
+    try
+    {
+      tags.resize(static_cast<size_t>(domain.Count));
+    }
+    catch (const std::bad_alloc &)
+    {
+      return;
+    }
+    catch (const std::length_error &)
+    {
+      return;
+    }
+    for (int i = 0; i < domain.Count; ++i)
+      if (Medium.Ready(i))
+        tags[i] = Medium.CurrentTag();
+    {
+      FluidMediumUnpack saved;
+      glBindTexture(GL_TEXTURE_3D, MediumHandles[1]);
+      glTexSubImage3D(GL_TEXTURE_3D, 0, 0, 0, 0, domain.Extent.x,
+                      domain.Extent.y, domain.Extent.z, GL_RED_INTEGER,
+                      GL_UNSIGNED_INT, tags.data());
+    }
+    if (glGetError() != GL_NO_ERROR)
+      return;
+    Medium.AcceptTagRemap();
+  }
   // Pending indices cannot be sampled until the physical zero tag is accepted.
   // Very large burst debt remains unavailable and keeps its exact cursor.
   for (int n = 0; n < kMaxChunkUpdatesPerFrame && Medium.HasPendingClears(); ++n)
@@ -296,6 +331,8 @@ void UFluidSurfaceMap::BindMedium(const std::shared_ptr<UShaderProgram> &shader,
           world->GetMeshService().GetCache().GetCaptureStore().WorldEpoch());
   const auto &domain = Medium.GetDomain();
   shader->SetIVec3("uFluidMediumOrigin", domain.Origin * CHUNK_SIZE);
+  shader->SetIVec3("uFluidMediumCellOffset",
+                   qualified ? Medium.PhysicalPage(glm::ivec3(0)) * CHUNK_SIZE : glm::ivec3(0));
   shader->SetIVec3("uFluidMediumSections", qualified ? domain.Extent : glm::ivec3(0));
   const GLint tag = shader->GetUniformLocation("uFluidMediumTag");
   if (tag >= 0)

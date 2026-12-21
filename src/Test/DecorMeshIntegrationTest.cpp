@@ -928,6 +928,26 @@ static void TestFluidSilhouetteCoverage(const std::string &directory)
     program.Use();
     program.SetInt("expected", mode == 1);
     ProbeWorkingProgram(program, "uValue", "fluid silhouette, full wall, unknown and absent floor");
+    // Same view after an X/Z slide. Only the wrapped physical slot
+    // contains water and the wall. A logical lookup would read unknown.
+    std::array<uint16_t, 8> tags{};
+    tags[0] = tag;
+    upload(0, 2, tags.data());
+    std::vector<uint16_t> ring(32 * 32 * 32);
+    for (int z = 0; z < 16; ++z)
+      for (int y = 0; y < 16; ++y)
+        for (int x = 0; x < 16; ++x)
+          ring[x + 16 + 32 * (y + 32 * (z + 16))] = cells[x + 16 * (y + 16 * z)];
+    upload(1, 32, ring.data());
+    program.Use();
+    glUniform3i(program.GetUniformLocation("uFluidMediumSections"), 2, 2, 2);
+    glUniform3i(program.GetUniformLocation("uFluidMediumCellOffset"), 16, 0, 16);
+    ProbeWorkingProgram(program, "uValue", "fluid silhouette and solid endpoint use the same ring slot");
+    program.Use();
+    glUniform3i(program.GetUniformLocation("uFluidMediumSections"), 1, 1, 1);
+    glUniform3i(program.GetUniformLocation("uFluidMediumCellOffset"), 0, 0, 0);
+    program.Unuse();
+    upload(0, 1, &tag);
   }
   glDeleteTextures(2, textures);
 }
@@ -4830,6 +4850,27 @@ static void TestFluidMediumVolume(cutum::UBlockRegistry &registry,
                      "near water pages published within 108 funded ticks");
     }
     Expect(local.SourceOf(distantPage) != nullptr, "full domain retains fair service");
+    const auto slot = local.PhysicalPage(center - local.GetDomain().Origin);
+    const auto firstTag = local.CurrentTag();
+    const auto edited = center + glm::ivec3(0, 1, 1);
+    scene.SetBlock(edited * CHUNK_SIZE, kStone);
+    const auto shifted = camera + glm::ivec3(CHUNK_SIZE, 0, -CHUNK_SIZE);
+    Expect(local.RefreshDomain(scene, registry, 1, shifted, 4, 1024) &&
+               local.CurrentTag() != firstTag && local.NeedsTagRemap() &&
+               local.SourceOf(center) && local.SourceOf(center)->Page == center &&
+               local.PhysicalPage(center - local.GetDomain().Origin) == slot,
+           "camera crossing retains a ready underwater page in the same physical slot");
+    Expect(!local.SourceOf(edited) && !local.SourceOf(edited - glm::ivec3(0,1,0)) &&
+               !local.SourceOf(distantPage + glm::ivec3(9,0,0)),
+           "neither invalidated halos nor newly exposed slots inherit old tags");
+    local.AcceptTagRemap();
+    Expect(local.RefreshDomain(scene, registry, 1, camera, 4, 1024) &&
+               local.SourceOf(center) && !local.SourceOf(distantPage) &&
+               local.PhysicalPage(center - local.GetDomain().Origin) == slot,
+           "reverse crossing keeps the overlap and cannot revive an evicted page");
+    Expect(local.RefreshDomain(scene, registry, 2, shifted, 4, 1024) &&
+               !local.SourceOf(center) && !local.NeedsTagRemap(),
+           "a different world epoch never inherits a medium page");
   }
   UBlockWorld world;
   world.SetVerticalProfile(WorldVerticalProfile(-64, -6));
