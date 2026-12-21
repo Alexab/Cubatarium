@@ -4340,6 +4340,55 @@ bool TraceMeshOwners()
   return enabled;
 }
 
+// Diagnostic tags only. Never use these summaries to validate an input or
+// to skip a calculation. Compare geometry separately from sampled lighting.
+void LogMeshOwnerRelightResult(uint64_t epoch, const RelightComputeResult &result,
+                               int changed, int certificates)
+{
+  const auto &spec = result.retry_spec;
+  if (!epoch || !TraceMeshOwners() || !spec.column_center_only ||
+      spec.block_positions.empty())
+    return;
+  uint64_t geometry = 14695981039346656037ull;
+  uint64_t light = geometry;
+  const auto mix = [](uint64_t &tag, uint64_t value)
+  { tag = (tag ^ value) * 1099511628211ull; };
+  for (const auto &stamp : result.read_set)
+  {
+    mix(geometry, stamp.coord.x);
+    mix(geometry, stamp.coord.y);
+    mix(geometry, stamp.coord.z);
+    mix(geometry, stamp.incarnation);
+    mix(geometry, static_cast<uint64_t>(stamp.missingEvidence));
+    mix(geometry, stamp.readsContent);
+    if (stamp.readsContent)
+    {
+      mix(geometry, static_cast<uint64_t>(stamp.contentInput));
+      mix(geometry, stamp.content);
+    }
+    mix(light, stamp.readsLight);
+    if (stamp.readsLight)
+    {
+      mix(light, stamp.lightIncarnation);
+      mix(light, stamp.light);
+    }
+  }
+  const auto pos = UChunkManager::WorldToChunk(spec.block_positions.front());
+  CubatariumLogInfo("MeshOwnerResult",
+      "epoch=" + std::to_string(epoch) +
+      " column=" + std::to_string(pos.x) + "," + std::to_string(pos.z) +
+      " job=" + std::to_string(result.job_id) +
+      " band=" + std::to_string(spec.min_world_y) + "," + std::to_string(spec.max_world_y) +
+      " inputs=" + std::to_string(result.read_set.size()) +
+      " geometry=" + std::to_string(geometry) + " light=" + std::to_string(light) +
+      " unknown=" + std::to_string(result.unknown_input_chunks) +
+      " complete=" + std::to_string(result.inputs_complete) +
+      " outputs=" + std::to_string(result.chunks.size()) +
+      " stale=" + std::to_string(changed < 0) +
+      " changed=" + std::to_string(changed) +
+      " certificates=" + std::to_string(certificates));
+}
+
 void LogMeshOwnerColumn(const UWorld &world, glm::ivec3 focus_ground_chunk, int cx, int cz,
                         const char *tag, std::chrono::steady_clock::time_point now)
 {
@@ -9772,8 +9821,28 @@ bool UWorld::EnqueueAsyncTerrainColumnRelight(
   const glm::ivec2 col(chunk.x, chunk.z);
   NotePendingLightBeforeMesh(glm::ivec3(col.x, 0, col.y), min_y, max_y,
                              audit_source);
+  const auto trace = [&](const char *outcome, uint64_t job = 0,
+                         const ChunkInputStamp *missing = nullptr)
+  {
+    if (!StreamingFrameEpoch || !TraceMeshOwners())
+      return;
+    std::string line = "epoch=" + std::to_string(StreamingFrameEpoch) +
+        " column=" + std::to_string(col.x) + "," + std::to_string(col.y) +
+        " band=" + std::to_string(min_y) + "," + std::to_string(max_y) +
+        " outcome=" + outcome + " job=" + std::to_string(job) +
+        " finalize=" + std::to_string(finalize_pending_gate) +
+        " visible=" + std::to_string(visible_draw_gate_repair) +
+        " source=" + (audit_source ? audit_source : "unspecified");
+    if (missing)
+      line += " missing=" + std::to_string(missing->coord.x) + "," +
+          std::to_string(missing->coord.y) + "," + std::to_string(missing->coord.z);
+    CubatariumLogInfo("MeshOwnerCapture", line);
+  };
   if (IsAsyncRelightColumnInFlight(col))
+  {
+    trace("inflight");
     return true;
+  }
   std::vector<glm::ivec3> output_sections;
   std::vector<glm::ivec3> air_outputs;
   std::vector<glm::ivec3> sample_outputs;
@@ -9867,6 +9936,7 @@ bool UWorld::EnqueueAsyncTerrainColumnRelight(
                                false, true);
       ClearPendingLightBeforeMesh(col);
       ReleaseInactiveAsyncRelightColumn(col);
+      trace("wait_inputs", 0, missing);
       if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
         CubatariumLogInfo("RelightAudit", "pending wait_inputs column=(" +
                                               std::to_string(col.x) + "," +
@@ -9892,8 +9962,12 @@ bool UWorld::EnqueueAsyncTerrainColumnRelight(
   spec.light_sample_output_sections = std::move(sample_outputs);
   if (DeferredRelightRetries.ContainsColumnRequest(spec) ||
       AsyncRelight->HasDeferredColumnRequest(spec))
+  {
+    trace("deferred");
     return true;
+  }
   spec.job_id = ++NextAsyncRelightJobId;
+  trace("builder", spec.job_id);
   spec.Admission = MakeRelightAdmission(spec, spec.job_id, nullptr,
       RelightRequestAdmission::Path::NewWorld);
   AsyncRelightColumnsInFlight[col] = spec.job_id;
@@ -10387,6 +10461,7 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
     if (reject_stale)
     {
       if (Install::observer) ++Install::observer->rejected;
+      LogMeshOwnerRelightResult(StreamingFrameEpoch, result, -1, 0);
       if (audit_relight)
       {
         std::string reason = "input_validation=" +
@@ -10883,6 +10958,9 @@ int UWorld::DrainAsyncRelightResults(int max_per_frame, bool priority_mesh,
     }
     // Record provenance only after every selected channel has been installed.
     const int certificate_sections = BlockWorld.PublishLightCalculation(result, proof_context);
+    LogMeshOwnerRelightResult(StreamingFrameEpoch, result,
+                               static_cast<int>(light_changes.changed_coords.size()),
+                               certificate_sections);
     int air_complete = 0;
     if (audit_relight && air_outputs)
       for (const auto &data : result.chunks)
