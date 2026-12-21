@@ -15099,9 +15099,6 @@ bool UWorld::IsColumnVisualReady(glm::ivec2 col_chunk_xz) const
   {
     return false;
   }
-  const bool lit_ready =
-      IsColumnLitReady(glm::ivec3(col_chunk_xz.x, 0, col_chunk_xz.y));
-
   const glm::ivec3 focus_block = GetPreferredLoadFocusBlock();
   const int max_cy = FloorDiv(ProceduralTemplate.MaxHeight, CHUNK_SIZE);
   const int focus_cy = FloorDiv(
@@ -15188,11 +15185,10 @@ bool UWorld::IsColumnVisualReady(glm::ivec2 col_chunk_xz) const
 
   // Presentable mesh (lit or true-dark) is VisualReady even if FSM is still
   // Lighting — exclusive bump must not hold the enter bar on stale stage.
-  const bool mesh_presentable =
-      !fully_dark_solid && !missing_greedy && !soft_defer_empty;
-  return ColumnVisualReadyFromFlags(
-      /*terrain*/ true, /*pending*/ false, lit_ready || mesh_presentable,
-      fully_dark_solid, missing_greedy, soft_defer_empty);
+  // Each mesh failure above independently vetoes presentation. Otherwise
+  // the mesh itself satisfies the enter gate, so querying the full column
+  // light certificate here cannot change the result.
+  return !fully_dark_solid && !missing_greedy && !soft_defer_empty;
 }
 
 int UWorld::CountUnreadyColumns(glm::ivec3 center_chunk,

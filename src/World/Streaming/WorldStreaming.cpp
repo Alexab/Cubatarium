@@ -5056,11 +5056,12 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
     AsyncChunkIoTickMetrics io_metrics;
     if (near_stream_budget_exhausted)
     {
-      // Keep completed disk results moving while near generation/mesh work is
-      // over budget. One result slice is a bounded fallback; the time target
-      // is checked between slices, so a single costly apply can exceed it.
+      // Even on a hot frame, let cheap disk slices share one time budget.
+      // Publishing one slice per frame can strand a whole light dependency
+      // column behind hundreds of already decoded slices. The drain checks
+      // elapsed time between applies and returns any unused results.
       io_metrics = world.Persistence->TickAsyncChunkIo(
-          world, /*max_slice_applies_override=*/1, /*max_apply_ms=*/2.5,
+          world, /*max_slice_applies_override=*/4, /*max_apply_ms=*/2.5,
           terrain_limit, entry_reserve);
     }
     else

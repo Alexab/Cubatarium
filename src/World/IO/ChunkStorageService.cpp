@@ -706,8 +706,34 @@ bool UChunkStorageService::RefreshDiskColumnIndex(
 UChunkStorageService::DiskColumnEvidence UChunkStorageService::LookupDiskColumn(
     const std::string &worldFolder, glm::ivec3 coord, bool checkSlice) const
 {
-  const std::string cache_key = HighestChunkSliceIndexKey(worldFolder);
   std::lock_guard<std::mutex> lock(HighestChunkSliceCacheMutex);
+  // Known-air validation probes the same folder for each column. Match
+  // an already-normalized key without allocating a filesystem path for
+  // every stamp. Aliases (including "..") still use lexical normalization.
+  const auto matches = [&](const auto &item)
+  {
+    constexpr std::string_view suffix = "/chunks";
+    const auto &key = item.first;
+    if (key.size() != worldFolder.size() + suffix.size())
+      return false;
+    for (size_t i = 0; i < key.size(); ++i)
+    {
+      const char c = i < worldFolder.size() ? worldFolder[i] : suffix[i - worldFolder.size()];
+#ifdef _WIN32
+      if (key[i] != (c == '/' ? '\\' : c))
+#else
+      if (key[i] != c)
+#endif
+        return false;
+    }
+    return true;
+  };
+  auto &indexes = HighestChunkSliceIndexByFolder;
+  const auto found = std::find_if(indexes.begin(), indexes.end(), matches);
+  std::string normalized;
+  if (found == indexes.end())
+    normalized = HighestChunkSliceIndexKey(worldFolder);
+  const auto &cache_key = found == indexes.end() ? normalized : found->first;
   auto &index = FindOrPrepareDiskIndex(worldFolder, cache_key);
   const bool retain = RefreshDiskColumnIndex(worldFolder, coord, index);
   DiskColumnEvidence evidence;
