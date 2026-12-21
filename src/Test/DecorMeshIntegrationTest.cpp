@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Render/Mesh/GpuFluidColumnScan.h"
 #include "Render/Engine/FluidMediumVolume.h"
 #include "World/Mesh/WorldMeshService.h"
@@ -730,13 +731,10 @@ public:
   std::function<void()> on_refresh;
 };
 
-static void Expect(bool cond, const char *message)
+// The GPU fixtures take a plain function pointer.
+static void Expect(bool condition, const char *message)
 {
-  if (!cond)
-  {
-    std::cerr << kTestName << ": " << message << std::endl;
-    std::exit(1);
-  }
+  cutum::test::FatalExpectations{kTestName}(condition, message);
 }
 
 #if defined(SECTION_LIGHT_BINDING_DRIVER)

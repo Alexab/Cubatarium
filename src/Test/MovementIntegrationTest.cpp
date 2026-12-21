@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "Creatures/Player/PlayerCapsule.h"
@@ -10,14 +11,7 @@
 #include <memory>
 #include <unordered_map>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "movement_integration_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"movement_integration_test"};
 
 static void InstallSolid(cutum::UBlockDefinitionStorage &storage, cutum::BlockId id,
                         const std::string &name)

@@ -2,6 +2,7 @@
 // block, the 26-connected non-solid cluster around it is cleared only when
 // nothing movement-blocking anchors it (chopped-through crowns, floaters),
 // while stumps, terrain and mid-trunk breaks keep their vegetation.
+#include "Test/TestSupport.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "World/Core/BlockWorld.h"
@@ -13,14 +14,7 @@
 #include <memory>
 #include <unordered_map>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "leaf_break_cascade_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"leaf_break_cascade_test"};
 
 namespace
 {

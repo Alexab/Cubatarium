@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Blocks/BlockDigRules.h"
 #include "Creatures/Influence/DigSessionState.h"
 #include "Game/WorldGameMode.h"
@@ -7,14 +8,7 @@
 #include <glm/glm.hpp>
 #include <iostream>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "block_break_duration_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"block_break_duration_test"};
 
 static void ExpectNear(float actual, float expected, const char *message)
 {

@@ -1,6 +1,7 @@
 // Parity of the packed vertex-pulling shader's quad triangulation with the CPU
 // emitter. A wrong corner table leaves a triangular hole in every GPU-meshed
 // quad (shader had triangles (0,1,2),(1,2,3) instead of (0,1,2),(0,2,3)).
+#include "Test/TestSupport.h"
 #include "Render/Mesh/GreedyMeshEmitter.h"
 #include "Render/Mesh/PackedQuadGeometry.h"
 
@@ -18,14 +19,7 @@ namespace cutum
 void CubatariumLogInfo(const char *, const std::string &) {}
 } // namespace cutum
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "packed_quad_parity_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"packed_quad_parity_test"};
 
 using Tri = std::array<uint32_t, 3>;
 

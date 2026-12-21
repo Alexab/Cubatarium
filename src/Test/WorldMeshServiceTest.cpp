@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Render/Mesh/DirtyMotionDomain.h"
 #include "Render/Mesh/ChunkDirtySet.h"
 
@@ -5,14 +6,7 @@
 #include <cstdlib>
 #include <iostream>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "world_mesh_service_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"world_mesh_service_test"};
 
 static void TestDirtyMaintenanceOrder(int cap)
 {

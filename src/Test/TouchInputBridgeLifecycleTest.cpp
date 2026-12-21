@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "App/Platform/InputManager.h"
 #include "App/Platform/TouchInputBridge.h"
 #include "Gui/Widgets/TouchActionLayout.h"
@@ -10,14 +11,7 @@ namespace
 
 constexpr const char *kTestName = "touch_input_bridge_lifecycle_test";
 
-void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << kTestName << ": " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{kTestName};
 
 void TestPointerIdNormalization()
 {

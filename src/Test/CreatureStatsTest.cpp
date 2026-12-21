@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Creatures/Stats/CreatureAttributes.h"
 #include "Creatures/Stats/CreatureStatsDefaults.h"
 #include "Creatures/Stats/CreatureStatsJson.h"
@@ -18,14 +19,7 @@
 #include <string>
 #include <vector>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "creature_stats_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"creature_stats_test"};
 
 int main()
 {

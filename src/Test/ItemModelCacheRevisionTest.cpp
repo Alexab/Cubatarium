@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Items/ItemDefinitionStorage.h"
 
 #include <cstdlib>
@@ -5,14 +6,7 @@
 #include <string>
 #include <unordered_map>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "item_model_cache_revision_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"item_model_cache_revision_test"};
 
 int main()
 {

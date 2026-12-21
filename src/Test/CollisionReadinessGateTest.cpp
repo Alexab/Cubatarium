@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
@@ -7,14 +8,7 @@
 #include <cstdlib>
 #include <iostream>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "collision_readiness_gate_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"collision_readiness_gate_test"};
 
 static void EnsureGroundChunk(cutum::UBlockWorld &world, glm::ivec3 ground_coord)
 {

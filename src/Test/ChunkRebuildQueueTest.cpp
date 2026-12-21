@@ -1,17 +1,11 @@
+#include "Test/TestSupport.h"
 #include "World/Physics/ChunkRebuildQueue.h"
 
 #include <cstdlib>
 #include <iostream>
 #include <stdexcept>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "chunk_rebuild_queue_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"chunk_rebuild_queue_test"};
 
 int main()
 {

@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Activity/Helpers/CreatureActivitySteering.h"
 #include "Activity/IUWorldPerception.h"
 
@@ -92,14 +93,7 @@ public:
 
 } // namespace
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "creature_activity_steering_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"creature_activity_steering_test"};
 
 int main()
 {

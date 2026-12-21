@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/Physics/FluidEditLightBatch.h"
 #include "App/Platform/Log.h"
 #include "Blocks/BlockDefinitionStorage.h"
@@ -49,14 +50,7 @@ void CubatariumLogInfo(const char *tag, const std::string &phase)
 }
 } // namespace cutum
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "chunk_lighting_propagation_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"chunk_lighting_propagation_test"};
 
 static std::shared_ptr<cutum::UBlockRegistry> MakeRegistry()
 {

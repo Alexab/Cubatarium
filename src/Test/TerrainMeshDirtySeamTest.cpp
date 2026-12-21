@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Math/GridMath.h"
 #include "World/Math/ChunkRepairEnvelope.h"
@@ -37,14 +38,7 @@ void CollectTerrainMeshDirtySeamed(glm::ivec3 ground_chunk_coord, int min_y,
                                  [&](glm::ivec3 coord) { out.insert(coord); });
 }
 
-void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "terrain_mesh_dirty_seam_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"terrain_mesh_dirty_seam_test"};
 
 int64_t OracleChunkY(int block)
 {

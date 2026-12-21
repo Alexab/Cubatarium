@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "Creatures/Locomotion/RiderCarry.h"
 
 #include <algorithm>
@@ -5,14 +6,7 @@
 #include <cstdlib>
 #include <iostream>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "rider_carry_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"rider_carry_test"};
 
 static bool Near(float a, float b, float eps = 1e-4f)
 {

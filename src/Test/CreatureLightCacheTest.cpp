@@ -1,17 +1,11 @@
+#include "Test/TestSupport.h"
 #include "Render/Engine/CreatureLightCache.h"
 
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "creature_light_cache_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"creature_light_cache_test"};
 
 static bool Near(const glm::vec2 &a, const glm::vec2 &b)
 {

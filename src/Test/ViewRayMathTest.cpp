@@ -1,3 +1,4 @@
+#include "Test/TestSupport.h"
 #include "World/View/ViewRayMath.h"
 
 #include <cmath>
@@ -5,14 +6,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <iostream>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "view_ray_math_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"view_ray_math_test"};
 
 int main()
 {

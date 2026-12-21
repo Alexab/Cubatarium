@@ -1,17 +1,11 @@
+#include "Test/TestSupport.h"
 #include "Render/Engine/EnvironmentLight.h"
 
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
 
-static void Expect(bool cond, const char *message)
-{
-  if (!cond)
-  {
-    std::cerr << "environment_light_test: " << message << std::endl;
-    std::exit(1);
-  }
-}
+static constexpr cutum::test::FatalExpectations Expect{"environment_light_test"};
 
 int main()
 {
