@@ -229,8 +229,10 @@ uniform highp uint uFluidMediumTag;
 bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
                       out highp float wet, out highp float dry, out highp float full,
                       out highp uint kind, out bool startsWet,
-                      out highp uint visits, out highp uint signature, out bool pagePending)
+                      out highp uint visits, out highp uint signature, out bool pagePending,
+                      out bool blocked)
 {
+    blocked = false;
     wet = 0.0; dry = 0.0; full = 0.0; kind = 0u; startsWet = false;
     visits = 0u; signature = 0u;
     pagePending = uFluidMediumTag == 0u || any(lessThanEqual(uFluidMediumSections, ivec3(0)));
@@ -283,8 +285,10 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
                 return false;
             }
             highp uint code = texelFetch(uFluidMediumPages, cell, 0).r;
-            if (code == 0u || code == 2u)
+            if (code == 0u || code == 2u) {
+                blocked = code == 2u;
                 return false;
+            }
             uint linear = uint(cell.x) + uint(extent.x) *
                           (uint(cell.y) + uint(extent.y) * uint(cell.z));
             pathHash = (pathHash ^ linear) * 16777619u;
@@ -331,6 +335,53 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
     }
     return false;
 }
+
+// A subpixel sample is usable only on a known opaque surface, in the
+// tagged volume that supplied its optical path.
+bool fluidSolidFace(highp vec3 eye, highp vec3 point, int axis)
+{
+    highp vec3 local = point - vec3(uFluidMediumOrigin) + vec3(0.5);
+    if (local[axis] != floor(local[axis]) || point[axis] == eye[axis])
+        return false;
+    highp ivec3 cell = ivec3(floor(local));
+    if (point[axis] < eye[axis])
+        --cell[axis];
+    if (any(lessThan(cell, ivec3(0))) || any(greaterThanEqual(cell, 16 * uFluidMediumSections)))
+        return false;
+    return texelFetch(uFluidMediumPageTags, cell / 16, 0).r == uFluidMediumTag &&
+           texelFetch(uFluidMediumPages, cell, 0).r == 2u;
+}
+
+// Raster coverage can select a face just beyond a voxel silhouette, where
+// the exact centre ray intersects a solid. Only in that case, sample the
+// footprint of the same plane within this pixel. Each ray has to pass the
+// entire volume walk independently, including the first and last interval.
+bool traceFluidPixel(highp vec3 eye, highp vec3 point, highp vec3 dx, highp vec3 dy,
+                     int faceAxis, out highp float wet, out highp float dry,
+                     out highp float full, out highp uint kind, out bool startsWet,
+                     out highp uint visits, out highp uint signature, out bool pagePending)
+{
+    pagePending = false;
+    for (int i = 0; i < 5; ++i) {
+        highp vec3 target = point;
+        if (i != 0)
+            target += (i <= 2 ? dy : dx) * ((i & 1) == 1 ? 0.25 : -0.25);
+        bool pending, blocked;
+        bool complete = traceFluidMedium(eye, target, wet, dry, full, kind,
+                                         startsWet, visits, signature, pending, blocked);
+        if (i == 0) {
+            pagePending = pending;
+            if (complete || !blocked || faceAxis < 0)
+                return complete;
+        } else if (complete && startsWet && wet > 0.0 && fluidSolidFace(eye, target, faceAxis)) {
+            return true;
+        }
+    }
+    wet = 0.0; dry = 0.0; full = 0.0; kind = 0u; startsWet = false;
+    visits = 0u; signature = 0u;
+    return false;
+}
+
 float computeUnderwaterFogFactor(float dist, float fogStart, float fogEnd,
                                  float minBlend) {
     float fogRange = max(fogEnd - fogStart, 0.001);
@@ -780,6 +831,10 @@ void main()
 #else
     highp vec3 fragmentWorldPos = vWorldPos;
 #endif
+    // Derivatives must be taken before any non-uniform discard.
+    highp vec3 mediumPoint = fluidRayEndpoint(fragmentWorldPos);
+    highp vec3 mediumDx = dFdx(mediumPoint);
+    highp vec3 mediumDy = dFdy(mediumPoint);
     vec2 uv;
     vec2 materialPlane = vec2(0.0);
     vec4 materialFields = vec4(0.5);
@@ -993,9 +1048,13 @@ void main()
     bool mediumComplete = false;
     bool mediumPagePending = false;
     if (uFluidMediumPathMode != 0) {
-        mediumComplete = traceFluidMedium(uCameraPos, fluidRayEndpoint(fragmentWorldPos),
-                                          mediumWet, mediumDry, mediumFull, mediumKind, mediumStartsWet,
-                                          mediumVisits, mediumSignature, mediumPagePending);
+        bool submergedFace = uUnderwaterFogSubmerged > 0.5 && vFaceIndex >= 0 && vFaceIndex < 6;
+        int faceAxis = !submergedFace ? -1 : (vFaceIndex == 1 || vFaceIndex == 3) ? 0
+                     : (vFaceIndex >= 4 ? 1 : 2);
+        mediumComplete = traceFluidPixel(uCameraPos, mediumPoint, mediumDx, mediumDy,
+                                         faceAxis, mediumWet, mediumDry, mediumFull,
+                                         mediumKind, mediumStartsWet, mediumVisits,
+                                         mediumSignature, mediumPagePending);
         if (mediumComplete && mediumWet > 0.0 &&
             (vFaceIndex != kCrossFaceIndex || mediumStartsWet)) {
             frag_underwater = true;

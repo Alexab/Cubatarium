@@ -739,7 +739,8 @@ static void Expect(bool condition, const char *message)
 
 #if defined(SECTION_LIGHT_BINDING_DRIVER)
 static void ProbeWorkingProgram(cutum::UShaderProgram &program,
-                                const std::string &uniform)
+                                const std::string &uniform,
+                                const char *check = "working shader predecessor still draws its expected uniform color")
 {
   GLuint vao = 0, texture = 0, fbo = 0;
   glGenVertexArrays(1, &vao);
@@ -766,8 +767,7 @@ static void ProbeWorkingProgram(cutum::UShaderProgram &program,
   std::array<uint8_t, 4> pixel{};
   glReadPixels(0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel.data());
   Expect(pixel[0] >= 190 && pixel[0] <= 193 && pixel[1] == 0 && pixel[2] == 0 &&
-             pixel[3] == 255,
-         "working shader predecessor still draws its expected uniform color");
+             pixel[3] == 255, check);
   program.Unuse();
   glBindVertexArray(0);
   glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -855,10 +855,80 @@ static void TestShaderProgramFailureAtomicity(bool gles)
          "shader failure cases leave no GL errors");
 }
 
+static void TestFluidSilhouetteCoverage(const std::string &directory)
+{
+  std::ifstream file(directory + "fshader_greedy.glsl");
+  const std::string source{std::istreambuf_iterator<char>(file), {}};
+  const auto begin = source.find("uniform highp usampler3D uFluidMediumPages;");
+  const auto end = source.find("float computeUnderwaterFogFactor(");
+  Expect(begin < end && end != std::string::npos, "desktop fluid trace source present");
+  const std::string version = "#version 330 core\n";
+  const auto vertex = version +
+      "void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);"
+      "gl_Position=vec4(p*2.-1.,0,1);}";
+  // The centre ray just clips the top corner of the step at (7.5, 8.5).
+  // Its negative X subsample reaches the lower floor through clear water.
+  const auto fragment = version + source.substr(begin, end - begin) + R"(
+    uniform float uValue;
+    uniform int expected;
+    out vec4 color;
+    bool visible(float x, int axis) {
+        float wet, dry, full;
+        uint kind, visits, signature;
+        bool starts, pending;
+        return traceFluidPixel(vec3(9.625,10.625,8), vec3(x,7.5,8),
+            vec3(0.02,0,0), vec3(0,0,0.02), axis, wet, dry, full, kind, starts,
+            visits, signature, pending) && wet > 0.0 && !pending;
+    }
+    void main() {
+        bool ok = !visible(6.5001, -1) && !visible(6.52, 1)
+                  && visible(6.5001, 1) == (expected == 1);
+        color = vec4(ok ? uValue : 0.0, 0, 0, 1);
+    })";
+  cutum::UShaderProgram program;
+  Expect(program.CreateFromStrings(vertex, fragment), "fluid silhouette probe links");
+  GLuint textures[2]{};
+  glGenTextures(2, textures);
+  const auto upload = [&](int slot, int side, const uint16_t *data) {
+    glActiveTexture(GL_TEXTURE1 + slot);
+    glBindTexture(GL_TEXTURE_3D, textures[slot]);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_3D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexImage3D(GL_TEXTURE_3D, 0, GL_R16UI, side, side, side, 0,
+                 GL_RED_INTEGER, GL_UNSIGNED_SHORT, data);
+  };
+  const uint16_t tag = 1;
+  upload(0, 1, &tag);
+  program.Use();
+  program.SetInt("uFluidMediumPageTags", 1);
+  program.SetInt("uFluidMediumPages", 2);
+  glUniform3i(program.GetUniformLocation("uFluidMediumSections"), 1, 1, 1);
+  glUniform1ui(program.GetUniformLocation("uFluidMediumTag"), tag);
+  for (int mode = 0; mode < 4; ++mode)
+  {
+    std::array<uint16_t, 4096> cells{};
+    for (int z = 0; z < 16; ++z)
+      for (int y = 0; y < 16; ++y)
+        for (int x = 0; x < 16; ++x)
+        {
+          const bool floor = y == 7 && mode != 3;
+          const bool step = y == 8 && (x >= 8 || mode == 0);
+          cells[x + 16 * (y + 16 * z)] = floor ? 2 : step ? (mode == 2 ? 0 : 2) : 384;
+        }
+    upload(1, 16, cells.data());
+    program.Use();
+    program.SetInt("expected", mode == 1);
+    ProbeWorkingProgram(program, "uValue", "fluid silhouette, full wall, unknown and absent floor");
+  }
+  glDeleteTextures(2, textures);
+}
+
 static void TestProductionGreedyPrograms(bool gles, bool packed)
 {
   const std::string root = std::string(CUBATARIUM_SOURCE_DIR) + "/shaders/";
   const std::string directory = root + (gles ? "gles/" : "");
+  if (!gles)
+    TestFluidSilhouetteCoverage(directory);
   for (const std::string file :
        {"vshader_greedy.glsl", "vshader_cross_instanced.glsl"})
   {
