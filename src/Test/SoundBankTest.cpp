@@ -213,7 +213,7 @@ static void CaptureRoute(const fs::path &sounds, const fs::path &dir)
   audio.Stop();
   check(!audio.GetQueueOverflow() && !UAudioApi::IsBound(), "audio shutdown");
 }
-int main(int argc, char **argv)
+static int Run(int argc, char **argv)
 {
   Clips clips;
   UAudioEngine engine;
@@ -290,6 +290,61 @@ int main(int argc, char **argv)
       check(filesPlayed.size() == n, "unreachable variation");
     }
   }
+  {
+    auto *mixer = static_cast<ma_engine *>(engine.GetRawEngine());
+    auto drain = [&]()
+    {
+      float pcm[4096]{};
+      for (int i = 0; i < 4; ++i)
+        ma_engine_read_pcm_frames(mixer, pcm, 2048, nullptr);
+    };
+    root["sets"] = json::array(
+        {{{"name", "world"}, {"files", {"1.wav"}}, {"distance", 10}},
+         {{"name", "crowd"},
+          {"files", {"1.wav", "2.wav", "3.wav", "4.wav", "5.wav"}},
+          {"distance", 10}},
+         {{"name", "ui"}, {"files", {"2.wav"}}, {"distance", 0}}});
+    check(manifest.Load(&root) && bank.Init(&engine, manifest, clips.dir) == 3,
+          "voice sets");
+    const auto world = bank.ResolveId("world"), ui = bank.ResolveId("ui");
+    drain();
+    bank.SetListener(100, 0, 0);
+    check(USoundBank::EdgeFade(10) == 1 && USoundBank::EdgeFade(72) == 0 &&
+              USoundBank::EdgeFade(60) == .5f,
+          "edge fade");
+    check(!bank.Play(world, 0, 0, 0, 1, 1, 1) && !bank.CountPlaying(),
+          "beyond the audible limit");
+    check(bank.Play(ui, 0, 0, 0, 1, 1, 1) != nullptr, "flat sounds never cull");
+    check(bank.Play(world, 40, 0, 0, 1, 1, 1) != nullptr, "within the limit");
+    // Four copies: more sources overlap, then a louder one wins the faintest.
+    drain();
+    for (int i = 0; i < 4; ++i)
+      check(bank.Play(world, 80.f + i, 0, 0, 1, 1, 1) != nullptr, "overlap");
+    check(bank.CountPlaying() == 4, "no voice was cut");
+    check(!bank.Play(world, 50, 0, 0, 1, 1, 1), "faint sound cut a loud one");
+    check(bank.Play(world, 100, 0, 0, 1, 1, 1) && bank.CountPlaying() == 4,
+          "loud sound replaces the faintest");
+    drain();
+    check(!bank.CountPlaying(), "voices end");
+    json many = json::array();
+    for (int i = 0; i < 20; ++i)
+      many.push_back({{"name", "m" + std::to_string(i)},
+                      {"files", {"1.wav"}},
+                      {"distance", 10}});
+    root["sets"] = many;
+    check(manifest.Load(&root) && bank.Init(&engine, manifest, clips.dir) == 20,
+          "many sets");
+    for (int i = 0; i < 80; ++i)
+      bank.Play(1 + i % 20, 90, 0, 0, 1, 1, 1);
+    check(bank.CountPlaying() == USoundBank::kMaxPlaying, "global limit");
+    check(bank.Play(1, 100, 0, 0, 1, 1, 1) &&
+              bank.CountPlaying() <= USoundBank::kMaxPlaying,
+          "a close sound still plays");
+    check(SurvivesBankLoad(AudioEventKind::UiOpen) &&
+              !SurvivesBankLoad(AudioEventKind::Footstep),
+          "events from loading");
+    bank.SetListener(0, 0, 0);
+  }
   root["sets"] = json::array();
   check(manifest.Load(&root) && bank.Init(&engine, manifest, clips.dir) == 0 &&
             !bank.Play(1, 0, 0, 0, 1, 1, 1),
@@ -323,4 +378,17 @@ int main(int argc, char **argv)
   if (argc > 2)
     CaptureRoute(argv[1], argv[2]);
   std::cout << "Sound bank checks passed\n";
+  return 0;
+}
+int main(int argc, char **argv)
+{
+  try
+  {
+    return Run(argc, argv);
+  }
+  catch (const std::exception &e)
+  {
+    std::cerr << "FAILED: " << e.what() << '\n';
+    return 1;
+  }
 }

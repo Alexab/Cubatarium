@@ -68,6 +68,7 @@ private:
   void EnsureEngine(const AudioSettings &settings);
   void LoadContent();
   void HandleEvent(const UAudioEvent &event, const AudioSettings &settings);
+  void DropEventsFromLoading(std::vector<UAudioEvent> &events);
   /// 10 Hz housekeeping: music playlists, biome/weather loops, stingers.
   void TickHousekeeping(float dt);
   /// Music bus only. An empty context fades music out and leaves ambience.

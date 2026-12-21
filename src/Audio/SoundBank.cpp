@@ -5,6 +5,7 @@
 #include "ThirdParty/miniaudio.h"
 
 #include <algorithm>
+#include <cmath>
 #include <deque>
 #include <iostream>
 
@@ -14,11 +15,10 @@ namespace cutum
 namespace
 {
 
-// Split the overlap budget across files, retaining at least one per variant.
+// Split the overlap budget across files. Two copies of each let a group of
+// creatures share a set without cutting each other off. Copies share PCM.
 constexpr std::size_t kVoicesPerSet = 4;
-/// World sounds fade to nothing this far out regardless of the set's
-/// reference distance (linear distance model).
-constexpr float kMaxSoundDistance = 72.f;
+constexpr std::size_t kMinCopies = 2;
 
 std::filesystem::path ResolveVariantPath(const std::filesystem::path &root,
                                          const std::string &relative)
@@ -32,6 +32,8 @@ struct USoundBank::State
 {
   // Initialized ma_sound nodes cannot move. Only successful loads stay here.
   std::deque<ma_sound> Voices;
+  // Gain at the listener when each voice started, for replacement decisions.
+  std::vector<float> Audible;
 };
 
 USoundBank::~USoundBank()
@@ -89,7 +91,8 @@ std::size_t USoundBank::Init(UAudioEngine *engine,
       const std::string pathStr = fullPath.string();
 
       const auto copies =
-          (kVoicesPerSet + def.Files.size() - 1) / def.Files.size();
+          std::max(kMinCopies,
+                   (kVoicesPerSet + def.Files.size() - 1) / def.Files.size());
       for (std::size_t i = 0; i < copies; ++i)
       {
         State_->Voices.emplace_back();
@@ -100,8 +103,10 @@ std::size_t USoundBank::Init(UAudioEngine *engine,
         {
           if (set.BaseDistance > 0.f)
           {
+            ma_sound_set_attenuation_model(&sound,
+                                           ma_attenuation_model_inverse);
             ma_sound_set_min_distance(&sound, set.BaseDistance * 0.5f);
-            ma_sound_set_max_distance(&sound, kMaxSoundDistance);
+            ma_sound_set_max_distance(&sound, kMaxDistance);
           }
           ++clip.Count;
         }
@@ -128,6 +133,7 @@ std::size_t USoundBank::Init(UAudioEngine *engine,
     }
   }
 
+  State_->Audible.assign(State_->Voices.size(), 0.f);
   Ready = true;
   return usableSets;
 }
@@ -185,6 +191,36 @@ const char *USoundBank::Play(std::uint32_t bankId, float x, float y, float z,
   auto *set = GetSet(bankId);
   if (!set || !State_)
     return nullptr;
+  float gain = set->BaseGain * gainMul * strength;
+  float audible = gain;
+  if (set->BaseDistance > 0.f)
+  {
+    const float dx = x - Ear[0], dy = y - Ear[1], dz = z - Ear[2];
+    const float distance = std::sqrt(dx * dx + dy * dy + dz * dz);
+    if (distance >= kMaxDistance)
+      return nullptr;
+    gain *= EdgeFade(distance);
+    const float nearest = set->BaseDistance * .5f;
+    audible = gain * std::min(1.f, nearest / std::max(distance, 1e-3f));
+  }
+  const auto playing = [&](std::size_t i)
+  { return ma_sound_is_playing(&State_->Voices[i]) == MA_TRUE; };
+  // At the limit a louder sound replaces the faintest one, a fainter is lost.
+  std::size_t active = 0, faintest = State_->Voices.size();
+  for (std::size_t i = 0; i < State_->Voices.size(); ++i)
+    if (playing(i))
+    {
+      ++active;
+      if (faintest == State_->Voices.size() ||
+          State_->Audible[i] < State_->Audible[faintest])
+        faintest = i;
+    }
+  if (active >= kMaxPlaying)
+  {
+    if (State_->Audible[faintest] >= audible)
+      return nullptr;
+    ma_sound_stop(&State_->Voices[faintest]);
+  }
   // Shuffle each bag once. Never repeat at the boundary when alternatives
   // exist.
   auto &order = set->Order;
@@ -197,16 +233,47 @@ const char *USoundBank::Play(std::uint32_t bankId, float x, float y, float z,
   }
   set->Last = order[set->Cursor++];
   auto &clip = set->Variants[set->Last];
-  auto &sound = State_->Voices[clip.First + clip.Next];
-  clip.Next = (clip.Next + 1) % clip.Count;
+  // Prefer an idle copy, then the faintest busy one.
+  std::size_t voice = clip.First + clip.Next;
+  for (std::size_t i = 0; i < clip.Count; ++i)
+  {
+    const auto candidate = clip.First + (clip.Next + i) % clip.Count;
+    if (!playing(candidate))
+    {
+      voice = candidate;
+      break;
+    }
+    if (State_->Audible[candidate] < State_->Audible[voice])
+      voice = candidate;
+  }
+  if (playing(voice) && State_->Audible[voice] > audible)
+    return nullptr;
+  clip.Next = (voice - clip.First + 1) % clip.Count;
+  auto &sound = State_->Voices[voice];
+  State_->Audible[voice] = audible;
   ma_sound_set_pitch(&sound, pitch);
-  ma_sound_set_volume(&sound, set->BaseGain * gainMul * strength);
+  ma_sound_set_volume(&sound, gain);
   if (set->BaseDistance > 0.f)
     ma_sound_set_position(&sound, x, y, z);
   if (ma_sound_seek_to_pcm_frame(&sound, 0) != MA_SUCCESS ||
       ma_sound_start(&sound) != MA_SUCCESS)
     return nullptr;
   return clip.File.c_str();
+}
+
+float USoundBank::EdgeFade(float distance)
+{
+  return std::clamp((kMaxDistance - distance) / (kMaxDistance - kFadeStart), 0.f,
+                    1.f);
+}
+
+std::size_t USoundBank::CountPlaying() const
+{
+  std::size_t count = 0;
+  if (State_)
+    for (const auto &voice : State_->Voices)
+      count += ma_sound_is_playing(&voice) == MA_TRUE;
+  return count;
 }
 
 bool USoundBank::IsOnCooldown(std::uint32_t bankId, float nowSec,

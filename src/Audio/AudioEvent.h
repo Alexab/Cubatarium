@@ -52,6 +52,14 @@ enum class AudioEventKind : uint8_t
   Torch,
 };
 
+/// Loading the sound bank takes a moment. World events from that time are
+/// already over, interface feedback for the last action is still wanted.
+inline bool SurvivesBankLoad(AudioEventKind kind)
+{
+  return kind == AudioEventKind::UiClick || kind == AudioEventKind::UiOpen ||
+         kind == AudioEventKind::UiClose;
+}
+
 struct UAudioEvent
 {
   AudioEventKind Kind{AudioEventKind::UiClick};

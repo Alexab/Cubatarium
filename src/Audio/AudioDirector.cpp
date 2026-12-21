@@ -466,13 +466,17 @@ void UAudioDirector::LoadContent()
     CubatariumLogInfo("Audio", "music: no manifest — running without music");
   }
 
+  const auto started = std::chrono::steady_clock::now();
   const std::size_t usableSets = Bank.Init(&Engine, Manifest, SoundsRoot);
+  const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+      std::chrono::steady_clock::now() - started);
   const auto oneShots =
       std::count_if(Manifest.GetSets().begin(), Manifest.GetSets().end(),
                     [](const SoundSetDef &s) { return !s.Loop; });
   CubatariumLogInfo("Audio", "sound bank: " + std::to_string(usableSets) + "/" +
                                  std::to_string(oneShots) +
-                                 " one-shot sets with files");
+                                 " one-shot sets with files, " +
+                                 std::to_string(elapsed.count()) + " ms");
   if (!Hk)
   {
     Hk = new HousekeepingState();
@@ -637,11 +641,17 @@ void UAudioDirector::Run()
     const float dt = NowSec - previous;
     DeviceRetryCooldownSec = std::max(0.f, DeviceRetryCooldownSec - dt);
     const AudioSettings settings = ReadSettingsSnapshot();
+    const bool hadContent = ContentLoaded;
     EnsureEngine(settings);
+    if (!hadContent && ContentLoaded)
+      DropEventsFromLoading(drained);
     if (Engine.IsReady())
     {
       ApplyEffectiveVolumes();
-      Engine.SetListener(UAudioApi::ReadListener());
+      const auto listener = UAudioApi::ReadListener();
+      Engine.SetListener(listener);
+      if (listener.Valid)
+        Bank.SetListener(listener.X, listener.Y, listener.Z);
       capture.Render(static_cast<ma_engine *>(Engine.GetRawEngine()), dt);
       for (const auto &event : drained)
         HandleEvent(event, settings);
@@ -659,6 +669,23 @@ void UAudioDirector::Run()
   {
     Engine.Shutdown();
   }
+}
+
+void UAudioDirector::DropEventsFromLoading(std::vector<UAudioEvent> &events)
+{
+  std::vector<UAudioEvent> late;
+  Queue.DrainWait(late, 0);
+  events.insert(events.end(), late.begin(), late.end());
+  const auto last = std::find_if(events.rbegin(), events.rend(),
+                                 [](const UAudioEvent &event)
+                                 { return SurvivesBankLoad(event.Kind); });
+  if (last == events.rend())
+  {
+    events.clear();
+    return;
+  }
+  const UAudioEvent keep = *last;
+  events.assign(1, keep);
 }
 
 void UAudioDirector::HandleEvent(const UAudioEvent &event,

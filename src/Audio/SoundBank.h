@@ -46,8 +46,21 @@ public:
   /// Starts one voice of the set at a world position. @p pitch and
   /// @p gainMul already include their random variation.
   // Successful playback returns the relative file for audio diagnostics.
+  // A distant or crowded-out sound returns nullptr and leaves no trace.
   const char *Play(std::uint32_t bankId, float x, float y, float z, float pitch,
                    float gainMul, float strength);
+
+  /// Listener position used for culling and for choosing the voice to replace.
+  void SetListener(float x, float y, float z) { Ear = {x, y, z}; }
+
+  /// Extra gain on top of the inverse distance model: 1 nearby, then a linear
+  /// fade that reaches silence at the audible limit.
+  static float EdgeFade(float distance);
+  static constexpr float kFadeStart = 48.f;
+  static constexpr float kMaxDistance = 72.f;
+  /// Total one-shot voices mixed at once.
+  static constexpr std::size_t kMaxPlaying = 48;
+  std::size_t CountPlaying() const;
 
   /// Machine-gun protection for rapid-fire sets (dig hits, footsteps).
   /// @p intervalMul scales the set's min interval (heavier creatures).
@@ -89,6 +102,7 @@ private:
   struct State;
   State *State_{nullptr};
   std::vector<BankSet> Sets;
+  std::array<float, 3> Ear{};
   std::unordered_map<std::string, std::uint32_t> IdsByName;
   std::mt19937 Random{0x534658};
   bool Ready{false};
