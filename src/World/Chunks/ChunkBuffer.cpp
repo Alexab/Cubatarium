@@ -26,35 +26,20 @@ int TreeFeatureBlockRank(BlockId id,
   return it == treeBlockRanks.end() ? 0 : it->second;
 }
 
-bool ShouldApplyCrossChunkBlock(
-    const UBlockWorld &world,
-    const std::pmr::unordered_map<BlockId, int> &treeBlockRanks, glm::ivec3 pos,
-    BlockId incoming)
+bool ShouldApplyGeneratedBlock(
+    BlockId current, BlockId incoming, bool ownerChunk,
+    const std::pmr::unordered_map<BlockId, int> &treeBlockRanks)
 {
-  const BlockId current = world.GetBlock(pos);
   if (current == BLOCK_AIR)
-  {
     return true;
-  }
-  if (current == incoming)
-  {
-    return false;
-  }
 
+  // Only the owner may replace ordinary terrain. Two tree features
+  // compete by rank and then by ID in either commit order.
   const int currentRank = TreeFeatureBlockRank(current, treeBlockRanks);
   const int incomingRank = TreeFeatureBlockRank(incoming, treeBlockRanks);
   if (currentRank == 0 || incomingRank == 0)
-  {
-    // The target chunk owns its terrain and any features already committed
-    // there. Cross-boundary object voxels only fill empty cells.
-    return false;
-  }
-
-  if (incomingRank != currentRank)
-  {
-    return incomingRank > currentRank;
-  }
-  return incoming < current;
+    return ownerChunk;
+  return incomingRank != currentRank ? incomingRank > currentRank : incoming < current;
 }
 
 } // namespace
@@ -371,25 +356,25 @@ void UChunkBuffer::ApplyTo(UBlockWorld &world) const
       if (saved_neighbor)
         continue;
     }
-    const int incomingTreeRank =
-        TreeFeatureBlockRank(entry.second, Payload->WorldGenTreeBlockRanks);
-    const int currentTreeRank = TreeFeatureBlockRank(
-        world.GetBlock(entry.first), Payload->WorldGenTreeBlockRanks);
-    if ((Payload->State.HasWorldGenOwnerChunk && !ownerChunk &&
-         !ShouldApplyCrossChunkBlock(world, Payload->WorldGenTreeBlockRanks, entry.first,
-                                     entry.second)) ||
-        (ownerChunk && incomingTreeRank > 0 && currentTreeRank > 0 &&
-         !ShouldApplyCrossChunkBlock(world, Payload->WorldGenTreeBlockRanks, entry.first,
-                                     entry.second)))
+    auto *chunk = world.GetChunkManager().GetChunk(target);
+    if (chunk && !chunk->IsAirOnly())
     {
-      continue;
+      if (Payload->State.HasWorldGenOwnerChunk &&
+          !ShouldApplyGeneratedBlock(chunk->GetBlockLocal(UChunkManager::WorldToLocal(entry.first)),
+                                     entry.second, ownerChunk, Payload->WorldGenTreeBlockRanks))
+        continue;
+      world.SetBlockInChunk(*chunk, entry.first, entry.second);
     }
-    if (TraceChunkResidencyEnabled(target) &&
-        !world.GetChunkManager().HasChunk(target))
-      TraceChunkResidency(
-          Payload->State.HasWorldGenOwnerChunk ? "worldgen_buffer_missing" : "buffer_missing",
-          target, Payload->State.WorldGenOwnerChunk, entry.second, &world.GetChunkManager());
-    world.SetBlock(entry.first, entry.second);
+    else
+    {
+      // The manager owns allocation and the first non-air notification.
+      // Do not keep a chunk pointer across that callback.
+      if (!chunk && TraceChunkResidencyEnabled(target))
+        TraceChunkResidency(
+            Payload->State.HasWorldGenOwnerChunk ? "worldgen_buffer_missing" : "buffer_missing",
+            target, Payload->State.WorldGenOwnerChunk, entry.second, &world.GetChunkManager());
+      world.SetBlock(entry.first, entry.second);
+    }
     const auto fluid_it = Payload->FluidPacked.find(entry.first);
     if (fluid_it != Payload->FluidPacked.end() && fluid_it->second != 0)
     {
