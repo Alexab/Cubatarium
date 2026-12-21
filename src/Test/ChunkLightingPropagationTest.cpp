@@ -16,6 +16,7 @@
 #include "World/Lighting/DenseSkyRows.h"
 #include "World/Lighting/PersistedSectionLight.h"
 #include "World/Lighting/RelightInputValidation.h"
+#include "World/Lighting/RelightResultInstall.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -538,6 +539,41 @@ static void TestFluidLightInputIdentity()
   Expect(ValidateRelightInputs(pending, world, catalog, true) == RelightInputValidation::ReadSet,
          "returning to the old block ID does not revive a pending result");
   std::cout << "fluid_light_input_identity: OK\n";
+}
+
+static void TestPaddedLightInterior()
+{
+  using namespace cutum;
+  RelightChunkLightData result;
+  Expect(!ComputedLightInteriorMatches(result, true, true),
+         "missing sampling volume cannot confirm an interior");
+  auto volume = std::make_shared<SectionLightVolume>();
+  result.padded_light = volume;
+  volume->cells.fill(0xa7); // The halo is outside the interior comparison.
+  for (int z = 0; z < CHUNK_SIZE; ++z)
+    for (int y = 0; y < CHUNK_SIZE; ++y)
+      for (int x = 0; x < CHUNK_SIZE; ++x)
+      {
+        const auto value = static_cast<uint8_t>(17 * x + 23 * y + 31 * z);
+        result.light_packed[UChunk::LocalIndex({x, y, z})] = value;
+        volume->cells[SectionLightVolume::Index(x, y, z)] = value;
+      }
+  Expect(ComputedLightInteriorMatches(result, true, true),
+         "packed interior and padded rows share the chunk coordinate order");
+  for (auto &value : result.light_packed)
+  {
+    value ^= 0x01;
+    Expect(!ComputedLightInteriorMatches(result, true, true) &&
+               !ComputedLightInteriorMatches(result, true, false) &&
+               ComputedLightInteriorMatches(result, false, true),
+           "every sky nibble must match when selected");
+    value ^= 0x81;
+    Expect(!ComputedLightInteriorMatches(result, true, true) &&
+               ComputedLightInteriorMatches(result, true, false) &&
+               !ComputedLightInteriorMatches(result, false, true),
+           "every block nibble must match when selected");
+    value ^= 0x80;
+  }
 }
 
 static void TestTallPhysicsSkylight()
@@ -1098,6 +1134,7 @@ int main(int argc, char **argv)
     std::cout << "sync_light_contract_test: OK\n";
     return 0;
   }
+  TestPaddedLightInterior();
   TestTallPhysicsSkylight();
   TestPersistedSectionLight();
   constexpr cutum::BlockId kStone = 8;
