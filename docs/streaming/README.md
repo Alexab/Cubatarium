@@ -1,5 +1,7 @@
 # Streaming Visualization
 
+[Указатель рабочих документов и архива по месяцам](INDEX.md)
+
 Этот каталог собирает техническую историю и дорожную карту по проблемам
 визуализации мира при входе в новые области.
 
@@ -23,9 +25,9 @@
 - `MEMORY_BUDGET.md` — byte-budget, overflow/expand policies, knobs, gates.
 - `ARCHITECTURE_OPTIONS.md` — варианты архитектуры, Era 13–14 decisions, anti-zoo.
 - `BEST_PRACTICES.md` — industry gap (Hide⇒Ticket, async floor, SoT, frame contract).
-- `IMPLEMENTATION_PLAN.md` — целевая архитектура, фазы реализации и критерии
+- [IMPLEMENTATION_PLAN.md](archive/2026-07/IMPLEMENTATION_PLAN.md) — целевая архитектура, фазы реализации и критерии
   приёмки.
-- `PHASE_EXECUTION.md` — лог прогонов и memory-crisis notes (`214430` / `220018` / `221846`).
+- [PHASE_EXECUTION.md](archive/2026-07/PHASE_EXECUTION.md) — лог прогонов и memory-crisis notes (`214430` / `220018` / `221846`).
 
 ## Текущий pipeline (до V2)
 

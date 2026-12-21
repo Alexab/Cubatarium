@@ -140,7 +140,7 @@ Migration execution: plan Streaming Arch E Complete (R0–R7).
 
 ## Era14 V4 execution (2026-08)
 
-Primary path (see [`ERA14_POSTMORTEM.md`](ERA14_POSTMORTEM.md), TD-ARCH-040..048):
+Primary path (see [`ERA14_POSTMORTEM.md`](../../ERA14_POSTMORTEM.md), TD-ARCH-040..048):
 
 | Phase | Status | Note |
 |-------|--------|------|
@@ -218,7 +218,7 @@ backends `gpu_greedy`/`mdi_vertex_pool`/`gpu_frustum`). CB spike/wall vs
 `cb_pack` — variance/slop; reference golden unchanged.
 
 1. **Merge** `opt_3d` → целевая ветка (PREMERGE + GPU §6).
-2. **Android device smoke** greedy+fluids ([`QA_ANDROID_2026.md`](../QA_ANDROID_2026.md)).
+2. **Android device smoke** greedy+fluids ([`QA_ANDROID_2026.md`](../../../QA_ANDROID_2026.md)).
 3. Soft: deeper compute (full greedy extract, cull compaction, light flood) —
    follow-ups inside GPU backends; do not reopen SoftDefer.
 

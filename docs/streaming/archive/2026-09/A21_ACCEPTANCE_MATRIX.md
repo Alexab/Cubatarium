@@ -2,7 +2,7 @@
 
 Date: 2026-09-22  
 Branch: `cursor_audit7_impl`  
-Baseline doc: [`A25_REMEDIATION_RETURN.md`](A25_REMEDIATION_RETURN.md)
+Baseline doc: [`A25_REMEDIATION_RETURN.md`](../../A25_REMEDIATION_RETURN.md)
 
 ## Prior A22 S0–S6 (historical)
 

@@ -5,7 +5,7 @@ Protocol: `CUBA_FLIGHT_FOG_ON=1`, World_164, `product-174657` (+warm), **`--visi
 ## Status: REGRESSED (superseded by A24)
 
 Land `a7acc856` closed mid-stall and PL-orphan but **failed no-regress**:
-manual [`155529`](../../bin/logs/perf_20260922-155529_8064.jsonl) showed focus holes
+manual [`155529`](../../../../bin/logs/perf_20260922-155529_8064.jsonl) showed focus holes
 (`near_focus_holes` 12/20 periods) and DirtyAdmit thrash (`dirty_dropped/period` ~1287).
 See [`A24_REGRESS_AUDIT.md`](A24_REGRESS_AUDIT.md). End debt ≤8 never met.
 `operator_visual=UNTESTED`. RingReadiness **OFF**.

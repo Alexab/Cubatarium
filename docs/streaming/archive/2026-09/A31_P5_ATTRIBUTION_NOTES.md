@@ -29,4 +29,4 @@ visual defects before further recovery heuristics.
 JobStageTrace writers cover Admit + Published/Retain/Reject (MeshCache + GPU).
 Cull/order miss writers and operator freeze-frame class assignment remain OPEN →
 [A33_CONFORMANCE_2026-09-23.md](A33_CONFORMANCE_2026-09-23.md),
-[remediation_after_a32_open.plan.md](../../.cursor/plans/remediation_after_a32_open.plan.md).
+[remediation_after_a32_open.plan.md](../../../../.cursor/plans/remediation_after_a32_open.plan.md).

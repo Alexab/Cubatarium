@@ -2,7 +2,7 @@
 
 Date: 2026-09-22 (A27 S3 update)  
 Parent: remediation_after_a26_open S3  
-ADR: [`A25_P3_PUBLICATION_ADR.md`](A25_P3_PUBLICATION_ADR.md)
+ADR: [`A25_P3_PUBLICATION_ADR.md`](../../A25_P3_PUBLICATION_ADR.md)
 
 ## Callers wired to `ValidatePublicationCandidate`
 

@@ -24,7 +24,7 @@
 3. **Standing remesh latch / async≈42** → Dirty thrash + Private 20+ GB (`214430`, latch `b1f8924c`).
 4. **Idle Capture without time budget** (`hole_cap 48–56`) → 15–52 s spikes (`220018`).
 5. **Light BFS into missing chunks** (Write no-op, GetLight=0) → hang + RAM on place light (`221846` / `152cb5df`).
-6. Next: byte-budget + fill% — [`MEMORY_BUDGET.md`](MEMORY_BUDGET.md).
+6. Next: byte-budget + fill% — [`MEMORY_BUDGET.md`](../../MEMORY_BUDGET.md).
 
 ## Memory budget implementation (2026-07-22)
 
@@ -37,7 +37,7 @@ private p95 / fill% / wall).
 
 Phase 0–5 scaffolding: `URenderBackendFactory::BindOnce`, `IUChunkMesher` /
 `IUMeshGpuStore` / `IUChunkCull`, `EditMeshRemeshPolicy`, MDI store + vertex-pool
-free-list, GPU mesher/light/fluid wrappers (parity). See [`GPU_PIPELINE.md`](GPU_PIPELINE.md).
+free-list, GPU mesher/light/fluid wrappers (parity). See [`GPU_PIPELINE.md`](../../GPU_PIPELINE.md).
 Unit gates: `edit_mesh_remesh_policy_test`, `render_backend_factory_test`,
 `mesh_gpu_store_mdi_test`.
 

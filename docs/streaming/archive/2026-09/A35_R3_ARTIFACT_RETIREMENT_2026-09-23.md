@@ -1,7 +1,7 @@
 # A35 R3 — ArtifactManifest retirement status
 
 Date: 2026-09-23  
-Parent: [A30_V3_P3_P6.md](A30_V3_P3_P6.md), [A34_CONFORMANCE](A34_CONFORMANCE_2026-09-23.md)
+Parent: [A30_V3_P3_P6.md](../../A30_V3_P3_P6.md), [A34_CONFORMANCE](A34_CONFORMANCE_2026-09-23.md)
 
 ## Decision
 

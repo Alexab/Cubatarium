@@ -3,7 +3,7 @@
 Date: 2026-09-21  
 Commits: `eca9289c` FaceDebt+PreferKick; `83a7b8dd` hitch C  
 SoT manual: `perf_20260921-101105_14028.jsonl`  
-Gates: [SYSRESET_OPERATOR_AF_GATES.md](SYSRESET_OPERATOR_AF_GATES.md)
+Gates: [SYSRESET_OPERATOR_AF_GATES.md](../../SYSRESET_OPERATOR_AF_GATES.md)
 
 ## AF suite
 

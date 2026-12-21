@@ -1,7 +1,7 @@
 # A42 P4 — Gate 8 notes
 
 Date: 2026-09-24  
-Parent: [A42 conformance](A42_CONFORMANCE_2026-09-24.md), [ADR](ADR_VISUAL_OBLIGATION_SOT_2026-09.md)
+Parent: [A42 conformance](../../A42_CONFORMANCE_2026-09-24.md), [ADR](../../ADR_VISUAL_OBLIGATION_SOT_2026-09.md)
 
 ## Pre-merge status
 

@@ -1,7 +1,7 @@
 # A37 conformance — post AF-matrix remediation (H0–H6)
 
 Date: 2026-09-23  
-Parents: [A36_CONFORMANCE](A36_CONFORMANCE_2026-09-23.md), [A31_REAUDIT](A31_REAUDIT_2026-09-23.md)
+Parents: [A36_CONFORMANCE](A36_CONFORMANCE_2026-09-23.md), [A31_REAUDIT](../../A31_REAUDIT_2026-09-23.md)
 
 ## Code landed (this workstream)
 

@@ -2,7 +2,7 @@
 
 Date: 2026-09-22  
 HEAD base: `a7acc856` (A23 LightConverge)  
-Evidence: [`bin/logs/perf_20260922-155529_8064.jsonl`](../../bin/logs/perf_20260922-155529_8064.jsonl)
+Evidence: [`bin/logs/perf_20260922-155529_8064.jsonl`](../../../../bin/logs/perf_20260922-155529_8064.jsonl)
 
 ## Verdict
 

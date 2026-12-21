@@ -1,7 +1,7 @@
 # A34 / A35 — conformance (realign after A31 drift)
 
 Date: 2026-09-23  
-Parents: [A33_CONFORMANCE](A33_CONFORMANCE_2026-09-23.md), [A31_REAUDIT](A31_REAUDIT_2026-09-23.md)  
+Parents: [A33_CONFORMANCE](A33_CONFORMANCE_2026-09-23.md), [A31_REAUDIT](../../A31_REAUDIT_2026-09-23.md)\
 Plan: realign after drift (R0–R3) — **not** a claim that A32 S0 / A34 cold AF = A31 Gate 8 PASS.
 
 ## Honest Gate 1–9 matrix
@@ -34,7 +34,7 @@ Sessions `perf_20260923-171410` / `170746`: primary class = **GeometryMissing / 
 
 ## Successor
 
-Replace A32 “AF done” successor with realign execution of [remediation_after_a30_open.plan.md](../../.cursor/plans/remediation_after_a30_open.plan.md). See updated [.cursor/plans/remediation_after_a32_open.plan.md](../../.cursor/plans/remediation_after_a32_open.plan.md).
+Replace A32 “AF done” successor with realign execution of [remediation_after_a30_open.plan.md](../../../../.cursor/plans/remediation_after_a30_open.plan.md). See updated [.cursor/plans/remediation_after_a32_open.plan.md](../../../../.cursor/plans/remediation_after_a32_open.plan.md).
 
 ## A30 V3 ArtifactManifest retirement
 

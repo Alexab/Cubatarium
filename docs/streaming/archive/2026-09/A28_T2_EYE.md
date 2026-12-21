@@ -1,7 +1,7 @@
 # A28 T2 — Eye / frame A/B
 
 Date: 2026-09-22  
-Protocol: [`A25_R6_EYE_PROTOCOL.md`](A25_R6_EYE_PROTOCOL.md)
+Protocol: [`A25_R6_EYE_PROTOCOL.md`](../../A25_R6_EYE_PROTOCOL.md)
 
 | Gate | Status |
 |---|---|

@@ -1,6 +1,6 @@
 # Era31 Ocean Autofly Parity Research (supersedes Era30 baseline doc)
 
-See [`ERA31_OCEAN_BASELINE.md`](ERA31_OCEAN_BASELINE.md) for current SoT (`122032`).
+See [`ERA31_OCEAN_BASELINE.md`](../../ERA31_OCEAN_BASELINE.md) for current SoT (`122032`).
 
 SoT manual (Era30): `bin/logs/perf_20260810-104841_30332.jsonl`  
 SoT manual (Era31): `bin/logs/perf_20260810-122032_27372.jsonl`  

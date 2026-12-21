@@ -409,7 +409,7 @@ Log: `bin/logs/perf_20260822-173621_33656.jsonl` (131 spikes). Protocol: cold lo
 
 ### Bisect plan (failing gates)
 
-See [`.cursor/plans/flickerzero_phase_2_bisect.plan.md`](../../.cursor/plans/flickerzero_phase_2_bisect.plan.md) — Phase 2.1 bisect order (B1–B8), kill-switches, per-gate DoD.
+See [`.cursor/plans/flickerzero_phase_2_bisect.plan.md`](../../../../.cursor/plans/flickerzero_phase_2_bisect.plan.md) — Phase 2.1 bisect order (B1–B8), kill-switches, per-gate DoD.
 
 ### Deferred (post-173621)
 
@@ -418,7 +418,7 @@ See [`.cursor/plans/flickerzero_phase_2_bisect.plan.md`](../../.cursor/plans/fli
 
 ### FlickerZero-2.1 — code shipped (bisect fixes)
 
-Commit after `e3efb9d8`. Tracks B1–B7 from [bisect plan](../../.cursor/plans/flickerzero_phase_2_bisect.plan.md):
+Commit after `e3efb9d8`. Tracks B1–B7 from [bisect plan](../../../../.cursor/plans/flickerzero_phase_2_bisect.plan.md):
 
 | Track | Change |
 | --- | --- |

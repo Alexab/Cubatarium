@@ -1,6 +1,6 @@
 # Land manual / autofly parity baseline (2026-08-18)
 
-SoT: [`docs/streaming_cruise_sot.md`](../streaming_cruise_sot.md). Plan: Land cruise stabilization.
+SoT: [`docs/streaming_cruise_sot.md`](../../../streaming_cruise_sot.md). Plan: Land cruise stabilization.
 
 ## Stabilization changes (2026-08-18)
 
@@ -48,7 +48,7 @@ python bin/audit_cruise_sot.py perf_20260818-200928_30372.jsonl
 
 **After enter:** teleport `(-7752, 96, 808)` yaw 90° (match autofly), then:
 
-From [`tools/manual_flight_world164_land.json`](../../tools/manual_flight_world164_land.json):
+From [`tools/manual_flight_world164_land.json`](../../../../tools/manual_flight_world164_land.json):
 
 - 8 s idle on cz=50 after teleport
 - South cz 50→55, eye ~96

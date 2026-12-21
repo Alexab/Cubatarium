@@ -1,7 +1,7 @@
 # A38 conformance — systemic remediation R0–R7
 
 Date: 2026-09-23  
-Parent: [A37_CONFORMANCE](A37_CONFORMANCE_2026-09-23.md), [A31_REAUDIT](A31_REAUDIT_2026-09-23.md)
+Parent: [A37_CONFORMANCE](A37_CONFORMANCE_2026-09-23.md), [A31_REAUDIT](../../A31_REAUDIT_2026-09-23.md)
 
 ## Code landed
 

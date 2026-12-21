@@ -3,7 +3,7 @@
 Date: 2026-09-21  
 Commits: `e305f72f` focus admit+FD ForceDirty; `a168fef7` FaceDebt already-known remesh  
 SoT regress: `perf_20260921-112357_29496.jsonl`  
-Gates: [SYSRESET_OPERATOR_AF_GATES.md](SYSRESET_OPERATOR_AF_GATES.md)
+Gates: [SYSRESET_OPERATOR_AF_GATES.md](../../SYSRESET_OPERATOR_AF_GATES.md)
 
 ## AF suite
 

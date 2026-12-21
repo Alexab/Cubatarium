@@ -32,5 +32,5 @@ Hot-fix: A34 empty-world / stuck MeshWarmup (dark→LightInvalid)
 
 ## Successor
 
-**Superseded by A35 realign:** [A34_CONFORMANCE_2026-09-23.md](A34_CONFORMANCE_2026-09-23.md) + [.cursor/plans/remediation_after_a32_open.plan.md](../../.cursor/plans/remediation_after_a32_open.plan.md) (points back to A30/A31 P0–P7).
+**Superseded by A35 realign:** [A34_CONFORMANCE_2026-09-23.md](A34_CONFORMANCE_2026-09-23.md) + [.cursor/plans/remediation_after_a32_open.plan.md](../../../../.cursor/plans/remediation_after_a32_open.plan.md) (points back to A30/A31 P0–P7).
 Do **not** treat A34 cold opaque_med>0 as A31 Gate 8 PASS.

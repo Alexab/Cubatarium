@@ -2,7 +2,7 @@
 
 Date: 2026-09-23  
 Implementation plan: `.cursor/plans/a31_remediation_impl_9cdcbd77.plan.md`  
-Basis audits: [A31_REAUDIT_2026-09-23.md](A31_REAUDIT_2026-09-23.md), [A30_V3_P3_P6.md](A30_V3_P3_P6.md), [remediation_after_a30_open.plan.md](../../.cursor/plans/remediation_after_a30_open.plan.md).
+Basis audits: [A31_REAUDIT_2026-09-23.md](../../A31_REAUDIT_2026-09-23.md), [A30_V3_P3_P6.md](../../A30_V3_P3_P6.md), [remediation_after_a30_open.plan.md](../../../../.cursor/plans/remediation_after_a30_open.plan.md).
 
 ## Status legend
 
@@ -60,4 +60,4 @@ No SoftDefer owned scan, PreferKick/PromoteRelight nh≤1, MissWitness age heal,
 
 ## Successor
 
-See [.cursor/plans/remediation_after_a31_open.plan.md](../../.cursor/plans/remediation_after_a31_open.plan.md).
+See [.cursor/plans/remediation_after_a31_open.plan.md](../../../../.cursor/plans/remediation_after_a31_open.plan.md).

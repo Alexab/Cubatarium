@@ -1,7 +1,7 @@
 # A36 conformance — A31 Gate matrix after S0–S7 workstream
 
 Date: 2026-09-23  
-Parents: [A34_CONFORMANCE](A34_CONFORMANCE_2026-09-23.md), [A31_REAUDIT](A31_REAUDIT_2026-09-23.md)
+Parents: [A34_CONFORMANCE](A34_CONFORMANCE_2026-09-23.md), [A31_REAUDIT](../../A31_REAUDIT_2026-09-23.md)
 
 ## Gate matrix
 
