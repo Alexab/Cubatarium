@@ -198,9 +198,15 @@ tools/debug_uv_overlays/
 /textures/
 *.log
 
-# Archived creature research runs: bulk generated captures and intermediate exports.
-# Release reports, review inputs and sheets already committed remain tracked.
-# Keep future research in a new run directory; use git add -f for selected new evidence here.
+# Historical binaries can be recovered with the instructions in BUILD_INSTRUCTIONS.md.
+# Store new evidence outside the checkout or through Git LFS.
+/docs/research/**/*.png
+/docs/research/**/*.gif
+/docs/research/**/*.bin
+/docs/research/**/*.gz
+/docs/research/**/*.zip
+
+# Archived creature research runs and intermediate exports.
 /docs/research/creature-aquatic-aerial-pilots-v2/
 /docs/research/creature-aquatic-fish-v2/
 /docs/research/creature-arboreal-v2/
@@ -235,7 +241,7 @@ tools/debug_uv_overlays/
 # Local Windows installer diagnostic output.
 /packaging/windows/installer/stall_log.txt
 
-# Item/inventory native QA scratch; promoted evidence lives in docs/research.
+# Item/inventory native QA scratch.
 /bin/items_acceptance/
 /bin/items_checkout/
 /bin/items_performance/
