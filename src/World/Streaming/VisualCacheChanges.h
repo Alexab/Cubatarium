@@ -21,6 +21,48 @@ inline bool TouchesRing(int x, int z, int focus_x, int focus_z, int radius)
          std::abs(int64_t{z} - focus_z) <= reach;
 }
 
+// A mesh can finish while the ordinary ring scan is on cooldown. Revisit
+// only previous MissingMesh entries inside RD. An entry can change class
+// or leave the unfinished set, but this pass never adds work or consumes
+// queued invalidations for other columns.
+template <class Cache, class Visual, class Classify, class IsUnfinished>
+std::size_t RecheckInnerMissing(Cache &cache, int x, int z, int radius,
+                                Visual missing, Classify classify, IsUnfinished unfinished)
+{
+  if (!cache.valid || cache.focus.x != x || cache.focus.z != z ||
+      cache.radius != radius || radius < 1)
+    return 0;
+  auto &counts = cache.readiness.counts;
+  auto &missing_count = counts[static_cast<std::size_t>(missing)];
+  if (missing_count == 0)
+    return 0;
+  std::size_t checked = 0;
+  for (auto it = cache.unfinished_keys.begin(); it != cache.unfinished_keys.end();)
+  {
+    const auto current = it++;
+    const auto dx = int64_t{static_cast<int32_t>(*current >> 32)} - x;
+    const auto dz = int64_t{static_cast<int32_t>(*current)} - z;
+    if (std::abs(dx) >= radius || std::abs(dz) >= radius)
+      continue;
+    const auto entry = cache.readiness_by_column.find(*current);
+    if (entry == cache.readiness_by_column.end() || entry->second != missing)
+      continue;
+    ++checked;
+    const auto live = classify(static_cast<int>(dx), static_cast<int>(dz));
+    if (live == missing)
+      continue;
+    --missing_count;
+    ++counts[static_cast<std::size_t>(live)];
+    entry->second = live;
+    if (!unfinished(live))
+    {
+      cache.unfinished_keys.erase(current);
+      --cache.count;
+    }
+  }
+  return checked;
+}
+
 // Visit each affected column once, with offsets relative to the cached focus.
 // Saturation means there may be earlier unrecorded changes. Reclassify the
 // existing entries in place, keeping the ring and its storage intact.

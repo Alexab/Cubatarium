@@ -1827,6 +1827,7 @@ private:
   friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
                                   UDesktopPlatformWindow &desktop);
   friend class UWorldStreaming;
+  std::optional<int> RecheckInnerMissingMeshes(glm::ivec3 focus, int radius) const;
   void ResetColumnHistoryWindows();
   friend class UWorldPersistence;
   friend class UChunkEmergeCoordinator;

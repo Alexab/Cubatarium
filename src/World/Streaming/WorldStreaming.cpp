@@ -3265,6 +3265,10 @@ void UWorldStreaming::RefreshStreamingPressure(
     rp.unfinished_sample_cd = 0;
     rp.unfinished_reuse_age = 0;
   }
+  // Publication can finish between two scheduled samples. Keep the held
+  // count and the cached classes in sync without forcing a full ring walk.
+  if (const auto current = world.RecheckInnerMissingMeshes(focus_horiz, focus_radius))
+    rp.last_unfinished_visual = *current;
   // R3.6: do not force every-frame unfinished walk on rim_hole_pressure —
   // heal still sees pressure via admission; scan cadence is diet/telemetry.
   // R4.5.1: under mh∈[1,2] && !underfeet, reuse unfinished 1–2 frames (cadence

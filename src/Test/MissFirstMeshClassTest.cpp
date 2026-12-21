@@ -111,6 +111,7 @@ int main()
       bool valid{true};
       struct { int x{-1}, z{-2}; } focus;
       int radius{5}, count{3};
+      struct { std::array<int, 4> counts{0, 2, 1, 0}; } readiness;
       std::unordered_set<uint64_t> unfinished_keys;
       std::unordered_map<uint64_t, int> readiness_by_column;
     } cache;
@@ -127,6 +128,48 @@ int main()
     Expect(!bands.census_valid, "stale focus cannot certify an empty radius");
     bands.Count(cache, -1, -2, 1, 3);
     Expect(!bands.census_valid, "aggregate must match the census");
+    // Publication during the cruise cooldown. Keep unresolved siblings,
+    // a different kind of work and the preload ring intact.
+    auto held = cache;
+    held.readiness_by_column.emplace(key(-2, -2), 1);
+    held.unfinished_keys.insert(key(-2, -2));
+    ++held.count;
+    ++held.readiness.counts[1];
+    int calls = 0;
+    auto recheck = [&](int fx, int fz, int radius, int corner, int inner)
+    {
+      return cutum::visual_cache::RecheckInnerMissing(
+          held, fx, fz, radius, 1, [&](int dx, int dz)
+          {
+            ++calls;
+            Expect((dx == -4 && dz == -4) || (dx == -1 && dz == 0),
+                   "only inner missing columns are rechecked");
+            return dz == -4 ? corner : inner;
+          }, [](int state) { return state == 1 || state == 2; });
+    };
+    Expect(!recheck(0, -2, 5, 0, 0) && !recheck(-1, -2, 4, 0, 0) && calls == 0,
+           "shifted focus and changed radius cannot consume a stale sample");
+    held.valid = false;
+    Expect(!recheck(-1, -2, 5, 0, 0) && calls == 0, "invalid samples stay invalid");
+    held.valid = true;
+    Expect(recheck(-1, -2, 5, 0, 1) == 2 && calls == 2 && held.count == 3 &&
+               held.readiness.counts == std::array<int, 4>{1, 2, 1, 0} &&
+               held.readiness_by_column.at(key(-5, -6)) == 0 &&
+               !held.unfinished_keys.count(key(-5, -6)),
+           "completed corner leaves both the count and unfinished keys");
+    bands.Count(held, -1, -2, 1, 2);
+    Expect(bands.census_valid && bands.missing_rd == 1 && bands.missing_rd_plus_one == 1,
+           "unresolved inner mesh and outer work are still visible");
+    Expect(recheck(-1, -2, 5, 0, 2) == 1 && held.count == 3 &&
+               held.readiness.counts == std::array<int, 4>{1, 1, 2, 0} &&
+               held.unfinished_keys.count(key(-2, -2)),
+           "a different unfinished reason preserves the repair key");
+    Expect(!recheck(-1, -2, 5, 0, 0) && calls == 3,
+           "no rescans of ready, non-mesh or preload entries");
+    held = cache;
+    Expect(recheck(-1, -2, 5, 3, 0) == 1 && held.count == 2 &&
+               held.readiness.counts == std::array<int, 4>{0, 1, 1, 1},
+           "GPU ownership changes the class without implying a drawable");
     cache.readiness_by_column.erase(key(-5, -6));
     bands.Count(cache, -1, -2, 1, 2);
     Expect(!bands.census_valid, "partial classification is unknown");

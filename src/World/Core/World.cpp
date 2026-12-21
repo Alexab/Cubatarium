@@ -5324,13 +5324,28 @@ int UWorld::CountUnfinishedVisualNear(glm::ivec3 focus_ground_chunk,
   return unfinished;
 }
 
+std::optional<int> UWorld::RecheckInnerMissingMeshes(glm::ivec3 focus, int radius) const
+{
+  auto &cache = UnfinishedVisualCache;
+  const auto checked = visual_cache::RecheckInnerMissing(
+      cache, focus.x, focus.z, radius, FocusColumnVisualClass::MissingMesh,
+      [&](int dx, int dz) { return ClassifyFocusColumnVisual(*this, focus, dx, dz); },
+      IsUnfinishedFocusColumnVisual);
+  if (!checked)
+    return std::nullopt;
+  ++cache.prep_calls_n;
+  ++cache.prep_incremental_n;
+  return cache.count;
+}
+
 FocusRingVisualCensus UWorld::GetFocusRingVisualCensus() const
 {
   FocusRingVisualCensus census = UnfinishedVisualCache.readiness;
   // The periodic trace only sees census refreshes. Record the live state
   // of inner misses when the cached sample is consumed, including frames
   // that reuse it. This probe must never refresh or repair the cache.
-  if (TraceMeshOwners() && MeshService && census.Get(FocusColumnVisualClass::MissingMesh))
+  if (StreamingFrameEpoch && TraceMeshOwners() && MeshService &&
+      census.Get(FocusColumnVisualClass::MissingMesh))
   {
     const auto &cache = UnfinishedVisualCache;
     const auto focus = UChunkManager::WorldToChunk(GetPreferredLoadFocusBlock());
