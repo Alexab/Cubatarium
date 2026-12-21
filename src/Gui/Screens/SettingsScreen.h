@@ -93,6 +93,10 @@ private:
   std::array<UGuiLabel *, PlayerBindings::Bindings.size()> BindingLabels{};
   UGuiLabel *HotbarCountLabel{nullptr};
   UGuiLabel *HotbarCountValueLabel{nullptr};
+  UGuiLabel *LanguageLabel{nullptr};
+  UGuiButton *LanguageButton{nullptr};
+  UiLanguage SelectedLanguage{UiLanguage::English};
+  std::string RenderDistanceLabel(float value) const;
   UGuiLabel *UiScaleLabel{nullptr};
   UGuiLabel *UiScaleValueLabel{nullptr};
   UGuiSlider *UiScaleSlider{nullptr};

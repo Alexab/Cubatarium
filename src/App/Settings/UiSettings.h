@@ -6,6 +6,12 @@
 namespace cutum
 {
 
+enum class UiLanguage : unsigned char
+{
+  English,
+  Russian,
+};
+
 enum class ControlScheme
 {
   Classic,
@@ -59,6 +65,7 @@ struct UiSettings
   /// crosshair block (block_inspect.jsonl; Ctrl is also sprint), and F8
   /// weather / G world generation work in survival too (always in creative).
   bool DebugTools{false};
+  UiLanguage Language{UiLanguage::English};
 };
 
 ControlScheme ControlSchemeFromString(const std::string &value);

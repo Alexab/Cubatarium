@@ -262,6 +262,8 @@ void UApplication::Startup(const std::string &configPath)
     CubatariumLogError("App", "GuiContext init failed (shaders/GUI)");
     return;
   }
+  if (!GuiContext->SetLanguage(Ui.Language))
+    CubatariumLogInfo("App", "Russian glyphs unavailable, using English");
   if (Window)
   {
 #ifndef __ANDROID__

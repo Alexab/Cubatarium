@@ -55,8 +55,8 @@ void UWorldProgressScreen::Build(UGuiContext &ctx)
   card->SetStackLayout(kStackSpacingDesign, kStackPaddingDesign);
   card->SetDrawBackground(true);
 
-  auto title = std::make_unique<UGuiLabel>(&ctx.GetTheme(), TitleForKind(
-                                                              WorldOperationKind::Load));
+  auto title = std::make_unique<UGuiLabel>(&ctx.GetTheme(), Tr(TitleForKind(
+                           WorldOperationKind::Load)));
   title->SetTextAlign(GuiTextAlign::Center);
   auto *title_label = title.get();
   card->AddChild(std::move(title));
@@ -79,11 +79,11 @@ void UWorldProgressScreen::Build(UGuiContext &ctx)
   auto *progress_bar = bar.get();
   card->AddChild(std::move(bar));
 
-  auto retry = std::make_unique<UGuiButton>(&ctx.GetTheme(), "Retry save");
+  auto retry = std::make_unique<UGuiButton>(&ctx.GetTheme(), Tr("Retry save"));
   retry->SetVisible(false);
   auto *retry_button = retry.get();
   card->AddChild(std::move(retry));
-  auto back = std::make_unique<UGuiButton>(&ctx.GetTheme(), "Back to menu");
+  auto back = std::make_unique<UGuiButton>(&ctx.GetTheme(), Tr("Back to menu"));
   back->SetVisible(false);
   auto *back_button = back.get();
   card->AddChild(std::move(back));
@@ -251,8 +251,8 @@ void UWorldProgressScreen::ApplySnapshot(const ProgressSnapshot &snapshot)
   FailureMessage = failed ? snapshot.errorMessage : std::string{};
   if (TitleLabel)
   {
-    TitleLabel->SetText(load_failed ? "World could not be opened"
-                         : failed ? "Save failed" : TitleForKind(snapshot.kind));
+    TitleLabel->SetText(load_failed ? Tr("World could not be opened")
+                         : failed ? Tr("Save failed") : Tr(TitleForKind(snapshot.kind)));
   }
   if (PhaseLabel)
   {
@@ -261,7 +261,7 @@ void UWorldProgressScreen::ApplySnapshot(const ProgressSnapshot &snapshot)
   if (SubstageLabel)
   {
     // Structured counters from the snapshot - no message-string parsing.
-    SubstageLabel->SetText(load_failed ? " " : failed ? "Your changes are still in memory."
+    SubstageLabel->SetText(load_failed ? " " : failed ? Tr("Your changes are still in memory.")
                            : snapshot.subTotal > 0
                                ? std::to_string(std::max(0, snapshot.subDone)) +
                                      "/" + std::to_string(snapshot.subTotal)
@@ -299,7 +299,7 @@ void UWorldProgressScreen::SetFailureActions(std::function<void()> retry,
   }
   if (choose_folder && !ChooseFolderButton)
   {
-    auto button = std::make_unique<UGuiButton>(&Context->GetTheme(), "Choose save folder");
+    auto button = std::make_unique<UGuiButton>(&Context->GetTheme(), Tr("Choose save folder"));
     auto *alias = button.get();
     Root->GetChildren().front()->AddChild(std::move(button));
     ChooseFolderButton = alias;
@@ -312,7 +312,7 @@ void UWorldProgressScreen::SetFailureActions(std::function<void()> retry,
   if (quarantine_terrain && !QuarantineButton)
   {
     auto button = std::make_unique<UGuiButton>(&Context->GetTheme(),
-                                               "Quarantine damaged area and save");
+                                               Tr("Quarantine damaged area and save"));
     auto *alias = button.get();
     Root->GetChildren().front()->AddChild(std::move(button));
     QuarantineButton = alias;

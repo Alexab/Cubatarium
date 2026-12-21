@@ -1,4 +1,5 @@
 #include "App/Input/PlayerBindings.h"
+#include "Gui/Core/UiText.h"
 #include "Game/Survival/PlayerMovementSafety.h"
 #include "Render/Camera/CameraLookSettings.h"
 #include <iostream>
@@ -18,6 +19,24 @@ int main()
     }
   };
   UiSettings ui;
+  check(ui.Language == UiLanguage::English, "English remains the default");
+  for (const auto &label : UiText::Labels)
+  {
+    const std::string_view en(label.english), ru(label.russian);
+    check(!en.empty() && !ru.empty() && en != ru &&
+              UiText::Translate(UiLanguage::English, label.english) == en &&
+              UiText::Translate(UiLanguage::Russian, label.english) == ru,
+          "both language columns are complete");
+    for (const auto &other : UiText::Labels)
+      check(&label == &other || en != other.english, "unique translation key");
+  }
+  for (const auto &binding : PlayerBindings::Bindings)
+    check(std::string_view(UiText::Translate(UiLanguage::Russian, binding.label)) !=
+              binding.label,
+          "each configurable action has a Russian name");
+  check(std::string_view(UiText::Translate(UiLanguage::Russian, "unlisted")) ==
+            "unlisted",
+        "unknown labels fall back to their original text");
   check(!PlayerBindings::Validate(ui), "default key map");
   ui.DropKey = "R";
   check(PlayerBindings::Validate(ui), "case-insensitive duplicate key");

@@ -3,6 +3,7 @@
 #include "Gui/Core/GuiInputRouter.h"
 #include "Gui/Core/GuiRenderer.h"
 #include "Gui/Core/GuiScale.h"
+#include "Gui/Core/UiText.h"
 #include "Gui/Core/GuiScreenBase.h"
 #include "Gui/Widgets/GuiWidget.h"
 #include "Render/Engine/ShaderManager.h"
@@ -30,6 +31,7 @@ bool UGuiContext::Initialize(std::shared_ptr<UShaderManager> shaderManager,
   Theme = DefaultGuiTheme();
   BaseTheme = Theme;
   UiScale = 1.f;
+  Language = UiLanguage::English;
   Metrics = MakeGuiMetrics(UiScale, Theme);
   Renderer = std::move(renderer);
   InputRouter = std::move(router);
@@ -49,6 +51,7 @@ void UGuiContext::Shutdown()
     ActiveScreen.reset();
   }
   Renderer.reset();
+  Language = UiLanguage::English;
 }
 
 void UGuiContext::UnbindScreenInput()
@@ -244,6 +247,21 @@ void UGuiContext::ClearInputState()
   {
     InputRouter->ClearInteractionState();
   }
+}
+
+bool UGuiContext::SetLanguage(UiLanguage language)
+{
+  if (language == UiLanguage::Russian &&
+      (!Renderer || !Renderer->TextRenderer ||
+       !Renderer->TextRenderer->EnsureRussianGlyphs()))
+    return false;
+  Language = language;
+  return true;
+}
+
+const char *UGuiContext::Tr(const char *label) const
+{
+  return UiText::Translate(Language, label);
 }
 
 void UGuiContext::ApplyUiScale(float scale)

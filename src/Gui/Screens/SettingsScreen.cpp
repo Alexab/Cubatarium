@@ -28,13 +28,6 @@ namespace cutum
 namespace
 {
 
-std::string RenderDistanceLabel(float value)
-{
-  const auto chunks = std::lround(value);
-  return "Render distance: " + std::to_string(chunks) +
-         (chunks == 1 ? " chunk" : " chunks");
-}
-
 GuiGridSpec BuildTwoColumnSpec(const GuiMetrics &metrics, int width)
 {
   GuiGridSpec spec;
@@ -51,6 +44,15 @@ GuiGridSpec BuildTwoColumnSpec(const GuiMetrics &metrics, int width)
 USettingsScreen::USettingsScreen(IUGuiMenuHost *host) : Host(host) {}
 
 USettingsScreen::~USettingsScreen() = default;
+
+std::string USettingsScreen::RenderDistanceLabel(float value) const
+{
+  const auto chunks = std::lround(value);
+  std::string label = Tr("Render distance: ") + std::to_string(chunks);
+  if (!Context || Context->GetLanguage() == UiLanguage::English)
+    label += chunks == 1 ? " chunk" : " chunks";
+  return label;
+}
 
 void USettingsScreen::OnSave()
 {
@@ -127,7 +129,7 @@ void USettingsScreen::OnSave()
     app.Ui.*PlayerBindings::Bindings[i].key = BindingInputs[i]->GetText();
   if (const char *error = PlayerBindings::Validate(app.Ui))
   {
-    BindingHelp->SetText(error);
+    BindingHelp->SetText(Tr(error));
     ShowTab(4);
     return;
   }
@@ -186,6 +188,13 @@ void USettingsScreen::OnSave()
   {
     proc.AsyncRelight = AsyncRelightBox->IsChecked();
   }
+  if (Context && !Context->SetLanguage(SelectedLanguage))
+  {
+    LanguageButton->SetLabel(Tr("Russian font unavailable"));
+    ShowTab(0);
+    return;
+  }
+  app.Ui.Language = SelectedLanguage;
   Host->SaveAppAndTemplateSettings(app, proc);
   Host->ReturnToMainMenu();
 }
@@ -213,13 +222,13 @@ void USettingsScreen::BuildKeyBindings(UGuiPanel &app, const GuiTheme &theme,
     app.AddChild(std::move(v));
   };
   auto help = std::make_unique<UGuiLabel>(
-      &theme, "Keys (letters, punctuation or grave)");
+      &theme, Tr("Keys (letters, punctuation or grave)"));
   BindingHelp = help.get();
   app.AddChild(std::move(help));
   for (size_t i = 0; i < BindingInputs.size(); ++i)
   {
     const auto &action = PlayerBindings::Bindings[i];
-    binding(action.label, ui.*action.key, BindingLabels[i], BindingInputs[i]);
+    binding(Tr(action.label), ui.*action.key, BindingLabels[i], BindingInputs[i]);
   }
 }
 
@@ -257,7 +266,7 @@ void USettingsScreen::Build(UGuiContext &ctx)
       std::min(theme.DialogDefaultWidth, ViewportW - theme.DialogMargin);
   const int winH =
       std::min(theme.DialogDefaultHeight, ViewportH - theme.DialogMargin);
-  auto window = std::make_unique<UGuiWindow>(&theme, "Settings");
+  auto window = std::make_unique<UGuiWindow>(&theme, Tr("Settings"));
   Window = window.get();
   window->SetBounds(
       {(ViewportW - winW) / 2, (ViewportH - winH) / 2, winW, winH});
@@ -266,13 +275,29 @@ void USettingsScreen::Build(UGuiContext &ctx)
   DialogFrame = frame.get();
   frame->SetScrollbarMode(GuiScrollbarMode::Auto);
   frame->CreateTabBar(
-      {"Application", "Audio", "World defaults", "Resource packs", "Controls"},
+      {Tr("Application"), Tr("Audio"), Tr("World defaults"), Tr("Resource packs"), Tr("Controls")},
       [this](int tab) { ShowTab(tab); });
 
   UGuiPanel &app = frame->AddScrollPage();
   AppPanel = &app;
 
-  auto uiScaleLbl = std::make_unique<UGuiLabel>(&theme, "Interface scale:");
+  SelectedLanguage = ctx.GetLanguage();
+  auto languageLabel = std::make_unique<UGuiLabel>(&theme, Tr("Language"));
+  LanguageLabel = languageLabel.get();
+  app.AddChild(std::move(languageLabel));
+  auto language = std::make_unique<UGuiButton>(
+      &theme, SelectedLanguage == UiLanguage::Russian ? Tr("Russian (RU)") : "English");
+  LanguageButton = language.get();
+  language->SetOnClick([this]()
+  {
+    SelectedLanguage = SelectedLanguage == UiLanguage::English
+                           ? UiLanguage::Russian : UiLanguage::English;
+    LanguageButton->SetLabel(SelectedLanguage == UiLanguage::Russian
+                                 ? Tr("Russian (RU)") : "English");
+  });
+  app.AddChild(std::move(language));
+
+  auto uiScaleLbl = std::make_unique<UGuiLabel>(&theme, Tr("Interface scale:"));
   UiScaleLabel = uiScaleLbl.get();
   app.AddChild(std::move(uiScaleLbl));
   auto uiScaleValue = std::make_unique<UGuiLabel>(
@@ -311,7 +336,7 @@ void USettingsScreen::Build(UGuiContext &ctx)
   UiScaleSlider = uiScaleSlider.get();
   app.AddChild(std::move(uiScaleSlider));
 
-  auto defaultUserLbl = std::make_unique<UGuiLabel>(&theme, "Default user:");
+  auto defaultUserLbl = std::make_unique<UGuiLabel>(&theme, Tr("Default user:"));
   DefaultUserLabel = defaultUserLbl.get();
   app.AddChild(std::move(defaultUserLbl));
   auto userIn = std::make_unique<UGuiTextInput>(&theme);
@@ -319,7 +344,7 @@ void USettingsScreen::Build(UGuiContext &ctx)
   userIn->SetText(appSnap.DefaultUser);
   app.AddChild(std::move(userIn));
   auto defaultWorldLbl =
-      std::make_unique<UGuiLabel>(&theme, "Default world folder:");
+      std::make_unique<UGuiLabel>(&theme, Tr("Default world folder:"));
   DefaultWorldLabel = defaultWorldLbl.get();
   app.AddChild(std::move(defaultWorldLbl));
   auto worldIn = std::make_unique<UGuiTextInput>(&theme);
@@ -338,31 +363,31 @@ void USettingsScreen::Build(UGuiContext &ctx)
                               { RenderDistLabel->SetText(RenderDistanceLabel(value)); });
   app.AddChild(std::move(renderDistLbl));
   app.AddChild(std::move(distance));
-  auto stream = std::make_unique<UGuiCheckbox>(&theme, "Streaming enabled");
+  auto stream = std::make_unique<UGuiCheckbox>(&theme, Tr("Streaming enabled"));
   StreamingBox = stream.get();
   stream->SetChecked(appSnap.StreamingEnabled);
   app.AddChild(std::move(stream));
-  auto step = std::make_unique<UGuiCheckbox>(&theme, "Step up");
+  auto step = std::make_unique<UGuiCheckbox>(&theme, Tr("Step up"));
   StepUpBox = step.get();
   step->SetChecked(appSnap.StepUpEnabled);
   app.AddChild(std::move(step));
-  auto foliage = std::make_unique<UGuiCheckbox>(&theme, "Foliage climb");
+  auto foliage = std::make_unique<UGuiCheckbox>(&theme, Tr("Foliage climb"));
   FoliageClimbBox = foliage.get();
   foliage->SetChecked(appSnap.FoliageClimbEnabled);
   app.AddChild(std::move(foliage));
-  auto hud = std::make_unique<UGuiCheckbox>(&theme, "Legacy HUD");
+  auto hud = std::make_unique<UGuiCheckbox>(&theme, Tr("Legacy HUD"));
   LegacyHudBox = hud.get();
   hud->SetChecked(appSnap.Ui.LegacyHud);
   app.AddChild(std::move(hud));
-  auto perf = std::make_unique<UGuiCheckbox>(&theme, "Show debug overlay");
+  auto perf = std::make_unique<UGuiCheckbox>(&theme, Tr("Show debug overlay"));
   ShowPerformanceBox = perf.get();
   perf->SetChecked(appSnap.Ui.ShowPerformance);
   app.AddChild(std::move(perf));
-  auto names = std::make_unique<UGuiCheckbox>(&theme, "Show creature names");
+  auto names = std::make_unique<UGuiCheckbox>(&theme, Tr("Show creature names"));
   CreatureNamesBox = names.get();
   names->SetChecked(appSnap.Render.CreatureNameLabels);
   app.AddChild(std::move(names));
-  auto hotbarLbl = std::make_unique<UGuiLabel>(&theme, "Hotbar count:");
+  auto hotbarLbl = std::make_unique<UGuiLabel>(&theme, Tr("Hotbar count:"));
   HotbarCountLabel = hotbarLbl.get();
   app.AddChild(std::move(hotbarLbl));
   auto hotbarValue =
@@ -396,12 +421,12 @@ void USettingsScreen::Build(UGuiContext &ctx)
   app.AddChild(std::move(hotbarPlus));
 
   auto controlSchemeLbl =
-      std::make_unique<UGuiLabel>(&theme, "Control scheme:");
+      std::make_unique<UGuiLabel>(&theme, Tr("Control scheme:"));
   ControlSchemeLabel = controlSchemeLbl.get();
   app.AddChild(std::move(controlSchemeLbl));
   auto profileBtn = std::make_unique<UGuiButton>(
       &theme, SelectedControlScheme == ControlScheme::Cubatarium ? "Cubatarium"
-                                                                 : "Classic");
+                                                                 : Tr("Classic"));
   profileBtn->SetOnClick(
       [this]()
       {
@@ -412,18 +437,18 @@ void USettingsScreen::Build(UGuiContext &ctx)
         {
           ControlSchemeButton->SetLabel(
               SelectedControlScheme == ControlScheme::Cubatarium ? "Cubatarium"
-                                                                 : "Classic");
+                                                                 : Tr("Classic"));
         }
       });
   ControlSchemeButton = profileBtn.get();
   app.AddChild(std::move(profileBtn));
 
   auto graphicsQualityLbl =
-      std::make_unique<UGuiLabel>(&theme, "Graphics quality:");
+      std::make_unique<UGuiLabel>(&theme, Tr("Graphics quality:"));
   GraphicsQualityLabel = graphicsQualityLbl.get();
   app.AddChild(std::move(graphicsQualityLbl));
   auto graphicsQualityBtn = std::make_unique<UGuiButton>(
-      &theme, GraphicsQualityProfile::DisplayName(SelectedGraphicsQuality));
+      &theme, Tr(GraphicsQualityProfile::DisplayName(SelectedGraphicsQuality)));
   graphicsQualityBtn->SetOnClick(
       [this]()
       {
@@ -432,18 +457,18 @@ void USettingsScreen::Build(UGuiContext &ctx)
         if (GraphicsQualityButton)
         {
           GraphicsQualityButton->SetLabel(
-              GraphicsQualityProfile::DisplayName(SelectedGraphicsQuality));
+              Tr(GraphicsQualityProfile::DisplayName(SelectedGraphicsQuality)));
         }
       });
   GraphicsQualityButton = graphicsQualityBtn.get();
   app.AddChild(std::move(graphicsQualityBtn));
 
-  auto lightingLbl = std::make_unique<UGuiLabel>(&theme, "Lighting:");
+  auto lightingLbl = std::make_unique<UGuiLabel>(&theme, Tr("Lighting:"));
   LightingModeLabel = lightingLbl.get();
   app.AddChild(std::move(lightingLbl));
   auto lightingBtn = std::make_unique<UGuiButton>(
       &theme,
-      GraphicsQualityProfile::LightingDisplayName(SelectedLightingMode));
+      Tr(GraphicsQualityProfile::LightingDisplayName(SelectedLightingMode)));
   lightingBtn->SetOnClick(
       [this]()
       {
@@ -452,8 +477,8 @@ void USettingsScreen::Build(UGuiContext &ctx)
         if (LightingModeButton)
         {
           LightingModeButton->SetLabel(
-              GraphicsQualityProfile::LightingDisplayName(
-                  SelectedLightingMode));
+              Tr(GraphicsQualityProfile::LightingDisplayName(
+                  SelectedLightingMode)));
         }
         if (AsyncRelightBox)
         {
@@ -468,13 +493,13 @@ void USettingsScreen::Build(UGuiContext &ctx)
   LightingModeButton = lightingBtn.get();
   app.AddChild(std::move(lightingBtn));
 
-  auto asyncMesh = std::make_unique<UGuiCheckbox>(&theme, "Async meshing");
+  auto asyncMesh = std::make_unique<UGuiCheckbox>(&theme, Tr("Async meshing"));
   asyncMesh->SetChecked(appSnap.Render.AsyncMeshing);
   AsyncMeshingBox = asyncMesh.get();
   app.AddChild(std::move(asyncMesh));
 
   auto asyncRelight =
-      std::make_unique<UGuiCheckbox>(&theme, "Async relight (Full only)");
+      std::make_unique<UGuiCheckbox>(&theme, Tr("Async relight (Full only)"));
   asyncRelight->SetChecked(procSnap.AsyncRelight &&
                            SelectedLightingMode == LightingMode::Full);
   asyncRelight->SetEnabled(SelectedLightingMode == LightingMode::Full);
@@ -483,7 +508,7 @@ void USettingsScreen::Build(UGuiContext &ctx)
 
 #if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
   auto androidGpuBox =
-      std::make_unique<UGuiCheckbox>(&theme, "GPU render (restart world)");
+      std::make_unique<UGuiCheckbox>(&theme, Tr("GPU render (restart world)"));
   androidGpuBox->SetChecked(SelectedAndroidGpuEnabled);
   androidGpuBox->SetOnChanged([this](bool checked)
                               { SelectedAndroidGpuEnabled = checked; });
@@ -494,7 +519,7 @@ void USettingsScreen::Build(UGuiContext &ctx)
   UGuiPanel &audioPage = frame->AddScrollPage();
   AudioPanel = &audioPage;
 
-  auto audioEnabled = std::make_unique<UGuiCheckbox>(&theme, "Enable audio");
+  auto audioEnabled = std::make_unique<UGuiCheckbox>(&theme, Tr("Enable audio"));
   audioEnabled->SetChecked(AudioTab.Enabled);
   AudioEnabledBox = audioEnabled.get();
   audioPage.AddChild(std::move(audioEnabled));
@@ -561,11 +586,11 @@ void USettingsScreen::Build(UGuiContext &ctx)
     AudioSliders[row] = slider.get();
     audioPage.AddChild(std::move(slider));
   };
-  addVolumeSlider("Master volume:", 0, &AudioSettings::Master);
-  addVolumeSlider("Music volume:", 1, &AudioSettings::Music);
-  addVolumeSlider("Ambient volume:", 2, &AudioSettings::Ambient);
-  addVolumeSlider("Effects volume:", 3, &AudioSettings::Sfx);
-  addVolumeSlider("UI volume:", 4, &AudioSettings::Ui);
+  addVolumeSlider(Tr("Master volume:"), 0, &AudioSettings::Master);
+  addVolumeSlider(Tr("Music volume:"), 1, &AudioSettings::Music);
+  addVolumeSlider(Tr("Ambient volume:"), 2, &AudioSettings::Ambient);
+  addVolumeSlider(Tr("Effects volume:"), 3, &AudioSettings::Sfx);
+  addVolumeSlider(Tr("UI volume:"), 4, &AudioSettings::Ui);
 
   UGuiPanel &world = frame->AddScrollPage();
   WorldPanel = &world;
@@ -622,9 +647,9 @@ void USettingsScreen::Build(UGuiContext &ctx)
   };
   auto percent = [](float v)
   { return std::to_string(static_cast<int>(std::lround(v * 100))) + "%"; };
-  auto degrees = [](float v)
-  { return std::to_string(static_cast<int>(std::lround(v))) + " deg"; };
-  addValueSlider("Mouse sensitivity:", percent(MouseSensitivity),
+  auto degrees = [this](float v)
+  { return std::to_string(static_cast<int>(std::lround(v))) + Tr(" deg"); };
+  addValueSlider(Tr("Mouse sensitivity:"), percent(MouseSensitivity),
                  CameraLook::kMinSensitivityScale,
                  CameraLook::kMaxSensitivityScale, 0.05f, MouseSensitivity,
                  SensitivityLabel, SensitivityValueLabel, SensitivitySlider);
@@ -635,7 +660,7 @@ void USettingsScreen::Build(UGuiContext &ctx)
         if (SensitivityValueLabel)
           SensitivityValueLabel->SetText(percent(value));
       });
-  addValueSlider("Field of view:", degrees(FovDegrees),
+  addValueSlider(Tr("Field of view:"), degrees(FovDegrees),
                  CameraLook::kMinFovDegrees, CameraLook::kMaxFovDegrees, 1.0f,
                  FovDegrees, FovLabel, FovValueLabel, FovSlider);
   FovSlider->SetOnValueChanged(
@@ -645,21 +670,21 @@ void USettingsScreen::Build(UGuiContext &ctx)
         if (FovValueLabel)
           FovValueLabel->SetText(degrees(value));
       });
-  auto invertY = std::make_unique<UGuiCheckbox>(&theme, "Invert mouse Y");
+  auto invertY = std::make_unique<UGuiCheckbox>(&theme, Tr("Invert mouse Y"));
   invertY->SetChecked(appSnap.Ui.InvertMouseY);
   InvertYBox = invertY.get();
   controls.AddChild(std::move(invertY));
   auto rawMouse =
-      std::make_unique<UGuiCheckbox>(&theme, "Raw mouse input (no acceleration)");
+      std::make_unique<UGuiCheckbox>(&theme, Tr("Raw mouse input (no acceleration)"));
   rawMouse->SetChecked(appSnap.Ui.RawMouseInput);
   RawMouseBox = rawMouse.get();
   controls.AddChild(std::move(rawMouse));
-  auto fall = std::make_unique<UGuiCheckbox>(&theme, "Fall damage in Survival");
+  auto fall = std::make_unique<UGuiCheckbox>(&theme, Tr("Fall damage in Survival"));
   fall->SetChecked(appSnap.Ui.FallDamage);
   FallDamageBox = fall.get();
   controls.AddChild(std::move(fall));
   auto sneak = std::make_unique<UGuiCheckbox>(
-      &theme, "Stay on ledges while crouching in Survival");
+      &theme, Tr("Stay on ledges while crouching in Survival"));
   sneak->SetChecked(appSnap.Ui.SneakEdgeProtection);
   SneakEdgeBox = sneak.get();
   controls.AddChild(std::move(sneak));
@@ -668,10 +693,10 @@ void USettingsScreen::Build(UGuiContext &ctx)
       4, [this](const GuiRect &area) { return MeasureControlsPageHeight(area); },
       [this](const GuiRect &area) { LayoutControlsPage(area); });
 
-  auto saveBtn = std::make_unique<UGuiButton>(&theme, "Save");
+  auto saveBtn = std::make_unique<UGuiButton>(&theme, Tr("Save"));
   saveBtn->SetOnClick([this]() { OnSave(); });
   frame->AddFooterButton(std::move(saveBtn));
-  auto cancelBtn = std::make_unique<UGuiButton>(&theme, "Cancel");
+  auto cancelBtn = std::make_unique<UGuiButton>(&theme, Tr("Cancel"));
   cancelBtn->SetOnClick(
       [this]()
       {
@@ -773,6 +798,7 @@ USettingsScreen::BuildAppGridItems(const GuiGridSpec &spec) const
     ++row;
   }
 
+  addLabeledField(LanguageLabel, LanguageButton);
   addLabeledField(DefaultUserLabel, DefaultUserInput);
   addLabeledField(DefaultWorldLabel, DefaultWorldInput);
   addLabeledField(RenderDistLabel, RenderDistSlider);

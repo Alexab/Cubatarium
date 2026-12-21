@@ -13,6 +13,11 @@ namespace cutum
 
 void ReadLegacyUiSettings(const nlohmann::json &ui, UiSettings &out)
 {
+  const auto language = ui.find("language");
+  out.Language = language != ui.end() && language->is_string() &&
+                         (*language == "ru" || *language == "RU")
+                     ? UiLanguage::Russian
+                     : UiLanguage::English;
   out.LegacyHud = ui.value("legacy_hud", false);
   out.ShowPerformance = ui.value("show_performance", false);
   out.PerfLogIntervalSec =
@@ -74,6 +79,7 @@ void ReadLegacyUiSettings(const nlohmann::json &ui, UiSettings &out)
 
 void WriteLegacyUiSettings(nlohmann::json &ui, const UiSettings &settings)
 {
+  ui["language"] = settings.Language == UiLanguage::Russian ? "ru" : "en";
   ui["legacy_hud"] = settings.LegacyHud;
   ui["show_performance"] = settings.ShowPerformance;
   ui["perf_log_interval_sec"] = settings.PerfLogIntervalSec;

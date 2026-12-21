@@ -569,8 +569,8 @@ void UInGameHudScreen::UpdateTooltips()
       {
         const bool survival =
             Session->GetWorldGameMode() == WorldGameMode::Survival;
-        positionTip(survival ? "Survival — gather, craft, manage vitals"
-                             : "Creative — unlimited blocks, fly, no vitals",
+        positionTip(survival ? Tr("Survival - gather, craft, manage vitals")
+                             : Tr("Creative - unlimited blocks, fly, no vitals"),
                     PointerX, PointerY);
         return;
       }
@@ -700,7 +700,7 @@ void UInGameHudScreen::UpdateModeBadge()
     return;
   }
   const bool survival = Session->GetWorldGameMode() == WorldGameMode::Survival;
-  ModeBadge->SetText(survival ? "Survival" : "Creative");
+  ModeBadge->SetText(survival ? Tr("Survival") : Tr("Creative"));
   ModeBadge->SetVisible(true);
   if (CarryHint)
   {
@@ -712,13 +712,13 @@ void UInGameHudScreen::UpdateModeBadge()
     {
       if (actor->CarryHandCount)
         text = std::to_string(actor->CarryHandCount) +
-               " hand(s) occupied | Charge " +
+               Tr(" hand(s) occupied | Charge ") +
                std::to_string(int(actor->ThrowCharge * 100)) + "% | " +
-               GrabHintKey + ": place | Hold " + ThrowHintKey +
-               ": throw | Esc: cancel";
+               GrabHintKey + Tr(": place | Hold ") + ThrowHintKey +
+               Tr(": throw | Esc: cancel");
       else if (actor->BowCharge > 0)
-        text = "Bow charge " + std::to_string(int(actor->BowCharge * 100)) +
-               "% | Release right mouse to fire";
+        text = Tr("Bow charge ") + std::to_string(int(actor->BowCharge * 100)) +
+               Tr("% | Release right mouse to fire");
       else if (const auto id = [&]() -> std::optional<CreatureId>
                {
                  // Same aim ray and grab reach as the grab key itself.
@@ -735,9 +735,9 @@ void UInGameHudScreen::UpdateModeBadge()
               profile,
               StatusEffectSystem::GetEffectiveAttributes(*actor).strength,
               actor->GetCollisionSize().y);
-          text = hands ? (GrabHintKey + ": grab " + target->GetTypeId() + " (" +
-                          std::to_string(hands) + " hands)")
-                       : "Target is too heavy or too large";
+          text = hands ? (GrabHintKey + Tr(": grab ") + target->GetTypeId() + " (" +
+                          std::to_string(hands) + Tr(" hands)"))
+                       : Tr("Target is too heavy or too large");
         }
     }
     if (text.empty())
@@ -918,19 +918,19 @@ void UInGameHudScreen::UpdateVitalBars()
     DamageFlashSeconds = .4f;
   LastHealth = vitals->health;
   const bool hurt = DamageFlashSeconds > 0.f;
-  HealthLabel->SetValue(hurt ? "Hit! HP" : "HP", vitals->health, vitals->maxHealth,
+  HealthLabel->SetValue(hurt ? Tr("Hit! HP") : Tr("HP"), vitals->health, vitals->maxHealth,
                         hurt ? glm::vec3(.87f, .08f, .08f)
                              : glm::vec3(.57f, .13f, .15f));
-  SatietyLabel->SetValue("Food", vitals->satiety, vitals->maxSatiety,
+  SatietyLabel->SetValue(Tr("Food"), vitals->satiety, vitals->maxSatiety,
                          {.36f, .40f, .10f});
-  ThirstLabel->SetValue("Water", vitals->thirst, vitals->maxThirst,
+  ThirstLabel->SetValue(Tr("Water"), vitals->thirst, vitals->maxThirst,
                         {.08f, .32f, .55f});
-  FatigueLabel->SetValue("Fatigue", vitals->fatigue, vitals->maxFatigue,
+  FatigueLabel->SetValue(Tr("Fatigue"), vitals->fatigue, vitals->maxFatigue,
                          {.48f, .29f, .08f});
   const auto world = Session->GetWorld();
   const auto *actor = world ? world->GetControlledCreature() : nullptr;
   if (actor && actor->GetLocomotionFacts().headSubmerged)
-    BreathLabel->SetValue("Breath", vitals->breath, vitals->maxBreath,
+    BreathLabel->SetValue(Tr("Breath"), vitals->breath, vitals->maxBreath,
                           {.06f, .40f, .43f});
   else
     BreathLabel->SetVisible(false);

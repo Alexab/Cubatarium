@@ -29,14 +29,14 @@ namespace cutum
 namespace
 {
 
-std::string FormatPackList(const std::vector<std::string> &packs)
+std::string FormatPackList(const std::vector<std::string> &packs, const UGuiContext *ctx)
 {
   if (packs.empty())
   {
-    return "Resource packs: (defaults)";
+    return ctx ? ctx->Tr("Resource packs: (defaults)") : "Resource packs: (defaults)";
   }
   std::ostringstream oss;
-  oss << "Resource packs: ";
+  oss << (ctx ? ctx->Tr("Resource packs: ") : "Resource packs: ");
   for (size_t i = 0; i < packs.size(); ++i)
   {
     if (i > 0)
@@ -48,7 +48,8 @@ std::string FormatPackList(const std::vector<std::string> &packs)
   return oss.str();
 }
 
-void UpdatePackSubtitle(IUGuiMenuHost *host, UGuiLabel *label, int index)
+void UpdatePackSubtitle(IUGuiMenuHost *host, UGuiLabel *label, int index,
+                        const UGuiContext *ctx)
 {
   if (!host || !label || index < 0)
   {
@@ -59,7 +60,7 @@ void UpdatePackSubtitle(IUGuiMenuHost *host, UGuiLabel *label, int index)
   {
     return;
   }
-  label->SetText(FormatPackList(host->PeekWorldResourcePacks(names[index])));
+  label->SetText(FormatPackList(host->PeekWorldResourcePacks(names[index]), ctx));
 }
 
 } // namespace
@@ -75,7 +76,7 @@ void LoadWorldMenuAction::operator()()const {owner->LoadSelectedWorld(worldName)
 
 void ULoadWorldScreen::Selection::operator()(int index) const
 {
-  UpdatePackSubtitle(owner->Host, owner->PackSubtitle, index);
+  UpdatePackSubtitle(owner->Host, owner->PackSubtitle, index, owner->GetContext());
 }
 
 void ULoadWorldScreen::Cancel::operator()() const
@@ -184,7 +185,7 @@ void ULoadWorldScreen::Build(UGuiContext &ctx)
 
   const int winH = std::min(400, ViewportH - 40);
 
-  auto window = std::make_unique<UGuiWindow>(&theme, "Load World");
+  auto window = std::make_unique<UGuiWindow>(&theme, Tr("Load World"));
 
   Window = window.get();
 
@@ -218,13 +219,13 @@ void ULoadWorldScreen::Build(UGuiContext &ctx)
   bodyPanel->AddChild(std::move(packSubtitle));
   if (Host && !worlds.empty())
   {
-    UpdatePackSubtitle(Host, PackSubtitle, 0);
+    UpdatePackSubtitle(Host, PackSubtitle, 0, &ctx);
   }
   List->SetOnSelectionChanged(Selection{this});
 
   frame->SetFixedBody(std::move(bodyPanel));
 
-  auto empty = std::make_unique<UGuiLabel>(&theme, "No saved worlds.");
+  auto empty = std::make_unique<UGuiLabel>(&theme, Tr("No saved worlds."));
 
   EmptyLabel = empty.get();
 
@@ -232,7 +233,7 @@ void ULoadWorldScreen::Build(UGuiContext &ctx)
 
   window->AddChild(std::move(empty));
 
-  auto loadBtn = std::make_unique<UGuiButton>(&theme, "Load");
+  auto loadBtn = std::make_unique<UGuiButton>(&theme, Tr("Load"));
 
   LoadBtn = loadBtn.get();
 
@@ -240,7 +241,7 @@ void ULoadWorldScreen::Build(UGuiContext &ctx)
   loadBtn->SetOnClick(Load{this});
   frame->AddFooterButton(std::move(loadBtn));
 
-  frame->AddFooterButton(std::make_unique<UGuiButton>(&theme, "Cancel")).SetOnClick(Cancel{this});
+  frame->AddFooterButton(std::make_unique<UGuiButton>(&theme, Tr("Cancel"))).SetOnClick(Cancel{this});
 
   window->AddChild(std::move(frame));
 

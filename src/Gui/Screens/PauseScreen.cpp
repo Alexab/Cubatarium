@@ -29,13 +29,13 @@ void UPauseScreen::Build(UGuiContext &ctx)
   panel->SetVisible(Visible);
   panel->ReserveChildren(4);
 
-  auto title = std::make_unique<UGuiLabel>(theme, "Paused");
-  auto resume = std::make_unique<UGuiButton>(theme, "Resume");
+  auto title = std::make_unique<UGuiLabel>(theme, Tr("Paused"));
+  auto resume = std::make_unique<UGuiButton>(theme, Tr("Resume"));
   resume->SetOnClick(ButtonAction<&UApplication::ResumeFromPause>{&Application});
-  auto settings = std::make_unique<UGuiButton>(theme, "Settings");
+  auto settings = std::make_unique<UGuiButton>(theme, Tr("Settings"));
   settings->SetOnClick(
       ButtonAction<&UApplication::OpenSettingsFromPause>{&Application});
-  auto quit = std::make_unique<UGuiButton>(theme, "Save and Quit to Menu");
+  auto quit = std::make_unique<UGuiButton>(theme, Tr("Save and Quit to Menu"));
   quit->SetOnClick(ButtonAction<&UApplication::SaveAndQuitFromPause>{&Application});
 
   Title = static_cast<UGuiLabel *>(panel->AddChild(std::move(title)));
@@ -61,6 +61,13 @@ void UPauseScreen::OnMetricsChanged(const GuiMetrics &metrics)
 
 void UPauseScreen::SetVisible(bool visible)
 {
+  if (visible && Title)
+  {
+    Title->SetText(Tr("Paused"));
+    ResumeBtn->SetLabel(Tr("Resume"));
+    SettingsBtn->SetLabel(Tr("Settings"));
+    QuitBtn->SetLabel(Tr("Save and Quit to Menu"));
+  }
   Visible = visible;
   if (Root)
   {

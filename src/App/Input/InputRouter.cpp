@@ -271,7 +271,7 @@ bool UInputRouter::RouteKey(UApplication &app, int key, int action, int mods)
       {
         if (app.Geometry)
           app.Geometry->ShowTransientMessage(
-              "Free cursor | Alt to resume mouse look", 2.5f);
+              app.GetGui().Tr("Free cursor | Alt to resume mouse look"), 2.5f);
         if (auto *wm = GetWindowManager(app.Window))
         {
           wm->ResetGameplayMouseCapture();

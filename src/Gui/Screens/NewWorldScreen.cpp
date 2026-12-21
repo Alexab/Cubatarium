@@ -276,7 +276,7 @@ void UNewWorldScreen::Build(UGuiContext &ctx)
   backdrop->SetBounds({0, 0, ViewportW, ViewportH});
 
   const auto [winW, winH] = NewWorldWindowSize(theme, ViewportW, ViewportH);
-  auto window = std::make_unique<UGuiWindow>(&theme, "New World");
+  auto window = std::make_unique<UGuiWindow>(&theme, Tr("New World"));
   Window = window.get();
   window->SetBounds(
       {(ViewportW - winW) / 2, (ViewportH - winH) / 2, winW, winH});
@@ -297,12 +297,12 @@ void UNewWorldScreen::Build(UGuiContext &ctx)
   // Basic / Advanced switch at the very top of the window.
   auto tabs = std::make_unique<UGuiTabBar>(&theme);
   MainTabs = tabs.get();
-  tabs->SetTabs({"Basic", "Advanced"});
+  tabs->SetTabs({Tr("Basic"), Tr("Advanced")});
   tabs->SetActiveTab(ActiveTab);
   tabs->SetOnTabChanged(GuiOwnerAction{this, +[](UNewWorldScreen *self, int tab) { self->SetActiveTab(tab); }});
   body->AddChild(std::move(tabs));
 
-  auto viewSection = std::make_unique<UGuiLabel>(&theme, "View:");
+  auto viewSection = std::make_unique<UGuiLabel>(&theme, Tr("View:"));
   ViewSectionLabel = viewSection.get();
   body->AddChild(std::move(viewSection));
   auto viewPanel = std::make_unique<UGuiPanel>(&theme);
@@ -314,30 +314,29 @@ void UNewWorldScreen::Build(UGuiContext &ctx)
   ViewForm->BuildInto(*viewPanel);
   body->AddChild(std::move(viewPanel));
 
-  auto modeSection = std::make_unique<UGuiLabel>(&theme, "Game mode:");
+  auto modeSection = std::make_unique<UGuiLabel>(&theme, Tr("Game mode:"));
   GameModeSectionLabel = modeSection.get();
   body->AddChild(std::move(modeSection));
   auto modeList = std::make_unique<UGuiListView>(&theme);
   GameModeList = modeList.get();
-  GameModeList->SetItems({"Creative", "Survival"});
+  GameModeList->SetItems({Tr("Creative"), Tr("Survival")});
   GameModeList->SetSelectedIndex(0);
   GameModeList->SetVisibleRowCount(2);
   body->AddChild(std::move(modeList));
 
   auto modeDesc = std::make_unique<UGuiLabel>(
-      &theme, "Unlimited blocks, fly, no vitals drain.\n"
-              "Build freely from the creative palette.");
+      &theme, Tr("Unlimited blocks, fly, no vitals drain.\nBuild freely from the creative palette."));
   modeDesc->SetUseSecondaryColor(true);
   GameModeDescLabel = modeDesc.get();
   body->AddChild(std::move(modeDesc));
 
-  auto difficultySection = std::make_unique<UGuiLabel>(&theme, "Difficulty:");
+  auto difficultySection = std::make_unique<UGuiLabel>(&theme, Tr("Difficulty:"));
   DifficultySectionLabel = difficultySection.get();
   body->AddChild(std::move(difficultySection));
   auto difficultyList = std::make_unique<UGuiListView>(&theme);
   DifficultyList = difficultyList.get();
   DifficultyList->SetItems(
-      {"Peaceful", "Easy", "Normal", "Hard", "Hardcore"});
+      {Tr("Peaceful"), Tr("Easy"), Tr("Normal"), Tr("Hard"), Tr("Hardcore")});
   DifficultyList->SetSelectedIndex(2);
   DifficultyList->SetVisibleRowCount(5);
   body->AddChild(std::move(difficultyList));
@@ -350,7 +349,7 @@ void UNewWorldScreen::Build(UGuiContext &ctx)
   WorldForm->BuildInto(*body);
   WorldForm->SetActiveTab(ActiveTab);
 
-  auto packSection = std::make_unique<UGuiLabel>(&theme, "Resource packs:");
+  auto packSection = std::make_unique<UGuiLabel>(&theme, Tr("Resource packs:"));
   PackSectionLabel = packSection.get();
   body->AddChild(std::move(packSection));
   auto packPanel = std::make_unique<UGuiPanel>(&theme);
@@ -369,9 +368,9 @@ void UNewWorldScreen::Build(UGuiContext &ctx)
   scroll->Content().AddChild(std::move(body));
   frame->SetFixedBody(std::move(scroll));
 
-  frame->AddFooterButton(std::make_unique<UGuiButton>(&theme, "Create"))
+  frame->AddFooterButton(std::make_unique<UGuiButton>(&theme, Tr("Create")))
       .SetOnClick(GuiOwnerAction{this, +[](UNewWorldScreen *self) { self->OnCreate(); }});
-  frame->AddFooterButton(std::make_unique<UGuiButton>(&theme, "Cancel"))
+  frame->AddFooterButton(std::make_unique<UGuiButton>(&theme, Tr("Cancel")))
       .SetOnClick(
           GuiOwnerAction{this, +[](UNewWorldScreen *self) { if (self->Host) self->Host->ReturnToMainMenu(); }});
 
@@ -404,10 +403,8 @@ void UNewWorldScreen::Update(double /*dt*/)
   if (GameModeDescLabel)
   {
     GameModeDescLabel->SetText(
-        survival ? "Gather resources, craft, manage hunger and health.\n"
-                   "Blocks and items are limited — dig and loot to survive."
-                 : "Unlimited blocks, fly, no vitals drain.\n"
-                   "Build freely from the creative palette.");
+        survival ? Tr("Gather resources, craft, manage hunger and health.\nBlocks and items are limited - dig and loot to survive.")
+                 : Tr("Unlimited blocks, fly, no vitals drain.\nBuild freely from the creative palette."));
   }
   ApplyTabVisibility();
   if (survival != DifficultyVisibleCached)
