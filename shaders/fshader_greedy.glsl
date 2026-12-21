@@ -736,6 +736,28 @@ void recordProbeFragment(vec3 surface, uint lightCode) {
 }
 #endif
 
+// A smooth coordinate can land a few ULPs inside the solid behind the
+// visible face. End the volume walk on the actual plane without shortening
+// the ray or relaxing the rejection of a real blocked cell.
+highp vec3 fluidRayEndpoint(highp vec3 point)
+{
+#ifdef CUBA_GREEDY_SURFACE_POINT
+    // Indexed faces may include a lowered fluid top.
+    int axis = int(vGreedySourcePlane.x);
+    if (axis >= 0 && axis < 3)
+        point[axis] = vGreedySourcePlane.y;
+#else
+    // Packed quads are half-centred. Their normal coordinate is identical
+    // at all vertices, so the flat cell reconstructs it exactly.
+    if (vFaceIndex >= 0 && vFaceIndex < 6) {
+        int axis = (vFaceIndex == 1 || vFaceIndex == 3) ? 0
+                 : (vFaceIndex >= 4 ? 1 : 2);
+        point[axis] = vInstanceCell[axis] - 0.5;
+    }
+#endif
+    return point;
+}
+
 // For P's depth rows (a,b), (c,d), eye distance is (b - ndc*d) /
 // (a - ndc*c). Compare the difference in blocks without subtracting two
 // large distances. Both denominators have the same sign for our lenses.
@@ -971,8 +993,8 @@ void main()
     bool mediumComplete = false;
     bool mediumPagePending = false;
     if (uFluidMediumPathMode != 0) {
-        mediumComplete = traceFluidMedium(uCameraPos, fragmentWorldPos, mediumWet, mediumDry,
-                                          mediumFull, mediumKind, mediumStartsWet,
+        mediumComplete = traceFluidMedium(uCameraPos, fluidRayEndpoint(fragmentWorldPos),
+                                          mediumWet, mediumDry, mediumFull, mediumKind, mediumStartsWet,
                                           mediumVisits, mediumSignature, mediumPagePending);
         if (mediumComplete && mediumWet > 0.0 &&
             (vFaceIndex != kCrossFaceIndex || mediumStartsWet)) {
