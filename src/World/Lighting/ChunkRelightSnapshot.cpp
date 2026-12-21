@@ -626,15 +626,23 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
       const uint64_t full_height = (int64_t(high.y) - low.y + 1) * CHUNK_SIZE;
       const uint64_t depth = (int64_t(high.z) - low.z + 1) * CHUNK_SIZE;
       constexpr uint64_t max_cells = 1u << 20;
-      if (width > max_cells || full_height > max_cells || depth > max_cells ||
-          width * full_height > max_cells || width * full_height * depth > max_cells)
+      const uint64_t max_height = max_cells / width / depth;
+      const bool gpu_admitted = full_height <= max_height;
+      if (!gpu_admitted)
+      {
         result.transport_fallback_reason = "snapshot_dense_domain_over_budget";
-      else
+        if (flight_timing::Active && ScopedPhysicsLight::Active())
+          ++flight_timing::Active->physics_light_over_budget;
+      }
+      // Physics can solve sky-only rows on the CPU. A tall edit halo may
+      // exceed the scratch limit even when its active light band fits.
+      // Keep the original full-volume requirement for any GPU dispatch.
+      if (gpu_admitted || (ScopedPhysicsLight::Active() && !has_block_frontier &&
+                           max_height >= CHUNK_SIZE))
       {
         // Direct skylight already followed the full column. From these
         // seeds each transport step costs at least one level in both
         // channels, so no light can cross an entire unseeded section.
-        // Leave the original admission bound and all CPU inputs intact.
         static_assert(CHUNK_SIZE >= kMaxLightLevel);
         int first_seed = high.y, last_seed = low.y;
         for (const auto &[coord, cells] : Light)
@@ -652,7 +660,10 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
           low.y = std::max(low.y, first_seed - 1);
           high.y = std::min(high.y, last_seed + 1);
         }
-        const uint64_t height = (int64_t(high.y) - low.y + 1) * CHUNK_SIZE;
+      }
+      const uint64_t height = (int64_t(high.y) - low.y + 1) * CHUNK_SIZE;
+      if (height <= max_height)
+      {
         const auto in_range = [&](glm::ivec3 coord)
         { return coord.y >= low.y && coord.y <= high.y; };
         LightTransportInput input;
@@ -712,8 +723,9 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
         try
         {
           sky_rows = ScopedPhysicsLight::Active() && TryDenseSkyRows(input, transported);
-          transported_ok = sky_rows || gpu(input, transported, result.transport_work,
-                                           result.transport_fallback_reason);
+          transported_ok = sky_rows ||
+              (gpu_admitted && gpu(input, transported, result.transport_work,
+                                   result.transport_fallback_reason));
         }
         catch (const std::exception &)
         {
@@ -738,7 +750,11 @@ UChunkRelightSnapshot::Compute(const UBlockRegistry &registry,
           result.transport = sky_rows ? RelightComputeResult::Transport::Cpu
                                       : RelightComputeResult::Transport::Gpu;
           if (sky_rows && flight_timing::Active)
+          {
             ++flight_timing::Active->sky_rows;
+            if (!gpu_admitted)
+              ++flight_timing::Active->sky_rows_trimmed;
+          }
           result.transport_fallback_reason.clear();
         }
         else if (result.transport_fallback_reason.empty())

@@ -7,11 +7,13 @@
 #include "Test/OrdinaryNewObservation.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Core/BlockWorld.h"
+#include "World/Diagnostics/FlightFrameTiming.h"
 #include "World/Diagnostics/JobStageTrace.h"
 #include "World/Lighting/ChunkLighting.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "World/Lighting/GpuFullLightingPipeline.h"
 #include "World/Lighting/LightUtil.h"
+#include "World/Lighting/DenseSkyRows.h"
 #include "World/Lighting/PersistedSectionLight.h"
 #include "World/Lighting/RelightInputValidation.h"
 
@@ -538,6 +540,84 @@ static void TestFluidLightInputIdentity()
   std::cout << "fluid_light_input_identity: OK\n";
 }
 
+static void TestTallPhysicsSkylight()
+{
+  using namespace cutum;
+  using Transport = RelightComputeResult::Transport;
+  auto registry = MakeRegistry();
+  UBlockWorld world;
+  world.SetVerticalProfile({-64, 319, 63});
+  world.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+  world.SetFluidDefinitions(registry->GetDefinitions());
+  RelightJobSpec spec;
+  spec.min_world_y = -64;
+  spec.max_world_y = 319;
+  spec.include_known_air_outputs = true;
+
+  // A 3x3 edit footprint plus its halo spans 80 x 176 x 80 cells.
+  // Block direct sun below Y=32, leaving a side-lit opening under a ledge.
+  std::vector<glm::ivec3> targets;
+  for (int z = -1; z <= 1; ++z)
+    for (int x = -1; x <= 1; ++x)
+      for (int y = -4; y <= 5; ++y)
+        targets.emplace_back(x, y, z);
+  for (int z = -32; z < 48; ++z)
+    for (int x = -32; x < 48; ++x)
+      world.SetBlock({x, 32, z}, 8);
+  world.SetBlock({-1, 32, 0}, BLOCK_AIR);
+  world.SetBlock({-1, 33, 0}, 8);
+  world.SetBlock({-2, 32, 0}, BLOCK_AIR);
+  world.SetBlock({-2, 31, 0}, 8);
+  world.SetBlock({0, 49, 0}, 9);
+
+  const auto check = [&](bool expect_rows)
+  {
+    auto snapshot = UChunkRelightSnapshot::CaptureSections(world, spec, targets);
+    const auto reference = snapshot.Compute(*registry);
+    const auto no_gpu = [](const LightTransportInput &, std::vector<uint8_t> &,
+                           GpuLightTransportWork &, std::string &) {
+      Expect(false, "a tall physics volume must not extend GPU admission");
+      return false;
+    };
+    flight_timing::Scope timing(true);
+    const auto manual = snapshot.Compute(*registry, no_gpu);
+    Expect(manual.transport == Transport::CpuFallback &&
+               manual.transport_fallback_reason == "snapshot_dense_domain_over_budget",
+           "manual relight retains the full-volume limit");
+    ScopedPhysicsLight physics;
+    const auto actual = snapshot.Compute(*registry, no_gpu);
+    Expect(reference.inputs_complete && actual.inputs_complete &&
+               actual.chunks.size() == targets.size() && reference.chunks.size() == targets.size() &&
+               ValidateRelightInputs(actual, world, registry->GetDefinitionsCatalogSnapshot(), true) ==
+                   RelightInputValidation::Current,
+           "the full set of outputs and input stamps survives trimming");
+    bool side_lit = false;
+    for (size_t i = 0; i < reference.chunks.size(); ++i)
+    {
+      const auto &a = reference.chunks[i], &b = actual.chunks[i];
+      Expect(a.coord == b.coord && a.light_packed == b.light_packed &&
+                 a.padded_light->cells == b.padded_light->cells,
+             "tall physics relight matches the sparse solver including padding");
+      if (a.coord == glm::ivec3(-1, 1, 0))
+        side_lit = (b.light_packed[UChunk::LocalIndex({15, 14, 0})] & 15) > 0;
+    }
+    Expect(side_lit, "the first dark section receives light from the adjacent opening");
+    Expect(timing.phases.physics_light_over_budget == 1 &&
+               timing.phases.sky_rows_trimmed == size_t(expect_rows) &&
+               timing.phases.sky_rows == size_t(expect_rows),
+           "flight timing counts only the physics attempt and successful row solves");
+    Expect(actual.transport == (expect_rows ? Transport::Cpu : Transport::CpuFallback),
+           "only a bounded sky-only physics band may use dense rows");
+  };
+  world.SetBlock({0, 55, 0}, 50);
+  check(false); // emitter in a narrow light band
+  world.SetBlock({0, 55, 0}, BLOCK_AIR);
+  world.SetBlock({3, 32, 0}, BLOCK_AIR);
+  check(false); // open shaft keeps the entire height active
+  world.SetBlock({3, 32, 0}, 8);
+  check(true);
+}
+
 static void TestSynchronousRelightMemory()
 {
   using namespace cutum;
@@ -1018,6 +1098,7 @@ int main(int argc, char **argv)
     std::cout << "sync_light_contract_test: OK\n";
     return 0;
   }
+  TestTallPhysicsSkylight();
   TestPersistedSectionLight();
   constexpr cutum::BlockId kStone = 8;
   constexpr cutum::BlockId kTorch = 50;

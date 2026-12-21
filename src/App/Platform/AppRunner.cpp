@@ -3600,7 +3600,9 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
              ",io_apply_ms,io_finalize_ms,light_capture_ms,light_apply_ms,light_install_ms"
              ",autosave_ms,swap_ms,certificate_inputs_ms,certificate_outputs_ms,certificate_sections,certificate_hash_hits"
              ",census_calls,census_full,census_incremental,census_hits,census_overflow"
-             ",refresh_unfinished_ms,refresh_pressure_ms,mesh_dirty_ms,mesh_immediate_ms";
+             ",refresh_unfinished_ms,refresh_pressure_ms,mesh_dirty_ms,mesh_immediate_ms"
+             ",physics_light_over_budget,sky_rows_trimmed,physics_light_capture_ms"
+             ",physics_light_compute_ms,physics_light_publish_ms";
       out << '\n';
       for (const auto &f : intervals)
       {
@@ -3631,7 +3633,10 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
             << ',' << f.census_calls << ',' << f.census_full << ',' << f.census_incremental
             << ',' << f.census_hits << ',' << f.census_overflow
             << ',' << f.refresh_unfinished << ',' << f.refresh_pressure
-            << ',' << f.mesh_dirty << ',' << f.mesh_immediate;
+            << ',' << f.mesh_dirty << ',' << f.mesh_immediate
+            << ',' << p.physics_light_over_budget << ',' << p.sky_rows_trimmed
+            << ',' << p.physics_light_capture_ms << ',' << p.physics_light_compute_ms
+            << ',' << p.physics_light_publish_ms;
         out << '\n';
       }
       out.close();

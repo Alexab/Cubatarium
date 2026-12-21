@@ -6,7 +6,9 @@
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
+#include "World/Diagnostics/FlightFrameTiming.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
+#include "World/Lighting/DenseSkyRows.h"
 #include "World/Lighting/LightUtil.h"
 #include "World/Lighting/RelightInputValidation.h"
 #include "World/Lighting/RelightResultInstall.h"
@@ -87,6 +89,11 @@ RelightChunkCoords(UBlockWorld &world, UBlockRegistry &registry,
     TraceRelightStoragePhase("captured");
     auto computed = snapshot.Compute(registry, SyncRelightTransport);
     computed_at = std::chrono::steady_clock::now();
+    if (auto *timing = flight_timing::Active; timing && ScopedPhysicsLight::Active())
+    {
+      timing->physics_light_capture_ms += flight_timing::Milliseconds(captured_at - capture_started);
+      timing->physics_light_compute_ms += flight_timing::Milliseconds(computed_at - captured_at);
+    }
     TraceRelightStoragePhase("computed");
     return computed;
   }();
@@ -105,6 +112,9 @@ RelightChunkCoords(UBlockWorld &world, UBlockRegistry &registry,
         changed.push_back(data.coord);
   world.RecordLightCalculation(result,
                                registry.GetDefinitionsCatalogSnapshot());
+  if (auto *timing = flight_timing::Active; timing && ScopedPhysicsLight::Active())
+    timing->physics_light_publish_ms += flight_timing::Milliseconds(
+        std::chrono::steady_clock::now() - computed_at);
   TraceRelightStoragePhase("installed");
   if (audit)
     CubatariumLogInfo(
