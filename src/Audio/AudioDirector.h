@@ -73,6 +73,8 @@ private:
   void TickHousekeeping(float dt);
   /// Music bus only. An empty context fades music out and leaves ambience.
   void TickMusic(const AudioAmbienceSnapshot &amb, float fadeStep);
+  /// Positional loops of water, lava and fire near the listener.
+  void TickEmitters(const AudioAmbienceSnapshot &amb, void *engine, float dt);
   void ResetHousekeeping();
 
   std::uint32_t ResolveEventSet(const UAudioEvent &event) const;

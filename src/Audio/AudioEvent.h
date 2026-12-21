@@ -50,6 +50,11 @@ enum class AudioEventKind : uint8_t
   BreakItem,
   Drink,
   Torch,
+  Surface,
+  Craft,
+  Throw,
+  ItemLand,
+  ArrowImpact,
 };
 
 /// Loading the sound bank takes a moment. World events from that time are
@@ -124,6 +129,24 @@ enum class AudioRunState : uint8_t
   Crouch = 2,
 };
 
+/// Blocks that sound continuously where they stand.
+enum class AudioEmitterKind : uint8_t
+{
+  None,
+  Water,
+  Lava,
+  Fire,
+};
+
+struct AudioWorldEmitter
+{
+  /// Stable for one place in the world, 0 = unused slot.
+  uint32_t Id{0};
+  AudioEmitterKind Kind{AudioEmitterKind::None};
+  float X{}, Y{}, Z{};
+  float Weight{};
+};
+
 /// World context posted (cheap POD copy) for ambience/music scheduling.
 /// Fixed buffers keep this allocation-free; truncated ids are acceptable —
 /// prefix containment matching still hits the right playlist family.
@@ -143,6 +166,8 @@ struct AudioAmbienceSnapshot
   bool Storm{false};
   /// The listener's head is in a fluid.
   bool Submerged{false};
+  static constexpr unsigned MaxEmitters = 6;
+  AudioWorldEmitter Emitters[MaxEmitters]{};
   char BiomeId[48]{};
   bool InGame{false};
   bool IsNight{false};

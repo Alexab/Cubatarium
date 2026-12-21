@@ -38,6 +38,19 @@ namespace cutum
 {
 namespace
 {
+void PostItemAudio(AudioEventKind kind, const glm::vec3 &position,
+                   float strength, std::uint64_t source)
+{
+  UAudioEvent event;
+  event.Kind = kind;
+  event.X = position.x;
+  event.Y = position.y;
+  event.Z = position.z;
+  event.Strength = strength;
+  event.EntityId = static_cast<std::uint32_t>(source);
+  UAudioApi::Post(event);
+}
+
 nlohmann::json SerializePhysicalBody(const WorldItem &i)
 {
   const auto &e = i.stack;
@@ -837,6 +850,8 @@ bool UWorldItemSystem::Release(UWorld &world, UCreature &actor,
       i.flying = true;
       i.age = 0;
       i.heldTime = 0;
+      if (speed > 0.f)
+        PostItemAudio(AudioEventKind::Throw, i.position, 1.f, actor.GetId());
       actor.CarryHandCount = 0;
       actor.ThrowCharge = 0;
       actor.HumanMotion.actionRemaining = .28f;
@@ -1123,6 +1138,12 @@ void UWorldItemSystem::Step(UWorld &world, float dt)
           InfluenceApplier::ApplyImpact(
               world, i.creatureId, i.throwerId, ImpactDamage(mass, impactSpeed),
               i.position - hit.normal, i.ActionDomain);
+        // Slow contacts are settling. A body hit has its own hurt sound.
+        if (i.arrow)
+          PostItemAudio(AudioEventKind::ArrowImpact, i.position, 1.f, i.id);
+        else if (!creature && !hit.creature && normalSpeed > 1.5f)
+          PostItemAudio(AudioEventKind::ItemLand, i.position,
+                        std::clamp(normalSpeed / 9.f, .25f, 1.f), i.id);
         i.lastContact = hit.creature;
         i.contactCooldown = .25f;
         if (creature || hit.normal.y > .5f)

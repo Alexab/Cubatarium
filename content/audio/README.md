@@ -79,7 +79,7 @@ Never include a player's worlds, logs or personal music in the sound pack.
 `events.tsv` contains time, entity, subject, event kind, material id, set,
 file, bus (0 music, 1 ambience, 2 SFX, 3 UI), relative gain and pitch
 before jitter. Rows with `start`, `level` or `detail` describe the ambient
-mixer. The last row contains `end`, stereo frames, absolute peak,
+mixer, and `emitter` a positional loop. The last row contains `end`, stereo frames, absolute peak,
 queue overflows and capture errors. Check the matching `mix.wav` for
 timbre, perceived transitions and balance. A different PCM hash alone does
 not establish perceptual variety.

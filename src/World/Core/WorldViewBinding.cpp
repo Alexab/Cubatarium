@@ -138,6 +138,8 @@ void EmitCreatureMotionAudio(UWorld &world, UCreature &creature, float dt)
   event.Strength *= event.RunState == 1   ? 1.2f
                    : event.RunState == 2 ? 0.6f
                                          : 1.f;
+  if (*kind == AudioEventKind::Surface)
+    event.Strength *= .45f;
   UAudioApi::Post(event);
 }
 

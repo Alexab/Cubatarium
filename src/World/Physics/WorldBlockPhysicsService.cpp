@@ -330,6 +330,10 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
           note_edit(below, /*immediate=*/false, /*relight=*/false);
           world.PublishBlockPhysicsEvent(below);
           world.PublishNeighborPhysicsEvents(below);
+          if (!UFallingBlockRules::CanFall(
+                  world.GetBlockRegistry(), world.GetBlockWorld(), below,
+                  world.GetProceduralSettings().MinHeight))
+            world.PostBlockLandingAudio(below);
         }
       }
       else if (Budgets.FallingScanRadiusChunks >= 0 && !FallingSystem.ShadowMode &&

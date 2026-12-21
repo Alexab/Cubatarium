@@ -174,7 +174,8 @@ static void CaptureRoute(const fs::path &sounds, const fs::path &dir)
   post(K::CreatureVoice, "", "trout", 8); // Quiet by design.
   pause(540);
   for (auto k : {K::Pickup, K::UiClick, K::Eat, K::Drink, K::Equip, K::Unequip,
-                 K::MeleeSwing, K::MeleeHit, K::RangedShot, K::UiClose})
+                 K::MeleeSwing, K::MeleeHit, K::RangedShot, K::ArrowImpact,
+                 K::ItemLand, K::Craft, K::Surface, K::UiClose})
   {
     post(k);
     pause(570);
@@ -208,6 +209,15 @@ static void CaptureRoute(const fs::path &sounds, const fs::path &dir)
   mix("storm", 1.f, 0, 3400);
   amb.Biomes[0] = {"forest", 1.f};
   mix("clear", 0, 0, 3400);
+  // Walk past a stream and a torch, dive, then come back.
+  amb.Emitters[0] = {11, AudioEmitterKind::Water, 2.f, 0.f, -2.f, 1.f};
+  amb.Emitters[1] = {12, AudioEmitterKind::Fire, -2.f, 1.f, -1.f, .6f};
+  amb.Emitters[2] = {13, AudioEmitterKind::Lava, 0.f, -1.f, 4.f, .8f};
+  mix("clear", 0, 0, 2000);
+  amb.Submerged = true;
+  mix("clear", 0, 0, 1800);
+  amb.Submerged = false;
+  mix("clear", 0, 0, 900);
   UAudioApi::UpdateAmbience({});
   pause(4400);
   audio.Stop();
@@ -393,6 +403,13 @@ static int Run(int argc, char **argv)
       }
       check(actual == std::set<std::string>(d.Files.begin(), d.Files.end()),
             "files " + d.Name);
+      // Let the set finish, otherwise the voice limit refuses the next ones.
+      float pcm[8192];
+      while (bank.CountPlaying())
+        check(ma_engine_read_pcm_frames(
+                  static_cast<ma_engine *>(engine.GetRawEngine()), pcm, 4096,
+                  nullptr) == MA_SUCCESS,
+              "finish " + d.Name);
     }
     std::cout << "Verified actual one-shot sets: " << bank.GetSetCount()
               << '\n';

@@ -53,6 +53,17 @@ static int Run()
   step(K::Flutter);
   f.state = LocomotionState::Glide;
   step({});
+  f = {};
+  s = {};
+  f.inWater = f.inFluid = f.headInWater = f.swimming = true;
+  f.onGround = false;
+  step({});
+  f.headInWater = false;
+  step(K::Surface);
+  f.headInWater = true;
+  step({});
+  f.headInWater = false;
+  step({}); // Bobbing.
   // A hunt with a strike every second: one alert, no idle calls.
   CreatureFootstepAudioState calls;
   int alerts = 0, idle = 0;
@@ -78,6 +89,14 @@ static int Run()
   listen(true, 1.f);
   if (alerts != 1)
     throw std::runtime_error("new hunt");
+  calls = {};
+  int cries = 0;
+  for (int i = 0; i < 600; ++i) // Ten seconds of drowning at 60 Hz.
+    cries += HurtIsAudible(calls, 2.f / 60.f);
+  if (cries < 5 || cries > 7)
+    throw std::runtime_error("drain cries");
+  if (!HurtIsAudible(calls, 1.f) || !HurtIsAudible(calls, 1.f))
+    throw std::runtime_error("every hit cries");
   calls = {};
   listen(false, 90.f, true);
   if (alerts || idle)

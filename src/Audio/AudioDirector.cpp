@@ -56,6 +56,36 @@ struct AmbientBed
   }
 };
 
+// A sounding place in the world. Several share one file, so each streams.
+struct WorldVoice
+{
+  ma_sound Sound{};
+  bool Ready = false;
+  float Target = 0.f, Gain = 0.f;
+  AmbientLevel Level;
+  ~WorldVoice()
+  {
+    if (Ready)
+      ma_sound_uninit(&Sound);
+  }
+};
+
+const char *EmitterSet(AudioEmitterKind kind)
+{
+  switch (kind)
+  {
+  case AudioEmitterKind::Water:
+    return "world.water.loop";
+  case AudioEmitterKind::Lava:
+    return "world.lava.loop";
+  case AudioEmitterKind::Fire:
+    return "world.fire.loop";
+  case AudioEmitterKind::None:
+    break;
+  }
+  return "";
+}
+
 /// Streaming music/loop voices + schedulers; all miniaudio objects stay
 /// in this struct (audio thread only).
 struct UAudioDirector::HousekeepingState
@@ -75,6 +105,7 @@ struct UAudioDirector::HousekeepingState
   std::vector<std::string> Unopenable;
 
   std::map<std::string, AmbientBed> Beds;
+  std::map<std::uint32_t, WorldVoice> Emitters;
   std::map<std::string, std::size_t> LastClip;
   AmbientMix Mix;
   AmbientLevel Water;
@@ -349,7 +380,16 @@ const char *KindFallbackSet(AudioEventKind kind)
   case AudioEventKind::CreatureDeath:
     return "creature.death";
   case AudioEventKind::Splash:
+  case AudioEventKind::Surface:
     return "splash.water";
+  case AudioEventKind::Craft:
+    return "craft.item";
+  case AudioEventKind::Throw:
+    return "melee.swing";
+  case AudioEventKind::ItemLand:
+    return "place.block";
+  case AudioEventKind::ArrowImpact:
+    return "impact.arrow";
   case AudioEventKind::Wade:
     return "water.wade";
   case AudioEventKind::BottomStep:
@@ -952,6 +992,7 @@ void UAudioDirector::TickHousekeeping(float dt)
     }
   }
 
+  TickEmitters(amb, maEngine, dt);
   // The surface closes over the listener's head within a fifth of a second.
   Engine.SetSubmerged(Hk->Water.Advance(
       amb.Valid && amb.InGame && amb.Submerged ? 1.f : 0.f,
@@ -1045,6 +1086,67 @@ void UAudioDirector::TickHousekeeping(float dt)
         detail(Hk->LastDetail, 8.f, Hk->Mix.Weather);
       }
     }
+  }
+}
+
+void UAudioDirector::TickEmitters(const AudioAmbienceSnapshot &amb,
+                                  void *engine, float dt)
+{
+  for (auto &[id, voice] : Hk->Emitters)
+    voice.Target = 0.f;
+  if (amb.Valid && amb.InGame)
+    for (const auto &source : amb.Emitters)
+    {
+      const auto *set = Manifest.FindByName(EmitterSet(source.Kind));
+      if (!source.Id || !set || !set->Loop || set->Files.empty())
+        continue;
+      const auto [it, added] = Hk->Emitters.try_emplace(source.Id);
+      auto &voice = it->second;
+      if (added)
+      {
+        const auto &file = set->Files[source.Id % set->Files.size()];
+        auto *group =
+            static_cast<ma_sound_group *>(Engine.GetRawGroup(set->Bus));
+        voice.Ready =
+            ma_sound_init_from_file(
+                static_cast<ma_engine *>(engine),
+                (SoundsRoot / file).string().c_str(), MA_SOUND_FLAG_STREAM,
+                group, nullptr, &voice.Sound) == MA_SUCCESS;
+        if (voice.Ready)
+        {
+          voice.Gain = set->BaseGain;
+          ma_sound_set_looping(&voice.Sound, MA_TRUE);
+          ma_sound_set_volume(&voice.Sound, 0.f);
+          ma_sound_set_attenuation_model(&voice.Sound,
+                                         ma_attenuation_model_inverse);
+          ma_sound_set_min_distance(&voice.Sound, set->BaseDistance * .5f);
+          ma_sound_set_max_distance(&voice.Sound, USoundBank::kMaxDistance);
+          // Neighbours playing the same file must not add up in phase.
+          ma_sound_set_pitch(&voice.Sound, .94f + .012f * float(source.Id % 11));
+          ma_sound_set_position(&voice.Sound, source.X, source.Y, source.Z);
+          ma_sound_start(&voice.Sound);
+          if (Capture && Capture->Ready)
+            Capture->Trace << NowSec << "\temitter\t" << set->Name << '\t'
+                           << file << '\n';
+        }
+      }
+      // A failed voice stays silent until it leaves the list.
+      voice.Target = source.Weight;
+      if (voice.Ready)
+        ma_sound_set_position(&voice.Sound, source.X, source.Y, source.Z);
+    }
+  // Emitters come and go within the scan radius: fade in half a second.
+  const float step = dt * AmbientLevel::TransitionSeconds / .5f;
+  for (auto it = Hk->Emitters.begin(); it != Hk->Emitters.end();)
+  {
+    auto &voice = it->second;
+    const float level = voice.Level.Advance(voice.Target, step);
+    if (voice.Ready)
+      ma_sound_set_volume(&voice.Sound, level * voice.Gain);
+    if (level <= 0.f && voice.Target <= 0.f)
+      it = Hk->Emitters.erase(it);
+    else
+      ++it;
   }
 }
 

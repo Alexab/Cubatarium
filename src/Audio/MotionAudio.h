@@ -39,6 +39,18 @@ CreatureCall(CreatureFootstepAudioState &s, std::uint32_t id, bool hunting,
   return AudioEventKind::CreatureVoice;
 }
 
+// Drowning and starvation drain health every frame. A hit cries at once, a
+// drain only each time it has cost a noticeable amount.
+inline bool HurtIsAudible(CreatureFootstepAudioState &s, float damage)
+{
+  constexpr float kHit = .5f, kDrain = 3.f;
+  s.SilentDamage += std::max(0.f, damage);
+  if (damage < kHit && s.SilentDamage < kDrain)
+    return false;
+  s.SilentDamage = 0.f;
+  return true;
+}
+
 // Classify actual motion independently from the camera's animated eye.
 // An unsupported swimmer is never allowed to select a surface step.
 inline std::optional<AudioEventKind>
@@ -48,6 +60,8 @@ MotionSound(const CreatureLocomotionFacts &f, CreatureFootstepAudioState &s,
   using K = AudioEventKind;
   const bool entered = s.Seeded && !s.WasWet && f.inWater;
   s.WasWet = f.inWater;
+  const bool surfaced = s.Seeded && s.WasHeadWet && !f.headInWater && f.inWater;
+  s.WasHeadWet = f.inWater && f.headInWater;
   // The human controller uses swimming physics even with the soles
   // supported. Only a verified solid bottom allows a contact in water.
   const bool bottom = f.inWater && f.onFluidBottom && f.verticalSpeed <= .16f &&
@@ -61,12 +75,19 @@ MotionSound(const CreatureLocomotionFacts &f, CreatureFootstepAudioState &s,
   const int step = ConsumeFootstepAudio(contact, s);
   const bool moving = f.horizontalSpeed >= .05f;
   s.MotionDelay = std::max(0.f, s.MotionDelay - dt);
+  s.SurfaceDelay = std::max(0.f, s.SurfaceDelay - dt);
   if (f.inFluid && !f.inWater)
     return {};
   if (entered)
   {
     s.MotionDelay = .28f;
     return K::Splash;
+  }
+  if (surfaced && !s.SurfaceDelay)
+  {
+    // Bobbing at the surface must not repeat the sound.
+    s.SurfaceDelay = 1.5f;
+    return K::Surface;
   }
   if (f.inWater || f.swimming)
   {

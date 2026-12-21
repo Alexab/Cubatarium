@@ -18,6 +18,7 @@
 #include "App/Platform/Log.h"
 #include "App/Settings/GraphicsQualityProfile.h"
 #include "App/Settings/RenderSettings.h"
+#include "Audio/AudioApi.h"
 #include "Audio/MaterialSoundMap.h"
 #include "Core/Environment.h"
 #include "Core/FrameDeadline.h"
@@ -17049,6 +17050,17 @@ float UWorld::GetBreakProgress() const
 std::optional<glm::ivec3> UWorld::GetBreakSessionBlockPos() const
 {
   return BreakService ? BreakService->GetBlockPos() : std::nullopt;
+}
+
+void UWorld::PostBlockLandingAudio(const glm::ivec3 &blockPos) const
+{
+  UAudioEvent landing;
+  landing.Kind = AudioEventKind::Place;
+  landing.X = static_cast<float>(blockPos.x);
+  landing.Y = static_cast<float>(blockPos.y);
+  landing.Z = static_cast<float>(blockPos.z);
+  landing.MaterialId = ResolveAudioMaterialAt(blockPos);
+  UAudioApi::Post(landing);
 }
 
 std::uint32_t UWorld::ResolveAudioMaterialAt(const glm::ivec3 &blockPos) const

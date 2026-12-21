@@ -121,6 +121,10 @@ cubatarium_add_test(NAME audio_motion_test
         src/Test/MotionAudioTest.cpp
     LIBRARIES glm::glm)
 
+cubatarium_add_test(NAME audio_emitter_scan_test
+    SOURCES
+        src/Test/WorldEmitterScanTest.cpp)
+
 cubatarium_add_test(NAME audio_ambience_test
     SOURCES
         src/Audio/MaterialSoundMap.cpp

@@ -159,7 +159,7 @@ def route(path, sets):
     expected = "ui.open footstep.stone splash.water water.wade water.bottom footstep.stone water.bottom footstep.sand water.swim".split()
     for material in ("stone", "wood", "metal", "glass", "soil", "sand", "snow", "leaf"):
         expected.extend(x + "." + material for x in ("dig", "dug", "place"))
-    expected += "dug.stone break.metal break.wood break.stone break.metal break.cloth footstep.paws footstep.grass footstep.paws footstep.stone voice.wolf.idle footstep.hooves footstep.grass footstep.hooves footstep.stone voice.cow.idle voice.wolf.idle motion.wings motion.bee motion.slither voice.wolf.alert voice.wolf.attack voice.wolf.hurt voice.wolf.death pickup.item ui.click eat.food drink.water equip.armor unequip.armor melee.swing melee.hit ranged.shot ui.close".split()
+    expected += "dug.stone break.metal break.wood break.stone break.metal break.cloth footstep.paws footstep.grass footstep.paws footstep.stone voice.wolf.idle footstep.hooves footstep.grass footstep.hooves footstep.stone voice.cow.idle voice.wolf.idle motion.wings motion.bee motion.slither voice.wolf.alert voice.wolf.attack voice.wolf.hurt voice.wolf.death pickup.item ui.click eat.food drink.water equip.armor unequip.armor melee.swing melee.hit ranged.shot impact.arrow place.block craft.item splash.water ui.close".split()
     require(names == expected, names)
     require(
         all(float(played[i][8]) < 0.3 and float(played[i][9]) < 0.75 for i in [5, 7]),
@@ -172,6 +172,9 @@ def route(path, sets):
     )
     for k in ("rain", "storm", "snow", "deep", "meadow"):
         require("ambient." + k + ".loop" in starts, k)
+    require("ambient.underwater.loop" in starts, "underwater bed")
+    emitters = sorted(r[2] for r in rows if r[1] == "emitter")
+    require(emitters == ["world.fire.loop", "world.lava.loop", "world.water.loop"], emitters)
     levels = [r for r in rows if r[1:3] == ["level", "ambient.forest.loop"]]
     t = float(next(r[0] for r in levels if float(r[3]) == 1)) - float(levels[0][0])
     require(abs(t - 3) < 0.15, t)

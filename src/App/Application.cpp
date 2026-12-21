@@ -2490,6 +2490,63 @@ void UApplication::DrawDragGhost(int width, int height)
   renderer.EndFrame();
 }
 
+void UApplication::StepAudioEmitters(const glm::vec3 &ear)
+{
+  if (AudioEmitterWorld != World.get())
+  {
+    AudioEmitterWorld = World.get();
+    AudioEmitters.Reset();
+  }
+  const UBlockWorld &blocks = World->GetBlockWorld();
+  const UBlockRegistry &registry = World->GetBlockRegistry();
+  const auto cell = WorldPosToBlock(ear);
+  // Most cells repeat the previous block, so names are compared rarely.
+  BlockId last = BLOCK_AIR;
+  AudioEmitterKind lastKind = AudioEmitterKind::None;
+  bool lastFlowing = false;
+  AudioEmitters.Step(
+      cell.x, cell.y, cell.z,
+      [&](int x, int y, int z)
+      {
+        const glm::ivec3 pos(x, y, z);
+        const BlockId id = blocks.GetBlock(pos);
+        if (id == BLOCK_AIR)
+          return AudioEmitterKind::None;
+        if (id != last)
+        {
+          last = id;
+          const std::string &name = registry.GetTypeNameById(id);
+          lastFlowing = name == "mtg_water_flowing" ||
+                        name == "mtg_river_water_flowing";
+          lastKind = name == "water" || lastFlowing
+                         ? AudioEmitterKind::Water
+                     : name == "lava" || name == "mtg_lava_flowing"
+                         ? AudioEmitterKind::Lava
+                     : name == "torch" || name == "fire" ||
+                             name == "furnace_lit"
+                         ? AudioEmitterKind::Fire
+                         : AudioEmitterKind::None;
+        }
+        // Still water is silent. Buried fluid is not heard through the rock.
+        if (lastKind == AudioEmitterKind::Water && !lastFlowing &&
+            blocks.GetFluidState(pos).IsSource())
+          return AudioEmitterKind::None;
+        if (lastKind == AudioEmitterKind::Water ||
+            lastKind == AudioEmitterKind::Lava)
+        {
+          const bool open =
+              blocks.GetBlock(pos + glm::ivec3(0, 1, 0)) == BLOCK_AIR ||
+              blocks.GetBlock(pos + glm::ivec3(1, 0, 0)) == BLOCK_AIR ||
+              blocks.GetBlock(pos - glm::ivec3(1, 0, 0)) == BLOCK_AIR ||
+              blocks.GetBlock(pos + glm::ivec3(0, 0, 1)) == BLOCK_AIR ||
+              blocks.GetBlock(pos - glm::ivec3(0, 0, 1)) == BLOCK_AIR;
+          if (!open)
+            return AudioEmitterKind::None;
+        }
+        return lastKind;
+      });
+}
+
 void UApplication::NotifyFpSwing(FpSwingKind kind)
 {
   if (World)
@@ -3874,6 +3931,10 @@ void UApplication::Update(double dt)
       UAudioApi::UpdateListener(listener);
     }
 
+    if (State == AppState::InGame)
+      if (const auto &camera = World->GetCurrentUserCamera())
+        StepAudioEmitters(camera->GetPosition());
+
     // World context for ambience/music, throttled — biome sampling touches
     // the chunk cache, so 4 Hz is plenty for crossfade-paced scheduling.
     AudioAmbienceCooldown = AudioAmbienceCooldown < 0. ? .25 : AudioAmbienceCooldown + dt;
@@ -3939,6 +4000,8 @@ void UApplication::Update(double dt)
         ambience.Torch = (active && active->Id == "wood_torch") ||
                          (!off.empty && off.Id == "wood_torch");
       }
+      std::copy(AudioEmitters.Get().begin(), AudioEmitters.Get().end(),
+                std::begin(ambience.Emitters));
       ambience.InGame = (State == AppState::InGame);
       ambience.IsNight = World->IsNightTime();
       ambience.Valid = true;

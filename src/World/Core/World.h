@@ -722,6 +722,8 @@ public:
   /// Surface-material id for audio at a block position (0 = unknown); used
   /// by gameplay SFX posts. Read-only, safe from any game-thread site.
   std::uint32_t ResolveAudioMaterialAt(const glm::ivec3 &blockPos) const;
+  /// A falling block came to rest at this cell.
+  void PostBlockLandingAudio(const glm::ivec3 &blockPos) const;
   bool HasBreakSession() const
   {
     return BreakService && BreakService->HasSession();
