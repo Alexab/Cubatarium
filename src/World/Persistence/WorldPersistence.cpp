@@ -4,6 +4,7 @@
 #include "App/SaveFailurePolicy.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Environment.h"
+#include "Core/Jobs/PipelineAdmission.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureInventory.h"
 #include "Creatures/Core/CreaturePersistenceJson.h"
@@ -3663,6 +3664,23 @@ void UWorldPersistence::DrainTerrainColumnRelights(UWorld &world, int max_bg_col
     {
       capture_telem.RelightCaptureStopReason = 7;
       return false;
+    }
+    if (async_bg && GetPendingTerrainColumnRelightCount() != 0)
+    {
+      // Generation and meshing share these slots with relight. Keep the
+      // priority, exact band and boundary marker in the FIFO while full.
+      // The builder still acquires its own slot and handles a racing denial.
+      const auto pool = UPipelineAdmission::Get().ReadReservations();
+      if (pool.work_slots >= pool.work_slot_limit)
+      {
+        const auto front = !PendingTerrainColumnRelightsPriority.empty()
+                               ? PendingTerrainColumnRelightsPriority.front()
+                               : PendingTerrainColumnRelights.front();
+        TraceMeshRelight(&world, RelightMarkers, front / CHUNK_SIZE,
+                         GetPendingTerrainColumnRelightCount(), "wait", "worker_slots");
+        capture_telem.RelightCaptureStopReason = 7;
+        return false;
+      }
     }
     PrioritizeNearestTerrainColumnRelight(
         world, focus_chunk, RelightMissPinMaxHoriz(), /*scan_cap=*/64, async_bg);

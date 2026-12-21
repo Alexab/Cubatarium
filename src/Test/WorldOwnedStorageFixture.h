@@ -1,4 +1,6 @@
 #pragma once
+#include "Core/FrameDeadline.h"
+#include "Core/Jobs/PipelineAdmission.h"
 #include "World/Streaming/ColumnWorldRecordDomain.h"
 #include "World/Streaming/ColumnRecordNodeLayout.h"
 #include "World/Streaming/NearMeshGap.h"
@@ -20,6 +22,73 @@ namespace cutum {
 // Friend fixture uses actual UWorld paths and factory-owned members. No world,
 // generator,callback,lighting or filesystem implementation is replaced.
 struct WorldOwnedStorageProbe {
+  static void CheckRelightWorkerPressure()
+  {
+    auto definitions = MakePipelineStorageDefinitions();
+    UWorld world(nullptr, nullptr);
+    world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+    world.BlockWorld.SetFluidDefinitions(definitions.get());
+    world.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+    world.ProceduralTemplate.MinHeight = -48;
+    world.ProceduralTemplate.MaxHeight = -1;
+    world.ProceduralTemplate.AsyncRelight = true;
+    world.BlockWorld.SetVerticalProfile(world.ProceduralTemplate.GetVerticalProfile());
+    auto render = world.GetRenderSettings();
+    render.Lighting = LightingMode::Full;
+    render.AsyncMeshing = false;
+    render.GpuPackedMeshing = false;
+    world.SetRenderSettings(render);
+    world.SetSpawnPoint({-24, -40, -40});
+    world.BlockWorld.SetBlock({-24, -40, -40}, 8);
+
+    auto &fifo = *world.Persistence;
+    const glm::ivec2 column(-2, -3), key = column * CHUNK_SIZE;
+    fifo.EnqueueBoundaryDependencyRelight(world, key.x, key.y, -48, -33);
+    const auto first_id = world.NextAsyncRelightJobId;
+    const auto capture = [&] {
+      world.AdvanceStreamingFrameEpoch();
+      UFrameDeadline::Get().BeginFrame(5000);
+      fifo.DrainTerrainColumnRelights(world, 1);
+    };
+    {
+      // Occupy the real shared pool without changing its limit. There is
+      // still room in the world request queue and in the relight builder.
+      struct Slots
+      {
+        UPipelineAdmission &pool;
+        size_t held{};
+        ~Slots() { for (size_t i = 0; i < held; ++i) pool.ReleaseWorkSlot(); }
+      } slots{UPipelineAdmission::Get()};
+      const auto limit = slots.pool.ReadReservations().work_slot_limit;
+      while (slots.held < limit && slots.pool.TryAcquireWorkSlot())
+        ++slots.held;
+      if (!slots.held || slots.held != limit || !world.HasAsyncRelightAdmissionRoom())
+        throw std::runtime_error("relight worker pressure control did not isolate the shared limit");
+      for (int tick = 0; tick < 3; ++tick)
+      {
+        capture();
+        const auto info = fifo.GetTerrainColumnRelightQueueInfo(key);
+        if (!info.in_deque || !info.boundary_dependency || !info.y_band_defined ||
+            info.min_world_y != -48 || info.max_world_y != -33 ||
+            fifo.GetPendingTerrainColumnRelightCount() != 1 ||
+            world.NextAsyncRelightJobId != first_id || world.HasPendingAsyncRelightWork())
+          throw std::runtime_error("saturated relight FIFO entries=" +
+              std::to_string(fifo.GetPendingTerrainColumnRelightCount()) + " new jobs=" +
+              std::to_string(world.NextAsyncRelightJobId - first_id));
+      }
+    }
+    capture();
+    if (world.NextAsyncRelightJobId != first_id + 1 ||
+        fifo.GetPendingTerrainColumnRelightCount() != 0 ||
+        !world.WaitForPendingRelightJobsFor(std::chrono::seconds(5)) ||
+        world.GetRelightCompletedSize() != 1)
+      throw std::runtime_error("released worker slot did not run the retained band exactly once");
+    world.DrainAsyncRelightResults(1, false, false);
+    if (!world.HasCurrentColumnLightCoverage(column, -48, -33) ||
+        world.HasPendingAsyncRelightWork())
+      throw std::runtime_error("released worker slot did not settle the retained band");
+  }
+
   static nlohmann::json ColumnLightReconciliation()
   {
     using Json = nlohmann::json;
