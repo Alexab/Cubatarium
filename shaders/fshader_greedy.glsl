@@ -93,7 +93,8 @@ uniform vec3 uUnderwaterFogColors[3];
 uniform sampler2D uOpaqueDepthMap;
 uniform float uOpaqueDepthGuard;
 uniform vec2 uOpaqueDepthScreenSize;
-uniform float uOpaqueDepthBias;
+uniform highp float uOpaqueDepthBias; // blocks along the view axis
+uniform highp vec4 uOpaqueDepthProjection;
 uniform float uDebugTransparentFragmentMarker;
 uniform float uDebugFluidFragmentMarker;
 
@@ -735,6 +736,20 @@ void recordProbeFragment(vec3 surface, uint lightCode) {
 }
 #endif
 
+// For P's depth rows (a,b), (c,d), eye distance is (b - ndc*d) /
+// (a - ndc*c). Compare the difference in blocks without subtracting two
+// large distances. Both denominators have the same sign for our lenses.
+bool behindOpaqueDepth(highp float fragment, highp float opaque)
+{
+    if (fragment <= opaque || opaque >= 1.0)
+        return false;
+    highp vec4 p = uOpaqueDepthProjection;
+    highp float det = p.y * p.z - p.x * p.w;
+    highp float f = p.x - (2.0 * fragment - 1.0) * p.z;
+    highp float o = p.x - (2.0 * opaque - 1.0) * p.z;
+    return 2.0 * (fragment - opaque) * det > uOpaqueDepthBias * f * o;
+}
+
 void main()
 {
 #ifdef CUBA_GREEDY_SURFACE_POINT
@@ -883,8 +898,7 @@ void main()
             uOpaqueDepthScreenSize.x > 0.0) {
             vec2 depthUv = gl_FragCoord.xy / uOpaqueDepthScreenSize;
             float opaqueDepth = texture(uOpaqueDepthMap, depthUv).r;
-            depth_guard_candidate =
-                gl_FragCoord.z > opaqueDepth + uOpaqueDepthBias;
+            depth_guard_candidate = behindOpaqueDepth(gl_FragCoord.z, opaqueDepth);
         }
         if (alpha_cutout_candidate && depth_guard_candidate) {
             FragColor = vec4(1.0, 1.0, 0.0, 1.0); // yellow: both guards
@@ -923,7 +937,7 @@ void main()
         uOpaqueDepthScreenSize.x > 0.0) {
         vec2 depthUv = gl_FragCoord.xy / uOpaqueDepthScreenSize;
         float opaqueDepth = texture(uOpaqueDepthMap, depthUv).r;
-        if (gl_FragCoord.z > opaqueDepth + uOpaqueDepthBias) {
+        if (behindOpaqueDepth(gl_FragCoord.z, opaqueDepth)) {
 #ifdef CUBA_WEST_TRANSPARENT_PACKET
             wtEnd(wtSlot,5u,FragColor);
 #endif

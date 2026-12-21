@@ -56,7 +56,7 @@ void UOpaqueDepthCapture::EnsureSize(int width, int height)
   glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-void UOpaqueDepthCapture::CaptureFromDefaultFramebuffer()
+void UOpaqueDepthCapture::CaptureFromDefaultFramebuffer(const glm::mat4 &projection)
 {
   GLint viewport[4] = {0, 0, 0, 0};
   glGetIntegerv(GL_VIEWPORT, viewport);
@@ -66,6 +66,8 @@ void UOpaqueDepthCapture::CaptureFromDefaultFramebuffer()
   {
     return;
   }
+  // Match the exact lens used to write the captured depth, including isometric views.
+  DepthProjection = {projection[2][2], projection[3][2], projection[2][3], projection[3][3]};
   EnsureSize(width, height);
   glBindTexture(GL_TEXTURE_2D, Texture);
   glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, viewport[0], viewport[1], width,
@@ -104,7 +106,8 @@ void UOpaqueDepthCapture::ApplyShaderUniforms(
   shader->SetVec2("uOpaqueDepthScreenSize",
                   glm::vec2(static_cast<float>(Width),
                             static_cast<float>(Height)));
-  shader->SetFloat("uOpaqueDepthBias", 0.00002f);
+  shader->SetVec4("uOpaqueDepthProjection", DepthProjection);
+  shader->SetFloat("uOpaqueDepthBias", 0.001f); // in blocks, independent of distance
 }
 
 } // namespace cutum

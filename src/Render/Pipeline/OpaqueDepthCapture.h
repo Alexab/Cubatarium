@@ -4,6 +4,7 @@
 #include "Render/GlIncludes.h"
 #include "Render/Pipeline/RenderTextureUnits.h"
 
+#include <glm/glm.hpp>
 #include <memory>
 
 namespace cutum
@@ -18,7 +19,7 @@ public:
       RenderTextureUnitEnum(RenderTextureUnit::OpaqueDepth);
 
   void DestroyGpuResources();
-  void CaptureFromDefaultFramebuffer();
+  void CaptureFromDefaultFramebuffer(const glm::mat4 &projection);
   void Bind() const;
   void ApplyShaderUniforms(const std::shared_ptr<UShaderProgram> &shader,
                            bool enable) const;
@@ -29,6 +30,7 @@ public:
 private:
   void EnsureSize(int width, int height);
 
+  glm::vec4 DepthProjection{0.0f};
   GLuint Texture{0};
   int Width{0};
   int Height{0};

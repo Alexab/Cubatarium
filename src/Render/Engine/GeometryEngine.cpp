@@ -1634,6 +1634,7 @@ void RecordFullTransparentDraw(UWorld &world, const GreedyGpuBatch &gpu,
                            "uDebugFluidFragmentMarker"})
     uniform(name, 1, false);
   uniform("uOpaqueDepthScreenSize", 2, false);
+  uniform("uOpaqueDepthProjection", 4, false);
   uniform("uFogColor", 3, false);
   uniform("uCameraPos", 3, false);
   uniform("mvp_matrix", 16, false);
@@ -6135,7 +6136,7 @@ void UGeometryEngine::DrawCubeGeometry()
     {
       UScopedPhase depth_phase(&depth_ms);
       CUBA_ZONE("Scene.DepthCapture");
-      OpaqueDepthCapture.CaptureFromDefaultFramebuffer();
+      OpaqueDepthCapture.CaptureFromDefaultFramebuffer(camera->GetProjection());
     }
     GLboolean blendWasEnabled;
     glGetBooleanv(GL_BLEND, &blendWasEnabled);

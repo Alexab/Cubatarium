@@ -161,6 +161,7 @@ inline Json Inputs(GLuint p){auto j=Uniforms(p);
       "uEnvLightDebug","uEnvLightDebugMode","uOpaqueDepthGuard","uOpaqueDepthBias","uDebugFluidFragmentMarker","uDebugTransparentFragmentMarker"})j[n]=Uniform(p,n,1);
   for(const char *n:{"uMaterialSeed","uUseSurfaceSectionLightDrawTable","uOpaqueDepthMap","uSurfacePointMode"})j[n]=Uniform(p,n,1,true);
   j["uOpaqueDepthScreenSize"]=Uniform(p,"uOpaqueDepthScreenSize",2);
+  j["uOpaqueDepthProjection"]=Uniform(p,"uOpaqueDepthProjection",4);
   j["uSurfaceViewport"]=Uniform(p,"uSurfaceViewport",4);j["uSurfaceDepthRange"]=Uniform(p,"uSurfaceDepthRange",2);
   j["uSurfaceInverseMvp"]=Uniform(p,"uSurfaceInverseMvp",16);return j;
 }

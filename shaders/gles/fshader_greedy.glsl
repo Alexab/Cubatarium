@@ -65,10 +65,11 @@ uniform sampler2D uFluidIndexMap;
 uniform sampler2D uFluidBottomBlockMap;
 uniform vec3 uUnderwaterFogColors[3];
 
-uniform sampler2D uOpaqueDepthMap;
+uniform highp sampler2D uOpaqueDepthMap;
 uniform float uOpaqueDepthGuard;
 uniform vec2 uOpaqueDepthScreenSize;
-uniform float uOpaqueDepthBias;
+uniform highp float uOpaqueDepthBias; // blocks along the view axis
+uniform highp vec4 uOpaqueDepthProjection;
 uniform float uDebugTransparentFragmentMarker;
 uniform float uDebugFluidFragmentMarker;
 
@@ -469,6 +470,20 @@ float waterSurfaceLight(vec2 planePosition)
                  + crest * 0.12 + grainCrest * 0.06, 0.68, 1.32);
 }
 
+// For P's depth rows (a,b), (c,d), eye distance is (b - ndc*d) /
+// (a - ndc*c). Compare the difference in blocks without subtracting two
+// large distances. Both denominators have the same sign for our lenses.
+bool behindOpaqueDepth(highp float fragment, highp float opaque)
+{
+    if (fragment <= opaque || opaque >= 1.0)
+        return false;
+    highp vec4 p = uOpaqueDepthProjection;
+    highp float det = p.y * p.z - p.x * p.w;
+    highp float f = p.x - (2.0 * fragment - 1.0) * p.z;
+    highp float o = p.x - (2.0 * opaque - 1.0) * p.z;
+    return 2.0 * (fragment - opaque) * det > uOpaqueDepthBias * f * o;
+}
+
 void main()
 {
     vec2 uv;
@@ -573,9 +588,8 @@ void main()
         if (uOpaqueDepthGuard > 0.5 &&
             uOpaqueDepthScreenSize.x > 0.0) {
             vec2 depthUv = gl_FragCoord.xy / uOpaqueDepthScreenSize;
-            float opaqueDepth = texture(uOpaqueDepthMap, depthUv).r;
-            depth_guard_candidate =
-                gl_FragCoord.z > opaqueDepth + uOpaqueDepthBias;
+            highp float opaqueDepth = texture(uOpaqueDepthMap, depthUv).r;
+            depth_guard_candidate = behindOpaqueDepth(gl_FragCoord.z, opaqueDepth);
         }
         if (alpha_cutout_candidate && depth_guard_candidate) {
             FragColor = vec4(1.0, 1.0, 0.0, 1.0);
@@ -600,8 +614,8 @@ void main()
     if (uOpaqueDepthGuard > 0.5 && uGreedyShaderMode != kGreedyModeShellDepth &&
         uOpaqueDepthScreenSize.x > 0.0) {
         vec2 depthUv = gl_FragCoord.xy / uOpaqueDepthScreenSize;
-        float opaqueDepth = texture(uOpaqueDepthMap, depthUv).r;
-        if (gl_FragCoord.z > opaqueDepth + uOpaqueDepthBias) {
+        highp float opaqueDepth = texture(uOpaqueDepthMap, depthUv).r;
+        if (behindOpaqueDepth(gl_FragCoord.z, opaqueDepth)) {
             discard;
         }
     }

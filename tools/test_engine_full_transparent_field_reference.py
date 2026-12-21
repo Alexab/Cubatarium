@@ -96,13 +96,14 @@ class FullTransparentFieldTest(unittest.TestCase):
         groups = {-1: ["opaque"], 0: ["far", "hidden", "near"], 1: ["far", "hidden", "near"], 2: ["far", "hidden", "near"]}
         depths = {"opaque": .98, "near": .92, "far": .96, "hidden": .99}
         alpha = {"opaque": 1., "near": 64 / 255, "far": 128 / 255, "hidden": 64 / 255}
-        self.assertEqual(oracle.color_contributors(groups, alpha, depths, .98), ["far", "near"])
+        projection = [-1.002, -.2002, -1., 0.]
+        self.assertEqual(oracle.color_contributors(groups, alpha, depths, .98, projection), ["far", "near"])
         with self.assertRaisesRegex(ValueError, "far-then-near blend"):
-            oracle.color_contributors({**groups, 2: ["near", "far", "hidden"]}, alpha, depths, .98)
+            oracle.color_contributors({**groups, 2: ["near", "far", "hidden"]}, alpha, depths, .98, projection)
         with self.assertRaisesRegex(ValueError, "hidden opaque rejection"):
-            oracle.color_contributors(groups, alpha, {**depths, "hidden": .97}, .98)
+            oracle.color_contributors(groups, alpha, {**depths, "hidden": .97}, .98, projection)
         with self.assertRaisesRegex(ValueError, "wrong source layer"):
-            oracle.color_contributors(groups, {**alpha, "near": .6}, depths, .98)
+            oracle.color_contributors(groups, {**alpha, "near": .6}, depths, .98, projection)
 
     def test_opaque_unit_alpha_composition_accepts_canonical_window_blend_only(self):
         state = {"depth_func": 0x0201, "blend": True, **oracle.STRAIGHT_ALPHA_BLEND}
@@ -117,7 +118,7 @@ class FullTransparentFieldTest(unittest.TestCase):
     def test_opaque_depth_guard_is_only_active_in_the_two_color_passes(self):
         disabled = {"uOpaqueDepthGuard": 0.}
         enabled = {"uOpaqueDepthGuard": 1., "uOpaqueDepthMap": 5, "uOpaqueDepthScreenSize": [1280, 720],
-                   "uOpaqueDepthBias": .00002}
+                   "uOpaqueDepthBias": .001, "uOpaqueDepthProjection": [-1.002, -.2002, -1., 0.]}
         oracle.verify_depth_guard(disabled, oracle.VIEWPORT, False)
         oracle.verify_depth_guard(enabled, oracle.VIEWPORT, True)
         with self.assertRaisesRegex(ValueError, "guard enable"):
@@ -126,6 +127,24 @@ class FullTransparentFieldTest(unittest.TestCase):
             oracle.verify_depth_guard(disabled, oracle.VIEWPORT, True)
         with self.assertRaisesRegex(ValueError, "guard bias"):
             oracle.verify_depth_guard({**enabled, "uOpaqueDepthBias": .01}, oracle.VIEWPORT, True)
+
+        for broken in (None, [-1., 0., 0., 0.], [1., 0., 0., 1.]):
+            with self.subTest(broken=broken), self.assertRaisesRegex(ValueError, "projection"):
+                oracle.verify_depth_guard({**enabled, "uOpaqueDepthProjection": broken}, oracle.VIEWPORT, True)
+
+    def test_camera_axis_clearance_at_near_and_distant_surfaces(self):
+        for lens in ([-1.0002, -.20002, -1., 0.], [-.002, -1., 0., 1.]):
+            a, b, c, d = lens
+            def window(distance):
+                return .5 * (1. + (b - a * distance) / (d - c * distance))
+            for distance in (1., 8., 128.):
+                opaque = window(distance)
+                for gap in (-1.e-4, 0., .0005, .002, .25):
+                    fragment = window(distance + gap)
+                    with self.subTest(lens=lens, distance=distance, gap=gap):
+                        clearance = oracle.eye_depth(fragment, lens) - oracle.eye_depth(opaque, lens)
+                        self.assertAlmostEqual(clearance, gap, places=8)
+                        self.assertEqual(clearance > oracle.OPAQUE_GUARD_BIAS, gap > .001)
 
     def test_ray_triangle_and_window_identity(self):
         triangle = ((-1., -1., .4), (1., -1., .4), (0., 1., .4))
