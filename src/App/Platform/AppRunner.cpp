@@ -2460,6 +2460,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
     const auto sampleMenuCycle = [&]()
     {
       const auto memory = ReadWindowsMemoryCheckpoint();
+      const auto heap = DescribeWindowsProcessHeap();
       TerrainGpuBufferCensus buffers;
       geometry_engine->InspectTerrainGpuBuffers(buffers);
       InspectWorldPackedBuffers(*world, buffers);
@@ -2487,6 +2488,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
       imageStats.erase("images");
       return nlohmann::json{{"pid", memory.processId},
           {"process", DescribeWindowsProcessCommit(memory.before)},
+          {"process_heap", heap},
           {"gpu", DescribeWindowsGpuMemory(memory.driver)},
           {"buffers", DescribeSelectedGpuBuffers({&buffers})},
           {"images", std::move(imageStats)}, {"chunks", chunks.GetResidentChunkCount()},

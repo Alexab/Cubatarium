@@ -4,6 +4,12 @@
 #include "App/Application.h"
 #include "App/Platform/CursorCapture.h"
 #include "App/Settings/AppState.h"
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 #include "Game/GameSession.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Screens/LoadWorldScreen.h"
@@ -160,6 +166,12 @@ void UScreenNavigator::ReturnToMainMenu()
     Application->GuiContext->ClearInputState();
 #ifndef __ANDROID__
     ReleasePlatformCursorClip();
+#endif
+#ifdef _WIN32
+    // Keep the session resumable, but return unused heap pages from world
+    // loading and streaming once, outside gameplay and menu frames.
+    HEAP_OPTIMIZE_RESOURCES_INFORMATION info{HEAP_OPTIMIZE_RESOURCES_CURRENT_VERSION, 0};
+    HeapSetInformation(GetProcessHeap(), HeapOptimizeResources, &info, sizeof(info));
 #endif
   }
   Application->ConsoleOpen = false;
