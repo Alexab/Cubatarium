@@ -52,3 +52,62 @@ class ShippingConfigTest(unittest.TestCase):
                     path.write_text(json.dumps(config), encoding="utf-8")
                     with self.assertRaisesRegex(ValueError, key):
                         stage.check_stock_config(path)
+
+
+stamp_spec = importlib.util.spec_from_file_location("stamp_setup", stage.OUT.parent / "stamp_setup.py")
+stamp = importlib.util.module_from_spec(stamp_spec)
+stamp_spec.loader.exec_module(stamp)
+
+
+class SetupMetadataTest(unittest.TestCase):
+    def installer(self, path, *, signed=False):
+        import struct
+        header = bytearray(1024)
+        header[:2] = b"MZ"
+        struct.pack_into("<I", header, 60, 128)
+        header[128:132] = b"PE\0\0"
+        struct.pack_into("<H", header, 134, 1)
+        struct.pack_into("<H", header, 148, 240)
+        struct.pack_into("<H", header, 152, 0x20B)
+        struct.pack_into("<2I", header, 152+240+16, 512, 512)
+        if signed:
+            struct.pack_into("<2I", header, 152+112+32, 1024, 8)
+        path.write_bytes(header + b"PK\x03\x04test package\0trailer")
+        return path.read_bytes()
+
+    def test_exact_offset_and_contents(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "setup.exe"
+            original = self.installer(path)
+            def update(staged, data):
+                with staged.open("r+b") as output:
+                    output.seek(512)
+                    output.write(data)
+            with patch.object(stamp, "_write_version", update):
+                stamp.stamp(path, b"version")
+            self.assertEqual(path.read_bytes(), original[:512] + b"version" + original[519:])
+
+    def test_never_moves_payload_or_replaces_signed_setup(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "setup.exe"
+            original = self.installer(path)
+            def grow(staged, data):
+                staged.write_bytes(staged.read_bytes() + bytes(512))
+            with patch.object(stamp, "_write_version", grow), self.assertRaisesRegex(ValueError, "move"):
+                stamp.stamp(path, b"version")
+            self.assertEqual(path.read_bytes(), original)
+            original = self.installer(path, signed=True)
+            with self.assertRaisesRegex(ValueError, "signed"):
+                stamp.stamp(path, b"version")
+            self.assertEqual(path.read_bytes(), original)
+
+    def test_numeric_version(self):
+        import struct
+        raw = stamp.version_info("0.0.5", "Publisher", "Copyright")
+        self.assertIn(struct.pack("<II", 0, 5 << 16), raw)
+        self.assertIn("Publisher\0".encode("utf-16le"), raw)
+        self.assertEqual(struct.unpack_from("<H", raw)[0], len(raw))
+        with self.assertRaises(ValueError):
+            stamp.version_info("1.2.3.65536", "Publisher", "Copyright")

@@ -124,6 +124,22 @@ finally {
 $version = (Select-String -LiteralPath $aipPath -Pattern '^AppVersion=([0-9.]+)$').Matches.Groups[1].Value
 $setup = Get-Item -LiteralPath (Join-Path $installerDir "Cubatarium-$version.exe") -ErrorAction SilentlyContinue
 if ($setup -and $setup.LastWriteTime -ge $buildStarted) {
+    # Actual Installer can leave generic file properties on the outer EXE.
+    # Only update our unsigned installer and verify what Explorer will show.
+    $properties = $setup.VersionInfo
+    if ($properties.CompanyName -cne $versionInfo.CompanyName -or
+        $properties.ProductVersion -cne $version -or
+        $properties.LegalCopyright -cne $versionInfo.LegalCopyright) {
+        & python -B (Join-Path $installerDir 'stamp_setup.py')
+        if ($LASTEXITCODE -ne 0) { throw "Failed to stamp installer metadata" }
+        $setup = Get-Item -LiteralPath $setup.FullName
+        $properties = $setup.VersionInfo
+    }
+    if ($properties.CompanyName -cne $versionInfo.CompanyName -or
+        $properties.ProductVersion -cne $version -or
+        $properties.LegalCopyright -cne $versionInfo.LegalCopyright) {
+        throw "The generated installer metadata does not match the project"
+    }
     $sizeMb = [math]::Round($setup.Length / 1MB, 2)
     Write-Host ">> Setup created: $($setup.FullName) ($sizeMb MB)"
     exit 0
