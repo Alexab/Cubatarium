@@ -9,6 +9,7 @@
 #include "World/Lighting/LightingPipelineFactory.h"
 #include "World/Lighting/FullLightingPipeline.h"
 #include "World/Mesh/WorldMeshService.h"
+#include "World/Persistence/WorldPersistence.h"
 #include "Render/Lighting/SectionRenderLightBinding.h"
 #include "Test/PipelineRetainedStorageFixture.h"
 #include <algorithm>
@@ -144,6 +145,38 @@ struct WorldOwnedStorageProbe {
                              {"ready_after_ordinary", ready_after_ordinary},
                              {"recovery_retired", recovery_cleared}});
     }
+
+    // A current band with no dark faces needs exactly one coverage pass.
+    // Count input requests (including memo hits) relative to a direct call so
+    // this control does not assume a particular number of light domains.
+    auto &queue = *world.Persistence;
+    const auto requests = [&] { return world.BlockWorld.GetLightInputValidationStats().requests; };
+    const auto before = requests();
+    if (world.IsPendingLightBeforeMesh(ready) ||
+        !world.HasCurrentColumnLightCoverage(ready, -48, -33))
+      throw std::runtime_error("relight admission needs a current lower proof");
+    const auto one_pass = requests() - before;
+    const auto skipped = world.GetPhysicsTelemetryMutable().RelightSkippedNoOpEnqueueN;
+    const int queued = queue.GetPendingTerrainColumnRelightCount();
+    const auto start = requests();
+    if (queue.TryEnqueueTerrainColumnRelight(world, 0, 0, false, -48, -33))
+      throw std::runtime_error("current lower proof did not suppress relight");
+    const auto tried = requests() - start;
+    const auto direct_start = requests();
+    queue.EnqueueTerrainColumnRelight(0, 0, false, -48, -33, __FUNCTION__, &world);
+    const auto direct = requests() - direct_start;
+    if (!one_pass || tried != one_pass || direct != one_pass ||
+        world.GetPhysicsTelemetryMutable().RelightSkippedNoOpEnqueueN != skipped + 2 ||
+        queue.GetPendingTerrainColumnRelightCount() != queued)
+      throw std::runtime_error("relight coverage requests per pass=" + std::to_string(one_pass) +
+                               " try=" + std::to_string(tried) + " direct=" + std::to_string(direct));
+
+    // The result is local to one admission. A new edit must invalidate it.
+    world.BlockWorld.SetBlock({10, -40, 8}, 8);
+    if (world.HasCurrentColumnLightCoverage(ready, -48, -33) ||
+        !queue.TryEnqueueTerrainColumnRelight(world, 0, 0, false, -48, -33) ||
+        queue.GetPendingTerrainColumnRelightCount() != queued + 1)
+      throw std::runtime_error("changed lower proof failed to reach the relight queue");
     return {{"initial_waiters", initial_waiters}, {"visits_per_lane", visits_per_lane},
             {"profile_sections", profile_sections}, {"arrivals_per_tick", 1},
             {"ordinary_pending_visits", ordinary.pending_visits},

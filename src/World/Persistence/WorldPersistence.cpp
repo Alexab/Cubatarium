@@ -184,15 +184,12 @@ bool ColumnSurfaceBandNeedsRelight(const UWorld &world, glm::ivec2 ground_xz,
   return world.IsPendingLightBeforeMesh(ground_xz);
 }
 
-bool ColumnSurfaceBandHasUnsettledOrStaleDarkFace(const UWorld &world,
-                                                  glm::ivec2 ground_xz,
-                                                  int band_min, int band_max)
+// Only inspect faces after checking current coverage of this exact band.
+// Coarse Empty/LitReady and an absent mesh cannot certify disk light.
+bool CoveredBandHasUnsettledOrStaleDarkFace(const UWorld &world,
+                                            glm::ivec2 ground_xz,
+                                            int band_min, int band_max)
 {
-  // Coarse Empty/LitReady and an absent mesh cannot certify disk light.
-  // Keep the physical obligation when optional cache restoration rejected or
-  // has not yet supplied a current calculation for the requested band.
-  if (!world.HasCurrentColumnLightCoverage(ground_xz, band_min, band_max))
-    return true;
   // A zero-light face is not automatically stale (caves and shaded faces are
   // common). Keep relight work while that slice is unsettled, or when the
   // current light field proves the baked dark face stale.
@@ -962,8 +959,10 @@ void UWorldPersistence::TraceDeniedRelightAdmission(
         audit_min_y = std::min(audit_min_y, deferred_min_y);
         audit_max_y = std::max(audit_max_y, deferred_max_y);
       }
-      band_needs_relight = ColumnSurfaceBandHasUnsettledOrStaleDarkFace(
-          *world_context, ground_xz, audit_min_y, audit_max_y);
+      band_needs_relight =
+          !world_context->HasCurrentColumnLightCoverage(ground_xz, audit_min_y, audit_max_y) ||
+          CoveredBandHasUnsettledOrStaleDarkFace(*world_context, ground_xz,
+                                                 audit_min_y, audit_max_y);
       const int min_cy = FloorDiv(audit_min_y, CHUNK_SIZE);
       const int max_cy = FloorDiv(audit_max_y, CHUNK_SIZE);
       const UChunkManager &chunks = world_context->BlockWorld.GetChunkManager();
@@ -1159,12 +1158,11 @@ void UWorldPersistence::EnqueueTerrainColumnRelightImpl(
 
     const bool pending_light =
         world_context->IsPendingLightBeforeMesh(ground_xz);
-    const bool column_lit_ready = world_context->HasCurrentColumnLightCoverage(
-        ground_xz, no_op_min_y, no_op_max_y);
-    const bool band_needs_relight =
-        !pending_light && column_lit_ready &&
-        ColumnSurfaceBandHasUnsettledOrStaleDarkFace(*world_context, ground_xz,
-                                                     no_op_min_y, no_op_max_y);
+    const bool column_lit_ready = !pending_light &&
+        world_context->HasCurrentColumnLightCoverage(ground_xz, no_op_min_y, no_op_max_y);
+    const bool band_needs_relight = column_lit_ready &&
+        CoveredBandHasUnsettledOrStaleDarkFace(*world_context, ground_xz,
+                                               no_op_min_y, no_op_max_y);
     if (ShouldSkipNoOpTerrainRelightEnqueue(pending_light, column_lit_ready,
                                             band_needs_relight))
     {
@@ -1743,11 +1741,10 @@ bool UWorldPersistence::TryEnqueueTerrainColumnRelight(UWorld &world,
   const int band_max = std::clamp(std::max(band_min, max_y_eff), band_min,
                                   world.ProceduralTemplate.MaxHeight);
   const bool pending_light = world.IsPendingLightBeforeMesh(ground_xz);
-  const bool column_lit_ready =
+  const bool column_lit_ready = !pending_light &&
       world.HasCurrentColumnLightCoverage(ground_xz, band_min, band_max);
-  const bool band_needs_relight = !pending_light && column_lit_ready &&
-                                  ColumnSurfaceBandHasUnsettledOrStaleDarkFace(
-                                      world, ground_xz, band_min, band_max);
+  const bool band_needs_relight = column_lit_ready &&
+      CoveredBandHasUnsettledOrStaleDarkFace(world, ground_xz, band_min, band_max);
   if (ShouldSkipNoOpTerrainRelightEnqueue(pending_light, column_lit_ready,
                                           band_needs_relight))
   {
@@ -2108,10 +2105,8 @@ int UWorldPersistence::AdmitDeferredFarRelightColumns(UWorld &world,
     const bool pending_light = world.IsPendingLightBeforeMesh(ground_xz);
     const bool column_lit_ready = !boundary_dependency && !pending_light &&
         world.HasCurrentColumnLightCoverage(ground_xz, band_min, band_max);
-    const bool band_needs_relight =
-        !pending_light && column_lit_ready &&
-        ColumnSurfaceBandHasUnsettledOrStaleDarkFace(world, ground_xz, band_min,
-                                                     band_max);
+    const bool band_needs_relight = column_lit_ready &&
+        CoveredBandHasUnsettledOrStaleDarkFace(world, ground_xz, band_min, band_max);
     if (!boundary_dependency &&
         ShouldSkipNoOpTerrainRelightEnqueue(pending_light, column_lit_ready,
                                             band_needs_relight))
