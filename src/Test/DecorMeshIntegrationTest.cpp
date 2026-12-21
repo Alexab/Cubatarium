@@ -871,6 +871,9 @@ static void TestFluidSilhouetteCoverage(const std::string &directory)
   const auto fragment = version + source.substr(begin, end - begin) + R"(
     uniform float uValue;
     uniform int expected;
+    // Keep the disabled path dynamic as in the main shader. NVIDIA folds a
+    // literal -1 into the unreachable surface lookup and rejects the program.
+    uniform int disabledAxis;
     out vec4 color;
     bool visible(float x, int axis) {
         float wet, dry, full;
@@ -881,7 +884,7 @@ static void TestFluidSilhouetteCoverage(const std::string &directory)
             visits, signature, pending) && wet > 0.0 && !pending;
     }
     void main() {
-        bool ok = !visible(6.5001, -1) && !visible(6.52, 1)
+        bool ok = !visible(6.5001, disabledAxis) && !visible(6.52, 1)
                   && visible(6.5001, 1) == (expected == 1);
         color = vec4(ok ? uValue : 0.0, 0, 0, 1);
     })";
@@ -902,6 +905,7 @@ static void TestFluidSilhouetteCoverage(const std::string &directory)
   program.Use();
   program.SetInt("uFluidMediumPageTags", 1);
   program.SetInt("uFluidMediumPages", 2);
+  program.SetInt("disabledAxis", -1);
   glUniform3i(program.GetUniformLocation("uFluidMediumSections"), 1, 1, 1);
   glUniform1ui(program.GetUniformLocation("uFluidMediumTag"), tag);
   for (int mode = 0; mode < 4; ++mode)
