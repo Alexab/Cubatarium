@@ -166,6 +166,71 @@ void CheckPinnedRelightOrder()
   }
 }
 
+void CheckFirstMeshRelightCompetition()
+{
+  using namespace cutum;
+  const glm::ivec3 focus(-13, 0, 3);
+  const glm::ivec2 waiting = glm::ivec2(-9, 6) * CHUNK_SIZE;
+  const glm::ivec2 closer = glm::ivec2(-10, 6) * CHUNK_SIZE;
+  UWorldPersistence fifo;
+  for (int i = 0; i < 15; ++i)
+    fifo.EnqueueTerrainColumnRelight((-15 + i % 5) * CHUNK_SIZE,
+                                     (2 + i / 5) * CHUNK_SIZE, false, 0, 15);
+  if (!fifo.EnqueueVisibleRelight(waiting.x, waiting.y, -16, 31, focus, 4, {}))
+    throw std::runtime_error("could not queue first visible column");
+  fifo.NoteVisibleFirstMeshRelight(waiting, 0, 15);
+
+  // The next request is nearer. It should win the next slot without
+  // repeatedly transferring the waiting first mesh to DeferredFar.
+  for (int pass = 0; pass < 32; ++pass)
+  {
+    uint8_t outcome = 0;
+    int victim = -1;
+    if (!fifo.EnqueueVisibleRelight(closer.x, closer.y, 0, 15, focus, 4, {},
+                                    &outcome, &victim))
+      throw std::runtime_error("could not queue nearer visible column");
+    const auto prior = fifo.GetTerrainColumnRelightQueueInfo(waiting);
+    const auto head = fifo.GetTerrainColumnRelightQueueInfo(closer);
+    const auto sizes = fifo.GetTerrainRelightQueueSizes();
+    if (!prior.keyed || !prior.in_deque || prior.deferred_far || !prior.priority ||
+        !prior.y_band_defined || prior.min_world_y != -16 || prior.max_world_y != 31 ||
+        !head.priority || head.queue_index != 0 || outcome != 9 || victim != -1 ||
+        sizes.fifo_entries != 17 || sizes.fifo_keys != 17 || sizes.deferred_columns)
+      throw std::runtime_error("visible relight displaced despite available reserve: fifo=" +
+          std::to_string(sizes.fifo_entries) + " victim=" + std::to_string(victim) +
+          " deferred=" + std::to_string(prior.deferred_far));
+    fifo.CancelTerrainColumnRelight(closer);
+  }
+  // A non-visible column at the same distance can still make room.
+  const glm::ivec2 ordinary = glm::ivec2(-9, 2) * CHUNK_SIZE;
+  fifo.EnqueueTerrainColumnRelight(ordinary.x, ordinary.y, true, -32, 63);
+  int victim = -1;
+  if (!fifo.EnqueueVisibleRelight(closer.x, closer.y, 0, 15, focus, 4, {},
+                                  nullptr, &victim) || victim != 4 ||
+      !fifo.GetTerrainColumnRelightQueueInfo(waiting).in_deque)
+    throw std::runtime_error("visible relight displaced instead of ordinary peer");
+  const auto displaced = fifo.GetTerrainColumnRelightQueueInfo(ordinary);
+  if (!displaced.deferred_far || displaced.keyed || !displaced.y_band_defined ||
+      displaced.min_world_y != -32 || displaced.max_world_y != 63)
+    throw std::runtime_error("displaced peer lost deferred light coverage");
+
+  // Fill the eight shared reserve slots. A closer request must still be
+  // admitted by displacing the farther first mesh once the reserve is full.
+  fifo.CancelTerrainColumnRelight(closer);
+  for (int i = 0; i < 8; ++i)
+  {
+    const glm::ivec2 key = glm::ivec2(-15 + i % 4, i < 4 ? 1 : 5) * CHUNK_SIZE;
+    if (!fifo.EnqueueVisibleRelight(key.x, key.y, 0, 15, focus, 4, {}))
+      throw std::runtime_error("could not fill shared relight reserve");
+  }
+  if (fifo.GetPendingTerrainColumnRelightCount() != 24 ||
+      !fifo.EnqueueVisibleRelight(closer.x, closer.y, 0, 15, focus, 4, {},
+                                  nullptr, &victim) || victim != 4 ||
+      fifo.GetPendingTerrainColumnRelightCount() != 24 ||
+      !fifo.GetTerrainColumnRelightQueueInfo(waiting).deferred_far)
+    throw std::runtime_error("first mesh blocked nearer work at the reserve limit");
+}
+
 nlohmann::json CheckStickyRemeshOrderStorage()
 {
   struct Hash
@@ -1078,6 +1143,7 @@ int main(int argc,char **argv){
     }
     if(argc>1 && std::string(argv[1])=="--column-light-reconciliation"){
       CheckPinnedRelightOrder();
+      CheckFirstMeshRelightCompetition();
       const auto receipt=WorldOwnedStorageProbe::ColumnLightReconciliation();
       const auto owner=WorldOwnedStorageProbe::HeldSectionPublication();
       std::cout<<Json({{"status","PASS"},{"column_light_reconciliation",receipt},

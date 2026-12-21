@@ -103,6 +103,7 @@ namespace
 // priority work. The visible reserve below owns up to eight additional targets.
 constexpr int kTerrainRelightFifoCapacity = 96;
 constexpr int kVisibleDrawGateRelightTargetLimit = 8;
+constexpr int kVisibleRelightFifoBackpressure = 16 + kVisibleDrawGateRelightTargetLimit;
 constexpr auto kDeferredFarRelightAgeServiceDelay =
     std::chrono::milliseconds(1500);
 constexpr auto kDeferredFarRelightAgeServiceInterval =
@@ -1523,7 +1524,7 @@ bool UWorldPersistence::EnqueueVisibleRelight(
     // priority deque.
     constexpr int kVisibleRelightReserve = kVisibleDrawGateRelightTargetLimit;
     if (fifo_n < kTerrainRelightFifoCapacity && ShouldAdmitRelightFifoEnqueue(
-            fifo_n, horiz, /*fifo_backpressure=*/16 + kVisibleRelightReserve))
+            fifo_n, horiz, kVisibleRelightFifoBackpressure))
     {
       EnqueueTerrainColumnRelightImpl(world_x, world_z, /*priority=*/true,
                                       min_y, max_y,
@@ -1635,6 +1636,11 @@ int UWorldPersistence::EvictFarthestTerrainRelight(
   std::deque<glm::ivec2> *victim_queue = nullptr;
   std::deque<glm::ivec2>::iterator victim;
   int victim_horiz = farther_than;
+  // A nearer request can take the next turn without sending a visible first
+  // mesh back to DeferredFar. Only protect it while the shared FIFO reserve
+  // has room. At capacity the existing nearest-first replacement still wins.
+  const bool reserve_available = !RelightFifoBackpressured(
+      GetPendingTerrainColumnRelightCount(), kVisibleRelightFifoBackpressure);
   const auto find_victim = [&](std::deque<glm::ivec2> &queue)
   {
     for (auto it = queue.begin(); it != queue.end(); ++it)
@@ -1644,6 +1650,8 @@ int UWorldPersistence::EvictFarthestTerrainRelight(
       const int horiz = std::max(std::abs(column.x - focus_ground.x),
                                  std::abs(column.y - focus_ground.z));
       if (horiz <= victim_horiz ||
+          (reserve_available && horiz <= kVisualStageLitDrawableHoriz &&
+           RelightMarkers.VisibleKind(*it) == RelightBandKind::FirstMesh) ||
           ShouldProtectRelightFifoPinKey(column.x, column.y, RelightFifoPinValid,
                                         RelightFifoPinCx, RelightFifoPinCz) ||
           std::find(protected_columns.begin(), protected_columns.end(), column) !=
