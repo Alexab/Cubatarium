@@ -290,9 +290,14 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
         if (finish > t) {
             highp ivec3 page = cell / 16;
             if (texelFetch(uFluidMediumPageTags, page, 0).r != uFluidMediumTag) {
-                // A moving volume changes its tag at a chunk boundary.
-                // Keep dry gaps and blocked intervals authoritative.
+                // A ray may have left water just before crossing into a
+                // pending roof page. Keep only the measured wet prefix.
+                // A dry interval still forbids a column approximation.
                 pagePending = dryPath == 0.0;
+                if (!pagePending && firstWet && wetPath > 0.0) {
+                    wet = wetPath; dry = dryPath; full = len;
+                    kind = mediumKind; startsWet = true;
+                }
                 return false;
             }
             highp uint code = fluidMediumCell(cell);
@@ -1066,7 +1071,9 @@ void main()
                                          faceAxis, mediumWet, mediumDry, mediumFull,
                                          mediumKind, mediumStartsWet, mediumVisits,
                                          mediumSignature, mediumPagePending);
-        if (mediumComplete && mediumWet > 0.0 &&
+        bool emergedBeforeMissingPage = !mediumComplete && submergedFace &&
+            mediumStartsWet && mediumDry > 0.0;
+        if ((mediumComplete || emergedBeforeMissingPage) && mediumWet > 0.0 &&
             (vFaceIndex != kCrossFaceIndex || mediumStartsWet)) {
             frag_underwater = true;
             underwater_fog_color = uUnderwaterFogColors[int(mediumKind)];
@@ -1127,11 +1134,23 @@ void main()
 #ifdef CUBA_WEST_WET_PACKET
         westInSpan=in_fluid_span; westUnderSurface=under_local_surface;
 #endif
-        if (in_fluid_span && fi > 0u && sy < 1e8 && under_local_surface) {
+        // A cave roof can be separated from the water by an air gap.
+        // While the 3D page is pending, a hard cutoff at the column top
+        // leaves the upper part of the same wall abruptly black. Use the
+        // wet segment up to the shared surface for the adjoining air cell.
+        // A traced dry gap, solid or unknown cell never enters this path.
+        bool pendingRoof = mediumPagePending && uUnderwaterFogSubmerged > 0.5 &&
+            !under_local_surface && vFaceIndex >= 0 && vFaceIndex < 6 &&
+            vFaceIndex != 4 && fi == uint(round(uCameraColumnFluidIndex)) &&
+            abs(sy - uCameraColumnSurfaceY) < 0.01 && sy > uCameraPos.y;
+        if (in_fluid_span && fi > 0u && sy < 1e8 && (under_local_surface || pendingRoof)) {
             frag_underwater = true;
             underwater_fog_color = uUnderwaterFogColors[int(fi)];
             float dist = length(fragmentWorldPos - uCameraPos);
             float min_blend = uUnderwaterFogMinBlend;
+            if (pendingRoof) {
+                dist *= (sy - uCameraPos.y) / (fragmentWorldPos.y - uCameraPos.y);
+            }
             if (uUnderwaterFogSubmerged < 0.5) {
                 // Camera above the surface: the tint comes from the water
                 // thickness along the view ray, not from camera distance.

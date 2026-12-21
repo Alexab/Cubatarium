@@ -888,9 +888,21 @@ static void TestFluidSilhouetteCoverage(const std::string &directory)
             vec3(0.02,0,0), vec3(0,0,0.02), axis, wet, dry, full, kind, starts,
             visits, signature, pending) && wet > 0.0 && !pending;
     }
+    bool roofPrefix() {
+        float wet, dry, full;
+        uint kind, visits, signature;
+        bool starts, pending;
+        bool complete = traceFluidPixel(vec3(9,15,8), vec3(9,16.5,8),
+            vec3(0), vec3(0), 1, wet, dry, full, kind, starts, visits, signature, pending);
+        return !complete && !pending && starts && kind == 1u &&
+            abs(wet - 0.375) < 0.0001 && abs(dry - 0.125) < 0.0001 &&
+            abs(full - 1.5) < 0.0001;
+    }
     void main() {
         bool ok = !visible(6.5001, disabledAxis) && !visible(6.52, 1)
                   && visible(6.5001, 1) == (expected == 1);
+        if (uFluidMediumSections.y > 1)
+            ok = ok && (roofPrefix() == (expected == 1));
         color = vec4(ok ? uValue : 0.0, 0, 0, 1);
     })";
   cutum::UShaderProgram program;
@@ -938,6 +950,10 @@ static void TestFluidSilhouetteCoverage(const std::string &directory)
       for (int y = 0; y < 16; ++y)
         for (int x = 0; x < 16; ++x)
           ring[x + 16 + 32 * (y + 32 * (z + 16))] = cells[x + 16 * (y + 16 * z)];
+    // Under a missing ceiling page the source surface is 1/8 below
+    // the boundary. Only water contributes a verified wet segment.
+    const std::array<uint16_t, 4> cap{2, 0x170, 0, 1};
+    ring[25 + 32 * (15 + 32 * 24)] = cap[mode];
     upload(1, 32, ring.data());
     program.Use();
     glUniform3i(program.GetUniformLocation("uFluidMediumSections"), 2, 2, 2);
