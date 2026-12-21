@@ -1,6 +1,6 @@
 #pragma once
 
-#include "App/Platform/CatalogRuntimeDomainProbe.h"
+#include "App/QA/CatalogApplicationDomain.h"
 #include "Render/Lighting/SectionRenderLightBindings.h"
 #include "Render/Textures/TextureBase.h"
 #include "Render/Textures/TextureCube.h"

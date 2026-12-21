@@ -441,6 +441,7 @@ set(SOURCES
     src/Gui/Screens/WorldGenPaletteScreen.cpp
     src/Gui/Screens/WorldProgressScreen.cpp
     src/App/Platform/AppRunner.cpp
+    src/App/QA/CatalogRuntimeDomainProbe.cpp
     src/App/Platform/StreamingSchedulerReinitProbe.cpp
     src/App/Platform/AsyncIoStorageFixture.cpp
     src/App/ApplicationOperationStorage.cpp
@@ -455,12 +456,20 @@ set(SOURCES
 )
 
 if(NOT ANDROID)
-    list(APPEND SOURCES src/App/QA/TerrainSaveFailureProbe.cpp)
+    list(APPEND SOURCES
+        src/App/QA/ColumnRecordWritersProbe.cpp
+        src/App/QA/SaveErrorUiProbe.cpp
+        src/App/QA/TerrainSaveFailureProbe.cpp)
 endif()
 
 # The typed native diagnostics can exceed the standard COFF section count.
 if(CUBATARIUM_MSVC_DESKTOP)
-  set_property(SOURCE src/App/Platform/AppRunner.cpp src/App/QA/TerrainSaveFailureProbe.cpp
+  set_property(SOURCE
+      src/App/Platform/AppRunner.cpp
+      src/App/QA/CatalogRuntimeDomainProbe.cpp
+      src/App/QA/ColumnRecordWritersProbe.cpp
+      src/App/QA/SaveErrorUiProbe.cpp
+      src/App/QA/TerrainSaveFailureProbe.cpp
       APPEND PROPERTY
       COMPILE_OPTIONS "$<$<CONFIG:Release>:/bigobj>")
 endif()
