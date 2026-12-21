@@ -12,8 +12,8 @@
 #include "Render/Pipeline/GpuTransparentSort.h"
 #include "World/Core/RuntimeTuning.h"
 #include "World/Core/World.h"
+#include "World/Core/WorldViewBinding.h"
 #include "World/Streaming/WorldStreaming.h"
-#include "Render/Camera/Camera.h"
 #include "World/Lighting/GpuBlocklightFlood.h"
 #include "World/Lighting/GpuSkylightColumnSeed.h"
 #include "World/Mesh/Contracts/MeshPublishContract.h"
@@ -1916,12 +1916,8 @@ FrameNumbers Compute(UWorld &world, double swap_wait_ms, double frame_wall_ms,
     n.pressure_pending_light_n = streaming->GetLastPressureCaps().pending_light_pressure;
   n.pending_light_focus = phys.PendingLightFocus;
   n.focus_cx = phys.FocusChunkX;
-  if (const auto camera = world.GetCurrentUserCamera())
-  {
-    n.view_pose_valid = true;
-    n.view_position = camera->GetPosition();
-    n.view_front = camera->GetFront();
-  }
+  n.view_pose_valid = UWorldViewBinding::TryGetCurrentCameraPose(
+      world, n.view_position, n.view_front);
   n.focus_cz = phys.FocusChunkZ;
   n.underfeet_need = phys.UnderfeetNeed;
   n.underfeet_draw_ok = phys.UnderfeetDrawOk;

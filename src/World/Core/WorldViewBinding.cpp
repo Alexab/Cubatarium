@@ -380,6 +380,18 @@ UWorldViewBinding::ResolvePlacementCapsule(const UWorld &world) const
   return PlayerCapsule::Standing();
 }
 
+bool UWorldViewBinding::TryGetCurrentCameraPose(const UWorld &world,
+                                                glm::vec3 &position,
+                                                glm::vec3 &front)
+{
+  const auto camera = world.GetCurrentUserCamera();
+  if (!camera)
+    return false;
+  position = camera->GetPosition();
+  front = camera->GetFront();
+  return true;
+}
+
 bool UWorldViewBinding::TryGetCurrentViewRay(const UWorld &world,
                                              glm::vec3 &position,
                                              glm::vec3 &front) const
