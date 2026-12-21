@@ -5,6 +5,7 @@ from collections import Counter
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 import numpy as np
 import soundfile as sf
 
@@ -37,7 +38,13 @@ def coverage(sets, bindings):
                 require(not s, s)
             else:
                 require(s == action + "." + key and s in sets, s)
-    names = {read(p)["name"] for p in (ROOT / "resource_packs").glob("*/blocks/*.json")}
+    # Only tracked packs ship. A developer may keep others next to them.
+    tracked = subprocess.check_output(
+        ["git", "ls-files", "-z", "--", "resource_packs/*/blocks/*.json"], cwd=ROOT
+    )
+    names = {
+        read(ROOT / rel)["name"] for rel in tracked.decode("utf-8").split("\0") if rel
+    }
     table = {}
     for name in sorted(names):
         matches = {k for prefix, k in prefixes.items() if name.startswith(prefix)}

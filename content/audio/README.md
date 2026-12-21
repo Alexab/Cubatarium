@@ -13,11 +13,24 @@ fine without any audio files installed.
 
 ## Sound pack and authoring
 
-The runtime uses the paths declared in `sounds.json`. Install the prepared
-audio ZIP into the project or portable root (it contains `bin/audio/sounds`
-and `bin/content/audio`). For a source checkout, rebuild or synchronize the
-tracked manifests after updates. No user playlist is needed. A source
-checkout alone does not include the local CC0 library.
+The runtime uses the paths declared in `sounds.json`. The clips are pinned in
+`packaging/audio/sounds.zip` (Git LFS) with the SHA-256 of each file in
+`packaging/audio/manifest.json`. The archive stays outside `content/` because
+that tree is copied into every build.
+
+```powershell
+git lfs pull --include "packaging/audio/sounds.zip"
+python -B tools/audio/sound_pack.py --install
+```
+
+Installation keeps a local clip that differs from the pack unless `--replace`
+is given. G0 verifies the archive, and `stage.py` refuses to assemble an
+installer when a declared clip is missing or changed. After adding a set,
+render or record its files, then pin the result with
+`sound_pack.py --build bin/audio/sounds`. No user playlist is needed.
+
+A loop with a non-zero `distance` is a positional emitter in the world
+(`world.water`, `world.lava`, `world.fire`). Other loops are ambience beds.
 
 | Path under sounds | Source and processing |
 |---|---|
@@ -33,7 +46,7 @@ flag. A populated `--cache` works offline. A changed input digest fails the
 recording step. Keep the legacy sources separate from distribution archives.
 
 ```powershell
-python -B tools/audio/render_sounds.py bin/audio/sounds
+python -B tools/audio/render_sounds.py bin/audio/sounds   # --only SET for a few
 python -B tools/audio/prepare_recordings.py bin/audio/sounds --download
 python -B tools/audio/audit_pack.py bin/audio/sounds --report build/audio-pack.json
 ```

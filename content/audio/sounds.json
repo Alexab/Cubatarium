@@ -1,5 +1,5 @@
 {
-  "//": "Sound set manifest. Files live under bin/audio/sounds/ (gitignored). Each set lists variant files relative to that root; missing files are warned once and stay silent. Formats: .wav, .mp3, .flac (miniaudio built-ins).",
+  "//": "Sound set manifest. Files live under bin/audio/sounds/ (gitignored) and are installed from packaging/audio with tools/audio/sound_pack.py. Each set lists variant files relative to that root. A loop with a distance is a positional world emitter. Formats: .wav, .mp3, .flac (miniaudio built-ins).",
   "sets": [
     {
       "name": "footstep.grass",
@@ -4085,6 +4085,74 @@
         "original/unequip/armor/1.wav",
         "original/unequip/armor/2.wav",
         "original/unequip/armor/3.wav"
+      ]
+    },
+    {
+      "name": "ambient.underwater.loop",
+      "bus": "ambient",
+      "gain": 0.3,
+      "distance": 0,
+      "loop": true,
+      "files": [
+        "original/ambient/underwater/loop/1.wav",
+        "original/ambient/underwater/loop/2.wav"
+      ]
+    },
+    {
+      "name": "world.water.loop",
+      "bus": "ambient",
+      "gain": 0.3,
+      "distance": 5,
+      "loop": true,
+      "files": [
+        "original/world/water/loop/1.wav",
+        "original/world/water/loop/2.wav"
+      ]
+    },
+    {
+      "name": "world.lava.loop",
+      "bus": "ambient",
+      "gain": 0.42,
+      "distance": 6,
+      "loop": true,
+      "files": [
+        "original/world/lava/loop/1.wav",
+        "original/world/lava/loop/2.wav"
+      ]
+    },
+    {
+      "name": "world.fire.loop",
+      "bus": "ambient",
+      "gain": 0.3,
+      "distance": 4,
+      "loop": true,
+      "files": [
+        "original/world/fire/loop/1.wav",
+        "original/world/fire/loop/2.wav"
+      ]
+    },
+    {
+      "name": "craft.item",
+      "bus": "sfx",
+      "gain": 0.6,
+      "distance": 0,
+      "min_interval_sec": 0.15,
+      "files": [
+        "original/craft/item/1.wav",
+        "original/craft/item/2.wav",
+        "original/craft/item/3.wav"
+      ]
+    },
+    {
+      "name": "impact.arrow",
+      "bus": "sfx",
+      "gain": 0.6,
+      "distance": 12,
+      "min_interval_sec": 0.05,
+      "files": [
+        "original/impact/arrow/1.wav",
+        "original/impact/arrow/2.wav",
+        "original/impact/arrow/3.wav"
       ]
     }
   ]

@@ -1,12 +1,16 @@
-"""Assemble the Windows runtime from tracked assets and local sound effects."""
+"""Assemble the Windows runtime from tracked assets and the pinned sound pack."""
 import argparse
 import json
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "tools/audio"))
+import sound_pack  # noqa: E402
+
 OUT = Path(__file__).resolve().parent / "InstallSources"
 BIN = OUT / "bin"
 
@@ -78,6 +82,8 @@ def stage():
             raise ValueError(f"Missing release tag for {built}")
     elif not built.endswith(f"-{head}"):
         raise ValueError(f"Rebuild from the current commit {head} before staging {built}")
+    # Fail before copying anything: a release without its sounds is silent.
+    sounds = sound_pack.check_installed()
     if OUT.exists():
         raise FileExistsError(OUT)
     trees = ["shaders", "content", "models", "objects", "fonts", "resource_packs"]
@@ -95,18 +101,8 @@ def stage():
     copy(ROOT / "resources/branding/icon-64.png", BIN / "icon.png")
     copy(ROOT / "config.json.example", BIN / "config.json")
     check_stock_config(BIN / "config.json")
-    sounds = Path("audio/sounds")
-    manifest = json.loads((BIN / "content/audio/sounds.json").read_text(encoding="utf-8"))
-    declared = {name for item in manifest["sets"] for name in item["files"]}
-    for name in sorted(declared):
-        rel = Path(name)
-        if rel.anchor or ".." in rel.parts:
-            raise ValueError(name)
-        src = ROOT / "bin" / sounds / rel
-        if src.is_file():
-            copy(src, BIN / sounds / rel)
-        else:
-            print(f"WARNING: optional sound missing: {name}")
+    for name in sounds:
+        copy(sound_pack.INSTALLED / name, BIN / "audio/sounds" / name)
 
 
 if __name__ == "__main__":

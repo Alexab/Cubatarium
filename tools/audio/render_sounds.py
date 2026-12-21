@@ -5,9 +5,11 @@ mono PCM at 22050 Hz. The older local recordings are separate, see README.md.
 """
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 import hashlib
 from pathlib import Path
 import json
+import os
 import wave
 import numpy as np
 from scipy import signal
@@ -377,17 +379,45 @@ BEDS = {
     "dune": (196, 803, 4820),
     "tundra": (74, 421, 1401),
     "scrub": (285, 1940, 4173),
+    "underwater": (38, 170, 620),
+    "water": (320, 1250, 4200),
+    "lava": (36, 120, 480),
+    "fire": (95, 420, 2100),
 }
+
+
+def texture(key, x, t, rng):
+    """Bubbles and crackle over the steady part of a point source or a dive."""
+    if key == "fire":
+        for i in range(150):
+            u = time(0.063)
+            pop = noise(u, rng, 670, 5300) * np.exp(-u * rng.uniform(76, 295))
+            add(x, rng.uniform(0, t[-1]), pop * rng.uniform(0.1, 1.3))
+        return
+    count, lo, hi, level = {
+        "underwater": (55, 140, 420, 0.5),
+        "water": (170, 480, 1500, 0.35),
+        "lava": (60, 52, 170, 1.4),
+    }[key]
+    for i in range(count):
+        u = time(rng.uniform(0.05, 0.16) * (2.2 if key == "lava" else 1))
+        hz = rng.uniform(lo, hi) * curve(u, [0.8, 1, 1.45])
+        bubble = np.sin(TAU * np.cumsum(hz) / RATE) * window(u, 0.008, len(u) / RATE * 0.6)
+        add(x, rng.uniform(0, t[-1]), bubble * level * rng.uniform(0.2, 1))
 
 
 def bed(key, rng):
     t = time(rng.uniform(14, 22))
     lo, mid, hi = BEDS[{"desert": "dune", "cave": "dripstone"}.get(key, key)]
     base = noise(t, rng, lo, mid)
-    gust = curve(t, rng.uniform(0.25, 1, 16))
+    # A stream or a fire has no gusts. Only its fine texture varies.
+    steady = key in ("water", "lava", "fire", "underwater")
+    gust = curve(t, rng.uniform(0.8 if steady else 0.25, 1, 16))
     x = base * gust
     x += noise(t, rng, mid, hi) * curve(t, rng.uniform(0.06, 0.47, 36)) * gust
-    if key in ("meadow", "scrub", "forest", "steppe", "lush"):
+    if steady:
+        texture(key, x, t, rng)
+    elif key in ("meadow", "scrub", "forest", "steppe", "lush"):
         for i in range(90):
             u = time(rng.uniform(0.08, 0.51))
             tuft = noise(u, rng, 1640, 6900) * window(u, 0.04, 0.16)
@@ -522,6 +552,14 @@ def render(name, index):
         x = bed(key, rng)
     elif group == "ambient":
         x = detail(key, rng)
+    elif name == "craft.item":
+        x = np.zeros(round(0.62 * RATE))
+        for i, mat in enumerate(("wood", "metal", "wood")):
+            add(x, 0.01 + i * 0.17, impact(mat, "dig", rng) * rng.uniform(0.5, 0.9))
+    elif name == "impact.arrow":
+        x = impact("wood", "dig", rng)
+        t = time(len(x) / RATE)
+        x += 0.4 * np.sin(TAU * rng.uniform(118, 162) * t) * np.exp(-t * 19)
     else:
         x = impact(key, group, rng)
     x = x - x.mean()
@@ -544,24 +582,39 @@ def render(name, index):
     return np.round(x * 32767).astype("<i2")
 
 
+def write(job):
+    name, index, path = job
+    data = render(name, index)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as w:
+        w.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
+        w.writeframes(data.tobytes())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path, help="Output sounds folder")
+    parser.add_argument("--only", nargs="+", metavar="SET", help="Render these sets")
+    parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     args = parser.parse_args()
     manifest = json.loads((AUDIO / "sounds.json").read_text(encoding="utf-8"))
-    count = 0
-    for s in manifest["sets"]:
-        for i, rel in enumerate(s["files"]):
-            if not rel.startswith("original/"):
-                continue
-            data = render(s["name"], i)
-            path = args.destination / rel
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with wave.open(str(path), "wb") as w:
-                w.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
-                w.writeframes(data.tobytes())
-            count += 1
-    print(f"Rendered {count} original WAV files")
+    sets = {s["name"]: s["files"] for s in manifest["sets"]}
+    unknown = set(args.only or ()) - set(sets)
+    if unknown:
+        parser.error(f"unknown sets: {sorted(unknown)}")
+    # The seed depends only on the set and variant, so the order is free.
+    jobs = [
+        (name, i, args.destination / rel)
+        for name, files in sets.items()
+        if not args.only or name in args.only
+        for i, rel in enumerate(files)
+        if rel.startswith("original/")
+    ]
+    # Starting a worker costs more than rendering a few short clips.
+    workers = max(1, min(args.jobs, -(-len(jobs) // 8)))
+    with ProcessPoolExecutor(workers) as pool:
+        list(pool.map(write, jobs, chunksize=8))
+    print(f"Rendered {len(jobs)} original WAV files")
 
 
 if __name__ == "__main__":
