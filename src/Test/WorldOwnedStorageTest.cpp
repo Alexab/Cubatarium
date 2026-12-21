@@ -1207,6 +1207,7 @@ int main(int argc,char **argv){
       CheckFirstMeshRelightCompetition();
       CheckReservedFirstMeshRelightRetry();
       WorldOwnedStorageProbe::CheckRelightWorkerPressure();
+      WorldOwnedStorageProbe::CheckFirstMeshBoundaryTurn();
       const auto receipt=WorldOwnedStorageProbe::ColumnLightReconciliation();
       const auto owner=WorldOwnedStorageProbe::HeldSectionPublication();
       std::cout<<Json({{"status","PASS"},{"column_light_reconciliation",receipt},

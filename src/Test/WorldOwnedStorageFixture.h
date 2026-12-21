@@ -22,6 +22,71 @@ namespace cutum {
 // Friend fixture uses actual UWorld paths and factory-owned members. No world,
 // generator,callback,lighting or filesystem implementation is replaced.
 struct WorldOwnedStorageProbe {
+  static void CheckFirstMeshBoundaryTurn()
+  {
+    // At focus (-6,3), a stream of one-section requests at (-9,0)
+    // overtook the pending full column at (-9,-1) for consecutive frames.
+    const auto check = [](int closest, int edge, bool boundary, bool multiple,
+                          int epoch, bool expect_edge) {
+      auto definitions = MakePipelineStorageDefinitions();
+      UWorld world(nullptr, nullptr);
+      world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+      world.BlockWorld.SetFluidDefinitions(definitions.get());
+      world.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+      world.ProceduralTemplate.MinHeight = -64;
+      world.ProceduralTemplate.MaxHeight = 319;
+      world.ProceduralTemplate.AsyncRelight = true;
+      world.BlockWorld.SetVerticalProfile(world.ProceduralTemplate.GetVerticalProfile());
+      auto render = world.GetRenderSettings();
+      render.Lighting = LightingMode::Full;
+      render.AsyncMeshing = false;
+      render.GpuPackedMeshing = false;
+      world.SetRenderSettings(render);
+      world.SetSpawnPoint({-88, 74, 56});
+      const glm::ivec2 slice(-6 - closest, 3 - closest), waiting(-9, 3 - edge);
+      const auto a = slice * CHUNK_SIZE, b = waiting * CHUNK_SIZE;
+      world.BlockWorld.SetBlock({a.x + 8, 40, a.y + 8}, 8);
+      world.BlockWorld.SetBlock({b.x + 8, 40, b.y + 8}, 8);
+      auto &fifo = *world.Persistence;
+      const int low = multiple ? -64 : 32, high = multiple ? 96 : 47;
+      world.NotePendingLightBeforeMesh({waiting.x, 0, waiting.y}, low, high, "boundary_turn");
+      if (boundary)
+        fifo.EnqueueBoundaryDependencyRelight(world, b.x, b.y, low, high);
+      else
+        fifo.EnqueueTerrainColumnRelight(b.x, b.y, true, low, high);
+      fifo.NoteVisibleFirstMeshRelight(b, 32, 47);
+      fifo.PrioritizeTerrainColumnRelight(b);
+      fifo.EnqueueTerrainColumnRelight(a.x, a.y, true, 32, 47);
+      fifo.NoteVisibleFirstMeshRelight(a, 32, 47);
+      fifo.PrioritizeTerrainColumnRelight(a);
+
+      // Leave exactly one ID available even if adaptive draining raises
+      // the capture budget. Check both the winner and the surviving owner.
+      world.NextAsyncRelightJobId = UINT64_MAX - 1;
+      world.StreamingFrameEpoch = epoch;
+      UFrameDeadline::Get().BeginFrame(5000);
+      fifo.DrainTerrainColumnRelights(world, 1);
+      const auto retained = fifo.GetTerrainColumnRelightQueueInfo(expect_edge ? a : b);
+      if (world.NextAsyncRelightJobId != UINT64_MAX ||
+          !world.AsyncRelightColumnsInFlight.count(expect_edge ? waiting : slice) ||
+          fifo.GetPendingTerrainColumnRelightCount() != 1 || !retained.in_deque ||
+          !retained.y_band_defined || retained.boundary_dependency != (!expect_edge && boundary) ||
+          retained.min_world_y != (expect_edge ? 32 : low) ||
+          retained.max_world_y != (expect_edge ? 47 : high) ||
+          !world.WaitForPendingRelightJobsFor(std::chrono::seconds(5)) ||
+          world.GetRelightCompletedSize() != 1)
+        throw std::runtime_error("first mesh boundary turn at epoch " + std::to_string(epoch) +
+            " edge selected=" + std::to_string(world.AsyncRelightColumnsInFlight.count(waiting)) +
+            " expected=" + std::to_string(expect_edge));
+    };
+    check(2, 4, true, true, 1504, false);   // near FOV
+    check(3, 5, true, true, 1504, false);   // preload ring
+    check(3, 4, false, true, 1504, false);  // no boundary dependency
+    check(3, 4, true, false, 1504, false);  // single section
+    check(3, 4, true, true, 1505, false);   // nearest turn
+    check(3, 4, true, true, 1504, true);    // waiting boundary turn
+  }
+
   static void CheckRelightWorkerPressure()
   {
     auto definitions = MakePipelineStorageDefinitions();

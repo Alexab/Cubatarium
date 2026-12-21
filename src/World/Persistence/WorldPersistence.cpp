@@ -2509,6 +2509,39 @@ bool UWorldPersistence::PrioritizeNearestTerrainColumnRelight(
 
   if (have_visible_target)
   {
+    // The nearest FirstMesh can otherwise win every capture while stepping
+    // through the heights of a single column. Alternate the outer part of
+    // the publication ring with pending multi-section boundary repairs.
+    // Preserve the near FOV, draw-gate reservations and the active miss pin.
+    const auto epoch = world.GetStreamingFrameEpoch();
+    if (async_capture && epoch && epoch % 2 == 0 && !visible_target_is_deferred &&
+        visible_distance > kVisualStageNearFovHoriz && visible_distance <= radius_chunks &&
+        !RelightMarkers.HasBoundary(visible_target) &&
+        !RelightMarkers.FindBand(visible_target, RelightBandKind::DrawGate))
+    {
+      for (const auto key : PendingTerrainColumnRelightsPriority)
+      {
+        if (!RelightMarkers.HasBoundary(key) ||
+            !RelightMarkers.FindBand(key, RelightBandKind::FirstMesh) ||
+            RelightMarkers.FindBand(key, RelightBandKind::DrawGate))
+          continue;
+        const auto band = RelightMarkers.FindBand(key, RelightBandKind::Queued);
+        if (!band || FloorDiv(band->x, CHUNK_SIZE) >= FloorDiv(band->y, CHUNK_SIZE))
+          continue;
+        const glm::ivec2 column = key / CHUNK_SIZE;
+        const int distance = std::max(std::abs(column.x - focus_ground.x),
+                                      std::abs(column.y - focus_ground.z));
+        if (distance <= kVisualStageNearFovHoriz || distance > radius_chunks ||
+            !world.IsPendingLightBeforeMesh(column) ||
+            world.IsAsyncRelightColumnInFlight(column) ||
+            !HasTerrainRelightCaptureInput(world, column, async_capture))
+          continue;
+        visible_target = key;
+        TraceMeshRelight(&world, RelightMarkers, column, GetPendingTerrainColumnRelightCount(),
+                         "promote", "pending_boundary", distance);
+        break;
+      }
+    }
     if (visible_target_is_deferred &&
         PendingTerrainColumnRelightKeys.count(visible_target) == 0)
     {
