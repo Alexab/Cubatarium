@@ -5,6 +5,7 @@
 #include "World/Core/BlockWorld.h"
 #include "World/Chunks/ChunkMutationSnapshot.h"
 #include "World/Math/FluidCellState.h"
+#include "World/Streaming/ShoreSealGate.h"
 #include "WorldGen/Core/ProceduralSettings.h"
 #include "WorldGen/Core/WorldGenContext.h"
 #include "WorldGen/Core/WorldGenPack.h"
@@ -13,6 +14,7 @@
 
 #include <iostream>
 #include <memory>
+#include <unordered_set>
 
 namespace
 {
@@ -377,6 +379,24 @@ static void TestRiverStepsAreHeldBySills()
             kTestName, "a held river has nothing left to flow");
 }
 
+// The sea touches a dry cave only across a chunk seam. The worker cannot see
+// that, the deferred pass over the committed columns closes it.
+static void TestSeaWaitsForItsBarrier()
+{
+  using namespace cutum;
+  std::unordered_set<glm::ivec3, IVec3Hash> queued;
+  FluidTest::Expect(!ShoreSealPendingAround(queued, {4, 3, -2}), kTestName,
+                    "without queued passes water may wake");
+  for (int dz = -2; dz <= 2; ++dz)
+    for (int dx = -2; dx <= 2; ++dx)
+    {
+      queued = {glm::ivec3(4 + dx, 0, -2 + dz)};
+      const bool touches = std::abs(dx) <= 1 && std::abs(dz) <= 1;
+      FluidTest::Expect(ShoreSealPendingAround(queued, {4, -1, -2}) == touches, kTestName,
+                        "a pass of the column or a neighbor holds the water");
+    }
+}
+
 static void TestSealChunkBoundarySameWorld()
 {
   cutum::UBlockWorld world;
@@ -675,6 +695,7 @@ int main()
 {
   TestElevatedWaterDoesNotRaiseTheOcean();
   TestRiverStepsAreHeldBySills();
+  TestSeaWaitsForItsBarrier();
   TestCommittedShoreSealPreservesRetiredNeighbors();
   TestFillColumnBelowSea();
   TestFillColumnAboveSea();

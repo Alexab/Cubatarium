@@ -15951,6 +15951,9 @@ void UWorld::Save(const std::string &world_folder_path)
   // A synchronous full save is always explicit: flush terrain files too.
   const ScopedDurableTerrainWrites durable_terrain;
   UNullProgressSink sink;
+  // The world may be closed right after an explicit save.
+  if (Streaming)
+    Streaming->ServeAllTerrainShoreSeals(*this);
   BeginCooperativeSave(world_folder_path);
   while (!TickCooperativeSave(sink, 64))
   {

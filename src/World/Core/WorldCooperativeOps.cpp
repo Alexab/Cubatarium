@@ -1020,6 +1020,16 @@ void UWorldCooperativeSession::BeginSave(UWorld &world,
                                          const std::string &world_folder_path,
                                          bool resume_streaming_after_save)
 {
+  // The queue of missing barriers ends with the session, the terrain does not.
+  if (!resume_streaming_after_save && world.Streaming)
+  {
+    const auto begun = std::chrono::steady_clock::now();
+    if (const int served = world.Streaming->ServeAllTerrainShoreSeals(world))
+      CubatariumLogInfo("World", "sealed " + std::to_string(served) +
+          " columns before the save in " + std::to_string(
+          std::chrono::duration<double, std::milli>(
+              std::chrono::steady_clock::now() - begun).count()) + " ms");
+  }
   ResetForOperation();
   Kind = WorldCoopKind::Save;
   Active = true;

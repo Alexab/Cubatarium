@@ -54,6 +54,8 @@ struct RenderSettings;
 class UWorldStreaming
 {
 public:
+  /// For the last save of a session. Returns the number of columns served.
+  int ServeAllTerrainShoreSeals(UWorld &world);
   void NoteTerrainLifecycleTransition() noexcept {if(TerrainLifecycleRevision!=UINT64_MAX)++TerrainLifecycleRevision;}
   CooperativeTerrainHandoffSource ReadCooperativeTerrainHandoffSource(const UWorld &world) const noexcept;
   bool IsCooperativeTerrainHandoffSourceCurrent(const UWorld &world,const CooperativeTerrainHandoffSource &source) const noexcept;
@@ -234,6 +236,9 @@ private:
   bool InitChunkScheduler(UWorld &world);
   void RetryChunkSchedulerReplacement(UWorld &world);
   void QueueTerrainShoreSeal(glm::ivec3 column, bool needs_intra);
+  /// Places the barriers of a queued column now. A column must not reach the
+  /// disk without them: loading never seals, it may hold the player's work.
+  bool ServeTerrainShoreSeal(UWorld &world, glm::ivec3 column, bool near_column);
   void QueueTerrainPhysicsSeed(glm::ivec3 section);
   struct TerrainPhysicsSeedPass
   {
