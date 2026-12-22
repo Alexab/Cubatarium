@@ -6289,10 +6289,11 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
     }
   }
   // Enter / spawn-ring SLA: drain pending before idle-head samples.
-  if ((world.IsEnterLitGateActive() || world.NeedsEnterGameMeshWarmup() ||
-       world.NeedsSpawnRingCatchUp() ||
-       world.GetEnterGameMeshBurstFrames() > 0) &&
-      pending_light_focus_n > 0 && frame_ms <= kBadFrameMs)
+  if (ShouldBoostFocusRelight(
+          world.IsEnterLitGateActive() || world.NeedsEnterGameMeshWarmup() ||
+              world.NeedsSpawnRingCatchUp() ||
+              world.GetEnterGameMeshBurstFrames() > 0,
+          moving_now, pending_light_focus_n, frame_ms <= kBadFrameMs))
   {
     bg_budget = std::max(bg_budget, 6);
   }

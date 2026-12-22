@@ -54,21 +54,20 @@ int main()
   int steps = 0;
   Share(0.f, 32.0, 20.0, 0.5, &steps);
   Expect(steps == 3000, "without a minimum every frame may step");
-  Expect(Share(0.f, 32.0, 20.0, 0.5) > 0.7, "the unlimited case is really expensive");
-  Expect(Share(6.f, 32.0, 20.0, 0.5) < 0.22, "a slow machine keeps a flood small");
-  Expect(Share(6.f, 32.0, 0.5, 0.5) < 0.28, "also when the cost is per cell");
-  Share(6.f, 16.0, 10.0, 0.04, &steps);
-  Expect(steps == 3000, "a flood that fits 30 frames a second is not delayed");
-  Expect(Share(6.f, 16.0, 20.0, 0.1) > 0.3, "a fast machine floods nearly as before");
+  Expect(Share(0.f, 45.0, 20.0, 0.5) > 0.6, "the unlimited case is really expensive");
+  Expect(Share(6.f, 45.0, 20.0, 0.5) < 0.22, "a slow machine keeps a flood small");
+  Expect(Share(6.f, 45.0, 0.5, 0.5) < 0.28, "also when the cost is per cell");
+  Share(6.f, 16.0, 20.0, 0.1, &steps);
+  Expect(steps == 3000, "a flood that fits 20 frames a second is not delayed");
   Share(6.f, 60.0, 0.5, 0.01, &steps);
   Expect(steps == 3000, "cheap fluids are never delayed");
 
   UFluidTickGovernor governor;
-  Expect(governor.TargetMs(6.f, 0.020) == 13.f && governor.TargetMs(6.f, 0.060) == 6.f &&
+  Expect(governor.TargetMs(6.f, 0.020) == 30.f && governor.TargetMs(6.f, 0.060) == 6.f &&
              governor.TargetMs(0.f, 0.020) == 0.f,
          "fluids get the time left in a frame and at least the minimum");
   governor.NoteStep(6.f, 128, 128, 60.0);
-  Expect(governor.TargetMs(6.f, 0.080) == 13.f, "their own time does not count against them");
+  Expect(governor.TargetMs(6.f, 0.080) == 30.f, "their own time does not count against them");
   Expect(governor.EventLimit(6.f, 128) == 12 && !governor.MayStep(6.f, 0.3),
          "an expensive step shrinks the next one and rests");
   Expect(governor.MayStep(6.f, 0.04), "the rest ends");

@@ -246,6 +246,16 @@ inline bool ShouldTickEnterMeshBurst(double remain_general_ms,
   return remain_general_ms > 0.0 || miss_carve_out || debt.Clear();
 }
 
+/// Columns near the player that wait for light go first while the ring is still
+/// being entered, and whenever the player stands: flowing water keeps asking
+/// for light, and in flight the budget belongs to new columns.
+inline bool ShouldBoostFocusRelight(bool entering, bool moving,
+                                    int64_t pending_light_focus,
+                                    bool frame_ok)
+{
+  return (entering || !moving) && pending_light_focus > 0 && frame_ok;
+}
+
 /// Enter burst: heal pinned underfeet/near miss every frame (miss_stuck SLA).
 inline bool ShouldBurstHealPinnedMiss(bool focus_missing_mesh, int64_t miss_horiz,
                                       bool enter_burst, bool spawn_catch_up)

@@ -9,8 +9,9 @@ namespace cutum
 /// Keeps flowing fluids from eating the frame. A fluid step costs mostly the
 /// relight and remesh around its edits, 10 ms and more on a slow machine, and
 /// it used to run in every frame until the flood was over. Fluids may use the
-/// time that is left up to 30 frames a second, and always the configured
-/// minimum. A step above that makes the next one smaller and is followed by a
+/// time that is left up to 20 frames a second, and always the configured
+/// minimum: a flood that is over soon is worth a short dip, and slowing it on
+/// a machine that can take it only keeps the light around it unfinished. A step above that makes the next one smaller and is followed by a
 /// rest that grows with the excess: a fast machine floods as before, a slow
 /// one more slowly. A minimum of zero turns the limit off: tests and replays
 /// stay exact.
@@ -18,7 +19,8 @@ class UFluidTickGovernor
 {
 public:
   static constexpr int kMinEvents = 8;
-  static constexpr double kFrameMs = 33.0;
+  /// Frame time up to which fluids are left alone.
+  static constexpr double kFrameMs = 50.0;
   /// Rest after a step, in multiples of the excess.
   static constexpr double kRestFactor = 5.0;
   static constexpr double kMaxRestSec = 0.5;
