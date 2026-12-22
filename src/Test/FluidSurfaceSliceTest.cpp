@@ -2,6 +2,7 @@
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/FrameDeadline.h"
+#include "Render/Engine/FluidMediumVolume.h"
 #include "Render/Mesh/GpuFluidColumnScan.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/FluidColumnSurfaceQuery.h"
@@ -158,10 +159,63 @@ static void TestCooperativeCpuTile(cutum::UBlockRegistry &registry,
   }
 }
 
+// A generated column stores no section for the open sky above its water. The
+// proof that it is air can arrive after the water page was built, without any
+// block changing.
+static void TestWaterPageBelowProvenSky(cutum::UBlockRegistry &registry,
+                                        const cutum::UBlockDefinitionStorage &definitions)
+{
+  using namespace cutum;
+  UFrameDeadline::Get().BeginFrame(0.0);
+  UBlockWorld world;
+  world.SetVerticalProfile({0, 127, 63});
+  world.SetFluidDefinitions(&definitions);
+  FillFlatOcean(world, 9, 63, 0, 15, 0, 15);
+  bool proven = false;
+  world.SetKnownOpenSkyAbsentQuery([&](glm::ivec3) { return proven; });
+
+  FluidMediumVolume volume;
+  const glm::ivec3 eye(8, 60, 8);
+  Expect(volume.RefreshDomain(world, registry, 1, eye, 0, 1024), "water domain is accepted");
+  const auto &domain = volume.GetDomain();
+  const int water = domain.Index(glm::ivec3(0, 3, 0) - domain.Origin);
+  const int sky = domain.Index(glm::ivec3(0, 4, 0) - domain.Origin);
+  // Returns how often the water page was offered, and its last surface cell.
+  const auto sweep = [&](uint16_t &surface)
+  {
+    int offered = 0;
+    for (int frame = 0; frame < 200; ++frame)
+    {
+      FluidSurfaceCpuBudget budget;
+      volume.Advance(world, budget);
+      if (!volume.CanUpload(world))
+        continue;
+      if (domain.Index(volume.UploadPage()) == water)
+      {
+        ++offered;
+        surface = volume.GetCells()[FluidMediumCellIndex({5, 15, 5})];
+      }
+      Expect(volume.Publish(world), "an unchanged page is published");
+    }
+    return offered;
+  };
+
+  uint16_t surface = kMediumDry;
+  Expect(sweep(surface) == 1, "a page below an unknown section is built once");
+  Expect(surface == kMediumUnknown, "water below an unknown section stays unknown");
+  Expect(volume.Ready(water) && !volume.Ready(sky), "the unknown section has no page");
+  proven = true;
+  Expect(sweep(surface) == 1, "the page is built again once the sky is proven");
+  Expect((surface >> 8) == static_cast<uint16_t>(FluidKind::Water) && (surface & 255u) > 0,
+         "water below proven sky has a surface");
+  Expect(volume.Ready(water) && volume.Ready(sky), "proven sky has a dry page");
+}
+
 int main()
 {
   const auto definitions = MakeDefinitions();
   cutum::UBlockRegistry registry(nullptr, definitions);
+  TestWaterPageBelowProvenSky(registry, *definitions);
   TestCooperativeCpuTile(registry, *definitions);
   // Preserve the existing packed scan oracle under its ordinary test stub.
   cutum::SetPreferGpuFluidColumnScan(true);

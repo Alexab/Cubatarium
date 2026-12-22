@@ -188,7 +188,9 @@ struct FluidMediumSectionStamp
     const auto &chunks = world.GetChunkManager();
     if (const auto *chunk = chunks.GetChunk(coord))
       return {MediumSectionKind::Resident, chunk->GetIncarnation(), chunk->GetContentRevision()};
-    if (chunks.HasLoadedAirSlice(coord))
+    // A generated column keeps no section for the open sky above its terrain.
+    // Meshing and physics accept the same proof of air.
+    if (world.IsKnownAbsentAirChunk(coord))
       return {MediumSectionKind::Air};
     return {};
   }
@@ -426,7 +428,11 @@ public:
         }
         VisitPhase = (VisitPhase + 1) % 108;
       };
-      if (Changes->Ready(index) || Changes->Pending(index))
+      // The proof of air above a page arrives without a block change. Look
+      // again at a page whose top layer was built without it.
+      const bool provisional = Changes->Ready(index) &&
+          PublishedSources[index].Above.Kind == MediumSectionKind::Unknown;
+      if ((Changes->Ready(index) && !provisional) || Changes->Pending(index))
       {
         consumed();
         continue;
@@ -434,7 +440,8 @@ public:
       if (!budget.TryStartMediumReads(kHeaderReads))
         return;
       const auto source = FluidMediumPageSource::Capture(world, Domain.Origin + Domain.Page(index));
-      if (source.Here.Kind == MediumSectionKind::Unknown)
+      if (source.Here.Kind == MediumSectionKind::Unknown ||
+          (provisional && source.Above.Kind == MediumSectionKind::Unknown))
       {
         consumed();
         continue;
