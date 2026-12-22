@@ -188,6 +188,11 @@ DiagnosticFlightController::Tick(const DiagnosticFlightObservation &o,
   }
   if (State_ == DiagnosticFlightState::Inspect)
   {
+    const glm::vec3 viewpoint = Route_[Waypoint_].position;
+    command.viewpoint = viewpoint;
+    command.atViewpoint =
+        Flying_ && (o.position == viewpoint ||
+                    probe(o.position, viewpoint) == DiagnosticSegmentState::Clear);
     if (!o.captureReady)
       return command;
     float target_yaw =

@@ -218,6 +218,7 @@ inline constexpr Variable Registry[] = {
     {"CUBA_FLIGHT_QA_WORLD_MOVE_SPEED", Kind::QA}, // reads=1
     {"CUBA_FLIGHT_QA_WORLD_USER", Kind::QA}, // reads=2
     {"CUBA_FLIGHT_QA_YAW_SWEEP", Kind::QA}, // reads=1
+    {"CUBA_FLIGHT_STEADY_VIEWS", Kind::QA}, // reads=2
     {"CUBA_FLIGHT_WARM", Kind::QA}, // reads=2
     {"CUBA_FLIGHT_WATER_UNDER", Kind::QA}, // reads=1
     {"CUBA_HUMAN_MOTION_QA", Kind::QA}, // reads=1

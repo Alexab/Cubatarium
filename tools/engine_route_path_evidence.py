@@ -38,6 +38,10 @@ def evaluate(trace: Path, report: dict, route: dict, *, minimum_chunks: int,
                 type(report.get("diagnostic_relocations_after_start")) is not int or
                 report["diagnostic_relocations_after_start"] != 0):
             return result("FAIL", "route_relocation_or_missing_audit")
+        # A gate flight closes the arrival tolerance once per inspected waypoint.
+        settles = report.get("diagnostic_viewpoint_settles", 0)
+        if type(settles) is not int or not 0 <= settles <= sum(p.get("inspect") is not False for p in points):
+            return result("FAIL", "unexpected_viewpoint_settles", settles=settles)
         if (bot.get("enabled") is not True or bot.get("state") != "complete" or
                 type(bot.get("waypoints_visited")) is not int or bot["waypoints_visited"] != len(points) or
                 rows[-1].get("state") != "complete" or rows[-1].get("waypoints_visited") != len(points)):

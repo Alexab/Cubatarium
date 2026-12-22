@@ -927,6 +927,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                     point["position"][0] = 2
             env["CUBA_FLIGHT_FRAME_TIMINGS"] = "1"
             env["CUBA_FLIGHT_FOG_ON"] = "1"
+            env["CUBA_FLIGHT_STEADY_VIEWS"] = "1"
         if route_frames and not walking:
             # Leave water or terrain in view throughout the final hold.
             last = bot_route["waypoints"][-1]

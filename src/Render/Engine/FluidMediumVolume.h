@@ -192,6 +192,18 @@ struct FluidMediumSectionStamp
       return {MediumSectionKind::Air};
     return {};
   }
+
+  // A column keeps no section for the open sky above its terrain. The proof of
+  // air that meshing and physics use is enough to know where the water below
+  // ends. It does not make the sky a page of its own: seen from above, the sea
+  // would then change its tint chunk by chunk while those pages arrive.
+  static FluidMediumSectionStamp ReadAbove(const UBlockWorld &world, glm::ivec3 coord)
+  {
+    const auto stamp = Read(world, coord);
+    return stamp.Kind == MediumSectionKind::Unknown && world.IsKnownAbsentAirChunk(coord)
+               ? FluidMediumSectionStamp{MediumSectionKind::Air}
+               : stamp;
+  }
 };
 
 /// The high bits of a page tag (see fshader_greedy.glsl): one plus the number of
@@ -221,13 +233,13 @@ struct FluidMediumPageSource
   static FluidMediumPageSource Capture(const UBlockWorld &world, glm::ivec3 page)
   {
     return {page, 0u, FluidMediumSectionStamp::Read(world, page),
-            FluidMediumSectionStamp::Read(world, page + glm::ivec3(0, 1, 0))};
+            FluidMediumSectionStamp::ReadAbove(world, page + glm::ivec3(0, 1, 0))};
   }
 
   bool Matches(const UBlockWorld &world) const
   {
     return Here == FluidMediumSectionStamp::Read(world, Page) &&
-           Above == FluidMediumSectionStamp::Read(world, Page + glm::ivec3(0, 1, 0));
+           Above == FluidMediumSectionStamp::ReadAbove(world, Page + glm::ivec3(0, 1, 0));
   }
 };
 
@@ -426,7 +438,11 @@ public:
         }
         VisitPhase = (VisitPhase + 1) % 108;
       };
-      if (Changes->Ready(index) || Changes->Pending(index))
+      // The proof of air above a page arrives without a block change. Look
+      // again at a page whose top layer was built without it.
+      const bool provisional = Changes->Ready(index) &&
+          PublishedSources[index].Above.Kind == MediumSectionKind::Unknown;
+      if ((Changes->Ready(index) && !provisional) || Changes->Pending(index))
       {
         consumed();
         continue;
@@ -434,7 +450,8 @@ public:
       if (!budget.TryStartMediumReads(kHeaderReads))
         return;
       const auto source = FluidMediumPageSource::Capture(world, Domain.Origin + Domain.Page(index));
-      if (source.Here.Kind == MediumSectionKind::Unknown)
+      if (source.Here.Kind == MediumSectionKind::Unknown ||
+          (provisional && source.Above.Kind == MediumSectionKind::Unknown))
       {
         consumed();
         continue;

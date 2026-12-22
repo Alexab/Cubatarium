@@ -74,6 +74,10 @@ public:
   {
     return PositionAssignmentAudit_.RiderCarryCount();
   }
+  uint64_t GetViewpointPositionAssignmentCount() const
+  {
+    return PositionAssignmentAudit_.ViewpointCount();
+  }
   float GetYaw() const;
   float GetPitch() const;
   void SetOrientation(float yaw, float pitch);
