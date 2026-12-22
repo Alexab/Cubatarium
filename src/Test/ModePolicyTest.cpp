@@ -163,14 +163,14 @@ int main()
            "natural creature persistence keeps its saved world position");
     CreaturePopulationCounts restoredPopulation{
         CreaturePopulationRules::NaturalWorldLimit - 1,
-        CreaturePopulationRules::LocalLimit - 1,
+        CreaturePopulationRules::PassiveLocalLimit - 1,
         CreaturePopulationRules::HostileWorldLimitBase - 1,
         CreaturePopulationRules::HostileLocalLimitBase - 1};
     CreaturePopulationRules::Accumulate(restoredPopulation, restoredSource,
                                         true, true);
     Expect(restoredPopulation.naturalWorld ==
                    CreaturePopulationRules::NaturalWorldLimit &&
-               restoredPopulation.local == CreaturePopulationRules::LocalLimit &&
+               restoredPopulation.local == CreaturePopulationRules::PassiveLocalLimit &&
                restoredPopulation.hostileWorld ==
                    CreaturePopulationRules::HostileWorldLimitBase &&
                restoredPopulation.hostileLocal ==
@@ -346,7 +346,7 @@ int main()
              false, WorldDifficulty::Normal),
          "natural world population cap");
   Expect(!CreaturePopulationRules::CanAddNaturalCreature(
-             CreaturePopulationCounts{0, CreaturePopulationRules::LocalLimit,
+             CreaturePopulationCounts{0, CreaturePopulationRules::PassiveLocalLimit,
                                       0, 0},
              false, WorldDifficulty::Normal),
          "local population cap");

@@ -21,12 +21,12 @@ class UCreatureSpawnPlanner
 public:
   explicit UCreatureSpawnPlanner(std::mt19937 &rng) : Rng(rng) {}
 
-  /// Natural-spawnable species with positive weight; hostile species are
-  /// dropped without hostile room and their weight scaled by pressure.
+  /// Natural-spawnable species with positive weight; a kind without room is
+  /// dropped, and the weight of hostile species is scaled by pressure.
   std::vector<WeightedSpawnOption<const CreatureDefinition *>>
   BuildEligibleOptions(
       const std::vector<const CreatureDefinition *> &spawnable,
-      bool hostileRoom, float hostilePressure) const;
+      bool passiveRoom, bool hostileRoom, float hostilePressure) const;
 
   /// One ring candidate: uniform angle, 22..44 blocks out, ±7 height.
   glm::vec3 NextCandidateOrigin(const glm::vec3 &playerOrigin);

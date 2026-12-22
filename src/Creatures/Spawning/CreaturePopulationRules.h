@@ -20,18 +20,25 @@ struct CreaturePopulationCounts
 struct CreaturePopulationRules
 {
   static constexpr std::size_t NaturalWorldLimit = 64;
-  static constexpr std::size_t LocalLimit = 12;
+  /// Passives and hostiles have separate room: animals that filled the
+  /// surroundings by day used to leave no place for hostiles at night.
+  static constexpr std::size_t PassiveLocalLimit = 12;
   static constexpr float LocalRadiusBlocks = 40.f;
   static constexpr std::size_t HostileWorldLimitBase = 12;
   static constexpr std::size_t HostileLocalLimitBase = 4;
+  static constexpr std::size_t PassiveWorldLimit =
+      NaturalWorldLimit - HostileWorldLimitBase;
 
   static void Accumulate(CreaturePopulationCounts &counts,
                          CreatureSpawnSource source, bool hostile, bool local)
   {
-    if (CountsTowardNaturalPopulationLimit(source))
+    // A pen of hand-placed animals (or a monster collection) is the player's
+    // business and takes no room from the wild population.
+    if (!CountsTowardNaturalPopulationLimit(source))
     {
-      ++counts.naturalWorld;
+      return;
     }
+    ++counts.naturalWorld;
     if (hostile)
     {
       ++counts.hostileWorld;
@@ -52,13 +59,14 @@ struct CreaturePopulationRules
                                     WorldGameMode mode =
                                         WorldGameMode::Survival)
   {
-    if (counts.naturalWorld >= NaturalWorldLimit || counts.local >= LocalLimit)
+    if (counts.naturalWorld >= NaturalWorldLimit)
     {
       return false;
     }
     if (!hostile)
     {
-      return true;
+      return counts.local < PassiveLocalLimit + counts.hostileLocal &&
+             counts.naturalWorld < PassiveWorldLimit + counts.hostileWorld;
     }
     if (!ModePolicy::AllowsHostileSpawning(mode, difficulty))
     {

@@ -1493,16 +1493,17 @@ void UWorldEnvironment::TickNaturalPopulation(float dt)
   SpawnLog(
       "timer fired naturalWorld=" + std::to_string(currentCounts.naturalWorld) +
       " local=" + std::to_string(currentCounts.local));
-  if (!CreaturePopulationRules::CanAddNaturalCreature(
-          currentCounts, false, Owner.GetDifficulty(), Owner.GetGameMode()))
+  const bool passiveRoom = CreaturePopulationRules::CanAddNaturalCreature(
+      currentCounts, false, Owner.GetDifficulty(), Owner.GetGameMode());
+  const bool hostileRoom = CreaturePopulationRules::CanAddNaturalCreature(
+      currentCounts, true, Owner.GetDifficulty(), Owner.GetGameMode());
+  if (!passiveRoom && !hostileRoom)
   {
     SpawnLog("early: cannot add creature");
     return;
   }
   const WorldDifficultyProfile profile =
       WorldDifficultyProfileFor(Owner.GetDifficulty());
-  const bool hostileRoom = CreaturePopulationRules::CanAddNaturalCreature(
-      currentCounts, true, Owner.GetDifficulty(), Owner.GetGameMode());
 
   std::vector<const CreatureDefinition *> spawnable;
   for (const std::string &id : CreatureDefinitions->ListSpawnable())
@@ -1510,7 +1511,8 @@ void UWorldEnvironment::TickNaturalPopulation(float dt)
     spawnable.push_back(CreatureDefinitions->Get(id));
   }
   const auto eligible = SpawnPlanner.BuildEligibleOptions(
-      spawnable, hostileRoom, profile.HostileSpawnPressureMultiplier);
+      spawnable, passiveRoom, hostileRoom,
+      profile.HostileSpawnPressureMultiplier);
   if (eligible.empty() || TotalSpawnOptionWeight(eligible) <= 0.f)
   {
     SpawnLog("early: eligible empty (spawnable=" +
@@ -1528,7 +1530,9 @@ void UWorldEnvironment::TickNaturalPopulation(float dt)
   {
     std::ofstream log(logPath, std::ios::app);
     log << "tick naturalWorld=" << currentCounts.naturalWorld
-        << " local=" << currentCounts.local << " hostileRoom=" << hostileRoom
+        << " local=" << currentCounts.local
+        << " hostileLocal=" << currentCounts.hostileLocal
+        << " passiveRoom=" << passiveRoom << " hostileRoom=" << hostileRoom
         << " eligible=" << eligible.size() << " night=" << Owner.IsNightTime()
         << " burst=" << NaturalPopulationBurstRemaining
         << " spawnedGroups=" << spawnedGroups << "\n";

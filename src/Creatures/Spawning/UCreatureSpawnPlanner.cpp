@@ -8,8 +8,8 @@ namespace cutum
 
 std::vector<WeightedSpawnOption<const CreatureDefinition *>>
 UCreatureSpawnPlanner::BuildEligibleOptions(
-    const std::vector<const CreatureDefinition *> &spawnable, bool hostileRoom,
-    float hostilePressure) const
+    const std::vector<const CreatureDefinition *> &spawnable, bool passiveRoom,
+    bool hostileRoom, float hostilePressure) const
 {
   std::vector<WeightedSpawnOption<const CreatureDefinition *>> eligible;
   for (const CreatureDefinition *definition : spawnable)
@@ -20,7 +20,7 @@ UCreatureSpawnPlanner::BuildEligibleOptions(
       continue;
     }
     const bool hostile = HasCreatureTag(definition->catalog.tags, "hostile");
-    if (hostile && !hostileRoom)
+    if (hostile ? !hostileRoom : !passiveRoom)
     {
       continue;
     }

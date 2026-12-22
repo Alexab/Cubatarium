@@ -56,7 +56,7 @@ int main()
         &sheep, &wolf, &bot, &zeroW};
 
     const auto withRoom =
-        planner.BuildEligibleOptions(spawnable, true, 2.f);
+        planner.BuildEligibleOptions(spawnable, true, true, 2.f);
     Expect(withRoom.size() == 2,
            "non-natural and zero-weight species are never eligible", failures);
     Expect(withRoom[0].value == &sheep && withRoom[0].weight == 1.f,
@@ -65,7 +65,7 @@ int main()
            "hostile weight scales by spawn pressure", failures);
 
     const auto withoutRoom =
-        planner.BuildEligibleOptions(spawnable, false, 2.f);
+        planner.BuildEligibleOptions(spawnable, true, false, 2.f);
     Expect(withoutRoom.size() == 1 && withoutRoom[0].value == &sheep,
            "hostile species are dropped without hostile room", failures);
   }
