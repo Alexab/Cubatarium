@@ -384,8 +384,10 @@ void UWorldEnvironment::ClearCreatures()
   NaturalPopulationTimer = 0.f;
   NaturalPopulationBurstRemaining = 8;
   LoadedFromPersistedCreatures = false;
-  LoadedCreaturePositionValidationTimer = 0.f;
-  LoadedCreaturePositionValidationPending = true;
+  CreaturesAwaitingPositionCheck.clear();
+  StuckCreatures.Clear();
+  PositionCheckTimer = 0.f;
+  StuckCheckTimer = 0.f;
   CreatureSpatialIndex.Clear();
   CreatureSpatialIndexReady = false;
   NextCreatureId = 1;
@@ -652,6 +654,8 @@ void UWorldEnvironment::RemoveCreature(CreatureId id)
   }
   ActivityDirector.OnCreatureRemoved(id);
   CreatureSpatialIndex.Remove(id);
+  CreaturesAwaitingPositionCheck.erase(id);
+  StuckCreatures.Forget(id);
   if (CreatureRemovals.IsIterating())
   {
     // Killed inside a creature loop (melee in the NPC tick): erasing now
@@ -1234,35 +1238,15 @@ void UWorldEnvironment::LoadCreatures(const std::string &file_name)
       // otherwise retain its saved position and retry as streaming loads it.
       glm::vec3 loaded_origin = creature->GetBodyOrigin();
       bool safePositionResolved = false;
-      if (IsCreatureVolumeLoadedAt(Owner, loaded_origin,
-                                   def->bounds.restSizeBlocks))
+      if (const auto recovered =
+              FindRecoveredOrigin(*creature, *def, loaded_origin))
       {
-        const auto safeOrigin = FindSafeCreatureOrigin(
-            loaded_origin, [&](const glm::vec3 &candidate)
-            { return AdjustSpawnBodyOrigin(Owner, *def, candidate); },
-            [&](const glm::vec3 &candidate)
-            {
-              return IsCreatureVolumeLoadedAt(Owner, candidate,
-                                              def->bounds.restSizeBlocks);
-            },
-            [&](const glm::vec3 &candidate)
-            {
-              if (!HabitatAllowsAtForSpawn(Owner, def->habitat, candidate,
-                                           def->bounds.restSizeBlocks))
-              {
-                return false;
-              }
-              const CollisionVolume volume =
-                  InsetCollisionVolumeForSpawn(CollisionVolumeFromBody(
-                      candidate, def->bounds.restSizeBlocks));
-              return !Owner.CheckBlockCollisionVolume(volume) &&
-                     !Owner.CheckCreatureCollisionVolume(volume, id);
-            });
-        if (safeOrigin)
-        {
-          loaded_origin = *safeOrigin;
-          safePositionResolved = true;
-        }
+        loaded_origin = *recovered;
+        safePositionResolved = true;
+      }
+      else
+      {
+        CreaturesAwaitingPositionCheck.insert(id);
       }
       creature->SetBodyOrigin(loaded_origin);
       if (safePositionResolved && def->habitat == CreatureHabitat::Terrestrial)
@@ -1365,87 +1349,105 @@ void UWorldEnvironment::TickActivity(IUWorldPerception &perception,
                                      UWorldCreatureActivitySink &sink, float dt,
                                      bool stress_tick)
 {
-  // The index is maintained incrementally: spawn/remove and per-move
-  // upserts keep it exact, so the per-activity-tick full rebuild is gone
-  // (audit S7). ValidateLoadedCreaturePositions still rebuilds after
-  // repairing positions.
-  if (!stress_tick)
-  {
-    LoadedCreaturePositionValidationTimer += std::max(0.f, dt);
-    if (LoadedCreaturePositionValidationPending ||
-        LoadedCreaturePositionValidationTimer >= 1.f)
-    {
-      LoadedCreaturePositionValidationTimer =
-          std::fmod(LoadedCreaturePositionValidationTimer, 1.f);
-      LoadedCreaturePositionValidationPending = false;
-      ValidateLoadedCreaturePositions();
-    }
-  }
+  // The index is maintained incrementally: spawn/remove and per-move upserts
+  // keep it exact, so there is no per-tick rebuild (audit S7).
+  TickCreaturePositionRecovery(dt);
   ActivityDirector.TickAgents(perception, sink, dt, stress_tick);
 }
 
-void UWorldEnvironment::ValidateLoadedCreaturePositions()
+std::optional<glm::vec3> UWorldEnvironment::FindRecoveredOrigin(
+    const UCreature &creature, const CreatureDefinition &definition,
+    const glm::vec3 &origin) const
+{
+  const glm::vec3 size = creature.GetBounds().profile.restSizeBlocks;
+  return RecoverCreatureOrigin(
+      origin, definition.habitat == CreatureHabitat::Terrestrial,
+      [&](const glm::vec3 &candidate)
+      { return AdjustSpawnBodyOrigin(Owner, definition, candidate); },
+      [&](const glm::vec3 &candidate)
+      { return IsCreatureVolumeLoadedAt(Owner, candidate, size); },
+      [&](const glm::vec3 &candidate)
+      {
+        if (!HabitatAllowsAtForSpawn(Owner, definition.habitat, candidate,
+                                     size))
+        {
+          return false;
+        }
+        const CollisionVolume volume = InsetCollisionVolumeForSpawn(
+            CollisionVolumeFromBody(candidate, size));
+        return !Owner.CheckBlockCollisionVolume(volume) &&
+               !Owner.CheckCreatureCollisionVolume(volume, creature.GetId());
+      });
+}
+
+void UWorldEnvironment::TickCreaturePositionRecovery(float dt)
 {
   if (!CreatureDefinitions)
   {
     return;
   }
-  // Position changes during this pass must be visible to collision checks for
-  // later creatures; use the live map while repairing, then rebuild the index.
-  CreatureSpatialIndex.Clear();
-  CreatureSpatialIndexReady = false;
-  ForEachCreature(
-      [this](UCreature &creature)
+  constexpr float kPositionCheckIntervalSec = 0.25f;
+  constexpr float kStuckCheckIntervalSec = 1.f;
+
+  StuckCheckTimer += std::max(0.f, dt);
+  if (StuckCheckTimer >= kStuckCheckIntervalSec)
+  {
+    StuckCheckTimer = std::fmod(StuckCheckTimer, kStuckCheckIntervalSec);
+    ForEachCreature(
+        [this](UCreature &creature)
+        {
+          if (creature.IsPlayerCharacter() || creature.ExternalMotion)
+          {
+            return;
+          }
+          const bool blocked = Owner.CheckBlockCollisionVolume(
+              InsetCollisionVolumeForSpawn(creature.GetCollisionVolume()));
+          if (StuckCreatures.Observe(creature.GetId(),
+                                     creature.GetBodyOrigin(), blocked))
+          {
+            CreaturesAwaitingPositionCheck.insert(creature.GetId());
+          }
+        });
+  }
+
+  PositionCheckTimer += std::max(0.f, dt);
+  if (PositionCheckTimer < kPositionCheckIntervalSec)
+  {
+    return;
+  }
+  PositionCheckTimer = std::fmod(PositionCheckTimer, kPositionCheckIntervalSec);
+  for (auto it = CreaturesAwaitingPositionCheck.begin();
+       it != CreaturesAwaitingPositionCheck.end();)
+  {
+    UCreature *const creature = GetCreature(*it);
+    const CreatureDefinition *const definition =
+        creature ? GetCreatureDefinition(creature->GetTypeId()) : nullptr;
+    if (!definition || creature->IsPlayerCharacter() ||
+        creature->ExternalMotion)
+    {
+      it = CreaturesAwaitingPositionCheck.erase(it);
+      continue;
+    }
+    const glm::vec3 before = creature->GetBodyOrigin();
+    const auto recovered = FindRecoveredOrigin(*creature, *definition, before);
+    if (!recovered)
+    {
+      ++it;
+      continue;
+    }
+    if (glm::distance(*recovered, before) >= 1e-3f)
+    {
+      RecordCreatureRelocation(*creature, before, *recovered);
+      creature->SetBodyOrigin(*recovered);
+      if (definition->habitat == CreatureHabitat::Terrestrial)
       {
-        if (creature.IsPlayerCharacter() || creature.ExternalMotion)
-        {
-          return;
-        }
-        const CreatureDefinition *definition =
-            GetCreatureDefinition(creature.GetTypeId());
-        if (!definition ||
-            !IsCreatureVolumeLoadedAt(Owner, creature.GetBodyOrigin(),
-                                      definition->bounds.restSizeBlocks))
-        {
-          return;
-        }
-        const auto safeOrigin = FindSafeCreatureOrigin(
-            creature.GetBodyOrigin(), [&](const glm::vec3 &candidate)
-            { return AdjustSpawnBodyOrigin(Owner, *definition, candidate); },
-            [&](const glm::vec3 &candidate)
-            {
-              return IsCreatureVolumeLoadedAt(
-                  Owner, candidate, definition->bounds.restSizeBlocks);
-            },
-            [&](const glm::vec3 &candidate)
-            {
-              if (!HabitatAllowsAtForSpawn(Owner, definition->habitat,
-                                           candidate,
-                                           definition->bounds.restSizeBlocks))
-              {
-                return false;
-              }
-              const CollisionVolume volume =
-                  InsetCollisionVolumeForSpawn(CollisionVolumeFromBody(
-                      candidate, definition->bounds.restSizeBlocks));
-              return !Owner.CheckBlockCollisionVolume(volume) &&
-                     !Owner.CheckCreatureCollisionVolume(volume,
-                                                         creature.GetId());
-            });
-        if (!safeOrigin ||
-            glm::distance(*safeOrigin, creature.GetBodyOrigin()) < 1e-3f)
-        {
-          return;
-        }
-        RecordCreatureRelocation(creature, creature.GetBodyOrigin(),
-                                 *safeOrigin);
-        creature.SetBodyOrigin(*safeOrigin);
-        if (definition->habitat == CreatureHabitat::Terrestrial)
-        {
-          SnapCreatureFeetToGround(creature);
-        }
-      });
-  SyncCreatureSpatialIndex();
+        SnapCreatureFeetToGround(*creature);
+      }
+      UpdateCreatureInSpatialIndex(*creature);
+    }
+    StuckCreatures.Forget(*it);
+    it = CreaturesAwaitingPositionCheck.erase(it);
+  }
 }
 
 void UWorldEnvironment::TickNaturalPopulation(float dt)

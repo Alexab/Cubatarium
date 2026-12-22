@@ -8,6 +8,7 @@
 #include "Creatures/Core/CreatureCatalogTypes.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Pose/CreaturePosePresenterRegistry.h"
+#include "Creatures/Spawning/CreatureLoadRecovery.h"
 #include "Creatures/Spawning/CreaturePopulationRules.h"
 #include "Creatures/Spawning/UCreatureSpawnPlanner.h"
 #include "World/Environment/CreatureSpatialIndex.h"
@@ -146,7 +147,10 @@ public:
   /// not occupy the world population budget forever.
   void DespawnDistantNaturalCreatures(const glm::vec3 &playerOrigin);
   void TickNaturalPopulation(float dt);
-  void ValidateLoadedCreaturePositions();
+  /// Settles creatures restored before their terrain was loaded, once each,
+  /// and frees creatures buried in blocks. Never moves a creature whose
+  /// position is legal.
+  void TickCreaturePositionRecovery(float dt);
   int GetLastActivityAgentsTicked() const
   {
     return ActivityDirector.GetLastAgentsTicked();
@@ -184,6 +188,12 @@ public:
   }
 
 private:
+  /// Legal origin for the creature near `origin`; nullopt while the terrain is
+  /// not loaded or when there is no room.
+  std::optional<glm::vec3>
+  FindRecoveredOrigin(const UCreature &creature,
+                      const CreatureDefinition &definition,
+                      const glm::vec3 &origin) const;
 
   UWorld &Owner;
 
@@ -206,8 +216,12 @@ private:
   /// True once creatures were loaded from a save file — disables the
   /// initial burst for existing worlds.
   bool LoadedFromPersistedCreatures{false};
-  float LoadedCreaturePositionValidationTimer{0.f};
-  bool LoadedCreaturePositionValidationPending{true};
+  /// Restored creatures whose saved position still has to be checked against
+  /// loaded terrain.
+  std::unordered_set<CreatureId> CreaturesAwaitingPositionCheck;
+  UStuckCreatureWatch StuckCreatures;
+  float PositionCheckTimer{0.f};
+  float StuckCheckTimer{0.f};
   std::mt19937 NaturalPopulationRng{0xC0BA7AULL};
   UCreatureSpawnPlanner SpawnPlanner;
 

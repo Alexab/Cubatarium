@@ -697,7 +697,7 @@ void UCreature::ApplyFootprintSwapForLoad(bool swapped)
 {
   // Restore the persisted orientation without the free-space check: at
   // construction the creature is not in the spatial index yet and the box
-  // was swapped when it was saved; ValidateLoadedCreaturePositions mends
+  // was swapped when it was saved; TickCreaturePositionRecovery mends
   // any overlap the changed world introduced since.
   const glm::vec3 rest = Bounds.profile.restSizeBlocks;
   if (swapped != FootprintSwapped && std::abs(rest.x - rest.z) >= 0.05f)

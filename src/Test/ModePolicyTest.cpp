@@ -279,6 +279,47 @@ int main()
            "unloaded terrain defers safety probes and preserves load position");
   }
 
+  {
+    // A fish resting on the bottom (y 57) of a column whose spawn height is 60,
+    // under blocked water above y 70.
+    const auto toSpawnHeight = [](glm::vec3 candidate)
+    {
+      candidate.y = 60.f;
+      return candidate;
+    };
+    const auto loaded = [](const glm::vec3 &) { return true; };
+    const auto unloaded = [](const glm::vec3 &) { return false; };
+    const auto inWater = [](const glm::vec3 &candidate)
+    { return candidate.y < 70.f && candidate.x < 5.f; };
+    const glm::vec3 bottom(2.f, 57.f, 3.f);
+    Expect(cutum::RecoverCreatureOrigin(bottom, false, toSpawnHeight, loaded,
+                                        inWater) == bottom,
+           "a legal position is never adjusted to the spawn height");
+    Expect(!cutum::RecoverCreatureOrigin(bottom, false, toSpawnHeight,
+                                         unloaded, inWater),
+           "a creature waits for its terrain");
+    const auto beside = cutum::RecoverCreatureOrigin(
+        glm::vec3(5.2f, 57.f, 3.f), false, toSpawnHeight, loaded, inWater);
+    Expect(beside && beside->x < 5.f && std::abs(beside->y - 57.f) < 0.6f,
+           "a free mover takes the nearest legal spot at its own depth");
+    const auto ground = cutum::RecoverCreatureOrigin(
+        glm::vec3(2.f, 75.f, 3.f), true, toSpawnHeight, loaded, inWater);
+    Expect(ground && ground->y == 60.f,
+           "a walker is put back on the ground");
+    const auto far = cutum::RecoverCreatureOrigin(
+        glm::vec3(2.f, 90.f, 3.f), false, toSpawnHeight, loaded, inWater);
+    Expect(far && far->y == 60.f,
+           "the spawn adjustment remains the last resort");
+
+    cutum::UStuckCreatureWatch watch;
+    Expect(!watch.Observe(1, bottom, true), "one blocked check is not stuck");
+    Expect(watch.Observe(1, bottom, true), "blocked twice in place is stuck");
+    Expect(!watch.Observe(1, bottom, false) && !watch.Observe(1, bottom, true),
+           "a free check starts the count over");
+    Expect(!watch.Observe(1, bottom + glm::vec3(0.3f, 0.f, 0.f), true),
+           "a creature that still moves is not stuck");
+  }
+
   using cutum::CreaturePopulationCounts;
   using cutum::CreaturePopulationRules;
   Expect(CreaturePopulationRules::CanAddNaturalCreature(
