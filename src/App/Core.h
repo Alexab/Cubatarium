@@ -261,7 +261,7 @@ private:
   EnvironmentConfig DefaultEnvironmentConfig{};
   PhysicsProfile ActivePhysicsProfile{PhysicsProfile::Standard};
   PhysicsFeatureFlags PhysicsFlags;
-  PhysicsBudgets PhysicsBudgetsConfig;
+  PhysicsBudgets PhysicsBudgetsConfig = MakeGamePhysicsBudgets();
   RenderSettings Render;
   UiSettings Ui;
   AudioSettings Audio;

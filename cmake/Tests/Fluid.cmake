@@ -31,6 +31,12 @@ cubatarium_add_test(NAME fluid_flood_service_test
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES glm::glm nlohmann_json::nlohmann_json)
 
+cubatarium_add_test(NAME fluid_tick_governor_test
+    SOURCES
+        src/Test/FluidTickGovernorTest.cpp)
+add_test(NAME fluid_tick_governor_test COMMAND $<TARGET_FILE:fluid_tick_governor_test>)
+set_tests_properties(fluid_tick_governor_test PROPERTIES LABELS "unit;fluids")
+
 cubatarium_add_test(NAME fluid_fill_policy_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}

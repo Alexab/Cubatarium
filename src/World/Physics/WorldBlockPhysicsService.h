@@ -5,6 +5,7 @@
 #include "World/Physics/FallingBlocksSystem.h"
 #include "World/Physics/FluidSpreadSystem.h"
 #include "World/Physics/FluidStepClock.h"
+#include "World/Physics/FluidTickGovernor.h"
 #include "World/Physics/FluidUpdateSet.h"
 #include "World/Physics/IUBlockPhysicsService.h"
 #include "World/Physics/MaterialReactionRules.h"
@@ -84,6 +85,7 @@ private:
       DeferredBlockBySection;
   bool GiveDeferredBlockTurn{false};
   UFluidUpdateSet FluidQueue;
+  UFluidTickGovernor FluidGovernor;
   FluidStepClock FluidClock;
   UFallingBlocksSystem FallingSystem;
   UFluidSpreadSystem FluidSystem;
