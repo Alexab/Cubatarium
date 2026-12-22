@@ -91,17 +91,9 @@ MotionSound(const CreatureLocomotionFacts &f, CreatureFootstepAudioState &s,
   }
   if (f.inWater || f.swimming)
   {
-    if (bottom)
-    {
-      if (step > 0 && moving)
-        return f.headInWater ? K::BottomStep : K::Wade;
-      return {};
-    }
-    if (!s.MotionDelay && (moving || std::abs(f.verticalSpeed) > .16f))
-    {
-      s.MotionDelay = std::clamp(.85f - .08f * f.horizontalSpeed, .38f, .85f);
-      return K::Swim;
-    }
+    // Moving under water is silent; only wading in the shallows is heard.
+    if (bottom && step > 0 && moving && !f.headInWater)
+      return K::Wade;
     return {};
   }
   if (f.state == LocomotionState::Fly || f.state == LocomotionState::Hover)

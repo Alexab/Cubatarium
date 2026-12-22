@@ -124,12 +124,6 @@ static void CaptureRoute(const fs::path &sounds, const fs::path &dir)
   pause(650);
   post(K::Wade);
   pause(500);
-  post(K::BottomStep, "stone");
-  pause(540);
-  post(K::BottomStep, "sand");
-  pause(540);
-  post(K::Swim);
-  pause(900);
   for (auto mat :
        {"stone", "wood", "metal", "glass", "soil", "sand", "snow", "leaf"})
   {

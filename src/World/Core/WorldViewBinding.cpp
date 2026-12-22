@@ -113,8 +113,7 @@ void EmitCreatureMotionAudio(UWorld &world, UCreature &creature, float dt)
   if (!kind)
     return;
   event.Kind = *kind;
-  if (*kind == AudioEventKind::Footstep || *kind == AudioEventKind::Land ||
-      *kind == AudioEventKind::BottomStep)
+  if (*kind == AudioEventKind::Footstep || *kind == AudioEventKind::Land)
   {
     auto cell = WorldPosToBlock(feet);
     --cell.y;

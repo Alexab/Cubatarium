@@ -84,6 +84,14 @@ queue overflows and capture errors. Check the matching `mix.wav` for
 timbre, perceived transitions and balance. A different PCM hash alone does
 not establish perceptual variety.
 
+## Levels
+
+Loudness is set by the `gain` of each set, not by the volume sliders.
+`python -B tools/audio/levels.py` prints the A-weighted level of every set and
+its target, and `--apply` rewrites the gains after clips were added or
+replaced. The targets per group are at the top of the script. Music is brought
+down to a background by `gain` in `music_manifest.json`.
+
 ## Legacy source library (2026-11-13)
 
 `third_party/asset_cache/audio-sources/install_sounds.py` (local, gitignored

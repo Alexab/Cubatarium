@@ -294,7 +294,6 @@ bool IsMaterialEvent(AudioEventKind kind)
   case AudioEventKind::DigHit:
   case AudioEventKind::DigComplete:
   case AudioEventKind::Place:
-  case AudioEventKind::BottomStep:
     return true;
   default:
     return false;
@@ -392,10 +391,6 @@ const char *KindFallbackSet(AudioEventKind kind)
     return "impact.arrow";
   case AudioEventKind::Wade:
     return "water.wade";
-  case AudioEventKind::BottomStep:
-    return "water.bottom";
-  case AudioEventKind::Swim:
-    return "water.swim";
   case AudioEventKind::Flutter:
     return "motion.wings";
   case AudioEventKind::Slither:
@@ -618,7 +613,6 @@ std::uint32_t UAudioDirector::ResolveEventSet(const UAudioEvent &event) const
       {
       case AudioEventKind::Footstep:
       case AudioEventKind::Land:
-      case AudioEventKind::BottomStep:
         setName = material->FootstepSet;
         break;
       case AudioEventKind::DigHit:
@@ -641,8 +635,7 @@ std::uint32_t UAudioDirector::ResolveEventSet(const UAudioEvent &event) const
     }
     // Fall through to the creature default set for unknown surfaces.
     if (event.Kind != AudioEventKind::Footstep &&
-        event.Kind != AudioEventKind::Land &&
-        event.Kind != AudioEventKind::BottomStep)
+        event.Kind != AudioEventKind::Land)
     {
       return 0;
     }
@@ -740,8 +733,7 @@ void UAudioDirector::HandleEvent(const UAudioEvent &event,
   {
     const auto *map = GetAudioMaterialMap();
     auto *surface = map ? map->GetMaterial(event.MaterialId) : nullptr;
-    if (surface && surface->Name == "fluid" &&
-        event.Kind != AudioEventKind::BottomStep)
+    if (surface && surface->Name == "fluid")
       return; // Fluids have their own movement cues, no solid impact.
   }
   const std::uint32_t bankId = [&]()
@@ -790,14 +782,7 @@ void UAudioDirector::HandleEvent(const UAudioEvent &event,
                      << gain << '\t' << pitch << '\n';
     return true;
   };
-  if (event.Kind == K::BottomStep)
-  {
-    const auto water = Bank.ResolveId("water.bottom");
-    play(water, 1.f, 1.f);
-    if (bankId != water)
-      play(bankId, .23f, .69f);
-  }
-  else if (event.Kind == K::Footstep || event.Kind == K::Land)
+  if (event.Kind == K::Footstep || event.Kind == K::Land)
   {
     const auto *map = GetAudioMaterialMap();
     const auto *species = map ? map->FindSpecies(event.Subject) : nullptr;
@@ -891,8 +876,8 @@ void UAudioDirector::TickMusic(const AudioAmbienceSnapshot &amb, float fadeStep)
           continue;
         }
         if (StartLoopCrossfade(Engine, maEngine, Hk->Music, trackFile,
-                               MusicRoot / trackFile, false, 1.f,
-                               AudioBus::Music))
+                               MusicRoot / trackFile, false,
+                               MusicManifest.GetGain(), AudioBus::Music))
         {
           started = true;
           break;

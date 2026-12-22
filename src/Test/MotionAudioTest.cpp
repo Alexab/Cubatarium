@@ -20,12 +20,18 @@ static int Run()
   step(K::Splash);
   step(K::Wade);
   f.headInWater = true;
-  step(K::BottomStep);
+  step({}); // Walking on the bottom with the head under water is silent.
   f.onGround = false;
   f.swimming = true;
-  step(K::BottomStep); // Supported, although UpdateSwimming clears OnGround.
+  step({});
+  f.headInWater = false;
+  f.verticalSpeed = 0;
+  f.onFluidBottom = true;
+  step(K::Surface);
+  step(K::Wade); // Supported, although UpdateSwimming clears OnGround.
+  f.headInWater = true;
   f.verticalSpeed = .6f;
-  step(K::Swim); // Leaving the bottom.
+  step({}); // Leaving the bottom.
   f.verticalSpeed = 0;
   f.horizontalSpeed = 0;
   step({});
@@ -33,14 +39,13 @@ static int Run()
   f.onGround = f.onFluidBottom = false;
   step({});
   f.verticalSpeed = .4f;
-  step(K::Swim);
+  step({});
   f.verticalSpeed = 0;
   f.horizontalSpeed = 2;
   for (int i = 0; i < 60; ++i)
   {
-    const auto sound = MotionSound(f, s, .1f);
-    if (sound && sound != K::Swim)
-      throw std::runtime_error("step while swimming");
+    if (MotionSound(f, s, .1f))
+      throw std::runtime_error("sound while swimming");
   }
   f.swimming = false;
   f.inWater = false;

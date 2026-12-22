@@ -23,6 +23,7 @@ int main()
 {
   const nlohmann::json root = nlohmann::json::parse(R"json({
     "crossfade_seconds": 2.5,
+    "gain": 0.25,
     "contexts": {
       "overworld": ["a.mp3", "b.mp3"],
       "forest": ["f.mp3"],
@@ -35,6 +36,7 @@ int main()
   Expect(manifest.Load(&root), "manifest parses");
   Expect(manifest.GetContexts().size() == 4, "four contexts");
   Expect(manifest.GetCrossfadeSeconds() == 2.5f, "crossfade read");
+  Expect(manifest.GetGain() == .25f, "music gain read");
 
   // Longest containment wins; sub-biome ids embed their family.
   Expect(manifest.Match("dense_forest") &&
