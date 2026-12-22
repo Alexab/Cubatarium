@@ -48,6 +48,8 @@
   "behavior": "melee_attack",
   "behavior_params": {
     "move_speed": 2.3,
+    "wander_pause_min": 1.0,
+    "wander_pause_max": 3.0,
     "aggro_radius": 16.0,
     "attack_range": 2.5,
     "attack_cooldown": 2.0

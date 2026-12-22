@@ -3,16 +3,17 @@
 namespace cutum
 {
 
-UFleeActivityAgent::UFleeActivityAgent()
-    : Brain(std::make_unique<USimpleFsmBrain>(SimpleFsmMode::Flee))
+UFleeActivityAgent::UFleeActivityAgent(const char *behaviorId,
+                                       SimpleFsmMode mode)
+    : BehaviorId(behaviorId), Brain(std::make_unique<USimpleFsmBrain>(mode))
 {
 }
 
 void UFleeActivityAgent::OnCreatureAdded(
     CreatureId Id, const CreatureBehaviorParams &behavior)
 {
-  (void)behavior;
   Members.insert(Id);
+  Wander.OnCreatureAdded(Id, behavior);
   State[Id] = UCreatureActivityBlackboard{};
 }
 
@@ -20,6 +21,7 @@ void UFleeActivityAgent::OnCreatureRemoved(CreatureId Id)
 {
   Members.erase(Id);
   State.erase(Id);
+  Wander.OnCreatureRemoved(Id);
 }
 
 template <typename Ids>
@@ -37,7 +39,13 @@ void UFleeActivityAgent::TickIds(const Ids &ids, IUWorldPerception &perception,
     {
       continue;
     }
-    Brain->Tick(State[Id], Id, perception, sink, dt);
+    UCreatureActivityBlackboard &blackboard = State[Id];
+    Brain->Tick(blackboard, Id, perception, sink, dt);
+    // Nothing to run from: graze instead of standing at the spawn point.
+    if (blackboard.state != CreatureFsmState::Flee)
+    {
+      Wander.TickCreature(Id, perception, sink, dt);
+    }
   }
 }
 

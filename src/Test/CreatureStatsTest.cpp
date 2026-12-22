@@ -334,6 +334,10 @@ int main()
                  (definition->habitat == CreatureHabitat::Aquatic &&
                   !walksOnBottom),
              "swimmers hold their depth, bottom walkers and others do not");
+      const bool walker = definition->habitat == CreatureHabitat::Terrestrial ||
+                          definition->habitat == CreatureHabitat::Amphibious;
+      Expect(walker == (definition->behavior.wanderPauseMax > 0.f),
+             "walkers rest between wander legs, swimmers and flyers do not");
       Expect(definition->catalog.spawnWeight > 0.f,
              "natural species have positive selection weight");
       Expect(definition->catalog.spawnGroupMin >= 1 &&
