@@ -1,3 +1,4 @@
+#include "World/Physics/FluidSpreadSystem.h"
 #include "Test/FluidTestHelpers.h"
 
 #include "Blocks/BlockRegistry.h"
@@ -287,6 +288,10 @@ static void TestElevatedWaterDoesNotRaiseTheOcean()
     world.GetChunkManager().EnsureChunk({1, 4, 0});
     world.SetBlock({14, 68, 8}, kWater);
     world.SetBlock({14, 65, 8}, kStone);
+    for (int y = 66; y <= 68; ++y)
+      for (const glm::ivec3 bank : {glm::ivec3(13, y, 8), glm::ivec3(15, y, 8),
+                                    glm::ivec3(14, y, 7), glm::ivec3(14, y, 9)})
+        world.SetBlock(bank, kStone);
     world.SetBlock({13, 64, 8}, 10);
     for (int pass = 0; pass < 2; ++pass)
     {
@@ -303,13 +308,73 @@ static void TestElevatedWaterDoesNotRaiseTheOcean()
                       world.GetBlock({14, 65, 8}) == kStone,
                       kTestName, "do not raise sea through a river bed");
     for (int x : {12, 15, 16})
-      for (int y = 64; y <= 68; ++y)
+      for (int y = 64; y <= (x == 15 ? 65 : 68); ++y)
         FluidTest::Expect(world.GetBlock({x, y, 8}) == BLOCK_AIR, kTestName,
                           "high river must not turn open air over the sea into sources");
     FluidTest::Expect(world.GetBlock({13, 64, 8}) == 10 &&
                       PackFluidCellState(world.GetFluidState({13, 64, 8})) == 0,
                       kTestName, "open air decor stays dry beside a high river");
   }
+}
+
+static void TestRiverStepsAreHeldBySills()
+{
+  using namespace cutum;
+  // A river along x that drops one block at x=8 and one at the chunk seam.
+  const auto level = [](int x) { return x < 8 ? 67 : x < 16 ? 66 : 65; };
+  const auto build = [&](UBlockWorld &world, int from, int to)
+  {
+    for (int x = from; x < to; ++x)
+    {
+      for (int y = 63; y <= 68; ++y)
+        for (int z : {4, 6})
+          world.SetBlock({x, y, z}, kStone);
+      world.SetBlock({x, 63, 5}, kStone);
+      for (int y = 64; y <= level(x); ++y)
+      {
+        world.SetBlock({x, y, 5}, kWater);
+        world.SetFluidState({x, y, 5}, FluidCellState::Source());
+      }
+    }
+    if (from == 0)
+      for (int y = 63; y <= 68; ++y)
+        world.SetBlock({0, y, 5}, kStone);
+  };
+  UBlockWorld world;
+  UBlockRegistry registry(nullptr, FluidTest::MakeTestFluidDecorDefinitions());
+  auto ctx = MakeSealContext(world, registry);
+  build(world, 0, 16);
+  // A tree of this column reached over the edge into an empty section.
+  world.SetBlock({16, 70, 5}, kStone);
+  SealFluidPocketsInChunk(ctx, 0, 0);
+  FluidTest::Expect(world.GetBlock({7, 67, 5}) == kStone &&
+                        PackFluidCellState(world.GetFluidState({7, 67, 5})) == 0,
+                    kTestName, "a river step ends in a dry sill");
+  FluidTest::Expect(world.GetBlock({6, 67, 5}) == kWater &&
+                        world.GetBlock({7, 66, 5}) == kWater &&
+                        world.GetBlock({8, 66, 5}) == kWater &&
+                        world.GetBlock({8, 67, 5}) == BLOCK_AIR,
+                    kTestName, "both reaches keep their water");
+  FluidTest::Expect(world.GetBlock({15, 66, 5}) == kWater, kTestName,
+                    "an unknown neighbor does not decide the seam");
+  build(world, 16, 31);
+  world.SetBlock({31, 64, 5}, kStone);
+  world.SetBlock({31, 65, 5}, kStone);
+  // Something the player dug beside a source before the neighbor arrived.
+  world.SetBlock({3, 67, 6}, BLOCK_AIR);
+  SealFluidShoreAirOnChunkCommitted(world, registry, ctx.Settings, "", {0, 4, 0});
+  FluidTest::Expect(world.GetBlock({15, 66, 5}) == kStone, kTestName,
+                    "the seam step is held once its neighbor is resident");
+  FluidTest::Expect(world.GetBlock({3, 67, 5}) == kWater, kTestName,
+                    "a committed column is not sealed inside");
+  world.SetBlock({3, 67, 6}, kStone);
+  const auto *definitions = registry.GetDefinitions();
+  for (int x = 1; x < 31; ++x)
+    for (int y = 64; y <= 67; ++y)
+      if (world.GetBlock({x, y, 5}) == kWater || world.IsAir({x, y, 5}))
+        FluidTest::Expect(
+            !UFluidSpreadSystem::HasSpreadTarget(world, *definitions, {x, y, 5}),
+            kTestName, "a held river has nothing left to flow");
 }
 
 static void TestSealChunkBoundarySameWorld()
@@ -609,6 +674,7 @@ static void TestCommittedShoreSealReportsDeepNeighborMutations()
 int main()
 {
   TestElevatedWaterDoesNotRaiseTheOcean();
+  TestRiverStepsAreHeldBySills();
   TestCommittedShoreSealPreservesRetiredNeighbors();
   TestFillColumnBelowSea();
   TestFillColumnAboveSea();

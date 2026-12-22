@@ -7,6 +7,7 @@
 #include "World/Core/BlockWorld.h"
 #include "World/Math/FluidCellState.h"
 #include "World/Objects/ObjectUtil.h"
+#include "World/Physics/FluidFillPolicy.h"
 #include "World/Physics/FluidSpreadSystem.h"
 #include "WorldGen/Core/ColumnHash.h"
 #include "WorldGen/Core/Noise.h"
@@ -110,6 +111,84 @@ int SealUnderElevatedWater(WorldGenContext &ctx, int base_x, int base_z)
   if (filled)
     ctx.AccumulateDirtyColumn(sea + 1, top);
   return filled;
+}
+
+enum class ElevatedSideScope
+{
+  // Faces inside the column. While it is generated, the cells past its edge
+  // are at most stray canopy sections and say nothing about the neighbor.
+  Inside,
+  // Faces shared with resident neighbors. A committed column may hold player
+  // edits, so its inside is not looked at again.
+  Seam,
+};
+
+// Rivers above the sea take their surface from the local terrain, so they
+// descend in steps. The last source of a step stands beside open air and would
+// start to flow as soon as physics reaches it. Turn it into a rock sill: the
+// water behind it is held and the lower reach keeps its shape.
+int SealElevatedWaterSides(WorldGenContext &ctx, int base_x, int base_z,
+                           ElevatedSideScope scope)
+{
+  constexpr int kMaxAboveSea = 25;
+  constexpr std::array<glm::ivec3, 4> kSides = {
+      glm::ivec3(-1, 0, 0), glm::ivec3(1, 0, 0), glm::ivec3(0, 0, -1),
+      glm::ivec3(0, 0, 1)};
+  const int sea = ctx.Settings.SeaLevel;
+  const int top = std::min(ctx.Settings.MaxHeight - 1, sea + kMaxAboveSea);
+  const auto *definitions = ctx.Registry.GetDefinitions();
+  if (!definitions || ctx.Blocks.Water == BLOCK_AIR ||
+      ctx.Blocks.Stone == BLOCK_AIR)
+    return 0;
+  const auto &chunks = ctx.World.GetChunkManager();
+  const BlockId pad = ctx.Registry.GetIdByTypeName("lily_pad");
+  int sealed = 0;
+  for (int y = top; y > sea; --y)
+  {
+    const auto coord = UChunkManager::WorldToChunk({base_x, y, base_z});
+    const UChunk *chunk = chunks.GetChunk(coord);
+    if (!chunk)
+      continue;
+    const int ly = y - coord.y * CHUNK_SIZE;
+    for (int z = 0; z < CHUNK_SIZE; ++z)
+    {
+      for (int x = 0; x < CHUNK_SIZE; ++x)
+      {
+        const bool edge = x == 0 || z == 0 || x == CHUNK_SIZE - 1 ||
+                          z == CHUNK_SIZE - 1;
+        if ((scope == ElevatedSideScope::Seam && !edge) ||
+            chunk->GetBlockLocal({x, ly, z}) != ctx.Blocks.Water)
+          continue;
+        const glm::ivec3 pos(base_x + x, y, base_z + z);
+        if (!ctx.World.GetFluidState(pos).IsSource())
+          continue;
+        const bool open = std::any_of(
+            kSides.begin(), kSides.end(), [&](glm::ivec3 side)
+            {
+              const int nx = x + side.x, nz = z + side.z;
+              const bool outside = nx < 0 || nz < 0 || nx >= CHUNK_SIZE ||
+                                   nz >= CHUNK_SIZE;
+              if (outside != (scope == ElevatedSideScope::Seam))
+                return false;
+              const glm::ivec3 next = pos + side;
+              return PackFluidCellState(ctx.World.GetFluidState(next)) == 0 &&
+                     UFluidFillPolicy::CanReceiveFluid(ctx.World, *definitions,
+                                                       next);
+            });
+        if (!open)
+          continue;
+        ctx.World.SetBlock(pos, ctx.Blocks.Stone);
+        ctx.World.SetFluidState(pos, FluidCellState{});
+        const glm::ivec3 above = pos + glm::ivec3(0, 1, 0);
+        if (pad != BLOCK_AIR && ctx.World.GetBlock(above) == pad)
+          ctx.World.SetBlock(above, BLOCK_AIR);
+        ++sealed;
+      }
+    }
+  }
+  if (sealed)
+    ctx.AccumulateDirtyColumn(sea + 1, top);
+  return sealed;
 }
 
 BlockId ResolveGeologyBlock(WorldGenContext &ctx, const char *name)
@@ -478,7 +557,9 @@ bool SealFluidPocketsInChunk(WorldGenContext &ctx, int base_x, int base_z,
     options.allow_air_fill = [&aquifer_sampler, sea](glm::ivec3 pos)
     { return AllowsAquiferWater(&*aquifer_sampler, pos, sea); };
   }
-  const int elevated = SealUnderElevatedWater(ctx, base_x, base_z);
+  const int elevated =
+      SealUnderElevatedWater(ctx, base_x, base_z) +
+      SealElevatedWaterSides(ctx, base_x, base_z, ElevatedSideScope::Inside);
   const int filled = UFluidSpreadSystem::FloodWetPocketsInBox(
       ctx.World, *definitions,
       glm::ivec3(base_x, ctx.Settings.MinHeight, base_z),
@@ -542,7 +623,10 @@ bool SealShoreAirAdjacencyInChunk(WorldGenContext &ctx, int base_x, int base_z)
   const BlockId water = ctx.Blocks.Water;
   const std::optional<UAquiferSampler> aquifer_sampler =
       MakeAquiferSealSampler(ctx);
-  const bool elevated = SealUnderElevatedWater(ctx, base_x, base_z) > 0;
+  const bool elevated =
+      SealUnderElevatedWater(ctx, base_x, base_z) +
+          SealElevatedWaterSides(ctx, base_x, base_z, ElevatedSideScope::Seam) >
+      0;
   // Committed maintenance may touch resident AIR, never invent geometry in
   // an unloaded neighbor. Such a ghost slice can later classify a saved
   // column as incomplete and purge its terrain and light receipts.
