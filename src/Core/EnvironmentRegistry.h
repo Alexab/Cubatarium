@@ -58,6 +58,7 @@ inline constexpr Variable Registry[] = {
     {"CUBA_FLUID_RENDER_TRACE", Kind::Trace}, // reads=0
     {"CUBA_FOCUS_SLICE_TRACE_PER_STATE", Kind::Trace}, // reads=1
     {"CUBA_GL_DEBUG", Kind::Trace}, // reads=1
+    {"CUBA_GPU_PASS_TIMING", Kind::Trace}, // reads=1
     {"CUBA_GPU_PROCESS_PROFILE", Kind::Trace}, // reads=1
     {"CUBA_GPU_PROCESS_PROFILE_PATH", Kind::Trace}, // reads=1
     {"CUBA_ICON_TIMING", Kind::Trace}, // reads=1
