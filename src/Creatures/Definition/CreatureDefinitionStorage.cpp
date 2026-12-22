@@ -468,6 +468,7 @@ bool UCreatureDefinitionStorage::LoadFile(const std::string &path)
       const auto &loc = data["locomotion"];
       def.locomotion.canFly = loc.value("can_fly", true);
       def.locomotion.canCrouch = loc.value("can_crouch", true);
+      def.locomotion.neutralBuoyancy = loc.value("neutral_buoyancy", false);
       def.locomotion.canJump = loc.value("can_jump", true);
       def.locomotion.canSprint = loc.value("can_sprint", true);
       def.locomotion.jumpHeightBlocks =

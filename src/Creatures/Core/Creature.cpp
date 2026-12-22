@@ -171,8 +171,12 @@ void UCreature::SyncFeetFromLocomotion(const UWorld &world,
   BodyOrigin.x = eyeAfterLocomotion.x;
   BodyOrigin.z = eyeAfterLocomotion.z;
 
+  // A free swimmer passes over the bottom; pulling its "feet" down to it
+  // dropped fish a whole block at a time and kept them there.
+  const bool freeSwim = Locomotion.IsSwimming() &&
+                        Locomotion.GetCapabilities().neutralBuoyancy;
   const bool walking = Locomotion.GetMode() == CreatureMovementMode::Walking;
-  if (walking)
+  if (walking && !freeSwim)
   {
     const float refFeetY = FeetYFromEye(eyeAfterLocomotion, EyeOffset.y);
     const float maxSnap =
@@ -452,6 +456,13 @@ void UCreature::ShapeMovementWishAndSpeed(const UWorld &world,
     }
   }
 
+  if (wish.y > 0.0f && Locomotion.GetCapabilities().neutralBuoyancy &&
+      !world.IsCameraInsideFluid(GetLocomotionEye()))
+  {
+    // At the surface: swim along it instead of climbing out.
+    wish.y = 0.0f;
+  }
+
   const float wishLen = glm::length(wish);
   if (wishLen > 1e-4f)
   {
@@ -616,7 +627,7 @@ void UCreature::ApplyIdleFluidSink(UWorld &world, CreatureHabitat habitat,
   // Amphibious creatures float (they swim up, see ExecuteIntent).
   if ((habitat == CreatureHabitat::Aquatic ||
        habitat == CreatureHabitat::Lava) &&
-      fluid.inFluid && glm::length(wish) < 1e-4f && dt > 1e-6f)
+      !Locomotion.GetCapabilities().neutralBuoyancy && fluid.inFluid && glm::length(wish) < 1e-4f && dt > 1e-6f)
   {
     const float sink = fluid.SinkSpeed * dt * 0.2f;
     glm::vec3 sinkEye = GetLocomotionEye();

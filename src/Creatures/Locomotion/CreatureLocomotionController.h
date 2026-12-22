@@ -103,6 +103,9 @@ private:
   // UpdateLocomotion mode branches (audit 4.2 tail).
   void UpdateFlight(const UWorld *world, glm::vec3 &eyePos,
                     const CreatureInput &input);
+  void UpdateBuoyantSwim(const UWorld *world, glm::vec3 &eyePos,
+                         const CreatureInput &input, float dt,
+                         const PlayerCapsule &cap, CreatureId skipCreatureId);
   void UpdateSwimming(const UWorld *world, glm::vec3 &eyePos,
                       const CreatureInput &input, float dt,
                       const struct SampledFluidState &fluid,

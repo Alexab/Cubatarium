@@ -515,6 +515,13 @@ void UCreatureLocomotionController::UpdateLocomotion(const UWorld *world,
   const PlayerCapsule cap = GetCollisionCapsule();
   const SampledFluidState fluid = world->SampleFluidPhysics(eyePos, cap);
 
+  if (Caps.neutralBuoyancy && fluid.inFluid &&
+      !world->IsFoliageFluidBlock(fluid.dominantFluid))
+  {
+    UpdateBuoyantSwim(world, eyePos, input, dt, cap, skipCreatureId);
+    return;
+  }
+
   const bool supported = HasSupportAt(world, eyePos);
 
   const bool isFoliage =
@@ -681,6 +688,30 @@ void UCreatureLocomotionController::UpdateSwimming(
   {
     const float step = dt / kStanceTransitionDuration;
     StanceBlend = std::max(0.0f, StanceBlend - step * 2.5f);
+  }
+  SpaceWasPressed = input.jumpHeld;
+  updateLocomotionState(input);
+}
+
+void UCreatureLocomotionController::UpdateBuoyantSwim(
+    const UWorld *world, glm::vec3 &eyePos, const CreatureInput &input,
+    float dt, const PlayerCapsule &cap, CreatureId skipCreatureId)
+{
+  // The motor already moved the body along its 3D wish. Nothing pulls it to
+  // the bottom; only a body sticking out of the water settles back into it.
+  constexpr float kSurfaceSettleSpeed = 0.6f;
+  Swimming = true;
+  OnGround = false;
+  FeetAnchored = false;
+  StanceBlend = 0.0f;
+  UnsupportedFluidStreak = 0;
+  VerticalVelocity =
+      world->IsCameraInsideFluid(eyePos) ? 0.0f : -kSurfaceSettleSpeed;
+  if (VerticalVelocity != 0.0f)
+  {
+    eyePos = world->ResolveMovement(
+        eyePos, glm::vec3(0.0f, VerticalVelocity * dt, 0.0f), cap,
+        skipCreatureId);
   }
   SpaceWasPressed = input.jumpHeld;
   updateLocomotionState(input);

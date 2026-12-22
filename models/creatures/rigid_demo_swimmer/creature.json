@@ -51,6 +51,7 @@
   "habitat": "aquatic",
   "locomotion_archetype": "aquatic",
   "locomotion": {
+    "neutral_buoyancy": true,
     "can_fly": true,
     "can_crouch": false,
     "can_jump": false,
