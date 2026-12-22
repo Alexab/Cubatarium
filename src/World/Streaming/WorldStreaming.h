@@ -19,6 +19,7 @@
 #include "World/Streaming/ColumnRelightProducerSource.h"
 #include "World/Streaming/ColumnRetrySampleSource.h"
 #include "World/Streaming/ColumnRetryLeaseBound.h"
+#include "World/Streaming/StandingReadinessSample.h"
 #include "World/Streaming/StreamIngressPolicy.h"
 #include "World/Streaming/StreamingPressure.h"
 #include "World/View/FogRangeSmoother.h"
@@ -384,6 +385,8 @@ private:
     int prev_oracle_stale_vertex_light_n{0};
     int vb_focus_stable_frames{0};
     int facing_sample_cd{0};
+    UStandingReadinessSample standing_readiness;
+    UDarkFaceSampleGate dark_face_gate;
     int last_ahead{0};
     int last_behind{0};
     bool uf_predicted_latched{false};
