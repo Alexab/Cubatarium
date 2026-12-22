@@ -208,7 +208,8 @@ static void TestWaterPageBelowProvenSky(cutum::UBlockRegistry &registry,
   Expect(sweep(surface) == 1, "the page is built again once the sky is proven");
   Expect((surface >> 8) == static_cast<uint16_t>(FluidKind::Water) && (surface & 255u) > 0,
          "water below proven sky has a surface");
-  Expect(volume.Ready(water) && volume.Ready(sky), "proven sky has a dry page");
+  Expect(volume.Ready(water) && !volume.Ready(sky),
+         "proven sky gets no page, the sea seen from above keeps its tint");
 }
 
 int main()
