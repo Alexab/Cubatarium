@@ -6,7 +6,9 @@
 
 #include <glm/glm.hpp>
 
+#include <algorithm>
 #include <cstdlib>
+#include <iterator>
 #include <iostream>
 #include <unordered_set>
 
@@ -244,6 +246,41 @@ int main()
   Expect(!cutum::UNavigationPathBudget::HasRemainingBudget() ||
              cutum::UNavigationPathBudget::GetExpandsUsed() > 0,
          "budget should be consumed across searches");
+
+  // Fair shares: ten creatures with unreachable goals, always asked in the
+  // same order. Without a queue the last ones would never get a search.
+  {
+    using Budget = cutum::UNavigationPathBudget;
+    Budget::SetExpandsPerTick(200);
+    Budget::BeginActivityTick();
+    Budget::BeginActivityTick();
+    Expect(Budget::RequestSearch(1) == 200,
+           "a lone creature may use the whole tick budget");
+    int lastServed[11];
+    std::fill(std::begin(lastServed), std::end(lastServed), -1);
+    for (int tick = 0; tick < 12; ++tick)
+    {
+      Budget::BeginActivityTick();
+      for (std::uint64_t id = 1; id <= 10; ++id)
+      {
+        const int expands = Budget::RequestSearch(id);
+        Expect(tick == 0 || expands <= Budget::kMinSearchExpands,
+               "one search must not take more than its share");
+        if (expands > 0)
+        {
+          lastServed[id] = tick;
+        }
+        // Four searches fit a tick, so ten creatures take turns in three.
+        Expect(tick - lastServed[id] <= 3,
+               "no creature waits longer than one round");
+        for (int i = 0; i < expands; ++i)
+        {
+          Budget::TryConsumeExpand();
+        }
+      }
+      Expect(Budget::GetExpandsUsed() <= 200, "shares stay within the budget");
+    }
+  }
 
   cutum::UNavigationPathBudget::SetExpandsPerTick(
       cutum::UNavigationPathBudget::kDefaultExpandsPerTick);
