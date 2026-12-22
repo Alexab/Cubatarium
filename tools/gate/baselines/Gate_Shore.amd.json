@@ -1,6 +1,6 @@
 {
   "schema": "cubatarium.gate_baseline.v1",
-  "approved": false,
+  "approved": true,
   "world": "Gate_Shore",
   "identity": {
     "world_source": "Gate_Shore",
