@@ -118,6 +118,7 @@
 #include "World/Streaming/RelightInstallPlanner.h"
 #include "World/Streaming/RequiredDataCoverage.h"
 #include "World/Streaming/RequiredWorldDomain.h"
+#include "World/Streaming/StandingReadinessSample.h"
 #include "World/Streaming/LeadingLightColumn.h"
 #include "World/Streaming/RingReadinessBudget.h"
 #include "World/Streaming/SoftDeferEmptyPolicy.h"
@@ -7045,11 +7046,6 @@ void UWorld::CountUnfinishedVisualByFacing(glm::ivec3 focus_ground_chunk,
   {
     return;
   }
-  const float flen =
-      std::sqrt(forward_xz.x * forward_xz.x + forward_xz.y * forward_xz.y);
-  const bool have_fwd = flen >= 0.01f;
-  const float fx = have_fwd ? forward_xz.x / flen : 0.0f;
-  const float fz = have_fwd ? forward_xz.y / flen : 0.0f;
   for (int dz = -radius_chunks; dz <= radius_chunks; ++dz)
   {
     for (int dx = -radius_chunks; dx <= radius_chunks; ++dx)
@@ -7065,22 +7061,7 @@ void UWorld::CountUnfinishedVisualByFacing(glm::ivec3 focus_ground_chunk,
       {
         continue;
       }
-      if (!have_fwd || (dx == 0 && dz == 0))
-      {
-        ++out_ahead;
-        continue;
-      }
-      const float tlen = std::sqrt(static_cast<float>(dx * dx + dz * dz));
-      const float dot = (static_cast<float>(dx) / tlen) * fx +
-                        (static_cast<float>(dz) / tlen) * fz;
-      if (dot >= 0.0f)
-      {
-        ++out_ahead;
-      }
-      else
-      {
-        ++out_behind;
-      }
+      CountColumnByFacing(dx, dz, forward_xz, out_ahead, out_behind);
     }
   }
 }

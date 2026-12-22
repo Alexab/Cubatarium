@@ -32,7 +32,10 @@ public:
   void EnqueueFrontier(const UBlockWorld &world,
                        const UBlockDefinitionStorage &definitions,
                        glm::ivec3 center, int radius_blocks);
+  /// Cells one tick may take, before any limit of the caller.
+  int GetTickBudget() const;
   std::vector<glm::ivec3> PopBudgeted();
+  std::vector<glm::ivec3> PopBudgeted(int budget);
   const FluidUpdateSetStats &GetStats() const { return Stats; }
   void Clear();
   /// Drops queued and retry cells of a retired terrain section; a later

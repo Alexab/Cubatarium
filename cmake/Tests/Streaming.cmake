@@ -21,6 +21,14 @@ cubatarium_add_test(NAME mesh_publish_contract_test
         src/Test/MeshPublishContractTest.cpp
     LIBRARIES glm::glm)
 
+cubatarium_add_test(NAME standing_readiness_sample_test
+    SOURCES
+        src/Test/StandingReadinessSampleTest.cpp
+    LIBRARIES glm::glm)
+add_test(NAME standing_readiness_sample_test
+    COMMAND $<TARGET_FILE:standing_readiness_sample_test>)
+set_tests_properties(standing_readiness_sample_test PROPERTIES LABELS "unit;streaming")
+
 cubatarium_add_test(NAME miss_first_mesh_class_test
     SOURCES
         src/Test/MissFirstMeshClassTest.cpp

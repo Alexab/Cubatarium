@@ -367,8 +367,16 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
   }
 
   const auto after_blocks = stamp();
-  const auto fluid_events = FluidClock.Advance(world.GetWallFrameDelta())
-                                ? FluidQueue.PopBudgeted()
+  const float fluid_target_ms = FluidGovernor.TargetMs(
+      Budgets.FluidTickTargetMs, world.GetWallFrameDelta());
+  const int fluid_budget = FluidQueue.GetTickBudget();
+  const auto fluid_start = Clock::now();
+  // While fluids rest their clock stands still, so no cell misses its phase.
+  const auto fluid_events =
+      FluidGovernor.MayStep(fluid_target_ms, world.GetWallFrameDelta()) &&
+              FluidClock.Advance(world.GetWallFrameDelta())
+                                ? FluidQueue.PopBudgeted(FluidGovernor.EventLimit(
+                                      fluid_target_ms, fluid_budget))
                                 : std::vector<glm::ivec3>{};
   for (glm::ivec3 pos : fluid_events)
   {
@@ -488,6 +496,9 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
     CubatariumLogInfo("RelightAudit", "physics_edit event=commit visual_edits=" +
         std::to_string(visual_edits.size()) + " light_columns=" + std::to_string(light_edits.size()));
   }
+  FluidGovernor.NoteStep(
+      fluid_target_ms, fluid_budget, static_cast<int>(fluid_events.size()),
+      std::chrono::duration<double, std::milli>(Clock::now() - fluid_start).count());
   world.UpdatePhysicsQueueStats(BlockQueue.GetStats(), FluidQueue.GetStats());
 }
 

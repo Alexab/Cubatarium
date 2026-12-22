@@ -56,11 +56,20 @@ void UFluidUpdateSet::EnqueueFrontier(
   }
 }
 
+int UFluidUpdateSet::GetTickBudget() const
+{
+  return std::max(0, Budgets.FluidBlocksPerTickMax > 0
+                         ? Budgets.FluidBlocksPerTickMax
+                         : Budgets.LiquidEventsPerTickMax);
+}
+
 std::vector<glm::ivec3> UFluidUpdateSet::PopBudgeted()
 {
-  const int budget = std::max(
-      0, Budgets.FluidBlocksPerTickMax > 0 ? Budgets.FluidBlocksPerTickMax
-                                             : Budgets.LiquidEventsPerTickMax);
+  return PopBudgeted(GetTickBudget());
+}
+
+std::vector<glm::ivec3> UFluidUpdateSet::PopBudgeted(int budget)
+{
   std::vector<glm::ivec3> out;
   out.reserve(static_cast<size_t>(budget));
   while (!Fifo.empty() && static_cast<int>(out.size()) < budget)

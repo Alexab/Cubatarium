@@ -220,6 +220,42 @@ inline bool ShouldHoldNearMissWitness(int64_t pinned_horiz, bool still_missing)
          pinned_horiz <= kVisualStageNearFovHoriz;
 }
 
+struct EnterMeshBurstDebt
+{
+  int ring_not_ready{0};
+  int unfinished_visual{0};
+  int visibility_debt{0};
+  int64_t pending_light{0};
+  bool focus_missing_mesh{false};
+
+  bool Clear() const
+  {
+    return ring_not_ready <= 0 && unfinished_visual <= 0 &&
+           visibility_debt <= 0 && pending_light <= 0 && !focus_missing_mesh;
+  }
+};
+
+/// The burst after entering a world lasts a number of frames that had time for
+/// meshing. Its own dense readiness scans can take the whole streaming budget
+/// on a slow machine, so without the second rule such a frame never came and
+/// the burst never ended. With nothing left to build it runs out anyway.
+inline bool ShouldTickEnterMeshBurst(double remain_general_ms,
+                                     bool miss_carve_out,
+                                     const EnterMeshBurstDebt &debt)
+{
+  return remain_general_ms > 0.0 || miss_carve_out || debt.Clear();
+}
+
+/// Columns near the player that wait for light go first while the ring is still
+/// being entered, and whenever the player stands: flowing water keeps asking
+/// for light, and in flight the budget belongs to new columns.
+inline bool ShouldBoostFocusRelight(bool entering, bool moving,
+                                    int64_t pending_light_focus,
+                                    bool frame_ok)
+{
+  return (entering || !moving) && pending_light_focus > 0 && frame_ok;
+}
+
 /// Enter burst: heal pinned underfeet/near miss every frame (miss_stuck SLA).
 inline bool ShouldBurstHealPinnedMiss(bool focus_missing_mesh, int64_t miss_horiz,
                                       bool enter_burst, bool spawn_catch_up)

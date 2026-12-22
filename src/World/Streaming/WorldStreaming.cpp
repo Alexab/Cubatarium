@@ -3750,6 +3750,14 @@ void UWorldStreaming::RefreshStreamingPressure(
   // gates).
   const bool stream_deadline_hit = lap_ms(stream_t0) >= stream_budget_ms &&
                                    !in.visual_holes && !in.underfeet_need;
+  const ReadinessInputs readiness_inputs{
+      world.GetBlockWorld().GetChunkManager().GetInputRevision(),
+      world.GetMeshService().GetMeshRevision()};
+  if (world.IsEnterSessionActive())
+  {
+    rp.standing_readiness.Invalidate();
+    rp.dark_face_gate.Invalidate();
+  }
   if (stream_deadline_hit)
   {
     pt.PrepRefreshDeadlineHit = 1;
@@ -3759,6 +3767,13 @@ void UWorldStreaming::RefreshStreamingPressure(
   if (stream_deadline_hit)
   {
     // Reuse last DarkFace* samples already latched in telemetry.
+  }
+  else if (const auto dark_face_camera = world.GetCurrentUserCamera();
+           !cruise_scan_fast && dark_face_camera &&
+           !rp.dark_face_gate.NeedsSample(dark_face_camera->GetPosition(),
+                                          readiness_inputs))
+  {
+    // Nothing the sample reads has changed: telemetry still holds it.
   }
   else if (!cruise_scan_fast)
   {
@@ -3796,6 +3811,7 @@ void UWorldStreaming::RefreshStreamingPressure(
   }
   else
   {
+    rp.dark_face_gate.Invalidate();
     world.PhysicsTelemetryData.DarkFaceNearN = 0;
     world.PhysicsTelemetryData.DarkFaceStaleNearN = 0;
     world.PhysicsTelemetryData.DarkFaceVoidNearN = 0;
@@ -3833,8 +3849,19 @@ void UWorldStreaming::RefreshStreamingPressure(
              (!facing_rim_cadence || stand_miss_dense))
     {
       const auto facing_t0 = std::chrono::high_resolution_clock::now();
-      world.CountUnfinishedVisualByFacing(focus_horiz, focus_radius, fwd, ahead,
-                                          behind);
+      if (stand_miss_dense)
+      {
+        rp.standing_readiness.Invalidate();
+      }
+      rp.standing_readiness.Refresh(
+          {focus_horiz.x, focus_horiz.z}, focus_radius, readiness_inputs,
+          [&](int dx, int dz)
+          {
+            const glm::ivec3 ground(focus_horiz.x + dx, 0, focus_horiz.z + dz);
+            return world.IsTerrainColumnCompleteFast(ground) &&
+                   !world.IsColumnRenderReady(ground);
+          });
+      rp.standing_readiness.Count(fwd, ahead, behind);
       pt.PrepRefreshFacingMs = lap_ms(facing_t0);
       rp.last_ahead = ahead;
       rp.last_behind = behind;
@@ -6262,10 +6289,11 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
     }
   }
   // Enter / spawn-ring SLA: drain pending before idle-head samples.
-  if ((world.IsEnterLitGateActive() || world.NeedsEnterGameMeshWarmup() ||
-       world.NeedsSpawnRingCatchUp() ||
-       world.GetEnterGameMeshBurstFrames() > 0) &&
-      pending_light_focus_n > 0 && frame_ms <= kBadFrameMs)
+  if (ShouldBoostFocusRelight(
+          world.IsEnterLitGateActive() || world.NeedsEnterGameMeshWarmup() ||
+              world.NeedsSpawnRingCatchUp() ||
+              world.GetEnterGameMeshBurstFrames() > 0,
+          moving_now, pending_light_focus_n, frame_ms <= kBadFrameMs))
   {
     bg_budget = std::max(bg_budget, 6);
   }
