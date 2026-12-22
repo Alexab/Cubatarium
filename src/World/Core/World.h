@@ -1246,6 +1246,15 @@ public:
   SampleBiomeEnvironmentAt(const glm::vec3 &position) const;
   /// Registry id (e.g. "forest") of the dominant biome at `position`.
   std::string DominantBiomeIdAt(const glm::vec3 &position) const;
+  /// Biome of a cave at the position. `key` may name a biome added by the
+  /// worldgen pack, `base` is the built-in one below it. Both are empty where
+  /// caves have no biome of their own (less than 5 blocks deep).
+  struct CaveBiomeIds
+  {
+    std::string key;
+    std::string base;
+  };
+  CaveBiomeIds CaveBiomeAt(const glm::vec3 &position) const;
   /// True between dusk and dawn (DayNightFactor below half).
   bool IsNightTime() const;
   WeatherSample SampleWeatherAt(const glm::vec3 &position) const;

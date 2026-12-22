@@ -20,6 +20,7 @@
 #include "Creatures/Spawning/CreatureLoadRecovery.h"
 #include "Creatures/Spawning/CreaturePopulationRules.h"
 #include "Creatures/Spawning/CreatureSpawnSelection.h"
+#include "Creatures/Spawning/NaturalSpawnRules.h"
 #include "Creatures/Stats/CreatureStatsJson.h"
 #include "Creatures/Visual/CreatureAppearance.h"
 #include "Creatures/Visual/CreatureVisualFactory.h"
@@ -42,6 +43,7 @@
 #include <fstream>
 #include <iostream>
 #include <limits>
+#include <map>
 #include <nlohmann/json.hpp>
 #include <vector>
 
@@ -1539,6 +1541,92 @@ void UWorldEnvironment::TickNaturalPopulation(float dt)
   }
 }
 
+float UWorldEnvironment::TerrainSurfaceYAt(const glm::vec3 &position) const
+{
+  const float generated = static_cast<float>(
+      Owner.SampleBiomeEnvironmentAt(position).SurfaceHeight);
+  // Dug-out terrain is lower than the generated one, a tree or a roof higher.
+  const std::optional<int> top =
+      Owner.FindHighestSolidY(WorldCoordToBlockIndex(position.x),
+                              WorldCoordToBlockIndex(position.z));
+  return top ? std::min(generated, static_cast<float>(*top)) : generated;
+}
+
+bool UWorldEnvironment::IsVisibleToPlayer(const glm::vec3 &origin,
+                                          float height) const
+{
+  const auto camera = Owner.GetCurrentUserCamera();
+  if (!camera)
+  {
+    return false;
+  }
+  const glm::vec3 eye = camera->GetPosition();
+  const glm::vec3 front = camera->GetFront();
+  for (const float part : {0.15f, 0.9f})
+  {
+    const glm::vec3 point = origin + glm::vec3(0.f, height * part, 0.f);
+    const float distance = glm::distance(eye, point);
+    if (distance < 1.f)
+    {
+      return true;
+    }
+    if (NaturalSpawnRules::IsInViewCone(eye, front, point) &&
+        !RaycastSolidBlocks(Owner.GetBlockWorld(), Owner.GetBlockRegistry(),
+                            eye, (point - eye) / distance, distance))
+    {
+      return true;
+    }
+  }
+  return false;
+}
+
+std::optional<float>
+UWorldEnvironment::FindNaturalSpawnFeetY(const glm::vec3 &candidate,
+                                         float height) const
+{
+  const int x = WorldCoordToBlockIndex(candidate.x);
+  const int z = WorldCoordToBlockIndex(candidate.z);
+  const auto floor = NaturalSpawnRules::FindFloorNear(
+      WorldCoordToBlockIndex(candidate.y),
+      std::max(1, static_cast<int>(std::ceil(height))),
+      [&](int y)
+      {
+        return Owner.GetBlockRegistry().IsSolid(
+            Owner.GetBlockWorld().GetBlock(glm::ivec3(x, y, z)));
+      });
+  if (floor)
+  {
+    return BlockTopY(*floor);
+  }
+  // Steep country: the surface is out of reach of the search. Not for a player
+  // in a cave: creatures far overhead would use up the room for cave ones.
+  const UCreature *player = Owner.GetPlayerCreature();
+  if (player && NaturalSpawnRules::IsUnderground(
+                    player->GetBodyOrigin().y,
+                    TerrainSurfaceYAt(player->GetBodyOrigin())))
+  {
+    return std::nullopt;
+  }
+  return Owner.QueryGroundFeetYColumn(x, z);
+}
+
+bool UWorldEnvironment::HostileLightAllowsAt(const glm::vec3 &origin,
+                                             bool isNight) const
+{
+  const glm::ivec3 cell = WorldPosToBlock(origin + glm::vec3(0.f, 0.5f, 0.f));
+  const glm::ivec3 coord = UChunkManager::WorldToChunk(cell);
+  std::optional<NaturalSpawnRules::CellLight> light;
+  if (const UChunk *chunk =
+          Owner.GetBlockWorld().GetChunkManager().GetChunk(coord);
+      chunk && Owner.IsColumnLitReady(glm::ivec3(coord.x, 0, coord.z)))
+  {
+    const glm::ivec3 local = UChunkManager::WorldToLocal(cell);
+    light = NaturalSpawnRules::CellLight{chunk->GetBlockLightLocal(local),
+                                         chunk->GetSkyLightLocal(local)};
+  }
+  return NaturalSpawnRules::HostileLightAllows(light, isNight);
+}
+
 void UWorldEnvironment::DespawnDistantNaturalCreatures(
     const glm::vec3 &playerOrigin)
 {
@@ -1556,6 +1644,7 @@ void UWorldEnvironment::DespawnDistantNaturalCreatures(
       despawnRadiusBlocks = parsed;
     }
   }
+  const bool isNight = Owner.IsNightTime();
   std::vector<CreatureId> toRemove;
   ForEachCreature(
       [&](const UCreature &creature)
@@ -1565,12 +1654,37 @@ void UWorldEnvironment::DespawnDistantNaturalCreatures(
         {
           return;
         }
-        if (glm::distance(creature.GetBodyOrigin(), playerOrigin) <=
-            despawnRadiusBlocks)
+        const glm::vec3 origin = creature.GetBodyOrigin();
+        const float distance = glm::distance(origin, playerOrigin);
+        if (distance > despawnRadiusBlocks)
+        {
+          toRemove.push_back(creature.GetId());
+          return;
+        }
+        const CreatureDefinition *definition =
+            GetCreatureDefinition(creature.GetTypeId());
+        const bool nightHostile =
+            definition && definition->habitat != CreatureHabitat::Lava &&
+            HasCreatureTag(definition->catalog.tags, "hostile") &&
+            EffectiveNaturalActiveTime(definition->catalog.tags,
+                                       definition->catalog.activeTime) ==
+                CreatureActiveTime::Night;
+        const bool hunting = creature.GetIntent().hunting;
+        // Cheap conditions first: the last two sample the world.
+        if (!NaturalSpawnRules::ShouldDespawnInDaylight(
+                nightHostile, isNight, false, hunting, distance, false))
         {
           return;
         }
-        toRemove.push_back(creature.GetId());
+        if (NaturalSpawnRules::ShouldDespawnInDaylight(
+                nightHostile, isNight,
+                NaturalSpawnRules::IsUnderground(origin.y,
+                                                 TerrainSurfaceYAt(origin)),
+                hunting, distance,
+                IsVisibleToPlayer(origin, creature.GetCollisionSize().y)))
+        {
+          toRemove.push_back(creature.GetId());
+        }
       });
   for (const CreatureId id : toRemove)
   {
@@ -1595,16 +1709,49 @@ int UWorldEnvironment::TryNaturalPopulationSpawn(
   {
     const glm::vec3 candidate = SpawnPlanner.NextCandidateOrigin(playerOrigin);
     // Zone gating (per candidate, cheap after the biome-sample cache warms):
-    // species only spawn in their biomes; night hostiles only in the dark
-    // (below the surface counts as dark); flyers need open sky above.
+    // species only spawn in their biomes, caves having their own; night
+    // hostiles only at night or underground, and never in the light; flyers
+    // need open sky above.
     const std::string dominantBiome = Owner.DominantBiomeIdAt(candidate);
     const std::optional<int> surfaceY =
         Owner.FindHighestSolidY(WorldCoordToBlockIndex(candidate.x),
                                 WorldCoordToBlockIndex(candidate.z));
+    const float terrainY = TerrainSurfaceYAt(candidate);
     const auto isUnderground = [&](const glm::vec3 &origin)
+    { return NaturalSpawnRules::IsUnderground(origin.y, terrainY); };
+    // Floors differ with the clearance a species needs; one search per height.
+    std::map<int, std::optional<float>> feetByClearance;
+    std::map<int, UWorld::CaveBiomeIds> caveBiomes;
+    std::map<int, bool> darkByHeight;
+    const auto darkEnough = [&](const glm::vec3 &origin)
     {
-      return surfaceY.has_value() &&
-             origin.y < static_cast<float>(*surfaceY) - 2.f;
+      const int y = WorldCoordToBlockIndex(origin.y);
+      auto dark = darkByHeight.find(y);
+      if (dark == darkByHeight.end())
+      {
+        dark =
+            darkByHeight.emplace(y, HostileLightAllowsAt(origin, isNight)).first;
+      }
+      return dark->second;
+    };
+    const auto allowedInBiome =
+        [&](const CreatureDefinition &definition, const glm::vec3 &origin)
+    {
+      if (isUnderground(origin))
+      {
+        const int y = WorldCoordToBlockIndex(origin.y);
+        auto cave = caveBiomes.find(y);
+        if (cave == caveBiomes.end())
+        {
+          cave = caveBiomes.emplace(y, Owner.CaveBiomeAt(origin)).first;
+        }
+        if (!cave->second.base.empty())
+        {
+          return SpeciesAllowedInBiome(definition.catalog, cave->second.key) ||
+                 SpeciesAllowedInBiome(definition.catalog, cave->second.base);
+        }
+      }
+      return SpeciesAllowedInBiome(definition.catalog, dominantBiome);
     };
     std::vector<WeightedSpawnOption<SpawnPlacement>> placements;
     placements.reserve(eligible.size());
@@ -1615,17 +1762,22 @@ int UWorldEnvironment::TryNaturalPopulationSpawn(
       glm::vec3 origin = candidate;
       if (definition->habitat == CreatureHabitat::Terrestrial)
       {
-        const int gx = WorldCoordToBlockIndex(origin.x);
-        const int gz = WorldCoordToBlockIndex(origin.z);
-        const std::optional<float> ground =
-            Owner.QueryGroundFeetYColumn(gx, gz);
-        if (!ground)
+        const float height = definition->bounds.restSizeBlocks.y;
+        const int clearance = static_cast<int>(std::ceil(height));
+        auto feet = feetByClearance.find(clearance);
+        if (feet == feetByClearance.end())
+        {
+          feet = feetByClearance
+                     .emplace(clearance, FindNaturalSpawnFeetY(origin, height))
+                     .first;
+        }
+        if (!feet->second)
         {
           continue;
         }
-        origin.y = *ground;
+        origin.y = *feet->second;
       }
-      if (!SpeciesAllowedInBiome(definition->catalog, dominantBiome))
+      if (!allowedInBiome(*definition, origin))
       {
         continue;
       }
@@ -1637,6 +1789,12 @@ int UWorldEnvironment::TryNaturalPopulationSpawn(
       }
       if (definition->habitat == CreatureHabitat::Aerial && surfaceY &&
           candidate.y < static_cast<float>(*surfaceY))
+      {
+        continue;
+      }
+      if (definition->habitat != CreatureHabitat::Lava &&
+          HasCreatureTag(definition->catalog.tags, "hostile") &&
+          !darkEnough(origin))
       {
         continue;
       }
@@ -1699,9 +1857,8 @@ int UWorldEnvironment::TryNaturalPopulationSpawn(
         groupOrigin.z += SpawnPlanner.NextGroupJitter();
         if (selected->habitat == CreatureHabitat::Terrestrial)
         {
-          const std::optional<float> ground = Owner.QueryGroundFeetYColumn(
-              WorldCoordToBlockIndex(groupOrigin.x),
-              WorldCoordToBlockIndex(groupOrigin.z));
+          const std::optional<float> ground = FindNaturalSpawnFeetY(
+              groupOrigin, selected->bounds.restSizeBlocks.y);
           if (!ground)
           {
             continue;
@@ -1715,7 +1872,10 @@ int UWorldEnvironment::TryNaturalPopulationSpawn(
           !IsCreatureVolumeLoadedAt(Owner, groupOrigin,
                                     selected->bounds.restSizeBlocks) ||
           !HabitatAllowsAtForSpawn(Owner, selected->habitat, groupOrigin,
-                                   selected->bounds.restSizeBlocks))
+                                   selected->bounds.restSizeBlocks) ||
+          (selectedHostile && selected->habitat != CreatureHabitat::Lava &&
+           !HostileLightAllowsAt(groupOrigin, isNight)) ||
+          IsVisibleToPlayer(groupOrigin, selected->bounds.restSizeBlocks.y))
       {
         continue;
       }
@@ -1723,6 +1883,15 @@ int UWorldEnvironment::TryNaturalPopulationSpawn(
                         CreatureSpawnSource::NaturalPopulation) != 0)
       {
         ++spawned;
+        if (const char *logPath = std::getenv("CUBA_QA_SPAWNLOG"))
+        {
+          std::ofstream log(logPath, std::ios::app);
+          log << "spawned " << selected->Id << " pos=" << groupOrigin.x << ","
+              << groupOrigin.y << "," << groupOrigin.z
+              << " surface=" << TerrainSurfaceYAt(groupOrigin)
+              << " underground=" << isUnderground(groupOrigin)
+              << " hostile=" << selectedHostile << "\n";
+        }
       }
     }
   }

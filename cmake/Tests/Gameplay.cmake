@@ -115,6 +115,14 @@ add_test(NAME creature_spawn_selection_test
     COMMAND $<TARGET_FILE:creature_spawn_selection_test>)
 set_tests_properties(creature_spawn_selection_test PROPERTIES LABELS "unit;creatures")
 
+cubatarium_add_test(NAME natural_spawn_rules_test
+    SOURCES
+        src/Test/NaturalSpawnRulesTest.cpp
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME natural_spawn_rules_test
+    COMMAND $<TARGET_FILE:natural_spawn_rules_test>)
+set_tests_properties(natural_spawn_rules_test PROPERTIES LABELS "unit;creatures")
+
 cubatarium_add_test(NAME creature_spatial_index_test
     SOURCES
         src/World/Environment/CreatureSpatialIndex.cpp

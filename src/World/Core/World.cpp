@@ -1207,6 +1207,24 @@ std::string UWorld::DominantBiomeIdAt(const glm::vec3 &position) const
   return BiomeIdToString(DominantBiome(sample.BiomeWeights));
 }
 
+UWorld::CaveBiomeIds UWorld::CaveBiomeAt(const glm::vec3 &position) const
+{
+  const int surface = SampleBiomeEnvironmentAt(position).SurfaceHeight;
+  if (position.y > static_cast<float>(surface - 5))
+  {
+    return {};
+  }
+  const auto &settings = GetProceduralSettings();
+  const UBiomeSampler sampler(settings.Seed, settings.Tuning,
+                              settings.WorldGenProfileVersion);
+  const glm::ivec3 cell(glm::floor(position));
+  return {sampler.At3DKey(cell.x, cell.y, cell.z, surface, settings.SeaLevel,
+                          settings.MaxHeight),
+          BiomeIdToString(sampler.At3D(cell.x, cell.y, cell.z, surface,
+                                       settings.SeaLevel,
+                                       settings.MaxHeight))};
+}
+
 bool UWorld::IsNightTime() const
 {
   // 1.0 = full day, 0.0 = deep night (EnvironmentStateData.DayNightFactor).
