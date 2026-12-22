@@ -598,7 +598,12 @@ vec2 atlasUVFromWorldPos(int faceIndex, vec3 worldPos)
     bool directionalPhaseOnly = uTextureVariation >= 0.45 &&
                                  uTextureVariation < 0.75 && faceIndex < 4;
     if (canTransformTile || directionalPhaseOnly) {
-        ivec3 cell = ivec3(floor(worldPos + vec3(0.5)));
+        // A face lies exactly between two cells, where interpolation error
+        // used to pick either of them, a different one after each remesh. The
+        // offset along the normal keeps the cell that exact arithmetic gives.
+        vec3 cellPos = worldPos + vec3(0.5);
+        cellPos[faceIndex >= 4 ? 1 : (faceIndex & 1) == 1 ? 0 : 2] += 0.05;
+        ivec3 cell = ivec3(floor(cellPos));
         uint faceSalt = uint(faceIndex + 1) * 0x9e3779b9u;
         uint seed = hashVoxelCell(cell, faceSalt);
         vec2 randomizedTile = tile;
