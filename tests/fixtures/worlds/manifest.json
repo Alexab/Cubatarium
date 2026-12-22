@@ -22,8 +22,8 @@
       "block_fingerprint": "f2196537b314c269f442714c8f0f8e716bb347554c081c4aa0e05c23bc7b92eb",
       "generation_change": {
         "from": "f2196537b314c269f442714c8f0f8e716bb347554c081c4aa0e05c23bc7b92eb",
-        "to": "293ac2820a2eea2d3faf163e4ee6f2cc72a9666b2a85da81baf0eeb5f9e769b0",
-        "reason": "Seal gaps directly below elevated rivers without flooding lower shores above sea level. Keep the original flooded archive for streaming regression tests."
+        "to": "40c8021dfefbac4af64d668c6f36aba90d83ca39c94b2a98d8af887abdd840e3",
+        "reason": "Seal gaps directly below elevated rivers without flooding lower shores above sea level and hold the steps of those rivers with rock sills. Keep the original flooded archive for streaming regression tests."
       },
       "archive": "Gate_Hills.zip",
       "archive_sha256": "f784ad928eb7d8f11c722d2117813417a4eb0de1d3eb028eec94b86e6099f2fd",
