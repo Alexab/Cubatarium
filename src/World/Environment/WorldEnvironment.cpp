@@ -30,6 +30,7 @@
 #include "Render/Primitives/Cube.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/World.h"
+#include "World/Diagnostics/CreatureTickTrace.h"
 #include "World/IO/ChunkStorageService.h"
 #include "World/Math/CollisionVolume.h"
 #include "World/Math/GridMath.h"
@@ -1436,6 +1437,8 @@ void UWorldEnvironment::ValidateLoadedCreaturePositions()
         {
           return;
         }
+        RecordCreatureRelocation(creature, creature.GetBodyOrigin(),
+                                 *safeOrigin);
         creature.SetBodyOrigin(*safeOrigin);
         if (definition->habitat == CreatureHabitat::Terrestrial)
         {
