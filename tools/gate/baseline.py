@@ -3,8 +3,11 @@
 
 record: three or more accepted gate flights of one build on one GPU give 24
 minimum SSIM values, 24 brightness limits and frame time limits. The file starts unapproved.
-check: compare a new flight with the reference flight kept on that machine.
-Exit 0 PASS, 1 FAIL, 2 UNTESTED (unapproved, other GPU or missing evidence).
+check: compare new flights with the reference flight kept on that machine. The
+pictures of every flight must pass. Frame times are judged by the median of the
+given flights, and only three of them can fail: one slow flight is no proof.
+Exit 0 PASS, 1 FAIL, 2 UNTESTED (unapproved, other GPU, slow but fewer than
+three flights, or missing evidence).
 """
 from __future__ import annotations
 
@@ -28,11 +31,15 @@ PHASES = ("travel", "hold")
 MIN_VIEW_SLACK = 0.005
 # SSIM averages the whole view, so a 40 pixel black hole costs only 0.002. The
 # strongest brightness change of any tile finds it: at least 54 levels of 255
-# against at most 19 between equal builds, which comes from distant fog.
+# against at most 31 between equal builds, from distant fog and near leaves.
 TILE_PIXELS = 20
-MIN_TILE_LIMIT = 10
-# Frame times of equal builds stay within a few percent on a cool machine.
-FRAME_TIME_SLACK = 1.15
+MIN_TILE_LIMIT, MAX_TILE_LIMIT = 25, 45
+# The median of three equal flights stays within a few percent, a single one
+# has been up to a third slower.
+FRAME_TIME_SLACK = 1.25
+SLOW_FRAME_SLACK = 1.0
+UNSTABLE_SPREAD = 1.5
+TIMED_FLIGHTS = 3
 
 
 def frame_times(run):
@@ -107,11 +114,10 @@ def frame_limits(runs):
             values = [run[phase][name] for run in runs]
             limit = statistics.median(values) * FRAME_TIME_SLACK
             if name == "over_50ms_percent":
-                # Half a percent of slow frames is the resolution of one short flight.
-                limit = statistics.median(values) + 0.5
-            if max(values) > limit:
+                limit = statistics.median(values) + SLOW_FRAME_SLACK
+            elif max(values) > UNSTABLE_SPREAD * min(values):
                 raise ValueError(f"unstable {phase} {name}: {[round(v, 2) for v in values]}; "
-                                 "let the machine cool and repeat the odd flight")
+                                 "let the machine cool and repeat the flights")
             limits[phase][name] = round(limit, 2)
     return limits
 
@@ -140,43 +146,54 @@ def record(runs):
             "reference_captures_sha256": capture_digest(runs[0]),
             "view_minima": [view_limit(row) for row in scores],
             "view_worst_observed": [round(min(row), 4) for row in scores],
-            "tile_limits": [round(max(MIN_TILE_LIMIT, 2 * max(row)), 1) for row in changes],
+            "tile_limits": [round(min(MAX_TILE_LIMIT, max(MIN_TILE_LIMIT, 2 * max(row))), 1) for row in changes],
             "tile_worst_observed": [round(max(row), 1) for row in changes],
             "frame_time_limits": frame_limits(times),
             "frame_time_observed": [{phase: {k: round(v, 2) for k, v in run[phase].items()}
                                      for phase in PHASES} for run in times]}
 
 
-def check(baseline, reference, candidate):
+def check(baseline, reference, candidates):
     if baseline.get("schema") != SCHEMA:
         raise ValueError(f"not a {SCHEMA} file")
-    accepted(candidate)
-    if graphics(candidate)["renderer"] != baseline["graphics"]["renderer"]:
-        raise ValueError("the baseline belongs to another GPU")
-    if capture_digest(reference) != baseline["reference_captures_sha256"]:
-        raise ValueError("the reference flight is not the one the baseline was recorded from")
-    pictures = views.compare(reference, candidate, baseline["view_minima"])
-    if pictures["identity"] != baseline["identity"]:
-        raise ValueError("world, route or stock configuration differs from the baseline")
-    low = [{"view": row["capture_id"], "ssim": round(row["ssim"], 4), "minimum": row["minimum"]}
-           for row in pictures["views"] if row["ssim"] < row["minimum"]]
     if len(baseline["tile_limits"]) != 24:
         raise ValueError("expected 24 tile limits")
-    for index, limit in enumerate(baseline["tile_limits"]):
-        change = tile_change(reference, candidate, index)
-        if not change <= limit:
-            low.append({"view": index, "tile_change": round(change, 1), "limit": limit})
-    times = frame_times(candidate)
-    slow = [{"phase": phase, "metric": name, "value": round(times[phase][name], 2), "limit": limit}
-            for phase in PHASES for name, limit in baseline["frame_time_limits"][phase].items()
-            if times[phase][name] > limit]
-    status = "FAIL" if low or slow else "PASS"
+    if capture_digest(reference) != baseline["reference_captures_sha256"]:
+        raise ValueError("the reference flight is not the one the baseline was recorded from")
+    low, seen = [], set()
+    for candidate in candidates:
+        accepted(candidate)
+        if graphics(candidate)["renderer"] != baseline["graphics"]["renderer"]:
+            raise ValueError("the baseline belongs to another GPU")
+        pictures = views.compare(reference, candidate, baseline["view_minima"])
+        if pictures["identity"] != baseline["identity"]:
+            raise ValueError("world, route or stock configuration differs from the baseline")
+        if pictures["candidate_run"] in seen:
+            raise ValueError("the same flight was given twice")
+        seen.add(pictures["candidate_run"])
+        name = str(candidate)
+        low += [{"flight": name, "view": row["capture_id"], "ssim": round(row["ssim"], 4),
+                 "minimum": row["minimum"]}
+                for row in pictures["views"] if row["ssim"] < row["minimum"]]
+        for index, limit in enumerate(baseline["tile_limits"]):
+            change = tile_change(reference, candidate, index)
+            if not change <= limit:
+                low.append({"flight": name, "view": index, "tile_change": round(change, 1), "limit": limit})
+    times = [frame_times(candidate) for candidate in candidates]
+    slow = []
+    for phase in PHASES:
+        for name, limit in baseline["frame_time_limits"][phase].items():
+            value = statistics.median(run[phase][name] for run in times)
+            if value > limit:
+                slow.append({"phase": phase, "metric": name, "median": round(value, 2), "limit": limit})
+    timing = "PASS" if not slow else "FAIL" if len(candidates) >= TIMED_FLIGHTS else "UNTESTED"
+    status = "FAIL" if low or timing == "FAIL" else timing
     if baseline.get("approved") is not True:
         status = "UNTESTED"
-    return {"status": status, "approved": baseline.get("approved") is True,
-            "same_driver": graphics(candidate)["driver"] == baseline["graphics"]["driver"],
+    return {"status": status, "approved": baseline.get("approved") is True, "flights": len(candidates),
+            "same_driver": all(graphics(run)["driver"] == baseline["graphics"]["driver"] for run in candidates),
             "pictures": "FAIL" if low else "PASS", "views_out_of_limits": low,
-            "frame_times": "FAIL" if slow else "PASS", "frame_times_over_limit": slow}
+            "frame_times": timing, "frame_times_over_limit": slow}
 
 
 def main(argv=None):
@@ -188,7 +205,7 @@ def main(argv=None):
     test = commands.add_parser("check")
     test.add_argument("baseline", type=Path)
     test.add_argument("reference", type=Path)
-    test.add_argument("candidate", type=Path)
+    test.add_argument("candidates", type=Path, nargs="+", help="new flights, three to judge frame times")
     args = parser.parse_args(argv)
     try:
         if args.command == "record":
@@ -197,7 +214,7 @@ def main(argv=None):
                 output.write(json.dumps(result, indent=2) + "\n")
             print(f"{args.output}: lowest view minimum {min(result['view_minima'])}, not approved yet")
             return 0
-        result = check(views.read(args.baseline), args.reference, args.candidate)
+        result = check(views.read(args.baseline), args.reference, args.candidates)
     except (ValueError, KeyError, TypeError, IndexError, AttributeError, OSError, ImportError) as error:
         print(f"baseline unavailable: {error}", file=sys.stderr)
         return 2

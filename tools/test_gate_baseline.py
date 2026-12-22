@@ -50,42 +50,53 @@ class GateBaselineTest(unittest.TestCase):
         self.assertIs(result["approved"], False)
         self.assertEqual(self.score.call_count, 3 * 24)
         self.assertEqual(result["view_minima"], [0.98] * 24)
-        self.assertAlmostEqual(result["frame_time_limits"]["travel"]["mean_ms"], 23.23)
-        self.assertAlmostEqual(result["frame_time_limits"]["hold"]["p95_ms"], 17.25)
-        self.assertEqual(result["tile_limits"], [16.0] * 24)
+        self.assertAlmostEqual(result["frame_time_limits"]["travel"]["mean_ms"], 25.25)
+        self.assertAlmostEqual(result["frame_time_limits"]["hold"]["p95_ms"], 18.75)
+        self.assertEqual(result["tile_limits"], [25] * 24)
+        self.tile.return_value = 31.0
+        self.assertEqual(baseline.record(self.runs)["tile_limits"], [45] * 24)
         self.score.return_value, self.tile.return_value = 1.0, 0.0
         result = baseline.record(self.runs)
-        self.assertEqual((result["view_minima"], result["tile_limits"]), ([0.995] * 24, [10] * 24))
+        self.assertEqual((result["view_minima"], result["tile_limits"]), ([0.995] * 24, [25] * 24))
 
     def test_an_unapproved_baseline_never_passes(self):
         run = make_flight(self.root / "d", "d")
-        self.assertEqual(baseline.check(baseline.record(self.runs), self.runs[0], run)["status"], "UNTESTED")
-        self.assertEqual(baseline.check(self.approved(), self.runs[0], run)["status"], "PASS")
+        self.assertEqual(baseline.check(baseline.record(self.runs), self.runs[0], [run])["status"], "UNTESTED")
+        self.assertEqual(baseline.check(self.approved(), self.runs[0], [run])["status"], "PASS")
 
     def test_pictures_and_frame_times_fail_on_their_own(self):
         limits = self.approved()
-        slow = make_flight(self.root / "d", "d", travel=24)
-        result = baseline.check(limits, self.runs[0], slow)
+        slow = [make_flight(self.root / n, n, travel=26, slow=8) for n in "de"]
+        result = baseline.check(limits, self.runs[0], slow[:1])
+        self.assertEqual((result["status"], result["frame_times"]), ("UNTESTED", "UNTESTED"))
+        result = baseline.check(limits, self.runs[0], [*slow, self.runs[1]])
         self.assertEqual((result["status"], result["pictures"], result["frame_times"]), ("FAIL", "PASS", "FAIL"))
-        spikes = baseline.check(limits, self.runs[0], make_flight(self.root / "e", "e", slow=8))
-        self.assertIn("over_50ms_percent", [row["metric"] for row in spikes["frame_times_over_limit"]])
+        self.assertIn("over_50ms_percent", [row["metric"] for row in result["frame_times_over_limit"]])
+        result = baseline.check(limits, self.runs[0], [slow[0], *self.runs[1:]])
+        self.assertEqual((result["status"], result["frame_times"]), ("PASS", "PASS"))
+        with self.assertRaisesRegex(ValueError, "given twice"):
+            baseline.check(limits, self.runs[0], [slow[0], slow[0]])
         self.score.side_effect = [0.99] * 23 + [0.97]
-        result = baseline.check(limits, self.runs[0], make_flight(self.root / "f", "f"))
+        result = baseline.check(limits, self.runs[0], [make_flight(self.root / "f", "f")])
         self.assertEqual((result["status"], result["frame_times"]), ("FAIL", "PASS"))
         self.assertEqual([row["view"] for row in result["views_out_of_limits"]], [23])
 
     def test_a_small_dark_hole_fails_although_ssim_passes(self):
         limits = self.approved()
         self.tile.side_effect = [8.0] * 7 + [54.0] + [8.0] * 16
-        result = baseline.check(limits, self.runs[0], make_flight(self.root / "d", "d"))
+        result = baseline.check(limits, self.runs[0], [make_flight(self.root / "d", "d")])
         self.assertEqual((result["status"], result["pictures"]), ("FAIL", "FAIL"))
-        self.assertEqual(result["views_out_of_limits"], [{"view": 7, "tile_change": 54.0, "limit": 16.0}])
+        self.assertEqual(result["views_out_of_limits"], [{
+            "flight": str(self.root / "d"), "view": 7, "tile_change": 54.0, "limit": 25}])
 
     def test_reject_unstable_mixed_or_failed_flights(self):
         with self.assertRaisesRegex(ValueError, "three"):
             baseline.record(self.runs[:2])
         with self.assertRaisesRegex(ValueError, "unstable travel"):
-            baseline.record([*self.runs, make_flight(self.root / "d", "d", travel=30)])
+            baseline.record([make_flight(self.root / n, n, travel=ms) for n, ms in (("1", 20), ("2", 30), ("3", 40), ("4", 41))])
+        # One odd flight neither widens the limits nor stops the recording.
+        odd = baseline.record([*self.runs, make_flight(self.root / "d", "d", travel=30)])
+        self.assertLess(odd["frame_time_limits"]["travel"]["mean_ms"], 26)
         with self.assertRaisesRegex(ValueError, "GPUs or drivers"):
             baseline.record([*self.runs, make_flight(self.root / "e", "e", driver="2")])
         update(self.runs[1] / "route.json", exe_sha256="f" * 64)
@@ -98,12 +109,12 @@ class GateBaselineTest(unittest.TestCase):
     def test_reject_foreign_gpu_or_reference(self):
         limits = self.approved()
         with self.assertRaisesRegex(ValueError, "another GPU"):
-            baseline.check(limits, self.runs[0], make_flight(self.root / "d", "d", renderer="GPU B"))
+            baseline.check(limits, self.runs[0], [make_flight(self.root / "f", "f", renderer="GPU B")])
         other = make_flight(self.root / "e", "e")
         capture = self.runs[0] / "captures" / "inspection_0003.png"
         capture.write_bytes(capture.read_bytes() + b"x")
         with self.assertRaisesRegex(ValueError, "not the one"):
-            baseline.check(limits, self.runs[0], other)
+            baseline.check(limits, self.runs[0], [other])
 
     def test_cli_never_overwrites_a_baseline(self):
         out = self.root / "limits.json"
