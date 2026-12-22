@@ -2,8 +2,10 @@
 
 #include "Audio/AudioEvent.h"
 
+#include <array>
 #include <cstdint>
 #include <filesystem>
+#include <random>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -16,7 +18,7 @@ class USoundManifest;
 
 /// Runtime playback bank for one-shot sets (footsteps, hits, UI...).
 /// Owned by the director thread only. Pools of preloaded voices per set,
-/// round-robin selection with anti-repeat; pitch/gain variation is applied
+/// shuffle bags without direct repeats. Pitch/gain variation is applied
 /// by the director before Play(). Missing files warn once and stay silent —
 /// the game keeps running without assets (PlaceholderTextureCache pattern).
 class USoundBank
@@ -43,14 +45,28 @@ public:
 
   /// Starts one voice of the set at a world position. @p pitch and
   /// @p gainMul already include their random variation.
-  void Play(std::uint32_t bankId, float x, float y, float z, float pitch,
-            float gainMul, float strength);
+  // Successful playback returns the relative file for audio diagnostics.
+  // A distant or crowded-out sound returns nullptr and leaves no trace.
+  const char *Play(std::uint32_t bankId, float x, float y, float z, float pitch,
+                   float gainMul, float strength);
+
+  /// Listener position used for culling and for choosing the voice to replace.
+  void SetListener(float x, float y, float z) { Ear = {x, y, z}; }
+
+  /// Extra gain on top of the inverse distance model: 1 nearby, then a linear
+  /// fade that reaches silence at the audible limit.
+  static float EdgeFade(float distance);
+  static constexpr float kFadeStart = 48.f;
+  static constexpr float kMaxDistance = 72.f;
+  /// Total one-shot voices mixed at once.
+  static constexpr std::size_t kMaxPlaying = 48;
+  std::size_t CountPlaying() const;
 
   /// Machine-gun protection for rapid-fire sets (dig hits, footsteps).
   /// @p intervalMul scales the set's min interval (heavier creatures).
-  bool IsOnCooldown(std::uint32_t bankId, float nowSec,
-                    float intervalMul = 1.f) const;
-  void MarkPlayed(std::uint32_t bankId, float nowSec);
+  bool IsOnCooldown(std::uint32_t bankId, float nowSec, float intervalMul = 1.f,
+                    std::uint32_t source = 0) const;
+  void MarkPlayed(std::uint32_t bankId, float nowSec, std::uint32_t source = 0);
 
   std::size_t GetSetCount() const { return Sets.size(); }
 
@@ -62,14 +78,21 @@ private:
     AudioBus Bus{AudioBus::Sfx};
     float BaseGain{1.f};
     float BaseDistance{0.f};
-    /// Index/count into the flat per-set voice pool.
-    std::uint32_t VoiceBase{0};
-    std::uint32_t VoiceCount{0};
-    /// Index/count into the flat decoded variant buffers.
-    std::uint32_t VariantBase{0};
-    std::uint32_t VariantCount{0};
-    std::size_t NextVoice{0};
-    float LastPlaySec{-1000.f};
+    struct Variant
+    {
+      std::string File;
+      std::size_t First = 0, Count = 0, Next = 0;
+    };
+    std::vector<Variant> Variants;
+    std::vector<std::size_t> Order;
+    std::size_t Cursor = 0, Last = ~std::size_t{0};
+    // Keep source cooldowns bounded even after a world change.
+    struct Stamp
+    {
+      std::uint32_t Id = 0;
+      float Time = -1000.f;
+    };
+    std::array<Stamp, 16> Recent{};
     float MinIntervalSec{0.f};
   };
 
@@ -79,7 +102,9 @@ private:
   struct State;
   State *State_{nullptr};
   std::vector<BankSet> Sets;
+  std::array<float, 3> Ear{};
   std::unordered_map<std::string, std::uint32_t> IdsByName;
+  std::mt19937 Random{0x534658};
   bool Ready{false};
 };
 

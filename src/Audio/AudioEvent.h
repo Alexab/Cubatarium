@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstdint>
+#include <cstring>
+#include <string_view>
 
 namespace cutum
 {
@@ -38,7 +40,30 @@ enum class AudioEventKind : uint8_t
   CreatureDeath,
   CreatureVoice,
   Splash,
+  Wade,
+  BottomStep,
+  Swim,
+  Flutter,
+  Slither,
+  CreatureAlert,
+  CreatureAttack,
+  BreakItem,
+  Drink,
+  Torch,
+  Surface,
+  Craft,
+  Throw,
+  ItemLand,
+  ArrowImpact,
 };
+
+/// Loading the sound bank takes a moment. World events from that time are
+/// already over, interface feedback for the last action is still wanted.
+inline bool SurvivesBankLoad(AudioEventKind kind)
+{
+  return kind == AudioEventKind::UiClick || kind == AudioEventKind::UiOpen ||
+         kind == AudioEventKind::UiClose;
+}
 
 struct UAudioEvent
 {
@@ -61,6 +86,20 @@ struct UAudioEvent
   uint8_t RunState{0};
   /// Relative loudness multiplier (hit strength, splash depth...).
   float Strength{1.f};
+  // Copy the species or item key. The source may disappear before dequeue.
+  char Subject[48]{};
+  void SetSubject(std::string_view key)
+  {
+    if (key.size() >= sizeof Subject)
+    {
+      Subject[0] = 0;
+      return;
+    }
+    if (!key.empty())
+      std::memcpy(Subject, key.data(), key.size());
+    Subject[key.size()] = 0;
+  }
+  float Size{1.f};
 };
 
 /// Listener pose posted once per frame from the game thread. Copyable POD
@@ -90,15 +129,49 @@ enum class AudioRunState : uint8_t
   Crouch = 2,
 };
 
+/// Blocks that sound continuously where they stand.
+enum class AudioEmitterKind : uint8_t
+{
+  None,
+  Water,
+  Lava,
+  Fire,
+};
+
+struct AudioWorldEmitter
+{
+  /// Stable for one place in the world, 0 = unused slot.
+  uint32_t Id{0};
+  AudioEmitterKind Kind{AudioEmitterKind::None};
+  float X{}, Y{}, Z{};
+  float Weight{};
+};
+
 /// World context posted (cheap POD copy) for ambience/music scheduling.
 /// Fixed buffers keep this allocation-free; truncated ids are acceptable —
 /// prefix containment matching still hits the right playlist family.
 struct AudioAmbienceSnapshot
 {
-  char BiomeId[48];
-  char WeatherName[24];
+  struct Layer
+  {
+    char Id[48]{};
+    float Weight{};
+  };
+  static constexpr unsigned MaxBiomes = 3;
+  Layer Biomes[MaxBiomes]{};
+  float Wind{}, Rain{}, Snow{};
+  /// 1 under open sky, 0 in a closed room (SampleSkyExposure01).
+  float SkyExposure{1.f};
+  /// Thunderstorm at the listener, not in the global forecast.
+  bool Storm{false};
+  /// The listener's head is in a fluid.
+  bool Submerged{false};
+  static constexpr unsigned MaxEmitters = 6;
+  AudioWorldEmitter Emitters[MaxEmitters]{};
+  char BiomeId[48]{};
   bool InGame{false};
   bool IsNight{false};
+  bool Torch{false};
   bool Valid{false};
 };
 

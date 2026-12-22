@@ -9,6 +9,7 @@
 
 #include "Activity/WorldCreatureActivitySink.h"
 #include "Audio/AudioApi.h"
+#include "Audio/MotionAudio.h"
 #include "Audio/MaterialSoundMap.h"
 #include "Core/FrameDeadline.h"
 #include "Core/FrameStageWatchdog.h"
@@ -79,43 +80,48 @@ namespace
 // blocks, saturated gravity and burned wander timers in a single tick.
 constexpr float kMaxCreatureStepDt = 0.1f;
 
-/// Posts footstep / landing / splash audio for one creature. Reads the block
-/// directly under the feet and maps it to a surface material; the audio
-/// director resolves the actual sound set on the audio thread.
-void EmitCreatureFootstepAudio(UWorld &world, UCreature &creature)
+// One source per creature, independent of render frequency.
+void EmitCreatureMotionAudio(UWorld &world, UCreature &creature, float dt)
 {
-  const CreatureLocomotionFacts &facts = creature.GetLocomotionFacts();
-  const int crossing =
-      ConsumeFootstepAudio(facts, creature.GetFootstepAudioState());
-  if (crossing == 0)
-  {
+  const auto &facts = creature.GetLocomotionFacts();
+  auto &state = creature.GetFootstepAudioState();
+  const auto kind = MotionSound(facts, state, dt);
+  const auto feet = creature.GetFeetPosition();
+  const auto id = static_cast<std::uint32_t>(creature.GetId());
+  const auto call = CreatureCall(state, id, creature.GetIntent().hunting,
+                                 creature.IsPlayerCharacter(), dt);
+  if (!kind && !call)
     return;
-  }
-
-  const glm::vec3 feet = creature.GetFeetPosition();
-  glm::ivec3 underFeet = WorldPosToBlock(feet);
-  underFeet.y -= 1;
-  const std::uint32_t materialId = world.ResolveAudioMaterialAt(underFeet);
-
+  auto camera = world.GetCurrentUserCamera();
+  if (camera && glm::distance(camera->GetPosition(), feet) > 72.f)
+    return;
   UAudioEvent event;
-  if (facts.inFluid)
-  {
-    event.Kind = AudioEventKind::Splash;
-  }
-  else if (crossing < 0)
-  {
-    event.Kind = AudioEventKind::Land;
-  }
-  else
-  {
-    event.Kind = AudioEventKind::Footstep;
-  }
   event.X = feet.x;
   event.Y = feet.y;
   event.Z = feet.z;
-  event.MaterialId = materialId;
+  event.EntityId = id;
+  event.SetSubject(creature.GetTypeId());
+  const auto &size = creature.GetCollisionSize();
+  event.Size = std::clamp(std::cbrt(size.x * size.y * size.z), .25f, 2.5f);
   event.Archetype = static_cast<std::uint8_t>(facts.archetype);
-  event.EntityId = static_cast<std::uint32_t>(creature.GetId());
+  if (call)
+  {
+    event.Kind = *call;
+    UAudioApi::Post(event);
+  }
+  if (!kind)
+    return;
+  event.Kind = *kind;
+  if (*kind == AudioEventKind::Footstep || *kind == AudioEventKind::Land ||
+      *kind == AudioEventKind::BottomStep)
+  {
+    auto cell = WorldPosToBlock(feet);
+    --cell.y;
+    event.MaterialId = world.ResolveAudioMaterialAt(cell);
+    // Include carried equipment in the same mass model as world interaction.
+    const float mass = UWorldItemSystem::Instance().Profile(world, creature).mass;
+    event.Strength = std::clamp(std::pow(mass / 14.f, .08f), .72f, 1.18f);
+  }
   switch (facts.state)
   {
   case LocomotionState::Run:
@@ -129,9 +135,11 @@ void EmitCreatureFootstepAudio(UWorld &world, UCreature &creature)
     break;
   }
   // Louder steps when running, softer when sneaking.
-  event.Strength = event.RunState == 1   ? 1.2f
+  event.Strength *= event.RunState == 1   ? 1.2f
                    : event.RunState == 2 ? 0.6f
                                          : 1.f;
+  if (*kind == AudioEventKind::Surface)
+    event.Strength *= .45f;
   UAudioApi::Post(event);
 }
 
@@ -1090,7 +1098,11 @@ bool UWorld::SyncControlledBodyFromCamera(
           std::abs(velocity.y - camLoc.GetVerticalVelocity()) > 2.f)
         velocity.y = 0.f;
     }
-    if (camLoc.IsOnGround() && !camLoc.IsSwimming() && !camera->GetFreeMove())
+    const auto &facts = controlled->GetLocomotionFacts();
+    const bool bottomContact =
+        facts.inWater && facts.onFluidBottom && velocity.y <= .16f;
+    if (!camera->GetFreeMove() &&
+        ((camLoc.IsOnGround() && !camLoc.IsSwimming()) || bottomContact))
     {
       const float stride = (camState == LocomotionState::Run ? 1.35f : 1.15f) *
                            (1.f - .55f * camera->GetStanceBlend());
@@ -1101,7 +1113,9 @@ bool UWorld::SyncControlledBodyFromCamera(
     controlled->SetHumanMotionFacts(
         velocity, camLoc.IsSwimming() && !camera->GetFreeMove(), this, dt);
   }
-  EmitCreatureFootstepAudio(*this, *controlled);
+  if (!camera->GetFreeMove())
+    EmitCreatureMotionAudio(*this, *controlled,
+                            static_cast<float>(camera->GetDeltaTime()));
   return true;
 }
 
@@ -1220,7 +1234,7 @@ void UWorld::TickNpcCreatureIntents(float dt, bool tick_world_ai,
           // parity - entity simulation is not gated on frame time).
           ++world_creatures_skipped;
           creature.ExecuteIntent(*this, dt);
-          EmitCreatureFootstepAudio(*this, creature);
+          EmitCreatureMotionAudio(*this, creature, dt);
           if (CreatureQaWorldMotionEnabled())
             RecordCreatureQaWorldMotion(
                 creature,
@@ -1238,7 +1252,7 @@ void UWorld::TickNpcCreatureIntents(float dt, bool tick_world_ai,
           CreatureCombat::TryMeleeStrike(*this, creature, GetGameMode());
         }
         creature.ExecuteIntent(*this, dt);
-        EmitCreatureFootstepAudio(*this, creature);
+        EmitCreatureMotionAudio(*this, creature, dt);
         if (CreatureQaWorldMotionEnabled())
           RecordCreatureQaWorldMotion(
               creature,

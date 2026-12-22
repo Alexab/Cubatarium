@@ -35,9 +35,10 @@ copies tracked shaders, objects,
 models, content, fonts and resource packs, rejects LFS pointers, adds the
 default configuration, icon, license and third-party notices, then runs
 scripts/doctor-windows.ps1. The objects directory supplies decoration data.
-No legacy prefabs directory is required. Only locally installed sound effects
-listed in content/audio/sounds.json are picked up. Review optional missing
-sound warnings against content/audio/README.md. Never ship personal music,
+No legacy prefabs directory is required. Sound effects must match
+packaging/audio/manifest.json. Install them with
+`python -B tools/audio/sound_pack.py --install`. A missing or changed clip
+stops staging. Never ship personal music,
 worlds, runtime preferences, test data or development packs.
 
 Test with a writable installation directory on Windows 10 or 11 x64 with

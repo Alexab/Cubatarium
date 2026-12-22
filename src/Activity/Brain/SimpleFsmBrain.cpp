@@ -370,6 +370,7 @@ void USimpleFsmBrain::TickMeleeFallback(UCreatureActivityBlackboard &blackboard,
         HorizontalDistanceXZ(view.bodyOrigin, blackboard.lastSeenPos) > 1.5f)
     {
       blackboard.state = CreatureFsmState::Chase;
+      intent.hunting = true;
       blackboard.lastSeenChaseSec -= dt;
       chase_goal = blackboard.lastSeenPos;
       target_lost = true;
@@ -416,6 +417,7 @@ void USimpleFsmBrain::TickMeleeFallback(UCreatureActivityBlackboard &blackboard,
       std::abs(dy) <= 1.15f)
   {
     blackboard.state = CreatureFsmState::Attack;
+    intent.hunting = true;
     intent.moveDirWorld = glm::vec3(0.0f);
     intent.moveSpeed = 0.0f;
     // Strike only off cooldown; attackCooldown from the catalog paces melee
@@ -433,6 +435,7 @@ void USimpleFsmBrain::TickMeleeFallback(UCreatureActivityBlackboard &blackboard,
   }
   // Chase nearest (reuse path below via synthetic controlled goal).
   blackboard.state = CreatureFsmState::Chase;
+  intent.hunting = true;
   NavigationQuery query;
   query.search_distance = 32;
   query.body_height = NavigationBodyHeightForBounds(snapshot.boundsSize.y);
@@ -531,6 +534,7 @@ else if (blackboard.targetId == controlled->Id &&
   // Target slipped out of aggro range: keep chasing the last seen spot for
   // a few seconds before giving up.
   blackboard.state = CreatureFsmState::Chase;
+  intent.hunting = true;
   blackboard.lastSeenChaseSec -= dt;
   chase_goal = blackboard.lastSeenPos;
 }
@@ -572,6 +576,7 @@ if (inMeleeRange && !targetLost)
 if (inMeleeRange && !targetLost && !blockedByWall)
 {
   blackboard.state = CreatureFsmState::Attack;
+  intent.hunting = true;
   intent.moveDirWorld = glm::vec3(0.0f);
   intent.moveSpeed = 0.0f;
   // Strike only off cooldown; attackCooldown from the catalog paces melee
@@ -589,6 +594,7 @@ if (inMeleeRange && !targetLost && !blockedByWall)
 }
 
 blackboard.state = CreatureFsmState::Chase;
+intent.hunting = true;
 if (aerial)
 {
   glm::vec3 moveDir = chase_goal - view.bodyOrigin;

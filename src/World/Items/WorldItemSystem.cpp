@@ -1,3 +1,4 @@
+#include "Audio/ItemAudio.h"
 #include "World/Items/WorldItemSystem.h"
 #include "App/Platform/Log.h"
 #include "Audio/AudioApi.h"
@@ -37,6 +38,19 @@ namespace cutum
 {
 namespace
 {
+void PostItemAudio(AudioEventKind kind, const glm::vec3 &position,
+                   float strength, std::uint64_t source)
+{
+  UAudioEvent event;
+  event.Kind = kind;
+  event.X = position.x;
+  event.Y = position.y;
+  event.Z = position.z;
+  event.Strength = strength;
+  event.EntityId = static_cast<std::uint32_t>(source);
+  UAudioApi::Post(event);
+}
+
 nlohmann::json SerializePhysicalBody(const WorldItem &i)
 {
   const auto &e = i.stack;
@@ -836,6 +850,8 @@ bool UWorldItemSystem::Release(UWorld &world, UCreature &actor,
       i.flying = true;
       i.age = 0;
       i.heldTime = 0;
+      if (speed > 0.f)
+        PostItemAudio(AudioEventKind::Throw, i.position, 1.f, actor.GetId());
       actor.CarryHandCount = 0;
       actor.ThrowCharge = 0;
       actor.HumanMotion.actionRemaining = .28f;
@@ -910,12 +926,15 @@ bool UWorldItemSystem::FireArrow(UWorld &world, UCreature &actor, glm::vec3 eye,
   if (!hit.ready || hit.found)
     return false;
   auto *tool = trial.GetActiveEntryRef();
-  if (tool)
+  const bool bowBroke = tool && BreaksOnWear(*tool, [&] {
     ApplyItemWear(
         *tool, *bow, 1.f / std::max(1, bow->Tool.PunchAttackUses),
         IsToolWearEnabled(world.GetGameMode(), world.GetDifficulty()));
+  });
   inv = std::move(trial);
   Add(i);
+  if (bowBroke)
+    PostBreakAudio(actor, bow->Id);
   UAudioEvent shot;
   shot.Kind = AudioEventKind::RangedShot;
   shot.X = eye.x;
@@ -1119,6 +1138,12 @@ void UWorldItemSystem::Step(UWorld &world, float dt)
           InfluenceApplier::ApplyImpact(
               world, i.creatureId, i.throwerId, ImpactDamage(mass, impactSpeed),
               i.position - hit.normal, i.ActionDomain);
+        // Slow contacts are settling. A body hit has its own hurt sound.
+        if (i.arrow)
+          PostItemAudio(AudioEventKind::ArrowImpact, i.position, 1.f, i.id);
+        else if (!creature && !hit.creature && normalSpeed > 1.5f)
+          PostItemAudio(AudioEventKind::ItemLand, i.position,
+                        std::clamp(normalSpeed / 9.f, .25f, 1.f), i.id);
         i.lastContact = hit.creature;
         i.contactCooldown = .25f;
         if (creature || hit.normal.y > .5f)
@@ -1176,6 +1201,12 @@ void UWorldItemSystem::Step(UWorld &world, float dt)
       FeedbackTime = 2.f;
       if (accepted.transferred)
       {
+        UAudioEvent pickup;
+        pickup.Kind = AudioEventKind::Pickup;
+        pickup.X = i.position.x;
+        pickup.Y = i.position.y;
+        pickup.Z = i.position.z;
+        UAudioApi::Post(pickup);
         i.stack.count = accepted.remainder;
         if (!accepted.remainder)
           i.id = 0;
@@ -1249,6 +1280,12 @@ void UWorldItemSystem::Tick(UWorld &world, float dt)
       FeedbackTime = 2.f;
       if (accepted.transferred)
       {
+        UAudioEvent pickup;
+        pickup.Kind = AudioEventKind::Pickup;
+        pickup.X = it->position.x;
+        pickup.Y = it->position.y;
+        pickup.Z = it->position.z;
+        UAudioApi::Post(pickup);
         it->stack.count = accepted.remainder;
         if (accepted.remainder)
           it->stack.instanceId = 0;

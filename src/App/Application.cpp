@@ -34,6 +34,9 @@
 #include "App/SaveFailurePolicy.h"
 #include "App/Platform/Log.h"
 #include "Audio/AudioApi.h"
+#include "Render/Weather/WeatherExposure.h"
+#include "WorldGen/Sampling/BiomeSampler.h"
+#include "WorldGen/Sampling/BiomeRegistry.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Render/Camera/Camera.h"
 #include "Render/Camera/CameraPerspective.h"
@@ -2487,6 +2490,63 @@ void UApplication::DrawDragGhost(int width, int height)
   renderer.EndFrame();
 }
 
+void UApplication::StepAudioEmitters(const glm::vec3 &ear)
+{
+  if (AudioEmitterWorld != World.get())
+  {
+    AudioEmitterWorld = World.get();
+    AudioEmitters.Reset();
+  }
+  const UBlockWorld &blocks = World->GetBlockWorld();
+  const UBlockRegistry &registry = World->GetBlockRegistry();
+  const auto cell = WorldPosToBlock(ear);
+  // Most cells repeat the previous block, so names are compared rarely.
+  BlockId last = BLOCK_AIR;
+  AudioEmitterKind lastKind = AudioEmitterKind::None;
+  bool lastFlowing = false;
+  AudioEmitters.Step(
+      cell.x, cell.y, cell.z,
+      [&](int x, int y, int z)
+      {
+        const glm::ivec3 pos(x, y, z);
+        const BlockId id = blocks.GetBlock(pos);
+        if (id == BLOCK_AIR)
+          return AudioEmitterKind::None;
+        if (id != last)
+        {
+          last = id;
+          const std::string &name = registry.GetTypeNameById(id);
+          lastFlowing = name == "mtg_water_flowing" ||
+                        name == "mtg_river_water_flowing";
+          lastKind = name == "water" || lastFlowing
+                         ? AudioEmitterKind::Water
+                     : name == "lava" || name == "mtg_lava_flowing"
+                         ? AudioEmitterKind::Lava
+                     : name == "torch" || name == "fire" ||
+                             name == "furnace_lit"
+                         ? AudioEmitterKind::Fire
+                         : AudioEmitterKind::None;
+        }
+        // Still water is silent. Buried fluid is not heard through the rock.
+        if (lastKind == AudioEmitterKind::Water && !lastFlowing &&
+            blocks.GetFluidState(pos).IsSource())
+          return AudioEmitterKind::None;
+        if (lastKind == AudioEmitterKind::Water ||
+            lastKind == AudioEmitterKind::Lava)
+        {
+          const bool open =
+              blocks.GetBlock(pos + glm::ivec3(0, 1, 0)) == BLOCK_AIR ||
+              blocks.GetBlock(pos + glm::ivec3(1, 0, 0)) == BLOCK_AIR ||
+              blocks.GetBlock(pos - glm::ivec3(1, 0, 0)) == BLOCK_AIR ||
+              blocks.GetBlock(pos + glm::ivec3(0, 0, 1)) == BLOCK_AIR ||
+              blocks.GetBlock(pos - glm::ivec3(0, 0, 1)) == BLOCK_AIR;
+          if (!open)
+            return AudioEmitterKind::None;
+        }
+        return lastKind;
+      });
+}
+
 void UApplication::NotifyFpSwing(FpSwingKind kind)
 {
   if (World)
@@ -3871,9 +3931,13 @@ void UApplication::Update(double dt)
       UAudioApi::UpdateListener(listener);
     }
 
+    if (State == AppState::InGame)
+      if (const auto &camera = World->GetCurrentUserCamera())
+        StepAudioEmitters(camera->GetPosition());
+
     // World context for ambience/music, throttled — biome sampling touches
     // the chunk cache, so 4 Hz is plenty for crossfade-paced scheduling.
-    AudioAmbienceCooldown += dt;
+    AudioAmbienceCooldown = AudioAmbienceCooldown < 0. ? .25 : AudioAmbienceCooldown + dt;
     if (AudioAmbienceCooldown >= 0.25)
     {
       AudioAmbienceCooldown = 0.0;
@@ -3881,15 +3945,73 @@ void UApplication::Update(double dt)
       const glm::vec3 probe = World->GetCurrentUserCamera()
                                   ? World->GetCurrentUserCamera()->GetPosition()
                                   : World->GetSpawnPoint();
+      const auto environment = World->SampleBiomeEnvironmentAt(probe);
+      const auto weather = World->SampleWeatherAt(probe);
+      const auto pack = UWorldGenPack::GetSnapshot();
+      const auto &settings = World->GetProceduralSettings();
+      // Keep only the strongest contributors. No registry or world access
+      // from the mixer, even while the player switches worlds.
+      auto addBiome = [&](const std::string &key, float weight)
+      {
+        if (key.empty() || weight <= 0.f)
+          return;
+        AudioAmbienceSnapshot::Layer next;
+        std::snprintf(next.Id, sizeof(next.Id), "%s", key.c_str());
+        next.Weight = weight;
+        for (auto &layer : ambience.Biomes)
+          if (next.Weight > layer.Weight)
+            std::swap(next, layer);
+      };
+      if (probe.y <= environment.SurfaceHeight - 5)
+      {
+        UBiomeSampler sampler(settings.Seed, settings.Tuning,
+                              settings.WorldGenProfileVersion);
+        addBiome(sampler.At3DKey(int(std::floor(probe.x)), int(std::floor(probe.y)),
+                                 int(std::floor(probe.z)), environment.SurfaceHeight,
+                                 settings.SeaLevel, settings.MaxHeight), 1.f);
+      }
+      if (!ambience.Biomes[0].Weight)
+        for (const auto &entry : environment.BiomeWeights.entries)
+        {
+          const auto *key = pack && pack->BiomeRegistry
+                                ? pack->BiomeRegistry->Key(entry.biome) : nullptr;
+          addBiome(key ? *key : BiomeKeyForHandle(entry.biome), entry.weight);
+        }
       std::snprintf(ambience.BiomeId, sizeof(ambience.BiomeId), "%s",
-                    World->DominantBiomeIdAt(probe).c_str());
-      std::snprintf(ambience.WeatherName, sizeof(ambience.WeatherName), "%s",
-                    World->GetWeatherName().c_str());
+                    ambience.Biomes[0].Id);
+      ambience.Wind = weather.WindStrength;
+      ambience.Rain = weather.PrecipitationIntensity;
+      ambience.Snow = weather.SnowFraction;
+      ambience.SkyExposure = SampleSkyExposure01(*World, probe);
+      ambience.Submerged = World->IsCameraInsideFluid(probe);
+      // Automatic weather is local: heavy rain here is a storm here, whatever
+      // the forecast says. A chosen weather names itself.
+      const auto &environmentConfig = World->GetEnvironmentConfig();
+      ambience.Storm =
+          World->IsWeatherAutoEnabled() &&
+                  !environmentConfig.WeatherRuntime.ManualOverride
+              ? weather.PrecipitationIntensity >= .75f && weather.SnowFraction < .5f
+              : World->GetWeatherName() == "storm";
+      if (const auto *actor = World->GetControlledCreature())
+      {
+        const auto &inv = actor->GetInventory();
+        const auto *active = inv.GetActiveEntryRef();
+        const auto &off = inv.GetEquippedOffhand();
+        ambience.Torch = (active && active->Id == "wood_torch") ||
+                         (!off.empty && off.Id == "wood_torch");
+      }
+      std::copy(AudioEmitters.Get().begin(), AudioEmitters.Get().end(),
+                std::begin(ambience.Emitters));
       ambience.InGame = (State == AppState::InGame);
       ambience.IsNight = World->IsNightTime();
       ambience.Valid = true;
       UAudioApi::UpdateAmbience(ambience);
     }
+  }
+  else if (AudioAmbienceCooldown >= 0.)
+  {
+    UAudioApi::UpdateAmbience({});
+    AudioAmbienceCooldown = -1.;
   }
   if (PendingEnterGame)
   {

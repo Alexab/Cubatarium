@@ -1,4 +1,4 @@
-"""Temporarily disable every game audio bus for automated desktop launches."""
+"""Mute automation by default. Audio QA uses a private offline mix."""
 from contextlib import contextmanager
 import copy
 import json
@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 @contextmanager
-def muted_test_audio(path: Path):
+def muted_test_audio(path: Path, *, offline=False):
     original_bytes = path.read_bytes() if path.exists() else None
     original = json.loads(original_bytes.decode('utf-8-sig')) if original_bytes is not None else {}
     if not isinstance(original, dict):
@@ -15,7 +15,11 @@ def muted_test_audio(path: Path):
     audio = muted.setdefault('audio', {})
     if not isinstance(audio, dict):
         raise ValueError('Test audio requires an object audio configuration')
-    audio.update(enabled=False, master=0., music=0., ambient=0., sfx=0., ui=0.)
+    if offline:
+        # Keep user-supplied music out of diagnostics.
+        audio.update(enabled=True, master=.8, music=0., ambient=.8, sfx=1., ui=.8)
+    else:
+        audio.update(enabled=False, master=0., music=0., ambient=0., sfx=0., ui=0.)
     path.write_text(json.dumps(muted, indent=4) + '\n', encoding='utf-8')
     try:
         yield

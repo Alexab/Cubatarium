@@ -7,6 +7,18 @@ from qa_audio_config import muted_test_audio
 
 
 class AudioConfigTest(unittest.TestCase):
+    def test_offline_capture_excludes_music_and_restores_exact_config(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'config.json'
+            original = b'{"audio":{"enabled":false,"music":0.4},"unrelated":7}'
+            path.write_bytes(original)
+            with muted_test_audio(path, offline=True):
+                a = json.loads(path.read_text())["audio"]
+                self.assertTrue(a["enabled"])
+                self.assertEqual(a["music"], 0)
+                self.assertGreater(min(a[k] for k in ("master","ambient","sfx","ui")), 0)
+            self.assertEqual(path.read_bytes(), original)
+
     def test_all_buses_and_exception_restore_exact_bytes(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder)/'config.json'

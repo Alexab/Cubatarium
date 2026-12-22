@@ -10,6 +10,7 @@
 #include "App/Settings/UiSettings.h"
 #include "App/WorldOperationRunner.h"
 #include "App/ApplicationOperationStorage.h"
+#include "Audio/WorldEmitterScan.h"
 #include "Core/Progress/IUProgressSink.h"
 #include "Game/GameSession.h"
 #include "Game/Inventory/SlotInteraction.h"
@@ -333,6 +334,10 @@ private:
   std::shared_ptr<UCore> Core;
   /// Throttle for the throttled ambience snapshot post (see Update).
   double AudioAmbienceCooldown{0.0};
+  /// Nearby running water, lava and fire for positional loops.
+  UWorldEmitterScan AudioEmitters;
+  const UWorld *AudioEmitterWorld{nullptr};
+  void StepAudioEmitters(const glm::vec3 &ear);
   std::shared_ptr<UWorld> World;
   std::shared_ptr<UGeometryEngine> Geometry;
   std::shared_ptr<UViewEngine> Views;

@@ -1,4 +1,5 @@
 #include "Gui/Screens/CraftingScreen.h"
+#include "Audio/AudioApi.h"
 #include "Core/Memory/CallbackStorageSource.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Game/Survival/SurvivalSystems.h"
@@ -239,6 +240,12 @@ void UCraftingScreen::Update(double dt) try
         const bool ok = Recipes.TryCraftBatch(actor->GetInventory(), recipe, Batch,
             USurvivalSystems::Instance().NearStation(*World, actor->GetBodyOrigin(), recipe.Station),
             &reason);
+        if (ok)
+        {
+          UAudioEvent done;
+          done.Kind = AudioEventKind::Craft;
+          UAudioApi::Post(done);
+        }
         StatusText.swap(ok ? crafted : reason);
         PendingRecipe = nullptr;
         RowsDirty = true;

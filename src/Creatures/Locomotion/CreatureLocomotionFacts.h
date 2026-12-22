@@ -29,6 +29,8 @@ struct CreatureLocomotionFacts
   CreatureMovementMode mode{CreatureMovementMode::Walking};
   bool onGround{true};
   bool inFluid{false};
+  bool inWater{false};
+  bool headInWater{false};
   bool onFluidBottom{false};
   float supportY[2]{0.f,0.f};
   bool supportValid[2]{false,false};
@@ -56,6 +58,13 @@ struct CreatureFootstepAudioState
   /// Own unwrapped accumulator: facts.animPhase is shared with pose code and
   /// drifts idly when blocked, so crossing detection accumulates deltas.
   float AccumPhase{0.0f};
+  /// Continuous damage since the last cry (see HurtIsAudible).
+  float SilentDamage{0.f};
+  bool WasWet{false};
+  bool WasHeadWet{false};
+  bool WasThreatening{false};
+  float MotionDelay{0.f}, VoiceDelay{0.f}, SurfaceDelay{0.f};
+  unsigned Calls{};
   bool PrevOnGround{false};
   bool Seeded{false};
 };

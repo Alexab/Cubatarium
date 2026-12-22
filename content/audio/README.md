@@ -11,40 +11,85 @@ live in `bin/audio/` (gitignored) and are installed locally:
 Missing files are warned once at startup and stay silent — the game runs
 fine without any audio files installed.
 
-## Sound files layout (matches sounds.json `files` paths)
+## Sound pack and authoring
 
-```
-bin/audio/sounds/
-  footstep/{grass,stone,wood,sand,snow,gravel,leaf,paws,hooves,barefoot}/variant_1..4.wav
-  dig/{stone,soft,wood}/variant_1..2.wav
-  dug/{stone,soft,wood}/variant_1..2.wav
-  melee/{swing,hit}/variant_1..3.wav
-  ranged/shot/variant_1..2.wav
-  creature/{hurt,death}/variant_1..2.wav
-  pickup/item/variant_1..2.wav
-  eat/food/variant_1..2.wav
-  equip/armor/variant_1.wav
-  place/block/variant_1..2.wav
-  splash/water/variant_1..2.wav
-  ui/{click,open,close}/variant_1..2.wav
-  ambient/{forest,wind,desert,ocean,cave,rain,torch}/loop_1.wav + stingers
+The runtime uses the paths declared in `sounds.json`. The clips are pinned in
+`packaging/audio/sounds.zip` (Git LFS) with the SHA-256 of each file in
+`packaging/audio/manifest.json`. The archive stays outside `content/` because
+that tree is copied into every build.
+
+```powershell
+git lfs pull --include "packaging/audio/sounds.zip"
+python -B tools/audio/sound_pack.py --install
 ```
 
-Suggested CC0 sources (verify the license page when downloading):
+Installation keeps a local clip that differs from the pack unless `--replace`
+is given. G0 verifies the archive, and `stage.py` refuses to assemble an
+installer when a declared clip is missing or changed. After adding a set,
+render or record its files, then pin the result with
+`sound_pack.py --build bin/audio/sounds`. No user playlist is needed.
 
-- Kenney UI Audio — https://kenney.nl/assets/ui-audio (CC0)
-- Kenney Impact Sounds — https://kenney.nl/assets/impact-sounds (CC0)
-- OpenGameArt "Fantozzi's Footsteps" — grass/sand/stone/dirt/wood steps (CC0)
-- OpenGameArt nature ambiences (wind, birds, crickets, rain, waves) — filter
-  by CC0, e.g. https://opengameart.org/
+A loop with a non-zero `distance` is a positional emitter in the world
+(`world.water`, `world.lava`, `world.fire`). Other loops are ambience beds.
 
-## Installed set (2026-11-13)
+| Path under sounds | Source and processing |
+|---|---|
+| `original/` | Cubatarium procedural synthesis, deterministic per set and variant in `tools/audio/render_sounds.py`. No sampled or third-party models. Covered by the repository license. |
+| `field/` | Freesound CC0 1.0 calls. See [sources.json](sources.json) for each author, original page, source hash and cut times. Mono, band-pass, amplitude envelope and levelling. The two kitten variants use the same call with different tuning and contour. |
+| `leveled/` | Level-adjusted recordings from the legacy CC0 library below. Strip the first directory to find the source file. |
+| Other WAV paths | Unmodified legacy CC0 recordings or locally synthesized loops from that library. |
+
+For local authoring use Python with NumPy, SciPy and SoundFile. The
+recording step reads the old pack from `--legacy` or from the destination.
+It leaves the originals in place. The six CC0 downloads require an explicit
+flag. A populated `--cache` works offline. A changed input digest fails the
+recording step. Keep the legacy sources separate from distribution archives.
+
+```powershell
+python -B tools/audio/render_sounds.py bin/audio/sounds   # --only SET for a few
+python -B tools/audio/prepare_recordings.py bin/audio/sounds --download
+python -B tools/audio/audit_pack.py bin/audio/sounds --report build/audio-pack.json
+```
+
+The audit checks every WAV, rejects duplicate decoded audio, checks
+the shipped creature and biome lists, and writes the resolved block map.
+Exact names precede prefixes and mining groups. Water, lava, fire and the
+flowing variants have no solid impact. Water movement has separate events.
+`caves` is a fallback family alongside the 17 default biome ids.
+
+## Windows Release verification
+
+Run the following from the root with a configured Release build. Use fresh
+directories for captures. The optional sound bank arguments exercise the
+installed manifest, the real mixer and a scripted sequence. The regular
+CTest run needs no installed recordings.
+
+```powershell
+cmake --build build/desktop-msvc --config Release --target audio_sound_bank_test audio_motion_test audio_ambience_test --parallel 8
+build/desktop-msvc/Release/audio_sound_bank_test.exe bin/audio/sounds build/audio-scene
+python -B tools/audio/audit_pack.py bin/audio/sounds --route build/audio-scene --report build/scene.json
+```
+
+For a game recording use `tools/flight_sim_run.py --audio-check <new-dir>`
+with a disposable world. This enables normal shutdown and the offline
+stereo game mix at 44.1 kHz. Music stays muted. A flight without this flag
+keeps all audio disabled. The runner restores the original audio settings.
+Never include a player's worlds, logs or personal music in the sound pack.
+
+`events.tsv` contains time, entity, subject, event kind, material id, set,
+file, bus (0 music, 1 ambience, 2 SFX, 3 UI), relative gain and pitch
+before jitter. Rows with `start`, `level` or `detail` describe the ambient
+mixer, and `emitter` a positional loop. The last row contains `end`, stereo frames, absolute peak,
+queue overflows and capture errors. Check the matching `mix.wav` for
+timbre, perceived transitions and balance. A different PCM hash alone does
+not establish perceptual variety.
+
+## Legacy source library (2026-11-13)
 
 `third_party/asset_cache/audio-sources/install_sounds.py` (local, gitignored
 workspace) downloads the packs below, converts to 44.1 kHz PCM wav, slices
 multi-step takes into individual footfalls by transient peaks, synthesizes
-the two wind loops, and lays everything out per `sounds.json`. Re-run it to
-refresh `bin/audio/sounds/`.
+the two wind loops, and lays everything out per `sounds.json`. It predates the new manifest.
 
 | Set family | Source (all CC0 unless noted) |
 |---|---|

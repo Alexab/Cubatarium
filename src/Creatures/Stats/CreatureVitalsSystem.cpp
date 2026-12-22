@@ -1,5 +1,6 @@
 #include "Creatures/Stats/CreatureVitalsSystem.h"
 #include "Audio/AudioApi.h"
+#include "Audio/MotionAudio.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Environment/CreatureEnvironment.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"
@@ -194,9 +195,11 @@ bool CreatureVitalsSystem::ApplyDamage(UWorld &world, UCreature &target,
     return HandleLethal(world, target, mode);
   }
   // Hurt cry at the survivor, synced to the damage application.
+  if (HurtIsAudible(target.GetFootstepAudioState(), mitigated))
   {
     UAudioEvent audio;
     audio.Kind = AudioEventKind::CreatureHurt;
+    audio.SetSubject(target.GetTypeId());
     const glm::vec3 pos = target.GetBodyOrigin();
     audio.X = pos.x;
     audio.Y = pos.y;
@@ -241,6 +244,7 @@ bool CreatureVitalsSystem::HandleLethal(UWorld &world, UCreature &target,
     {
       UAudioEvent audio;
       audio.Kind = AudioEventKind::CreatureDeath;
+      audio.SetSubject(target.GetTypeId());
       const glm::vec3 pos = target.GetBodyOrigin();
       audio.X = pos.x;
       audio.Y = pos.y;

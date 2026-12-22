@@ -1030,6 +1030,8 @@ void ApplyEnvironmentLocomotionFacts(const UWorld &world,
   const EnvironmentSample env =
       ProbeEnvironmentAtMemoized(world, bodyOrigin, sizeBlocks);
   facts.inFluid = env.inWater || env.inLava;
+  facts.inWater = env.inWater;
+  facts.headInWater = env.headInWater;
   facts.onFluidBottom = env.inFluid && env.onSolidGround;
 }
 

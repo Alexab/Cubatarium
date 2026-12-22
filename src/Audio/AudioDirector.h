@@ -18,6 +18,7 @@
 
 namespace cutum
 {
+struct AudioCapture;
 
 /// Owns the audio thread: consumes gameplay events (immediate playback so
 /// action sounds stay in sync with activity), applies settings and — in
@@ -67,16 +68,20 @@ private:
   void EnsureEngine(const AudioSettings &settings);
   void LoadContent();
   void HandleEvent(const UAudioEvent &event, const AudioSettings &settings);
+  void DropEventsFromLoading(std::vector<UAudioEvent> &events);
   /// 10 Hz housekeeping: music playlists, biome/weather loops, stingers.
   void TickHousekeeping(float dt);
   /// Music bus only. An empty context fades music out and leaves ambience.
   void TickMusic(const AudioAmbienceSnapshot &amb, float fadeStep);
+  /// Positional loops of water, lava and fire near the listener.
+  void TickEmitters(const AudioAmbienceSnapshot &amb, void *engine, float dt);
   void ResetHousekeeping();
 
   std::uint32_t ResolveEventSet(const UAudioEvent &event) const;
   /// Variation so repeated samples don't machine-gun (±10%).
   float SampleJitter();
 
+  AudioCapture *Capture{nullptr};
   UAudioEventQueue Queue;
   UAudioEngine Engine;
   USoundManifest Manifest;

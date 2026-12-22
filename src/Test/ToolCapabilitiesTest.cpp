@@ -1,3 +1,4 @@
+#include "Audio/ItemAudio.h"
 #include "Items/ToolCapabilities.h"
 #include "Items/ItemDefinition.h"
 #include "Items/ItemVisualDefaults.h"
@@ -82,6 +83,24 @@ int main()
   entry.kind = InventoryEntryKind::Item;
   entry.Id = "stone_pickaxe";
   pick.WearEnd = ItemWearEnd::Destroy;
+  for (auto policy : {ItemWearEnd::Destroy, ItemWearEnd::Broken,
+                      ItemWearEnd::Indestructible})
+  {
+    auto trial = entry;
+    auto tool = pick;
+    tool.WearEnd = policy;
+    auto wear = [&](float damage, bool enabled) {
+      return BreaksOnWear(trial, [&] {
+        ApplyItemWear(trial, tool, damage, enabled);
+      });
+    };
+    Expect(!wear(1.f, false) && !wear(.25f, true), "quiet wear");
+    Expect(wear(1.f, true) == (policy != ItemWearEnd::Indestructible),
+           "break event on transition");
+    Expect(!wear(1.f, true), "no repeated break");
+    Expect(!entry.empty && !entry.broken && entry.wear == 0.f,
+           "discarded trial leaves original intact");
+  }
   Expect(!ApplyItemWear(entry, pick, 0.5f, false), "wear disabled");
   Expect(entry.wear == 0.f, "wear unchanged when disabled");
   Expect(ApplyItemWear(entry, pick, 1.f, true), "destroy clears");

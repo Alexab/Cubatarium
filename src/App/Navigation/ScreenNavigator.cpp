@@ -188,6 +188,12 @@ void UScreenNavigator::CloseInventoryPalette()
   {
     return;
   }
+  if (Application->PaletteOpen)
+  {
+    UAudioEvent close;
+    close.Kind = AudioEventKind::UiClose;
+    UAudioApi::Post(close);
+  }
   Application->PaletteOpen = false;
   if (Application->PaletteScreen)
   {
@@ -202,6 +208,12 @@ void UScreenNavigator::CloseConsoleOverlay()
   if (!Application)
   {
     return;
+  }
+  if (Application->ConsoleOpen)
+  {
+    UAudioEvent close;
+    close.Kind = AudioEventKind::UiClose;
+    UAudioApi::Post(close);
   }
   Application->ConsoleOpen = false;
   Application->SuppressConsoleToggleChar = false;
@@ -219,6 +231,12 @@ void UScreenNavigator::CloseWorldGenOverlay()
   if (!Application)
   {
     return;
+  }
+  if (Application->WorldGenOpen)
+  {
+    UAudioEvent close;
+    close.Kind = AudioEventKind::UiClose;
+    UAudioApi::Post(close);
   }
   Application->WorldGenOpen = false;
   if (Application->WorldGenScreen)

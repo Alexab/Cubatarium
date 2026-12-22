@@ -24,7 +24,7 @@ public:
 
   /// Creates the device + bus groups. Returns false when no audio device is
   /// available (headless runs) — every other call then no-ops.
-  bool Init(const AudioSettings &settings);
+  bool Init(const AudioSettings &settings, bool offline = false);
   void Shutdown();
 
   bool IsReady() const { return Ready; }
@@ -34,6 +34,10 @@ public:
 
   /// Updates the 3D listener pose; called from the director thread.
   void SetListener(const AudioListenerSnapshot &snapshot);
+
+  /// Moves the world buses (Ambient, Sfx) behind a low-pass filter: 0 = air,
+  /// 1 = under water. Music and interface sounds stay clear. Director thread.
+  void SetSubmerged(float amount);
 
   /// Bus gain including the master multiplier and mute state.
   float GetBusVolume(AudioBus bus) const;

@@ -1,0 +1,104 @@
+{
+  "cow": {
+    "url": "https://freesound.org/people/Mystikuum/sounds/401636/",
+    "mp3": "https://cdn.freesound.org/previews/401/401636_1643758-hq.mp3",
+    "license": "CC0-1.0",
+    "author": "Mystikuum",
+    "sha256": "e1a4753ee925f9668a6c71e62d64322ff4a772919a83bedd86e5c16934827e28",
+    "seconds": [
+      [
+        0.16,
+        2.29
+      ],
+      [
+        2.3,
+        3.98
+      ]
+    ]
+  },
+  "sheep": {
+    "url": "https://freesound.org/people/satoristudios3/sounds/692900/",
+    "mp3": "https://cdn.freesound.org/previews/692/692900_14166079-hq.mp3",
+    "license": "CC0-1.0",
+    "author": "satoristudios3",
+    "sha256": "58269125972e24660e754cb9c6e31ce8869b459e8d55369303eca455c5204d83",
+    "seconds": [
+      [
+        0.04,
+        1.94
+      ],
+      [
+        2.34,
+        3.66
+      ]
+    ]
+  },
+  "chicken": {
+    "url": "https://freesound.org/people/Breviceps/sounds/456803/",
+    "mp3": "https://cdn.freesound.org/previews/456/456803_9159316-hq.mp3",
+    "license": "CC0-1.0",
+    "author": "Breviceps",
+    "sha256": "4d4bbffa4297df2c4a61afc9acb348567e59a3b32ac819a1494a3897097cfff0",
+    "seconds": [
+      [
+        0.86,
+        1.93
+      ],
+      [
+        6.79,
+        8.07
+      ]
+    ]
+  },
+  "kitten": {
+    "url": "https://freesound.org/people/tuberatanka/sounds/110011/",
+    "mp3": "https://cdn.freesound.org/previews/110/110011_1537422-hq.mp3",
+    "license": "CC0-1.0",
+    "author": "tuberatanka",
+    "sha256": "2890268279c76f06dc0b7c2b59313becf63a152a1addcede5ee5161cee9eb45a",
+    "seconds": [
+      [
+        0.04,
+        1.31
+      ],
+      [
+        0.05,
+        1.28
+      ]
+    ]
+  },
+  "pig": {
+    "url": "https://freesound.org/people/killerpig/sounds/130783/",
+    "mp3": "https://cdn.freesound.org/previews/130/130783_2374650-hq.mp3",
+    "license": "CC0-1.0",
+    "author": "killerpig",
+    "sha256": "165292b8ce4a3020db162da58e11133e26b9cd4f118df5ff3b14e07d9d5897ea",
+    "seconds": [
+      [
+        12.76,
+        13.32
+      ],
+      [
+        15.01,
+        15.77
+      ]
+    ]
+  },
+  "owl": {
+    "url": "https://freesound.org/people/Patrick_Corra/sounds/745208/",
+    "mp3": "https://cdn.freesound.org/previews/745/745208_8711646-hq.mp3",
+    "license": "CC0-1.0",
+    "author": "Patrick_Corra",
+    "sha256": "b0964fd40d099ac3d4e000a6dd3ee76c75bca44edd329382fda04dfa3673d242",
+    "seconds": [
+      [
+        5.34,
+        7.15
+      ],
+      [
+        26.24,
+        28.76
+      ]
+    ]
+  }
+}

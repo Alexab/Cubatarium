@@ -1,4 +1,7 @@
 #include "Audio/AudioDirector.h"
+#include "Audio/AmbienceMix.h"
+#include "Audio/AudioCapture.h"
+#include <memory>
 
 #include "App/Platform/Log.h"
 #include "Audio/AudioApi.h"
@@ -14,8 +17,7 @@
 namespace cutum
 {
 
-/// Pair of streaming voices used for crossfading one continuous source
-/// (music playlist / biome loop / weather overlay). Audio thread only.
+/// Crossfade two music tracks on the audio thread.
 struct StreamingLoop
 {
   ma_sound Slots[2]{};
@@ -41,6 +43,49 @@ struct StreamingLoop
   }
 };
 
+// One bed per distinct set. Shared wind or surf is mixed just once.
+struct AmbientBed
+{
+  ma_sound Sound{};
+  bool Ready = false;
+  AmbientLevel Level;
+  ~AmbientBed()
+  {
+    if (Ready)
+      ma_sound_uninit(&Sound);
+  }
+};
+
+// A sounding place in the world. Several share one file, so each streams.
+struct WorldVoice
+{
+  ma_sound Sound{};
+  bool Ready = false;
+  float Target = 0.f, Gain = 0.f;
+  AmbientLevel Level;
+  ~WorldVoice()
+  {
+    if (Ready)
+      ma_sound_uninit(&Sound);
+  }
+};
+
+const char *EmitterSet(AudioEmitterKind kind)
+{
+  switch (kind)
+  {
+  case AudioEmitterKind::Water:
+    return "world.water.loop";
+  case AudioEmitterKind::Lava:
+    return "world.lava.loop";
+  case AudioEmitterKind::Fire:
+    return "world.fire.loop";
+  case AudioEmitterKind::None:
+    break;
+  }
+  return "";
+}
+
 /// Streaming music/loop voices + schedulers; all miniaudio objects stay
 /// in this struct (audio thread only).
 struct UAudioDirector::HousekeepingState
@@ -59,25 +104,21 @@ struct UAudioDirector::HousekeepingState
   bool MusicGiveUp{false};
   std::vector<std::string> Unopenable;
 
-  /// Continuous ambience layers.
-  StreamingLoop BiomeLoop;
-  StreamingLoop WeatherLoop;
-
-  /// Cached stinger bank ids for the current biome snapshot.
-  std::vector<std::uint32_t> DayStingers;
-  std::vector<std::uint32_t> NightStingers;
-  std::string StingerBiome;
-  /// Last logged biome (diagnostics; also gates the log rate).
-  std::string LastBiomeId;
-  float NextStingerSec{0.f};
-  std::string LastWeatherName;
+  std::map<std::string, AmbientBed> Beds;
+  std::map<std::uint32_t, WorldVoice> Emitters;
+  std::map<std::string, std::size_t> LastClip;
+  AmbientMix Mix;
+  AmbientLevel Water;
+  float NextStingerSec = 0.f, NextThunder = 0.f, NextTorch = 0.f,
+        NextContext = 0.f;
+  std::string LastBiomeId, LastDetail;
 };
 
 namespace
 {
 
 /// Housekeeping cadence for ambience/music scheduling (block in seconds).
-constexpr std::uint32_t kIdleTickMs = 100;
+constexpr std::uint32_t kIdleTickMs = 20;
 /// How often an empty music context rechecks the disk for new files.
 constexpr float kMusicRescanSec = 3.f;
 
@@ -166,7 +207,7 @@ bool StartLoopCrossfade(UAudioEngine &engine, ma_engine *maEngine,
                         const std::filesystem::path &file, bool looping,
                         float gain, AudioBus bus)
 {
-  if (loop.SetName == setName &&
+  if (looping && loop.SetName == setName &&
       (loop.Active >= 0 || loop.FadingIn >= 0 || loop.FadingOut >= 0))
   {
     return true;
@@ -241,8 +282,8 @@ void StopStreamingLoop(StreamingLoop &loop)
 /// Seconds between retries after a failed device open (no-device machines).
 constexpr float kDeviceRetrySeconds = 5.f;
 /// Random one-shot ambience window (birds, drips — the "living world" layer).
-constexpr float kStingerMinSec = 15.f;
-constexpr float kStingerMaxSec = 180.f;
+constexpr float kStingerMinSec = 7.f;
+constexpr float kStingerMaxSec = 28.f;
 
 bool IsMaterialEvent(AudioEventKind kind)
 {
@@ -253,7 +294,7 @@ bool IsMaterialEvent(AudioEventKind kind)
   case AudioEventKind::DigHit:
   case AudioEventKind::DigComplete:
   case AudioEventKind::Place:
-  case AudioEventKind::Splash:
+  case AudioEventKind::BottomStep:
     return true;
   default:
     return false;
@@ -325,8 +366,9 @@ const char *KindFallbackSet(AudioEventKind kind)
   case AudioEventKind::Pickup:
     return "pickup.item";
   case AudioEventKind::Equip:
-  case AudioEventKind::Unequip:
     return "equip.armor";
+  case AudioEventKind::Unequip:
+    return "unequip.armor";
   case AudioEventKind::UiClick:
     return "ui.click";
   case AudioEventKind::UiOpen:
@@ -338,7 +380,36 @@ const char *KindFallbackSet(AudioEventKind kind)
   case AudioEventKind::CreatureDeath:
     return "creature.death";
   case AudioEventKind::Splash:
+  case AudioEventKind::Surface:
     return "splash.water";
+  case AudioEventKind::Craft:
+    return "craft.item";
+  case AudioEventKind::Throw:
+    return "melee.swing";
+  case AudioEventKind::ItemLand:
+    return "place.block";
+  case AudioEventKind::ArrowImpact:
+    return "impact.arrow";
+  case AudioEventKind::Wade:
+    return "water.wade";
+  case AudioEventKind::BottomStep:
+    return "water.bottom";
+  case AudioEventKind::Swim:
+    return "water.swim";
+  case AudioEventKind::Flutter:
+    return "motion.wings";
+  case AudioEventKind::Slither:
+    return "motion.slither";
+  case AudioEventKind::Drink:
+    return "drink.water";
+  case AudioEventKind::Torch:
+    return "ambient.torch.crackle";
+  case AudioEventKind::BreakItem:
+    return "break.wood";
+  case AudioEventKind::CreatureVoice:
+  case AudioEventKind::CreatureAttack:
+  case AudioEventKind::CreatureAlert:
+    return "";
   }
   return "";
 }
@@ -371,6 +442,7 @@ void UAudioDirector::Start(const AudioSettings &settings,
   SoundsRoot = soundsRoot;
   MusicRoot = musicRoot;
   ContentLoaded = false;
+  UAudioApi::UpdateAmbience({});
   UAudioApi::Bind(&Queue);
   Running.store(true);
   Worker = std::thread([this]() { Run(); });
@@ -397,16 +469,9 @@ void UAudioDirector::ApplySettings(const AudioSettings &settings)
     std::lock_guard<std::mutex> lock(SettingsMutex);
     SettingsSnapshot = ClampAudioSettings(settings);
   }
-  // Engine volume setters are thread-safe; the ~10 Hz tick picks up the
-  // Enabled flag and lifecycle changes.
-  ApplyEffectiveVolumes();
 }
 
-void UAudioDirector::SetFocusMuted(bool muted)
-{
-  FocusMuted.store(muted);
-  ApplyEffectiveVolumes();
-}
+void UAudioDirector::SetFocusMuted(bool muted) { FocusMuted.store(muted); }
 
 void UAudioDirector::ApplyEffectiveVolumes()
 {
@@ -415,7 +480,7 @@ void UAudioDirector::ApplyEffectiveVolumes()
     std::lock_guard<std::mutex> lock(SettingsMutex);
     effective = SettingsSnapshot;
   }
-  if (FocusMuted.load())
+  if (FocusMuted.load() && !(Capture && Capture->Ready))
   {
     effective.Enabled = false;
   }
@@ -442,10 +507,17 @@ void UAudioDirector::LoadContent()
     CubatariumLogInfo("Audio", "music: no manifest — running without music");
   }
 
+  const auto started = std::chrono::steady_clock::now();
   const std::size_t usableSets = Bank.Init(&Engine, Manifest, SoundsRoot);
+  const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+      std::chrono::steady_clock::now() - started);
+  const auto oneShots =
+      std::count_if(Manifest.GetSets().begin(), Manifest.GetSets().end(),
+                    [](const SoundSetDef &s) { return !s.Loop; });
   CubatariumLogInfo("Audio", "sound bank: " + std::to_string(usableSets) + "/" +
-                                 std::to_string(Manifest.GetSetCount()) +
-                                 " sets with files");
+                                 std::to_string(oneShots) +
+                                 " one-shot sets with files, " +
+                                 std::to_string(elapsed.count()) + " ms");
   if (!Hk)
   {
     Hk = new HousekeepingState();
@@ -464,7 +536,7 @@ void UAudioDirector::EnsureEngine(const AudioSettings &settings)
     {
       return;
     }
-    if (!Engine.Init(settings))
+    if (!Engine.Init(settings, Capture && Capture->Requested))
     {
       // Headless machine / no device: retry rarely, keep the game running.
       DeviceRetryCooldownSec = kDeviceRetrySeconds;
@@ -488,6 +560,52 @@ void UAudioDirector::EnsureEngine(const AudioSettings &settings)
 
 std::uint32_t UAudioDirector::ResolveEventSet(const UAudioEvent &event) const
 {
+  using K = AudioEventKind;
+  const auto *map = GetAudioMaterialMap();
+  const auto *species =
+      map && event.Subject[0] ? map->FindSpecies(event.Subject) : nullptr;
+  if (event.Kind == K::BreakItem)
+  {
+    const std::string_view id(event.Subject);
+    const auto prefix = id.substr(0, id.find('_'));
+    const auto material = prefix == "wood"      ? "wood"
+                          : prefix == "stone"   ? "stone"
+                          : prefix == "leather" ? "cloth"
+                                                : "metal";
+    return Bank.ResolveId(std::string("break.") + material);
+  }
+  if (species)
+  {
+    if (event.Kind == K::Flutter)
+      return Bank.ResolveId(species->Motion);
+    const char *suffix = nullptr;
+    switch (event.Kind)
+    {
+    case K::CreatureVoice:
+      suffix = "idle";
+      break;
+    case K::CreatureAlert:
+      suffix = "alert";
+      break;
+    case K::CreatureAttack:
+      suffix = "attack";
+      break;
+    case K::CreatureHurt:
+      suffix = "hurt";
+      break;
+    case K::CreatureDeath:
+      suffix = "death";
+      break;
+    default:
+      break;
+    }
+    if (suffix && !species->Voice.empty())
+    {
+      auto id = Bank.ResolveId(species->Voice + "." + suffix);
+      if (id)
+        return id;
+    }
+  }
   if (IsMaterialEvent(event.Kind) && event.MaterialId != 0)
   {
     const UMaterialSoundMap *materialMap = GetAudioMaterialMap();
@@ -500,14 +618,16 @@ std::uint32_t UAudioDirector::ResolveEventSet(const UAudioEvent &event) const
       {
       case AudioEventKind::Footstep:
       case AudioEventKind::Land:
-      case AudioEventKind::Splash:
+      case AudioEventKind::BottomStep:
         setName = material->FootstepSet;
         break;
       case AudioEventKind::DigHit:
         setName = material->DigSet;
         break;
-      case AudioEventKind::DigComplete:
       case AudioEventKind::Place:
+        setName = material->PlaceSet;
+        break;
+      case AudioEventKind::DigComplete:
         setName =
             material->DugSet.empty() ? material->DigSet : material->DugSet;
         break;
@@ -522,7 +642,7 @@ std::uint32_t UAudioDirector::ResolveEventSet(const UAudioEvent &event) const
     // Fall through to the creature default set for unknown surfaces.
     if (event.Kind != AudioEventKind::Footstep &&
         event.Kind != AudioEventKind::Land &&
-        event.Kind != AudioEventKind::Splash)
+        event.Kind != AudioEventKind::BottomStep)
     {
       return 0;
     }
@@ -549,38 +669,41 @@ void UAudioDirector::Run()
   const std::chrono::steady_clock::time_point start =
       std::chrono::steady_clock::now();
   std::vector<UAudioEvent> drained;
+  AudioCapture capture;
+  Capture = &capture;
+  NowSec = DeviceRetryCooldownSec = 0.f;
   while (Running.load())
   {
+    Queue.DrainWait(drained, kIdleTickMs);
+    const float previous = NowSec;
     NowSec =
         std::chrono::duration<float>(std::chrono::steady_clock::now() - start)
             .count();
+    const float dt = NowSec - previous;
+    DeviceRetryCooldownSec = std::max(0.f, DeviceRetryCooldownSec - dt);
     const AudioSettings settings = ReadSettingsSnapshot();
+    const bool hadContent = ContentLoaded;
     EnsureEngine(settings);
+    if (!hadContent && ContentLoaded)
+      DropEventsFromLoading(drained);
     if (Engine.IsReady())
     {
-      Engine.SetListener(UAudioApi::ReadListener());
-    }
-
-    const bool hasEvents = Queue.DrainWait(drained, kIdleTickMs);
-    if (hasEvents)
-    {
-      for (const UAudioEvent &event : drained)
-      {
+      ApplyEffectiveVolumes();
+      const auto listener = UAudioApi::ReadListener();
+      Engine.SetListener(listener);
+      if (listener.Valid)
+        Bank.SetListener(listener.X, listener.Y, listener.Z);
+      capture.Render(static_cast<ma_engine *>(Engine.GetRawEngine()), dt);
+      for (const auto &event : drained)
         HandleEvent(event, settings);
-      }
-      // Keep crossfades/stingers advancing even during event bursts; the
-      // tick is cheap and must not starve behind footsteps.
-      TickHousekeeping(static_cast<float>(kIdleTickMs) / 1000.f);
-      continue;
+      TickHousekeeping(dt);
     }
-
-    // Idle tick: ambience/music scheduling + device retry cooldown.
-    if (DeviceRetryCooldownSec > 0.f)
-    {
-      DeviceRetryCooldownSec -= static_cast<float>(kIdleTickMs) / 1000.f;
-    }
-    TickHousekeeping(static_cast<float>(kIdleTickMs) / 1000.f);
+    drained.clear();
   }
+  if (capture.Ready)
+    capture.Trace << "end\t" << capture.Frames << '\t' << capture.Peak << '\t'
+                  << GetQueueOverflow() << '\t' << capture.Failed << '\n';
+  Capture = nullptr;
   ResetHousekeeping();
   Bank.Shutdown();
   if (Engine.IsReady())
@@ -589,12 +712,37 @@ void UAudioDirector::Run()
   }
 }
 
+void UAudioDirector::DropEventsFromLoading(std::vector<UAudioEvent> &events)
+{
+  std::vector<UAudioEvent> late;
+  Queue.DrainWait(late, 0);
+  events.insert(events.end(), late.begin(), late.end());
+  const auto last = std::find_if(events.rbegin(), events.rend(),
+                                 [](const UAudioEvent &event)
+                                 { return SurvivesBankLoad(event.Kind); });
+  if (last == events.rend())
+  {
+    events.clear();
+    return;
+  }
+  const UAudioEvent keep = *last;
+  events.assign(1, keep);
+}
+
 void UAudioDirector::HandleEvent(const UAudioEvent &event,
                                  const AudioSettings & /*settings*/)
 {
   if (!Engine.IsReady() || !Bank.IsReady())
   {
     return;
+  }
+  if (event.MaterialId && IsMaterialEvent(event.Kind))
+  {
+    const auto *map = GetAudioMaterialMap();
+    auto *surface = map ? map->GetMaterial(event.MaterialId) : nullptr;
+    if (surface && surface->Name == "fluid" &&
+        event.Kind != AudioEventKind::BottomStep)
+      return; // Fluids have their own movement cues, no solid impact.
   }
   const std::uint32_t bankId = [&]()
   {
@@ -621,14 +769,49 @@ void UAudioDirector::HandleEvent(const UAudioEvent &event,
     pitchMul = flavor->PitchMul;
     intervalMul = flavor->IntervalMul;
   }
-  if (Bank.IsOnCooldown(bankId, NowSec, intervalMul))
+  using K = AudioEventKind;
+  const float size = std::clamp(event.Size, .25f, 2.5f);
+  auto play = [&](uint32_t id, float gain, float pitch)
   {
-    return;
+    if (!id || Bank.IsOnCooldown(id, NowSec, intervalMul, event.EntityId))
+      return false;
+    const char *file = Bank.Play(id, event.X, event.Y, event.Z,
+                                 pitch * pitchMul * (1.f + SampleJitter()),
+                                 gain * (1.f + SampleJitter()), event.Strength);
+    if (!file)
+      return false;
+    Bank.MarkPlayed(id, NowSec, event.EntityId);
+    if (Capture && Capture->Ready)
+      Capture->Trace << NowSec << '\t' << event.EntityId << '\t'
+                     << event.Subject << '\t' << int(event.Kind) << '\t'
+                     << event.MaterialId << '\t' << Bank.GetName(id) << '\t'
+                     << file << '\t'
+                     << int(Manifest.FindByName(Bank.GetName(id))->Bus) << '\t'
+                     << gain << '\t' << pitch << '\n';
+    return true;
+  };
+  if (event.Kind == K::BottomStep)
+  {
+    const auto water = Bank.ResolveId("water.bottom");
+    play(water, 1.f, 1.f);
+    if (bankId != water)
+      play(bankId, .23f, .69f);
   }
-  const float pitch = pitchMul * (1.f + SampleJitter());
-  const float gain = 1.f + SampleJitter();
-  Bank.Play(bankId, event.X, event.Y, event.Z, pitch, gain, event.Strength);
-  Bank.MarkPlayed(bankId, NowSec);
+  else if (event.Kind == K::Footstep || event.Kind == K::Land)
+  {
+    const auto *map = GetAudioMaterialMap();
+    const auto *species = map ? map->FindSpecies(event.Subject) : nullptr;
+    auto layer = species ? Bank.ResolveId(species->Motion) : 0;
+    if (event.Archetype == 2)
+      layer = 0;
+    const auto weight = std::sqrt(size);
+    const float pitch = std::clamp(1.13f - .15f * size, .79f, 1.15f);
+    if (layer && layer != bankId)
+      play(layer, .65f * weight, pitch);
+    play(bankId, (layer ? .62f : 1.f) * weight, pitch);
+  }
+  else if (!play(bankId, 1.f, 1.f))
+    return;
   EventsHandled.fetch_add(1);
 }
 
@@ -681,7 +864,7 @@ void UAudioDirector::TickMusic(const AudioAmbienceSnapshot &amb, float fadeStep)
   }
   if (!Hk->Playlist.empty() && !Hk->MusicGiveUp)
   {
-    const bool finished = Hk->Music.Active >= 0 &&
+    const bool finished = Hk->Music.FadingOut < 0 && Hk->Music.Active >= 0 &&
                           Hk->Music.Ready[Hk->Music.Active] &&
                           ma_sound_at_end(&Hk->Music.Slots[Hk->Music.Active]);
     const bool idle = Hk->Music.Active < 0 && Hk->Music.FadingOut < 0 &&
@@ -748,145 +931,222 @@ void UAudioDirector::TickHousekeeping(float dt)
   const AudioAmbienceSnapshot amb = UAudioApi::ReadAmbience();
   const float crossfadeSec =
       std::max(0.5f, MusicManifest.GetCrossfadeSeconds());
-  const float fadeStep = dt / crossfadeSec;
-  TickMusic(amb, fadeStep);
-
-  // ---- Biome ambience loop ----
+  // Music and environmental layers have separate clocks. Do not query
+  // playlists or rebuild the mix on every gameplay event.
+  if (NowSec >= Hk->NextContext)
   {
-    const UMaterialSoundMap *materialMap = GetAudioMaterialMap();
-    std::string targetSet;
-    float targetGain = 0.f;
-    // Menu / not in game: no world ambience at all — silence, not fallback.
-    if (materialMap && amb.Valid && amb.InGame)
+    const auto previous = Hk->NextContext;
+    Hk->NextContext = NowSec + .1f;
+    if (!Capture || !Capture->Requested || ReadSettingsSnapshot().Music > 0)
+      TickMusic(amb,
+                previous > 0 ? (NowSec - previous + .1f) / crossfadeSec : 0);
+    const auto *map = GetAudioMaterialMap();
+    Hk->Mix = map ? AmbientMix::From(amb, *map) : AmbientMix{};
+    if (Hk->LastBiomeId != amb.BiomeId)
     {
-      const BiomeAmbienceDef *biome =
-          materialMap->ResolveBiome(std::string(amb.BiomeId));
-      if (biome && !biome->LoopSet.empty())
+      Hk->LastBiomeId = amb.BiomeId;
+      CubatariumLogInfo("Audio", "biome '" + Hk->LastBiomeId + "' ambience: " +
+                                     std::to_string(Hk->Mix.Layers.size()) +
+                                     " layers");
+    }
+    for (const auto &[name, amount] : Hk->Mix.Layers)
+    {
+      if (Hk->Beds.count(name))
+        continue;
+      auto *set = Manifest.FindByName(name);
+      if (!set || !set->Loop || set->Files.empty())
+        continue;
+      auto &bed = Hk->Beds[name];
+      // Retain a failed bed until leaving its context to avoid retry storms.
+      const auto count = set->Files.size();
+      auto &last = Hk->LastClip[name];
+      auto first =
+          std::uniform_int_distribution<std::size_t>(0, count - 1)(Random);
+      if (count > 1 && last == first + 1)
+        first = (first + 1) % count;
+      for (std::size_t i = 0; i < count; ++i)
       {
-        if (const SoundSetDef *set = Manifest.FindByName(biome->LoopSet))
+        auto index = (first + i) % count;
+        const auto &file = set->Files[index];
+        auto *group = static_cast<ma_sound_group *>(
+            Engine.GetRawGroup(AudioBus::Ambient));
+        if (ma_sound_init_from_file(
+                maEngine, (SoundsRoot / file).string().c_str(),
+                MA_SOUND_FLAG_STREAM | MA_SOUND_FLAG_NO_SPATIALIZATION, group,
+                nullptr, &bed.Sound) != MA_SUCCESS)
+          continue;
+        ma_sound_set_looping(&bed.Sound, MA_TRUE);
+        ma_sound_set_volume(&bed.Sound, 0.f);
+        if (ma_sound_start(&bed.Sound) != MA_SUCCESS)
         {
-          if (!set->Files.empty())
-          {
-            targetSet = biome->LoopSet;
-            targetGain = set->BaseGain;
-          }
+          ma_sound_uninit(&bed.Sound);
+          continue;
         }
-      }
-      if (std::string(amb.BiomeId) != Hk->LastBiomeId)
-      {
-        Hk->LastBiomeId = amb.BiomeId;
-        CubatariumLogInfo(
-            "Audio",
-            std::string("biome '") + amb.BiomeId + "' ambience: " +
-                (targetSet.empty() ? std::string("(none)") : targetSet));
+        last = index + 1;
+        bed.Ready = true;
+        if (Capture && Capture->Ready)
+          Capture->Trace << NowSec << "\tstart\t" << name << '\t' << file
+                         << '\n';
+        break;
       }
     }
-    if (!targetSet.empty())
+  }
+
+  TickEmitters(amb, maEngine, dt);
+  // The surface closes over the listener's head within a fifth of a second.
+  Engine.SetSubmerged(Hk->Water.Advance(
+      amb.Valid && amb.InGame && amb.Submerged ? 1.f : 0.f,
+      dt * AmbientLevel::TransitionSeconds / .2f));
+  for (auto it = Hk->Beds.begin(); it != Hk->Beds.end();)
+  {
+    auto &bed = it->second;
+    const auto found = Hk->Mix.Layers.find(it->first);
+    const float target = found == Hk->Mix.Layers.end() ? 0.f : found->second;
+    const float before = bed.Level.Value;
+    const float level = bed.Level.Advance(target, dt);
+    if (bed.Ready && level != before)
     {
-      const SoundSetDef *set = Manifest.FindByName(targetSet);
-      StartLoopCrossfade(Engine, maEngine, Hk->BiomeLoop, targetSet,
-                         SoundsRoot / set->Files.front(), true, targetGain,
-                         AudioBus::Ambient);
+      const auto *def = Manifest.FindByName(it->first);
+      ma_sound_set_volume(&bed.Sound, level * def->BaseGain);
+      if (Capture && Capture->Ready)
+        Capture->Trace << NowSec << "\tlevel\t" << it->first << '\t' << level
+                       << '\n';
     }
+    if (!level && !target)
+      it = Hk->Beds.erase(it);
     else
-    {
-      StopStreamingLoop(Hk->BiomeLoop);
-    }
-    AdvanceLoopFade(Hk->BiomeLoop, fadeStep);
+      ++it;
   }
-
-  // ---- Weather overlay loop ----
+  if (!amb.Valid || !amb.InGame)
   {
-    const UMaterialSoundMap *materialMap = GetAudioMaterialMap();
-    std::string targetSet;
-    float targetGain = 0.f;
-    if (materialMap && amb.Valid && amb.InGame)
-    {
-      const std::string weatherName(amb.WeatherName);
-      if (const WeatherAmbienceDef *weather =
-              materialMap->FindWeather(weatherName))
-      {
-        if (!weather->LoopSet.empty())
-        {
-          if (const SoundSetDef *set = Manifest.FindByName(weather->LoopSet))
-          {
-            if (!set->Files.empty())
-            {
-              targetSet = weather->LoopSet;
-              targetGain = set->BaseGain;
-            }
-          }
-        }
-      }
-    }
-    if (!targetSet.empty())
-    {
-      const SoundSetDef *set = Manifest.FindByName(targetSet);
-      StartLoopCrossfade(Engine, maEngine, Hk->WeatherLoop, targetSet,
-                         SoundsRoot / set->Files.front(), true, targetGain,
-                         AudioBus::Ambient);
-    }
-    else if (!Hk->WeatherLoop.SetName.empty())
-    {
-      // Weather cleared / left the world: fade the overlay out.
-      StopStreamingLoop(Hk->WeatherLoop);
-    }
-    AdvanceLoopFade(Hk->WeatherLoop, fadeStep);
+    Hk->NextStingerSec = Hk->NextThunder = 0;
+    return;
   }
-
-  // ---- Random stingers (birds by day, crickets/drips by night) ----
+  const auto listener = UAudioApi::ReadListener();
+  auto detail = [&](const std::string &name, float radius, float gain = 1.f)
   {
-    const UMaterialSoundMap *materialMap = GetAudioMaterialMap();
-    const std::string biomeKey =
-        amb.Valid && amb.InGame ? std::string(amb.BiomeId) : std::string();
-    if (biomeKey != Hk->StingerBiome)
+    auto id = Bank.ResolveId(name);
+    if (!id)
+      return;
+    std::uniform_real_distribution<float> offset(-radius, radius);
+    auto file = Bank.Play(id, listener.X + offset(Random), listener.Y,
+                          listener.Z + offset(Random), 1.f, gain, 1.f);
+    if (file && Capture && Capture->Ready)
+      Capture->Trace << NowSec << "\tdetail\t" << name << '\t' << file << '\n';
+  };
+  if (amb.Torch && NowSec >= Hk->NextTorch)
+  {
+    detail("ambient.torch.crackle", .45f);
+    Hk->NextTorch =
+        NowSec + std::uniform_real_distribution<float>(1.2f, 3.8f)(Random);
+  }
+  if (amb.Storm && Hk->Mix.Outside > .4f)
+  {
+    if (!Hk->NextThunder)
+      Hk->NextThunder = NowSec + 2.f;
+    if (NowSec >= Hk->NextThunder)
     {
-      Hk->StingerBiome = biomeKey;
-      Hk->DayStingers.clear();
-      Hk->NightStingers.clear();
-      if (materialMap)
-      {
-        const BiomeAmbienceDef *biome = materialMap->ResolveBiome(biomeKey);
-        if (biome)
-        {
-          for (const std::string &name : biome->DayStingers)
-          {
-            const std::uint32_t id = Bank.ResolveId(name);
-            if (id != 0)
-            {
-              Hk->DayStingers.push_back(id);
-            }
-          }
-          for (const std::string &name : biome->NightStingers)
-          {
-            const std::uint32_t id = Bank.ResolveId(name);
-            if (id != 0)
-            {
-              Hk->NightStingers.push_back(id);
-            }
-          }
-        }
-      }
+      // Low thunder passes through walls better than rain.
+      detail("ambient.thunder", 15.f, std::sqrt(Hk->Mix.Weather));
+      Hk->NextThunder =
+          NowSec + std::uniform_real_distribution<float>(9.f, 32.f)(Random);
     }
-    if (NowSec >= Hk->NextStingerSec)
+  }
+  else
+    Hk->NextThunder = 0;
+  if (!Hk->NextStingerSec)
+    Hk->NextStingerSec = NowSec + 4.f;
+  if (NowSec >= Hk->NextStingerSec)
+  {
+    Hk->NextStingerSec = NowSec + std::uniform_real_distribution<float>(
+                                      kStingerMinSec, kStingerMaxSec)(Random);
+    const auto *map = GetAudioMaterialMap();
+    // Pick a biome in proportion to its contribution, including near seams.
+    float total = 0.f;
+    std::string key = amb.BiomeId;
+    for (const auto &b : amb.Biomes)
+      if (b.Weight > 0)
+      {
+        total += b.Weight;
+        if (std::uniform_real_distribution<float>(0, total)(Random) < b.Weight)
+          key = b.Id;
+      }
+    auto *biome = map ? map->ResolveBiome(key) : nullptr;
+    if (biome)
     {
-      std::uniform_real_distribution<float> window(kStingerMinSec,
-                                                   kStingerMaxSec);
-      Hk->NextStingerSec = NowSec + window(Random);
-      const std::vector<std::uint32_t> &pool =
-          amb.IsNight ? Hk->NightStingers : Hk->DayStingers;
+      const auto &pool =
+          amb.IsNight ? biome->NightStingers : biome->DayStingers;
       if (!pool.empty())
       {
-        const std::uint32_t id =
-            pool[std::uniform_int_distribution<std::size_t>(0, pool.size() -
-                                                                   1)(Random)];
-        const AudioListenerSnapshot listener = UAudioApi::ReadListener();
-        std::uniform_real_distribution<float> offset(-8.f, 8.f);
-        Bank.Play(id, listener.X + offset(Random),
-                  listener.Y + offset(Random) * 0.25f,
-                  listener.Z + offset(Random), 1.f, 1.f, 1.f);
+        auto index = std::uniform_int_distribution<std::size_t>(
+            0, pool.size() - 1)(Random);
+        if (pool.size() > 1 && Hk->LastDetail == pool[index])
+          index = (index + 1) % pool.size();
+        Hk->LastDetail = pool[index];
+        detail(Hk->LastDetail, 8.f, Hk->Mix.Weather);
       }
     }
+  }
+}
+
+void UAudioDirector::TickEmitters(const AudioAmbienceSnapshot &amb,
+                                  void *engine, float dt)
+{
+  for (auto &[id, voice] : Hk->Emitters)
+    voice.Target = 0.f;
+  if (amb.Valid && amb.InGame)
+    for (const auto &source : amb.Emitters)
+    {
+      const auto *set = Manifest.FindByName(EmitterSet(source.Kind));
+      if (!source.Id || !set || !set->Loop || set->Files.empty())
+        continue;
+      const auto [it, added] = Hk->Emitters.try_emplace(source.Id);
+      auto &voice = it->second;
+      if (added)
+      {
+        const auto &file = set->Files[source.Id % set->Files.size()];
+        auto *group =
+            static_cast<ma_sound_group *>(Engine.GetRawGroup(set->Bus));
+        voice.Ready =
+            ma_sound_init_from_file(
+                static_cast<ma_engine *>(engine),
+                (SoundsRoot / file).string().c_str(), MA_SOUND_FLAG_STREAM,
+                group, nullptr, &voice.Sound) == MA_SUCCESS;
+        if (voice.Ready)
+        {
+          voice.Gain = set->BaseGain;
+          ma_sound_set_looping(&voice.Sound, MA_TRUE);
+          ma_sound_set_volume(&voice.Sound, 0.f);
+          ma_sound_set_attenuation_model(&voice.Sound,
+                                         ma_attenuation_model_inverse);
+          ma_sound_set_min_distance(&voice.Sound, set->BaseDistance * .5f);
+          ma_sound_set_max_distance(&voice.Sound, USoundBank::kMaxDistance);
+          // Neighbours playing the same file must not add up in phase.
+          ma_sound_set_pitch(&voice.Sound, .94f + .012f * float(source.Id % 11));
+          ma_sound_set_position(&voice.Sound, source.X, source.Y, source.Z);
+          ma_sound_start(&voice.Sound);
+          if (Capture && Capture->Ready)
+            Capture->Trace << NowSec << "\temitter\t" << set->Name << '\t'
+                           << file << '\n';
+        }
+      }
+      // A failed voice stays silent until it leaves the list.
+      voice.Target = source.Weight;
+      if (voice.Ready)
+        ma_sound_set_position(&voice.Sound, source.X, source.Y, source.Z);
+    }
+  // Emitters come and go within the scan radius: fade in half a second.
+  const float step = dt * AmbientLevel::TransitionSeconds / .5f;
+  for (auto it = Hk->Emitters.begin(); it != Hk->Emitters.end();)
+  {
+    auto &voice = it->second;
+    const float level = voice.Level.Advance(voice.Target, step);
+    if (voice.Ready)
+      ma_sound_set_volume(&voice.Sound, level * voice.Gain);
+    if (level <= 0.f && voice.Target <= 0.f)
+      it = Hk->Emitters.erase(it);
+    else
+      ++it;
   }
 }
 
@@ -896,10 +1156,6 @@ void UAudioDirector::ResetHousekeeping()
   {
     Hk->Music.FreeSlot(0);
     Hk->Music.FreeSlot(1);
-    Hk->BiomeLoop.FreeSlot(0);
-    Hk->BiomeLoop.FreeSlot(1);
-    Hk->WeatherLoop.FreeSlot(0);
-    Hk->WeatherLoop.FreeSlot(1);
     delete Hk;
     Hk = nullptr;
   }

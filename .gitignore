@@ -13,6 +13,7 @@
 *.zip
 # Pinned gate worlds are tracked through LFS (see .gitattributes).
 !/tests/fixtures/worlds/*.zip
+!/packaging/audio/sounds.zip
 *.pdb
 *.ilk
 *_u.spv

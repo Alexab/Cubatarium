@@ -21,6 +21,7 @@ struct Variable
 inline constexpr Variable Registry[] = {
     // Trace
     {"CUBATARIUM_ASYNC_RELIGHT_STORAGE_DIAGNOSTICS", Kind::Trace}, // reads=0
+    {"CUBATARIUM_AUDIO_QA", Kind::QA}, // reads=1
     {"CUBATARIUM_COLUMN_FRAME_TRACE", Kind::Trace}, // reads=1
     {"CUBATARIUM_COLUMN_HISTORY_DIAGNOSTICS", Kind::Trace}, // reads=0
     {"CUBATARIUM_GIT_SHA", Kind::Trace}, // reads=1
