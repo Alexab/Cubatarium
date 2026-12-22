@@ -565,6 +565,7 @@ class IsolatedFixtureTest(unittest.TestCase):
             self.assertTrue((self.runtime / ".engine-smoke.lock").exists())
             self.assertIn("--normal-shutdown", command)
             self.assertEqual(kwargs["env"]["CUBA_FLIGHT_FOG_ON"], "1")
+            self.assertEqual(kwargs["env"]["CUBA_FLIGHT_STEADY_VIEWS"], "1")
             bot = json.loads((self.artifacts / "bot-route.json").read_text())
             self.assertEqual(bot["purpose"], "round_trip")
             points = bot["waypoints"]

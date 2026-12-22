@@ -47,6 +47,10 @@ class RoutePathEvidenceTest(unittest.TestCase):
             rows = copy.deepcopy(baseline)
             rows.insert(2, dict(rows[1], time=1.5, position=[20, 6, 2], state="travel"))
             self.assertEqual(check(rows)["reason"], "route_left_authored_cave")
+            for settles, status in ((0, "PASS"), (2, "PASS"), (3, "FAIL"), (-1, "FAIL"), (True, "FAIL")):
+                report["diagnostic_viewpoint_settles"] = settles
+                self.assertEqual(check(baseline)["status"], status)
+            del report["diagnostic_viewpoint_settles"]
             report["diagnostic_relocations_after_start"] = 1
             self.assertEqual(check(baseline)["status"], "FAIL")
 

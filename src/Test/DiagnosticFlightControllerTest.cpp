@@ -68,6 +68,27 @@ int main()
     Expect(rise.pitch == 0 && rise.up && !rise.forward, "rise on level input only");
   }
   Expect(!DiagnosticCameraStepActive, "optical step escaped flight scope");
+  Expect(!DiagnosticSteadyViewsActive, "steady views must default off");
+  {
+    ScopedDiagnosticSteadyViews steady(true);
+    ScopedDiagnosticAnimation sample(true, 4);
+    Expect(SampleAnimationSeconds(9.0f) == 3.0f, "steady views fix the animation phase");
+  }
+  Expect(!DiagnosticSteadyViewsActive, "steady views escaped flight scope");
+  for (const auto state : {DiagnosticSegmentState::Clear, DiagnosticSegmentState::Blocked})
+  {
+    DiagnosticFlightController bot;
+    bot.SetRoute({{{10, 20, 30}, true}, {{40, 20, 30}, false}}, false);
+    DiagnosticFlightObservation o{{10.3f, 20.2f, 29.8f}, 0, 0, 0, false};
+    const auto probe = [state](glm::vec3, glm::vec3) { return state; };
+    Expect(!bot.Tick(o, probe).atViewpoint, "no viewpoint before the inspection");
+    o.time = 0.01;
+    const auto look = bot.Tick(o, probe);
+    Expect(look.viewpoint == glm::vec3(10, 20, 30), "the viewpoint is the waypoint");
+    Expect(look.atViewpoint == (state == DiagnosticSegmentState::Clear),
+           "the viewpoint is offered only over a clear path");
+    Expect(!look.capture, "a capture waits for the view to settle");
+  }
   for (const bool yaw_limited : {false, true})
   {
     DiagnosticFlightController bot;

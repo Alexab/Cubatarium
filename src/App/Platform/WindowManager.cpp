@@ -2362,7 +2362,8 @@ void UWindowManager::Render()
                               ? std::getenv("CUBA_QHD_OPTICS_ANIMATION")
                               : nullptr;
   const ScopedDiagnosticAnimation sample(
-      animation && animation[0] == '1' && !animation[1],
+      (animation && animation[0] == '1' && !animation[1]) ||
+          (DiagnosticSteadyViewsActive && PendingDiagnosticCapture),
       PendingDiagnosticCapture.value_or(0));
   if (PendingDiagnosticCapture && Geometries)
     Geometries->RequestDiagnosticPixelProbe();

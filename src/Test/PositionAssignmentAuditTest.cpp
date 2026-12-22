@@ -32,5 +32,17 @@ int main()
     std::cerr << "rider movement must contribute both to its own count and to the strict audit\n";
     return EXIT_FAILURE;
   }
+  audit.NoteAssignment(start, start + glm::vec3(0.3f, 0.2f, 0.0f), Origin::InspectionViewpoint);
+  if (audit.Count() != 4 || audit.ViewpointCount() != 1)
+  {
+    std::cerr << "settling on a reached waypoint is recorded on its own\n";
+    return EXIT_FAILURE;
+  }
+  audit.NoteAssignment(start, start + glm::vec3(0.7f, 0.0f, 0.0f), Origin::InspectionViewpoint);
+  if (audit.Count() != 5 || audit.ViewpointCount() != 1)
+  {
+    std::cerr << "a longer move is a relocation whatever its origin\n";
+    return EXIT_FAILURE;
+  }
   return EXIT_SUCCESS;
 }

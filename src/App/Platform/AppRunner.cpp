@@ -3464,6 +3464,12 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                 }
                 camera->SetPlanarFreeMoveForward(true);
                 camera->SetOrientation(action.yaw, action.pitch);
+                if (DiagnosticSteadyViewsActive && action.atViewpoint &&
+                    camera->GetPosition() != action.viewpoint)
+                {
+                  camera->SetPosition(action.viewpoint,
+                                      PositionAssignmentAudit::Origin::InspectionViewpoint);
+                }
                 window.ClearAutopilotKeys();
                 window.SetAutopilotKey(KeyCode::Key_W, action.forward);
                 window.SetAutopilotKey(KeyCode::Key_Space, action.up);
@@ -3596,6 +3602,9 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
       const auto *step = std::getenv("CUBA_QHD_OPTICS_CAMERA_STEP");
       const ScopedDiagnosticCameraStep optics_step(
           qhd && !options.DiagnosticRoutePath.empty() && step && step[0] == '1' && !step[1]);
+      const auto *steady = std::getenv("CUBA_FLIGHT_STEADY_VIEWS");
+      const ScopedDiagnosticSteadyViews steady_views(
+          !options.DiagnosticRoutePath.empty() && steady && steady[0] == '1' && !steady[1]);
       window.Run(native_thread_stack_detail::Enabled() ? &captureCheckpoint : nullptr);
     }
     if (record_timing)
@@ -3804,6 +3813,10 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
             ? static_cast<int64_t>(relocation_audit_camera->GetRiderCarryPositionAssignmentCount() -
                                    rider_carry_audit_baseline)
             : -1;
+        // Zero unless a gate flight asked for steady views.
+        const int64_t viewpoint_settles = relocation_audit_complete
+            ? static_cast<int64_t>(relocation_audit_camera->GetViewpointPositionAssignmentCount())
+            : -1;
         const auto run_finished = std::chrono::steady_clock::now();
         const double wall_elapsed_sec =
             std::chrono::duration<double>(run_finished - started).count();
@@ -3919,6 +3932,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
             << report_resolution.y << "],\n"
             << "  \"teleport_cruise\": " << (teleport_cruise ? "true" : "false")
             << ",\n"
+            << "  \"diagnostic_viewpoint_settles\": " << viewpoint_settles << ",\n"
             << "  \"diagnostic_relocations_after_start\": "
             << diagnostic_relocations << ",\n"
             << "  \"rider_carry_assignments_after_start\": "

@@ -59,6 +59,10 @@ struct DiagnosticFlightCommand
   unsigned captureId{0};
   float yaw{0.0f};
   float pitch{0.0f};
+  /// The waypoint of a running inspection, once the bot arrived within its
+  /// tolerance and the rest of the way is clear. Ordinary flights ignore it.
+  bool atViewpoint{false};
+  glm::vec3 viewpoint{0.0f};
 };
 
 /// Bounded, observable diagnostic driver. It never receives a world writer or

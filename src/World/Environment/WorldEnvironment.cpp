@@ -1463,7 +1463,13 @@ void UWorldEnvironment::TickNaturalPopulation(float dt)
       log << line << "\n";
     }
   };
-  if (Owner.IsPlayerDead() || !CreatureDefinitions)
+  // Gate flights compare pictures, a wandering animal would fail them.
+  static const bool steadyViews = []
+  {
+    const char *value = std::getenv("CUBA_FLIGHT_STEADY_VIEWS");
+    return value && value[0] == '1' && !value[1];
+  }();
+  if (steadyViews || Owner.IsPlayerDead() || !CreatureDefinitions)
   {
     NaturalPopulationTimer = 0.f;
     return;
