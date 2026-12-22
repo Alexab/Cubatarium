@@ -367,7 +367,8 @@ void UWorldBlockPhysicsService::TickBlockPhysics(UWorld &world)
   }
 
   const auto after_blocks = stamp();
-  const float fluid_target_ms = Budgets.FluidTickTargetMs;
+  const float fluid_target_ms = FluidGovernor.TargetMs(
+      Budgets.FluidTickTargetMs, world.GetWallFrameDelta());
   const int fluid_budget = FluidQueue.GetTickBudget();
   const auto fluid_start = Clock::now();
   // While fluids rest their clock stands still, so no cell misses its phase.

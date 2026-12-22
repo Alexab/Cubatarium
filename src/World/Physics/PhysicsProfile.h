@@ -61,7 +61,7 @@ struct PhysicsBudgets
   int BlockQueueHardLimit{8192};
   int LiquidEventsPerTickMax{128};
   int FluidBlocksPerTickMax{128};
-  /// Time one fluid step may take before the governor slows fluids down
+  /// Time one fluid step may always take before the governor slows fluids down
   /// (FluidTickGovernor.h); 0 = unlimited.
   float FluidTickTargetMs{0.f};
   int LiquidQueueSoftLimit{2048};
