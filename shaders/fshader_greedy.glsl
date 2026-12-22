@@ -228,6 +228,12 @@ uniform highp ivec3 uFluidMediumCellOffset;
 uniform highp usampler3D uFluidMediumPageTags;
 uniform highp uint uFluidMediumTag;
 
+// The low bits of a page tag name its generation. The high bits hold one plus
+// the number of cell layers up to the highest fluid in the page; zero there
+// means that the contents are not described.
+const highp uint kFluidPageTagMask = 0x03ffffffu;
+const int kFluidPageTopShift = 26;
+
 // Tags use logical pages. Cells stay in a ring when the camera changes
 // chunks. Both terms are in [0, extent), so a single wrap is sufficient.
 highp uint fluidMediumCell(highp ivec3 cell)
@@ -242,9 +248,10 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
                       out highp float wet, out highp float dry, out highp float full,
                       out highp uint kind, out bool startsWet,
                       out highp uint visits, out highp uint signature, out bool pagePending,
-                      out bool blocked)
+                      out bool blocked, out highp ivec3 blocker)
 {
     blocked = false;
+    blocker = ivec3(-1);
     wet = 0.0; dry = 0.0; full = 0.0; kind = 0u; startsWet = false;
     visits = 0u; signature = 0u;
     pagePending = uFluidMediumTag == 0u || any(lessThanEqual(uFluidMediumSections, ivec3(0)));
@@ -295,7 +302,8 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
         highp float finish = min(1.0, min(next.x, min(next.y, next.z)));
         if (finish > t) {
             highp ivec3 page = cell >> 4;
-            if (page != checkedPage && texelFetch(uFluidMediumPageTags, page, 0).r != uFluidMediumTag) {
+            if (page != checkedPage &&
+                (texelFetch(uFluidMediumPageTags, page, 0).r & kFluidPageTagMask) != uFluidMediumTag) {
                 // A ray may have left water just before crossing into a
                 // pending roof page. Keep only the measured wet prefix.
                 // A dry interval still forbids a column approximation.
@@ -310,6 +318,7 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
             highp uint code = fluidMediumCell(cell);
             if (code == 0u || code == 2u) {
                 blocked = code == 2u;
+                blocker = cell;
                 return false;
             }
             uint linear = uint(cell.x) + uint(extent.x) *
@@ -357,6 +366,47 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
     return false;
 }
 
+// False only when the ray stays above the fluid of every page on its way, so
+// that the cell walk could not find a wet part. This is a cheap test with a
+// one-sided error: a page touched at a corner counts as visited, and anything
+// unknown, missing or outside the volume asks for the walk.
+bool rayMayMeetFluid(highp vec3 startWorld, highp vec3 endWorld)
+{
+    if (uFluidMediumTag == 0u || any(lessThanEqual(uFluidMediumSections, ivec3(0))))
+        return true;
+    highp vec3 start = (startWorld - vec3(uFluidMediumOrigin) + vec3(0.5)) / 16.0;
+    highp vec3 delta = (endWorld - startWorld) / 16.0;
+    highp float low = min(start.y, start.y + delta.y) * 16.0;
+    highp ivec3 page = ivec3(floor(start));
+    highp ivec3 stepAxis = ivec3(sign(delta));
+    highp vec3 perPage = 1.0 / max(abs(delta), vec3(1e-9));
+    highp vec3 inside = start - vec3(page);
+    highp vec3 leave = mix(inside, vec3(1.0) - inside, greaterThan(stepAxis, ivec3(0))) * perPage;
+    int bound = uFluidMediumSections.x + uFluidMediumSections.y + uFluidMediumSections.z;
+    for (int n = 0; n < bound; ++n) {
+        if (any(lessThan(page, ivec3(0))) || any(greaterThanEqual(page, uFluidMediumSections)))
+            return true;
+        highp uint pageTag = texelFetch(uFluidMediumPageTags, page, 0).r;
+        int layers = int(pageTag >> uint(kFluidPageTopShift)) - 1;
+        if ((pageTag & kFluidPageTagMask) != uFluidMediumTag || layers < 0 ||
+            (layers > 0 && low < float(page.y * 16 + layers) + 0.001))
+            return true;
+        if (min(leave.x, min(leave.y, leave.z)) > 1.0)
+            return false;
+        if (leave.x <= leave.y && leave.x <= leave.z) {
+            page.x += stepAxis.x;
+            leave.x += perPage.x;
+        } else if (leave.y <= leave.z) {
+            page.y += stepAxis.y;
+            leave.y += perPage.y;
+        } else {
+            page.z += stepAxis.z;
+            leave.z += perPage.z;
+        }
+    }
+    return true;
+}
+
 // A subpixel sample is usable only on a known opaque surface, in the
 // tagged volume that supplied its optical path.
 bool fluidSolidFace(highp vec3 eye, highp vec3 point, int axis)
@@ -369,8 +419,22 @@ bool fluidSolidFace(highp vec3 eye, highp vec3 point, int axis)
         --cell[axis];
     if (any(lessThan(cell, ivec3(0))) || any(greaterThanEqual(cell, 16 * uFluidMediumSections)))
         return false;
-    return texelFetch(uFluidMediumPageTags, cell / 16, 0).r == uFluidMediumTag &&
+    return (texelFetch(uFluidMediumPageTags, cell / 16, 0).r & kFluidPageTagMask) == uFluidMediumTag &&
            fluidMediumCell(cell) == 2u;
+}
+
+// True when the ray to the point runs through the cell for a measurable part
+// of its length. The margin leaves grazing rays to the exact walk.
+bool crossesFluidCell(highp vec3 eye, highp vec3 point, highp ivec3 cell)
+{
+    highp vec3 delta = point - eye;
+    highp vec3 centre = vec3(cell + uFluidMediumOrigin) - eye;
+    highp vec3 safe = mix(delta, vec3(1e-9), lessThan(abs(delta), vec3(1e-9)));
+    highp vec3 a = (centre - vec3(0.5)) / safe;
+    highp vec3 b = (centre + vec3(0.5)) / safe;
+    highp vec3 low = min(a, b), high = max(a, b);
+    return max(max(low.x, max(low.y, low.z)), 0.0) + 1e-4 <
+           min(min(high.x, min(high.y, high.z)), 1.0);
 }
 
 // Raster coverage can select a face just beyond a voxel silhouette, where
@@ -383,19 +447,26 @@ bool traceFluidPixel(highp vec3 eye, highp vec3 point, highp vec3 dx, highp vec3
                      out highp uint visits, out highp uint signature, out bool pagePending)
 {
     pagePending = false;
+    highp ivec3 centreBlocker = ivec3(-1);
     for (int i = 0; i < 5; ++i) {
         highp vec3 target = point;
         if (i != 0)
             target += (i <= 2 ? dy : dx) * ((i & 1) == 1 ? 0.25 : -0.25);
         // A retry can only contribute on a known opaque face. In
         // particular a water surface never needs four further walks.
-        if (i != 0 && !fluidSolidFace(eye, target, faceAxis))
+        // One that runs through the block in the way of the centre ray ends
+        // there as well.
+        if (i != 0 && (crossesFluidCell(eye, target, centreBlocker) ||
+                       !fluidSolidFace(eye, target, faceAxis)))
             continue;
         bool pending, blocked;
+        highp ivec3 blocker;
         bool complete = traceFluidMedium(eye, target, wet, dry, full, kind,
-                                         startsWet, visits, signature, pending, blocked);
+                                         startsWet, visits, signature, pending, blocked,
+                                         blocker);
         if (i == 0) {
             pagePending = pending;
+            centreBlocker = blocker;
             if (complete || !blocked || faceAxis < 0)
                 return complete;
         } else if (complete && startsWet && wet > 0.0) {
@@ -1100,7 +1171,14 @@ void main()
     bool mediumStartsWet = false;
     bool mediumComplete = false;
     bool mediumPagePending = false;
-    if (uFluidMediumPathMode != 0) {
+    bool fluidCanMatter = true;
+#if !defined(CUBA_WEST_TRANSPARENT_PACKET) && !defined(CUBA_WEST_WET_PACKET)
+    // Above the water a walk without a wet part leaves the colour alone. The
+    // packets record the walk itself and need it for every fragment.
+    if (uFluidMediumPathMode != 0 && uUnderwaterFogSubmerged <= 0.5)
+        fluidCanMatter = rayMayMeetFluid(uCameraPos, mediumPoint);
+#endif
+    if (uFluidMediumPathMode != 0 && fluidCanMatter) {
         bool submergedFace = uUnderwaterFogSubmerged > 0.5 && vFaceIndex >= 0 && vFaceIndex < 6;
         int faceAxis = !submergedFace ? -1 : (vFaceIndex == 1 || vFaceIndex == 3) ? 0
                      : (vFaceIndex >= 4 ? 1 : 2);
