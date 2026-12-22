@@ -3018,6 +3018,19 @@ int main()
            "P16 U1: nh=3 no near pin");
     Expect(!ShouldPinIsolatedMissUnderfeet(false, 0),
            "P16 U1: !found → no pin");
+    using cutum::EnterMeshBurstDebt;
+    using cutum::ShouldTickEnterMeshBurst;
+    Expect(ShouldTickEnterMeshBurst(0.0, false, EnterMeshBurstDebt{}),
+           "a complete ring ends the burst even when streaming is over budget");
+    Expect(ShouldTickEnterMeshBurst(1.0, false, {3, 3, 0, 0, false}) &&
+               ShouldTickEnterMeshBurst(0.0, true, {3, 3, 0, 0, true}),
+           "frames with time for meshing count as before");
+    Expect(!ShouldTickEnterMeshBurst(0.0, false, {1, 0, 0, 0, false}) &&
+               !ShouldTickEnterMeshBurst(0.0, false, {0, 1, 0, 0, false}) &&
+               !ShouldTickEnterMeshBurst(0.0, false, {0, 0, 1, 0, false}) &&
+               !ShouldTickEnterMeshBurst(0.0, false, {0, 0, 0, 1, false}) &&
+               !ShouldTickEnterMeshBurst(0.0, false, {0, 0, 0, 0, true}),
+           "any remaining work holds the burst through starved frames");
     using cutum::ShouldBurstHealPinnedMiss;
     Expect(ShouldBurstHealPinnedMiss(true, 0, true, false),
            "P0.2: burst heal nh=0");

@@ -45,6 +45,7 @@
 #include "World/Streaming/EmptyBacklogPolicy.h"
 #include "World/Streaming/InputFirstPolicy.h"
 #include "World/Streaming/PhysicsStepPolicy.h"
+#include "World/Streaming/SoftDeferEmptyPolicy.h"
 #include "World/Streaming/StreamIngressPolicy.h"
 #include "World/Streaming/WorldStreaming.h"
 
@@ -1828,8 +1829,15 @@ void UWorld::TickWorldStreamingPhase(WorldEarlyFluidMedium fluidMedium)
   // Phase 5.1 T3: latch StreamMs before TickMeshEmerge so emerge phase-abort
   // sees stream spend (was written only after emerge → StreamMs==0 inside).
   PhysicsTelemetryData.StreamMs = stream_elapsed_ms;
-  // Burst when general remain > 0 or miss (reserved still feeds emerge).
-  if (remain_general > 0.0 || miss_carve_out)
+  // Burst when general remain > 0 or miss (reserved still feeds emerge), and
+  // when the ring is complete.
+  const EnterMeshBurstDebt burst_debt{
+      PhysicsTelemetryData.PostLoadRingNotReady,
+      static_cast<int>(PhysicsTelemetryData.UnfinishedVisual),
+      static_cast<int>(PhysicsTelemetryData.VisibilityDebt),
+      static_cast<int64_t>(PhysicsTelemetryData.PendingLightFocus),
+      PhysicsTelemetryData.FocusMissingMesh != 0};
+  if (ShouldTickEnterMeshBurst(remain_general, miss_carve_out, burst_debt))
   {
     UFrameStageWatchdog::Scope stage("streaming.enter_game_mesh_burst");
     TickEnterGameMeshBurst();
