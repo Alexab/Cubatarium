@@ -3948,7 +3948,6 @@ void UApplication::Update(double dt)
       const auto environment = World->SampleBiomeEnvironmentAt(probe);
       const auto weather = World->SampleWeatherAt(probe);
       const auto pack = UWorldGenPack::GetSnapshot();
-      const auto &settings = World->GetProceduralSettings();
       // Keep only the strongest contributors. No registry or world access
       // from the mixer, even while the player switches worlds.
       auto addBiome = [&](const std::string &key, float weight)
@@ -3962,14 +3961,7 @@ void UApplication::Update(double dt)
           if (next.Weight > layer.Weight)
             std::swap(next, layer);
       };
-      if (probe.y <= environment.SurfaceHeight - 5)
-      {
-        UBiomeSampler sampler(settings.Seed, settings.Tuning,
-                              settings.WorldGenProfileVersion);
-        addBiome(sampler.At3DKey(int(std::floor(probe.x)), int(std::floor(probe.y)),
-                                 int(std::floor(probe.z)), environment.SurfaceHeight,
-                                 settings.SeaLevel, settings.MaxHeight), 1.f);
-      }
+      addBiome(World->CaveBiomeAt(probe).key, 1.f);
       if (!ambience.Biomes[0].Weight)
         for (const auto &entry : environment.BiomeWeights.entries)
         {

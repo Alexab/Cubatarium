@@ -158,7 +158,7 @@ void USimpleFsmBrain::Tick(UCreatureActivityBlackboard &blackboard,
     return;
   }
 
-  if (Mode == SimpleFsmMode::Flee)
+  if (Mode == SimpleFsmMode::Flee || Mode == SimpleFsmMode::Panic)
   {
     TickFlee(blackboard, self_id, perception, sink, dt, *view, *snapshot);
     return;
@@ -213,18 +213,21 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
       perception.QueryControlledCreatureInfo();
   if (!has_threat)
   {
-    if (!controlled)
+    if (!controlled || Mode == SimpleFsmMode::Panic)
     {
+      blackboard.state = CreatureFsmState::Idle;
       intent.suggestedAnim = LocomotionState::Idle;
       sink.SetIntent(self_id, intent);
       RecordBrainIntent(self_id, view, snapshot, blackboard.state, intent,
-                        "flee_no_controlled");
+                        "flee_no_threat");
       return;
     }
     threat_body = NavigationGoalBodyFromControlled(*controlled);
   }
   const float dist = HorizontalDistanceXZ(view.bodyOrigin, threat_body);
-  if (dist > snapshot.behavior.safeDistance)
+  // A hurt animal runs for as long as it remembers the hit, however far the
+  // shot came from.
+  if (!has_threat && dist > snapshot.behavior.safeDistance)
   {
     blackboard.state = CreatureFsmState::Idle;
     intent.suggestedAnim = LocomotionState::Idle;
@@ -233,7 +236,7 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
                       "flee_safe");
     return;
   }
-  if (dist <= snapshot.behavior.fleeRadius)
+  if (has_threat || dist <= snapshot.behavior.fleeRadius)
   {
     blackboard.state = CreatureFsmState::Flee;
     blackboard.lastSeenPos = threat_body;
@@ -263,9 +266,14 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
   // Land mobs must not path across water: a lake-floor A* route ends at the
   // post-motor habitat gate (habitat_reject) or strands the mob at the shore.
   query.reject_fluid_nodes = snapshot.habitat == CreatureHabitat::Terrestrial;
-  const CreatureNavigationSteerResult steer = SteerCreatureAlongPath(
-      blackboard.navigation, sink.GetWorld(), view.bodyOrigin, flee_goal,
-      query, dt, 0.45f, self_id, view.typeId);
+  // Paths are made of ground stand nodes; swimmers and flyers just turn away.
+  CreatureNavigationSteerResult steer;
+  if (snapshot.habitat == CreatureHabitat::Terrestrial)
+  {
+    steer = SteerCreatureAlongPath(blackboard.navigation, sink.GetWorld(),
+                                   view.bodyOrigin, flee_goal, query, dt,
+                                   0.45f, self_id, view.typeId);
+  }
   glm::vec3 move_dir = steer.move_dir;
   if (!steer.has_path || glm::length(move_dir) < 1e-4f)
   {
@@ -284,8 +292,12 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
   move_dir = SteerWithFeelersAndSeparation(perception, view, snapshot,
                                            move_dir, 0.5f);
   intent.moveDirWorld = move_dir;
-  intent.moveSpeed = ResolveIntentMoveSpeed(snapshot) *
-                     snapshot.behavior.fleeSpeedMultiplier;
+  const float base_speed =
+      snapshot.habitat == CreatureHabitat::Aerial
+          ? std::max(ResolveIntentMoveSpeed(snapshot),
+                     snapshot.locomotion.flySpeed)
+          : ResolveIntentMoveSpeed(snapshot);
+  intent.moveSpeed = base_speed * snapshot.behavior.fleeSpeedMultiplier;
   intent.suggestedAnim = LocomotionState::Run;
   sink.SetIntent(self_id, intent);
   RecordBrainIntent(self_id, view, snapshot, blackboard.state, intent,

@@ -124,6 +124,9 @@ struct CreatureBehaviorParams
   float moveSpeed{2.f};
   float wanderIntervalMin{2.f};
   float wanderIntervalMax{4.f};
+  /// Seconds of standing between two wander legs; zero keeps moving.
+  float wanderPauseMin{0.f};
+  float wanderPauseMax{0.f};
   float fleeRadius{8.f};
   float fleeSpeedMultiplier{1.2f};
   float safeDistance{12.f};

@@ -390,6 +390,10 @@ bool UCreatureDefinitionStorage::LoadFile(const std::string &path)
           bp.value("wander_interval_min", def.behavior.wanderIntervalMin);
       def.behavior.wanderIntervalMax =
           bp.value("wander_interval_max", def.behavior.wanderIntervalMax);
+      def.behavior.wanderPauseMin =
+          bp.value("wander_pause_min", def.behavior.wanderPauseMin);
+      def.behavior.wanderPauseMax =
+          bp.value("wander_pause_max", def.behavior.wanderPauseMax);
       def.behavior.fleeRadius =
           bp.value("flee_radius", def.behavior.fleeRadius);
       def.behavior.fleeSpeedMultiplier =
@@ -468,6 +472,7 @@ bool UCreatureDefinitionStorage::LoadFile(const std::string &path)
       const auto &loc = data["locomotion"];
       def.locomotion.canFly = loc.value("can_fly", true);
       def.locomotion.canCrouch = loc.value("can_crouch", true);
+      def.locomotion.neutralBuoyancy = loc.value("neutral_buoyancy", false);
       def.locomotion.canJump = loc.value("can_jump", true);
       def.locomotion.canSprint = loc.value("can_sprint", true);
       def.locomotion.jumpHeightBlocks =

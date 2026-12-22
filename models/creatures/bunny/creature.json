@@ -51,6 +51,8 @@
   "behavior": "wander",
   "behavior_params": {
     "move_speed": 2.5,
+    "wander_pause_min": 1.5,
+    "wander_pause_max": 5.0,
     "wander_interval_min": 2.0,
     "wander_interval_max": 4.0
   },

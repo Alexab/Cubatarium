@@ -8,6 +8,7 @@
 #include "Creatures/Core/CreatureCatalogTypes.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Pose/CreaturePosePresenterRegistry.h"
+#include "Creatures/Spawning/CreatureLoadRecovery.h"
 #include "Creatures/Spawning/CreaturePopulationRules.h"
 #include "Creatures/Spawning/UCreatureSpawnPlanner.h"
 #include "World/Environment/CreatureSpatialIndex.h"
@@ -143,10 +144,14 @@ public:
           &eligible,
       bool isNight);
   /// Removes natural spawns that wandered far from every player so they do
-  /// not occupy the world population budget forever.
+  /// not occupy the world population budget forever, and night hostiles left
+  /// on the surface in daylight once nobody looks at them.
   void DespawnDistantNaturalCreatures(const glm::vec3 &playerOrigin);
   void TickNaturalPopulation(float dt);
-  void ValidateLoadedCreaturePositions();
+  /// Settles creatures restored before their terrain was loaded, once each,
+  /// and frees creatures buried in blocks. Never moves a creature whose
+  /// position is legal.
+  void TickCreaturePositionRecovery(float dt);
   int GetLastActivityAgentsTicked() const
   {
     return ActivityDirector.GetLastAgentsTicked();
@@ -184,6 +189,21 @@ public:
   }
 
 private:
+  /// Terrain surface at the column, without trees and buildings on top of it.
+  float TerrainSurfaceYAt(const glm::vec3 &position) const;
+  /// True when the player could see a body of this height at the origin.
+  bool IsVisibleToPlayer(const glm::vec3 &origin, float height) const;
+  /// Feet height for a new walker near the candidate, nullopt without ground.
+  std::optional<float> FindNaturalSpawnFeetY(const glm::vec3 &candidate,
+                                             float height) const;
+  bool HostileLightAllowsAt(const glm::vec3 &origin, bool isNight) const;
+
+  /// Legal origin for the creature near `origin`; nullopt while the terrain is
+  /// not loaded or when there is no room.
+  std::optional<glm::vec3>
+  FindRecoveredOrigin(const UCreature &creature,
+                      const CreatureDefinition &definition,
+                      const glm::vec3 &origin) const;
 
   UWorld &Owner;
 
@@ -206,8 +226,12 @@ private:
   /// True once creatures were loaded from a save file — disables the
   /// initial burst for existing worlds.
   bool LoadedFromPersistedCreatures{false};
-  float LoadedCreaturePositionValidationTimer{0.f};
-  bool LoadedCreaturePositionValidationPending{true};
+  /// Restored creatures whose saved position still has to be checked against
+  /// loaded terrain.
+  std::unordered_set<CreatureId> CreaturesAwaitingPositionCheck;
+  UStuckCreatureWatch StuckCreatures;
+  float PositionCheckTimer{0.f};
+  float StuckCheckTimer{0.f};
   std::mt19937 NaturalPopulationRng{0xC0BA7AULL};
   UCreatureSpawnPlanner SpawnPlanner;
 

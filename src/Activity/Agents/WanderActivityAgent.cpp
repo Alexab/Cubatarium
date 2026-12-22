@@ -26,6 +26,13 @@ void NormalizeWanderIntervalRange(float rawMin, float rawMax, float &outMin,
   }
 }
 
+float PickWanderPause(float rawMin, float rawMax, float roll)
+{
+  const float low = std::max(0.0f, std::min(rawMin, rawMax));
+  const float high = std::max(0.0f, std::max(rawMin, rawMax));
+  return low + (high - low) * std::clamp(roll, 0.0f, 1.0f);
+}
+
 namespace
 {
 
@@ -157,6 +164,33 @@ void UWanderActivityAgent::TickCreature(CreatureId Id,
       }
       st.stuckTimer = 0.0f;
       st.timer = 0.0f;
+    }
+
+    // A finished leg ends in a rest; being pushed or stuck ends the rest.
+    const bool legFinished = st.timer > 0.0f && st.timer <= dt;
+    if (volume_blocked)
+    {
+      st.pauseTimer = 0.0f;
+    }
+    else if (st.pauseTimer <= 0.0f && legFinished)
+    {
+      st.pauseTimer =
+          PickWanderPause(snapshot->behavior.wanderPauseMin,
+                          snapshot->behavior.wanderPauseMax,
+                          std::uniform_real_distribution<float>(0.f, 1.f)(
+                              ActivitySteeringRng()));
+    }
+    if (st.pauseTimer > 0.0f)
+    {
+      st.pauseTimer -= dt;
+      st.timer = 0.0f;
+      st.stuckTimer = 0.0f;
+      st.lastBodyOrigin = view->bodyOrigin;
+      CreatureIntent rest;
+      rest.clearOnApply = false;
+      rest.suggestedAnim = LocomotionState::Idle;
+      sink.SetIntent(Id, rest);
+      return;
     }
 
     st.timer -= dt;

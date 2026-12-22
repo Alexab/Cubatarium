@@ -51,6 +51,8 @@
   "behavior": "flee",
   "behavior_params": {
     "move_speed": 2.0,
+    "wander_pause_min": 1.5,
+    "wander_pause_max": 5.0,
     "flee_radius": 8.0,
     "flee_speed_multiplier": 1.3,
     "safe_distance": 14.0

@@ -13,6 +13,9 @@ namespace cutum
 void NormalizeWanderIntervalRange(float rawMin, float rawMax, float &outMin,
                                   float &outMax);
 
+/// Length of the rest after a wander leg for a roll in [0, 1].
+float PickWanderPause(float rawMin, float rawMax, float roll);
+
 struct WanderAgentState
 {
   float timer{0.0f};
@@ -20,6 +23,8 @@ struct WanderAgentState
   glm::vec3 lastBodyOrigin{};
   float stuckTimer{0.0f};
   float idleTimer{0.0f};
+  /// Seconds left of the current rest between two legs.
+  float pauseTimer{0.0f};
   float intervalMin{2.0f};
   float intervalMax{4.0f};
   bool forceRepick{false};

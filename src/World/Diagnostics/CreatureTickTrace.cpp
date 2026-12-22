@@ -10,12 +10,97 @@
 #include <cstdlib>
 #include <fstream>
 #include <string>
+#include <unordered_map>
 
 namespace cutum
 {
 
+namespace
+{
+
+std::ofstream *JumpLog()
+{
+  static const char *path = std::getenv("CUBA_QA_JUMPLOG");
+  if (!path)
+  {
+    return nullptr;
+  }
+  static std::ofstream log(path, std::ios::trunc);
+  return &log;
+}
+
+/// A body that moves farther than any gait or fall could take it in one frame
+/// was relocated, not walked. The slack covers the feet snap and one-block
+/// steps; the speed term covers falls and slow frames.
+void RecordCreatureJumps(UWorld &world)
+{
+  std::ofstream *const file = JumpLog();
+  if (!file)
+  {
+    return;
+  }
+  std::ofstream &log = *file;
+  static std::unordered_map<CreatureId, glm::vec3> previous;
+  static int frame = 0;
+  static std::size_t observed = 0;
+  ++frame;
+  const float dt = static_cast<float>(world.GetWallFrameDelta());
+  std::unordered_map<CreatureId, glm::vec3> current;
+  world.ForEachCreature(
+      [&](UCreature &creature)
+      {
+        if (creature.IsPlayerCharacter())
+        {
+          return;
+        }
+        const glm::vec3 now = creature.GetBodyOrigin();
+        current[creature.GetId()] = now;
+        ++observed;
+        const auto before = previous.find(creature.GetId());
+        if (before == previous.end())
+        {
+          return;
+        }
+        const glm::vec3 delta = now - before->second;
+        const float fall =
+            std::abs(creature.GetLocomotion().GetVerticalVelocity());
+        const float horizontal = std::hypot(delta.x, delta.z);
+        if (std::abs(delta.y) <= 0.3f + (fall + 4.f) * dt &&
+            horizontal <= 0.3f + 12.f * dt)
+        {
+          return;
+        }
+        log << "jump f=" << frame << " " << creature.GetTypeId() << "#"
+            << creature.GetId() << " from=" << before->second.x << ","
+            << before->second.y << "," << before->second.z << " to=" << now.x
+            << "," << now.y << "," << now.z << " dy=" << delta.y
+            << " dxz=" << horizontal << " dt=" << dt << std::endl;
+      });
+  previous = std::move(current);
+  if (frame % 300 == 0)
+  {
+    log << "coverage f=" << frame << " creatures=" << previous.size()
+        << " samples=" << observed << std::endl;
+  }
+}
+
+} // namespace
+
+void RecordCreatureRelocation(const UCreature &creature, const glm::vec3 &from,
+                              const glm::vec3 &to)
+{
+  if (std::ofstream *const log = JumpLog())
+  {
+    *log << "relocated " << creature.GetTypeId() << "#" << creature.GetId()
+         << " from=" << from.x << "," << from.y << "," << from.z
+         << " to=" << to.x << "," << to.y << "," << to.z
+         << " dy=" << to.y - from.y << std::endl;
+  }
+}
+
 void RecordCreatureTickTrace(UWorld &world, bool tickWorldAi)
 {
+  RecordCreatureJumps(world);
   // Diagnostics (env CUBA_QA_TICKDUMP_ID=<creatureId>): per-frame trace of
   // one creature for the first 400 frames (position, locomotion, intent).
   if (const char *qaTraceId = std::getenv("CUBA_QA_TICKDUMP_ID"))

@@ -124,11 +124,17 @@ CreatureNavigationSteerResult SteerCreatureAlongPath(
       (!state.path.valid || state.path.waypoints.empty() ||
        state.path_recalc_timer <= 0.0f);
 
-  if (need_path && UNavigationPathBudget::HasRemainingBudget())
+  const int search_expands =
+      need_path ? UNavigationPathBudget::RequestSearch(creature_id) : 0;
+  if (search_expands > 0)
   {
     const UWorldNavigationQueries navigation(world);
+    NavigationQuery search = query;
+    search.max_expands = search.max_expands > 0
+                             ? std::min(search.max_expands, search_expands)
+                             : search_expands;
     state.path = UNavigationPathfinder::FindTerrestrialPath(
-        navigation, body_origin, goal_body, query);
+        navigation, body_origin, goal_body, search);
     state.waypoint_index = 0;
     if (state.path.valid)
     {
