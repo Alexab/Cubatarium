@@ -174,7 +174,7 @@ UFluidSurfaceMap::MediumUpload UFluidSurfaceMap::UploadMediumPage()
       }
       if (bytes_ok)
       {
-        const auto tag = Medium.CurrentTag();
+        const auto tag = Medium.UploadTag();
         attemptedExistingTag = !replacement;
         glBindTexture(GL_TEXTURE_3D, names[1]);
         glTexSubImage3D(GL_TEXTURE_3D, 0, page.x, page.y, page.z, 1, 1, 1,
@@ -284,8 +284,7 @@ void UFluidSurfaceMap::PrepareMedium(const UBlockWorld &world,
       return;
     }
     for (int i = 0; i < domain.Count; ++i)
-      if (Medium.Ready(i))
-        tags[i] = Medium.CurrentTag();
+      tags[i] = Medium.PageTag(i);
     {
       FluidMediumUnpack saved;
       glBindTexture(GL_TEXTURE_3D, MediumHandles[1]);

@@ -194,14 +194,33 @@ struct FluidMediumSectionStamp
   }
 };
 
+/// The high bits of a page tag (see fshader_greedy.glsl): one plus the number of
+/// cell layers up to the highest fluid. Zero stays "not described".
+inline constexpr uint32_t kMediumPageTagMask = 0x03ffffffu;
+inline constexpr int kMediumPageTopShift = 26;
+
+inline uint32_t MediumPageFlags(const uint16_t *cells, size_t count)
+{
+  int layers = 0;
+  for (size_t i = 0; i < count; ++i)
+  {
+    if (cells[i] >= 256)
+    {
+      layers = std::max(layers, static_cast<int>(i / CHUNK_SIZE % CHUNK_SIZE) + 1);
+    }
+  }
+  return static_cast<uint32_t>(layers + 1) << kMediumPageTopShift;
+}
+
 struct FluidMediumPageSource
 {
   glm::ivec3 Page{};
+  uint32_t Flags{};
   FluidMediumSectionStamp Here, Above;
 
   static FluidMediumPageSource Capture(const UBlockWorld &world, glm::ivec3 page)
   {
-    return {page, FluidMediumSectionStamp::Read(world, page),
+    return {page, 0u, FluidMediumSectionStamp::Read(world, page),
             FluidMediumSectionStamp::Read(world, page + glm::ivec3(0, 1, 0))};
   }
 
@@ -341,7 +360,7 @@ public:
               [&](uint8_t a, uint8_t b) {
                 return distances[a] != distances[b] ? distances[a] < distances[b] : a < b;
               });
-    if (Tag == std::numeric_limits<uint32_t>::max())
+    if (Tag == kMediumPageTagMask)
     {
       Wrapped = true;
       Tag = 0;
@@ -429,6 +448,7 @@ public:
       if (!source.Matches(world))
         return;
       Candidate = source;
+      Candidate.Flags = MediumPageFlags(Cells.data(), Cells.size());
       Active = index;
       Changes->WatchCandidate(index);
       return;
@@ -514,6 +534,12 @@ public:
   bool NeedsTagRemap() const { return RemapPending; }
   void AcceptTagRemap() { RemapPending = false; }
   uint32_t CurrentTag() const { return Tag; }
+  /// Texel of the page waiting for upload, and of a published page.
+  uint32_t UploadTag() const { return Tag | Candidate.Flags; }
+  uint32_t PageTag(int index) const
+  {
+    return Ready(index) ? Tag | PublishedSources[index].Flags : 0u;
+  }
   static size_t PageMetadataBytes() { return sizeof(FluidMediumPageSource); }
 
 private:

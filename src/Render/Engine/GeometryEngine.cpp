@@ -2,6 +2,7 @@
 #include "Render/Engine/RenderStoredCallbacks.h"
 #include "Core/Memory/RootStorageSource.h"
 #include "Render/Engine/GeometryEngine.h"
+#include "Render/Engine/GpuPassTimer.h"
 #include "Render/Engine/RenderThreadState.h"
 #include "Render/Mesh/PackedDrawRange.h"
 #include "Render/Lighting/RetainedSectionLightDraw.h"
@@ -5649,7 +5650,9 @@ void UGeometryEngine::Paint(int width_size, int height_size,
         std::to_string(SampleAnimationSeconds(AnimationClock.ElapsedSeconds())) +
         " epoch=" + std::to_string(WorldInstance->GetStreamingFrameEpoch()));
   (void)view_duration;
+  UGpuPassTimer::Get().BeginFrame("prepare");
   DrawCubeGeometry();
+  UGpuPassTimer::Get().Mark("screen");
   if (WorldInstance)
   {
     WorldInstance->UpdateFrameHitchDiagnostics(DurationDrawSceneMks,
@@ -5697,6 +5700,7 @@ void UGeometryEngine::Paint(int width_size, int height_size,
             std::chrono::high_resolution_clock::now() - post_begin)
             .count());
   }
+  UGpuPassTimer::Get().EndFrame();
 }
 
 static void ResetOpaqueDrawWitness()
@@ -6091,6 +6095,7 @@ void UGeometryEngine::DrawCubeGeometry()
     west_wet_packet::Scope west_wet_packet_scope(west_wet_packet_frame.get());
     {
       UScopedPhase opaque_phase(&opaque_ms);
+      UGpuPassTimer::Get().Mark("opaque");
       CUBA_ZONE("Scene.OpaqueDraw");
       detail::CallingRenderThreadState().CaptureGpu =
           pixel_probe_capture.probe_id != 0 &&
@@ -6109,6 +6114,7 @@ void UGeometryEngine::DrawCubeGeometry()
       {
         double cross_ms = 0.0;
         UScopedPhase cross_phase(&cross_ms);
+        UGpuPassTimer::Get().Mark("cross");
         DrawCrossInstancedBatches(draw.crossBatches, vp, textures,
                                   draw.meshRevision, draw.cullRevision);
         if (WorldInstance)
@@ -6127,6 +6133,7 @@ void UGeometryEngine::DrawCubeGeometry()
 #endif
     }
     west_wet_packet_scope.AfterOpaque();
+    UGpuPassTimer::Get().Mark("entities");
     // ShellDepth writes the nearest qualifying transparent surface. Draw
     // actors against solids first so that the shell blends over them and
     // opaque actors also reject transparent fragments behind their bodies.
@@ -6136,6 +6143,7 @@ void UGeometryEngine::DrawCubeGeometry()
     if (!filtered_transparent.empty())
     {
       UScopedPhase depth_phase(&depth_ms);
+      UGpuPassTimer::Get().Mark("depth_copy");
       CUBA_ZONE("Scene.DepthCapture");
       OpaqueDepthCapture.CaptureFromDefaultFramebuffer(camera->GetProjection());
     }
@@ -6145,6 +6153,7 @@ void UGeometryEngine::DrawCubeGeometry()
     glGetBooleanv(GL_CULL_FACE, &cullWasEnabled);
     {
       UScopedPhase transparent_phase(&transparent_ms);
+      UGpuPassTimer::Get().Mark("transparent");
       CUBA_ZONE("Scene.Transparent");
       GreedyTransparentDrawContext tctx{draw.cache,
                                         filtered_transparent,
@@ -6213,6 +6222,7 @@ void UGeometryEngine::DrawCubeGeometry()
 
   {
     UScopedPhase overlays_phase(&overlays_ms);
+    UGpuPassTimer::Get().Mark("overlays");
     CUBA_ZONE("Scene.Overlays");
     RenderSelectionOutline();
     RenderBlockCrackOverlay();

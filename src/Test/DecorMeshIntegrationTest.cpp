@@ -88,6 +88,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <random>
 #include <set>
 #include <sstream>
 #include <string_view>
@@ -968,12 +969,228 @@ static void TestFluidSilhouetteCoverage(const std::string &directory)
   glDeleteTextures(2, textures);
 }
 
+// The page check in front of the cell walk may only drop rays the walk finds
+// dry. Random rays through a partly flooded volume are walked in full and
+// compared with the answer of the check, once with the page descriptions and
+// once without them, where every ray has to be walked.
+static void TestFluidPageCheck(const std::string &directory)
+{
+  using namespace cutum;
+  std::ifstream file(directory + "fshader_greedy.glsl");
+  const std::string source{std::istreambuf_iterator<char>(file), {}};
+  const auto begin = source.find("uniform highp usampler3D uFluidMediumPages;");
+  const auto end = source.find("float computeUnderwaterFogFactor(");
+  const std::string version = "#version 330 core\n";
+  const auto vertex = version +
+      "void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);"
+      "gl_Position=vec4(p*2.-1.,0,1);}";
+  const auto fragment = version + source.substr(begin, end - begin) + R"(
+    uniform sampler2D uStart;
+    uniform sampler2D uEnd;
+    layout(location = 0) out uvec4 result;
+    layout(location = 1) out uvec4 sums;
+    void main() {
+        ivec2 p = ivec2(gl_FragCoord.xy);
+        vec3 a = texelFetch(uStart, p, 0).xyz, b = texelFetch(uEnd, p, 0).xyz;
+        float wet, dry, full; uint kind, visits, signature;
+        bool starts, pending, blocked; ivec3 blocker;
+        bool complete = traceFluidMedium(a, b, wet, dry, full, kind, starts,
+                                         visits, signature, pending, blocked, blocker);
+        bool matters = rayMayMeetFluid(a, b);
+        result = uvec4(floatBitsToUint(wet), kind,
+                       uint(complete) | uint(starts) << 1 | uint(pending) << 2 |
+                       uint(blocked) << 3 | uint(matters) << 4, visits);
+        // A second ray a quarter pixel aside, as the silhouette retry sends
+        // it. Where the crossing test drops it, the walk has to fail.
+        vec3 c = b + (fract(b * 7.31) - 0.5) * 0.12;
+        float wet2, dry2, full2; uint kind2, visits2, signature2;
+        bool starts2, pending2, blocked2; ivec3 blocker2;
+        bool complete2 = traceFluidMedium(a, c, wet2, dry2, full2, kind2, starts2,
+                                          visits2, signature2, pending2, blocked2, blocker2);
+        bool pruned = blocked && crossesFluidCell(a, c, blocker);
+        sums = uvec4(floatBitsToUint(dry), floatBitsToUint(full), uint(pruned), uint(complete2));
+    })";
+  UShaderProgram program;
+  Expect(program.CreateFromStrings(vertex, fragment), "fluid page check probe links");
+
+  constexpr int kPages = 5, kSide = kPages * CHUNK_SIZE, kRays = 128;
+  std::mt19937 random(20261222);
+  const auto chance = [&](double p) { return std::bernoulli_distribution(p)(random); };
+  std::vector<uint16_t> cells(static_cast<size_t>(kSide) * kSide * kSide, kMediumDry);
+  std::vector<uint32_t> flagged(kPages * kPages * kPages), plain(flagged.size());
+  constexpr uint32_t kTag = 7;
+  for (int pz = 0; pz < kPages; ++pz)
+    for (int py = 0; py < kPages; ++py)
+      for (int px = 0; px < kPages; ++px)
+      {
+        std::vector<uint16_t> page(CHUNK_VOLUME, kMediumDry);
+        const int content = std::uniform_int_distribution<int>(0, 9)(random);
+        for (int i = 0; i < CHUNK_VOLUME; ++i)
+        {
+          const int y = i / CHUNK_SIZE % CHUNK_SIZE;
+          if (content == 7 && y < 6)
+            page[i] = static_cast<uint16_t>(0x100 | (y == 5 ? 112 : 128));
+          else if (content == 8 && chance(0.02))
+            page[i] = kMediumBlocked;
+          else if (content == 9 && y < 9)
+            page[i] = chance(0.01) ? kMediumUnknown : uint16_t(0x180);
+        }
+        for (int i = 0; i < CHUNK_VOLUME; ++i)
+          cells[(px * CHUNK_SIZE + i % CHUNK_SIZE) +
+                kSide * ((py * CHUNK_SIZE + i / CHUNK_SIZE % CHUNK_SIZE) +
+                         kSide * (pz * CHUNK_SIZE + i / (CHUNK_SIZE * CHUNK_SIZE)))] = page[i];
+        const size_t index = px + kPages * (py + kPages * pz);
+        const bool missing = chance(0.04);
+        plain[index] = missing ? 0u : kTag;
+        flagged[index] = missing ? 0u : kTag | MediumPageFlags(page.data(), page.size());
+      }
+
+  std::vector<glm::vec4> starts(kRays * kRays), ends(kRays * kRays);
+  std::uniform_real_distribution<float> anywhere(-0.4f, kSide - 0.6f);
+  std::uniform_int_distribution<int> whole(0, kSide - 1), kind(0, 7);
+  for (size_t i = 0; i < starts.size(); ++i)
+  {
+    glm::vec3 a(anywhere(random), anywhere(random), anywhere(random));
+    glm::vec3 b(anywhere(random), anywhere(random), anywhere(random));
+    const int k = kind(random);
+    if (k == 0) // both ends on cell faces: ties on every axis
+      a = glm::vec3(whole(random), whole(random), whole(random)) + 0.5f,
+      b = glm::vec3(whole(random), whole(random), whole(random)) + 0.5f;
+    if (k == 1) // the usual target: a point on a block face
+      b[i % 3] = static_cast<float>(whole(random)) + 0.5f;
+    if (k == 2) // axis parallel
+      b[(i + 1) % 3] = a[(i + 1) % 3], b[(i + 2) % 3] = a[(i + 2) % 3];
+    if (k == 3) // exact diagonal through edges and corners
+    {
+      a = glm::vec3(whole(random), whole(random), whole(random));
+      const int reach = std::min({whole(random), kSide - 1 - int(a.x), kSide - 1 - int(a.y),
+                                  kSide - 1 - int(a.z)});
+      b = a + glm::vec3(static_cast<float>(reach));
+    }
+    starts[i] = glm::vec4(a, 0.f);
+    ends[i] = glm::vec4(b, 0.f);
+  }
+
+  GLuint textures[4]{}, targets[2]{}, framebuffer{}, vao{};
+  glGenTextures(4, textures);
+  glGenTextures(2, targets);
+  glGenFramebuffers(1, &framebuffer);
+  glGenVertexArrays(1, &vao);
+  const auto nearest = [](GLenum target)
+  {
+    glTexParameteri(target, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(target, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+  };
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+  glActiveTexture(GL_TEXTURE1);
+  glBindTexture(GL_TEXTURE_3D, textures[0]);
+  nearest(GL_TEXTURE_3D);
+  glTexImage3D(GL_TEXTURE_3D, 0, GL_R16UI, kSide, kSide, kSide, 0, GL_RED_INTEGER,
+               GL_UNSIGNED_SHORT, cells.data());
+  for (int n = 0; n < 2; ++n)
+  {
+    glActiveTexture(GL_TEXTURE3 + n);
+    glBindTexture(GL_TEXTURE_2D, textures[2 + n]);
+    nearest(GL_TEXTURE_2D);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32F, kRays, kRays, 0, GL_RGBA, GL_FLOAT,
+                 (n ? ends : starts).data());
+  }
+  glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+  for (int n = 0; n < 2; ++n)
+  {
+    glActiveTexture(GL_TEXTURE5);
+    glBindTexture(GL_TEXTURE_2D, targets[n]);
+    nearest(GL_TEXTURE_2D);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA32UI, kRays, kRays, 0, GL_RGBA_INTEGER,
+                 GL_UNSIGNED_INT, nullptr);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + n, GL_TEXTURE_2D,
+                           targets[n], 0);
+  }
+  const GLenum buffers[] = {GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1};
+  glDrawBuffers(2, buffers);
+  Expect(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE,
+         "fluid page check target complete");
+  using Pixels = std::vector<glm::uvec4>;
+  const auto trace = [&](const std::vector<uint32_t> &tags, Pixels &result, Pixels &sums)
+  {
+    glActiveTexture(GL_TEXTURE2);
+    glBindTexture(GL_TEXTURE_3D, textures[1]);
+    nearest(GL_TEXTURE_3D);
+    glTexImage3D(GL_TEXTURE_3D, 0, GL_R32UI, kPages, kPages, kPages, 0, GL_RED_INTEGER,
+                 GL_UNSIGNED_INT, tags.data());
+    program.Use();
+    program.SetInt("uFluidMediumPages", 1);
+    program.SetInt("uFluidMediumPageTags", 2);
+    program.SetInt("uStart", 3);
+    program.SetInt("uEnd", 4);
+    glUniform3i(program.GetUniformLocation("uFluidMediumSections"), kPages, kPages, kPages);
+    glUniform1ui(program.GetUniformLocation("uFluidMediumTag"), kTag);
+    glBindVertexArray(vao);
+    glViewport(0, 0, kRays, kRays);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_BLEND);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+    result.resize(kRays * kRays);
+    sums.resize(kRays * kRays);
+    glReadBuffer(GL_COLOR_ATTACHMENT0);
+    glReadPixels(0, 0, kRays, kRays, GL_RGBA_INTEGER, GL_UNSIGNED_INT, result.data());
+    glReadBuffer(GL_COLOR_ATTACHMENT1);
+    glReadPixels(0, 0, kRays, kRays, GL_RGBA_INTEGER, GL_UNSIGNED_INT, sums.data());
+  };
+  Pixels bare, bareSums, described, describedSums;
+  trace(plain, bare, bareSums);
+  trace(flagged, described, describedSums);
+  const auto real = [](uint32_t bits)
+  {
+    float value;
+    std::memcpy(&value, &bits, sizeof(value));
+    return value;
+  };
+  size_t wet = 0, complete = 0, dropped = 0, missed = 0, undescribed = 0, differ = 0;
+  size_t pruned = 0, lost = 0;
+  for (size_t i = 0; i < bare.size(); ++i)
+  {
+    const bool effect = (bare[i].z & 1u) && real(bare[i].x) > 0.f;
+    const bool drop = !(described[i].z & 16u);
+    wet += effect;
+    complete += bare[i].z & 1u;
+    dropped += drop;
+    missed += effect && drop;
+    undescribed += !(bare[i].z & 16u);
+    pruned += bareSums[i].z;
+    lost += bareSums[i].z && bareSums[i].w;
+    differ += bare[i].x != described[i].x || bare[i].y != described[i].y ||
+              (bare[i].z & 15u) != (described[i].z & 15u) || bareSums[i] != describedSums[i];
+  }
+  std::cout << "fluid_page_check rays=" << bare.size() << " complete=" << complete
+            << " wet=" << wet << " dropped=" << dropped << " missed=" << missed
+            << " differ=" << differ << " pruned=" << pruned << " lost=" << lost << std::endl;
+  Expect(lost == 0 && pruned > 300, "a dropped silhouette retry could not have completed");
+  Expect(missed == 0, "the page check never drops a ray with a wet part");
+  Expect(undescribed == 0, "pages without a description are always walked");
+  Expect(differ == 0, "page descriptions do not change the walk");
+  Expect(wet > 500 && complete > 2000 && dropped > 1000,
+         "the rays cover water and walks that can be dropped");
+  program.Unuse();
+  glBindVertexArray(0);
+  glBindFramebuffer(GL_FRAMEBUFFER, 0);
+  glDeleteFramebuffers(1, &framebuffer);
+  glDeleteVertexArrays(1, &vao);
+  glDeleteTextures(4, textures);
+  glDeleteTextures(2, targets);
+  glActiveTexture(GL_TEXTURE0);
+  Expect(glGetError() == GL_NO_ERROR, "fluid page check probe leaves no GL errors");
+}
+
 static void TestProductionGreedyPrograms(bool gles, bool packed)
 {
   const std::string root = std::string(CUBATARIUM_SOURCE_DIR) + "/shaders/";
   const std::string directory = root + (gles ? "gles/" : "");
   if (!gles)
+  {
     TestFluidSilhouetteCoverage(directory);
+    TestFluidPageCheck(directory);
+  }
   for (const std::string file :
        {"vshader_greedy.glsl", "vshader_cross_instanced.glsl"})
   {
