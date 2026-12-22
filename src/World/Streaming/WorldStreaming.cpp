@@ -34,6 +34,7 @@
 #include "World/Objects/ObjectUtil.h"
 #include "World/Persistence/WorldPersistence.h"
 #include "World/Physics/ChunkPhysicsSeed.h"
+#include "World/Streaming/ShoreSealGate.h"
 #include "World/Physics/WorldBlockPhysicsService.h"
 #include "World/Raycast/BlockRaycast.h"
 #include "World/Streaming/AntiFlickerPolicy.h"
@@ -870,6 +871,48 @@ void UWorldStreaming::QueueTerrainShoreSeal(glm::ivec3 column, bool needs_intra)
   }
 }
 
+bool UWorldStreaming::ServeTerrainShoreSeal(UWorld &world, glm::ivec3 column,
+                                            bool near_column)
+{
+  column.y = 0;
+  if (DeferredShoreSealQueued.erase(column) == 0)
+    return false;
+  const auto queued = std::find(DeferredShoreSealQueue.begin(),
+                                DeferredShoreSealQueue.end(), column);
+  if (queued != DeferredShoreSealQueue.end())
+    DeferredShoreSealQueue.erase(queued);
+  const ProceduralSettings &settings = world.GetProceduralSettings();
+  bool changed = false;
+  std::vector<glm::ivec3> changed_chunks;
+  const auto seal_t0 = std::chrono::high_resolution_clock::now();
+  if (DeferredIntraChunkSealNeeded.erase(column) > 0)
+  {
+    changed = SealFluidIntraChunkOnCommitted(
+        world.BlockWorld, *world.BlockRegistry, settings,
+        world.WorldgenOwnerPackId, column, &changed_chunks);
+  }
+  changed = SealFluidShoreAirOnChunkCommitted(
+                world.BlockWorld, *world.BlockRegistry, settings,
+                world.WorldgenOwnerPackId, column, &changed_chunks) ||
+            changed;
+  world.PhysicsTelemetryData.CommitSealMs +=
+      std::chrono::duration<double, std::milli>(
+          std::chrono::high_resolution_clock::now() - seal_t0)
+          .count();
+  if (changed || !changed_chunks.empty())
+    PublishFluidSealMutations(world, std::move(changed_chunks), near_column);
+  return true;
+}
+
+int UWorldStreaming::ServeAllTerrainShoreSeals(UWorld &world)
+{
+  int served = 0;
+  while (!DeferredShoreSealQueue.empty() &&
+         ServeTerrainShoreSeal(world, DeferredShoreSealQueue.front(), false))
+    ++served;
+  return served;
+}
+
 void UWorldStreaming::QueueTerrainPhysicsSeed(glm::ivec3 section)
 {
   auto [index, inserted] = DeferredPhysicsSeedBySection.try_emplace(
@@ -919,7 +962,8 @@ void UWorldStreaming::DrainTerrainPhysicsSeeds(UWorld &world, glm::ivec3 focus,
       const auto work = it++;
       const bool near_column = std::max(std::abs(work->Section.x - focus.x),
                                         std::abs(work->Section.z - focus.z)) <= focus_radius;
-      if (near_column != near_lane)
+      if (near_column != near_lane ||
+          ShoreSealPendingAround(DeferredShoreSealQueued, work->Section))
         continue;
       if (result == SeedLaneResult::Unserved)
         result = SeedLaneResult::Served;
@@ -1107,6 +1151,8 @@ auto UWorldStreaming::MakeStoredInitStreamerCallbacks4(UWorld &world)
           }
           return false;
         }
+        // Before the light and save decisions below, so that they see it.
+        ServeTerrainShoreSeal(world, ground, false);
 
         const auto ownership_started = std::chrono::steady_clock::now();
         UColumnFlowExecutor &flow = GetColumnFlowExecutor();
@@ -5018,33 +5064,6 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
       return near_exhausted() || (world.PhysicsTelemetryData.CommitSealMs -
                                   seal_ms_before) >= shore_wall_budget_ms;
     };
-    auto seal_one = [&](glm::ivec3 coord, bool near_column)
-    {
-      const ProceduralSettings &settings = world.GetProceduralSettings();
-      bool changed = false;
-      std::vector<glm::ivec3> changed_chunks;
-      const auto seal_t0 = std::chrono::high_resolution_clock::now();
-      if (DeferredIntraChunkSealNeeded.erase(coord) > 0)
-      {
-        changed = SealFluidIntraChunkOnCommitted(
-                      world.BlockWorld, *world.BlockRegistry, settings,
-                      world.WorldgenOwnerPackId, coord, &changed_chunks) ||
-                  changed;
-      }
-      changed = SealFluidShoreAirOnChunkCommitted(
-                    world.BlockWorld, *world.BlockRegistry, settings,
-                    world.WorldgenOwnerPackId, coord, &changed_chunks) ||
-                changed;
-      world.PhysicsTelemetryData.CommitSealMs +=
-          std::chrono::duration<double, std::milli>(
-              std::chrono::high_resolution_clock::now() - seal_t0)
-              .count();
-      if (!changed && changed_chunks.empty())
-      {
-        return;
-      }
-      PublishFluidSealMutations(world, std::move(changed_chunks), near_column);
-    };
     for (auto it = DeferredShoreSealQueue.begin();
          it != DeferredShoreSealQueue.end() && near_done < near_shore_budget &&
          !shore_exhausted();)
@@ -5054,10 +5073,10 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
         ++it;
         continue;
       }
-      const glm::ivec3 coord = *it;
-      it = DeferredShoreSealQueue.erase(it);
-      DeferredShoreSealQueued.erase(glm::ivec3(coord.x, 0, coord.z));
-      seal_one(coord, true);
+      // Serving erases the entry: go on from the same place in the queue.
+      const auto at = it - DeferredShoreSealQueue.begin();
+      ServeTerrainShoreSeal(world, *it, true);
+      it = DeferredShoreSealQueue.begin() + at;
       ++near_done;
     }
     for (auto it = DeferredShoreSealQueue.begin();
@@ -5069,10 +5088,10 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
         ++it;
         continue;
       }
-      const glm::ivec3 coord = *it;
-      it = DeferredShoreSealQueue.erase(it);
-      DeferredShoreSealQueued.erase(glm::ivec3(coord.x, 0, coord.z));
-      seal_one(coord, false);
+      // Serving erases the entry: go on from the same place in the queue.
+      const auto at = it - DeferredShoreSealQueue.begin();
+      ServeTerrainShoreSeal(world, *it, false);
+      it = DeferredShoreSealQueue.begin() + at;
       ++far_done;
     }
   }
