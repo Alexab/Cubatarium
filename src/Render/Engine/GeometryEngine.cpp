@@ -11037,7 +11037,7 @@ void UGeometryEngine::DrawOutlineHalo(const glm::mat4 &viewProj,
     return;
   }
   const float half =
-      std::clamp(widthPx * 0.5f / pixelsPerUnit, 0.008f, 0.08f);
+      std::clamp(widthPx * 0.5f / pixelsPerUnit, 0.002f, 0.08f);
 
   float vertices[kHaloVertexFloats];
   for (int e = 0; e < 12; ++e)
@@ -11289,30 +11289,45 @@ void UGeometryEngine::RenderSelectionOutline()
     audit->Outline.HasPlaceCell = hasPlaceCell;
     audit->Outline.HoldingBlock = holdingBlock;
   }
-  // Contrast halo (light rim + dark band) drawn as geometry: glLineWidth is
-  // ignored by core profiles, so the 1px line alone was hard to see. Depth
-  // writes stay off so the audited line pass below keeps its depth.
-  const float haloScale = std::clamp(OverlayUiScale, 0.5f, 4.0f);
+  // One thin, see-through band drawn as geometry: glLineWidth is ignored by
+  // core profiles. Each edge blends twice (near and far side), so the colours
+  // below look about twice as dense. A faint light rim keeps the dark frame
+  // readable on dark blocks. Depth writes stay off for the line pass below.
+  const float frameScale = std::clamp(OverlayUiScale, 0.5f, 4.0f);
+  const float frameWidth = 1.5f * frameScale;
   if (showBreak)
   {
-    DrawOutlineHalo(viewProj, WorldInstance->GetBreakBlockPos(),
-                    5.0f * haloScale, glm::vec4(1.0f, 1.0f, 1.0f, 0.35f));
-    DrawOutlineHalo(viewProj, WorldInstance->GetBreakBlockPos(),
-                    2.5f * haloScale, glm::vec4(0.0f, 0.0f, 0.0f, 0.85f));
+    const auto cell = WorldInstance->GetBreakBlockPos();
+    DrawOutlineHalo(viewProj, cell, frameWidth + 1.0f * frameScale,
+                    glm::vec4(1.0f, 1.0f, 1.0f, 0.12f));
+    DrawOutlineHalo(viewProj, cell, frameWidth, glm::vec4(0.0f, 0.0f, 0.0f, 0.38f));
   }
   if (showPlace)
   {
-    DrawOutlineHalo(viewProj, WorldInstance->GetPlaceBlockPos(),
-                    2.5f * haloScale, glm::vec4(0.2f, 0.8f, 0.2f, 0.6f));
+    DrawOutlineHalo(viewProj, WorldInstance->GetPlaceBlockPos(), frameWidth,
+                    glm::vec4(0.45f, 0.8f, 0.45f, 0.38f));
   }
+  const GLboolean blendEnabled = glIsEnabled(GL_BLEND);
+  GLint lineBlend[4] = {GL_ONE, GL_ZERO, GL_ONE, GL_ZERO};
+  glGetIntegerv(GL_BLEND_SRC_RGB, &lineBlend[0]);
+  glGetIntegerv(GL_BLEND_DST_RGB, &lineBlend[1]);
+  glGetIntegerv(GL_BLEND_SRC_ALPHA, &lineBlend[2]);
+  glGetIntegerv(GL_BLEND_DST_ALPHA, &lineBlend[3]);
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   if (showBreak)
   {
-    draw(WorldInstance->GetBreakBlockPos(), glm::vec4(0.0f, 0.0f, 0.0f, 1.0f), true);
+    draw(WorldInstance->GetBreakBlockPos(), glm::vec4(0.0f, 0.0f, 0.0f, 0.6f), true);
   }
 
   if (showPlace)
   {
-    draw(WorldInstance->GetPlaceBlockPos(), glm::vec4(0.2f, 0.8f, 0.2f, 1.0f), false);
+    draw(WorldInstance->GetPlaceBlockPos(), glm::vec4(0.45f, 0.8f, 0.45f, 0.6f), false);
+  }
+  glBlendFuncSeparate(lineBlend[0], lineBlend[1], lineBlend[2], lineBlend[3]);
+  if (!blendEnabled)
+  {
+    glDisable(GL_BLEND);
   }
 
   glLineWidth(previousLineWidth);
