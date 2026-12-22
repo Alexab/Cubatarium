@@ -2,7 +2,7 @@
 
 #include "App/Application.h"
 #include "App/LegacyConfigAdapter.h"
-#include "Gui/Screens/PauseScreen.h"
+#include "Gui/Screens/MainMenuScreen.h"
 #include "Gui/Widgets/GuiButton.h"
 #include <array>
 #include <algorithm>
@@ -237,32 +237,27 @@ inline nlohmann::json Run()
   const auto fallback = silhouette("?");
   Require(yo != lowerYo && yo != fallback && lowerYo != fallback,
           "Russian letters have distinct glyphs on the GPU");
-  UPauseScreen pause(application);
-  pause.OnAttach(gui);
-  pause.Build(gui);
-  pause.SetVisible(true);
-  const auto &buttons = pause.GetRoot()->GetChildren();
-  Require(buttons.size() == 4, "pause tree contains the title and three buttons");
-  const auto *quit = dynamic_cast<const UGuiButton *>(buttons.back().get());
-  Require(quit && quit->GetLabel() == gui.Tr("Save and Quit to Menu") &&
-              quit->GetLabel() != "Save and Quit to Menu",
-          "the pause screen uses the selected language");
+  UMainMenuScreen menu(nullptr);
+  menu.OnAttach(gui);
+  menu.Build(gui);
+  const UGuiButton *load = nullptr;
+  for (const auto &child : menu.GetRoot()->GetChildren())
+    if (const auto *button = dynamic_cast<const UGuiButton *>(child.get());
+        button && button->GetLabel() == gui.Tr("Load Last World"))
+      load = button;
+  Require(load && load->GetLabel() != "Load Last World",
+          "the main menu uses the selected language");
   for (const float scale : {0.75f, 1.f, 1.5f})
   {
     gui.ApplyUiScale(scale);
-    pause.OnMetricsChanged(gui.GetMetrics());
+    menu.OnMetricsChanged(gui.GetMetrics());
     // The font replacement above uses 32 px, twice the shipping size.
-    Require(text->GetTextSize(quit->GetLabel(), scale * .5f).x <
-                quit->GetBounds().W,
-            "Russian pause action fits its button at each supported scale");
+    Require(text->GetTextSize(load->GetLabel(), scale * .5f).x < load->GetBounds().W,
+            "Russian menu action fits its button at each supported scale");
   }
   gui.ApplyUiScale(1.f);
   Require(gui.SetLanguage(UiLanguage::English), "English switch succeeds");
-  pause.SetVisible(false);
-  pause.SetVisible(true);
-  Require(quit->GetLabel() == "Save and Quit to Menu",
-          "a live pause overlay refreshes on its next opening");
-  pause.OnDetach();
+  menu.OnDetach();
   Require(gui.GetLanguage() == UiLanguage::English &&
               std::string_view(gui.Tr("Resume")) == "Resume" &&
               gui.SetLanguage(UiLanguage::Russian) &&

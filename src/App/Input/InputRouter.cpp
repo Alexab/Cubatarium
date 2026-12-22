@@ -72,7 +72,7 @@ bool UInputRouter::RouteItemAction(UApplication &app, PlayerItemAction action)
   if (!actor)
     return false;
   auto &physics = UWorldItemSystem::Instance();
-  const bool blocked = app.PauseOpen || app.DeathScreenOpen || app.ItemLabOpen ||
+  const bool blocked = app.DeathScreenOpen || app.ItemLabOpen ||
                        app.ConsoleOpen || app.PaletteOpen || app.CharacterSheetOpen ||
                        app.CraftingOpen || app.AnvilOpen || app.WorldGenOpen ||
                        app.World->IsPlayerDead() ||
@@ -125,7 +125,7 @@ bool UInputRouter::RoutePhysicalActions(UApplication &app, int key, int action)
 
 void UInputRouter::ToggleInventory(UApplication &app)
 {
-  if (app.State != AppState::InGame || app.ConsoleOpen || app.PauseOpen ||
+  if (app.State != AppState::InGame || app.ConsoleOpen ||
       app.DeathScreenOpen || app.ItemLabOpen)
     return;
   if (app.CharacterSheetOpen || app.PaletteOpen)
@@ -151,13 +151,6 @@ bool UInputRouter::RouteKey(UApplication &app, int key, int action, int mods)
 {
 
   GuiKeyEvent event = MakeGuiKeyEvent(key, action, mods);
-  // The pause menu is modal: only Esc (resume) reaches the game.
-  if (app.State == AppState::InGame && app.PauseOpen)
-  {
-    if (action == GLFW_PRESS && key == GLFW_KEY_ESCAPE)
-      app.ResumeFromPause();
-    return true;
-  }
   if (app.State == AppState::InGame && action == GLFW_PRESS &&
       key == GLFW_KEY_F8 && (mods & GLFW_MOD_CONTROL) != 0)
   {
@@ -258,9 +251,7 @@ bool UInputRouter::RouteKey(UApplication &app, int key, int action, int mods)
         app.SyncCursorVisibility();
         return true;
       }
-      // Esc opens the pause menu (Resume / Settings / Save and Quit) instead
-      // of dropping straight to the main menu.
-      app.OpenPauseMenu();
+      app.OpenMenuFromGame();
       return true;
     }
     if (!app.ConsoleOpen && key == GLFW_KEY_LEFT_ALT)
@@ -587,8 +578,6 @@ bool UInputRouter::RouteMouseButton(UApplication &app, int button, bool pressed,
     event.Mods |= GLFW_MOD_CONTROL;
 #endif
 
-  if (app.IsPaused() && event.Button != GuiMouseButton::Left)
-    return true;
   if (app.PaletteScreen && (app.PaletteOpen || !pressed) &&
       event.Button == GuiMouseButton::Left)
   {
@@ -655,12 +644,6 @@ bool UInputRouter::RouteMouseMove(UApplication &app, int x, int y,
   if (app.ItemLabOpen)
   {
     app.GuiContext->RouteMouseMove(event);
-    return true;
-  }
-  if (app.IsPaused())
-  {
-    if (app.PauseScreen && app.PauseScreen->GetRoot())
-      app.PauseScreen->GetRoot()->OnMouseMove(event);
     return true;
   }
   if (app.State == AppState::InGame && app.HudScreen)
@@ -809,8 +792,6 @@ bool UInputRouter::RouteMouseMove(UApplication &app, int x, int y,
 bool UInputRouter::RouteScroll(UApplication &app, double xoffset,
                                double yoffset, int mouse_x, int mouse_y)
 {
-  if (app.IsPaused())
-    return true;
   if (app.ItemLabOpen)
   {
     app.GuiContext->RouteScroll(GuiScrollEvent{xoffset, yoffset}, mouse_x,

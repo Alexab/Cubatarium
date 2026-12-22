@@ -435,7 +435,6 @@ set(SOURCES
     src/Gui/Screens/CharacterSheetScreen.cpp
     src/Gui/Screens/CreativePaletteScreen.cpp
     src/Gui/Screens/DeathScreen.cpp
-    src/Gui/Screens/PauseScreen.cpp
     src/Gui/Screens/CraftingScreen.cpp
     src/Gui/Screens/AnvilScreen.cpp
     src/Gui/Screens/WorldGenPaletteScreen.cpp
