@@ -32,6 +32,9 @@ public:
   bool Load(const void *jsonRoot);
 
   float GetCrossfadeSeconds() const { return CrossfadeSeconds; }
+  /// Mastered tracks are far louder than the effects; brings them down to
+  /// the level of a background.
+  float GetGain() const { return Gain; }
 
   /// Longest contained context key wins ("dense_forest" → "forest");
   /// @p biomeId empty → fallback. Returns nullptr when nothing matches.
@@ -53,6 +56,7 @@ public:
 private:
   std::vector<MusicPlaylistDef> Contexts;
   float CrossfadeSeconds{3.f};
+  float Gain{1.f};
 };
 
 } // namespace cutum

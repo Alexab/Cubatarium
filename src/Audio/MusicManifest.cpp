@@ -86,6 +86,7 @@ bool UMusicManifest::Load(const void *jsonRoot)
   }
   Contexts.clear();
   CrossfadeSeconds = root->value("crossfade_seconds", 3.f);
+  Gain = std::clamp(root->value("gain", 1.f), 0.f, 1.f);
   for (auto it = (*root)["contexts"].begin();
        it != (*root)["contexts"].end(); ++it)
   {

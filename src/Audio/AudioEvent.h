@@ -41,8 +41,6 @@ enum class AudioEventKind : uint8_t
   CreatureVoice,
   Splash,
   Wade,
-  BottomStep,
-  Swim,
   Flutter,
   Slither,
   CreatureAlert,

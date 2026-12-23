@@ -1,6 +1,7 @@
 {
   "//": "Music playlists by context. Files live in bin/audio/music/ (gitignored) — place the selected Ragnarok Online OST MP3s there manually (see docs/research/audio-system). Contexts resolve like biomes: longest prefix wins, 'overworld' is the fallback.",
   "crossfade_seconds": 3.0,
+  "gain": 0.32,
   "contexts": {
     "overworld": [
       "1-08 Theme of Prontera.mp3",
