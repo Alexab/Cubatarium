@@ -988,7 +988,6 @@ void UApplication::ReturnToMainMenu()
   ItemLabScreen = nullptr;
   DeathSpectating = false;
   SetDeathOverlayVisible(false);
-  SetPauseOverlayVisible(false);
   ScreenNav.ReturnToMainMenu();
 }
 
@@ -1394,7 +1393,7 @@ void UApplication::ShowInGameHud()
   if (TouchBridge)
   {
     hud->ConfigureTouchControls(
-        TouchBridge, [this]() { OpenPauseMenu(); },
+        TouchBridge, [this]() { OpenMenuFromGame(); },
         [this]()
         {
           CancelTouchInput();
@@ -1516,7 +1515,6 @@ void UApplication::ShowInGameHud()
   AnvilScreen = std::move(anvil);
 
   BuildDeathOverlay();
-  BuildPauseOverlay();
 
   auto character = std::make_unique<UCharacterSheetScreen>(
       GameSession.get(), CreaturePreviewRenderer.get(), icons);
@@ -1642,40 +1640,10 @@ void UApplication::ScheduleReturnFromDeathScreen()
   SaveIfNeededAndProceed(ApplicationReturnMenuAction{this});
 }
 
-void UApplication::BuildPauseOverlay()
+void UApplication::OpenMenuFromGame()
 {
-  auto screen = std::make_unique<UPauseScreen>(*this);
-  screen->OnAttach(*GuiContext);
-  screen->Build(*GuiContext);
-  CancelOverlayCapture(OverlayPointerCapture::Pause);
-  PauseScreen = std::move(screen);
-  PauseOpen = false;
-}
-
-void UApplication::SetPauseOverlayVisible(bool visible)
-{
-  if (!visible)
-  {
-    CancelOverlayCapture(OverlayPointerCapture::Pause);
-  }
-  if (PauseScreen)
-  {
-    PauseScreen->SetVisible(visible);
-  }
-  PauseOpen = visible && bool(PauseScreen);
-}
-
-void UApplication::OpenPauseMenu()
-{
-  if (State != AppState::InGame || !PauseScreen || DeathScreenOpen)
-  {
-    // Without the overlay Esc keeps its old meaning.
-    if (!PauseScreen && State == AppState::InGame)
-    {
-      ReturnToMainMenu();
-    }
+  if (State != AppState::InGame || DeathScreenOpen)
     return;
-  }
   ClearGameplayKeyboard();
 #if defined(__ANDROID__)
   CancelTouchInput();
@@ -1683,43 +1651,9 @@ void UApplication::OpenPauseMenu()
   if (auto *wm = GetWindowManager(Window))
     wm->CancelGameplayPointerInteraction();
 #endif
-  GuiContext->ClearInputState();
-  SetPauseOverlayVisible(true);
-  SyncCursorVisibility();
-}
-
-void UApplication::ResumeFromPause()
-{
-  SetPauseOverlayVisible(false);
-  GuiContext->ClearInputState();
-  RecaptureMouseForLook();
-  SyncCursorVisibility();
-}
-
-void UApplication::OpenSettingsFromPause()
-{
-  // Settings live in the menu; the world session stays open and Esc in the
-  // menu returns to the game.
-  SetPauseOverlayVisible(false);
+  // The session stays open: Esc or Resume in the menu return to it at once.
+  // The desktop loop saves it in small steps meanwhile.
   ReturnToMainMenu();
-  ShowSettings();
-}
-
-void UApplication::SaveAndQuitFromPause()
-{
-  if (!IsPaused() || !World || !Core)
-    return;
-  SetPauseOverlayVisible(false);
-  if (GameSession)
-    GameSession->SaveCommandHistory();
-  // Start a fresh snapshot even if a budgeted autosave was already in
-  // progress. Return to the menu only on success so the save recovery
-  // screen can keep the live world available after a write failure.
-  if (World->HasActiveCooperativeOperation())
-    World->CancelCooperativeOperation();
-  WorldRunnerRequest request;
-  request.op = WorldRunnerOp::Save;
-  BeginWorldOperation(std::move(request), ApplicationReturnMenuAction{this});
 }
 
 bool UApplication::UsesUiPointer() const
@@ -1727,7 +1661,7 @@ bool UApplication::UsesUiPointer() const
   return State == AppState::MainMenu || State == AppState::Loading ||
          FreeCursor || ItemLabOpen || ConsoleOpen || PaletteOpen ||
          WorldGenOpen || CharacterSheetOpen ||
-         CraftingOpen || AnvilOpen || DeathScreenOpen || PauseOpen;
+         CraftingOpen || AnvilOpen || DeathScreenOpen;
 }
 
 bool UApplication::BlocksGameMouseLook() const
@@ -1735,7 +1669,7 @@ bool UApplication::BlocksGameMouseLook() const
   return State == AppState::InGame &&
          (FreeCursor || ItemLabOpen || ConsoleOpen || PaletteOpen ||
           WorldGenOpen || CharacterSheetOpen ||
-          CraftingOpen || AnvilOpen || DeathScreenOpen || PauseOpen);
+          CraftingOpen || AnvilOpen || DeathScreenOpen);
 }
 
 AppCursorPolicy UApplication::GetCursorPolicy() const
@@ -1979,7 +1913,6 @@ void UApplication::EnterInGameInputState()
     PaletteScreen->SetVisible(false);
   }
   SetDeathOverlayVisible(false);
-  SetPauseOverlayVisible(false);
   if (CharacterSheetScreen)
   {
     CharacterSheetScreen->SetVisible(false);
@@ -2145,12 +2078,6 @@ void UApplication::FinishInventoryPointerGesture(const GuiMouseEvent &event)
         routeUp(DeathScreen->GetRoot());
       }
       break;
-    case OverlayPointerCapture::Pause:
-      if (PauseOpen && PauseScreen)
-      {
-        routeUp(PauseScreen->GetRoot());
-      }
-      break;
     case OverlayPointerCapture::CharacterSheet:
       if (CharacterSheetOpen && CharacterSheetScreen)
       {
@@ -2237,7 +2164,7 @@ bool UApplication::TryRouteInGameOverlay(const GuiMouseEvent &event,
   {
     OverlayPressedWidget = nullptr;
 #if defined(__ANDROID__)
-    if (!PauseOpen && !DeathScreenOpen && HudScreen &&
+    if (!DeathScreenOpen && HudScreen &&
         HudScreen->HitTestTouchControls(event.X, event.Y))
     {
       if (UGuiWidget *hit = routeRootDown(HudScreen->GetRoot()))
@@ -2256,17 +2183,6 @@ bool UApplication::TryRouteInGameOverlay(const GuiMouseEvent &event,
         OverlayPressedWidget = hit;
         return true;
       }
-    }
-    if (PauseOpen && PauseScreen)
-    {
-      if (UGuiWidget *hit = routeRootDown(PauseScreen->GetRoot()))
-      {
-        OverlayCaptures[pointerIndex] = OverlayPointerCapture::Pause;
-        OverlayPressedWidget = hit;
-        return true;
-      }
-      // The pause menu is modal: clicks around it never reach the world.
-      return true;
     }
     if (WorldGenOpen && WorldGenScreen)
     {
@@ -2854,13 +2770,15 @@ void UApplication::RunOwnershipUiQa(const std::string &path)
   InputRouter.RouteScroll(*this, 0, 1, 0, 0);
   InputRouter.RouteMouseButton(*this, GLFW_MOUSE_BUTTON_MIDDLE, true, 0, 0, 0);
   InputRouter.RouteKey(*this, GLFW_KEY_F8, GLFW_PRESS, GLFW_MOD_CONTROL);
-  check("pause blocks the item lab shortcut", IsPaused() && !ItemLabOpen);
-  check("pause blocks inventory, wheel and pick block",
-        IsPaused() && !PaletteOpen && !CharacterSheetOpen &&
+  check("Esc opens the menu at once and keeps the session",
+        State == AppState::MainMenu && HasWorldSession());
+  check("the menu blocks the item lab shortcut", !ItemLabOpen);
+  check("the menu blocks inventory, wheel and pick block",
+        !PaletteOpen && !CharacterSheetOpen &&
             inv.GetActiveBarIndex() == 1 && inv.GetActiveSlotIndex() == 3 &&
             inv.GetSlot(13).empty);
   InputRouter.RouteKey(*this, GLFW_KEY_ESCAPE, GLFW_PRESS, 0);
-  check("Esc resumes gameplay", !IsPaused() && State == AppState::InGame);
+  check("Esc in the menu resumes gameplay", State == AppState::InGame);
   inv = UCreatureInventory{};
   inv.SetItemDefinitions(World->GetItemDefinitionStorage());
   World->SetGameMode(WorldGameMode::Survival);
@@ -4242,14 +4160,6 @@ void UApplication::Update(double dt)
     {
       DeathScreen->Update(dt);
     }
-    if (PauseOpen && DeathScreenOpen)
-    {
-      SetPauseOverlayVisible(false);
-    }
-    if (PauseOpen && PauseScreen)
-    {
-      PauseScreen->Update(dt);
-    }
     if (WorldGenScreen)
     {
       WorldGenScreen->Update(dt);
@@ -4379,10 +4289,6 @@ void UApplication::ApplyLiveAudioSettings(const AudioSettings &settings)
 
 void UApplication::NotifyAllScreensMetricsChanged(const GuiMetrics &metrics)
 {
-  if (PauseScreen)
-  {
-    PauseScreen->OnMetricsChanged(metrics);
-  }
   if (HudScreen)
   {
     HudScreen->OnMetricsChanged(metrics);
@@ -4713,7 +4619,7 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
 
   if (HudScreen && HudScreen->GetRoot() && !MinimalOverlayForBench)
   {
-    if (Geometry && !IsPaused())
+    if (Geometry)
       Geometry->RenderGameplayFeedback(width, height);
     HudScreen->SyncSlotIcons();
     notifyViewport(HudScreen.get());
@@ -4753,11 +4659,6 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
   {
     notifyViewport(DeathScreen.get());
     GuiContext->RenderOverlay(*DeathScreen->GetRoot(), width, height, false);
-  }
-  if (PauseOpen && PauseScreen && PauseScreen->GetRoot())
-  {
-    notifyViewport(PauseScreen.get());
-    GuiContext->RenderOverlay(*PauseScreen->GetRoot(), width, height, false);
   }
   if (WorldGenOpen && WorldGenScreen && WorldGenScreen->GetRoot())
   {
@@ -4810,7 +4711,7 @@ bool UApplication::WantsCaptureKeyboard() const
   }
   return ItemLabOpen || ConsoleOpen || PaletteOpen || WorldGenOpen ||
          CharacterSheetOpen || CraftingOpen ||
-         AnvilOpen || DeathScreenOpen || PauseOpen ||
+         AnvilOpen || DeathScreenOpen ||
          GuiContext->WantsCaptureKeyboard();
 }
 
@@ -4819,7 +4720,7 @@ bool UApplication::AllowsWorldMousePlacement() const
   return State == AppState::InGame && !ItemLabOpen && !ConsoleOpen &&
          !PaletteOpen && !WorldGenOpen && !CharacterSheetOpen &&
          !CraftingOpen && !AnvilOpen &&
-         !DeathScreenOpen && !PauseOpen && !DeathSpectating &&
+         !DeathScreenOpen && !DeathSpectating &&
          !(World && World->IsHardcoreDead());
 }
 

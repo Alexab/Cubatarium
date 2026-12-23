@@ -444,8 +444,7 @@ void UAndroidPlatformWindow::Update()
     }
     {
       const auto t0 = std::chrono::steady_clock::now();
-      if (!Application->IsPaused())
-        World->DoMovement();
+      World->DoMovement();
       World->GetPhysicsTelemetryMutable().DoMovementMs =
           std::chrono::duration<double, std::milli>(
               std::chrono::steady_clock::now() - t0)
@@ -466,10 +465,7 @@ void UAndroidPlatformWindow::Update()
       ctx.Geometries = Geometries.get();
       ctx.Ui = Core ? &Core->GetUiSettings() : nullptr;
       ctx.App = Application.get();
-      if (Application->IsPaused())
-        BlockInput->CancelPointerInteraction(ctx);
-      else
-        BlockInput->Tick(static_cast<float>(FrameDeltaTime), ctx);
+      BlockInput->Tick(static_cast<float>(FrameDeltaTime), ctx);
     }
     if (Core)
     {

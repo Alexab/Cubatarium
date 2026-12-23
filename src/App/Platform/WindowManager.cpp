@@ -2014,7 +2014,6 @@ void UWindowManager::Update()
 
   if (World && Application && Application->GetState() == AppState::InGame)
   {
-    if (!Application->IsPaused())
     {
       const auto t0 = clock::now();
       UFrameStageWatchdog::Scope stage("world.do_movement");
@@ -2212,13 +2211,26 @@ void UWindowManager::TickAutosaveTimer(std::chrono::steady_clock::time_point now
   }
   else
   {
+    // Leaving the game for the menu: save the session there once. A save
+    // begun before may have missed the last edits, start a fresh one.
+    if (SeenInGameForAutosave && AutosaveEnabled && Core && World && Application &&
+        Application->GetState() == AppState::MainMenu &&
+        Application->HasWorldSession())
+    {
+      if (AutosaveInProgress)
+        World->CancelCooperativeOperation();
+      AutosaveInProgress = false;
+      AutosaveRequested = true;
+      AutosaveRetryAt = {};
+    }
     SeenInGameForAutosave = false;
   }
 }
 
 bool UWindowManager::IsEditHotForAutosave() const
 {
-  if (!World)
+  // The world stands still in the menu, its last counters with it.
+  if (!World || !Application || Application->GetState() != AppState::InGame)
   {
     return false;
   }
@@ -2262,11 +2274,13 @@ void UWindowManager::TickBudgetedAutosave(std::chrono::steady_clock::time_point 
     AutosaveRetryAt = {};
     return;
   }
-  if (!World || !Core || !Application ||
-      Application->GetState() != AppState::InGame)
+  const bool saves_here =
+      Application && (Application->GetState() == AppState::InGame ||
+                      (Application->GetState() == AppState::MainMenu &&
+                       Application->HasWorldSession()));
+  if (!World || !Core || !saves_here)
   {
-    if (AutosaveInProgress && Application &&
-        Application->GetState() != AppState::InGame)
+    if (Application && (AutosaveInProgress || AutosaveRequested))
     {
       AutosaveInProgress = false;
       AutosaveRequested = false;

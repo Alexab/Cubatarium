@@ -24,7 +24,6 @@
 #include "Gui/Screens/CraftingScreen.h"
 #include "Gui/Screens/CreativePaletteScreen.h"
 #include "Gui/Screens/DeathScreen.h"
-#include "Gui/Screens/PauseScreen.h"
 #include "Gui/Screens/InGameHudScreen.h"
 #include "Gui/Screens/PlayerWindowScreen.h"
 #include "Gui/Screens/WorldGenPaletteScreen.h"
@@ -96,7 +95,6 @@ class UApplication : public IUGuiMenuHost
   friend struct ApplicationShutdownCompleteAction;
   friend struct ApplicationOperationSourceProbe;
   friend class UDeathScreen;
-  friend class UPauseScreen;
   friend class UScreenNavigator;
   friend class UInputRouter;
 public:
@@ -190,7 +188,6 @@ public:
 #endif
 
   AppState GetState() const { return State; }
-  bool IsPaused() const { return State == AppState::InGame && PauseOpen; }
   bool HasWorldSession() const { return WorldSessionActive; }
   UGuiContext &GetGui() { return *GuiContext; }
   const UGuiContext &GetGui() const { return *GuiContext; }
@@ -300,13 +297,8 @@ private:
   void RespawnPlayerFromDeathScreen();
   void SpectateFromDeathScreen();
   void ScheduleReturnFromDeathScreen();
-  /// In-game pause menu (Esc).
-  void BuildPauseOverlay();
-  void SetPauseOverlayVisible(bool visible);
-  void OpenPauseMenu();
-  void ResumeFromPause();
-  void OpenSettingsFromPause();
-  void SaveAndQuitFromPause();
+  /// Esc in the game: straight to the main menu, the world session stays open.
+  void OpenMenuFromGame();
   void SyncCursorVisibility();
   void SyncGameplayLookCapture();
   /// After projection change: visible cursor for iso, refresh aim ray.
@@ -358,7 +350,6 @@ private:
   bool CraftingOpen{false};
   bool AnvilOpen{false};
   bool DeathScreenOpen{false};
-  bool PauseOpen{false};
   bool DeathSpectating{false};
   bool FreeCursor{false};
   /// Подавить следующий glfw char после открытия консоли (символ
@@ -374,8 +365,7 @@ private:
     CharacterSheet,
     Crafting,
     Anvil,
-    Death,
-    Pause
+    Death
   };
   void CancelOverlayCapture(OverlayPointerCapture capture);
 #if defined(__ANDROID__)
@@ -419,7 +409,6 @@ private:
   std::unique_ptr<UCraftingScreen> CraftingScreen;
   std::unique_ptr<UAnvilScreen> AnvilScreen;
   std::unique_ptr<UDeathScreen> DeathScreen;
-  std::unique_ptr<UPauseScreen> PauseScreen;
   std::unique_ptr<UCharacterSheetScreen> CharacterSheetScreen;
   std::unique_ptr<UPlayerWindowScreen> PlayerWindowScreen;
   std::unique_ptr<UWorldGenPaletteScreen> WorldGenScreen;

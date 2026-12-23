@@ -119,12 +119,18 @@ void UWorldOperationRunner::Start(WorldRunnerRequest request)
     PendingWorldOp = WorldRunnerOp::Create;
     break;
   case WorldRunnerOp::SaveThenLoad:
+    // World settings may have changed since the menu began its own save.
+    if (World.HasActiveCooperativeOperation())
+      World.CancelCooperativeOperation();
     SaveBeforeOp = true;
     CurrentStage = Stage::WorldOperation;
     PendingWorldOp = WorldRunnerOp::Save;
     PendingWorldName = Request.worldName;
     break;
   case WorldRunnerOp::SaveThenCreate:
+    // World settings may have changed since the menu began its own save.
+    if (World.HasActiveCooperativeOperation())
+      World.CancelCooperativeOperation();
     SaveBeforeOp = true;
     CurrentStage = Stage::WorldOperation;
     PendingWorldOp = WorldRunnerOp::Save;
