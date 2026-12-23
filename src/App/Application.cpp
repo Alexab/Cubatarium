@@ -2338,18 +2338,22 @@ bool UApplication::ResolveSlotAt(int x, int y, SlotAddress &out)
   return false;
 }
 
-static float FpItemLight(UWorld &world, const UCreature &actor)
+static float FpItemLight(UWorld &world, const UCreature &actor,
+                         UCreatureLightCache &cache)
 {
-  auto light = glm::vec2(0);
+  std::optional<glm::vec2> ready;
   const auto cell = WorldPosToBlock(actor.GetEyePosition());
   const auto sample =
       world.RequestSceneLightSample(cell, SceneLightConsumer::FirstPersonItem);
   if (sample.IsReady())
   {
     const auto packed = *sample.packed;
-    light = glm::vec2(UnpackSky(packed), UnpackBlock(packed)) /
+    ready = glm::vec2(UnpackSky(packed), UnpackBlock(packed)) /
             float(kMaxLightLevel);
   }
+  // Not ready is not dark: keep the last known light until the field is.
+  const glm::vec2 light = UCreatureLightCache::Hold(
+      cache.Acquire(actor.GetId(), world.GetCreatureGeneration(), 0), ready);
   const auto &env = world.GetEnvironmentState();
   return ItemWorldLightIntensity(
       light, env.DayNightFactor, env.MoonNightFactor,
@@ -3672,7 +3676,7 @@ void UApplication::UpdateNativeItemsQa(double dt)
       RunItemFieldConsumerQa(path, *World, Core->GetItemDefinitionStorage(),
                             *CreaturePreviewRenderer, ShaderManager,
                             FpViewmodelRenderer.get(), [&] {
-                              return FpItemLight(*World, *World->GetControlledCreature());
+                              return FpItemLight(*World, *World->GetControlledCreature(), FpLight);
                             });
     }
   static bool itemLabQaDone = false;
@@ -4332,7 +4336,7 @@ void UApplication::DrawPlayerFpViewmodel(int width, int height)
     fpParams.BowCharge = creature->BowCharge;
     fpParams.ItemUsePhase = creature->ActiveItemUsePhase();
     fpParams.ItemUseHeld = creature->ItemUse.Value > 0.f;
-    fpParams.ItemLightIntensity = FpItemLight(*World, *creature);
+    fpParams.ItemLightIntensity = FpItemLight(*World, *creature, FpLight);
     fpParams.LightLegacyWorldItem = true;
     fpParams.LightWorldArms = true;
     fpParams.ItemLightDirection =

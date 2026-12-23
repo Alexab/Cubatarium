@@ -30,6 +30,7 @@
 #include "Gui/Screens/WorldProgressScreen.h"
 #include "Gui/Widgets/GuiPopupMenu.h"
 #include "ResourcePacks/ResourcePackResolver.h"
+#include "Render/Engine/CreatureLightCache.h"
 #include "WorldGen/Core/ProceduralSettings.h"
 #include <array>
 #include <cstdint>
@@ -403,6 +404,8 @@ private:
   std::shared_ptr<UCreaturePreviewRenderer> CreaturePreviewRenderer;
   std::unique_ptr<UContentPreviewRenderer> ContentPreviewRenderer;
   std::unique_ptr<UFpViewmodelRenderer> FpViewmodelRenderer;
+  /// Last known light of the first-person hands, per controlled creature.
+  UCreatureLightCache FpLight;
   std::unique_ptr<UInGameHudScreen> HudScreen;
   std::unique_ptr<UConsoleScreen> ConsoleScreen;
   std::unique_ptr<UCreativePaletteScreen> PaletteScreen;

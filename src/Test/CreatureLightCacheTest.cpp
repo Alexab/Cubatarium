@@ -50,6 +50,23 @@ int main()
   cache.Prune(1000, 600);
   Expect(cache.Size() == 0, "all stale states dropped");
 
+  // First-person hands: no easing, and a pending sample keeps the last light.
+  UCreatureLightCache hands;
+  const glm::vec2 open(1.0f, 0.0f);
+  UCreatureLightCache::State &hand = hands.Acquire(1, 1, 0);
+  Expect(Near(UCreatureLightCache::Hold(hand, open), open) &&
+             Near(UCreatureLightCache::Hold(hand, cave), cave),
+         "ready hand light is taken at once");
+  UCreatureLightCache::Hold(hand, open);
+  Expect(Near(UCreatureLightCache::Hold(hands.Acquire(1, 1, 0), std::nullopt),
+              open),
+         "pending hand light keeps the last known light, not darkness");
+  Expect(Near(UCreatureLightCache::Hold(hand, glm::vec2(0)), glm::vec2(0)),
+         "a ready zero is real darkness");
+  Expect(Near(UCreatureLightCache::Hold(hands.Acquire(1, 2, 0), std::nullopt),
+              glm::vec2(0)),
+         "another world does not inherit the hand light");
+
   // Sample cell: blocks are centred on integers; ground block at y = 64
   // (top at 64.5). A tortoise (height 0.4) standing on it has its centre at
   // y = 64.7: that is cell 65 (air), not 64 (the ground, light 0).
