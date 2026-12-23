@@ -28,6 +28,14 @@ struct CaveFogState
     return 1.0f - Smoothstep(6.0f, 14.0f, static_cast<float>(skyLight));
   }
 
+  /// Water dims the sky light by itself, so a deep open sea is dark as well.
+  /// Under water only a roof counts: `exposure` is SampleSkyExposure01, 1 in
+  /// open water and 0 when rock covers everything within six blocks.
+  static float EnclosureUnderWater(float exposure)
+  {
+    return 1.0f - Smoothstep(0.0f, 0.5f, exposure);
+  }
+
   /// CPU twin of the air fog colour in fshader_greedy.glsl.
   static float ColorScale(float sky01, float enclosure)
   {
@@ -35,15 +43,15 @@ struct CaveFogState
     return 1.0f + (sky - 1.0f) * enclosure;
   }
 
-  /// `skyLight` is empty while the light of the eye cell is not known: keep
+  /// `goal` is empty while the light of the eye cell is not known: keep
   /// the last state then. The first known value applies at once.
-  void UpdateEnclosure(std::optional<int> skyLight)
+  void UpdateEnclosure(std::optional<float> goal)
   {
-    if (!skyLight)
+    if (!goal)
     {
       return;
     }
-    const float target = EnclosureFor(*skyLight);
+    const float target = *goal;
     Enclosure = Settled ? Enclosure + (target - Enclosure) * 0.1f : target;
     if (std::abs(target - Enclosure) < 0.005f)
     {

@@ -29,17 +29,22 @@ int main()
   Check(CaveFogState::ColorScale(1.0f, 1.0f) == 1.0f,
         "terrain beyond the cave mouth keeps the sky colour");
 
+  Check(CaveFogState::EnclosureUnderWater(1.0f) == 0.0f,
+        "open water keeps the exact fog colour at any depth");
+  Check(CaveFogState::EnclosureUnderWater(0.0f) == 1.0f,
+        "water under a closed roof is enclosed");
+
   CaveFogState state;
   state.UpdateEnclosure(std::nullopt);
   Check(!state.Settled && state.Enclosure == 0.0f, "unknown light changes nothing");
-  state.UpdateEnclosure(0);
+  state.UpdateEnclosure(1.0f);
   Check(state.Enclosure == 1.0f, "a world entered in a cave starts dark");
-  state.UpdateEnclosure(15);
+  state.UpdateEnclosure(0.0f);
   Check(state.Enclosure > 0.8f && state.Enclosure < 1.0f, "leaving is gradual");
   state.UpdateEnclosure(std::nullopt);
   Check(state.Enclosure > 0.8f, "unknown light keeps the state");
   for (int i = 0; i < 200; ++i)
-    state.UpdateEnclosure(15);
+    state.UpdateEnclosure(0.0f);
   Check(state.Enclosure == 0.0f, "the surface state is reached exactly");
 
   for (int i = 0; i < CaveFogState::Directions; ++i)

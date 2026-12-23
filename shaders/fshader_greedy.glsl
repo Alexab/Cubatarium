@@ -1172,6 +1172,11 @@ void main()
     bool frag_underwater = false;
     float underwater_sky_fog = 0.0;
     vec3 underwater_fog_color = uFogColor;
+    // Fog takes the colour of the daylit sky or water. Seen from inside a
+    // cave, rock that the sky does not reach must fade into the dark instead;
+    // terrain beyond the cave mouth keeps the colour.
+    float cave_fog_scale =
+        mix(1.0, max(smoothstep(0.0, 0.35, sky01), 0.02), uFogEnclosure);
 
     highp float mediumWet = 0.0, mediumDry = 0.0, mediumFull = 0.0;
     highp uint mediumKind = 0u, mediumVisits = 0u, mediumSignature = 0u;
@@ -1198,7 +1203,7 @@ void main()
         if ((mediumComplete || emergedBeforeMissingPage) && mediumWet > 0.0 &&
             (vFaceIndex != kCrossFaceIndex || mediumStartsWet)) {
             frag_underwater = true;
-            underwater_fog_color = uUnderwaterFogColors[int(mediumKind)];
+            underwater_fog_color = uUnderwaterFogColors[int(mediumKind)] * cave_fog_scale;
             float min_blend = mediumStartsWet ? uUnderwaterFogMinBlend : 0.0;
             float fog_factor = computeUnderwaterFogFactor(
                 mediumWet, uUnderwaterFogStart, uUnderwaterFogEnd, min_blend);
@@ -1267,7 +1272,7 @@ void main()
             abs(sy - uCameraColumnSurfaceY) < 0.01 && sy > uCameraPos.y;
         if (in_fluid_span && fi > 0u && sy < 1e8 && (under_local_surface || pendingRoof)) {
             frag_underwater = true;
-            underwater_fog_color = uUnderwaterFogColors[int(fi)];
+            underwater_fog_color = uUnderwaterFogColors[int(fi)] * cave_fog_scale;
             float dist = length(fragmentWorldPos - uCameraPos);
             float min_blend = uUnderwaterFogMinBlend;
             if (pendingRoof) {
@@ -1336,12 +1341,7 @@ void main()
             ? underwater_sky_fog
             : computeDistanceFogFactor(
                   dist, uFogStart, uFogEnd, uFogMinBlend, uFogDensity);
-        // The fog takes its colour from the sky. Seen from inside a cave,
-        // rock that the sky does not reach must fade into the dark instead;
-        // terrain beyond the cave mouth keeps the sky colour.
-        vec3 air_fog_color = uFogColor *
-            mix(1.0, max(smoothstep(0.0, 0.35, sky01), 0.02), uFogEnclosure);
-        FragColor.rgb = mix(FragColor.rgb, air_fog_color, fog_factor);
+        FragColor.rgb = mix(FragColor.rgb, uFogColor * cave_fog_scale, fog_factor);
     }
 #ifdef CUBA_WEST_WET_PACKET
     if (uWestPacketArm != 0 && ivec2(gl_FragCoord.xy) == uWestPacketPixel &&

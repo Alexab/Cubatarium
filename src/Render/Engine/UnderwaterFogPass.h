@@ -66,6 +66,9 @@ private:
   void UpdateCaveFog(const UWorld &world, const glm::vec3 &eye);
 
   CaveFogState CaveFog;
+  glm::ivec3 RoofScanCell{0};
+  int RoofScanAge{30};
+  float RoofEnclosure{0.0f};
   glm::vec3 SmoothedSkyTint{0.5f, 0.7f, 1.0f};
   glm::vec3 SmoothedFogColor{0.05f, 0.15f, 0.35f};
   glm::vec3 TargetFogColor{0.05f, 0.15f, 0.35f};

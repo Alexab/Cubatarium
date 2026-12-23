@@ -8,6 +8,7 @@
 #include "Render/Engine/FluidUnderwaterFogLogic.h"
 #include "Render/Engine/HorizonFogColor.h"
 #include "Render/GlIncludes.h"
+#include "Render/Weather/WeatherExposure.h"
 #include "World/Core/World.h"
 #include "World/Environment/WeatherField.h"
 #include "World/Fluids/FluidSurfaceColumnSlice.h"
@@ -419,20 +420,29 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
 void UUnderwaterFogPass::UpdateCaveFog(const UWorld &world,
                                        const glm::vec3 &eye)
 {
-  // Under water the fluid profile already replaces the sky colour.
-  std::optional<int> sky;
+  std::optional<float> goal;
+  const glm::ivec3 cell = WorldPosToBlock(eye);
   if (CameraInFluid)
   {
-    sky = kMaxLightLevel;
+    // The roof scan reads thousands of blocks under a closed roof: repeat it
+    // for a new cell, and now and then for blocks placed or dug nearby.
+    if (cell != RoofScanCell || ++RoofScanAge >= 30)
+    {
+      RoofScanCell = cell;
+      RoofScanAge = 0;
+      RoofEnclosure =
+          CaveFogState::EnclosureUnderWater(SampleSkyExposure01(world, eye));
+    }
+    goal = RoofEnclosure;
   }
   else if (const auto sample =
-               world.GetBlockWorld().SampleSceneLight(WorldPosToBlock(eye));
+               world.GetBlockWorld().SampleSceneLight(cell);
            sample.IsReady())
   {
-    sky = UnpackSky(*sample.packed);
+    goal = CaveFogState::EnclosureFor(UnpackSky(*sample.packed));
   }
   const bool settled = CaveFog.Settled;
-  CaveFog.UpdateEnclosure(sky);
+  CaveFog.UpdateEnclosure(goal);
   if (CaveFog.Enclosure <= 0.0f)
   {
     return;
@@ -537,6 +547,7 @@ void UUnderwaterFogPass::ResetAtmosphericColors(const glm::vec3 &sky_tint,
   SmoothedFogColor = fog_color;
   TargetFogColor = fog_color;
   CaveFog = {};
+  RoofScanAge = 30;
 }
 
 } // namespace cutum
