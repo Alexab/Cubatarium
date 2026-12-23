@@ -43,14 +43,15 @@
     {
       "name": "footstep.sand",
       "bus": "sfx",
-      "gain": 0.57,
+      "gain": 0.562,
       "distance": 6.0,
       "min_interval_sec": 0.12,
       "files": [
         "footstep/sand/variant_1.wav",
         "footstep/sand/variant_2.wav",
         "footstep/sand/variant_3.wav",
-        "footstep/sand/variant_4.wav"
+        "footstep/sand/variant_4.wav",
+        "footstep/sand/variant_5.wav"
       ]
     },
     {

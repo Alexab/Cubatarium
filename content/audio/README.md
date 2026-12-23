@@ -102,7 +102,8 @@ the two wind loops, and lays everything out per `sounds.json`. It predates the n
 | Set family | Source (all CC0 unless noted) |
 |---|---|
 | footstep grass/snow/wood, paws, barefoot, dig/place impacts | Kenney Impact Sounds (kenney.nl) |
-| footstep stone/sand | Fantozzi's Footsteps (OGA, qubodup) |
+| footstep stone | Fantozzi's Footsteps (OGA, qubodup) |
+| footstep sand | synthesized for this project as dry grains (2026-12-23), no external license |
 | footstep snow/gravel | 42 Snow and Gravel Footsteps (OGA, qubodup) |
 | footstep wood/leaf/gravel, dig soft/wood | Different steps... (OGA, TinyWorlds) |
 | footstep hooves | Horse gallop on different surfaces (OGA; only the CC0 tracks clicky/grass/ground/muffled) |
