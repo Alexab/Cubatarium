@@ -70,6 +70,11 @@ cubatarium_add_test(NAME fog_range_smoother_test
         src/Render/Engine/DistanceFog.cpp
     LIBRARIES glm::glm nlohmann_json::nlohmann_json)
 
+cubatarium_add_test(NAME cave_fog_test
+    SOURCES
+        src/Test/CaveFogTest.cpp
+    LIBRARIES glm::glm)
+
 cubatarium_add_test(NAME seam_absent_neighbor_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}

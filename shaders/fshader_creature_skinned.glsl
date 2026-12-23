@@ -22,11 +22,13 @@ uniform float uEnvSkyLightScale = 1.0;
 uniform float uCreatureFogFactor = 0.0;
 uniform vec3 uFogColor = vec3(0.7, 0.8, 1.0);
 uniform float uFogEnabled = 0.0;
+uniform float uFogEnclosure = 0.0; // see fshader_greedy.glsl
 
 vec3 applyCreatureFog(vec3 color)
 {
     float fog = clamp(uCreatureFogFactor, 0.0, 1.0) * uFogEnabled;
-    return mix(color, uFogColor, fog);
+    float sky = max(smoothstep(0.0, 0.35, uCreatureLight.x), 0.02);
+    return mix(color, uFogColor * mix(1.0, sky, uFogEnclosure), fog);
 }
 
 float creatureLit()

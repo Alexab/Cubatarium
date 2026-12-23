@@ -8,9 +8,11 @@
 #include "Render/Engine/FluidUnderwaterFogLogic.h"
 #include "Render/Engine/HorizonFogColor.h"
 #include "Render/GlIncludes.h"
+#include "Render/Weather/WeatherExposure.h"
 #include "World/Core/World.h"
 #include "World/Environment/WeatherField.h"
 #include "World/Fluids/FluidSurfaceColumnSlice.h"
+#include "World/Lighting/LightUtil.h"
 #include "World/Math/GridMath.h"
 #include "World/Mesh/WorldMeshService.h"
 #include "World/Streaming/OceanCruisePolicy.h"
@@ -401,6 +403,8 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
     ScreenWaterlineNdc = -2.0f;
   }
 
+  UpdateCaveFog(world, eye);
+
   if (camera->IsIsometricProjection())
   {
     // Parallel projection: Minecraft-style XZ horizon fog and NDC waterline
@@ -411,6 +415,58 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
   }
 
   WasUnderwaterFog = camera_submerged;
+}
+
+void UUnderwaterFogPass::UpdateCaveFog(const UWorld &world,
+                                       const glm::vec3 &eye)
+{
+  std::optional<float> goal;
+  const glm::ivec3 cell = WorldPosToBlock(eye);
+  if (CameraInFluid)
+  {
+    // The roof scan reads thousands of blocks under a closed roof: repeat it
+    // for a new cell, and now and then for blocks placed or dug nearby.
+    if (cell != RoofScanCell || ++RoofScanAge >= 30)
+    {
+      RoofScanCell = cell;
+      RoofScanAge = 0;
+      RoofEnclosure =
+          CaveFogState::EnclosureUnderWater(SampleSkyExposure01(world, eye));
+    }
+    goal = RoofEnclosure;
+  }
+  else if (const auto sample =
+               world.GetBlockWorld().SampleSceneLight(cell);
+           sample.IsReady())
+  {
+    goal = CaveFogState::EnclosureFor(UnpackSky(*sample.packed));
+  }
+  const bool settled = CaveFog.Settled;
+  CaveFog.UpdateEnclosure(goal);
+  if (CaveFog.Enclosure <= 0.0f)
+  {
+    return;
+  }
+  const float reach = std::max(FogEnd, 16.0f);
+  const auto topY = [&](const glm::vec2 &xz)
+  {
+    return world.FindHighestSolidY(WorldCoordToBlockIndex(xz.x),
+                                   WorldCoordToBlockIndex(xz.y));
+  };
+  // Each lookup walks a whole column, so a frame refreshes two directions.
+  const int count = settled ? 2 : CaveFogState::Directions;
+  for (int i = 0; i < count; ++i)
+  {
+    const glm::vec2 xz =
+        glm::vec2(eye.x, eye.z) + CaveFog.NextDirection() * reach;
+    // An unloaded column says nothing: use the ground above the camera.
+    auto top = topY(xz);
+    if (!top)
+    {
+      top = topY(glm::vec2(eye.x, eye.z));
+    }
+    CaveFog.SetNextSlope(top ? (*top + 0.5f - eye.y) / reach : 0.0f);
+  }
 }
 
 void UUnderwaterFogPass::ApplyUniforms(
@@ -427,6 +483,7 @@ void UUnderwaterFogPass::ApplyUniforms(
   shader->SetFloat("uFogHorizontal", FogHorizontal);
   shader->SetFloat("uFogDensity", FogDensity);
   shader->SetFloat("uAirFogEnabled", AirFogEnabled);
+  shader->SetFloat("uFogEnclosure", CaveFog.Enclosure);
   // Bisect hook for transparency/water artefact analysis (docs/WORLDGEN_AUDIT).
   static const bool debugDisableUnderwaterFog =
       std::getenv("CUBA_DEBUG_NO_UNDERWATER_FOG") != nullptr;
@@ -489,6 +546,8 @@ void UUnderwaterFogPass::ResetAtmosphericColors(const glm::vec3 &sky_tint,
   SmoothedSkyTint = sky_tint;
   SmoothedFogColor = fog_color;
   TargetFogColor = fog_color;
+  CaveFog = {};
+  RoofScanAge = 30;
 }
 
 } // namespace cutum
