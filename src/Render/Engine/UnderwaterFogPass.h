@@ -2,6 +2,7 @@
 #define UNDERWATERFOGPASS_H
 
 #include "App/Settings/RenderSettings.h"
+#include "Render/Engine/CaveFog.h"
 #include "Render/Engine/FluidSurfaceMap.h"
 #include "Render/Engine/ShaderManager.h"
 #include "World/Math/BlockTypes.h"
@@ -36,6 +37,8 @@ public:
   const glm::vec3 &GetSkyTint() const { return SmoothedSkyTint; }
   const glm::vec3 &GetFogColor() const { return SmoothedFogColor; }
   const glm::vec3 &GetTargetFogColor() const { return TargetFogColor; }
+  /// Distance fog and background of a camera that the sky does not reach.
+  const CaveFogState &GetCaveFog() const { return CaveFog; }
   float GetFogStart() const { return FogStart; }
   float GetFogEnd() const { return FogEnd; }
   float GetFogMinBlend() const { return FogMinBlend; }
@@ -60,6 +63,9 @@ public:
   BlockId GetOverlayBlockId() const { return OverlayBlockId; }
 
 private:
+  void UpdateCaveFog(const UWorld &world, const glm::vec3 &eye);
+
+  CaveFogState CaveFog;
   glm::vec3 SmoothedSkyTint{0.5f, 0.7f, 1.0f};
   glm::vec3 SmoothedFogColor{0.05f, 0.15f, 0.35f};
   glm::vec3 TargetFogColor{0.05f, 0.15f, 0.35f};

@@ -220,6 +220,13 @@ void USkyGradientPass::Draw(
                        render.HorizonFogRadial ? 1.0f : 0.0f);
   sky_shader->SetFloat("uHorizonFogCelestialTint",
                        render.HorizonFogCelestialTint ? 1.0f : 0.0f);
+  const CaveFogState &cave = fog_pass.GetCaveFog();
+  sky_shader->SetFloat("uFogEnclosure", cave.Enclosure);
+  if (const GLint slopes = sky_shader->GetUniformLocation("uCaveHorizonSlope");
+      slopes != -1)
+  {
+    glUniform1fv(slopes, CaveFogState::Directions, cave.Slopes.data());
+  }
   sky_shader->SetFloat("uFogHorizonElevation",
                        fog_pass.GetFogHorizonElevation());
 

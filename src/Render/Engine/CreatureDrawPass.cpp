@@ -1165,6 +1165,7 @@ void UCreatureDrawPass::DrawItemSurface(const ItemDrawRequest &request,
     }
   }
   auto profile = ItemFrameProfile;
+  profile.FogColor *= CaveFogState::ColorScale(light.x, ItemFogEnclosure);
   const auto &env = world.GetEnvironmentState();
   profile.LightIntensity = ItemWorldLightIntensity(
       light, env.DayNightFactor, env.MoonNightFactor,
@@ -1492,7 +1493,8 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
     maxDistBlocks = std::min(maxDistBlocks, creatureFog.End);
     creatureFogEnabled = true;
     ApplyCreatureFogUniforms(render,
-                             engine.GetUnderwaterFogPass().GetFogColor());
+                             engine.GetUnderwaterFogPass().GetFogColor(),
+                             engine.GetUnderwaterFogPass().GetCaveFog().Enclosure);
   }
 
   ++FrameCounter;
@@ -1507,6 +1509,7 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
   ItemFrameProfile.CameraPosition = cameraPos;
   ItemDrawDistance = maxDistBlocks;
   ItemFrameProfile.FogColor = engine.GetUnderwaterFogPass().GetFogColor();
+  ItemFogEnclosure = engine.GetUnderwaterFogPass().GetCaveFog().Enclosure;
   ItemLocalLight = localLight;
   ItemFogEnabled = creatureFogEnabled;
   ItemFogHorizontal = render.DistanceFogHorizontal;
@@ -2010,7 +2013,8 @@ void UCreatureDrawPass::ApplyCreatureLightUniforms(const UWorld &world,
 }
 
 void UCreatureDrawPass::ApplyCreatureFogUniforms(const RenderSettings &render,
-                                                 const glm::vec3 &fogColor)
+                                                 const glm::vec3 &fogColor,
+                                                 float enclosure)
 {
   const float enabled = render.DistanceFog ? 1.0f : 0.0f;
   for (const std::shared_ptr<UShaderProgram> &shader :
@@ -2023,6 +2027,7 @@ void UCreatureDrawPass::ApplyCreatureFogUniforms(const RenderSettings &render,
     shader->Use();
     shader->SetVec3("uFogColor", fogColor);
     shader->SetFloat("uFogEnabled", enabled);
+    shader->SetFloat("uFogEnclosure", enclosure);
     shader->Unuse();
   }
 }

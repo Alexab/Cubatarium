@@ -59,6 +59,8 @@ uniform float uFogEnabled;
 uniform float uFogHorizontal;
 uniform float uFogDensity;
 uniform float uAirFogEnabled;
+// 0 under open sky, 1 when no sky light reaches the camera (CaveFog.h).
+uniform float uFogEnclosure;
 uniform float uUnderwaterFogEnabled;
 uniform float uUnderwaterFogStart;
 uniform float uUnderwaterFogEnd;
@@ -1334,7 +1336,12 @@ void main()
             ? underwater_sky_fog
             : computeDistanceFogFactor(
                   dist, uFogStart, uFogEnd, uFogMinBlend, uFogDensity);
-        FragColor.rgb = mix(FragColor.rgb, uFogColor, fog_factor);
+        // The fog takes its colour from the sky. Seen from inside a cave,
+        // rock that the sky does not reach must fade into the dark instead;
+        // terrain beyond the cave mouth keeps the sky colour.
+        vec3 air_fog_color = uFogColor *
+            mix(1.0, max(smoothstep(0.0, 0.35, sky01), 0.02), uFogEnclosure);
+        FragColor.rgb = mix(FragColor.rgb, air_fog_color, fog_factor);
     }
 #ifdef CUBA_WEST_WET_PACKET
     if (uWestPacketArm != 0 && ivec2(gl_FragCoord.xy) == uWestPacketPixel &&

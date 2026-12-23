@@ -9,6 +9,7 @@
 #include "Creatures/Visual/CreatureRenderStats.h"
 #include "Creatures/Visual/Gltf/CreatureGltfTypes.h"
 #include "Items/ItemSurfaceRenderer.h"
+#include "Render/Engine/CaveFog.h"
 #include "Render/Engine/CreatureLightCache.h"
 #include "Render/Engine/ShaderManager.h"
 #include <glm/glm.hpp>
@@ -86,7 +87,8 @@ private:
                                 float dt, bool localLight);
   void ApplyCreatureLightUniforms(const UWorld &world, bool enabled);
   void ApplyCreatureFogUniforms(const RenderSettings &render,
-                                const glm::vec3 &fogColor);
+                                const glm::vec3 &fogColor,
+                                float enclosure);
 
   struct PendingLabel
   {
@@ -125,6 +127,7 @@ private:
   ItemPresentationProfile ItemFrameProfile;
   float ItemFogStart{0.f}, ItemFogEnd{1.f}, ItemFogDensity{1.f};
   float ItemDrawDistance{0.f};
+  float ItemFogEnclosure{0.0f};
   bool ItemFogEnabled{false}, ItemFogHorizontal{false}, ItemLocalLight{true};
   float ActiveHitFlash01{0.f};
   glm::vec2 ActiveLight{1.0f, 0.0f};

@@ -46,6 +46,7 @@ set(CUBATARIUM_CTEST_UNIT_TARGETS
   packed_quad_parity_test
   seam_absent_neighbor_test
   fog_range_smoother_test
+  cave_fog_test
   gpu_extract_mesher_parity_test
 )
 foreach(_t IN LISTS CUBATARIUM_CTEST_UNIT_TARGETS)

@@ -9,6 +9,11 @@ uniform vec3 uFogColor;
 uniform float uHorizonFogRadial;
 uniform float uHorizonFogCelestialTint;
 uniform float uFogHorizonElevation;
+// Inside a cave the rays that end below the terrain show rock which is not
+// loaded, not sky. The slopes to the terrain top come from CaveFog.h.
+const int kCaveHorizonDirections = 16;
+uniform float uFogEnclosure;
+uniform float uCaveHorizonSlope[kCaveHorizonDirections];
 uniform float uTimeOfDay;
 uniform float uStarVisibility;
 uniform float uCloudCoverage;
@@ -301,6 +306,18 @@ void main()
             : (1.0 - smoothstep(0.0, 0.45, TexCoord.y));
         vec3 fog_col = horizonFogColor(view_dir);
         finalColor = mix(finalColor, fog_col, horizon * uFogHorizonBlend);
+    }
+
+    if (uFogEnclosure > 0.001) {
+        float turn = atan(view_dir.z, view_dir.x) / 6.28318530718;
+        float sector = fract(turn) * float(kCaveHorizonDirections);
+        int first = int(sector) % kCaveHorizonDirections;
+        int second = (first + 1) % kCaveHorizonDirections;
+        float rim = mix(uCaveHorizonSlope[first], uCaveHorizonSlope[second],
+                        fract(sector));
+        float slope = view_dir.y / max(length(view_dir.xz), 0.0001);
+        float open_sky = max(smoothstep(rim - 0.04, rim + 0.04, slope), 0.02);
+        finalColor *= mix(1.0, open_sky, uFogEnclosure);
     }
 
     FragColor = vec4(finalColor, 1.0);
