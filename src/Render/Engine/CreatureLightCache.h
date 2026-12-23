@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <glm/glm.hpp>
 #include <iterator>
+#include <optional>
 #include <unordered_map>
 
 namespace cutum
@@ -73,6 +74,22 @@ public:
       state.Current = target;
       state.Seeded = true;
     }
+  }
+
+  /// Light for a surface drawn without easing (first-person hands and the
+  /// item in them): the sample when there is one, else the last known light.
+  /// Under a streaming backlog the cell around the eye can stay without a
+  /// certified field for seconds; taking that for darkness drew the hands
+  /// black under an open sky.
+  static const glm::vec2 &Hold(State &state,
+                               const std::optional<glm::vec2> &sample)
+  {
+    if (sample)
+    {
+      state.Current = *sample;
+      SetTarget(state, *sample);
+    }
+    return state.Current;
   }
 
   /// Ease toward the target (~0.15 s) so crossing cell borders never pops.
