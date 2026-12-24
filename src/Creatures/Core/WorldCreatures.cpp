@@ -149,6 +149,10 @@ std::optional<glm::vec3> UWorld::FindRefuge(CreatureHabitat habitat,
       {1.f, 0.f},        {-1.f, 0.f},        {0.f, 1.f},
       {0.f, -1.f},       {0.707f, 0.707f},   {-0.707f, 0.707f},
       {0.707f, -0.707f}, {-0.707f, -0.707f}};
+  // A swimmer gets its feet about a block above where they are now; a higher
+  // bank only counts if there is no lower one in reach.
+  constexpr float kClimb = 1.3f;
+  std::optional<glm::vec3> highBank;
   // Rings outwards: the first hit is the nearest.
   for (int ring = 1; ring <= reach; ++ring)
   {
@@ -177,11 +181,18 @@ std::optional<glm::vec3> UWorld::FindRefuge(CreatureHabitat habitat,
       if (!surface->fluid && surface->y > bodyOrigin.y - 2.f &&
           CanCreatureStandAt(*this, stand, sizeBlocks))
       {
-        return stand;
+        if (surface->y <= bodyOrigin.y + kClimb)
+        {
+          return stand;
+        }
+        if (!highBank)
+        {
+          highBank = stand;
+        }
       }
     }
   }
-  return std::nullopt;
+  return highBank;
 }
 
 bool UWorld::IsWithinActivityRange(const glm::vec3 &body_origin) const

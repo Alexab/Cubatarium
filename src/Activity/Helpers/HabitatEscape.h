@@ -1,6 +1,7 @@
 #ifndef HABITAT_ESCAPE_H
 #define HABITAT_ESCAPE_H
 
+#include "Activity/Helpers/ProgressWatch.h"
 #include "Activity/IUCreatureActivitySink.h"
 #include "Activity/IUWorldPerception.h"
 #include <optional>
@@ -13,6 +14,10 @@ struct HabitatEscapeState
   std::optional<glm::vec3> refuge;
   float searchSec{0.f};
   float hopSec{0.f};
+  /// The bank ahead cannot be climbed: along it for a moment.
+  ProgressWatch progress;
+  float sidestepSec{0.f};
+  glm::vec3 sidestepDir{0.f};
 };
 
 /// First concern of any creature: in the wrong element it makes for the

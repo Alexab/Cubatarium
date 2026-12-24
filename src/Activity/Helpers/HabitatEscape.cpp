@@ -86,6 +86,19 @@ bool TryEscapeToHabitat(HabitatEscapeState &state,
     }
     state.hopSec -= dt;
   }
+  state.sidestepSec = std::max(0.f, state.sidestepSec - dt);
+  if (state.sidestepSec <= 0.f && glm::length(dir) > 0.f &&
+      state.progress.Stalled(view.bodyOrigin, dt))
+  {
+    state.sidestepDir = SidestepDirection(dir);
+    state.sidestepSec = std::uniform_real_distribution<float>(1.5f, 3.5f)(
+        ActivitySteeringRng());
+    state.searchSec = 0.f; // from the new place another bank may be nearer
+  }
+  if (state.sidestepSec > 0.f)
+  {
+    dir = state.sidestepDir;
+  }
   intent.moveDirWorld = dir;
   intent.moveSpeed = glm::length(dir) > 0.f ? speed : 0.f;
   intent.suggestedAnim = LocomotionState::Walk;

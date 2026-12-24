@@ -346,6 +346,13 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
       blackboard.fleeProgress.Stalled(view.bodyOrigin, dt))
   {
     blackboard.sidestepDir = SidestepDirection(move_dir);
+    if (!ProbeLocomotionDirectionClear(perception, snapshot.habitat,
+                                       view.bodyOrigin, blackboard.sidestepDir,
+                                       snapshot.boundsSize, self_id))
+    {
+      PickLocomotionDirection(perception, view, snapshot.habitat,
+                              snapshot.boundsSize, blackboard.sidestepDir);
+    }
     blackboard.sidestepSec = std::uniform_real_distribution<float>(1.0f, 2.5f)(
         ActivitySteeringRng());
   }
