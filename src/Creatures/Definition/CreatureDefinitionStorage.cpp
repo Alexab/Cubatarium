@@ -382,6 +382,23 @@ bool UCreatureDefinitionStorage::LoadFile(const std::string &path)
         data.value("locomotion_archetype", "terrestrial_biped"));
     def.habitat = ParseCreatureHabitat(data.value("habitat", "terrestrial"));
     def.behavior.Id = data.value("behavior", def.behavior.Id);
+    if (data.contains("ecology") && data["ecology"].is_object())
+    {
+      const auto &eco = data["ecology"];
+      def.ecology.outOfHabitatSec =
+          std::max(0.f, eco.value("out_of_habitat_sec", 0.f));
+      def.ecology.fireproof = eco.value("fireproof", false);
+      const std::string motion = eco.value("land_motion", "flop");
+      def.ecology.landMotion = motion == "walk"    ? CreatureLandMotion::Walk
+                               : motion == "still" ? CreatureLandMotion::Still
+                                                   : CreatureLandMotion::Flop;
+      def.ecology.altitudeMin =
+          std::max(0.5f, eco.value("altitude_min", def.ecology.altitudeMin));
+      def.ecology.altitudeMax = std::max(
+          def.ecology.altitudeMin,
+          eco.value("altitude_max", def.ecology.altitudeMax));
+      def.ecology.perches = eco.value("perches", def.ecology.perches);
+    }
     if (data.contains("behavior_params") && data["behavior_params"].is_object())
     {
       const auto &bp = data["behavior_params"];

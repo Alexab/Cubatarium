@@ -45,6 +45,10 @@
     "jump_height": 1.0,
     "walk_speed": 1.6
   },
+  "ecology": {
+    "out_of_habitat_sec": 120,
+    "land_motion": "walk"
+  },
   "behavior": "wander",
   "behavior_params": {
     "move_speed": 1.6,

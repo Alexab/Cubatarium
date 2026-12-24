@@ -17,6 +17,7 @@ struct CreatureBehaviorSnapshot
   CreatureBehaviorParams behavior;
   CreatureLocomotionCapabilities locomotion;
   CreatureHabitat habitat{CreatureHabitat::Terrestrial};
+  CreatureEcologyParams ecology;
   glm::vec3 boundsSize{0.6f, 1.8f, 0.6f};
 };
 
@@ -30,6 +31,7 @@ public:
   GetBehaviorSnapshot(CreatureId Id) const = 0;
   virtual void SetIntent(CreatureId Id, const CreatureIntent &intent) = 0;
   virtual const UWorld &GetWorld() const = 0;
+  virtual bool HabitatSurvivalEnabled() const { return true; }
 };
 
 } // namespace cutum

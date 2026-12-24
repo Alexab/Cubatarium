@@ -50,6 +50,7 @@ UWorldCreatureActivitySink::GetCreatureView(CreatureId Id) const
   view.typeId = creature->GetTypeId();
   view.possessed = creature->IsPossessed() || creature->ExternalMotion;
   view.isPlayerCharacter = creature->IsPlayerCharacter();
+  view.onGround = creature->GetLocomotion().IsOnGround();
   if (const CreatureDefinition *def =
           World.GetCreatureDefinition(creature->GetTypeId()))
   {
@@ -93,6 +94,7 @@ UWorldCreatureActivitySink::GetBehaviorSnapshot(CreatureId Id) const
   snapshot.behavior = def->behavior;
   snapshot.locomotion = def->locomotion;
   snapshot.habitat = def->habitat;
+  snapshot.ecology = def->ecology;
   snapshot.boundsSize = creature->GetBounds().profile.restSizeBlocks;
   const float perceptionMul = 0.5f + static_cast<float>(perception) / 20.f;
   snapshot.behavior.aggroRadius *= perceptionMul;
@@ -108,6 +110,11 @@ UWorldCreatureActivitySink::GetBehaviorSnapshot(CreatureId Id) const
   entry.defsRevision = revision;
   entry.snapshot = snapshot;
   return snapshot;
+}
+
+bool UWorldCreatureActivitySink::HabitatSurvivalEnabled() const
+{
+  return World.IsCreatureHabitatSurvivalEnabled();
 }
 
 void UWorldCreatureActivitySink::SetIntent(CreatureId Id,

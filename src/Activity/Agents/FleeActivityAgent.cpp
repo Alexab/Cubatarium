@@ -40,6 +40,15 @@ void UFleeActivityAgent::TickIds(const Ids &ids, IUWorldPerception &perception,
       continue;
     }
     UCreatureActivityBlackboard &blackboard = State[Id];
+    if (sink.HabitatSurvivalEnabled())
+    {
+      const auto snapshot = sink.GetBehaviorSnapshot(Id);
+      if (snapshot && TryEscapeToHabitat(blackboard.escape, *view, *snapshot,
+                                         perception, sink, dt))
+      {
+        continue;
+      }
+    }
     Brain->Tick(blackboard, Id, perception, sink, dt);
     // Nothing to run from: graze instead of standing at the spawn point.
     if (blackboard.state != CreatureFsmState::Flee)

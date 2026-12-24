@@ -6,6 +6,7 @@
 #include "Creatures/Visual/CreatureAppearance.h"
 #include "Render/Camera/Camera.h"
 #include "World/Core/World.h"
+#include "Creatures/Environment/CreatureTraverseQueries.h"
 #include "World/Items/WorldItemSystem.h"
 #include "World/Math/GridMath.h"
 #include "World/Streaming/WorldStreaming.h"
@@ -96,6 +97,91 @@ bool UWorld::HabitatAllowsMovementAt(CreatureHabitat habitat,
                                      const glm::vec3 &sizeBlocks) const
 {
   return cutum::HabitatAllowsMovementAt(*this, habitat, bodyOrigin, sizeBlocks);
+}
+
+bool UWorld::BlocksClearAt(const glm::vec3 &bodyOrigin,
+                           const glm::vec3 &sizeBlocks) const
+{
+  return AreBlocksClearAt(*this, bodyOrigin, sizeBlocks);
+}
+
+std::optional<CreatureSurfaceBelow>
+UWorld::SurfaceBelow(const glm::vec3 &position) const
+{
+  constexpr int kDepth = 48;
+  const UBlockRegistry &registry = GetBlockRegistry();
+  glm::ivec3 cell = WorldPosToBlock(position);
+  for (int n = 0; n < kDepth; ++n, --cell.y)
+  {
+    const BlockId id = GetBlockWorld().GetBlock(cell);
+    if (id == BLOCK_AIR)
+    {
+      continue;
+    }
+    if (registry.IsLiquid(id))
+    {
+      return CreatureSurfaceBelow{BlockTopY(cell.y), true};
+    }
+    if (registry.BlocksMovement(id))
+    {
+      return CreatureSurfaceBelow{BlockTopY(cell.y), false};
+    }
+  }
+  return std::nullopt;
+}
+
+CreatureSurroundings
+UWorld::SampleSurroundings(const glm::vec3 &bodyOrigin,
+                           const glm::vec3 &sizeBlocks) const
+{
+  const EnvironmentSample env =
+      ProbeEnvironmentAtMemoized(*this, bodyOrigin, sizeBlocks);
+  return {env.inWater, env.headInWater, env.inLava, env.onSolidGround};
+}
+
+std::optional<glm::vec3> UWorld::FindRefuge(CreatureHabitat habitat,
+                                            const glm::vec3 &bodyOrigin,
+                                            const glm::vec3 &sizeBlocks) const
+{
+  const bool land = habitat == CreatureHabitat::Terrestrial;
+  const int reach = land ? 16 : 6;
+  static const glm::vec2 kRays[] = {
+      {1.f, 0.f},        {-1.f, 0.f},        {0.f, 1.f},
+      {0.f, -1.f},       {0.707f, 0.707f},   {-0.707f, 0.707f},
+      {0.707f, -0.707f}, {-0.707f, -0.707f}};
+  // Rings outwards: the first hit is the nearest.
+  for (int ring = 1; ring <= reach; ++ring)
+  {
+    for (const glm::vec2 &ray : kRays)
+    {
+      const glm::vec3 at =
+          bodyOrigin + glm::vec3(ray.x * ring, land ? 2.f : 0.5f, ray.y * ring);
+      const auto surface = SurfaceBelow(at);
+      if (!surface)
+      {
+        continue;
+      }
+      if (!land)
+      {
+        const auto kind = habitat == CreatureHabitat::Lava;
+        const CreatureSurroundings there = SampleSurroundings(
+            glm::vec3(at.x, surface->y - 0.6f, at.z), glm::vec3(0.4f));
+        if (surface->fluid && (kind ? there.inLava : there.inWater) &&
+            surface->y > bodyOrigin.y - 4.f)
+        {
+          return glm::vec3(at.x, surface->y, at.z);
+        }
+        continue;
+      }
+      const glm::vec3 stand(at.x, surface->y, at.z);
+      if (!surface->fluid && surface->y > bodyOrigin.y - 2.f &&
+          CanCreatureStandAt(*this, stand, sizeBlocks))
+      {
+        return stand;
+      }
+    }
+  }
+  return std::nullopt;
 }
 
 bool UWorld::IsWithinActivityRange(const glm::vec3 &body_origin) const

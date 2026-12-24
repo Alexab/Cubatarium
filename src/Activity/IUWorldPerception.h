@@ -36,6 +36,29 @@ public:
                                        const glm::vec3 &bodyOrigin,
                                        const glm::vec3 &sizeBlocks) const = 0;
   virtual bool IsWithinActivityRange(const glm::vec3 &body_origin) const = 0;
+  /// Queries below have open-world defaults, so a test double implements only
+  /// what it is about.
+  virtual bool BlocksClearAt(const glm::vec3 &, const glm::vec3 &) const
+  {
+    return true;
+  }
+  virtual std::optional<CreatureSurfaceBelow>
+  SurfaceBelow(const glm::vec3 &) const
+  {
+    return std::nullopt;
+  }
+  virtual CreatureSurroundings SampleSurroundings(const glm::vec3 &,
+                                                  const glm::vec3 &) const
+  {
+    return {};
+  }
+  /// Nearest place of the habitat a creature outside it could reach.
+  virtual std::optional<glm::vec3> FindRefuge(CreatureHabitat,
+                                              const glm::vec3 &,
+                                              const glm::vec3 &) const
+  {
+    return std::nullopt;
+  }
 };
 
 } // namespace cutum

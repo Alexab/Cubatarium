@@ -127,6 +127,39 @@ void UWanderActivityAgent::TickCreature(CreatureId Id,
                                  snapshot->behavior.wanderIntervalMax,
                                  st.intervalMin, st.intervalMax);
 
+    if (snapshot->habitat == CreatureHabitat::Aerial &&
+        sink.HabitatSurvivalEnabled())
+    {
+      const auto player = perception.QueryControlledCreatureInfo();
+      const FlightOrder order = FlightPlanner::Step(
+          st.flight, perception, view->bodyOrigin, snapshot->boundsSize,
+          snapshot->ecology, view->onGround,
+          player ? std::optional<glm::vec3>(player->bodyOrigin) : std::nullopt,
+          ActivitySteeringRng(), dt);
+      CreatureIntent fly;
+      fly.clearOnApply = false;
+      fly.land = order.land;
+      if (!order.land)
+      {
+        fly.moveDirWorld = BlendLocomotionDirection(
+            order.dir,
+            ComputeSeparationDirection(
+                view->bodyOrigin, snapshot->boundsSize,
+                perception.QueryCreatureNeighborsInRadius(
+                    view->bodyOrigin,
+                    SeparationQueryRadius(snapshot->boundsSize), view->Id),
+                std::max(snapshot->boundsSize.x, snapshot->boundsSize.z) *
+                    0.85f),
+            0.3f);
+        fly.moveSpeed = std::max(snapshot->locomotion.flySpeed,
+                                 snapshot->locomotion.walkSpeed) *
+                        order.speedScale;
+        fly.suggestedAnim = LocomotionState::Fly;
+      }
+      sink.SetIntent(Id, fly);
+      return;
+    }
+
     const bool volume_blocked = !perception.CreaturesClearAt(
         view->bodyOrigin, snapshot->boundsSize, view->Id);
     if (st.forceRepick || volume_blocked)
@@ -210,8 +243,15 @@ void UWanderActivityAgent::TickCreature(CreatureId Id,
         view->bodyOrigin, snapshot->boundsSize, neighbors, min_sep);
     glm::vec3 move_dir =
         BlendLocomotionDirection(st.direction, separation, kSeparationWeight);
+    // Swimmers look a body length ahead: they used to notice the shore with
+    // the nose already on it.
+    const float feeler =
+        snapshot->habitat == CreatureHabitat::Aquatic
+            ? std::max({0.85f, snapshot->boundsSize.x, snapshot->boundsSize.z})
+            : 0.85f;
     move_dir = ApplyWallFeelers(perception, snapshot->habitat, view->bodyOrigin,
-                                move_dir, snapshot->boundsSize, view->Id);
+                                move_dir, snapshot->boundsSize, view->Id,
+                                feeler);
 
     CreatureIntent intent;
     intent.moveDirWorld = move_dir;

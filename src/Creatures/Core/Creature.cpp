@@ -316,8 +316,10 @@ void UCreature::ExecuteIntent(UWorld &world, float dt)
   const CreatureDefinition *def = world.GetCreatureDefinition(TypeId);
   const CreatureHabitat habitat =
       def ? def->habitat : CreatureHabitat::Terrestrial;
-  const bool airMobility = habitat == CreatureHabitat::Aerial ||
-                           Locomotion.GetMode() == CreatureMovementMode::Flying;
+  const bool perching = habitat == CreatureHabitat::Aerial && Intent.land;
+  const bool airMobility =
+      !perching && (habitat == CreatureHabitat::Aerial ||
+                    Locomotion.GetMode() == CreatureMovementMode::Flying);
 
   // Cheap idle path: skip motor/habitat when grounded with zero wish.
   if (TryIdleIntentFastPath(world, dt, bodyOriginBefore, habitat, airMobility))
@@ -337,8 +339,11 @@ void UCreature::ExecuteIntent(UWorld &world, float dt)
   // and, unable to climb the bank from there, never come back out. The
   // controller jumps (or boosts a swimmer out) only on a press, so on the
   // bottom and at the bank the key is re-pressed every other frame.
+  // A land animal in water does the same: it used to walk the bottom.
   bool amphibiousSwimUp = false;
-  if (habitat == CreatureHabitat::Amphibious)
+  if (habitat == CreatureHabitat::Amphibious ||
+      (habitat == CreatureHabitat::Terrestrial && LocomotionFacts.inFluid &&
+       world.IsCreatureHabitatSurvivalEnabled()))
   {
     const bool headUnder = world.IsCameraInsideFluid(GetLocomotionEye());
     const bool bankBlocked = LocomotionFacts.inFluid && speed > 0.1f &&
@@ -351,6 +356,12 @@ void UCreature::ExecuteIntent(UWorld &world, float dt)
   }
   SwimUpHeldLastFrame = amphibiousSwimUp;
   verticalInput.jumpHeld = Intent.wantJump || amphibiousSwimUp;
+
+  if (Intent.hopHeight > 0.0f && Locomotion.IsOnGround())
+  {
+    Locomotion.Hop(Intent.hopHeight);
+    Intent.hopHeight = 0.0f;
+  }
 
   glm::vec3 eye = GetLocomotionEye();
   const UCreatureLocomotionController locomotionBefore = Locomotion;
@@ -378,7 +389,8 @@ bool UCreature::TryIdleIntentFastPath(UWorld &world, float dt,
                                       CreatureHabitat habitat, bool airMobility)
 {
   const bool idle_intent = glm::length(Intent.moveDirWorld) < 1e-4f &&
-                           Intent.moveSpeed < 1e-4f && !Intent.wantJump;
+                           Intent.moveSpeed < 1e-4f && !Intent.wantJump &&
+                           Intent.hopHeight <= 0.0f;
   if (!idle_intent || !Locomotion.IsOnGround() || airMobility ||
       habitat == CreatureHabitat::Aquatic || habitat == CreatureHabitat::Lava ||
       LocomotionFacts.inFluid)
@@ -415,13 +427,14 @@ bool UCreature::TryIdleIntentFastPath(UWorld &world, float dt,
 void UCreature::UpdateMovementModeForHabitat(CreatureHabitat habitat,
                                              bool airMobility)
 {
-  if (habitat == CreatureHabitat::Aerial ||
+  const bool perching = habitat == CreatureHabitat::Aerial && Intent.land;
+  if ((habitat == CreatureHabitat::Aerial && !perching) ||
       (Locomotion.GetCapabilities().canFly && airMobility))
   {
     Locomotion.SetMode(CreatureMovementMode::Flying);
   }
   else if (Locomotion.GetMode() == CreatureMovementMode::Flying &&
-           habitat != CreatureHabitat::Aerial)
+           (habitat != CreatureHabitat::Aerial || perching))
   {
     Locomotion.SetMode(CreatureMovementMode::Walking);
   }

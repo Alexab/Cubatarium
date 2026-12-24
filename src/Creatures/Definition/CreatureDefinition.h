@@ -53,6 +53,7 @@ struct CreatureDefinition
       LocomotionArchetype::TerrestrialBiped};
   CreatureHabitat habitat{CreatureHabitat::Terrestrial};
   CreatureBehaviorParams behavior;
+  CreatureEcologyParams ecology;
   CreatureVisualSpec visual;
   CreatureStatsSpec stats;
   /// Optional inventory grants to the killer on fatal influence damage.

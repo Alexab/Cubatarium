@@ -3,6 +3,7 @@
 
 #include "Activity/CreatureActivityTypes.h"
 #include "Activity/Helpers/CreatureActivityNavigation.h"
+#include "Activity/Helpers/HabitatEscape.h"
 #include <glm/glm.hpp>
 
 namespace cutum
@@ -27,6 +28,7 @@ struct UCreatureActivityBlackboard
   /// Bot-only: current wander direction between repicks.
   glm::vec3 wanderDir{0.0f};
   CreatureNavigationState navigation;
+  HabitatEscapeState escape;
 };
 
 } // namespace cutum

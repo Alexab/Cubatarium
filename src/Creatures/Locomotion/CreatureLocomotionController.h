@@ -66,6 +66,12 @@ public:
   /// External ground-invalidation hook: the caller verified the support
   /// vanished (e.g. blocks dug out under an idle body) — drop the grounded
   /// state so the next motor step re-engages gravity.
+  /// Thrown up from the ground, whatever the species can do.
+  void Hop(float heightBlocks)
+  {
+    BreakGroundSupport();
+    VerticalVelocity = JumpSpeedFromHeight(heightBlocks, kGravityMagnitude);
+  }
   void BreakGroundSupport()
   {
     OnGround = false;

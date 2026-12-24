@@ -30,6 +30,7 @@ set(SOURCES
     src/Creatures/Core/CreatureInventory.cpp
     src/Creatures/Stats/CreatureStatsDefaults.cpp
     src/Creatures/Stats/CreatureStatsJson.cpp
+    src/Creatures/Stats/CreatureExposureSystem.cpp
     src/Creatures/Stats/CreatureVitalsSystem.cpp
     src/Creatures/Combat/CreatureCombat.cpp
     src/Items/ItemDefinitionStorage.cpp
@@ -62,6 +63,8 @@ set(SOURCES
     src/Activity/Agents/WanderActivityAgent.cpp
     src/Activity/Helpers/CreatureActivitySteering.cpp
     src/Activity/Helpers/CreatureActivityNavigation.cpp
+    src/Activity/Helpers/FlightPlanner.cpp
+    src/Activity/Helpers/HabitatEscape.cpp
     src/Activity/Agents/FleeActivityAgent.cpp
     src/Activity/Agents/MeleeAttackActivityAgent.cpp
     src/Activity/Agents/BotPlayerActivityAgent.cpp

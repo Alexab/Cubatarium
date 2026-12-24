@@ -135,6 +135,27 @@ struct CreatureBehaviorParams
   float attackCooldown{1.5f};
 };
 
+/// What an aquatic creature does on dry land.
+enum class CreatureLandMotion : uint8_t
+{
+  Flop,
+  Still,
+  Walk
+};
+
+/// The `ecology` block of creature.json; the loader fills habitat defaults.
+struct CreatureEcologyParams
+{
+  /// Seconds a creature lasts outside its element; 0: the habitat's default.
+  float outOfHabitatSec{0.f};
+  bool fireproof{false};
+  CreatureLandMotion landMotion{CreatureLandMotion::Flop};
+  /// Flyers: band above the ground, and whether they sit down to rest.
+  float altitudeMin{4.f};
+  float altitudeMax{14.f};
+  bool perches{true};
+};
+
 inline bool HasCreatureTag(const std::vector<std::string> &tags,
                              const char *tag)
 {

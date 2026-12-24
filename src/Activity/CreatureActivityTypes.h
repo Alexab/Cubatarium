@@ -25,7 +25,23 @@ struct CreatureActivityView
   std::string typeId;
   std::string behaviorId;
   bool possessed{false};
+  bool onGround{false};
   bool isPlayerCharacter{false};
+};
+
+struct CreatureSurroundings
+{
+  bool inWater{false};
+  bool headInWater{false};
+  bool inLava{false};
+  bool onGround{false};
+};
+
+/// Top of the first solid block or fluid below a point.
+struct CreatureSurfaceBelow
+{
+  float y{0.f};
+  bool fluid{false};
 };
 
 struct CreatureNeighborView

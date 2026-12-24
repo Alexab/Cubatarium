@@ -26,6 +26,7 @@
 #include "Creatures/Player/PlayerCapsule.h"
 #include "Creatures/Player/User.h"
 #include "Creatures/Spawning/NaturalSpawnRules.h"
+#include "Creatures/Stats/CreatureExposureSystem.h"
 #include "Creatures/Stats/CreatureVitalsSystem.h"
 #include "Creatures/Visual/CreaturePartMeshData.h"
 #include "Navigation/NavigationPathBudget.h"
@@ -1350,6 +1351,10 @@ void UWorld::TickSurvivalSystems(float dt)
   PhysicsTelemetryData.VitalsTickMs =
       std::chrono::duration<double, std::milli>(clock_t::now() - t_vitals)
           .count();
+  if (CreatureHabitatSurvivalEnabled)
+  {
+    CreatureExposureSystem::Tick(*this, dt);
+  }
   const auto t_status = clock_t::now();
   StatusEffectSystem::Tick(*this, GetGameMode(), dt);
   PhysicsTelemetryData.StatusEffectsTickMs =
