@@ -1551,6 +1551,26 @@ void TickFlightCreatureBehavior(const std::shared_ptr<UWorld> &world,
                             qaBehaviorLog);
     TickFlightCreatureLifecycleProbes(world, ingame_frames_seen,
                                       qaBehaviorFrame, qaBehaviorLog);
+    // Save QA (CUBA_FLIGHT_QA_SAVE_AT=<sec>): write creatures.json of the
+    // running world the way the game does; a later run loads it.
+    if (const char *saveAt = std::getenv("CUBA_FLIGHT_QA_SAVE_AT");
+        saveAt != nullptr && qaBehaviorSpawned)
+    {
+      static const auto since = std::chrono::steady_clock::now();
+      static bool saved = false;
+      if (!saved &&
+          std::chrono::duration<float>(std::chrono::steady_clock::now() - since)
+                  .count() >= std::strtof(saveAt, nullptr))
+      {
+        saved = true;
+        world->SaveCreatures(world->GetWorldFolderPath() + "/creatures.json");
+        qaBehaviorLog << "saved groups="
+                      << world->GetCreatureGroups().GroupCount()
+                      << " companions="
+                      << world->GetCreatureGroups().CompanionCount()
+                      << std::endl;
+      }
+    }
     // Fright QA (CUBA_FLIGHT_QA_SCARE=<sec>): one point of damage from the
     // player to the first QA creature; its group should run with it.
     if (const char *scare = std::getenv("CUBA_FLIGHT_QA_SCARE");
