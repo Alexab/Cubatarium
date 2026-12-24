@@ -20,6 +20,8 @@ public:
   void SetIntent(CreatureId Id, const CreatureIntent &intent) override;
   const UWorld &GetWorld() const override { return World; }
   bool HabitatSurvivalEnabled() const override;
+  UCreatureGroupRegistry *Groups() override;
+  std::optional<glm::vec3> LeaderOrigin(CreatureId Id) const override;
 
 private:
   UWorld &World;

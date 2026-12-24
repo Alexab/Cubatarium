@@ -255,6 +255,7 @@ private:
   float ActivityTickHz{20.0f};
   bool CreatureSchedulerEnabled{true};
   bool CreatureHabitatSurvivalEnabled{true};
+  bool CreatureGroupsEnabled{true};
   bool CreatureMovementDiagEnabled{false};
   float DefaultTimeOfDay{0.35f};
   float DefaultDayLengthMinutes{10.0f};

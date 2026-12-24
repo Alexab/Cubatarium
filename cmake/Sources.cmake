@@ -62,6 +62,8 @@ set(SOURCES
     src/Activity/CreatureActivityRegistry.cpp
     src/Activity/Agents/WanderActivityAgent.cpp
     src/Activity/Helpers/CreatureActivitySteering.cpp
+    src/Activity/Groups/CreatureGroupRegistry.cpp
+    src/Activity/Groups/GroupMembership.cpp
     src/Activity/Helpers/CreatureActivityNavigation.cpp
     src/Activity/Helpers/FlightPlanner.cpp
     src/Activity/Helpers/HabitatEscape.cpp

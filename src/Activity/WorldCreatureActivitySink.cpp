@@ -1,4 +1,5 @@
 #include "Activity/WorldCreatureActivitySink.h"
+#include "Activity/Groups/CreatureGroupRegistry.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Definition/CreatureDefinition.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
@@ -112,6 +113,22 @@ UWorldCreatureActivitySink::GetBehaviorSnapshot(CreatureId Id) const
   return snapshot;
 }
 
+UCreatureGroupRegistry *UWorldCreatureActivitySink::Groups()
+{
+  return World.IsCreatureGroupsEnabled() ? &World.GetCreatureGroups() : nullptr;
+}
+
+std::optional<glm::vec3>
+UWorldCreatureActivitySink::LeaderOrigin(CreatureId Id) const
+{
+  const UCreature *creature = World.GetCreature(Id);
+  if (!creature || creature->ExternalMotion || creature->IsPossessed())
+  {
+    return std::nullopt;
+  }
+  return creature->GetBodyOrigin();
+}
+
 bool UWorldCreatureActivitySink::HabitatSurvivalEnabled() const
 {
   return World.IsCreatureHabitatSurvivalEnabled();
@@ -123,6 +140,12 @@ void UWorldCreatureActivitySink::SetIntent(CreatureId Id,
   if (UCreature *creature = World.GetCreature(Id))
   {
     creature->SetIntent(intent);
+    if (UCreatureGroupRegistry *groups = Groups())
+    {
+      // Every order of a leader passes here, whichever brain gave it.
+      groups->PublishCourse(Id, {intent.moveDirWorld, intent.moveSpeed > 0.f,
+                                 intent.land});
+    }
   }
 }
 

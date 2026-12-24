@@ -39,14 +39,15 @@ void UMeleeAttackActivityAgent::TickIds(const Ids &ids, IUWorldPerception &perce
       continue;
     }
     UCreatureActivityBlackboard &blackboard = State[Id];
-    if (sink.HabitatSurvivalEnabled())
+    if (const auto snapshot = sink.GetBehaviorSnapshot(Id))
     {
-      const auto snapshot = sink.GetBehaviorSnapshot(Id);
-      if (snapshot && TryEscapeToHabitat(blackboard.escape, *view, *snapshot,
-                                         perception, sink, dt))
+      if (sink.HabitatSurvivalEnabled() &&
+          TryEscapeToHabitat(blackboard.escape, *view, *snapshot, perception,
+                             sink, dt))
       {
         continue;
       }
+      MaintainGroup(blackboard.group, *view, *snapshot, perception, sink, dt);
     }
     Brain->Tick(blackboard, Id, perception, sink, dt);
     // Nothing to hunt (no target in aggro range, Creative/Peaceful, no prey):

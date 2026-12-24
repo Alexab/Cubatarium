@@ -61,7 +61,8 @@ FlightOrder FlightPlanner::Step(FlightState &state,
                                 const CreatureEcologyParams &ecology,
                                 bool onGround,
                                 const std::optional<glm::vec3> &player,
-                                std::mt19937 &rng, float dt)
+                                std::mt19937 &rng, float dt,
+                                const std::optional<GroupLead> &lead)
 {
   FlightOrder order;
   if (!state.started)
@@ -79,6 +80,14 @@ FlightOrder FlightPlanner::Step(FlightState &state,
         player && glm::distance(*player, pos) < kStartleBlocks;
     // Landing takes a moment; after that no ground means the block is gone.
     state.stillSec = onGround ? 0.f : state.stillSec + dt;
+    if (lead && lead->perched)
+    {
+      state.phaseSec = std::max(state.phaseSec, 0.5f);
+    }
+    else if (lead && state.phaseSec > 1.5f)
+    {
+      state.phaseSec = Roll(rng, 0.2f, 1.5f); // the leader is up: after it
+    }
     if (startled || state.phaseSec <= 0.f || state.stillSec > 0.6f)
     {
       const float away =
@@ -88,6 +97,7 @@ FlightOrder FlightPlanner::Step(FlightState &state,
       state.yaw = state.wantedYaw;
       state.lastPos = pos;
       order.dir = glm::normalize(Heading(state.yaw) + glm::vec3(0.f, 1.2f, 0.f));
+      order.startled = startled;
       return order;
     }
     state.lastPos = pos;
@@ -142,6 +152,25 @@ FlightOrder FlightPlanner::Step(FlightState &state,
     state.altitude = Roll(rng, ecology.altitudeMin, ecology.altitudeMax);
   }
 
+  if (lead)
+  {
+    const GroupSteer steer =
+        GroupSteering::School(pos, Heading(state.yaw), *lead, size);
+    if (std::hypot(steer.dir.x, steer.dir.z) > 1e-3f)
+    {
+      state.wantedYaw = std::atan2(steer.dir.z, steer.dir.x);
+    }
+    order.speedScale = steer.speedScale;
+    if (!lead->perched)
+    {
+      state.phaseSec = std::max(state.phaseSec, 1.f); // rests with the leader
+    }
+    else if (state.phaseSec > 1.f)
+    {
+      state.phaseSec = Roll(rng, 0.f, 1.f);
+    }
+  }
+
   const glm::vec3 ahead = Heading(state.yaw);
   const auto below = perception.SurfaceBelow(pos);
   const auto belowAhead =
@@ -150,6 +179,13 @@ FlightOrder FlightPlanner::Step(FlightState &state,
   if (ecology.perches && state.phaseSec <= 0.f)
   {
     state.perch = pos + ahead * Roll(rng, 4.f, 9.f);
+    if (lead)
+    {
+      // Beside the leader; from above, so its own height does not hide a spot.
+      const float side = Roll(rng, -kPi, kPi);
+      const float gap = Roll(rng, 1.5f, 3.5f) + size.x;
+      state.perch = lead->pos + Heading(side) * gap + glm::vec3(0.f, 2.f, 0.f);
+    }
     const auto spot = perception.SurfaceBelow(state.perch);
     // Never on water, and not from a height it would take ages to come down.
     if (spot && !spot->fluid && spot->y < pos.y &&
@@ -173,7 +209,12 @@ FlightOrder FlightPlanner::Step(FlightState &state,
   {
     const float surface = std::max(below ? below->y : -1e6f,
                                    belowAhead ? belowAhead->y : -1e6f);
-    climb = std::clamp((surface + state.altitude - pos.y) / 4.f, -0.5f, 0.8f);
+    float height = surface + state.altitude;
+    if (lead && !lead->perched)
+    {
+      height = std::max(surface + ecology.altitudeMin, lead->pos.y);
+    }
+    climb = std::clamp((height - pos.y) / 4.f, -0.5f, 0.8f);
   }
 
   // Bend around blocks; the smallest turn that is free wins. If the wanted

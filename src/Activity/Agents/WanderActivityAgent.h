@@ -30,6 +30,10 @@ struct WanderAgentState
   float intervalMax{4.0f};
   bool forceRepick{false};
   FlightState flight;
+  /// Walking back to the herd; hysteresis of GroupSteering::Herd.
+  bool followingHerd{false};
+  /// The way to the leader is blocked: roam for a moment, then try again.
+  float detourSec{0.0f};
 };
 
 class UWanderActivityAgent : public IUCreatureActivityAgent

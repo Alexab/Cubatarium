@@ -1,6 +1,7 @@
 #ifndef FLIGHT_PLANNER_H
 #define FLIGHT_PLANNER_H
 
+#include "Activity/Groups/GroupSteering.h"
 #include "Activity/IUWorldPerception.h"
 #include "Creatures/Core/CreatureCatalogTypes.h"
 #include <glm/glm.hpp>
@@ -40,11 +41,15 @@ struct FlightOrder
   float speedScale{1.f};
   /// Give up flying: gravity puts the body on the ground below.
   bool land{false};
+  /// Sent up by the player: worth telling the flock.
+  bool startled{false};
 };
 
 /// Undirected flight: legs at a height band over the ground, smooth turns,
 /// blocks seen ahead, and for birds a rest on the ground or a tree now and
 /// then. A flyer that is neither perched nor moving gets a new course.
+/// With a leader it keeps the leader's course and height, and sits down and
+/// takes off when the leader does.
 struct FlightPlanner
 {
   static constexpr float kTurnRadPerSec = 2.4f;
@@ -56,7 +61,8 @@ struct FlightPlanner
                           const glm::vec3 &pos, const glm::vec3 &size,
                           const CreatureEcologyParams &ecology, bool onGround,
                           const std::optional<glm::vec3> &player,
-                          std::mt19937 &rng, float dt);
+                          std::mt19937 &rng, float dt,
+                          const std::optional<GroupLead> &lead = std::nullopt);
 };
 
 } // namespace cutum

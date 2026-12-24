@@ -11,7 +11,7 @@
     "natural_spawnable": true,
     "spawn_weight": 1.2,
     "spawn_group_min": 2,
-    "spawn_group_max": 4,
+    "spawn_group_max": 3,
     "spawn_biomes": [
       "plains",
       "forest",
@@ -47,6 +47,9 @@
     "can_jump": true,
     "jump_height": 1.0,
     "walk_speed": 2.5
+  },
+  "ecology": {
+    "group_max": 5
   },
   "behavior": "wander",
   "behavior_params": {

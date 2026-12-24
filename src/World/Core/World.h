@@ -1803,6 +1803,18 @@ public:
     return CreatureHabitatSurvivalEnabled;
   }
   bool CreatureHabitatSurvivalEnabled{true};
+  /// `gameplay.creature_groups`: herds, schools, flocks and packs.
+  void SetCreatureGroupsEnabled(bool enabled) { CreatureGroupsEnabled = enabled; }
+  bool IsCreatureGroupsEnabled() const { return CreatureGroupsEnabled; }
+  UCreatureGroupRegistry &GetCreatureGroups()
+  {
+    return Environment.GetCreatureGroups();
+  }
+  const UCreatureGroupRegistry &GetCreatureGroups() const
+  {
+    return Environment.GetCreatureGroups();
+  }
+  bool CreatureGroupsEnabled{true};
   bool CreatureSchedulerEnabled{true};
 
   static bool HasPersistedTerrainOnDisk(const std::string &world_folder_path);

@@ -409,6 +409,21 @@ int main()
                storage.Get("owl")->ecology.perches &&
                !storage.Get("bee")->ecology.perches,
            "fire spirits do not burn; owls sit down, bees do not");
+    for (const std::string &id : storage.ListAllIds())
+    {
+      const CreatureDefinition *def = storage.Get(id);
+      const bool hunts = def->behavior.Id == "melee_attack";
+      Expect(def->ecology.groupMax == 1 ||
+                 def->ecology.groupMax >= def->catalog.spawnGroupMax,
+             "a whole spawn group fits into one herd");
+      Expect(!hunts || id == "wolf" || def->ecology.groupMax == 1,
+             "of the attackers only wolves hunt in packs");
+    }
+    Expect(storage.Get("trout")->ecology.groupMax >= 8 &&
+               storage.Get("sheep")->ecology.groupMax > 1 &&
+               storage.Get("shark")->ecology.groupMax == 1 &&
+               storage.Get("shark")->catalog.spawnGroupMax == 1,
+           "trout school, sheep herd, sharks swim alone");
   }
 
   std::cout << "creature_stats_test: OK" << std::endl;

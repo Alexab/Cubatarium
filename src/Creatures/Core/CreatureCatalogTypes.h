@@ -154,6 +154,8 @@ struct CreatureEcologyParams
   float altitudeMin{4.f};
   float altitudeMax{14.f};
   bool perches{true};
+  /// Largest herd, school, flock or pack; 1: lives alone.
+  int groupMax{1};
 };
 
 inline bool HasCreatureTag(const std::vector<std::string> &tags,

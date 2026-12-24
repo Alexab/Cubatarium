@@ -2,6 +2,7 @@
 #define CREATUREACTIVITYBLACKBOARD_H
 
 #include "Activity/CreatureActivityTypes.h"
+#include "Activity/Groups/GroupMembership.h"
 #include "Activity/Helpers/CreatureActivityNavigation.h"
 #include "Activity/Helpers/HabitatEscape.h"
 #include <glm/glm.hpp>
@@ -29,6 +30,7 @@ struct UCreatureActivityBlackboard
   glm::vec3 wanderDir{0.0f};
   CreatureNavigationState navigation;
   HabitatEscapeState escape;
+  GroupMemberState group;
 };
 
 } // namespace cutum

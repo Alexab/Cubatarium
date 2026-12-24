@@ -1377,7 +1377,13 @@ void RecordFlightCreatureMotion(const UWorld &world, bool spawned,
       << " brainFrames=" << brainFrames << " brains=" << brainsTicked
       << " creatures=" << telemetry.CreaturesTotal
       << " creatureMs=" << creatureMs << " brainMs=" << brainMs
-      << " brainMsMax=" << brainMsMax << '\n';
+      << " brainMsMax=" << brainMsMax
+      << " groups=" << world.GetCreatureGroups().GroupCount()
+      << " companions=" << world.GetCreatureGroups().CompanionCount();
+  int hunting = 0;
+  world.ForEachCreature([&](const UCreature &creature)
+                        { hunting += creature.GetIntent().hunting ? 1 : 0; });
+  log << " hunting=" << hunting << '\n';
   world.ForEachCreature(
       [&](const UCreature &creature)
       {
@@ -1545,6 +1551,38 @@ void TickFlightCreatureBehavior(const std::shared_ptr<UWorld> &world,
                             qaBehaviorLog);
     TickFlightCreatureLifecycleProbes(world, ingame_frames_seen,
                                       qaBehaviorFrame, qaBehaviorLog);
+    // Fright QA (CUBA_FLIGHT_QA_SCARE=<sec>): one point of damage from the
+    // player to the first QA creature; its group should run with it.
+    if (const char *scare = std::getenv("CUBA_FLIGHT_QA_SCARE");
+        scare != nullptr && qaBehaviorSpawned)
+    {
+      static const auto since = std::chrono::steady_clock::now();
+      static bool scared = false;
+      if (!scared &&
+          std::chrono::duration<float>(std::chrono::steady_clock::now() - since)
+                  .count() >= std::strtof(scare, nullptr))
+      {
+        scared = true;
+        CreatureId first = 0;
+        world->ForEachCreature(
+            [&](const UCreature &creature)
+            {
+              if (creature.GetSpawnSource() == CreatureSpawnSource::Qa &&
+                  (first == 0 || creature.GetId() < first))
+              {
+                first = creature.GetId();
+              }
+            });
+        if (UCreature *creature = world->GetCreature(first))
+        {
+          CreatureVitalsSystem::ApplyDamage(*world, *creature, 1.0f,
+                                            world->GetGameMode(), "qa",
+                                            world->GetControlledCreatureId());
+          qaBehaviorLog << "scare " << creature->GetTypeId() << '#' << first
+                        << std::endl;
+        }
+      }
+    }
     if (!qaBehaviorSpawned && ingame_frames_seen >= 60 &&
         ModePolicy::AllowsQaSpawner(world->GetGameMode()))
     {

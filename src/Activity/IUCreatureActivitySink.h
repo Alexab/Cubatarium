@@ -11,6 +11,7 @@ namespace cutum
 {
 
 class UWorld;
+class UCreatureGroupRegistry;
 
 struct CreatureBehaviorSnapshot
 {
@@ -32,6 +33,13 @@ public:
   virtual void SetIntent(CreatureId Id, const CreatureIntent &intent) = 0;
   virtual const UWorld &GetWorld() const = 0;
   virtual bool HabitatSurvivalEnabled() const { return true; }
+  /// Null while groups are switched off.
+  virtual UCreatureGroupRegistry *Groups() { return nullptr; }
+  /// Where a leader is, unless it cannot lead now (carried, possessed).
+  virtual std::optional<glm::vec3> LeaderOrigin(CreatureId) const
+  {
+    return std::nullopt;
+  }
 };
 
 } // namespace cutum

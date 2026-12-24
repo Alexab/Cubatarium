@@ -1,4 +1,6 @@
 #include "Activity/Agents/WanderActivityAgent.h"
+#include "Activity/Groups/CreatureGroupRegistry.h"
+#include "Activity/Groups/GroupMembership.h"
 #include "Activity/Helpers/CreatureActivitySteering.h"
 #include "Creatures/Core/CreatureIntent.h"
 #include "World/Diagnostics/CreatureMovementDiagnostics.h"
@@ -12,6 +14,8 @@ constexpr float kStuckTimeout = 0.6f;
 constexpr float kStuckMinSpeed = 0.05f;
 constexpr float kSeparationWeight = 0.5f;
 constexpr float kIdleBlockDuration = 0.2f;
+/// Body lengths companions keep between them: a school, not a ball.
+constexpr float kCompanionGap = 1.4f;
 
 void NormalizeWanderIntervalRange(float rawMin, float rawMax, float &outMin,
                                   float &outMax)
@@ -127,6 +131,7 @@ void UWanderActivityAgent::TickCreature(CreatureId Id,
                                  snapshot->behavior.wanderIntervalMax,
                                  st.intervalMin, st.intervalMax);
 
+    const std::optional<GroupLead> lead = LeadFor(Id, sink);
     if (snapshot->habitat == CreatureHabitat::Aerial &&
         sink.HabitatSurvivalEnabled())
     {
@@ -135,7 +140,13 @@ void UWanderActivityAgent::TickCreature(CreatureId Id,
           st.flight, perception, view->bodyOrigin, snapshot->boundsSize,
           snapshot->ecology, view->onGround,
           player ? std::optional<glm::vec3>(player->bodyOrigin) : std::nullopt,
-          ActivitySteeringRng(), dt);
+          ActivitySteeringRng(), dt, lead);
+      if (UCreatureGroupRegistry *groups = order.startled && player
+                                               ? sink.Groups()
+                                               : nullptr)
+      {
+        groups->RaiseAlarm(Id, player->Id, player->bodyOrigin, 2.5f);
+      }
       CreatureIntent fly;
       fly.clearOnApply = false;
       fly.land = order.land;
@@ -149,7 +160,7 @@ void UWanderActivityAgent::TickCreature(CreatureId Id,
                     view->bodyOrigin,
                     SeparationQueryRadius(snapshot->boundsSize), view->Id),
                 std::max(snapshot->boundsSize.x, snapshot->boundsSize.z) *
-                    0.85f),
+                    (lead ? kCompanionGap : 0.85f)),
             0.3f);
         fly.moveSpeed = std::max(snapshot->locomotion.flySpeed,
                                  snapshot->locomotion.walkSpeed) *
@@ -197,10 +208,42 @@ void UWanderActivityAgent::TickCreature(CreatureId Id,
       }
       st.stuckTimer = 0.0f;
       st.timer = 0.0f;
+      st.detourSec = 3.0f;
+    }
+
+    // Followers: a school keeps the leader's course all the time, a herd only
+    // turns to the leader when it has drifted off.
+    float follow_speed = 1.0f;
+    bool following = false;
+    st.detourSec = std::max(0.0f, st.detourSec - dt);
+    if (lead && st.detourSec <= 0.0f)
+    {
+      std::optional<GroupSteer> steer;
+      if (snapshot->habitat == CreatureHabitat::Aquatic)
+      {
+        steer = GroupSteering::School(view->bodyOrigin, st.direction, *lead,
+                                      snapshot->boundsSize);
+      }
+      else
+      {
+        steer = GroupSteering::Herd(st.followingHerd, view->bodyOrigin, *lead,
+                                    snapshot->boundsSize);
+      }
+      if (steer)
+      {
+        following = true;
+        follow_speed = steer->speedScale;
+        PickApproachDirection(perception, snapshot->habitat, view->bodyOrigin,
+                              steer->dir, snapshot->boundsSize, view->Id,
+                              st.direction);
+        st.pauseTimer = 0.0f;
+        st.timer = std::max(st.timer, 1.0f);
+      }
     }
 
     // A finished leg ends in a rest; being pushed or stuck ends the rest.
-    const bool legFinished = st.timer > 0.0f && st.timer <= dt;
+    const bool legFinished =
+        !following && st.timer > 0.0f && st.timer <= dt;
     if (volume_blocked)
     {
       st.pauseTimer = 0.0f;
@@ -231,6 +274,21 @@ void UWanderActivityAgent::TickCreature(CreatureId Id,
     {
       ResetWanderState(Id, st.intervalMin, st.intervalMax);
       RepickWanderDirection(perception, *view, *snapshot, st);
+      if (lead && st.detourSec <= 0.0f)
+      {
+        // Near the rim of the herd the next leg does not lead further out.
+        const glm::vec3 to(lead->pos.x - view->bodyOrigin.x, 0.0f,
+                           lead->pos.z - view->bodyOrigin.z);
+        if (glm::length(to) > 0.6f * GroupSteering::HerdRadius(
+                                         lead->groupSize,
+                                         snapshot->boundsSize) &&
+            glm::dot(to, st.direction) < 0.0f)
+        {
+          PickApproachDirection(perception, snapshot->habitat,
+                                view->bodyOrigin, to, snapshot->boundsSize,
+                                view->Id, st.direction);
+        }
+      }
     }
 
     const float sep_radius = SeparationQueryRadius(snapshot->boundsSize);
@@ -238,7 +296,7 @@ void UWanderActivityAgent::TickCreature(CreatureId Id,
         perception.QueryCreatureNeighborsInRadius(view->bodyOrigin, sep_radius,
                                                   view->Id);
     const float min_sep = std::max(snapshot->boundsSize.x, snapshot->boundsSize.z) *
-                          0.85f;
+                          (lead ? kCompanionGap : 0.85f);
     const glm::vec3 separation = ComputeSeparationDirection(
         view->bodyOrigin, snapshot->boundsSize, neighbors, min_sep);
     glm::vec3 move_dir =
@@ -354,7 +412,7 @@ void UWanderActivityAgent::TickCreature(CreatureId Id,
       st.idleTimer = 0.0f;
     }
 
-    intent.moveSpeed = move_speed;
+    intent.moveSpeed = move_speed * follow_speed;
     if (glm::length(move_dir) > 1e-4f)
     {
       if (snapshot->habitat == CreatureHabitat::Aerial)
