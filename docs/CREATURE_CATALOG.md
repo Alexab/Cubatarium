@@ -77,6 +77,13 @@ Regenerate glTF from b3d: `python tools/convert_creature_mesh_to_gltf.py --all-w
 - `behavior`: `none` | `wander` | `flee` | `melee_attack` | `bot_player` — см. [Activity agents](#activity-agents) ниже
 - `behavior_params`: `move_speed`, `wander_interval_*`, `aggro_radius`, `attack_range`, `attack_cooldown`, …
 - `vitals` / `attributes` (optional): see [CREATURE_STATS.md](CREATURE_STATS.md)
+- `ecology` (optional), life outside the element and flight:
+  - `out_of_habitat_sec`: seconds before damage starts. Defaults: 15 (land animal held under water, fish on land), 8 (flyer under water), 30 (lava dweller out of lava). A land animal swimming with its head up lasts four times longer. Then 10 % of full health per second; lava burns at once.
+  - `fireproof`: lava does no harm (`fire_spirit`).
+  - `land_motion`: what an aquatic creature does on land: `flop` (default), `still` (whales, dolphins), `walk` (crabs).
+  - `altitude_min` / `altitude_max`: flight band in blocks over the surface below (4 to 14 by default).
+  - `perches`: the flyer rests on solid ground now and then (default true, false for insects).
+  - The rules are in `CreatureExposure.h`, `HabitatEscape.cpp` and `FlightPlanner.cpp`. `gameplay.creature_habitat_survival: false` switches them off.
 - `visual`: `backend` (`rigid_voxels` | `gltf_skeleton`), `texture_layout` (`player_skin_atlas` | `rigid_crop`), `animation` (`walk_cycle_hz`, `leg_swing_deg`, `arm_swing_deg`, `fly_body_pitch_deg`, `body_bob_blocks`, `tail_swing_deg`, `run_speed_multiplier`, `crouch_leg_bend_deg`, `wing_idle_swing_deg`), `default_texture`, `parts[]` (`id`, `offset`, `size`, `texture`, optional `pivot`, `limb`, `limb_axis`), `icon` (`mode`: `parts_preview`, `species_texture`, `color`)
 
 ### `skin.json`
