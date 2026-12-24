@@ -9,6 +9,7 @@
 #include "World/Core/RuntimeTuning.h"
 #include "World/Environment/WorldEnvironment.h"
 #include "World/Interaction/InteractionReach.h"
+#include "World/Math/BlockOverlapRange.h"
 #include "World/Math/FluidCellState.h"
 #include "World/Math/GridMath.h"
 #include "World/Physics/PhysicsTelemetry.h"
@@ -1344,17 +1345,15 @@ UWorldCollision::SampleFluidPhysicsVolume(const CollisionVolume &vol) const
   std::unordered_map<BlockId, int> fluidWeights;
   const glm::vec3 center = vol.center;
   const glm::vec3 half = vol.halfExtents;
-  const glm::ivec3 blockCenterCell = WorldPosToBlock(center);
-  const int radius =
-      static_cast<int>(std::ceil(std::max({half.x, half.y, half.z})));
+  const BlockOverlapRange range = BlocksTouchingBox(center, half);
   const glm::vec3 blockHalf(0.5f);
-  for (int dx = -radius; dx <= radius; ++dx)
+  for (int x = range.min.x; x <= range.max.x; ++x)
   {
-    for (int dy = -radius; dy <= radius; ++dy)
+    for (int y = range.min.y; y <= range.max.y; ++y)
     {
-      for (int dz = -radius; dz <= radius; ++dz)
+      for (int z = range.min.z; z <= range.max.z; ++z)
       {
-        const glm::ivec3 blockPos = blockCenterCell + glm::ivec3(dx, dy, dz);
+        const glm::ivec3 blockPos(x, y, z);
         const BlockId id = BlockWorld.GetBlock(blockPos);
         const bool waterlogged =
             BlockRegistry->IsFluidPermeable(id) &&

@@ -7,6 +7,7 @@
 #include <fstream>
 #include <iostream>
 
+#include "Activity/CreatureThinkPolicy.h"
 #include "Activity/WorldCreatureActivitySink.h"
 #include "Audio/AudioApi.h"
 #include "Audio/MotionAudio.h"
@@ -24,6 +25,7 @@
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Creatures/Player/PlayerCapsule.h"
 #include "Creatures/Player/User.h"
+#include "Creatures/Spawning/NaturalSpawnRules.h"
 #include "Creatures/Stats/CreatureVitalsSystem.h"
 #include "Creatures/Visual/CreaturePartMeshData.h"
 #include "Navigation/NavigationPathBudget.h"
@@ -79,7 +81,7 @@ namespace
 // Creature simulation step cap. The raw frame delta is unbounded (a save or
 // alt-tab stall reported seconds), and one huge step teleported mobs several
 // blocks, saturated gravity and burned wander timers in a single tick.
-constexpr float kMaxCreatureStepDt = 0.1f;
+constexpr float kMaxCreatureStepDt = CreatureBodyStepPolicy::kMaxStepSec;
 
 // One source per creature, independent of render frequency.
 void EmitCreatureMotionAudio(UWorld &world, UCreature &creature, float dt)
@@ -759,12 +761,12 @@ void UWorld::RunLegacyPhysicsFrame()
   const bool streaming_red = IsStreamingPhysicsRed(
       PhysicsTelemetryData.PhaseBudgetOver != 0,
       PhysicsTelemetryData.FocusMissingMesh != 0, GetWallFrameDelta() * 1000.0);
-  const bool tick_world_ai =
-      ShouldTickWorldCreatures(streaming_red, GetWallFrameDelta() * 1000.0);
+  const CreatureFrameLoad creature_load = CreatureThinkPolicy::LoadFor(
+      streaming_red, GetWallFrameDelta() * 1000.0);
   const auto t_player = clock_t::now();
 
-  // Population maintenance runs on the world step even when expensive NPC
-  // brains are deferred for a streaming hitch. The manager is low frequency
+  // Population maintenance runs on the world step even when most NPC brains
+  // are deferred for a streaming hitch. The manager is low frequency
   // and independently checks mode, loaded terrain, habitat, and population
   // limits before it can add anything.
   Environment.TickNaturalPopulation(dt);
@@ -883,22 +885,19 @@ void UWorld::RunLegacyPhysicsFrame()
           .count();
 
   const auto t_ai = clock_t::now();
-  UNavigationPathBudget::SetExpandsPerTick(streaming_red ? 100 : 256);
+  UNavigationPathBudget::SetExpandsPerTick(
+      creature_load == CreatureFrameLoad::Hitch
+          ? UNavigationPathBudget::kMinSearchExpands
+          : (streaming_red ? 100 : 256));
 
   const auto t_env = clock_t::now();
-  // Input-first A1: world AI runs after player locomotion. Skip agent brains on
-  // red hitch so fixed-step input is not waiting on environment work.
-  if (tick_world_ai)
+  // Input-first A1: world AI runs after player locomotion. On a red hitch only
+  // a few brains run, under a time limit, so fixed-step input does not wait on
+  // environment work and creatures still get decisions (never none).
+  if (CreatureSchedulerEnabled || creature_load != CreatureFrameLoad::Hitch)
   {
-    const bool stress_tick =
-        streaming_red || GetWallFrameDelta() * 1000.0 > 28.0;
     UWorldCreatureActivitySink activitySink(*this);
-    Environment.TickActivity(*this, activitySink, creatureDt, stress_tick);
-  }
-  else
-  {
-    // No activity this frame: nothing moves, so the incrementally
-    // maintained index stays valid — no rebuild needed (audit S7).
+    Environment.TickActivity(*this, activitySink, creatureDt, creature_load);
   }
   PhysicsTelemetryData.EnvironmentTickMs =
       std::chrono::duration<double, std::milli>(clock_t::now() - t_env).count();
@@ -906,7 +905,7 @@ void UWorld::RunLegacyPhysicsFrame()
   USurvivalSystems::Instance().Tick(*this, creatureDt);
   UWorldItemSystem::Instance().Tick(*this, creatureDt);
 
-  TickNpcCreatureIntents(creatureDt, tick_world_ai, mountId, mountOriginBefore);
+  TickNpcCreatureIntents(creatureDt, creature_load, mountId, mountOriginBefore);
   if (mountId != 0 && camera)
   {
     // Riding counts as movement: user position/intersection follow the
@@ -1119,15 +1118,16 @@ bool UWorld::SyncControlledBodyFromCamera(
   return true;
 }
 
-void UWorld::TickNpcCreatureIntents(float dt, bool tick_world_ai,
+void UWorld::TickNpcCreatureIntents(float dt, CreatureFrameLoad load,
                                     CreatureId mountId,
                                     const glm::vec3 &mountOriginBefore)
 {
-  RecordCreatureTickTrace(*this, tick_world_ai);
+  RecordCreatureTickTrace(*this, load != CreatureFrameLoad::Hitch);
   using clock_t = std::chrono::high_resolution_clock;
   int creatures_total = 0;
-  int creatures_ai_ticked = 0;
-  int world_creatures_skipped = 0;
+  int bodies_moved = 0;
+  int bodies_deferred = 0;
+  const auto viewer = GetCurrentUserCamera();
   const auto t_npc = clock_t::now();
   // Riding carry (runtime issue 5): the player standing on the mount moves
   // with it this frame - on every tick path (hitch frames included).
@@ -1225,34 +1225,43 @@ void UWorld::TickNpcCreatureIntents(float dt, bool tick_world_ai,
             return;
           }
         }
-        PrepareCreatureQaWorldMotion(creature, dt);
-        if (!tick_world_ai)
+        // Bodies are never frozen by a slow frame (Minecraft parity - entity
+        // simulation is not gated on frame time), but one the player cannot
+        // see may take the same time in fewer, longer steps.
+        const float stepDt =
+            std::min(creature.TakeStepTime(dt), kMaxCreatureStepDt);
+        if (viewer && CreatureSchedulerEnabled && !CreatureQaWorldMotionEnabled())
         {
-          // Hitch gate freezes the BRAINS (TickActivity above), never the
-          // bodies: stored wander intents keep executing so mobs do not
-          // visibly freeze mid-stride on streaming frames (Minecraft
-          // parity - entity simulation is not gated on frame time).
-          ++world_creatures_skipped;
-          creature.ExecuteIntent(*this, dt);
-          EmitCreatureMotionAudio(*this, creature, dt);
-          if (CreatureQaWorldMotionEnabled())
-            RecordCreatureQaWorldMotion(
-                creature,
-                CheckBlockCollisionVolume(creature.GetCollisionVolume()),
-                qaTerrain);
-          Environment.UpdateCreatureInSpatialIndex(creature);
-          carryRider(creature);
-          return;
+          const glm::vec3 eye = viewer->GetPosition();
+          const glm::vec3 body = creature.GetBodyOrigin();
+          if (CreatureBodyStepPolicy::MayDefer(
+                  glm::distance(eye, body),
+                  NaturalSpawnRules::IsInViewCone(eye, viewer->GetFront(),
+                                                  body),
+                  creature.GetId() == mountId) &&
+              CreatureBodyStepPolicy::ShouldWait(stepDt, dt))
+          {
+            creature.DeferStepTime(stepDt);
+            ++bodies_deferred;
+            return;
+          }
         }
-        ++creatures_ai_ticked;
+        ++bodies_moved;
+        PrepareCreatureQaWorldMotion(creature, stepDt);
         const CreatureIntent &intent = creature.GetIntent();
         if (intent.Influence.Channel == InfluenceChannel::Melee &&
             intent.Influence.TargetId != 0)
         {
           CreatureCombat::TryMeleeStrike(*this, creature, GetGameMode());
+          // One order, one strike: the order used to be replaced by the next
+          // brain tick a frame or two later, but a brain that waits its turn
+          // would repeat it at the bare-hand rate instead of the species'.
+          CreatureIntent struck = creature.GetIntent();
+          struck.Influence = InfluenceIntent{};
+          creature.SetIntent(struck);
         }
-        creature.ExecuteIntent(*this, dt);
-        EmitCreatureMotionAudio(*this, creature, dt);
+        creature.ExecuteIntent(*this, stepDt);
+        EmitCreatureMotionAudio(*this, creature, stepDt);
         if (CreatureQaWorldMotionEnabled())
           RecordCreatureQaWorldMotion(
               creature,
@@ -1267,20 +1276,12 @@ void UWorld::TickNpcCreatureIntents(float dt, bool tick_world_ai,
   PhysicsTelemetryData.NpcIntentExecuteMs =
       std::chrono::duration<double, std::milli>(clock_t::now() - t_npc).count();
   PhysicsTelemetryData.CreaturesTotal = creatures_total;
-  PhysicsTelemetryData.CreaturesAiTicked = creatures_ai_ticked;
-  PhysicsTelemetryData.WorldCreaturesSkipped = world_creatures_skipped;
-  if (tick_world_ai)
-  {
-    PhysicsTelemetryData.CreaturesAiBudget =
-        Environment.GetLastActivityAgentsTicked();
-    PhysicsTelemetryData.CreaturesAiDeferred =
-        Environment.GetLastActivityAgentsDeferred();
-  }
-  else
-  {
-    PhysicsTelemetryData.CreaturesAiBudget = 0;
-    PhysicsTelemetryData.CreaturesAiDeferred = 0;
-  }
+  PhysicsTelemetryData.CreaturesAiTicked = bodies_moved;
+  PhysicsTelemetryData.WorldCreaturesSkipped = bodies_deferred;
+  PhysicsTelemetryData.CreaturesAiBudget =
+      Environment.GetLastActivityAgentsTicked();
+  PhysicsTelemetryData.CreaturesAiDeferred =
+      Environment.GetLastActivityAgentsDeferred();
 }
 
 void UWorld::ResolveControlledCreatureInfluence(float dt)

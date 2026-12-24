@@ -149,6 +149,12 @@ void UWorld::SetActivityTickHz(float hz)
   Environment.GetActivityDirector().SetActivityTickInterval(1.0f / clamped_hz);
 }
 
+void UWorld::SetCreatureSchedulerEnabled(bool enabled)
+{
+  CreatureSchedulerEnabled = enabled;
+  Environment.GetActivityDirector().SetDistanceStridesEnabled(enabled);
+}
+
 void UWorld::ClearCreaturesAndUsers()
 {
   Environment.ClearCreatures();

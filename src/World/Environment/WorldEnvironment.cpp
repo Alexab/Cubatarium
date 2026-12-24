@@ -1349,12 +1349,16 @@ void UWorldEnvironment::ReloadAllCreatureVisuals()
 
 void UWorldEnvironment::TickActivity(IUWorldPerception &perception,
                                      UWorldCreatureActivitySink &sink, float dt,
-                                     bool stress_tick)
+                                     CreatureFrameLoad load)
 {
   // The index is maintained incrementally: spawn/remove and per-move upserts
   // keep it exact, so there is no per-tick rebuild (audit S7).
-  TickCreaturePositionRecovery(dt);
-  ActivityDirector.TickAgents(perception, sink, dt, stress_tick);
+  if (load != CreatureFrameLoad::Hitch)
+  {
+    // Its search for free space has no time limit.
+    TickCreaturePositionRecovery(dt);
+  }
+  ActivityDirector.TickAgents(perception, sink, dt, load);
 }
 
 std::optional<glm::vec3> UWorldEnvironment::FindRecoveredOrigin(

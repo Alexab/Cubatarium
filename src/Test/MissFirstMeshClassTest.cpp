@@ -2147,17 +2147,10 @@ int main()
     using cutum::DrainPlayerPhysicsAccumulator;
     using cutum::kPhysicsPlayerCarryMaxSteps;
     using cutum::PlayerPhysicsSubstepCap;
-    using cutum::ShouldTickWorldCreatures;
     Expect(PlayerPhysicsSubstepCap(true) == 4,
            "input-first: player cap stays 4 in red");
     Expect(PlayerPhysicsSubstepCap(false) == 4,
            "input-first: player cap stays 4 in calm");
-    Expect(!ShouldTickWorldCreatures(true, 150.0),
-           "input-first: skip world AI on red hitch");
-    Expect(ShouldTickWorldCreatures(true, 20.0),
-           "input-first: still tick world AI on red but calm wall");
-    Expect(ShouldTickWorldCreatures(false, 200.0),
-           "input-first: tick world AI when not red");
     const auto player_drain = DrainPlayerPhysicsAccumulator(0.200f, dt, 3);
     Expect(player_drain.steps == 3, "input-first: player still caps steps");
     Expect(player_drain.leftover > dt,

@@ -82,6 +82,14 @@ cubatarium_add_test(NAME creature_tick_budget_test
 add_test(NAME creature_tick_budget_test COMMAND $<TARGET_FILE:creature_tick_budget_test>)
 set_tests_properties(creature_tick_budget_test PROPERTIES LABELS "unit;creatures")
 
+cubatarium_add_test(NAME creature_think_policy_test
+    SOURCES
+        src/World/Math/GridMath.cpp
+        src/Test/CreatureThinkPolicyTest.cpp
+    LIBRARIES glm::glm)
+add_test(NAME creature_think_policy_test COMMAND $<TARGET_FILE:creature_think_policy_test>)
+set_tests_properties(creature_think_policy_test PROPERTIES LABELS "unit;creatures")
+
 cubatarium_add_test(NAME wander_interval_test
     SOURCES
         src/Activity/Agents/WanderActivityAgent.cpp

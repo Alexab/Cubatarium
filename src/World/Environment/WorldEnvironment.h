@@ -130,7 +130,7 @@ public:
 
   void TickActivity(class IUWorldPerception &perception,
                     class UWorldCreatureActivitySink &sink, float dt,
-                    bool stress_tick = false);
+                    CreatureFrameLoad load = CreatureFrameLoad::Calm);
   void SyncCreatureSpatialIndex();
   /// Per-move spatial index maintenance (skips player characters).
   void UpdateCreatureInSpatialIndex(const UCreature &creature);

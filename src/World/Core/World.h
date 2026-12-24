@@ -965,7 +965,7 @@ public:
   bool SyncControlledBodyFromCamera(UCreature *controlled,
                                     const std::shared_ptr<UCamera> &camera);
   void
-  TickNpcCreatureIntents(float dt, bool tick_world_ai, CreatureId mountId = 0,
+  TickNpcCreatureIntents(float dt, CreatureFrameLoad load, CreatureId mountId = 0,
                          const glm::vec3 &mountOriginBefore = glm::vec3(0.f));
   void ResolveControlledCreatureInfluence(float dt);
   void TickSurvivalSystems(float dt);
@@ -1779,6 +1779,10 @@ public:
   }
 
   void SetActivityTickHz(float hz);
+  /// `gameplay.creature_scheduler`: off brings back brains that stop on hitch
+  /// frames and bodies that all move on every frame.
+  void SetCreatureSchedulerEnabled(bool enabled);
+  bool CreatureSchedulerEnabled{true};
 
   static bool HasPersistedTerrainOnDisk(const std::string &world_folder_path);
 

@@ -133,6 +133,16 @@ public:
   }
   void ResetInfluenceCooldown() { TimeSinceLastInfluenceSec = 0.f; }
 
+  /// Body time owed from frames where the step was put off (out of view),
+  /// plus this frame's.
+  float TakeStepTime(float dt)
+  {
+    const float step = DeferredStepSec + std::max(0.f, dt);
+    DeferredStepSec = 0.f;
+    return step;
+  }
+  void DeferStepTime(float sec) { DeferredStepSec = std::max(0.f, sec); }
+
   bool IsBlocking() const { return Blocking; }
   void SetBlocking(bool v) { Blocking = v; }
 
@@ -306,6 +316,7 @@ protected:
   float HealthBarVisibleSec{0.f};
   CreatureId LastAttackerId{0};
   float DamageMemorySec{0.f};
+  float DeferredStepSec{0.f};
   bool Blocking{false};
   std::vector<StatusEffectInstance> StatusEffects;
   bool NeedsTick{false};
