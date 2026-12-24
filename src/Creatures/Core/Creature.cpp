@@ -176,7 +176,7 @@ void UCreature::SyncFeetFromLocomotion(const UWorld &world,
   const bool freeSwim = Locomotion.IsSwimming() &&
                         Locomotion.GetCapabilities().neutralBuoyancy;
   const bool walking = Locomotion.GetMode() == CreatureMovementMode::Walking;
-  if (walking && !freeSwim)
+  if (walking && !freeSwim && !Locomotion.IsHopping())
   {
     const float refFeetY = FeetYFromEye(eyeAfterLocomotion, EyeOffset.y);
     const float maxSnap =

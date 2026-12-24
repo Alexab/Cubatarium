@@ -1460,11 +1460,14 @@ void TickFlightExposureProbe(UWorld &world, int frame, std::ostream &log)
         }
     return;
   }
-  if (step == kRooms + 20)
+  // Ten frames apart: the nursery must be seen as empty again.
+  constexpr int kFirstSpawn = kRooms + 20, kSpawnGap = 10;
+  if (step >= kFirstSpawn && step < kFirstSpawn + kRooms * kSpawnGap &&
+      (step - kFirstSpawn) % kSpawnGap == 0)
   {
     const auto def = [&](const Room &room)
     { return world.GetCreatureDefinition(room.species); };
-    for (int n = 0; n < kRooms; ++n)
+    const int n = (step - kFirstSpawn) / kSpawnGap;
     {
       Room &room = rooms[n];
       // Spawning checks the habitat, so spawn where it is right and move.
@@ -1481,7 +1484,7 @@ void TickFlightExposureProbe(UWorld &world, int frame, std::ostream &log)
           << " id=" << room.id << '\n';
       if (!creature)
       {
-        continue;
+        return;
       }
       const bool top = room.kind == 'p' || room.kind == 'n';
       const glm::ivec3 cell = room.kind == 'n' ? glm::ivec3(2, 3, 4)
@@ -1493,7 +1496,7 @@ void TickFlightExposureProbe(UWorld &world, int frame, std::ostream &log)
     }
     start = std::chrono::steady_clock::now();
   }
-  if (step < kRooms + 21 || step % 15 != 0)
+  if (step < kFirstSpawn + 1 || step % 15 != 0)
   {
     return;
   }

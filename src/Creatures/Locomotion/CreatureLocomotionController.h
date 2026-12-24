@@ -72,7 +72,10 @@ public:
   {
     BreakGroundSupport();
     VerticalVelocity = JumpSpeedFromHeight(heightBlocks, kGravityMagnitude);
+    Hopping = true;
   }
+  /// In the air after Hop(): the feet must not be pulled to the ground.
+  bool IsHopping() const { return Hopping && !OnGround; }
   void BreakGroundSupport()
   {
     OnGround = false;
@@ -151,6 +154,7 @@ private:
   bool FeetAnchored{false};
   bool OnGround{false};
   bool Swimming{false};
+  bool Hopping{false};
   float VerticalVelocity{0.0f};
   bool SpaceWasPressed{false};
   bool SuppressNextJump{false};

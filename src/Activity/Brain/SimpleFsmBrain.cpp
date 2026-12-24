@@ -448,6 +448,23 @@ void USimpleFsmBrain::TickMeleeFallback(UCreatureActivityBlackboard &blackboard,
   // Chase nearest (reuse path below via synthetic controlled goal).
   blackboard.state = CreatureFsmState::Chase;
   intent.hunting = true;
+  if (snapshot.habitat == CreatureHabitat::Aerial)
+  {
+    // Straight at the prey in all three axes: ground paths kept a flyer at
+    // its own height, circling above prey it could never reach.
+    const glm::vec3 to_prey = chase_goal - view.bodyOrigin;
+    if (glm::length(to_prey) > 1e-4f)
+    {
+      intent.moveDirWorld = SteerWithFeelersAndSeparation(
+          perception, view, snapshot, glm::normalize(to_prey), 0.35f);
+      intent.moveSpeed = ResolveIntentMoveSpeed(snapshot);
+      intent.suggestedAnim = LocomotionState::Run;
+    }
+    sink.SetIntent(self_id, intent);
+    RecordBrainIntent(self_id, view, snapshot, blackboard.state, intent,
+                      "chase_mob_aerial");
+    return;
+  }
   NavigationQuery query;
   query.search_distance = 32;
   query.body_height = NavigationBodyHeightForBounds(snapshot.boundsSize.y);
