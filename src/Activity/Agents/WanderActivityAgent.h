@@ -32,8 +32,12 @@ struct WanderAgentState
   FlightState flight;
   /// Walking back to the herd; hysteresis of GroupSteering::Herd.
   bool followingHerd{false};
-  /// The way to the leader is blocked: roam for a moment, then try again.
+  /// The way to the leader is blocked: walk around for a moment, then try
+  /// again. Progress is judged from an anchor, a body that jitters against a
+  /// wall is never standing still.
   float detourSec{0.0f};
+  float followSec{0.0f};
+  glm::vec3 followAnchor{0.0f};
 };
 
 class UWanderActivityAgent : public IUCreatureActivityAgent

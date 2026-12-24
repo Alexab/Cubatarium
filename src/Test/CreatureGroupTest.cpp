@@ -39,12 +39,20 @@ public:
   UCreatureGroupRegistry groups;
   bool groupsOn{true};
   CreatureBehaviorSnapshot species;
+  /// A wall at x 8 to 9, this far to both sides of z 0.
+  float wallHalf{0.f};
+  bool InWall(const glm::vec3 &p) const
+  { return p.x > 7.5f && p.x < 9.5f && std::abs(p.z) < wallHalf; }
 
   void Step(float dt)
   {
     for (auto &[id, body] : bodies)
     {
-      body.pos += body.intent.moveDirWorld * body.intent.moveSpeed * dt;
+      const glm::vec3 next =
+          body.pos + body.intent.moveDirWorld * body.intent.moveSpeed * dt;
+      // Slide along the wall, as the motor does.
+      const glm::vec3 along(body.pos.x, next.y, next.z);
+      body.pos = !InWall(next) ? next : !InWall(along) ? along : body.pos;
       if (body.intent.land)
       {
         body.pos.y = std::max(0.f, body.pos.y - 4.f * dt);
@@ -99,8 +107,9 @@ public:
                            const glm::vec3 &) const override { return true; }
   bool HabitatAllowsAt(CreatureHabitat, const glm::vec3 &,
                        const glm::vec3 &) const override { return true; }
-  bool HabitatAllowsMovementAt(CreatureHabitat, const glm::vec3 &,
-                               const glm::vec3 &) const override { return true; }
+  bool HabitatAllowsMovementAt(CreatureHabitat, const glm::vec3 &at,
+                               const glm::vec3 &) const override
+  { return !InWall(at); }
   bool IsWithinActivityRange(const glm::vec3 &) const override { return true; }
   std::optional<CreatureSurfaceBelow>
   SurfaceBelow(const glm::vec3 &) const override
@@ -361,6 +370,41 @@ void TestRoaming()
   }
 }
 
+void TestWallBetween()
+{
+  // The straggler has to walk around a wall between it and the leader.
+  int arrived = 0;
+  float longest = 0.f;
+  for (unsigned seed = 1; seed <= 20; ++seed)
+  {
+    UMeadow meadow;
+    meadow.wallHalf = 5.f;
+    meadow.species.locomotion.walkSpeed = 2.f;
+    meadow.species.ecology.groupMax = 8;
+    meadow.species.boundsSize = glm::vec3(0.8f);
+    meadow.bodies[1].pos = glm::vec3(20.f, 0.f, 0.f);
+    meadow.bodies[2].pos = glm::vec3(0.f);
+    meadow.groups.Join(meadow.groups.Create(1, "sheep"), 2, "sheep");
+    ActivitySteeringRng().seed(seed);
+    UWanderActivityAgent agent; // the leader stands: it is no member
+    agent.OnCreatureAdded(2, meadow.species.behavior);
+    for (float t = 0.f; t < 90.f; t += 0.05f)
+    {
+      agent.Tick(meadow, meadow, 0.05f);
+      meadow.Step(0.05f);
+      if (glm::distance(meadow.bodies[1].pos, meadow.bodies[2].pos) < 7.f)
+      {
+        ++arrived;
+        longest = std::max(longest, t);
+        break;
+      }
+    }
+  }
+  std::cout << "wall: " << arrived << " of 20 came around, the slowest in "
+            << longest << " s\n";
+  Expect(arrived >= 18, "a wall does not hold a straggler for good");
+}
+
 void TestFlockRests()
 {
   // When the leader sits the others come down beside it, and follow it up.
@@ -426,6 +470,7 @@ int main()
   TestMembership();
   TestCarriedLeader();
   TestRoaming();
+  TestWallBetween();
   TestFlockRests();
   std::cout << "creature_group_test: ok" << std::endl;
   return 0;
