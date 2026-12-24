@@ -622,12 +622,17 @@ void UCreature::ApplyIdleFluidSink(UWorld &world, CreatureHabitat habitat,
   {
     return;
   }
-  const CollisionVolume vol = GetCollisionVolume();
-  const SampledFluidState fluid = world.SampleFluidPhysicsVolume(vol);
   // Amphibious creatures float (they swim up, see ExecuteIntent).
-  if ((habitat == CreatureHabitat::Aquatic ||
-       habitat == CreatureHabitat::Lava) &&
-      !Locomotion.GetCapabilities().neutralBuoyancy && fluid.inFluid && glm::length(wish) < 1e-4f && dt > 1e-6f)
+  if ((habitat != CreatureHabitat::Aquatic &&
+       habitat != CreatureHabitat::Lava) ||
+      Locomotion.GetCapabilities().neutralBuoyancy ||
+      glm::length(wish) >= 1e-4f || dt <= 1e-6f)
+  {
+    return;
+  }
+  const SampledFluidState fluid =
+      world.SampleFluidPhysicsVolume(GetCollisionVolume());
+  if (fluid.inFluid)
   {
     const float sink = fluid.SinkSpeed * dt * 0.2f;
     glm::vec3 sinkEye = GetLocomotionEye();

@@ -1335,6 +1335,64 @@ void TickFlightCreatureLifecycleProbes(const std::shared_ptr<UWorld> &world,
   }
 }
 
+/// Motion of the QA creatures on a wall clock (four times a second) and how
+/// many frames ran creature brains. The per-30-frames lines below carry no
+/// time, so a body that hangs could not be told from a slow frame rate.
+void RecordFlightCreatureMotion(const UWorld &world, bool spawned,
+                                std::ostream &log)
+{
+  using clock_t = std::chrono::steady_clock;
+  static clock_t::time_point start{};
+  static double nextSampleSec = 0.0;
+  static int frames = 0;
+  static int brainFrames = 0;
+  static int brainsTicked = 0;
+  static double creatureMs = 0.0;
+  static double brainMs = 0.0;
+  static double brainMsMax = 0.0;
+  if (!spawned)
+  {
+    return;
+  }
+  const auto now = clock_t::now();
+  if (start == clock_t::time_point{})
+  {
+    start = now;
+  }
+  const PhysicsTelemetry &telemetry = world.GetPhysicsTelemetry();
+  ++frames;
+  brainFrames += telemetry.CreaturesAiBudget > 0 ? 1 : 0;
+  brainsTicked += telemetry.CreaturesAiBudget;
+  creatureMs += telemetry.CreatureTickMs;
+  brainMs += telemetry.EnvironmentTickMs;
+  brainMsMax = std::max(brainMsMax, telemetry.EnvironmentTickMs);
+  const double t = std::chrono::duration<double>(now - start).count();
+  if (t < nextSampleSec)
+  {
+    return;
+  }
+  nextSampleSec = t + 0.25;
+  log << "clock t=" << t << " frames=" << frames
+      << " brainFrames=" << brainFrames << " brains=" << brainsTicked
+      << " creatures=" << telemetry.CreaturesTotal
+      << " creatureMs=" << creatureMs << " brainMs=" << brainMs
+      << " brainMsMax=" << brainMsMax << '\n';
+  world.ForEachCreature(
+      [&](const UCreature &creature)
+      {
+        if (creature.IsPlayerCharacter())
+        {
+          return;
+        }
+        const glm::vec3 p = creature.GetBodyOrigin();
+        log << "m t=" << t << ' ' << creature.GetTypeId() << '#'
+            << creature.GetId() << ' ' << p.x << ' ' << p.y << ' ' << p.z
+            << " state="
+            << static_cast<int>(creature.GetLocomotionFacts().state)
+            << " wish=" << creature.GetIntent().moveSpeed << '\n';
+      });
+}
+
 void TickFlightCreatureBehavior(const std::shared_ptr<UWorld> &world,
                                 int ingame_frames_seen)
 {
@@ -1345,6 +1403,7 @@ void TickFlightCreatureBehavior(const std::shared_ptr<UWorld> &world,
     static int qaBehaviorFrame = 0;
     static std::ofstream qaBehaviorLog("qa_behavior.txt");
     ++qaBehaviorFrame;
+    RecordFlightCreatureMotion(*world, qaBehaviorSpawned, qaBehaviorLog);
     TickFlightCreatureLifecycleProbes(world, ingame_frames_seen,
                                       qaBehaviorFrame, qaBehaviorLog);
     if (!qaBehaviorSpawned && ingame_frames_seen >= 60 &&

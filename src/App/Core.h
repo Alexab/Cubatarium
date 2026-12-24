@@ -253,6 +253,7 @@ private:
   bool EntityCollisionEnabled{true};
   bool RideCarryYawEnabled{false};
   float ActivityTickHz{20.0f};
+  bool CreatureSchedulerEnabled{true};
   bool CreatureMovementDiagEnabled{false};
   float DefaultTimeOfDay{0.35f};
   float DefaultDayLengthMinutes{10.0f};

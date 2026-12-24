@@ -1,6 +1,8 @@
 #include "Activity/CreatureActivityDirector.h"
 #include "Navigation/NavigationPathBudget.h"
 #include <algorithm>
+#include <chrono>
+#include <optional>
 
 namespace cutum
 {
@@ -62,12 +64,12 @@ void UCreatureActivityDirector::OnCreatureRemoved(CreatureId Id)
     it->second->OnCreatureRemoved(Id);
   }
   Membership.erase(it);
-  StressBudget.Remove(Id);
+  Budget.Remove(Id);
 }
 
 void UCreatureActivityDirector::TickAgents(IUWorldPerception &perception,
                                            IUCreatureActivitySink &sink,
-                                           float dt, bool stress_tick)
+                                           float dt, CreatureFrameLoad load)
 {
   LastAgentsTicked = 0;
   LastAgentsDeferred = 0;
@@ -80,44 +82,58 @@ void UCreatureActivityDirector::TickAgents(IUWorldPerception &perception,
       std::min(AccumulatedTickDt, kMaxCognitiveDt);
   AccumulatedTickDt -= cognitive_dt;
   UNavigationPathBudget::BeginActivityTick();
-  const size_t agent_count = Agents.size();
-  if (agent_count == 0)
+
+  // Budget creatures, not behavior types (see UCreatureTickBudget).
+  std::vector<CreatureId> ids;
+  ids.reserve(Membership.size());
+  for (const auto &entry : Membership)
   {
-    return;
-  }
-  if (stress_tick)
-  {
-    // Budget creatures, not behavior types (see UCreatureTickBudget).
-    std::vector<CreatureId> ids;
-    ids.reserve(Membership.size());
-    for (const auto &entry : Membership)
+    if (entry.second)
     {
-      if (entry.second)
-      {
-        ids.push_back(entry.first);
-      }
+      ids.push_back(entry.first);
     }
-    std::sort(ids.begin(), ids.end());
-    const auto slice = StressBudget.Select(
-        ids, cognitive_dt, UCreatureTickBudget::BudgetFor(ids.size()));
-    for (const auto &[Id, creatureDt] : slice)
-    {
-      const auto it = Membership.find(Id);
-      if (it != Membership.end() && it->second)
-      {
-        it->second->TickCreature(Id, perception, sink, creatureDt);
-        ++LastAgentsTicked;
-      }
-    }
-    LastAgentsDeferred = static_cast<int>(ids.size() - slice.size());
-    return;
   }
-  StressBudget.Reset();
-  for (const auto &agent : Agents)
+  std::sort(ids.begin(), ids.end());
+  const std::size_t budget =
+      load == CreatureFrameLoad::Calm ? ids.size()
+      : load == CreatureFrameLoad::Busy
+          ? UCreatureTickBudget::BudgetFor(ids.size())
+          : CreatureThinkPolicy::HitchBudgetFor(ids.size());
+  const std::optional<ControlledCreatureInfo> player =
+      perception.QueryControlledCreatureInfo();
+  const auto slice = Budget.Select(
+      ids, cognitive_dt, budget,
+      [&](CreatureId id)
+      {
+        const std::optional<glm::vec3> origin =
+            player ? perception.GetCreatureBodyOrigin(id) : std::nullopt;
+        return origin && DistanceStrides
+                   ? CreatureThinkPolicy::StrideFor(
+                         glm::distance(*origin, player->bodyOrigin))
+                   : 1;
+      });
+
+  using clock_t = std::chrono::steady_clock;
+  const auto begin = clock_t::now();
+  std::size_t done = 0;
+  for (const auto &[Id, creatureDt] : slice)
   {
-    agent->Tick(perception, sink, cognitive_dt);
-    ++LastAgentsTicked;
+    if (load == CreatureFrameLoad::Hitch && done > 0 &&
+        std::chrono::duration<double, std::milli>(clock_t::now() - begin)
+                .count() >= CreatureThinkPolicy::kHitchTimeLimitMs)
+    {
+      break;
+    }
+    ++done;
+    const auto it = Membership.find(Id);
+    if (it != Membership.end() && it->second)
+    {
+      it->second->TickCreature(Id, perception, sink, creatureDt);
+      ++LastAgentsTicked;
+    }
   }
+  Budget.ReturnUnticked(slice, done);
+  LastAgentsDeferred = static_cast<int>(ids.size() - done);
 }
 
 void UCreatureActivityDirector::SetActivityTickInterval(float seconds)

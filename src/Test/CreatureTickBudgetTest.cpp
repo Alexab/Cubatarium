@@ -68,6 +68,55 @@ int main()
   Expect(maxDt <= UCreatureTickBudget::kMaxCreatureDt + 1e-6f,
          "time owed is capped");
 
+  // Strides: near creatures think every tick, far ones every fourth, and the
+  // far ones still get all of their time.
+  {
+    const std::vector<uint64_t> pair{1, 2};
+    UCreatureTickBudget paced;
+    std::map<uint64_t, int> count;
+    std::map<uint64_t, float> sum;
+    for (int tick = 0; tick < 40; ++tick)
+    {
+      for (const auto &[id, dt] :
+           paced.Select(pair, 0.05f, pair.size(),
+                        [](uint64_t id) { return id == 1 ? 1 : 4; }))
+      {
+        ++count[id];
+        sum[id] += dt;
+      }
+    }
+    Expect(count[1] == 40 && count[2] == 10, "stride sets the tick rate");
+    Expect(std::abs(sum[1] - 2.f) < 1e-3f && std::abs(sum[2] - 2.f) < 1e-3f,
+           "a rare tick carries the time of the skipped ones");
+  }
+
+  // Hitch frames with a time limit that lets one brain through: everybody
+  // still gets a turn, in order, and loses no time.
+  {
+    std::vector<uint64_t> herd;
+    for (uint64_t id = 10; id < 16; ++id)
+    {
+      herd.push_back(id);
+    }
+    UCreatureTickBudget limited;
+    std::vector<uint64_t> order;
+    std::map<uint64_t, float> sum;
+    for (int tick = 0; tick < 12; ++tick)
+    {
+      const auto slice = limited.Select(herd, 0.05f, 4);
+      Expect(!slice.empty(), "a hitch tick always offers somebody");
+      order.push_back(slice[0].first);
+      sum[slice[0].first] += slice[0].second;
+      limited.ReturnUnticked(slice, 1);
+    }
+    for (size_t i = 0; i < order.size(); ++i)
+    {
+      Expect(order[i] == herd[i % herd.size()],
+             "the ones left out go first next time");
+    }
+    Expect(std::abs(sum[15] - 0.6f) < 1e-3f, "time left out is kept");
+  }
+
   std::cout << "creature_tick_budget_test: ok" << std::endl;
   return 0;
 }
