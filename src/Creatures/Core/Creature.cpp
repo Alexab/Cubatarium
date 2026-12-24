@@ -328,6 +328,8 @@ void UCreature::ExecuteIntent(UWorld &world, float dt)
   }
 
   UpdateMovementModeForHabitat(habitat, airMobility);
+  Locomotion.SetHoldFlight(habitat == CreatureHabitat::Aerial && !perching &&
+                           world.IsCreatureHabitatSurvivalEnabled());
 
   glm::vec3 wish = Intent.moveDirWorld;
   float speed = Intent.moveSpeed;

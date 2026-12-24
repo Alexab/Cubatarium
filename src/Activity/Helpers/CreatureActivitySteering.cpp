@@ -123,6 +123,15 @@ std::mt19937 &ActivitySteeringRng()
   return rng;
 }
 
+glm::vec3 SidestepDirection(const glm::vec3 &blocked_dir)
+{
+  std::mt19937 &rng = ActivitySteeringRng();
+  const float side = rng() % 2 == 0 ? 1.0f : -1.0f;
+  return RotateYawXZ(
+      blocked_dir,
+      side * std::uniform_real_distribution<float>(1.3f, 2.3f)(rng));
+}
+
 glm::vec3 RandomLocomotionDirection(CreatureHabitat habitat)
 {
   const float angle = std::uniform_real_distribution<float>(0.f, 6.28f)(

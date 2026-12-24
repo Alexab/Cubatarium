@@ -232,7 +232,7 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
     {
       const UCreature *by = world.GetCreature(group->alarmBy);
       const glm::vec3 at = by ? by->GetBodyOrigin() : group->alarmAt;
-      if (HorizontalDistanceXZ(view.bodyOrigin, at) <=
+      if (glm::distance(view.bodyOrigin, at) <=
           snapshot.behavior.safeDistance * 1.5f)
       {
         threat_body = at;
@@ -257,7 +257,9 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
     threat_body = NavigationGoalBodyFromControlled(*controlled);
     sees_player = true;
   }
-  const float dist = HorizontalDistanceXZ(view.bodyOrigin, threat_body);
+  // Height counts: a player flying high above used to keep the sheep below
+  // running for as long as they stayed there.
+  const float dist = glm::distance(view.bodyOrigin, threat_body);
   if (sees_player && dist <= snapshot.behavior.fleeRadius)
   {
     if (UCreatureGroupRegistry *groups = sink.Groups())
@@ -278,6 +280,11 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
   }
   if (has_threat || dist <= snapshot.behavior.fleeRadius)
   {
+    if (blackboard.state != CreatureFsmState::Flee)
+    {
+      blackboard.fleeProgress.Reset();
+      blackboard.sidestepSec = 0.0f;
+    }
     blackboard.state = CreatureFsmState::Flee;
     blackboard.lastSeenPos = threat_body;
   }
@@ -333,6 +340,18 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
   {
     move_dir.y = 0.5f; // up and away: it may start from the ground
     move_dir = glm::normalize(move_dir);
+  }
+  blackboard.sidestepSec = std::max(0.0f, blackboard.sidestepSec - dt);
+  if (blackboard.sidestepSec <= 0.0f &&
+      blackboard.fleeProgress.Stalled(view.bodyOrigin, dt))
+  {
+    blackboard.sidestepDir = SidestepDirection(move_dir);
+    blackboard.sidestepSec = std::uniform_real_distribution<float>(1.0f, 2.5f)(
+        ActivitySteeringRng());
+  }
+  if (blackboard.sidestepSec > 0.0f)
+  {
+    move_dir = blackboard.sidestepDir;
   }
   move_dir = SteerWithFeelersAndSeparation(perception, view, snapshot,
                                            move_dir, 0.5f);

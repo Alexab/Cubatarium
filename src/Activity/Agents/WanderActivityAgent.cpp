@@ -16,8 +16,6 @@ constexpr float kSeparationWeight = 0.5f;
 constexpr float kIdleBlockDuration = 0.2f;
 /// Body lengths companions keep between them: a school, not a ball.
 constexpr float kCompanionGap = 1.4f;
-constexpr float kFollowCheckSec = 1.5f;
-constexpr float kFollowMinProgress = 0.7f;
 
 void NormalizeWanderIntervalRange(float rawMin, float rawMax, float &outMin,
                                   float &outMax)
@@ -240,42 +238,23 @@ void UWanderActivityAgent::TickCreature(CreatureId Id,
                               st.direction);
         st.pauseTimer = 0.0f;
         st.timer = std::max(st.timer, 1.0f);
-        if (st.followSec <= 0.0f)
+        // Close by, no progress only means that the leader is turning.
+        if (st.followProgress.Stalled(view->bodyOrigin, dt) &&
+            glm::distance(lead->pos, view->bodyOrigin) >
+                GroupSteering::HerdRadius(lead->groupSize,
+                                          snapshot->boundsSize))
         {
-          st.followAnchor = view->bodyOrigin;
-        }
-        st.followSec += dt;
-        if (st.followSec >= kFollowCheckSec)
-        {
-          st.followSec = 0.0f;
-          // Close by, no progress only means that the leader is turning.
-          if (glm::distance(lead->pos, view->bodyOrigin) >
-                  GroupSteering::HerdRadius(lead->groupSize,
-                                            snapshot->boundsSize) &&
-              glm::distance(st.followAnchor, view->bodyOrigin) <
-                  kFollowMinProgress)
-          {
-            // Sideways, one way or the other, far enough to clear a corner.
-            std::mt19937 &rng = ActivitySteeringRng();
-            const float side = rng() % 2 == 0 ? 1.0f : -1.0f;
-            const float turn =
-                side * std::uniform_real_distribution<float>(1.3f, 2.3f)(rng);
-            const float c = std::cos(turn), s = std::sin(turn);
-            const glm::vec3 around(steer->dir.x * c - steer->dir.z * s,
-                                   steer->dir.y,
-                                   steer->dir.x * s + steer->dir.z * c);
-            PickApproachDirection(perception, snapshot->habitat,
-                                  view->bodyOrigin, around,
-                                  snapshot->boundsSize, view->Id, st.direction);
-            st.detourSec =
-                std::uniform_real_distribution<float>(2.0f, 5.0f)(rng);
-            st.timer = st.detourSec;
-          }
+          PickApproachDirection(perception, snapshot->habitat, view->bodyOrigin,
+                                SidestepDirection(steer->dir),
+                                snapshot->boundsSize, view->Id, st.direction);
+          st.detourSec = std::uniform_real_distribution<float>(2.0f, 5.0f)(
+              ActivitySteeringRng());
+          st.timer = st.detourSec;
         }
       }
       else
       {
-        st.followSec = 0.0f;
+        st.followProgress.Reset();
       }
     }
 

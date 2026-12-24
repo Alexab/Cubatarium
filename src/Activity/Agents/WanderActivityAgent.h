@@ -3,6 +3,7 @@
 
 #include "Activity/CreatureActivityTypes.h"
 #include "Activity/Helpers/FlightPlanner.h"
+#include "Activity/Helpers/ProgressWatch.h"
 #include "Activity/IUCreatureActivityAgent.h"
 #include <glm/glm.hpp>
 #include <unordered_map>
@@ -33,11 +34,9 @@ struct WanderAgentState
   /// Walking back to the herd; hysteresis of GroupSteering::Herd.
   bool followingHerd{false};
   /// The way to the leader is blocked: walk around for a moment, then try
-  /// again. Progress is judged from an anchor, a body that jitters against a
-  /// wall is never standing still.
+  /// again.
   float detourSec{0.0f};
-  float followSec{0.0f};
-  glm::vec3 followAnchor{0.0f};
+  ProgressWatch followProgress;
 };
 
 class UWanderActivityAgent : public IUCreatureActivityAgent
