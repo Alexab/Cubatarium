@@ -3,6 +3,7 @@
 
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Creatures/Player/PlayerCapsule.h"
+#include "World/Math/GridMath.h"
 #include <chrono>
 #include <cstdint>
 #include <glm/glm.hpp>
