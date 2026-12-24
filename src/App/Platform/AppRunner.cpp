@@ -1670,10 +1670,27 @@ void TickFlightCreatureBehavior(const std::shared_ptr<UWorld> &world,
     {
       if (auto camera = world->GetCurrentUserCamera())
       {
+        static CreatureId followId = 0;
+        // CUBA_FLIGHT_QA_FOLLOW_SITTING=1: rests are random, so go to whichever
+        // flyer sits right now and stay until it leaves.
+        const UCreature *followed = world->GetCreature(followId);
+        if (std::getenv("CUBA_FLIGHT_QA_FOLLOW_SITTING") != nullptr &&
+            !(followed && followed->GetIntent().land))
+        {
+          world->ForEachCreature(
+              [&](const UCreature &creature)
+              {
+                if (creature.GetSpawnSource() == CreatureSpawnSource::Qa &&
+                    creature.GetIntent().land &&
+                    creature.GetLocomotionFacts().onGround)
+                {
+                  followId = creature.GetId();
+                }
+              });
+        }
         world->ForEachCreature(
             [&](const UCreature &creature)
             {
-              static CreatureId followId = 0;
               if (creature.GetSpawnSource() != CreatureSpawnSource::Qa)
               {
                 return;
@@ -1688,8 +1705,13 @@ void TickFlightCreatureBehavior(const std::shared_ptr<UWorld> &world,
               }
               const glm::vec3 p = creature.GetBodyOrigin();
               camera->SetFreeMove(true);
-              camera->SetPosition(p + glm::vec3(-3.0f, 1.4f, 0.0f));
-              camera->SetOrientation(0.0f, -8.0f);
+              // CUBA_FLIGHT_QA_FOLLOW above 1 is the distance in blocks: a
+              // bird does not sit down with the player next to it.
+              const float back = std::max(
+                  3.0f, std::strtof(std::getenv("CUBA_FLIGHT_QA_FOLLOW"),
+                                    nullptr));
+              camera->SetPosition(p + glm::vec3(-back, 1.4f, 0.0f));
+              camera->SetOrientation(0.0f, back > 3.0f ? 0.0f : -8.0f);
             });
       }
     }
