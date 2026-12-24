@@ -2,6 +2,7 @@
 #define WANDERACTIVITYAGENT_H
 
 #include "Activity/CreatureActivityTypes.h"
+#include "Activity/Helpers/FlightPlanner.h"
 #include "Activity/IUCreatureActivityAgent.h"
 #include <glm/glm.hpp>
 #include <unordered_map>
@@ -28,6 +29,7 @@ struct WanderAgentState
   float intervalMin{2.0f};
   float intervalMax{4.0f};
   bool forceRepick{false};
+  FlightState flight;
 };
 
 class UWanderActivityAgent : public IUCreatureActivityAgent

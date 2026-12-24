@@ -1,4 +1,5 @@
 #include "Test/TestSupport.h"
+#include "Creatures/Stats/CreatureExposure.h"
 #include "Creatures/Stats/CreatureAttributes.h"
 #include "Creatures/Stats/CreatureStatsDefaults.h"
 #include "Creatures/Stats/CreatureStatsJson.h"
@@ -372,6 +373,42 @@ int main()
       Expect(count > 0,
              "natural spawn catalog covers every creature habitat");
     }
+
+    // The ecology blocks of the shipped species, as the game reads them.
+    const auto deathOnLand = [&](const char *id)
+    {
+      const CreatureDefinition *def = storage.Get(id);
+      Expect(def != nullptr, "species with an ecology block is shipped");
+      const CreatureSurroundings dry{false, false, false, true};
+      float breath = 100.f;
+      int seconds = 0;
+      while (breath > 0.f && seconds < 1000)
+      {
+        breath = CreatureExposure::Step(def->habitat, def->ecology, dry, breath,
+                                        100.f, 40.f, 1.f)
+                     .breath;
+        ++seconds;
+      }
+      return seconds;
+    };
+    Expect(std::abs(deathOnLand("dolphin") - 60) <= 1 &&
+               std::abs(deathOnLand("whale") - 60) <= 1,
+           "stranded whales and dolphins last a minute");
+    Expect(std::abs(deathOnLand("trout") - 15) <= 1,
+           "other fish last fifteen seconds");
+    Expect(std::abs(deathOnLand("crab") - 120) <= 1, "crabs last two minutes");
+    Expect(deathOnLand("cow") == 1000, "a cow on land lives on");
+    Expect(storage.Get("dolphin")->ecology.landMotion ==
+                   CreatureLandMotion::Still &&
+               storage.Get("trout")->ecology.landMotion ==
+                   CreatureLandMotion::Flop &&
+               storage.Get("crab")->ecology.landMotion == CreatureLandMotion::Walk,
+           "and each moves on land in its own way");
+    Expect(storage.Get("fire_spirit")->ecology.fireproof &&
+               !storage.Get("owl")->ecology.fireproof &&
+               storage.Get("owl")->ecology.perches &&
+               !storage.Get("bee")->ecology.perches,
+           "fire spirits do not burn; owls sit down, bees do not");
   }
 
   std::cout << "creature_stats_test: OK" << std::endl;

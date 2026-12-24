@@ -77,6 +77,7 @@
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureSpawnSource.h"
 #include "Creatures/Definition/CreatureDefinition.h"
+#include "World/Math/GridMath.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Creatures/Influence/InfluenceEvent.h"
 #include "Creatures/Player/User.h"
@@ -1393,6 +1394,142 @@ void RecordFlightCreatureMotion(const UWorld &world, bool spawned,
       });
 }
 
+/// CUBA_FLIGHT_QA_EXPOSE=1: stone rooms beside the camera, each with one
+/// creature put into the wrong (or right) element. The outcome of every room
+/// goes to qa_behavior.txt as "expose ..." lines.
+void TickFlightExposureProbe(UWorld &world, int frame, std::ostream &log)
+{
+  struct Room
+  {
+    const char *species;
+    /// 'l' dry land, 'w' water under a lid, 'p' open pool level with its rim,
+    /// 'n' dry land beside a pool, 'v' lava.
+    char kind;
+    CreatureId id;
+    bool gone;
+  };
+  static Room rooms[] = {{"trout", 'l', 0, false},  {"trout", 'n', 0, false},
+                         {"cow", 'w', 0, false},    {"cow", 'p', 0, false},
+                         {"owl", 'w', 0, false},    {"cow", 'v', 0, false},
+                         {"lobster", 'l', 0, false}, {"trout", 'w', 0, false},
+                         {"dolphin", 'l', 0, false}, {"fire_spirit", 'v', 0, false}};
+  static glm::ivec3 origin(0);
+  static std::chrono::steady_clock::time_point start;
+  constexpr int kRooms = static_cast<int>(sizeof(rooms) / sizeof(rooms[0]));
+  constexpr int kPitch = 11;
+  if (std::getenv("CUBA_FLIGHT_QA_EXPOSE") == nullptr || frame < 61)
+  {
+    return;
+  }
+  const auto corner = [&](int n)
+  { return origin + glm::ivec3((n % 5) * kPitch, 0, (n / 5) * kPitch); };
+  const int step = frame - 61;
+  if (step == 0)
+  {
+    const auto camera = world.GetCurrentUserCamera();
+    if (!camera)
+    {
+      return;
+    }
+    origin = WorldPosToBlock(camera->GetPosition()) + glm::ivec3(6, -6, -10);
+    start = std::chrono::steady_clock::now();
+  }
+  if (step < kRooms)
+  {
+    // One room per frame: floor, walls, then what is inside.
+    const Room &room = rooms[step];
+    const glm::ivec3 c = corner(step);
+    const bool pool = room.kind == 'p' || room.kind == 'n';
+    for (int x = 0; x < 9; ++x)
+      for (int z = 0; z < 9; ++z)
+        for (int y = 0; y < 4; ++y)
+        {
+          const bool inner = x >= 2 && x <= 6 && z >= 2 && z <= 6;
+          const bool basin = pool ? inner && x >= 4 : inner;
+          const char *block = "air";
+          if (y == 0 || (y < 3 && !basin && (pool || !inner)))
+            block = "stone";
+          else if (y == 3 && (room.kind == 'w' || room.kind == 'l') )
+            block = "stone";
+          else if (y < 3 && basin && (room.kind == 'w' || pool))
+            block = "water";
+          else if (y == 1 && basin && room.kind == 'v')
+            block = "lava";
+          if (block != std::string_view("air"))
+            world.ReplaceBlockAt(c + glm::ivec3(x, y, z), block);
+        }
+    return;
+  }
+  // Ten frames apart: the nursery must be seen as empty again.
+  constexpr int kFirstSpawn = kRooms + 20, kSpawnGap = 10;
+  if (step >= kFirstSpawn && step < kFirstSpawn + kRooms * kSpawnGap &&
+      (step - kFirstSpawn) % kSpawnGap == 0)
+  {
+    const auto def = [&](const Room &room)
+    { return world.GetCreatureDefinition(room.species); };
+    const int n = (step - kFirstSpawn) / kSpawnGap;
+    {
+      Room &room = rooms[n];
+      // Spawning checks the habitat, so spawn where it is right and move.
+      const bool aquatic = def(room) && def(room)->habitat == CreatureHabitat::Aquatic;
+      const bool aerial = def(room) && def(room)->habitat == CreatureHabitat::Aerial;
+      const glm::vec3 nursery =
+          aquatic ? glm::vec3(corner(3) + glm::ivec3(5, 2, 4))
+                  : glm::vec3(corner(3) + glm::ivec3(1, aerial ? 6 : 3, 4)) -
+                        glm::vec3(0.f, 0.5f, 0.f);
+      room.id = world.SpawnCreature(room.species, nursery, "",
+                                    CreatureSpawnSource::Qa);
+      UCreature *creature = world.GetCreature(room.id);
+      log << "expose room=" << n << ' ' << room.species << ' ' << room.kind
+          << " id=" << room.id << '\n';
+      if (!creature)
+      {
+        return;
+      }
+      const bool top = room.kind == 'p' || room.kind == 'n';
+      const glm::ivec3 cell = room.kind == 'n' ? glm::ivec3(2, 3, 4)
+                              : top            ? glm::ivec3(5, 2, 4)
+                                               : glm::ivec3(4, 1, 4);
+      creature->SetBodyOrigin(glm::vec3(corner(n) + cell) -
+                              glm::vec3(0.f, 0.49f, 0.f));
+      creature->GetLocomotion().Reset();
+    }
+    start = std::chrono::steady_clock::now();
+  }
+  if (step < kFirstSpawn + 1 || step % 15 != 0)
+  {
+    return;
+  }
+  const double t = std::chrono::duration<double>(
+                       std::chrono::steady_clock::now() - start)
+                       .count();
+  for (int n = 0; n < kRooms; ++n)
+  {
+    Room &room = rooms[n];
+    if (room.id == 0 || room.gone)
+    {
+      continue;
+    }
+    const UCreature *creature = world.GetCreature(room.id);
+    if (!creature)
+    {
+      room.gone = true;
+      log << "expose room=" << n << ' ' << room.species << ' ' << room.kind
+          << " DIED t=" << t << '\n';
+      continue;
+    }
+    const glm::vec3 p = creature->GetBodyOrigin() - glm::vec3(corner(n));
+    const CreatureSurroundings at = world.SampleSurroundings(
+        creature->GetBodyOrigin(), creature->GetCollisionSize());
+    log << "expose room=" << n << ' ' << room.species << ' ' << room.kind
+        << " t=" << t << " breath=" << creature->GetVitals().breath
+        << " hp=" << creature->GetVitals().health << " at=" << p.x << ','
+        << p.y << ',' << p.z << " water=" << at.inWater
+        << " head=" << at.headInWater << " lava=" << at.inLava
+        << " ground=" << at.onGround << '\n';
+  }
+}
+
 void TickFlightCreatureBehavior(const std::shared_ptr<UWorld> &world,
                                 int ingame_frames_seen)
 {
@@ -1404,6 +1541,8 @@ void TickFlightCreatureBehavior(const std::shared_ptr<UWorld> &world,
     static std::ofstream qaBehaviorLog("qa_behavior.txt");
     ++qaBehaviorFrame;
     RecordFlightCreatureMotion(*world, qaBehaviorSpawned, qaBehaviorLog);
+    TickFlightExposureProbe(*world, qaBehaviorSpawned ? ingame_frames_seen : 0,
+                            qaBehaviorLog);
     TickFlightCreatureLifecycleProbes(world, ingame_frames_seen,
                                       qaBehaviorFrame, qaBehaviorLog);
     if (!qaBehaviorSpawned && ingame_frames_seen >= 60 &&

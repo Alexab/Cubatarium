@@ -48,6 +48,12 @@
     "jump_height": 1.0,
     "walk_speed": 2.0
   },
+  "ecology": {
+    "out_of_habitat_sec": 4,
+    "altitude_min": 1,
+    "altitude_max": 4,
+    "perches": false
+  },
   "behavior": "wander",
   "behavior_params": {
     "move_speed": 2.0,

@@ -82,6 +82,16 @@ cubatarium_add_test(NAME creature_tick_budget_test
 add_test(NAME creature_tick_budget_test COMMAND $<TARGET_FILE:creature_tick_budget_test>)
 set_tests_properties(creature_tick_budget_test PROPERTIES LABELS "unit;creatures")
 
+cubatarium_add_test(NAME creature_habitat_test
+    SOURCES
+        src/Activity/Helpers/CreatureActivitySteering.cpp
+        src/Activity/Helpers/FlightPlanner.cpp
+        src/Activity/Helpers/HabitatEscape.cpp
+        src/Test/CreatureHabitatTest.cpp
+    LIBRARIES glm::glm)
+add_test(NAME creature_habitat_test COMMAND $<TARGET_FILE:creature_habitat_test>)
+set_tests_properties(creature_habitat_test PROPERTIES LABELS "unit;creatures")
+
 cubatarium_add_test(NAME creature_think_policy_test
     SOURCES
         src/World/Math/GridMath.cpp
@@ -94,6 +104,7 @@ cubatarium_add_test(NAME wander_interval_test
     SOURCES
         src/Activity/Agents/WanderActivityAgent.cpp
         src/Activity/Helpers/CreatureActivitySteering.cpp
+        src/Activity/Helpers/FlightPlanner.cpp
         src/Creatures/Locomotion/LocomotionTypes.cpp
         src/World/Diagnostics/CreatureMovementDiagnostics.cpp
         src/Test/WanderIntervalTest.cpp

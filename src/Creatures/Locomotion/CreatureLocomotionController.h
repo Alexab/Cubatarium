@@ -3,6 +3,7 @@
 
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Creatures/Player/PlayerCapsule.h"
+#include "World/Math/GridMath.h"
 #include <chrono>
 #include <cstdint>
 #include <glm/glm.hpp>
@@ -66,6 +67,15 @@ public:
   /// External ground-invalidation hook: the caller verified the support
   /// vanished (e.g. blocks dug out under an idle body) — drop the grounded
   /// state so the next motor step re-engages gravity.
+  /// Thrown up from the ground, whatever the species can do.
+  void Hop(float heightBlocks)
+  {
+    BreakGroundSupport();
+    VerticalVelocity = JumpSpeedFromHeight(heightBlocks, kGravityMagnitude);
+    Hopping = true;
+  }
+  /// In the air after Hop(): the feet must not be pulled to the ground.
+  bool IsHopping() const { return Hopping && !OnGround; }
   void BreakGroundSupport()
   {
     OnGround = false;
@@ -144,6 +154,7 @@ private:
   bool FeetAnchored{false};
   bool OnGround{false};
   bool Swimming{false};
+  bool Hopping{false};
   float VerticalVelocity{0.0f};
   bool SpaceWasPressed{false};
   bool SuppressNextJump{false};

@@ -348,6 +348,8 @@ void UCore::LoadConfig(const std::string &config_file_name)
         RideCarryYawEnabled = gameplay.value("ride_carry_yaw", false);
         ActivityTickHz = gameplay.value("activity_tick_hz", 20.0f);
         CreatureSchedulerEnabled = gameplay.value("creature_scheduler", true);
+        CreatureHabitatSurvivalEnabled =
+            gameplay.value("creature_habitat_survival", true);
         CreatureMovementDiagEnabled =
             gameplay.value("creature_movement_diag", false);
       }
@@ -653,6 +655,8 @@ void UCore::LoadConfig(const std::string &config_file_name)
     WorldInstance->SetRiderYawCarryEnabled(RideCarryYawEnabled);
     WorldInstance->SetActivityTickHz(ActivityTickHz);
     WorldInstance->SetCreatureSchedulerEnabled(CreatureSchedulerEnabled);
+  WorldInstance->SetCreatureHabitatSurvivalEnabled(
+      CreatureHabitatSurvivalEnabled);
     UCreatureMovementDiagnostics::SetEnabled(CreatureMovementDiagEnabled);
     WorldInstance->SetPhysicsProfile(ActivePhysicsProfile);
     WorldInstance->SetPhysicsFeatureFlags(PhysicsFlags);
@@ -761,6 +765,7 @@ void UCore::SaveConfigFile()
   gameplay["ride_carry_yaw"] = RideCarryYawEnabled;
   gameplay["activity_tick_hz"] = ActivityTickHz;
   gameplay["creature_scheduler"] = CreatureSchedulerEnabled;
+  gameplay["creature_habitat_survival"] = CreatureHabitatSurvivalEnabled;
   gameplay["creature_movement_diag"] = CreatureMovementDiagEnabled;
   system_data["gameplay"] = gameplay;
   json physics;
@@ -977,6 +982,8 @@ void UCore::ApplyAppSettings(const AppSettingsSnapshot &settings)
   WorldInstance->SetRiderYawCarryEnabled(RideCarryYawEnabled);
   WorldInstance->SetActivityTickHz(ActivityTickHz);
   WorldInstance->SetCreatureSchedulerEnabled(CreatureSchedulerEnabled);
+  WorldInstance->SetCreatureHabitatSurvivalEnabled(
+      CreatureHabitatSurvivalEnabled);
   WorldInstance->SetPhysicsProfile(ActivePhysicsProfile);
   WorldInstance->SetPhysicsFeatureFlags(PhysicsFlags);
   WorldInstance->SetPhysicsBudgets(PhysicsBudgetsConfig);

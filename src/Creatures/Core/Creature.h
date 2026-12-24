@@ -21,6 +21,7 @@
 #include <glm/glm.hpp>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace cutum
@@ -142,6 +143,21 @@ public:
     return step;
   }
   void DeferStepTime(float sec) { DeferredStepSec = std::max(0.f, sec); }
+  /// Zero until `interval` has gathered, then all of the gathered time. The
+  /// start is spread by id, so a herd is not probed on one frame.
+  float TakeExposureTime(float dt, float interval)
+  {
+    if (ExposureSec < 0.f)
+    {
+      ExposureSec = interval * static_cast<float>(Id % 16) / 16.f;
+    }
+    ExposureSec += std::max(0.f, dt);
+    if (ExposureSec < interval)
+    {
+      return 0.f;
+    }
+    return std::exchange(ExposureSec, 0.f);
+  }
 
   bool IsBlocking() const { return Blocking; }
   void SetBlocking(bool v) { Blocking = v; }
@@ -317,6 +333,7 @@ protected:
   CreatureId LastAttackerId{0};
   float DamageMemorySec{0.f};
   float DeferredStepSec{0.f};
+  float ExposureSec{-1.f};
   bool Blocking{false};
   std::vector<StatusEffectInstance> StatusEffects;
   bool NeedsTick{false};

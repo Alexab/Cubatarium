@@ -39,6 +39,15 @@ void UMeleeAttackActivityAgent::TickIds(const Ids &ids, IUWorldPerception &perce
       continue;
     }
     UCreatureActivityBlackboard &blackboard = State[Id];
+    if (sink.HabitatSurvivalEnabled())
+    {
+      const auto snapshot = sink.GetBehaviorSnapshot(Id);
+      if (snapshot && TryEscapeToHabitat(blackboard.escape, *view, *snapshot,
+                                         perception, sink, dt))
+      {
+        continue;
+      }
+    }
     Brain->Tick(blackboard, Id, perception, sink, dt);
     // Nothing to hunt (no target in aggro range, Creative/Peaceful, no prey):
     // roam like a wanderer instead of standing at the spawn point forever.

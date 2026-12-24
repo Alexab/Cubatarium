@@ -863,6 +863,16 @@ public:
                                const glm::vec3 &bodyOrigin,
                                const glm::vec3 &sizeBlocks) const override;
   bool IsWithinActivityRange(const glm::vec3 &body_origin) const override;
+  bool BlocksClearAt(const glm::vec3 &bodyOrigin,
+                     const glm::vec3 &sizeBlocks) const override;
+  std::optional<CreatureSurfaceBelow>
+  SurfaceBelow(const glm::vec3 &position) const override;
+  CreatureSurroundings
+  SampleSurroundings(const glm::vec3 &bodyOrigin,
+                     const glm::vec3 &sizeBlocks) const override;
+  std::optional<glm::vec3>
+  FindRefuge(CreatureHabitat habitat, const glm::vec3 &bodyOrigin,
+             const glm::vec3 &sizeBlocks) const override;
   std::optional<CreatureId> PickCreatureByView(const glm::vec3 &eye,
                                                const glm::vec3 &front,
                                                float maxDistance) const;
@@ -1782,6 +1792,17 @@ public:
   /// `gameplay.creature_scheduler`: off brings back brains that stop on hitch
   /// frames and bodies that all move on every frame.
   void SetCreatureSchedulerEnabled(bool enabled);
+  /// `gameplay.creature_habitat_survival`: creatures outside their element try
+  /// to get back and die in the end; flyers cruise and perch.
+  void SetCreatureHabitatSurvivalEnabled(bool enabled)
+  {
+    CreatureHabitatSurvivalEnabled = enabled;
+  }
+  bool IsCreatureHabitatSurvivalEnabled() const
+  {
+    return CreatureHabitatSurvivalEnabled;
+  }
+  bool CreatureHabitatSurvivalEnabled{true};
   bool CreatureSchedulerEnabled{true};
 
   static bool HasPersistedTerrainOnDisk(const std::string &world_folder_path);

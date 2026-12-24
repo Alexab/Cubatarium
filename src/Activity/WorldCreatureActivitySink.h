@@ -19,6 +19,7 @@ public:
   GetBehaviorSnapshot(CreatureId Id) const override;
   void SetIntent(CreatureId Id, const CreatureIntent &intent) override;
   const UWorld &GetWorld() const override { return World; }
+  bool HabitatSurvivalEnabled() const override;
 
 private:
   UWorld &World;

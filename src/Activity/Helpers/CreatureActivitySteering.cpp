@@ -28,7 +28,7 @@ bool ProbeLocomotionClear(IUWorldPerception &perception, CreatureHabitat habitat
   }
   if (habitat == CreatureHabitat::Aerial)
   {
-    return true;
+    return perception.BlocksClearAt(probe_origin, bounds_size);
   }
   return perception.HabitatAllowsMovementAt(habitat, probe_origin, bounds_size);
 }
