@@ -37,8 +37,11 @@ public:
   /// Group size drawn from the species' spawn_group_min..max.
   int NextGroupSize(int groupMin, int groupMax);
 
-  /// Group member jitter: uniform in [-2, +2] blocks on one axis.
-  float NextGroupJitter();
+  /// Group member jitter: uniform in [-spread, +spread] blocks on one axis.
+  float NextGroupJitter(float spread = 2.f);
+
+  /// Room for a group: eight trout do not fit where two owls do.
+  static float GroupSpread(int groupSize, const glm::vec3 &body);
 
 private:
   std::mt19937 &Rng;

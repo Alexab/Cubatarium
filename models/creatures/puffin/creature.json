@@ -10,8 +10,8 @@
     "sort_order": 84,
     "natural_spawnable": true,
     "spawn_weight": 1.0,
-    "spawn_group_min": 2,
-    "spawn_group_max": 4,
+    "spawn_group_min": 3,
+    "spawn_group_max": 6,
     "spawn_biomes": [
       "beach",
       "tundra",
@@ -47,6 +47,9 @@
     "can_jump": false,
     "jump_height": 1.0,
     "walk_speed": 2.0
+  },
+  "ecology": {
+    "group_max": 8
   },
   "behavior": "wander",
   "behavior_params": {

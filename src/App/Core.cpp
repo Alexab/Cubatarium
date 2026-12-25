@@ -350,6 +350,7 @@ void UCore::LoadConfig(const std::string &config_file_name)
         CreatureSchedulerEnabled = gameplay.value("creature_scheduler", true);
         CreatureHabitatSurvivalEnabled =
             gameplay.value("creature_habitat_survival", true);
+        CreatureGroupsEnabled = gameplay.value("creature_groups", true);
         CreatureMovementDiagEnabled =
             gameplay.value("creature_movement_diag", false);
       }
@@ -657,6 +658,7 @@ void UCore::LoadConfig(const std::string &config_file_name)
     WorldInstance->SetCreatureSchedulerEnabled(CreatureSchedulerEnabled);
   WorldInstance->SetCreatureHabitatSurvivalEnabled(
       CreatureHabitatSurvivalEnabled);
+  WorldInstance->SetCreatureGroupsEnabled(CreatureGroupsEnabled);
     UCreatureMovementDiagnostics::SetEnabled(CreatureMovementDiagEnabled);
     WorldInstance->SetPhysicsProfile(ActivePhysicsProfile);
     WorldInstance->SetPhysicsFeatureFlags(PhysicsFlags);
@@ -766,6 +768,7 @@ void UCore::SaveConfigFile()
   gameplay["activity_tick_hz"] = ActivityTickHz;
   gameplay["creature_scheduler"] = CreatureSchedulerEnabled;
   gameplay["creature_habitat_survival"] = CreatureHabitatSurvivalEnabled;
+  gameplay["creature_groups"] = CreatureGroupsEnabled;
   gameplay["creature_movement_diag"] = CreatureMovementDiagEnabled;
   system_data["gameplay"] = gameplay;
   json physics;
@@ -984,6 +987,7 @@ void UCore::ApplyAppSettings(const AppSettingsSnapshot &settings)
   WorldInstance->SetCreatureSchedulerEnabled(CreatureSchedulerEnabled);
   WorldInstance->SetCreatureHabitatSurvivalEnabled(
       CreatureHabitatSurvivalEnabled);
+  WorldInstance->SetCreatureGroupsEnabled(CreatureGroupsEnabled);
   WorldInstance->SetPhysicsProfile(ActivePhysicsProfile);
   WorldInstance->SetPhysicsFeatureFlags(PhysicsFlags);
   WorldInstance->SetPhysicsBudgets(PhysicsBudgetsConfig);

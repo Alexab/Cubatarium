@@ -10,8 +10,8 @@
     "sort_order": 20,
     "natural_spawnable": true,
     "spawn_weight": 0.7,
-    "spawn_group_min": 1,
-    "spawn_group_max": 2,
+    "spawn_group_min": 2,
+    "spawn_group_max": 4,
     "spawn_biomes": [
       "forest",
       "tundra",
@@ -47,6 +47,9 @@
     "can_jump": true,
     "jump_height": 1.0,
     "walk_speed": 2.8
+  },
+  "ecology": {
+    "group_max": 5
   },
   "behavior": "melee_attack",
   "behavior_params": {

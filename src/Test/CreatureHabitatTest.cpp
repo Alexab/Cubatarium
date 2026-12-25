@@ -255,6 +255,18 @@ void TestEscape()
              sink.last.moveDirWorld.x > 0.99f && sink.last.moveSpeed == 2.f,
          "a cow in water makes for the shore");
 
+  // The bank cannot be climbed: the body stays where it is.
+  bool aside = false, back = false;
+  for (int i = 0; i < 400; ++i)
+  {
+    TryEscapeToHabitat(state, view, body, world, sink, 0.05f);
+    const bool direct = sink.last.moveDirWorld.x > 0.99f;
+    back |= aside && direct;
+    aside |= !direct;
+    Expect(sink.last.moveSpeed == 2.f, "it never just waits to drown");
+  }
+  Expect(aside && back, "it tries along the bank, then the bank again");
+
   state = {};
   body.habitat = CreatureHabitat::Aquatic;
   world.around = {false, false, false, true};

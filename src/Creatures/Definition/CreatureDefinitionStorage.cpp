@@ -398,6 +398,7 @@ bool UCreatureDefinitionStorage::LoadFile(const std::string &path)
           def.ecology.altitudeMin,
           eco.value("altitude_max", def.ecology.altitudeMax));
       def.ecology.perches = eco.value("perches", def.ecology.perches);
+      def.ecology.groupMax = std::max(1, eco.value("group_max", 1));
     }
     if (data.contains("behavior_params") && data["behavior_params"].is_object())
     {

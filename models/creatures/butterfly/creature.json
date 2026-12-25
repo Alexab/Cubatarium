@@ -49,6 +49,7 @@
     "walk_speed": 2.0
   },
   "ecology": {
+    "group_max": 5,
     "out_of_habitat_sec": 4,
     "altitude_min": 1,
     "altitude_max": 4,

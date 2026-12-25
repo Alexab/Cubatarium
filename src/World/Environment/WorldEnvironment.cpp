@@ -377,6 +377,7 @@ UWorldEnvironment::QueryCreatureNeighborsInRadius(const glm::vec3 &center,
 void UWorldEnvironment::ClearCreatures()
 {
   ActivityDirector.Clear();
+  CreatureGroups.Clear();
   CreatureRemovals.Clear();
   Creatures.clear();
   CreatureGeneration = NextCreatureGeneration();
@@ -655,6 +656,7 @@ void UWorldEnvironment::RemoveCreature(CreatureId id)
     return;
   }
   ActivityDirector.OnCreatureRemoved(id);
+  CreatureGroups.Leave(id);
   CreatureSpatialIndex.Remove(id);
   CreaturesAwaitingPositionCheck.erase(id);
   StuckCreatures.Forget(id);
@@ -1263,6 +1265,7 @@ void UWorldEnvironment::LoadCreatures(const std::string &file_name)
           Owner.GetItemDefinitionStorage());
       Creatures[id] = std::move(creature);
       ActivityDirector.OnCreatureAdded(id, def->behavior.Id, &def->behavior);
+      CreatureGroups.Restore(c.value("group_id", uint64_t{0}), id, type);
       NextCreatureId = std::max(NextCreatureId, id + 1);
     }
     if (PlayerCreatureId != 0 && ControlledCreatureId == 0)
@@ -1308,6 +1311,11 @@ void UWorldEnvironment::SaveCreatures(const std::string &file_name)
     if (creature.IsFootprintSwapped())
     {
       item["footprint_swapped"] = true;
+    }
+    if (const auto *group = CreatureGroups.Find(creature.GetId());
+        group && group->members.size() > 1)
+    {
+      item["group_id"] = CreatureGroups.GroupOf(creature.GetId());
     }
     item["movement_mode"] =
         creature.GetMovementMode() == CreatureMovementMode::Flying ? "flying"
@@ -1358,6 +1366,7 @@ void UWorldEnvironment::TickActivity(IUWorldPerception &perception,
     // Its search for free space has no time limit.
     TickCreaturePositionRecovery(dt);
   }
+  CreatureGroups.Tick(dt);
   ActivityDirector.TickAgents(perception, sink, dt, load);
 }
 
@@ -1847,6 +1856,9 @@ int UWorldEnvironment::TryNaturalPopulationSpawn(
         selected->catalog.spawnGroupMin, selected->catalog.spawnGroupMax);
     const bool selectedHostile =
         HasCreatureTag(selected->catalog.tags, "hostile");
+    const float spread = UCreatureSpawnPlanner::GroupSpread(
+        requestedGroupSize, selected->bounds.restSizeBlocks);
+    UCreatureGroupRegistry::GroupId kin = 0;
 
     for (int groupIndex = 0; groupIndex < requestedGroupSize; ++groupIndex)
     {
@@ -1863,8 +1875,8 @@ int UWorldEnvironment::TryNaturalPopulationSpawn(
       glm::vec3 groupOrigin = spawnOrigin;
       if (groupIndex > 0)
       {
-        groupOrigin.x += SpawnPlanner.NextGroupJitter();
-        groupOrigin.z += SpawnPlanner.NextGroupJitter();
+        groupOrigin.x += SpawnPlanner.NextGroupJitter(spread);
+        groupOrigin.z += SpawnPlanner.NextGroupJitter(spread);
         if (selected->habitat == CreatureHabitat::Terrestrial)
         {
           const std::optional<float> ground = FindNaturalSpawnFeetY(
@@ -1889,10 +1901,17 @@ int UWorldEnvironment::TryNaturalPopulationSpawn(
       {
         continue;
       }
-      if (SpawnCreature(selected->Id, groupOrigin, "",
-                        CreatureSpawnSource::NaturalPopulation) != 0)
+      if (const CreatureId born =
+              SpawnCreature(selected->Id, groupOrigin, "",
+                            CreatureSpawnSource::NaturalPopulation);
+          born != 0)
       {
         ++spawned;
+        if (selected->ecology.groupMax > 1 &&
+            !CreatureGroups.Join(kin, born, selected->Id))
+        {
+          kin = CreatureGroups.Create(born, selected->Id);
+        }
         if (const char *logPath = std::getenv("CUBA_QA_SPAWNLOG"))
         {
           std::ofstream log(logPath, std::ios::app);

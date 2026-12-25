@@ -1803,6 +1803,18 @@ public:
     return CreatureHabitatSurvivalEnabled;
   }
   bool CreatureHabitatSurvivalEnabled{true};
+  /// `gameplay.creature_groups`: herds, schools, flocks and packs.
+  void SetCreatureGroupsEnabled(bool enabled) { CreatureGroupsEnabled = enabled; }
+  bool IsCreatureGroupsEnabled() const { return CreatureGroupsEnabled; }
+  UCreatureGroupRegistry &GetCreatureGroups()
+  {
+    return Environment.GetCreatureGroups();
+  }
+  const UCreatureGroupRegistry &GetCreatureGroups() const
+  {
+    return Environment.GetCreatureGroups();
+  }
+  bool CreatureGroupsEnabled{true};
   bool CreatureSchedulerEnabled{true};
 
   static bool HasPersistedTerrainOnDisk(const std::string &world_folder_path);
@@ -1977,7 +1989,8 @@ private:
   void TickWeatherAuto(float dtSeconds);
 
   std::string WorldName;
-  glm::vec3 SpawnPoint;
+  /// Read before anything sets it when a world folder has no metadata.
+  glm::vec3 SpawnPoint{0.f};
   bool PlayerDead{false};
   bool HardcoreDead{false};
   std::string CurrentUserName;

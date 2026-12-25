@@ -10,8 +10,8 @@
     "sort_order": 24,
     "natural_spawnable": true,
     "spawn_weight": 1.5,
-    "spawn_group_min": 2,
-    "spawn_group_max": 4,
+    "spawn_group_min": 3,
+    "spawn_group_max": 5,
     "spawn_biomes": [
       "plains",
       "forest",
@@ -49,6 +49,7 @@
     "walk_speed": 2.5
   },
   "ecology": {
+    "group_max": 6,
     "out_of_habitat_sec": 4,
     "altitude_min": 1,
     "altitude_max": 4,

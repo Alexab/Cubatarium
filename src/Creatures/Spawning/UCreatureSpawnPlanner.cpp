@@ -1,6 +1,7 @@
 #include "Creatures/Spawning/UCreatureSpawnPlanner.h"
 
 #include "Creatures/Definition/CreatureDefinition.h"
+#include <algorithm>
 #include <cmath>
 
 namespace cutum
@@ -59,9 +60,16 @@ int UCreatureSpawnPlanner::NextGroupSize(int groupMin, int groupMax)
   return groupSize(Rng);
 }
 
-float UCreatureSpawnPlanner::NextGroupJitter()
+float UCreatureSpawnPlanner::GroupSpread(int groupSize, const glm::vec3 &body)
 {
-  std::uniform_real_distribution<float> groupOffset(-2.f, 2.f);
+  return std::clamp(0.6f * static_cast<float>(groupSize) *
+                        std::max(body.x, body.z),
+                    2.f, 6.f);
+}
+
+float UCreatureSpawnPlanner::NextGroupJitter(float spread)
+{
+  std::uniform_real_distribution<float> groupOffset(-spread, spread);
   return groupOffset(Rng);
 }
 

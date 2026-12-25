@@ -92,6 +92,20 @@ cubatarium_add_test(NAME creature_habitat_test
 add_test(NAME creature_habitat_test COMMAND $<TARGET_FILE:creature_habitat_test>)
 set_tests_properties(creature_habitat_test PROPERTIES LABELS "unit;creatures")
 
+cubatarium_add_test(NAME creature_group_test
+    SOURCES
+        src/Activity/Agents/WanderActivityAgent.cpp
+        src/Activity/Groups/CreatureGroupRegistry.cpp
+        src/Activity/Groups/GroupMembership.cpp
+        src/Activity/Helpers/CreatureActivitySteering.cpp
+        src/Activity/Helpers/FlightPlanner.cpp
+        src/Creatures/Locomotion/LocomotionTypes.cpp
+        src/World/Diagnostics/CreatureMovementDiagnostics.cpp
+        src/Test/CreatureGroupTest.cpp
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME creature_group_test COMMAND $<TARGET_FILE:creature_group_test>)
+set_tests_properties(creature_group_test PROPERTIES LABELS "unit;creatures")
+
 cubatarium_add_test(NAME creature_think_policy_test
     SOURCES
         src/World/Math/GridMath.cpp
@@ -103,6 +117,8 @@ set_tests_properties(creature_think_policy_test PROPERTIES LABELS "unit;creature
 cubatarium_add_test(NAME wander_interval_test
     SOURCES
         src/Activity/Agents/WanderActivityAgent.cpp
+        src/Activity/Groups/CreatureGroupRegistry.cpp
+        src/Activity/Groups/GroupMembership.cpp
         src/Activity/Helpers/CreatureActivitySteering.cpp
         src/Activity/Helpers/FlightPlanner.cpp
         src/Creatures/Locomotion/LocomotionTypes.cpp

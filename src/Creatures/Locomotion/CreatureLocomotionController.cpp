@@ -645,7 +645,10 @@ void UCreatureLocomotionController::UpdateFlight(const UWorld *world,
   // on another creature or an edge under the footprint counts); the old
   // center-column HasGroundSupport left an aerial perched on a mob or a
   // ledge stuck in Flying forever.
-  if (HasSupportAt(world, eyePos))
+  // A creature that wants to fly is not landed: at a high frame rate one
+  // frame's climb is less than the contact layer, and a bird taking off was
+  // put back on the ground every frame.
+  if (!HoldFlight && HasSupportAt(world, eyePos))
   {
     OnLandedFromFlight(world, eyePos, false);
   }

@@ -48,6 +48,9 @@
     "jump_height": 1.0,
     "walk_speed": 1.8
   },
+  "ecology": {
+    "group_max": 7
+  },
   "behavior": "wander",
   "behavior_params": {
     "move_speed": 1.8,

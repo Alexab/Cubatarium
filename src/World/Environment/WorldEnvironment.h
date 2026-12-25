@@ -3,6 +3,7 @@
 
 #include "Activity/CreatureActivityDirector.h"
 #include "Activity/CreatureActivityTypes.h"
+#include "Activity/Groups/CreatureGroupRegistry.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureRemovalQueue.h"
 #include "Creatures/Core/CreatureCatalogTypes.h"
@@ -175,6 +176,11 @@ public:
   std::string GetEffectiveAppearanceSkinId(const UCreature &creature) const;
 
   UCreatureActivityDirector &GetActivityDirector() { return ActivityDirector; }
+  UCreatureGroupRegistry &GetCreatureGroups() { return CreatureGroups; }
+  const UCreatureGroupRegistry &GetCreatureGroups() const
+  {
+    return CreatureGroups;
+  }
   const UCreatureActivityDirector &GetActivityDirector() const
   {
     return ActivityDirector;
@@ -216,6 +222,7 @@ private:
   std::shared_ptr<UCreatureDefinitionStorage> CreatureDefinitions;
   std::shared_ptr<USkinDefinitionStorage> SkinDefinitions;
   UCreatureActivityDirector ActivityDirector;
+  UCreatureGroupRegistry CreatureGroups;
   UCreaturePosePresenterRegistry PosePresenterRegistry;
   UCreatureSpatialIndex CreatureSpatialIndex;
   bool CreatureSpatialIndexReady{false};

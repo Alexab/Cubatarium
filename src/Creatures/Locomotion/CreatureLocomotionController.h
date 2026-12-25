@@ -74,6 +74,8 @@ public:
     VerticalVelocity = JumpSpeedFromHeight(heightBlocks, kGravityMagnitude);
     Hopping = true;
   }
+  /// A flyer that means to fly: touching the ground does not end the flight.
+  void SetHoldFlight(bool hold) { HoldFlight = hold; }
   /// In the air after Hop(): the feet must not be pulled to the ground.
   bool IsHopping() const { return Hopping && !OnGround; }
   void BreakGroundSupport()
@@ -155,6 +157,7 @@ private:
   bool OnGround{false};
   bool Swimming{false};
   bool Hopping{false};
+  bool HoldFlight{false};
   float VerticalVelocity{0.0f};
   bool SpaceWasPressed{false};
   bool SuppressNextJump{false};

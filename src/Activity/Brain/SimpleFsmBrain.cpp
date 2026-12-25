@@ -1,4 +1,6 @@
 #include "Activity/Brain/SimpleFsmBrain.h"
+#include "Activity/Groups/CreatureGroupRegistry.h"
+#include "Activity/Groups/GroupSteering.h"
 #include "Activity/Helpers/CreatureActivityNavigation.h"
 #include "Activity/Helpers/CreatureActivitySteering.h"
 #include "Activity/Helpers/CreatureHostility.h"
@@ -26,6 +28,13 @@ namespace
 /// Seconds a melee mob keeps chasing the last seen position after its target
 /// left aggro range.
 constexpr float kLastSeenChaseSec = 3.f;
+
+/// How long a fright of one member keeps the whole group running.
+constexpr float kHurtAlarmSec = 5.f;
+constexpr float kSightAlarmSec = 2.5f;
+/// A pack member follows the others' target this much beyond its own sight.
+constexpr float kPackCallReach = 2.5f;
+constexpr float kPackTargetSec = 4.f;
 
 const char *FsmStateName(CreatureFsmState state)
 {
@@ -206,11 +215,34 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
       {
         threat_body = attacker->GetBodyOrigin();
         has_threat = true;
+        if (UCreatureGroupRegistry *groups = sink.Groups())
+        {
+          groups->RaiseAlarm(self_id, attacker->GetId(), threat_body,
+                             kHurtAlarmSec);
+        }
+      }
+    }
+  }
+  // What scared a companion scares this one too. Heard, not seen: it does not
+  // pass the alarm on, or a herd would never calm down.
+  if (UCreatureGroupRegistry *groups = has_threat ? nullptr : sink.Groups())
+  {
+    if (const auto *group = groups->Find(self_id);
+        group && group->alarmSec > 0.f)
+    {
+      const UCreature *by = world.GetCreature(group->alarmBy);
+      const glm::vec3 at = by ? by->GetBodyOrigin() : group->alarmAt;
+      if (glm::distance(view.bodyOrigin, at) <=
+          snapshot.behavior.safeDistance * 1.5f)
+      {
+        threat_body = at;
+        has_threat = true;
       }
     }
   }
   const std::optional<ControlledCreatureInfo> controlled =
       perception.QueryControlledCreatureInfo();
+  bool sees_player = false;
   if (!has_threat)
   {
     if (!controlled || Mode == SimpleFsmMode::Panic)
@@ -223,8 +255,18 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
       return;
     }
     threat_body = NavigationGoalBodyFromControlled(*controlled);
+    sees_player = true;
   }
-  const float dist = HorizontalDistanceXZ(view.bodyOrigin, threat_body);
+  // Height counts: a player flying high above used to keep the sheep below
+  // running for as long as they stayed there.
+  const float dist = glm::distance(view.bodyOrigin, threat_body);
+  if (sees_player && dist <= snapshot.behavior.fleeRadius)
+  {
+    if (UCreatureGroupRegistry *groups = sink.Groups())
+    {
+      groups->RaiseAlarm(self_id, controlled->Id, threat_body, kSightAlarmSec);
+    }
+  }
   // A hurt animal runs for as long as it remembers the hit, however far the
   // shot came from.
   if (!has_threat && dist > snapshot.behavior.safeDistance)
@@ -238,6 +280,11 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
   }
   if (has_threat || dist <= snapshot.behavior.fleeRadius)
   {
+    if (blackboard.state != CreatureFsmState::Flee)
+    {
+      blackboard.fleeProgress.Reset();
+      blackboard.sidestepSec = 0.0f;
+    }
     blackboard.state = CreatureFsmState::Flee;
     blackboard.lastSeenPos = threat_body;
   }
@@ -288,6 +335,30 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
     {
       move_dir = RandomLocomotionDirection(snapshot.habitat);
     }
+  }
+  if (snapshot.habitat == CreatureHabitat::Aerial)
+  {
+    move_dir.y = 0.5f; // up and away: it may start from the ground
+    move_dir = glm::normalize(move_dir);
+  }
+  blackboard.sidestepSec = std::max(0.0f, blackboard.sidestepSec - dt);
+  if (blackboard.sidestepSec <= 0.0f &&
+      blackboard.fleeProgress.Stalled(view.bodyOrigin, dt))
+  {
+    blackboard.sidestepDir = SidestepDirection(move_dir);
+    if (!ProbeLocomotionDirectionClear(perception, snapshot.habitat,
+                                       view.bodyOrigin, blackboard.sidestepDir,
+                                       snapshot.boundsSize, self_id))
+    {
+      PickLocomotionDirection(perception, view, snapshot.habitat,
+                              snapshot.boundsSize, blackboard.sidestepDir);
+    }
+    blackboard.sidestepSec = std::uniform_real_distribution<float>(1.0f, 2.5f)(
+        ActivitySteeringRng());
+  }
+  if (blackboard.sidestepSec > 0.0f)
+  {
+    move_dir = blackboard.sidestepDir;
   }
   move_dir = SteerWithFeelersAndSeparation(perception, view, snapshot,
                                            move_dir, 0.5f);
@@ -371,6 +442,28 @@ void USimpleFsmBrain::TickMeleeFallback(UCreatureActivityBlackboard &blackboard,
       nearest_dist = d;
       nearest_id = n.Id;
       nearest_body = n.bodyOrigin;
+    }
+  }
+  UCreatureGroupRegistry *groups = sink.Groups();
+  const auto *pack = groups ? groups->Find(self_id) : nullptr;
+  if (nearest_id != 0 && pack)
+  {
+    groups->ShareTarget(self_id, nearest_id, kPackTargetSec);
+  }
+  else if (pack && pack->target != 0 &&
+           IsMeleeFallbackTarget(world, self_id, pack->target))
+  {
+    // The pack is onto something this one does not see yet.
+    if (const UCreature *prey = world.GetCreature(pack->target))
+    {
+      const float d =
+          HorizontalDistanceXZ(view.bodyOrigin, prey->GetBodyOrigin());
+      if (d <= snapshot.behavior.aggroRadius * kPackCallReach)
+      {
+        nearest_id = pack->target;
+        nearest_body = prey->GetBodyOrigin();
+        nearest_dist = d;
+      }
     }
   }
   glm::vec3 chase_goal = nearest_body;
@@ -474,7 +567,10 @@ void USimpleFsmBrain::TickMeleeFallback(UCreatureActivityBlackboard &blackboard,
   // post-motor habitat gate (habitat_reject) or strands the mob at the shore.
   query.reject_fluid_nodes = snapshot.habitat == CreatureHabitat::Terrestrial;
   const CreatureNavigationSteerResult steer = SteerCreatureAlongPath(
-      blackboard.navigation, sink.GetWorld(), view.bodyOrigin, chase_goal,
+      blackboard.navigation, sink.GetWorld(), view.bodyOrigin,
+      pack ? GroupSteering::PackApproach(view.bodyOrigin, chase_goal,
+                                         groups->IndexOf(self_id))
+           : chase_goal,
       query, dt, 0.45f, self_id, view.typeId);
   glm::vec3 move_dir = steer.move_dir;
   if (!steer.has_path || glm::length(move_dir) < 1e-4f)
@@ -549,8 +645,18 @@ const UCreature *selfCreature = world.GetCreature(self_id);
 const bool provoked =
     selfCreature && selfCreature->GetDamageMemorySec() > 0.f &&
     selfCreature->GetLastAttackerId() == controlled->Id;
+UCreatureGroupRegistry *groups = sink.Groups();
+const auto *pack = groups ? groups->Find(self_id) : nullptr;
+const bool sees = dist <= snapshot.behavior.aggroRadius || provoked;
+// A companion hunts the player or was hurt by them: join in from further away.
+const bool called = !sees && pack && pack->target == controlled->Id &&
+                    dist <= snapshot.behavior.aggroRadius * kPackCallReach;
+if (sees && pack)
+{
+  groups->ShareTarget(self_id, controlled->Id, kPackTargetSec);
+}
 glm::vec3 chase_goal = controlled_body;
-if (dist <= snapshot.behavior.aggroRadius || provoked)
+if (sees || called)
 {
   blackboard.targetId = controlled->Id;
   blackboard.lastSeenPos = controlled_body;
@@ -650,7 +756,10 @@ query.max_jump = snapshot.locomotion.jumpHeightBlocks;
 // Land mobs must not path across water (see the flee/chase sites above).
 query.reject_fluid_nodes = snapshot.habitat == CreatureHabitat::Terrestrial;
 const CreatureNavigationSteerResult steer = SteerCreatureAlongPath(
-    blackboard.navigation, sink.GetWorld(), view.bodyOrigin, chase_goal,
+    blackboard.navigation, sink.GetWorld(), view.bodyOrigin,
+    pack ? GroupSteering::PackApproach(view.bodyOrigin, chase_goal,
+                                       groups->IndexOf(self_id))
+         : chase_goal,
     query, dt, 0.45f, self_id, view.typeId);
 glm::vec3 move_dir = steer.move_dir;
 const char *goal_source = targetLost   ? "chase_last_seen"
