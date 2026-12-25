@@ -86,6 +86,9 @@ public:
 
   const CreatureBoundsState &GetBounds() const { return Bounds; }
   CreatureBoundsState &GetBoundsMutable() { return Bounds; }
+  /// The young: box, eye height and model are this much of the species' own.
+  float GetBodyScale() const { return BodyScale; }
+  void SetBodyScale(const CreatureDefinition &def, float scale);
   void SyncBoundsFromStance();
   void SyncFeetFromLocomotion(const UWorld &world,
                               glm::vec3 &eyeAfterLocomotion);
@@ -320,6 +323,7 @@ protected:
   float Pitch{0.0f};
   float ModelYawOffsetDeg{0.0f};
   CreatureBoundsState Bounds;
+  float BodyScale{1.f};
   bool FootprintSwapped{false};
   /// Swim-up "jump" sent last frame (amphibious): re-pressed every other
   /// frame on the bottom / at the bank, where only a press makes a jump.

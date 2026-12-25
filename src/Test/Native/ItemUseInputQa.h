@@ -88,11 +88,14 @@ template <class Check> void RunItemUseInputQa(UWorld &world, Check check)
             actor->GetVitals().satiety > 20);
   // The same click held out to an animal feeds it instead.
   PlayerAimRay aim;
-  auto *pig = world.GetPlayerAimRay(aim)
-                  ? world.GetCreature(world.SpawnCreature(
-                        "pig", actor->GetBodyOrigin() + glm::vec3(3.f, 0.f, 0.f),
-                        "", CreatureSpawnSource::Kept))
-                  : nullptr;
+  UCreature *pig = nullptr;
+  if (world.GetPlayerAimRay(aim))
+    for (int x = -8; x <= 8 && !pig; x += 4)
+      for (int z = -8; z <= 8 && !pig; z += 4)
+        if (x || z)
+          pig = world.GetCreature(world.SpawnCreature(
+              "pig", actor->GetBodyOrigin() + glm::vec3(x, 0.f, z), "",
+              CreatureSpawnSource::Kept));
   check("an animal stands ready for feeding", pig != nullptr);
   if (pig)
   {

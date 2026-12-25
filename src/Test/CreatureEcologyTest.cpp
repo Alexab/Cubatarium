@@ -654,6 +654,12 @@ void TestBondRules()
   Expect(!R::MayCourt(sheep, false), "it rests after having young");
   R::Tick(sheep, R::kRestSec);
   Expect(R::MayCourt(sheep, false), "and may again later");
+  sheep.growSec = R::kGrowSec;
+  Expect(std::abs(R::BodyScale(sheep) - 0.5f) < 1e-5f,
+         "born half the size of the parents");
+  sheep.growSec = R::kGrowSec * 0.45f;
+  Expect(std::abs(R::BodyScale(sheep) - 0.75f) < 1e-5f, "grows in steps");
+  Expect(R::BodyScale(CreatureBond{}) == 1.f, "exactly full size in the end");
   sheep.growSec = 10.f;
   Expect(!R::MayCourt(sheep, false), "the young do not court");
   R::Tick(sheep, 10.f);

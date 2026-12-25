@@ -1278,6 +1278,11 @@ void UWorldEnvironment::LoadCreatures(const std::string &file_name)
       // sees it (a whale saved facing +X was restored 11 long along Z).
       creature->UpdateFootprintOrientation(Owner);
       creature->GetBond() = ReadCreatureBond(c);
+      if (const float scale = BondRules::BodyScale(creature->GetBond());
+          scale != 1.f)
+      {
+        creature->SetBodyScale(*def, scale);
+      }
       ReadCreatureEffects(c, creature->GetStatusEffects());
       creature->GetInventory().SetItemDefinitions(
           Owner.GetItemDefinitionStorage());

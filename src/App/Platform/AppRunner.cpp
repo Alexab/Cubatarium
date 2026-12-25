@@ -1590,8 +1590,8 @@ void TickFlightExposureProbe(UWorld &world, int frame, std::ostream &log)
 /// CUBA_FLIGHT_QA_FEED=<sec>: from that time on uses it, twice a second, on
 /// every animal within six blocks that takes it.
 /// CUBA_FLIGHT_QA_PET_ORDER=<sec>: tells the pets to wait at that time and to
-/// follow ten seconds later. CUBA_FLIGHT_QA_GROW=<sec>: the young are grown
-/// that long after birth. CUBA_FLIGHT_QA_WALK=<blocks/s>: from the eighth to
+/// follow ten seconds later. CUBA_FLIGHT_QA_GROW=<sec>: the young grow up in
+/// that time. CUBA_FLIGHT_QA_WALK=<blocks/s>: from the eighth to
 /// the 28th second the player goes along +X with the eyes above the ground.
 void TickFlightBondProbe(UWorld &world, std::ostream &log)
 {
@@ -1678,11 +1678,9 @@ void TickFlightBondProbe(UWorld &world, std::ostream &log)
     world.ForEachCreature(
         [&](UCreature &creature)
         {
-          CreatureBond &bond = creature.GetBond();
-          bond.growSec =
-              bond.growSec > BondRules::kGrowSec - 2.f
-                  ? std::max(0.1f, std::strtof(grow, nullptr))
-                  : bond.growSec;
+          float &left = creature.GetBond().growSec;
+          left = std::max(0.f, left - dt * BondRules::kGrowSec /
+                                          std::strtof(grow, nullptr));
         });
   }
 }

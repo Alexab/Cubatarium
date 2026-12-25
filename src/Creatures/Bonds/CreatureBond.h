@@ -3,6 +3,7 @@
 
 #include "Activity/CreatureActivityTypes.h"
 #include <algorithm>
+#include <cmath>
 
 namespace cutum
 {
@@ -70,6 +71,14 @@ struct BondRules
                        : gait == PlayerGait::Sprint ? 1.6f
                                                     : 1.f;
     return base * pace * (1.f - std::clamp(trust, -1.f, 1.f));
+  }
+
+  /// Body size of the young, 1 for grown ones. In steps: every change of the
+  /// collision box needs room.
+  static float BodyScale(const CreatureBond &bond)
+  {
+    const float left = std::clamp(bond.growSec / kGrowSec, 0.f, 1.f);
+    return 1.f - std::ceil(left * 10.f) * 0.05f;
   }
 
   static bool MayCourt(const CreatureBond &bond, bool tameable)

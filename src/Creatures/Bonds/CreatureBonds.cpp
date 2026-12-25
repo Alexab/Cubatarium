@@ -308,6 +308,7 @@ bool UCreatureBonds::Breed(UWorld &world, UCreature &first, UCreature &second)
     }
     CreatureBond &bond = young->GetBond();
     bond.growSec = BondRules::kGrowSec;
+    young->SetBodyScale(*def, BondRules::BodyScale(bond));
     bond.trust = std::max(0.f, std::min(a.trust, b.trust));
     if (a.tame && b.tame)
     {
@@ -349,6 +350,41 @@ bool UCreatureBonds::BringPet(UWorld &world, UCreature &pet) const
   return false;
 }
 
+/// One step bigger when it is time and there is room under the roof.
+static void Grow(const UWorld &world, UCreature &creature)
+{
+  const float scale = BondRules::BodyScale(creature.GetBond());
+  const CreatureDefinition *def =
+      scale != creature.GetBodyScale()
+          ? world.GetCreatureDefinition(creature.GetTypeId())
+          : nullptr;
+  if (!def)
+  {
+    return;
+  }
+  const glm::vec3 size = creature.GetCollisionSize();
+  const glm::vec3 bigger = size * (scale / creature.GetBodyScale());
+  // Against a wall the bigger box takes a small step aside, or one that is
+  // kept in a corner would stay small.
+  const glm::vec3 step = (bigger - size) * 0.5f + glm::vec3(0.02f);
+  for (const glm::vec2 side : {glm::vec2(0.f), glm::vec2(1.f, 0.f),
+                               glm::vec2(-1.f, 0.f), glm::vec2(0.f, 1.f),
+                               glm::vec2(0.f, -1.f), glm::vec2(1.f, 1.f),
+                               glm::vec2(1.f, -1.f), glm::vec2(-1.f, 1.f),
+                               glm::vec2(-1.f, -1.f)})
+  {
+    const glm::vec3 at = creature.GetBodyOrigin() +
+                         glm::vec3(side.x * step.x, 0.f, side.y * step.z);
+    if (!world.CheckBlockCollisionVolume(
+            InsetCollisionVolumeForSpawn(CollisionVolumeFromBody(at, bigger))))
+    {
+      creature.SetBodyOrigin(at);
+      creature.SetBodyScale(*def, scale);
+      return;
+    }
+  }
+}
+
 void UCreatureBonds::Tick(UWorld &world, float dt)
 {
   GuardSec = std::max(0.f, GuardSec - std::max(0.f, dt));
@@ -378,6 +414,7 @@ void UCreatureBonds::Tick(UWorld &world, float dt)
           return;
         }
         BondRules::Tick(bond, elapsed);
+        Grow(world, creature);
         const float away =
             owner && bond.tame && !bond.waiting && !creature.ExternalMotion
                 ? glm::distance(owner->GetBodyOrigin(),
