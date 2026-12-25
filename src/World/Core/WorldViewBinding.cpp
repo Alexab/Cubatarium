@@ -1355,6 +1355,10 @@ void UWorld::TickSurvivalSystems(float dt)
   {
     CreatureExposureSystem::Tick(*this, dt);
   }
+  if (CreatureEcologyEnabled)
+  {
+    GetCreatureEcology().Tick(*this, dt);
+  }
   const auto t_status = clock_t::now();
   StatusEffectSystem::Tick(*this, GetGameMode(), dt);
   PhysicsTelemetryData.StatusEffectsTickMs =

@@ -1368,6 +1368,35 @@ void RecordFlightCreatureMotion(const UWorld &world, bool spawned,
   brainMs += telemetry.EnvironmentTickMs;
   brainMsMax = std::max(brainMsMax, telemetry.EnvironmentTickMs);
   const double t = std::chrono::duration<double>(now - start).count();
+  // What a plant eaten or grown back costs: the frame of the edit and the
+  // longest of the ten after it.
+  {
+    static std::size_t edits = 0;
+    static int framesAfter = -1;
+    static double editMs = 0.0;
+    static double maxMs = 0.0;
+    const UForageService &forage = world.GetCreatureEcology().GetForage();
+    const double frameMs = world.GetWallFrameDelta() * 1000.0;
+    if (framesAfter >= 0)
+    {
+      // This frame's delta is the length of the frame before.
+      (framesAfter == 0 ? editMs : maxMs) =
+          framesAfter == 0 ? frameMs : std::max(maxMs, frameMs);
+      if (++framesAfter > 10)
+      {
+        log << "edit t=" << t << " frame=" << editMs << " next10=" << maxMs
+            << '\n';
+        framesAfter = -1;
+      }
+    }
+    if (const std::size_t n = forage.EatenCount() + forage.RegrownCount();
+        n != edits)
+    {
+      edits = n;
+      framesAfter = 0;
+      editMs = maxMs = 0.0;
+    }
+  }
   if (t < nextSampleSec)
   {
     return;
@@ -1383,7 +1412,11 @@ void RecordFlightCreatureMotion(const UWorld &world, bool spawned,
   int hunting = 0;
   world.ForEachCreature([&](const UCreature &creature)
                         { hunting += creature.GetIntent().hunting ? 1 : 0; });
-  log << " hunting=" << hunting << '\n';
+  const UCreatureEcology &ecology = world.GetCreatureEcology();
+  log << " hunting=" << hunting
+      << " eaten=" << ecology.GetForage().EatenCount()
+      << " regrown=" << ecology.GetForage().RegrownCount()
+      << " kills=" << ecology.KillsByHunters() << '\n';
   world.ForEachCreature(
       [&](const UCreature &creature)
       {
@@ -1397,6 +1430,12 @@ void RecordFlightCreatureMotion(const UWorld &world, bool spawned,
             << " state="
             << static_cast<int>(creature.GetLocomotionFacts().state)
             << " wish=" << creature.GetIntent().moveSpeed << '\n';
+        const CreatureVitals &vitals = creature.GetVitals();
+        log << "e t=" << t << ' ' << creature.GetTypeId() << '#'
+            << creature.GetId() << " food="
+            << vitals.satiety / std::max(1.f, vitals.maxSatiety)
+            << " health=" << vitals.health
+            << " hunting=" << creature.GetIntent().hunting << '\n';
       });
 }
 
@@ -1602,6 +1641,12 @@ void TickFlightCreatureBehavior(const std::shared_ptr<UWorld> &world,
                         << std::endl;
         }
       }
+    }
+    // Survival allows no hand-made creatures: log what the save brought.
+    if (!qaBehaviorSpawned && ingame_frames_seen >= 60 &&
+        !ModePolicy::AllowsQaSpawner(world->GetGameMode()))
+    {
+      qaBehaviorSpawned = true;
     }
     if (!qaBehaviorSpawned && ingame_frames_seen >= 60 &&
         ModePolicy::AllowsQaSpawner(world->GetGameMode()))

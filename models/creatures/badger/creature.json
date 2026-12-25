@@ -47,6 +47,12 @@
     "jump_height": 1.0,
     "walk_speed": 2.2
   },
+  "ecology": {
+    "diet": [
+      "mushrooms",
+      "berries"
+    ]
+  },
   "behavior": "wander",
   "behavior_params": {
     "move_speed": 2.2,

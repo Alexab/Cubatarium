@@ -195,6 +195,13 @@ std::optional<glm::vec3> UWorld::FindRefuge(CreatureHabitat habitat,
   return highBank;
 }
 
+std::optional<ForageSpot> UWorld::FindForage(const CreatureDiet &diet,
+                                             const glm::vec3 &position,
+                                             float radius) const
+{
+  return GetCreatureEcology().FindForage(*this, diet, position, radius);
+}
+
 bool UWorld::IsWithinActivityRange(const glm::vec3 &body_origin) const
 {
   const std::optional<ControlledCreatureInfo> controlled =

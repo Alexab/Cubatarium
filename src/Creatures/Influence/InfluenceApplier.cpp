@@ -213,6 +213,7 @@ void InfluenceApplier::ApplyImpact(UWorld &world, uint64_t id, uint64_t thrower,
   if (CreatureVitalsSystem::ApplyDamage(
           world, *target, damage, world.GetGameMode(), "influence", thrower))
   {
+    world.NoteCreatureKilled(thrower, *target);
     world.RemoveCreature(id);
     return;
   }
@@ -395,6 +396,7 @@ InfluenceApplyResult InfluenceApplier::Apply(UWorld &world,
                                             "influence", pred.SourceId))
       {
         result.AnyTargetRemoved = true;
+        world.NoteCreatureKilled(pred.SourceId, *target);
         world.RemoveCreature(delta.TargetId);
         continue;
       }

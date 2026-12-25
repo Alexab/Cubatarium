@@ -31,6 +31,9 @@ set(SOURCES
     src/Creatures/Stats/CreatureStatsDefaults.cpp
     src/Creatures/Stats/CreatureStatsJson.cpp
     src/Creatures/Stats/CreatureExposureSystem.cpp
+    src/Creatures/Ecology/CreatureEcology.cpp
+    src/Creatures/Ecology/ForageService.cpp
+    src/Creatures/Ecology/PlantFood.cpp
     src/Creatures/Stats/CreatureVitalsSystem.cpp
     src/Creatures/Combat/CreatureCombat.cpp
     src/Items/ItemDefinitionStorage.cpp
@@ -64,6 +67,10 @@ set(SOURCES
     src/Activity/Helpers/CreatureActivitySteering.cpp
     src/Activity/Groups/CreatureGroupRegistry.cpp
     src/Activity/Groups/GroupMembership.cpp
+    src/Activity/Ecology/EcologyBrain.cpp
+    src/Activity/Ecology/FeedingActions.cpp
+    src/Activity/Ecology/FightingActions.cpp
+    src/Activity/Helpers/MeleePursuit.cpp
     src/Activity/Helpers/CreatureActivityNavigation.cpp
     src/Activity/Helpers/FlightPlanner.cpp
     src/Activity/Helpers/HabitatEscape.cpp

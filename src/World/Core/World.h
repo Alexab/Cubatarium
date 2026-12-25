@@ -712,6 +712,13 @@ public:
   bool DelObjectByView();
   bool DelBlockAt(glm::ivec3 blockPos);
   bool ReplaceBlockAt(glm::ivec3 blockPos, const std::string &type);
+  /// Swaps one plant for another or for air without the instant relight and
+  /// remesh of a player's edit: both run on workers and the old picture stays
+  /// until they are done. Refuses solid and glowing blocks.
+  bool ReplacePlantAt(glm::ivec3 blockPos, BlockId id);
+  /// The light workers would take a plant edit now. Without them it would cost
+  /// as much as a player's edit, and nobody asked for it.
+  bool HasPlantEditRoom() const;
 
   void StartBreakSession(glm::ivec3 blockPos, float pendingWearDelta = 0.f,
                          std::string pendingToolId = {});
@@ -873,6 +880,9 @@ public:
   std::optional<glm::vec3>
   FindRefuge(CreatureHabitat habitat, const glm::vec3 &bodyOrigin,
              const glm::vec3 &sizeBlocks) const override;
+  std::optional<ForageSpot> FindForage(const CreatureDiet &diet,
+                                       const glm::vec3 &position,
+                                       float radius) const override;
   std::optional<CreatureId> PickCreatureByView(const glm::vec3 &eye,
                                                const glm::vec3 &front,
                                                float maxDistance) const;
@@ -1815,6 +1825,33 @@ public:
     return Environment.GetCreatureGroups();
   }
   bool CreatureGroupsEnabled{true};
+  bool IsVisibleToPlayer(const glm::vec3 &origin, float height) const
+  {
+    return Environment.IsVisibleToPlayer(origin, height);
+  }
+  void NoteCreatureKilled(CreatureId killer, const UCreature &victim)
+  {
+    if (CreatureEcologyEnabled)
+    {
+      Environment.GetCreatureEcology().NoteKill(*this, killer, victim);
+    }
+  }
+  /// `gameplay.creature_ecology`: hunger, grazing, hunting and spawning by
+  /// food and prey.
+  void SetCreatureEcologyEnabled(bool enabled)
+  {
+    CreatureEcologyEnabled = enabled;
+  }
+  bool IsCreatureEcologyEnabled() const { return CreatureEcologyEnabled; }
+  UCreatureEcology &GetCreatureEcology()
+  {
+    return Environment.GetCreatureEcology();
+  }
+  const UCreatureEcology &GetCreatureEcology() const
+  {
+    return Environment.GetCreatureEcology();
+  }
+  bool CreatureEcologyEnabled{true};
   bool CreatureSchedulerEnabled{true};
 
   static bool HasPersistedTerrainOnDisk(const std::string &world_folder_path);

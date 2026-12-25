@@ -17,6 +17,7 @@
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -409,6 +410,31 @@ int main()
                storage.Get("owl")->ecology.perches &&
                !storage.Get("bee")->ecology.perches,
            "fire spirits do not burn; owls sit down, bees do not");
+    std::set<std::string> foodKinds;
+    {
+      std::ifstream file(fs::path(CUBATARIUM_SOURCE_DIR) / "content" /
+                         "creature_food.json");
+      nlohmann::json food;
+      file >> food;
+      for (const auto &plant : food.at("plants"))
+      {
+        foodKinds.insert(plant.at("kind").get<std::string>());
+      }
+    }
+    const CreatureDefinition *wolf = storage.Get("wolf");
+    Expect(!HasCreatureTag(wolf->catalog.tags, "hostile") &&
+               wolf->behavior.Id == "wander" &&
+               wolf->ecology.temper == CreatureTemper::Bold &&
+               wolf->ecology.diet && wolf->ecology.diet->Hunts("sheep") &&
+               !wolf->ecology.diet->Hunts("human"),
+           "a wolf is an animal that hunts sheep and stands its ground");
+    Expect(storage.Get("fox")->stats.vitalsTemplate.maxHealth == 24.f &&
+               storage.Get("owl")->stats.vitalsTemplate.maxHealth == 12.f,
+           "small predators are not as tough as a wolf");
+    Expect(storage.Get("sheep")->ecology.diet &&
+               !storage.Get("golem")->ecology.diet &&
+               !storage.Get("zombie")->ecology.diet,
+           "sheep eat, golems and zombies do not");
     for (const std::string &id : storage.ListAllIds())
     {
       const CreatureDefinition *def = storage.Get(id);
@@ -416,8 +442,22 @@ int main()
       Expect(def->ecology.groupMax == 1 ||
                  def->ecology.groupMax >= def->catalog.spawnGroupMax,
              "a whole spawn group fits into one herd");
-      Expect(!hunts || id == "wolf" || def->ecology.groupMax == 1,
-             "of the attackers only wolves hunt in packs");
+      Expect(!hunts || def->ecology.groupMax == 1, "monsters come alone");
+      if (def->ecology.diet)
+      {
+        for (const std::string &prey : def->ecology.diet->prey)
+        {
+          const CreatureDefinition *food = storage.Get(prey);
+          Expect(food && food->catalog.naturalSpawnable &&
+                     !HasCreatureTag(food->catalog.tags, "hostile"),
+                 "hunters live on animals that exist in the wild");
+        }
+        for (const std::string &plant : def->ecology.diet->plants)
+        {
+          Expect(foodKinds.count(plant) != 0,
+                 "plant kinds of a diet are in creature_food.json");
+        }
+      }
     }
     Expect(storage.Get("trout")->ecology.groupMax >= 8 &&
                storage.Get("sheep")->ecology.groupMax > 1 &&

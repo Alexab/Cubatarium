@@ -68,7 +68,7 @@ Regenerate glTF from b3d: `python tools/convert_creature_mesh_to_gltf.py --all-w
 ### `creature.json`
 
 - `id`, `display_name`
-- `catalog`: `tags`, `spawnable`, `sort_order`
+- `catalog`: `tags`, `spawnable`, `sort_order`. The tags decide whose room a wild creature takes: `hostile` is a monster (needs darkness, leaves by day), `predator` a hunting animal (needs prey around), the rest count by habitat
 - `role`: `controlled_default` | `mob` | `bot`
 - `bounds`, `eye_height`, `habitat`, `locomotion_archetype`, `locomotion`
 - `habitat`: `terrestrial` | `aquatic` | `aerial` | `amphibious` | `lava` — spawn zone and wander constraints (see [Habitat](#habitat))
@@ -84,6 +84,11 @@ Regenerate glTF from b3d: `python tools/convert_creature_mesh_to_gltf.py --all-w
   - `altitude_min` / `altitude_max`: flight band in blocks over the surface below (4 to 14 by default).
   - `perches`: the flyer rests on solid ground now and then (default true, false for insects).
   - `group_max`: largest herd, school, flock or pack; 1 (default) lives alone. Keep it at or above `spawn_group_max`. See [CREATURE_AGENTS.md](CREATURE_AGENTS.md#groups).
+  - `diet`: plant kinds it grazes on, from [`content/creature_food.json`](../content/creature_food.json) (`grass`, `flowers`, `mushrooms`, `reeds`, `berries`, `water_plants`).
+  - `prey`: species it hunts. Without `diet` and `prey` a species never gets hungry.
+  - `hunger_sec`: seconds from full to empty (600 for grazers, 960 for hunters). It looks for food below one half. Hunger never hurts.
+  - `hunt_speed`: speed of a chase in walking speeds (1.25 by default).
+  - `temper`: `timid` (default) runs from an attacker, `fights_back` turns on it with its pack, `bold` also attacks the player when starving, in a pack on land or in the water.
   - The rules are in `CreatureExposure.h`, `HabitatEscape.cpp` and `FlightPlanner.cpp`. `gameplay.creature_habitat_survival: false` switches them off.
 - `visual`: `backend` (`rigid_voxels` | `gltf_skeleton`), `texture_layout` (`player_skin_atlas` | `rigid_crop`), `animation` (`walk_cycle_hz`, `leg_swing_deg`, `arm_swing_deg`, `fly_body_pitch_deg`, `body_bob_blocks`, `tail_swing_deg`, `run_speed_multiplier`, `crouch_leg_bend_deg`, `wing_idle_swing_deg`), `default_texture`, `parts[]` (`id`, `offset`, `size`, `texture`, optional `pivot`, `limb`, `limb_axis`), `icon` (`mode`: `parts_preview`, `species_texture`, `color`)
 

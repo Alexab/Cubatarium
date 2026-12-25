@@ -106,6 +106,20 @@ cubatarium_add_test(NAME creature_group_test
 add_test(NAME creature_group_test COMMAND $<TARGET_FILE:creature_group_test>)
 set_tests_properties(creature_group_test PROPERTIES LABELS "unit;creatures")
 
+cubatarium_add_test(NAME creature_ecology_test
+    SOURCES
+        src/Activity/Ecology/EcologyBrain.cpp
+        src/Activity/Ecology/FeedingActions.cpp
+        src/Activity/Ecology/FightingActions.cpp
+        src/Activity/Groups/CreatureGroupRegistry.cpp
+        src/Activity/Helpers/CreatureActivitySteering.cpp
+        src/Creatures/Ecology/ForageService.cpp
+        src/Creatures/Ecology/PlantFood.cpp
+        src/Test/CreatureEcologyTest.cpp
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+add_test(NAME creature_ecology_test COMMAND $<TARGET_FILE:creature_ecology_test>)
+set_tests_properties(creature_ecology_test PROPERTIES LABELS "unit;creatures")
+
 cubatarium_add_test(NAME creature_think_policy_test
     SOURCES
         src/World/Math/GridMath.cpp

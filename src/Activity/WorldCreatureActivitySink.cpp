@@ -3,7 +3,9 @@
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Definition/CreatureDefinition.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
+#include "Game/ModePolicy.h"
 #include "World/Core/World.h"
+#include <algorithm>
 #include <unordered_map>
 
 namespace cutum
@@ -52,6 +54,10 @@ UWorldCreatureActivitySink::GetCreatureView(CreatureId Id) const
   view.possessed = creature->IsPossessed() || creature->ExternalMotion;
   view.isPlayerCharacter = creature->IsPlayerCharacter();
   view.onGround = creature->GetLocomotion().IsOnGround();
+  const CreatureVitals &vitals = creature->GetVitals();
+  view.satiety = vitals.satiety / std::max(1.f, vitals.maxSatiety);
+  view.attacker =
+      creature->GetDamageMemorySec() > 0.f ? creature->GetLastAttackerId() : 0;
   if (const CreatureDefinition *def =
           World.GetCreatureDefinition(creature->GetTypeId()))
   {
@@ -132,6 +138,58 @@ UWorldCreatureActivitySink::LeaderOrigin(CreatureId Id) const
 bool UWorldCreatureActivitySink::HabitatSurvivalEnabled() const
 {
   return World.IsCreatureHabitatSurvivalEnabled();
+}
+
+bool UWorldCreatureActivitySink::EcologyEnabled() const
+{
+  return World.IsCreatureEcologyEnabled();
+}
+
+bool UWorldCreatureActivitySink::EatPlant(CreatureId Id, const ForageSpot &spot)
+{
+  UCreature *creature = World.GetCreature(Id);
+  return creature &&
+         World.GetCreatureEcology().EatPlant(World, *creature, spot);
+}
+
+bool UWorldCreatureActivitySink::IsPrey(CreatureId hunter,
+                                        CreatureId other) const
+{
+  const UCreature *self = World.GetCreature(hunter);
+  const UCreature *prey = World.GetCreature(other);
+  if (!self || !prey || prey->IsPlayerCharacter() || prey->IsPossessed() ||
+      prey->ExternalMotion)
+  {
+    return false;
+  }
+  // A zoo built by hand in Creative stays whole.
+  if (World.GetGameMode() == WorldGameMode::Creative &&
+      prey->GetSpawnSource() == CreatureSpawnSource::CreativeManual)
+  {
+    return false;
+  }
+  const CreatureDefinition *def =
+      World.GetCreatureDefinition(self->GetTypeId());
+  return def && def->ecology.diet &&
+         def->ecology.diet->Hunts(prey->GetTypeId());
+}
+
+bool UWorldCreatureActivitySink::MayFight(CreatureId self,
+                                          CreatureId other) const
+{
+  const UCreature *enemy = World.GetCreature(other);
+  if (!enemy || other == self)
+  {
+    return false;
+  }
+  if (enemy->IsPlayerCharacter() ||
+      other == World.GetControlledCreatureId())
+  {
+    return !World.IsPlayerDead() &&
+           ModePolicy::AllowsHostileAggro(World.GetGameMode(),
+                                          World.GetDifficulty());
+  }
+  return true;
 }
 
 void UWorldCreatureActivitySink::SetIntent(CreatureId Id,

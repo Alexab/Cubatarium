@@ -52,6 +52,7 @@ function Assert-StagedRuntimeFiles {
         "shaders\vshader_greedy.glsl",
         "shaders\vshader_cross_instanced.glsl",
         "content\object_features.json",
+        "content\creature_food.json",
         "objects",
         "resource_packs",
         "fonts"

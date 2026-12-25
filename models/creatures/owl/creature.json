@@ -4,7 +4,7 @@
   "catalog": {
     "tags": [
       "mobs",
-      "passive"
+      "predator"
     ],
     "spawnable": true,
     "sort_order": 59,
@@ -47,6 +47,19 @@
     "can_jump": false,
     "jump_height": 1.0,
     "walk_speed": 2.2
+  },
+  "ecology": {
+    "prey": [
+      "rat",
+      "bunny"
+    ],
+    "hunt_speed": 2.0
+  },
+  "vitals": {
+    "max_health": 12
+  },
+  "attributes": {
+    "strength": 5
   },
   "behavior": "wander",
   "behavior_params": {

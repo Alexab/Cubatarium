@@ -399,6 +399,22 @@ bool UCreatureDefinitionStorage::LoadFile(const std::string &path)
           eco.value("altitude_max", def.ecology.altitudeMax));
       def.ecology.perches = eco.value("perches", def.ecology.perches);
       def.ecology.groupMax = std::max(1, eco.value("group_max", 1));
+      const std::string temper = eco.value("temper", "timid");
+      def.ecology.temper = temper == "bold" ? CreatureTemper::Bold
+                           : temper == "fights_back"
+                               ? CreatureTemper::FightsBack
+                               : CreatureTemper::Timid;
+      CreatureDiet diet;
+      diet.plants = eco.value("diet", std::vector<std::string>{});
+      diet.prey = eco.value("prey", std::vector<std::string>{});
+      diet.hungerSec = std::max(
+          60.f, eco.value("hunger_sec", diet.prey.empty() ? 600.f : 960.f));
+      diet.huntSpeed =
+          std::clamp(eco.value("hunt_speed", diet.huntSpeed), 0.5f, 3.f);
+      if (!diet.plants.empty() || !diet.prey.empty())
+      {
+        def.ecology.diet = std::make_shared<const CreatureDiet>(std::move(diet));
+      }
     }
     if (data.contains("behavior_params") && data["behavior_params"].is_object())
     {

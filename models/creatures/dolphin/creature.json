@@ -48,7 +48,10 @@
   "ecology": {
     "group_max": 7,
     "out_of_habitat_sec": 60,
-    "land_motion": "still"
+    "land_motion": "still",
+    "prey": [
+      "trout"
+    ]
   },
   "behavior": "wander",
   "behavior_params": {

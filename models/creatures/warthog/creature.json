@@ -47,7 +47,11 @@
     "walk_speed": 2.3
   },
   "ecology": {
-    "group_max": 6
+    "group_max": 6,
+    "diet": [
+      "grass",
+      "mushrooms"
+    ]
   },
   "behavior": "wander",
   "behavior_params": {

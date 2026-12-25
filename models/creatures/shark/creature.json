@@ -4,7 +4,7 @@
   "catalog": {
     "tags": [
       "mobs",
-      "passive"
+      "predator"
     ],
     "spawnable": true,
     "sort_order": 71,
@@ -44,6 +44,20 @@
     "can_jump": false,
     "jump_height": 1.0,
     "walk_speed": 3.5
+  },
+  "ecology": {
+    "prey": [
+      "trout",
+      "squid",
+      "seal"
+    ],
+    "temper": "bold"
+  },
+  "vitals": {
+    "max_health": 40
+  },
+  "attributes": {
+    "strength": 12
   },
   "behavior": "wander",
   "behavior_params": {

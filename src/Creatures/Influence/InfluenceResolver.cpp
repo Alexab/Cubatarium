@@ -216,9 +216,8 @@ float ApplyAttackDamageModifiers(UWorld &world, UCreature &source,
     const CreatureDefinition *sourceDefinition =
         definitions ? definitions->Get(source.GetTypeId()) : nullptr;
     if (sourceDefinition &&
-        std::find(sourceDefinition->catalog.tags.begin(),
-                  sourceDefinition->catalog.tags.end(),
-                  "hostile") != sourceDefinition->catalog.tags.end())
+        (HasCreatureTag(sourceDefinition->catalog.tags, "hostile") ||
+         HasCreatureTag(sourceDefinition->catalog.tags, "predator")))
     {
       damage *= ModePolicy::HostileDamageMultiplier(world.GetDifficulty());
     }

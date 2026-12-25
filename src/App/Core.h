@@ -256,6 +256,7 @@ private:
   bool CreatureSchedulerEnabled{true};
   bool CreatureHabitatSurvivalEnabled{true};
   bool CreatureGroupsEnabled{true};
+  bool CreatureEcologyEnabled{true};
   bool CreatureMovementDiagEnabled{false};
   float DefaultTimeOfDay{0.35f};
   float DefaultDayLengthMinutes{10.0f};
