@@ -160,7 +160,7 @@ struct CreatureDiet
 {
   /// Plant kinds of content/creature_food.json.
   std::vector<std::string> plants;
-  /// Species it hunts.
+  /// Species it hunts; then it takes meat from the hand too.
   std::vector<std::string> prey;
   /// Seconds from full to empty; it looks for food at half.
   float hungerSec{600.f};
@@ -189,6 +189,12 @@ struct CreatureEcologyParams
   bool perches{true};
   /// Largest herd, school, flock or pack; 1: lives alone.
   int groupMax{1};
+  /// Blocks at which it runs from a stranger who walks; 0: does not care.
+  float wariness{0.f};
+  /// Fed by hand long enough it becomes the player's pet.
+  bool tameable{false};
+  /// As a pet it goes for whoever hurts its owner.
+  bool guards{false};
 };
 
 inline bool HasCreatureTag(const std::vector<std::string> &tags,

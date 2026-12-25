@@ -382,6 +382,8 @@ bool UCreatureDefinitionStorage::LoadFile(const std::string &path)
         data.value("locomotion_archetype", "terrestrial_biped"));
     def.habitat = ParseCreatureHabitat(data.value("habitat", "terrestrial"));
     def.behavior.Id = data.value("behavior", def.behavior.Id);
+    // A sitting bird always took off when the player came near.
+    def.ecology.wariness = def.habitat == CreatureHabitat::Aerial ? 6.f : 0.f;
     if (data.contains("ecology") && data["ecology"].is_object())
     {
       const auto &eco = data["ecology"];
@@ -399,6 +401,10 @@ bool UCreatureDefinitionStorage::LoadFile(const std::string &path)
           eco.value("altitude_max", def.ecology.altitudeMax));
       def.ecology.perches = eco.value("perches", def.ecology.perches);
       def.ecology.groupMax = std::max(1, eco.value("group_max", 1));
+      def.ecology.wariness =
+          std::max(0.f, eco.value("wariness", def.ecology.wariness));
+      def.ecology.tameable = eco.value("tameable", false);
+      def.ecology.guards = eco.value("guards", false);
       const std::string temper = eco.value("temper", "timid");
       def.ecology.temper = temper == "bold" ? CreatureTemper::Bold
                            : temper == "fights_back"

@@ -108,6 +108,7 @@ set_tests_properties(creature_group_test PROPERTIES LABELS "unit;creatures")
 
 cubatarium_add_test(NAME creature_ecology_test
     SOURCES
+        src/Activity/Ecology/BondActions.cpp
         src/Activity/Ecology/EcologyBrain.cpp
         src/Activity/Ecology/FeedingActions.cpp
         src/Activity/Ecology/FightingActions.cpp

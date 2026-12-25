@@ -47,6 +47,13 @@ void PursueAndStrike(UCreatureActivityBlackboard &blackboard,
                      const CreatureBehaviorSnapshot &snapshot,
                      const PursuitTarget &target, float speed_scale = 1.f);
 
+/// One step towards a place, without a fight; stands when there is no way.
+void HeadFor(UCreatureActivityBlackboard &blackboard,
+             const CreatureActivityView &view,
+             const CreatureBehaviorSnapshot &snapshot,
+             IUWorldPerception &perception, IUCreatureActivitySink &sink,
+             float dt, const glm::vec3 &goal, float speed_scale);
+
 } // namespace cutum
 
 #endif

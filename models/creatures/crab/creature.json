@@ -46,6 +46,7 @@
     "walk_speed": 1.6
   },
   "ecology": {
+    "wariness": 2.0,
     "out_of_habitat_sec": 120,
     "land_motion": "walk"
   },

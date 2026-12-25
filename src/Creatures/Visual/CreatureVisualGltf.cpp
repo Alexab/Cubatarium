@@ -69,9 +69,11 @@ bool UCreatureVisualGltf::GetConservativeWorldBounds(const UCreature &creature,
     const CreatureDefinition &def,glm::vec3 &low,glm::vec3 &high)
 {
   EnsureMesh(def);
-  const float radius=MeshAsset?MeshAsset->conservativeRenderRadius*std::abs(def.visual.gltf.modelScale):
+  const float scale=creature.GetBodyScale();
+  const float modelScale=def.visual.gltf.modelScale*scale;
+  const float radius=MeshAsset?MeshAsset->conservativeRenderRadius*std::abs(modelScale):
       std::numeric_limits<float>::infinity();
-  const float offset=def.visual.gltf.modelOffsetY-(MeshAsset?MeshAsset->bindMinY*def.visual.gltf.modelScale:0.f);
+  const float offset=def.visual.gltf.modelOffsetY*scale-(MeshAsset?MeshAsset->bindMinY*modelScale:0.f);
   const glm::vec3 origin=creature.GetFeetPosition();
   low=origin+glm::vec3(-radius,offset-radius,-radius);
   // Fade clearance can only lift the surface. Also cover retained takeoff
@@ -110,8 +112,9 @@ void UCreatureVisualGltf::UpdatePose(const UCreature &creature,
   BodyYawDeg = ComputeBodyYawDeg(creature, animDef);
   RefreshDefaultTextureKey(animDef);
   EnsureMesh(animDef);
-  ModelScale = animDef.visual.gltf.modelScale;
-  ModelFeetOffsetY = animDef.visual.gltf.modelOffsetY;
+  BodyScale = creature.GetBodyScale();
+  ModelScale = animDef.visual.gltf.modelScale * BodyScale;
+  ModelFeetOffsetY = animDef.visual.gltf.modelOffsetY * BodyScale;
   if (MeshAsset)
   {
     // bindMinY is in unscaled model units; the offset is applied in world

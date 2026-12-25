@@ -46,6 +46,13 @@
     "jump_height": 1.0,
     "walk_speed": 2.0
   },
+  "ecology": {
+    "wariness": 3.0,
+    "tameable": true,
+    "prey": [
+      "rat"
+    ]
+  },
   "behavior": "wander",
   "behavior_params": {
     "move_speed": 2.0,

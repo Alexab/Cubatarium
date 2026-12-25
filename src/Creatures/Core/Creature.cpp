@@ -154,6 +154,21 @@ void UCreature::SetOrientation(float yaw, float pitch)
   Pitch = pitch;
 }
 
+void UCreature::SetBodyScale(const CreatureDefinition &def, float scale)
+{
+  BodyScale = scale;
+  Bounds.profile.restSizeBlocks = def.bounds.restSizeBlocks * scale;
+  Bounds.profile.minSizeBlocks = def.bounds.minSizeBlocks * scale;
+  Bounds.profile.maxSizeBlocks = def.bounds.maxSizeBlocks * scale;
+  EyeOffset.y = def.eyeHeight * scale;
+  if (FootprintSwapped)
+  {
+    FootprintSwapped = false;
+    SwapFootprintSizes();
+  }
+  SyncBoundsFromStance();
+}
+
 void UCreature::SyncBoundsFromStance()
 {
   Bounds = LerpBoundsStance(Bounds, Locomotion.GetStanceBlend());

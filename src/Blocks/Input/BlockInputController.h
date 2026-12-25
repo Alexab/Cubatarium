@@ -50,6 +50,8 @@ private:
   void HandleRightRelease(const BlockInputContext &ctx);
 
   void TryUseActiveSlot(const BlockInputContext &ctx);
+  /// Feeds the animal under the aim or orders a pet about.
+  bool TryUseOnCreature(const BlockInputContext &ctx);
   void StartDig(const BlockInputContext &ctx, glm::ivec3 blockPos);
   void TryInstantBreak(const BlockInputContext &ctx);
   void ClearUseVisual();

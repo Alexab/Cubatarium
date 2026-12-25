@@ -62,7 +62,8 @@ struct FlightPlanner
                           const CreatureEcologyParams &ecology, bool onGround,
                           const std::optional<glm::vec3> &player,
                           std::mt19937 &rng, float dt,
-                          const std::optional<GroupLead> &lead = std::nullopt);
+                          const std::optional<GroupLead> &lead = std::nullopt,
+                          float startleBlocks = kStartleBlocks);
 };
 
 } // namespace cutum

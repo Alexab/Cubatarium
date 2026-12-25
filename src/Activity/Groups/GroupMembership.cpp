@@ -19,7 +19,7 @@ void MaintainGroup(GroupMemberState &state, const CreatureActivityView &view,
                    float dt)
 {
   UCreatureGroupRegistry *groups = sink.Groups();
-  if (!groups || snapshot.ecology.groupMax <= 1)
+  if (!groups || snapshot.ecology.groupMax <= 1 || view.tame)
   {
     return;
   }
@@ -63,7 +63,8 @@ void MaintainGroup(GroupMemberState &state, const CreatureActivityView &view,
       continue;
     }
     const auto other = sink.GetCreatureView(neighbor.Id);
-    if (other && other->typeId == view.typeId && !other->possessed)
+    if (other && other->typeId == view.typeId && !other->possessed &&
+        !other->tame)
     {
       const auto group = groups->Create(neighbor.Id, view.typeId);
       groups->Join(group, view.Id, view.typeId);

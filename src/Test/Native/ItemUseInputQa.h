@@ -86,6 +86,46 @@ template <class Check> void RunItemUseInputQa(UWorld &world, Check check)
         actor->ActiveItemUsePhase() == 0 &&
             inv.Count(InventoryEntryKind::Item, "apple") == 2 &&
             actor->GetVitals().satiety > 20);
+  // The same click held out to an animal feeds it instead.
+  PlayerAimRay aim;
+  UCreature *pig = nullptr;
+  if (world.GetPlayerAimRay(aim))
+    for (int x = -8; x <= 8 && !pig; x += 4)
+      for (int z = -8; z <= 8 && !pig; z += 4)
+        if (x || z)
+          pig = world.GetCreature(world.SpawnCreature(
+              "pig", actor->GetBodyOrigin() + glm::vec3(x, 0.f, z), "",
+              CreatureSpawnSource::Kept));
+  check("an animal stands ready for feeding", pig != nullptr);
+  if (pig)
+  {
+    pig->SetBodyOrigin(aim.Origin + aim.Dir * 1.5f - glm::vec3(0.f, .5f, 0.f));
+    pig->GetVitals().satiety = 10;
+    const float own = actor->GetVitals().satiety;
+    press();
+    check("food held out to an animal is not raised to the mouth",
+          actor->ActiveItemUsePhase() == 0);
+    release();
+    check("a click feeds the animal one apple",
+          inv.Count(InventoryEntryKind::Item, "apple") == 1 &&
+              pig->GetVitals().satiety > 10 && pig->GetBond().trust > 0 &&
+              actor->GetVitals().satiety == own);
+    press();
+    release();
+    check("a second click waits until it has eaten",
+          inv.Count(InventoryEntryKind::Item, "apple") == 1);
+    pig->GetBond() = {};
+    pig->GetBond().tame = true;
+    inv.SetActiveSlot(0, 1);
+    press();
+    release();
+    const bool waits = pig->GetBond().waiting;
+    press();
+    release();
+    check("an empty hand tells a pet to wait and to follow",
+          waits && !pig->GetBond().waiting);
+    world.RemoveCreature(pig->GetId());
+  }
   inv = UCreatureInventory{};
   inv.SetItemDefinitions(world.GetItemDefinitionStorage());
   inv.SetCreative(false);

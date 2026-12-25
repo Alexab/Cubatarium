@@ -21,6 +21,8 @@ class UCreatureVisualBase : public IUCreatureVisual
 protected:
   glm::vec3 BodyOrigin{0.f};
   float BodyYawDeg{0.f};
+  /// The young are drawn smaller; 1 for everybody else.
+  float BodyScale{1.f};
   std::string SpeciesId;
   std::string DefaultTextureKey;
 

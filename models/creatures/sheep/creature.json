@@ -49,6 +49,7 @@
     "walk_speed": 2.0
   },
   "ecology": {
+    "wariness": 5.0,
     "group_max": 8,
     "diet": [
       "grass",

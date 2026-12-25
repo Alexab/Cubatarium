@@ -4,6 +4,7 @@
 #include "Activity/CreatureActivityDirector.h"
 #include "Activity/CreatureActivityTypes.h"
 #include "Activity/Groups/CreatureGroupRegistry.h"
+#include "Creatures/Bonds/CreatureBonds.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureRemovalQueue.h"
 #include "Creatures/Core/CreatureCatalogTypes.h"
@@ -184,6 +185,11 @@ public:
   }
   UCreatureEcology &GetCreatureEcology() { return Ecology; }
   const UCreatureEcology &GetCreatureEcology() const { return Ecology; }
+  UCreatureBonds &GetCreatureBonds() { return Bonds; }
+  const UCreatureBonds &GetCreatureBonds() const { return Bonds; }
+  /// Puts a creature on a legal place next to `beside` that the player does not
+  /// see now; false when there is none, as over water or high in the air.
+  bool MoveCreatureUnseen(UCreature &creature, const glm::vec3 &beside);
   /// True when the player could see a body of this height at the origin.
   bool IsVisibleToPlayer(const glm::vec3 &origin, float height) const;
   const UCreatureActivityDirector &GetActivityDirector() const
@@ -227,6 +233,7 @@ private:
   UCreatureActivityDirector ActivityDirector;
   UCreatureGroupRegistry CreatureGroups;
   UCreatureEcology Ecology;
+  UCreatureBonds Bonds;
   UCreaturePosePresenterRegistry PosePresenterRegistry;
   UCreatureSpatialIndex CreatureSpatialIndex;
   bool CreatureSpatialIndexReady{false};

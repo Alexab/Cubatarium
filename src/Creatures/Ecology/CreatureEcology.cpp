@@ -5,6 +5,7 @@
 #include "Blocks/BlockRegistry.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Definition/CreatureDefinition.h"
+#include "Game/Inventory/InventoryTypes.h"
 #include "World/Core/World.h"
 #include "World/Math/GridMath.h"
 #include <algorithm>
@@ -185,6 +186,23 @@ bool UCreatureEcology::EatPlant(UWorld &world, UCreature &creature,
                                 vitals.maxSatiety * food->satiety / 100.f);
   Forage.Bite(spot, food->leaves, kChewSec);
   return true;
+}
+
+float UCreatureEcology::TreatValue(const UWorld &world,
+                                   const InventoryEntryRef &held,
+                                   const CreatureDiet &diet) const
+{
+  const UPlantFoodCatalog &foods = Plants(world);
+  const PlantFood *food =
+      held.kind == InventoryEntryKind::Item ? foods.FindItem(held.Id)
+      : held.kind == InventoryEntryKind::Block
+          ? foods.Find(world.GetBlockRegistry().GetIdByTypeName(held.Id))
+          : nullptr;
+  static const std::vector<std::string> kMeat{"meat"};
+  return food && (food->kind & (foods.MaskOf(diet.plants) |
+                                (diet.prey.empty() ? 0u : foods.MaskOf(kMeat))))
+             ? food->satiety
+             : 0.f;
 }
 
 void UCreatureEcology::NoteKill(UWorld &world, CreatureId killer,

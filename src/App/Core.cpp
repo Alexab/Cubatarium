@@ -352,6 +352,7 @@ void UCore::LoadConfig(const std::string &config_file_name)
             gameplay.value("creature_habitat_survival", true);
         CreatureGroupsEnabled = gameplay.value("creature_groups", true);
         CreatureEcologyEnabled = gameplay.value("creature_ecology", true);
+        CreatureBondsEnabled = gameplay.value("creature_bonds", true);
         CreatureMovementDiagEnabled =
             gameplay.value("creature_movement_diag", false);
       }
@@ -661,6 +662,7 @@ void UCore::LoadConfig(const std::string &config_file_name)
       CreatureHabitatSurvivalEnabled);
   WorldInstance->SetCreatureGroupsEnabled(CreatureGroupsEnabled);
   WorldInstance->SetCreatureEcologyEnabled(CreatureEcologyEnabled);
+  WorldInstance->SetCreatureBondsEnabled(CreatureBondsEnabled);
     UCreatureMovementDiagnostics::SetEnabled(CreatureMovementDiagEnabled);
     WorldInstance->SetPhysicsProfile(ActivePhysicsProfile);
     WorldInstance->SetPhysicsFeatureFlags(PhysicsFlags);
@@ -772,6 +774,7 @@ void UCore::SaveConfigFile()
   gameplay["creature_habitat_survival"] = CreatureHabitatSurvivalEnabled;
   gameplay["creature_groups"] = CreatureGroupsEnabled;
   gameplay["creature_ecology"] = CreatureEcologyEnabled;
+  gameplay["creature_bonds"] = CreatureBondsEnabled;
   gameplay["creature_movement_diag"] = CreatureMovementDiagEnabled;
   system_data["gameplay"] = gameplay;
   json physics;
@@ -992,6 +995,7 @@ void UCore::ApplyAppSettings(const AppSettingsSnapshot &settings)
       CreatureHabitatSurvivalEnabled);
   WorldInstance->SetCreatureGroupsEnabled(CreatureGroupsEnabled);
   WorldInstance->SetCreatureEcologyEnabled(CreatureEcologyEnabled);
+  WorldInstance->SetCreatureBondsEnabled(CreatureBondsEnabled);
   WorldInstance->SetPhysicsProfile(ActivePhysicsProfile);
   WorldInstance->SetPhysicsFeatureFlags(PhysicsFlags);
   WorldInstance->SetPhysicsBudgets(PhysicsBudgetsConfig);

@@ -16,6 +16,7 @@ void UPlantFoodCatalog::Load(const std::string &json_text,
     return it != known.end() ? it->second : BLOCK_AIR;
   };
   Foods.clear();
+  Items.clear();
   Kinds.clear();
   try
   {
@@ -36,6 +37,11 @@ void UPlantFoodCatalog::Load(const std::string &json_text,
       PlantFood food;
       food.kind = 1u << (it - Kinds.begin());
       food.satiety = std::clamp(entry.value("satiety", 20.f), 1.f, 100.f);
+      for (const auto &item :
+           entry.value("items", std::vector<std::string>{}))
+      {
+        Items[item] = food;
+      }
       if (const auto leaves = entry.value("leaves", std::string());
           !leaves.empty())
       {
@@ -47,7 +53,7 @@ void UPlantFoodCatalog::Load(const std::string &json_text,
           continue; // a hole instead of water would drain a lake
         }
       }
-      for (const auto &name : entry.at("blocks"))
+      for (const auto &name : entry.value("blocks", nlohmann::json::array()))
       {
         auto pattern = name.get<std::string>();
         const bool prefix = !pattern.empty() && pattern.back() == '*';
@@ -70,6 +76,7 @@ void UPlantFoodCatalog::Load(const std::string &json_text,
   {
     std::cerr << "creature_food: " << error.what() << std::endl;
     Foods.clear();
+    Items.clear();
     Kinds.clear();
   }
 }

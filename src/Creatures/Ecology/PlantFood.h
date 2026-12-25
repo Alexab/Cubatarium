@@ -30,7 +30,8 @@ struct ForageSpot
   BlockId block{BLOCK_AIR};
 };
 
-/// `content/creature_food.json`: which blocks are food and of what kind.
+/// `content/creature_food.json`: which blocks and items are food and of what
+/// kind.
 class UPlantFoodCatalog
 {
 public:
@@ -46,12 +47,19 @@ public:
     const auto it = Foods.find(id);
     return it != Foods.end() ? &it->second : nullptr;
   }
+  /// An item of the player's hands: grain, meat...
+  const PlantFood *FindItem(const std::string &item) const
+  {
+    const auto it = Items.find(item);
+    return it != Items.end() ? &it->second : nullptr;
+  }
   /// Bits of the kinds a species eats; unknown names give nothing.
   uint32_t MaskOf(const std::vector<std::string> &diet) const;
   bool Empty() const { return Foods.empty(); }
 
 private:
   std::unordered_map<BlockId, PlantFood> Foods;
+  std::unordered_map<std::string, PlantFood> Items;
   std::vector<std::string> Kinds;
 };
 

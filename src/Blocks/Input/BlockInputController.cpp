@@ -171,6 +171,46 @@ void BeginDig(const BlockInputContext &ctx, glm::ivec3 blockPos)
 
 } // namespace
 
+/// The animal under the aim, if using the held item on it means anything.
+static UCreature *CreatureAwaitingUse(const BlockInputContext &ctx)
+{
+  UCreature *actor = ctx.World ? ctx.World->GetControlledCreature() : nullptr;
+  PlayerAimRay aim;
+  if (!actor || !ctx.World->GetPlayerAimRay(aim))
+  {
+    return nullptr;
+  }
+  const auto id =
+      ctx.World->PickAimCreature(aim, ctx.World->GetPlayerToolReach());
+  UCreature *target = id ? ctx.World->GetCreature(*id) : nullptr;
+  return target && ctx.World->GetCreatureBonds().WhatUseDoes(
+                       *ctx.World, *actor, *target) !=
+                       UCreatureBonds::Offer::None
+             ? target
+             : nullptr;
+}
+
+bool UBlockInputController::TryUseOnCreature(const BlockInputContext &ctx)
+{
+  UCreature *target = CreatureAwaitingUse(ctx);
+  if (!target)
+  {
+    return false;
+  }
+  UCreature &actor = *ctx.World->GetControlledCreature();
+  const std::string answer =
+      ctx.World->GetCreatureBonds().Use(*ctx.World, actor, *target);
+  if (ctx.Geometries)
+  {
+    ctx.Geometries->ShowTransientMessage(answer, 2.f);
+  }
+  if (ctx.App)
+  {
+    ctx.App->NotifyFpSwing(FpSwingKind::Place);
+  }
+  return true;
+}
+
 const InventoryEntryRef *
 UBlockInputController::GetActiveEntry(const BlockInputContext &ctx) const
 {
@@ -423,7 +463,10 @@ void UBlockInputController::OnQuickTap(const BlockInputContext &ctx)
   // Touch: Classic = RMB place/use; Cubatarium = LMB short tap place/use.
   ctx.World->CancelBreakSession();
   ClearDigIntent(*ctx.World);
-  TryUseActiveSlot(ctx);
+  if (!TryUseOnCreature(ctx))
+  {
+    TryUseActiveSlot(ctx);
+  }
   LeftHeld = false;
   DigStartedForHold = false;
 }
@@ -578,6 +621,9 @@ void UBlockInputController::HandleRightPress(glm::vec2 pos,
   RightDragExceeded = false;
   RightLookActive = false;
 
+  // Food held out to an animal is not for the player's own mouth, and a pet
+  // takes orders whatever is in the hand. Done on release, like other uses.
+  const bool forCreature = CreatureAwaitingUse(ctx) != nullptr;
   if (ctx.World)
     if (auto *c = ctx.World->GetControlledCreature())
     {
@@ -586,8 +632,9 @@ void UBlockInputController::HandleRightPress(glm::vec2 pos,
       auto *active = c->GetInventory().GetActiveEntryRef();
       auto *defs = ctx.World->GetItemDefinitionStorage();
       auto *bow = active && defs ? defs->Get(active->Id) : nullptr;
-      if (bow && (bow->Use.Action == ItemUseActionKind::Eat ||
-                  bow->Use.Action == ItemUseActionKind::Drink))
+      if (bow && !forCreature &&
+          (bow->Use.Action == ItemUseActionKind::Eat ||
+           bow->Use.Action == ItemUseActionKind::Drink))
       {
         DrawingUse = active->Id;
         UseInstance = active->instanceId;
@@ -617,7 +664,7 @@ void UBlockInputController::HandleRightPress(glm::vec2 pos,
       }
     }
   // Offhand shield: RMB hold = block (overrides look when shield equipped).
-  if (ctx.World)
+  if (ctx.World && !forCreature)
   {
     if (UCreature *self = ctx.World->GetControlledCreature())
     {
@@ -729,6 +776,12 @@ void UBlockInputController::HandleRightRelease(const BlockInputContext &ctx)
 
   RightPressed = false;
   RightLookActive = false;
+
+  // A click, not a look around.
+  if (!RightDragExceeded && TryUseOnCreature(ctx))
+  {
+    return;
+  }
 
   // RMB is look-only for Cubatarium and isometric.
   if (UsesRmbLook(ctx))

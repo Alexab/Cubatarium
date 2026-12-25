@@ -11,7 +11,8 @@
         "mtg_junglegrass",
         "mtg_fern_1",
         "tall_grass"
-      ]
+      ],
+      "items": ["grain", "seeds", "plant_fiber"]
     },
     {
       "kind": "flowers",
@@ -32,13 +33,19 @@
       "kind": "berries",
       "satiety": 30,
       "blocks": ["mtg_blueberry_bush_leaves_with_berries"],
-      "leaves": "mtg_blueberry_bush_leaves"
+      "leaves": "mtg_blueberry_bush_leaves",
+      "items": ["apple"]
     },
     {
       "kind": "water_plants",
       "satiety": 30,
       "blocks": ["cu_organic_kelp_*"],
       "leaves": "water"
+    },
+    {
+      "kind": "meat",
+      "satiety": 40,
+      "items": ["raw_meat", "cooked_meat"]
     }
   ]
 }

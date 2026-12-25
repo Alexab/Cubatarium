@@ -58,7 +58,7 @@ bool UCreatureVisualBoneSkeleton::GetWorldBoneTransform(const std::string &name,
   const glm::mat4 root = BuildCreatureRootMatrix(
       BodyOrigin, BodyYawDeg, 0.f,
       []() { return BoneSkeletonEntityConventionMatrix(); },
-      MeshAsset ? MeshAsset->geometry.modelScale : 1.f);
+      (MeshAsset ? MeshAsset->geometry.modelScale : 1.f) * BodyScale);
   out = root * CachedBoneMatrices[bone->second];
   return true;
 }
@@ -103,6 +103,7 @@ void UCreatureVisualBoneSkeleton::UpdatePose(
     facts.verticalSpeed = -.1f;
   }
   BodyOrigin = creature.GetFeetPosition();
+  BodyScale = creature.GetBodyScale();
   BodyYawDeg = ComputeBodyYawDeg(creature, animDef);
   SpeciesId = animDef.Id;
   const std::string geoFile = !Appearance.geometryFileOverride.empty()
@@ -257,7 +258,8 @@ void UCreatureVisualBoneSkeleton::UpdatePose(
     GroundClearance =
         {}; // Human IK owns contact; a legacy-pack lift must not leak back.
   else
-    BodyOrigin.y += GroundClearance.Update(requiredLift, groundClearance, dt);
+    BodyOrigin.y += GroundClearance.Update(requiredLift * BodyScale,
+                                           groundClearance, dt);
 
   PoseCreature = &creature;
 }
@@ -290,7 +292,7 @@ void UCreatureVisualBoneSkeleton::SubmitDraw(const CreatureDrawContext &ctx,
   const glm::mat4 bodyMat = BuildCreatureRootMatrix(
       BodyOrigin, BodyYawDeg, 0.f,
       []() { return BoneSkeletonEntityConventionMatrix(); },
-      MeshAsset ? MeshAsset->geometry.modelScale : 1.f);
+      (MeshAsset ? MeshAsset->geometry.modelScale : 1.f) * BodyScale);
 
   CreatureDrawQueue &queue = *ctx.Queue;
   auto *natural = UNaturalWornBodyFieldAuditScope::Current;

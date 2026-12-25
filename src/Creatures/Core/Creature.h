@@ -5,6 +5,7 @@
 #include "Items/ItemActionPulse.h"
 #include "Pose/HumanMotionTypes.h"
 
+#include "Creatures/Bonds/CreatureBond.h"
 #include "Creatures/Core/CreatureBounds.h"
 #include "Creatures/Core/CreatureIntent.h"
 #include "Creatures/Core/CreatureInventory.h"
@@ -85,6 +86,9 @@ public:
 
   const CreatureBoundsState &GetBounds() const { return Bounds; }
   CreatureBoundsState &GetBoundsMutable() { return Bounds; }
+  /// The young: box, eye height and model are this much of the species' own.
+  float GetBodyScale() const { return BodyScale; }
+  void SetBodyScale(const CreatureDefinition &def, float scale);
   void SyncBoundsFromStance();
   void SyncFeetFromLocomotion(const UWorld &world,
                               glm::vec3 &eyeAfterLocomotion);
@@ -158,6 +162,9 @@ public:
     }
     return std::exchange(ExposureSec, 0.f);
   }
+
+  CreatureBond &GetBond() { return Bond; }
+  const CreatureBond &GetBond() const { return Bond; }
 
   bool IsBlocking() const { return Blocking; }
   void SetBlocking(bool v) { Blocking = v; }
@@ -316,6 +323,7 @@ protected:
   float Pitch{0.0f};
   float ModelYawOffsetDeg{0.0f};
   CreatureBoundsState Bounds;
+  float BodyScale{1.f};
   bool FootprintSwapped{false};
   /// Swim-up "jump" sent last frame (amphibious): re-pressed every other
   /// frame on the bottom / at the bank, where only a press makes a jump.
@@ -334,6 +342,7 @@ protected:
   float DamageMemorySec{0.f};
   float DeferredStepSec{0.f};
   float ExposureSec{-1.f};
+  CreatureBond Bond;
   bool Blocking{false};
   std::vector<StatusEffectInstance> StatusEffects;
   bool NeedsTick{false};

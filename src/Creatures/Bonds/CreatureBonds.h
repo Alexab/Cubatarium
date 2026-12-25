@@ -1,0 +1,69 @@
+#ifndef CREATURE_BONDS_H
+#define CREATURE_BONDS_H
+
+#include "Activity/CreatureActivityTypes.h"
+#include <cstddef>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace cutum
+{
+
+class UCreature;
+class UWorld;
+
+/// What passes between the player and animals: feeding by hand, pets, young.
+/// The state of each animal is its CreatureBond; this does the deeds. Owned
+/// by the world's environment; brains reach it through the sink.
+class UCreatureBonds
+{
+public:
+  /// What using the held item on a creature means.
+  enum class Offer : uint8_t
+  {
+    None,
+    Feed,
+    TellToWait,
+    TellToFollow
+  };
+
+  void Tick(UWorld &world, float dt);
+
+  Offer WhatUseDoes(const UWorld &world, const UCreature &actor,
+                    const UCreature &target) const;
+  /// Does it; the answer is for the player to read, empty for Offer::None.
+  std::string Use(UWorld &world, UCreature &actor, UCreature &target);
+
+  /// Leaves its pack and grows tougher: a wild wolf falls to one zombie.
+  static void MakePet(UWorld &world, UCreature &animal);
+
+  /// The player nearby holds something this animal eats.
+  bool SeesTreat(const UWorld &world, const UCreature &animal) const;
+  void NoteHurt(UWorld &world, CreatureId attacker, UCreature &victim);
+  /// Whom pets drive off: who hurt their owner, or the monster the owner hit.
+  CreatureId GuardTarget() const { return GuardSec > 0.f ? Enemy : 0; }
+
+  CreatureId FindMate(const UWorld &world, const UCreature &animal) const;
+  /// Two that courted have met. The young comes on the next tick: brains, who
+  /// report this, are in the middle of a pass over all creatures.
+  void NoteMeeting(CreatureId first, CreatureId second);
+
+  void Clear();
+  std::size_t BornCount() const { return Born; }
+
+private:
+  bool BringPet(UWorld &world, UCreature &pet) const;
+  /// False: not now, or no room.
+  bool Breed(UWorld &world, UCreature &first, UCreature &second);
+
+  CreatureId Enemy{0};
+  float GuardSec{0.f};
+  float SecondSec{0.f};
+  std::size_t Born{0};
+  std::vector<std::pair<CreatureId, CreatureId>> Meetings;
+};
+
+} // namespace cutum
+
+#endif

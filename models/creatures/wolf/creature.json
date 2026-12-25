@@ -49,6 +49,8 @@
     "walk_speed": 2.8
   },
   "ecology": {
+    "tameable": true,
+    "guards": true,
     "group_max": 5,
     "prey": [
       "sheep",
