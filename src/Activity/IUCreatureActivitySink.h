@@ -49,6 +49,15 @@ public:
   {
     return false;
   }
+  /// Trust, luring, pets and young.
+  virtual bool BondsEnabled() const { return false; }
+  /// The player nearby holds something this animal eats.
+  virtual bool SeesTreat(CreatureId) const { return false; }
+  /// Whom pets drive off now, 0 when nobody.
+  virtual CreatureId GuardTarget() const { return 0; }
+  /// Another one of its kind that is looking too, 0 when there is none.
+  virtual CreatureId FindMate(CreatureId) const { return 0; }
+  virtual void MeetMate(CreatureId /*self*/, CreatureId /*mate*/) {}
   /// Null while groups are switched off.
   virtual UCreatureGroupRegistry *Groups() { return nullptr; }
   /// Where a leader is, unless it cannot lead now (carried, possessed).

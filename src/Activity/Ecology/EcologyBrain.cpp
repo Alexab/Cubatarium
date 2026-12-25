@@ -1,4 +1,5 @@
 #include "Activity/Ecology/EcologyBrain.h"
+#include "Activity/Ecology/BondActions.h"
 #include "Activity/Ecology/FeedingActions.h"
 #include "Activity/Ecology/FightingActions.h"
 
@@ -8,6 +9,9 @@ namespace cutum
 UEcologyBrain::UEcologyBrain()
 {
   Actions.push_back(std::make_unique<UDefendAction>());
+  Actions.push_back(std::make_unique<UCourtAction>());
+  Actions.push_back(std::make_unique<UPetAction>());
+  Actions.push_back(std::make_unique<ULureAction>());
   Actions.push_back(std::make_unique<UHuntAction>());
   Actions.push_back(std::make_unique<UGrazeAction>());
   Actions.push_back(std::make_unique<UTrekAction>());

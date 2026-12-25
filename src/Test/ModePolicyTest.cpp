@@ -129,8 +129,11 @@ int main()
   Expect(!CountsTowardNaturalPopulationLimit(
              CreatureSpawnSource::CreativeManual),
          "known creative manual spawn does not consume natural population cap");
+  Expect(!CountsTowardNaturalPopulationLimit(CreatureSpawnSource::Kept),
+         "pets and livestock take no room from wild animals");
   {
     const CreatureSpawnSource sources[] = {
+        CreatureSpawnSource::Kept,
         CreatureSpawnSource::CreativeManual,
         CreatureSpawnSource::NaturalPopulation,
         CreatureSpawnSource::DebugCommand,
@@ -195,7 +198,8 @@ int main()
              (source == CreatureSpawnSource::CreativeManual ||
               source == CreatureSpawnSource::DebugCommand ||
               source == CreatureSpawnSource::Qa)) ||
-            source == CreatureSpawnSource::NaturalPopulation;
+            source == CreatureSpawnSource::NaturalPopulation ||
+            source == CreatureSpawnSource::Kept;
         Expect(ModePolicy::AllowsCreatureSpawn(mode, source) == expected,
                "spawn policy covers every source and game mode");
       }

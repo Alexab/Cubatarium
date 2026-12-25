@@ -3,6 +3,8 @@
 #include "Activity/Groups/CreatureGroupRegistry.h"
 #include "Activity/Helpers/CreatureActivitySteering.h"
 #include "Activity/Helpers/MeleePursuit.h"
+#include "Activity/Helpers/PlayerFear.h"
+#include "Creatures/Bonds/CreatureBondJson.h"
 #include "Creatures/Ecology/ForageService.h"
 #include "Creatures/Ecology/SpawnEcology.h"
 #include "Test/TestSupport.h"
@@ -33,6 +35,18 @@ void PursueAndStrike(UCreatureActivityBlackboard &, CreatureId self_id,
   CreatureIntent intent;
   intent.hunting = true;
   sink.SetIntent(self_id, intent);
+}
+
+/// So does the path to the owner.
+void HeadFor(UCreatureActivityBlackboard &, const CreatureActivityView &view,
+             const CreatureBehaviorSnapshot &snapshot, IUWorldPerception &,
+             IUCreatureActivitySink &sink, float, const glm::vec3 &goal,
+             float speed_scale)
+{
+  CreatureIntent intent;
+  intent.moveDirWorld = glm::normalize(goal - view.bodyOrigin);
+  intent.moveSpeed = snapshot.locomotion.walkSpeed * speed_scale;
+  sink.SetIntent(view.Id, intent);
 }
 } // namespace cutum
 
@@ -99,7 +113,8 @@ void TestCatalog()
       {"kind": "grass", "satiety": 25, "blocks": ["grass_a", "no_such"]},
       {"kind": "flowers", "blocks": ["flower", "cu_flower_*"]},
       {"kind": "berries", "blocks": ["berries"], "leaves": "bush"},
-      {"kind": "algae", "blocks": ["kelp"], "leaves": "no_such_water"}]})",
+      {"kind": "algae", "blocks": ["kelp"], "leaves": "no_such_water"},
+      {"kind": "meat", "satiety": 40, "items": ["raw_meat"]}]})",
                known);
   Expect(catalog.Find(kGrass) && catalog.Find(kGrass)->satiety == 25.f,
          "grass is food");
@@ -113,6 +128,11 @@ void TestCatalog()
   Expect((sheep & catalog.Find(kFlower)->kind) != 0 &&
              (sheep & catalog.Find(kBerries)->kind) == 0,
          "a diet names kinds");
+  Expect(catalog.FindItem("raw_meat") &&
+             catalog.FindItem("raw_meat")->satiety == 40.f &&
+             (catalog.FindItem("raw_meat")->kind & sheep) == 0 &&
+             !catalog.FindItem("grass_a"),
+         "items of the hand are food too, of their own kind");
   catalog.Load("{ broken", known);
   Expect(catalog.Empty(), "a broken file means no grazing, not a crash");
 }
@@ -232,6 +252,7 @@ public:
     std::string type{"sheep"};
     float satiety{1.f};
     CreatureId attacker{0};
+    CreatureBond bond;
     UCreatureActivityBlackboard memory;
   };
   std::map<CreatureId, Body> bodies;
@@ -241,6 +262,10 @@ public:
   std::set<std::string> prey{"sheep"};
   bool playerFair{true};
   bool playerSwims{false};
+  PlayerGait gait{PlayerGait::Still};
+  bool treatInHand{false};
+  CreatureId guard{0};
+  int meetings{0};
   float wallX{1000.f};
   static constexpr CreatureId kPlayer = 100;
 
@@ -264,6 +289,7 @@ public:
     ControlledCreatureInfo info;
     info.Id = kPlayer;
     info.bodyOrigin = it->second.pos;
+    info.gait = gait;
     return info;
   }
   std::vector<CreatureId> CreaturesInRadius(const glm::vec3 &,
@@ -326,6 +352,10 @@ public:
     view.satiety = it->second.satiety;
     view.attacker = it->second.attacker;
     view.isPlayerCharacter = id == kPlayer;
+    view.trust = it->second.bond.trust;
+    view.tame = it->second.bond.tame;
+    view.waiting = it->second.bond.waiting;
+    view.courting = it->second.bond.courtSec > 0.f;
     return view;
   }
   std::optional<CreatureBehaviorSnapshot>
@@ -335,6 +365,17 @@ public:
   const UWorld &GetWorld() const override { std::abort(); }
   UCreatureGroupRegistry *Groups() override { return &groups; }
   bool EcologyEnabled() const override { return true; }
+  bool BondsEnabled() const override { return true; }
+  bool SeesTreat(CreatureId) const override { return treatInHand; }
+  CreatureId GuardTarget() const override { return guard; }
+  CreatureId FindMate(CreatureId self) const override
+  {
+    for (const auto &[id, body] : bodies)
+      if (id != self && id != kPlayer && body.bond.courtSec > 0.f)
+        return id;
+    return 0;
+  }
+  void MeetMate(CreatureId, CreatureId) override { ++meetings; }
   bool EatPlant(CreatureId id, const ForageSpot &spot) override
   {
     if (!plant || *plant != spot.cell)
@@ -572,6 +613,158 @@ void TestDefence()
          "a sheep always runs");
 }
 
+void TestBondRules()
+{
+  using R = BondRules;
+  Expect(R::FearRadius(5.f, 0.f, PlayerGait::Crouch) <
+                 R::FearRadius(5.f, 0.f, PlayerGait::Still) &&
+             R::FearRadius(5.f, 0.f, PlayerGait::Still) <
+                 R::FearRadius(5.f, 0.f, PlayerGait::Walk) &&
+             R::FearRadius(5.f, 0.f, PlayerGait::Walk) <
+                 R::FearRadius(5.f, 0.f, PlayerGait::Sprint),
+         "a quiet player gets closer");
+  Expect(R::FearRadius(5.f, 1.f, PlayerGait::Sprint) == 0.f &&
+             R::FearRadius(5.f, -0.5f, PlayerGait::Walk) >
+                 R::FearRadius(5.f, 0.f, PlayerGait::Walk) &&
+             R::FearRadius(0.f, 0.f, PlayerGait::Sprint) == 0.f &&
+             R::FearRadius(0.f, -0.5f, PlayerGait::Walk) > 3.f,
+         "trust takes the fear away, a hit brings it even to a calm species");
+
+  CreatureBond wolf;
+  int meals = 0;
+  while (!wolf.tame && ++meals < 20)
+  {
+    const auto fed = R::Feed(wolf, false, true);
+    Expect(fed == (wolf.tame ? R::Fed::Tamed : R::Fed::Eaten) &&
+               wolf.courtSec == 0.f,
+           "a wild wolf is not courting");
+  }
+  Expect(meals == 4, "four meals tame it");
+  R::Hurt(wolf, R::kHurtTrust);
+  Expect(wolf.trust == 1.f, "a pet forgives its owner");
+  Expect(R::Feed(wolf, false, true) == R::Fed::Courting, "a pet may court");
+  Expect(R::Feed(wolf, false, true) == R::Fed::Refused, "once is enough");
+  Expect(R::Feed(wolf, true, true) == R::Fed::Eaten, "a hungry one eats");
+
+  CreatureBond sheep;
+  Expect(R::Feed(sheep, false, false) == R::Fed::Courting && !sheep.tame,
+         "a sheep courts after the first meal and is nobody's pet");
+  sheep.courtSec = 0.f;
+  sheep.restSec = R::kRestSec;
+  Expect(!R::MayCourt(sheep, false), "it rests after having young");
+  R::Tick(sheep, R::kRestSec);
+  Expect(R::MayCourt(sheep, false), "and may again later");
+  sheep.growSec = 10.f;
+  Expect(!R::MayCourt(sheep, false), "the young do not court");
+  R::Tick(sheep, 10.f);
+  Expect(!sheep.IsYoung(), "they grow up");
+  sheep.trust = 0.f;
+  for (int n = 0; n < 5; ++n)
+    R::Hurt(sheep, R::kHurtTrust);
+  Expect(sheep.trust == -1.f, "distrust has a bottom");
+  R::Tick(sheep, R::kForgiveSec + 1.f);
+  Expect(sheep.trust == 0.f, "and passes with time");
+
+  nlohmann::json saved;
+  WriteCreatureBond(saved, CreatureBond{});
+  Expect(saved.is_null() && ReadCreatureBond(nlohmann::json::object()).IsPlain(),
+         "a wild animal takes no room in the save, an old save reads");
+  wolf.waiting = true;
+  wolf.growSec = 77.f;
+  WriteCreatureBond(saved, wolf);
+  const CreatureBond read = ReadCreatureBond(saved);
+  Expect(read.tame && read.waiting && read.trust == 1.f &&
+             read.growSec == 77.f && read.courtSec == wolf.courtSec,
+         "a pet survives a save");
+  saved["bond"]["trust"] = "much";
+  Expect(ReadCreatureBond(saved).IsPlain(), "a broken bond is no bond");
+}
+
+void TestBonds()
+{
+  ActivitySteeringRng().seed(6);
+  const UEcologyBrain brain;
+  constexpr CreatureId kPlayer = UPasture::kPlayer;
+  const auto away = [&](UPasture &field, CreatureId id)
+  { return glm::distance(field.bodies[id].pos, field.bodies[kPlayer].pos); };
+  const auto run = [&](UPasture &field, CreatureId id, float sec)
+  {
+    CreatureId chased = 0;
+    for (float t = 0.f; t < sec; t += 0.05f)
+    {
+      field.Think(id, brain, 0.05f);
+      chased = gChased ? gChased : chased;
+    }
+    return chased;
+  };
+
+  UPasture field = Pasture(false);
+  field.species.ecology.wariness = 5.f;
+  field.bodies[kPlayer].pos = glm::vec3(9.f, 0.f, 0.f);
+  run(field, 1, 5.f);
+  Expect(away(field, 1) > 8.f, "a sheep has no business with the player");
+  const auto fear = [&](PlayerGait gait)
+  {
+    field.gait = gait;
+    return PlayerFearRadius(*field.GetCreatureView(1), field.species,
+                            *field.QueryControlledCreatureInfo(), field);
+  };
+  Expect(fear(PlayerGait::Walk) == 5.f, "it keeps its distance");
+  field.treatInHand = true;
+  Expect(fear(PlayerGait::Walk) == 0.f && fear(PlayerGait::Sprint) == 8.f,
+         "food calms it, unless the player comes running");
+  field.gait = PlayerGait::Still;
+  run(field, 1, 8.f);
+  Expect(away(field, 1) < 2.6f && away(field, 1) > 1.2f,
+         "it comes for the food and stops in reach");
+  field.bodies[1].bond.trust = -0.5f;
+  field.bodies[1].pos = glm::vec3(0.f);
+  run(field, 1, 5.f);
+  Expect(away(field, 1) > 8.f && fear(PlayerGait::Walk) > 5.f,
+         "a beaten one does not");
+
+  UPasture pair = Pasture(false);
+  pair.bodies[2].pos = glm::vec3(7.f, 0.f, 0.f);
+  pair.bodies[1].bond.courtSec = 60.f;
+  run(pair, 1, 5.f);
+  Expect(pair.meetings == 0 && pair.bodies[1].pos.x < 1.f,
+         "one alone has nobody to go to");
+  pair.bodies[2].bond.courtSec = 60.f;
+  for (int i = 0; i < 100; ++i)
+  {
+    pair.Think(1, brain, 0.05f);
+    pair.Think(2, brain, 0.05f);
+  }
+  Expect(pair.meetings > 0 &&
+             glm::distance(pair.bodies[1].pos, pair.bodies[2].pos) < 2.4f,
+         "two find each other");
+
+  UPasture home = Pasture(true);
+  home.species.ecology.guards = true;
+  home.bodies[1].type = "wolf";
+  home.bodies[1].bond.tame = true;
+  home.bodies[1].bond.trust = 1.f;
+  home.bodies[1].satiety = 0.1f;
+  home.bodies[2].pos = glm::vec3(3.f, 0.f, 0.f);
+  home.bodies[kPlayer].pos = glm::vec3(15.f, 0.f, 0.f);
+  Expect(run(home, 1, 8.f) == 0 && away(home, 1) < 5.f,
+         "a hungry pet passes the sheep and follows its owner");
+  const glm::vec3 here = home.bodies[1].pos;
+  home.bodies[1].bond.waiting = true;
+  home.bodies[kPlayer].pos = glm::vec3(40.f, 0.f, 0.f);
+  run(home, 1, 5.f);
+  Expect(home.bodies[1].pos == here, "told to wait, it waits");
+  home.bodies[7].pos = here + glm::vec3(6.f, 0.f, 0.f);
+  home.bodies[7].type = "zombie";
+  home.guard = 7;
+  Expect(run(home, 1, 1.f) == 0, "a waiting pet stays out of it");
+  home.bodies[1].bond.waiting = false;
+  home.bodies[kPlayer].pos = here;
+  Expect(run(home, 1, 1.f) == 7, "a guard goes for the owner's enemy");
+  home.species.ecology.guards = false;
+  Expect(run(home, 1, 1.f) == 0, "a kitten does not");
+}
+
 } // namespace
 
 int main()
@@ -582,6 +775,8 @@ int main()
   TestGrazing();
   TestHunting();
   TestDefence();
+  TestBondRules();
+  TestBonds();
   std::cout << "creature_ecology_test: OK\n";
   return 0;
 }

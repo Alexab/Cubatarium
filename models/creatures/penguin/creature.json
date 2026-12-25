@@ -49,6 +49,7 @@
     "walk_speed": 2.0
   },
   "ecology": {
+    "wariness": 2.0,
     "group_max": 10,
     "prey": [
       "trout"

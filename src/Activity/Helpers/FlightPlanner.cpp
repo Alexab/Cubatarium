@@ -62,7 +62,8 @@ FlightOrder FlightPlanner::Step(FlightState &state,
                                 bool onGround,
                                 const std::optional<glm::vec3> &player,
                                 std::mt19937 &rng, float dt,
-                                const std::optional<GroupLead> &lead)
+                                const std::optional<GroupLead> &lead,
+                                float startleBlocks)
 {
   FlightOrder order;
   if (!state.started)
@@ -77,7 +78,7 @@ FlightOrder FlightPlanner::Step(FlightState &state,
   if (state.phase == FlightPhase::Perched)
   {
     const bool startled =
-        player && glm::distance(*player, pos) < kStartleBlocks;
+        player && glm::distance(*player, pos) < startleBlocks;
     // Landing takes a moment; after that no ground means the block is gone.
     state.stillSec = onGround ? 0.f : state.stillSec + dt;
     if (lead && lead->perched)

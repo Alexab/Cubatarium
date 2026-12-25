@@ -18,6 +18,8 @@ constexpr float kShareTargetSec = 4.f;
 /// Prey this close to a hunter notices it, and its herd too.
 constexpr float kNoticeDistance = 7.f;
 constexpr float kFrightSec = 2.f;
+/// A pet goes this far for its owner.
+constexpr float kGuardDistance = 20.f;
 
 float Roll(float low, float high)
 {
@@ -89,7 +91,7 @@ bool Chase(EcologyTurn &turn, CreatureId target, bool share)
 /// the water.
 bool MayGoForPlayer(EcologyTurn &turn, const ControlledCreatureInfo &player)
 {
-  if (turn.snapshot.ecology.temper != CreatureTemper::Bold ||
+  if (turn.snapshot.ecology.temper != CreatureTemper::Bold || turn.view.tame ||
       turn.view.satiety >= kStarving ||
       !turn.sink.MayFight(turn.view.Id, player.Id) ||
       glm::distance(player.bodyOrigin, turn.view.bodyOrigin) >
@@ -119,6 +121,19 @@ float UDefendAction::Consider(EcologyTurn &turn) const
     state.enemy = turn.view.attacker;
     return 3.f;
   }
+  if (turn.view.tame)
+  {
+    const CreatureId guard = turn.view.waiting ? 0 : turn.sink.GuardTarget();
+    const auto at = turn.perception.GetCreatureBodyOrigin(guard);
+    if (at && turn.snapshot.ecology.guards &&
+        glm::distance(*at, turn.view.bodyOrigin) <= kGuardDistance &&
+        turn.sink.MayFight(turn.view.Id, guard))
+    {
+      state.enemy = guard;
+      return 3.f;
+    }
+    return 0.f;
+  }
   // The pack is onto something that is not food: it defends a companion, or
   // hunger has driven it to the player.
   const CreatureId target = PackTarget(turn);
@@ -144,8 +159,10 @@ float UHuntAction::Consider(EcologyTurn &turn) const
 {
   EcologyState &state = turn.memory.ecology;
   const auto &diet = turn.snapshot.ecology.diet;
-  if (!diet || diet->prey.empty())
+  // A pet is fed by hand: loose among the owner's sheep it would be a pest.
+  if (!diet || diet->prey.empty() || turn.view.tame)
   {
+    state.prey = 0;
     return 0.f;
   }
   state.restSec = std::max(0.f, state.restSec - turn.dt);

@@ -293,7 +293,8 @@ void UWorldItemSystem::HandleDeath(UWorld &world, UCreature &creature)
   if (creature.IsPlayerCharacter() || !Deaths.insert(creature.GetId()).second)
     return;
   const auto domain = DamageDomain.value_or(DomainForMode(world.GetGameMode()));
-  if (const auto *def = world.GetCreatureDefinition(creature.GetTypeId()))
+  if (const auto *def = world.GetCreatureDefinition(creature.GetTypeId());
+      def && !creature.GetBond().IsYoung())
     for (const auto &drop : def->drops)
       Spawn(creature.GetBodyOrigin(), drop.itemId, drop.count, false, domain);
   auto inventory = creature.GetInventory();

@@ -10,12 +10,22 @@ namespace cutum
 
 using CreatureId = uint64_t;
 
+/// How the player moves, as far as animals care.
+enum class PlayerGait : uint8_t
+{
+  Still,
+  Crouch,
+  Walk,
+  Sprint
+};
+
 struct ControlledCreatureInfo
 {
   CreatureId Id{0};
   glm::vec3 eyePosition{0.0f};
   /// Feet / body origin for navigation stand-nodes (not eye).
   glm::vec3 bodyOrigin{0.0f};
+  PlayerGait gait{PlayerGait::Walk};
 };
 
 struct CreatureActivityView
@@ -31,6 +41,11 @@ struct CreatureActivityView
   float satiety{1.0f};
   /// Who hurt it in the last seconds, 0 when nobody did.
   CreatureId attacker{0};
+  /// Its bond with the player, see CreatureBond.
+  float trust{0.0f};
+  bool tame{false};
+  bool waiting{false};
+  bool courting{false};
 };
 
 struct CreatureSurroundings

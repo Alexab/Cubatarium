@@ -58,6 +58,14 @@ UWorldCreatureActivitySink::GetCreatureView(CreatureId Id) const
   view.satiety = vitals.satiety / std::max(1.f, vitals.maxSatiety);
   view.attacker =
       creature->GetDamageMemorySec() > 0.f ? creature->GetLastAttackerId() : 0;
+  if (World.IsCreatureBondsEnabled())
+  {
+    const CreatureBond &bond = creature->GetBond();
+    view.trust = bond.trust;
+    view.tame = bond.tame;
+    view.waiting = bond.waiting;
+    view.courting = bond.courtSec > 0.f;
+  }
   if (const CreatureDefinition *def =
           World.GetCreatureDefinition(creature->GetTypeId()))
   {
@@ -158,7 +166,7 @@ bool UWorldCreatureActivitySink::IsPrey(CreatureId hunter,
   const UCreature *self = World.GetCreature(hunter);
   const UCreature *prey = World.GetCreature(other);
   if (!self || !prey || prey->IsPlayerCharacter() || prey->IsPossessed() ||
-      prey->ExternalMotion)
+      prey->ExternalMotion || prey->GetBond().tame)
   {
     return false;
   }
@@ -182,6 +190,12 @@ bool UWorldCreatureActivitySink::MayFight(CreatureId self,
   {
     return false;
   }
+  if (const UCreature *own = World.GetCreature(self);
+      own && own->GetBond().tame &&
+      (enemy->IsPlayerCharacter() || enemy->GetBond().tame))
+  {
+    return false;
+  }
   if (enemy->IsPlayerCharacter() ||
       other == World.GetControlledCreatureId())
   {
@@ -190,6 +204,33 @@ bool UWorldCreatureActivitySink::MayFight(CreatureId self,
                                           World.GetDifficulty());
   }
   return true;
+}
+
+bool UWorldCreatureActivitySink::BondsEnabled() const
+{
+  return World.IsCreatureBondsEnabled();
+}
+
+bool UWorldCreatureActivitySink::SeesTreat(CreatureId Id) const
+{
+  const UCreature *animal = World.GetCreature(Id);
+  return animal && World.GetCreatureBonds().SeesTreat(World, *animal);
+}
+
+CreatureId UWorldCreatureActivitySink::GuardTarget() const
+{
+  return World.GetCreatureBonds().GuardTarget();
+}
+
+CreatureId UWorldCreatureActivitySink::FindMate(CreatureId Id) const
+{
+  const UCreature *animal = World.GetCreature(Id);
+  return animal ? World.GetCreatureBonds().FindMate(World, *animal) : 0;
+}
+
+void UWorldCreatureActivitySink::MeetMate(CreatureId self, CreatureId mate)
+{
+  World.GetCreatureBonds().NoteMeeting(self, mate);
 }
 
 void UWorldCreatureActivitySink::SetIntent(CreatureId Id,

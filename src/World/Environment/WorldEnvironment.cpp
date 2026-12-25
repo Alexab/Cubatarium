@@ -7,6 +7,7 @@
 #include "Activity/CreatureActivityTypes.h"
 #include "Activity/IUWorldPerception.h"
 #include "Activity/WorldCreatureActivitySink.h"
+#include "Creatures/Bonds/CreatureBondJson.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreaturePersistenceJson.h"
 #include "Creatures/Core/CreatureReach.h"
@@ -177,6 +178,11 @@ UWorldEnvironment::QueryControlledCreatureInfo() const
   info.Id = ControlledCreatureId;
   info.eyePosition = controlled->GetEyePosition();
   info.bodyOrigin = controlled->GetBodyOrigin();
+  const CreatureLocomotionFacts &facts = controlled->GetLocomotionFacts();
+  info.gait = facts.state == LocomotionState::Crouch ? PlayerGait::Crouch
+              : facts.state == LocomotionState::Run  ? PlayerGait::Sprint
+              : facts.horizontalSpeed > 0.3f         ? PlayerGait::Walk
+                                                     : PlayerGait::Still;
   return info;
 }
 
@@ -380,6 +386,7 @@ void UWorldEnvironment::ClearCreatures()
   ActivityDirector.Clear();
   CreatureGroups.Clear();
   Ecology.Clear();
+  Bonds.Clear();
   CreatureRemovals.Clear();
   Creatures.clear();
   CreatureGeneration = NextCreatureGeneration();
@@ -1270,6 +1277,7 @@ void UWorldEnvironment::LoadCreatures(const std::string &file_name)
       // Saved yaw: turn the collision box with the body before the index
       // sees it (a whale saved facing +X was restored 11 long along Z).
       creature->UpdateFootprintOrientation(Owner);
+      creature->GetBond() = ReadCreatureBond(c);
       ReadCreatureEffects(c, creature->GetStatusEffects());
       creature->GetInventory().SetItemDefinitions(
           Owner.GetItemDefinitionStorage());
@@ -1332,6 +1340,7 @@ void UWorldEnvironment::SaveCreatures(const std::string &file_name)
         creature.GetMovementMode() == CreatureMovementMode::Flying ? "flying"
                                                                    : "walking";
     WriteCreatureEffects(item, creature.GetStatusEffects());
+    WriteCreatureBond(item, creature.GetBond());
     creature.GetInventory().SerializeToJson(item);
     CreatureStatsJson::Write(item, creature.GetVitals(),
                              creature.GetAttributes());
@@ -1405,6 +1414,30 @@ std::optional<glm::vec3> UWorldEnvironment::FindRecoveredOrigin(
         return !Owner.CheckBlockCollisionVolume(volume) &&
                !Owner.CheckCreatureCollisionVolume(volume, creature.GetId());
       });
+}
+
+bool UWorldEnvironment::MoveCreatureUnseen(UCreature &creature,
+                                           const glm::vec3 &beside)
+{
+  const CreatureDefinition *definition =
+      GetCreatureDefinition(creature.GetTypeId());
+  const auto place =
+      definition ? FindRecoveredOrigin(creature, *definition, beside)
+                 : std::nullopt;
+  if (!place || glm::distance(*place, beside) > 3.f ||
+      IsVisibleToPlayer(*place, creature.GetCollisionSize().y))
+  {
+    return false;
+  }
+  RecordCreatureRelocation(creature, creature.GetBodyOrigin(), *place);
+  creature.SetBodyOrigin(*place);
+  creature.ClearIntent();
+  if (definition->habitat == CreatureHabitat::Terrestrial)
+  {
+    SnapCreatureFeetToGround(creature);
+  }
+  UpdateCreatureInSpatialIndex(creature);
+  return true;
 }
 
 void UWorldEnvironment::TickCreaturePositionRecovery(float dt)

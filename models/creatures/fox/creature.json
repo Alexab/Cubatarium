@@ -49,6 +49,9 @@
     "walk_speed": 2.8
   },
   "ecology": {
+    "wariness": 7.0,
+    "tameable": true,
+    "guards": true,
     "prey": [
       "chicken",
       "bunny",

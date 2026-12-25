@@ -190,6 +190,10 @@ bool CreatureVitalsSystem::ApplyDamage(UWorld &world, UCreature &target,
   }
   v.health = std::max(0.f, v.health - mitigated);
   target.NotifyDamaged(attackerId);
+  if (attackerId != 0)
+  {
+    world.NoteCreatureHurt(attackerId, target);
+  }
   if (v.health <= 0.f)
   {
     return HandleLethal(world, target, mode);

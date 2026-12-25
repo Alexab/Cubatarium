@@ -1852,6 +1852,30 @@ public:
     return Environment.GetCreatureEcology();
   }
   bool CreatureEcologyEnabled{true};
+  /// `gameplay.creature_bonds`: trust, feeding by hand, pets and young. Food
+  /// is known to the ecology, so there is none of it without.
+  void SetCreatureBondsEnabled(bool enabled) { CreatureBondsEnabled = enabled; }
+  bool IsCreatureBondsEnabled() const
+  {
+    return CreatureBondsEnabled && CreatureEcologyEnabled;
+  }
+  UCreatureBonds &GetCreatureBonds() { return Environment.GetCreatureBonds(); }
+  const UCreatureBonds &GetCreatureBonds() const
+  {
+    return Environment.GetCreatureBonds();
+  }
+  void NoteCreatureHurt(CreatureId attacker, UCreature &victim)
+  {
+    if (IsCreatureBondsEnabled())
+    {
+      Environment.GetCreatureBonds().NoteHurt(*this, attacker, victim);
+    }
+  }
+  bool MoveCreatureUnseen(UCreature &creature, const glm::vec3 &beside)
+  {
+    return Environment.MoveCreatureUnseen(creature, beside);
+  }
+  bool CreatureBondsEnabled{true};
   bool CreatureSchedulerEnabled{true};
 
   static bool HasPersistedTerrainOnDisk(const std::string &world_folder_path);

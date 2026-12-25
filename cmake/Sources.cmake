@@ -31,6 +31,7 @@ set(SOURCES
     src/Creatures/Stats/CreatureStatsDefaults.cpp
     src/Creatures/Stats/CreatureStatsJson.cpp
     src/Creatures/Stats/CreatureExposureSystem.cpp
+    src/Creatures/Bonds/CreatureBonds.cpp
     src/Creatures/Ecology/CreatureEcology.cpp
     src/Creatures/Ecology/ForageService.cpp
     src/Creatures/Ecology/PlantFood.cpp
@@ -67,6 +68,7 @@ set(SOURCES
     src/Activity/Helpers/CreatureActivitySteering.cpp
     src/Activity/Groups/CreatureGroupRegistry.cpp
     src/Activity/Groups/GroupMembership.cpp
+    src/Activity/Ecology/BondActions.cpp
     src/Activity/Ecology/EcologyBrain.cpp
     src/Activity/Ecology/FeedingActions.cpp
     src/Activity/Ecology/FightingActions.cpp

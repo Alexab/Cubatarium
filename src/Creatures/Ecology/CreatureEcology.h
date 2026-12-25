@@ -16,6 +16,7 @@
 namespace cutum
 {
 
+struct InventoryEntryRef;
 class UCreature;
 class UWorld;
 
@@ -32,6 +33,9 @@ public:
                                        const glm::vec3 &position,
                                        float radius) const;
   bool EatPlant(UWorld &world, UCreature &creature, const ForageSpot &spot);
+  /// Percent of a full stomach this held item gives, 0 when it is not food.
+  float TreatValue(const UWorld &world, const InventoryEntryRef &held,
+                   const CreatureDiet &diet) const;
   /// Called before the body is removed. Feeds the hunter and its pack.
   void NoteKill(UWorld &world, CreatureId killer, const UCreature &victim);
 

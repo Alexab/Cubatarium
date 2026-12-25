@@ -131,6 +131,7 @@ float UTrekAction::Consider(EcologyTurn &turn) const
 {
   EcologyState &state = turn.memory.ecology;
   if (!turn.snapshot.ecology.diet || turn.view.satiety >= kStarving ||
+      turn.view.tame ||
       turn.snapshot.habitat == CreatureHabitat::Aerial)
   {
     state.trekSec = 0.f;

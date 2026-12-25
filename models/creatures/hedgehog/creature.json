@@ -47,6 +47,7 @@
     "walk_speed": 1.5
   },
   "ecology": {
+    "wariness": 2.0,
     "diet": [
       "mushrooms",
       "berries"

@@ -170,6 +170,11 @@ bool USurvivalSystems::Use(UWorld &w, UCreature &actor,
         reason = "This creature has no harvestable fleece";
         return true;
       }
+      if (c->GetBond().IsYoung())
+      {
+        reason = "Too young to shear";
+        return true;
+      }
       auto obstruction = RaycastSolidBlocks(
           w.GetBlockWorld(), w.GetBlockRegistry(), eye,
           glm::normalize(c->GetCollisionVolume().center - eye),

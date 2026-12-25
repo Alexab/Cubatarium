@@ -5,6 +5,7 @@
 #include "Items/ItemActionPulse.h"
 #include "Pose/HumanMotionTypes.h"
 
+#include "Creatures/Bonds/CreatureBond.h"
 #include "Creatures/Core/CreatureBounds.h"
 #include "Creatures/Core/CreatureIntent.h"
 #include "Creatures/Core/CreatureInventory.h"
@@ -158,6 +159,9 @@ public:
     }
     return std::exchange(ExposureSec, 0.f);
   }
+
+  CreatureBond &GetBond() { return Bond; }
+  const CreatureBond &GetBond() const { return Bond; }
 
   bool IsBlocking() const { return Blocking; }
   void SetBlocking(bool v) { Blocking = v; }
@@ -334,6 +338,7 @@ protected:
   float DamageMemorySec{0.f};
   float DeferredStepSec{0.f};
   float ExposureSec{-1.f};
+  CreatureBond Bond;
   bool Blocking{false};
   std::vector<StatusEffectInstance> StatusEffects;
   bool NeedsTick{false};

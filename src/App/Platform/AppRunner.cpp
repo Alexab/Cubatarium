@@ -1416,7 +1416,14 @@ void RecordFlightCreatureMotion(const UWorld &world, bool spawned,
   log << " hunting=" << hunting
       << " eaten=" << ecology.GetForage().EatenCount()
       << " regrown=" << ecology.GetForage().RegrownCount()
-      << " kills=" << ecology.KillsByHunters() << '\n';
+      << " kills=" << ecology.KillsByHunters()
+      << " born=" << world.GetCreatureBonds().BornCount();
+  if (const UCreature *player = world.GetControlledCreature())
+  {
+    const glm::vec3 p = player->GetBodyOrigin();
+    log << " px=" << p.x << " py=" << p.y << " pz=" << p.z;
+  }
+  log << '\n';
   world.ForEachCreature(
       [&](const UCreature &creature)
       {
@@ -1435,7 +1442,11 @@ void RecordFlightCreatureMotion(const UWorld &world, bool spawned,
             << creature.GetId() << " food="
             << vitals.satiety / std::max(1.f, vitals.maxSatiety)
             << " health=" << vitals.health
-            << " hunting=" << creature.GetIntent().hunting << '\n';
+            << " hunting=" << creature.GetIntent().hunting
+            << " trust=" << creature.GetBond().trust
+            << " tame=" << creature.GetBond().tame
+            << " grow=" << creature.GetBond().growSec
+            << " size=" << creature.GetCollisionSize().y << '\n';
       });
 }
 
@@ -1575,6 +1586,107 @@ void TickFlightExposureProbe(UWorld &world, int frame, std::ostream &log)
   }
 }
 
+/// Bond QA. CUBA_FLIGHT_QA_HOLD=<item>: keeps it in the player's hand.
+/// CUBA_FLIGHT_QA_FEED=<sec>: from that time on uses it, twice a second, on
+/// every animal within six blocks that takes it.
+/// CUBA_FLIGHT_QA_PET_ORDER=<sec>: tells the pets to wait at that time and to
+/// follow ten seconds later. CUBA_FLIGHT_QA_GROW=<sec>: the young are grown
+/// that long after birth. CUBA_FLIGHT_QA_WALK=<blocks/s>: from the eighth to
+/// the 28th second the player goes along +X with the eyes above the ground.
+void TickFlightBondProbe(UWorld &world, std::ostream &log)
+{
+  static const auto since = std::chrono::steady_clock::now();
+  const float t =
+      std::chrono::duration<float>(std::chrono::steady_clock::now() - since)
+          .count();
+  UCreature *player = world.GetControlledCreature();
+  if (!player)
+  {
+    return;
+  }
+  static float before = t;
+  const float dt = t - std::exchange(before, t);
+  const auto camera = world.GetCurrentUserCamera();
+  if (const char *walk = std::getenv("CUBA_FLIGHT_QA_WALK");
+      walk && camera && t >= 8.f && t < 28.f)
+  {
+    glm::vec3 eye = camera->GetPosition();
+    eye.x += std::strtof(walk, nullptr) * dt;
+    const auto feet = world.QueryGroundFeetYColumn(
+        WorldCoordToBlockIndex(eye.x), WorldCoordToBlockIndex(eye.z));
+    eye.y = feet ? *feet + player->GetEyeOffset().y : eye.y;
+    camera->SetPosition(eye);
+  }
+  UCreatureInventory &inventory = player->GetInventory();
+  if (const char *hold = std::getenv("CUBA_FLIGHT_QA_HOLD"))
+  {
+    const InventoryEntryRef *active = inventory.GetActiveEntryRef();
+    if (!active || active->Id != hold)
+    {
+      InventoryEntryRef item;
+      item.empty = false;
+      item.kind = InventoryEntryKind::Item;
+      item.Id = hold;
+      item.count = 1; // Creative does not use it up
+      inventory.AssignToHotbar(inventory.GetActiveBarIndex(),
+                               inventory.GetActiveSlotIndex(), item);
+    }
+  }
+  const auto use = [&](const char *what, float reach, bool orders)
+  {
+    std::vector<CreatureId> targets;
+    world.ForEachCreature(
+        [&](const UCreature &creature)
+        {
+          const auto offer =
+              world.GetCreatureBonds().WhatUseDoes(world, *player, creature);
+          if (offer != UCreatureBonds::Offer::None &&
+              (offer != UCreatureBonds::Offer::Feed) == orders &&
+              glm::distance(creature.GetBodyOrigin(),
+                            player->GetBodyOrigin()) <= reach)
+          {
+            targets.push_back(creature.GetId());
+          }
+        });
+    for (const CreatureId id : targets)
+    {
+      UCreature &target = *world.GetCreature(id);
+      const std::string answer =
+          world.GetCreatureBonds().Use(world, *player, target);
+      log << "bond t=" << t << ' ' << what << ' ' << target.GetTypeId() << '#'
+          << id << " trust=" << target.GetBond().trust << " \"" << answer
+          << "\"" << std::endl;
+    }
+  };
+  static float nextFeed = 0.f;
+  if (const char *feed = std::getenv("CUBA_FLIGHT_QA_FEED");
+      feed && t >= std::strtof(feed, nullptr) && t >= nextFeed)
+  {
+    nextFeed = t + 0.5f;
+    use("feed", 6.f, false);
+  }
+  static int orders = 0;
+  if (const char *order = std::getenv("CUBA_FLIGHT_QA_PET_ORDER");
+      order && orders < 2 &&
+      t >= std::strtof(order, nullptr) + 10.f * static_cast<float>(orders))
+  {
+    ++orders;
+    use("order", 200.f, true);
+  }
+  if (const char *grow = std::getenv("CUBA_FLIGHT_QA_GROW"))
+  {
+    world.ForEachCreature(
+        [&](UCreature &creature)
+        {
+          CreatureBond &bond = creature.GetBond();
+          bond.growSec =
+              bond.growSec > BondRules::kGrowSec - 2.f
+                  ? std::max(0.1f, std::strtof(grow, nullptr))
+                  : bond.growSec;
+        });
+  }
+}
+
 void TickFlightCreatureBehavior(const std::shared_ptr<UWorld> &world,
                                 int ingame_frames_seen)
 {
@@ -1590,6 +1702,10 @@ void TickFlightCreatureBehavior(const std::shared_ptr<UWorld> &world,
                             qaBehaviorLog);
     TickFlightCreatureLifecycleProbes(world, ingame_frames_seen,
                                       qaBehaviorFrame, qaBehaviorLog);
+    if (qaBehaviorSpawned)
+    {
+      TickFlightBondProbe(*world, qaBehaviorLog);
+    }
     // Save QA (CUBA_FLIGHT_QA_SAVE_AT=<sec>): write creatures.json of the
     // running world the way the game does; a later run loads it.
     if (const char *saveAt = std::getenv("CUBA_FLIGHT_QA_SAVE_AT");
@@ -1676,6 +1792,14 @@ void TickFlightCreatureBehavior(const std::shared_ptr<UWorld> &world,
           ++slot;
           const CreatureId id =
               world->SpawnCreature(species, pos, "", CreatureSpawnSource::Qa);
+          // CUBA_FLIGHT_QA_TAME=1: those that can be pets are.
+          const CreatureDefinition *kind = world->GetCreatureDefinition(species);
+          if (UCreature *pet = world->GetCreature(id);
+              pet && kind && kind->ecology.tameable &&
+              std::getenv("CUBA_FLIGHT_QA_TAME") != nullptr)
+          {
+            UCreatureBonds::MakePet(*world, *pet);
+          }
           qaBehaviorLog << "spawn " << species << " id=" << id << std::endl;
         }
       }

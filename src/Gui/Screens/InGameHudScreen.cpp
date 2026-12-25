@@ -738,6 +738,20 @@ void UInGameHudScreen::UpdateModeBadge()
           text = hands ? (GrabHintKey + Tr(": grab ") + target->GetTypeId() + " (" +
                           std::to_string(hands) + Tr(" hands)"))
                        : Tr("Target is too heavy or too large");
+          switch (world->GetCreatureBonds().WhatUseDoes(*world, *actor, *target))
+          {
+          case UCreatureBonds::Offer::Feed:
+            text = Tr("Right click: feed | ") + text;
+            break;
+          case UCreatureBonds::Offer::TellToWait:
+            text = Tr("Right click: wait here | ") + text;
+            break;
+          case UCreatureBonds::Offer::TellToFollow:
+            text = Tr("Right click: follow me | ") + text;
+            break;
+          default:
+            break;
+          }
         }
     }
     if (text.empty())

@@ -125,6 +125,67 @@ float ResolveIntentMoveSpeed(const CreatureBehaviorSnapshot &snapshot)
   return speed;
 }
 
+namespace
+{
+
+/// Along a path, or straight there while the search has none to offer.
+std::optional<glm::vec3> FindGroundWay(UCreatureActivityBlackboard &blackboard,
+                                       const CreatureActivityView &view,
+                                       const CreatureBehaviorSnapshot &snapshot,
+                                       IUWorldPerception &perception,
+                                       const UWorld &world, float dt,
+                                       const glm::vec3 &goal,
+                                       const glm::vec3 &straight)
+{
+  NavigationQuery query;
+  query.search_distance = 32;
+  query.body_height = NavigationBodyHeightForBounds(snapshot.boundsSize.y);
+  query.body_width = NavigationBodyWidthForBounds(snapshot.boundsSize);
+  query.max_jump = snapshot.locomotion.jumpHeightBlocks;
+  // Land mobs must not path across water: a lake-floor A* route ends at the
+  // post-motor habitat gate (habitat_reject) or strands the mob at the shore.
+  query.reject_fluid_nodes = snapshot.habitat == CreatureHabitat::Terrestrial;
+  const CreatureNavigationSteerResult steer =
+      SteerCreatureAlongPath(blackboard.navigation, world, view.bodyOrigin,
+                             goal, query, dt, 0.45f, view.Id, view.typeId);
+  glm::vec3 way = steer.move_dir;
+  if (!steer.has_path || glm::length(way) < 1e-4f)
+  {
+    if (!PickApproachDirection(perception, snapshot.habitat, view.bodyOrigin,
+                               XzDirectionFromTo(view.bodyOrigin, straight),
+                               snapshot.boundsSize, view.Id, way))
+    {
+      return std::nullopt;
+    }
+  }
+  return way;
+}
+
+} // namespace
+
+void HeadFor(UCreatureActivityBlackboard &blackboard,
+             const CreatureActivityView &view,
+             const CreatureBehaviorSnapshot &snapshot,
+             IUWorldPerception &perception, IUCreatureActivitySink &sink,
+             float dt, const glm::vec3 &goal, float speed_scale)
+{
+  CreatureIntent intent;
+  intent.clearOnApply = false;
+  intent.suggestedAnim = LocomotionState::Idle;
+  if (const auto way = FindGroundWay(blackboard, view, snapshot, perception,
+                                     sink.GetWorld(), dt, goal, goal))
+  {
+    intent.moveDirWorld = SteerWithFeelersAndSeparation(
+        perception, view, snapshot, *way, 0.45f);
+    intent.moveSpeed = ResolveIntentMoveSpeed(snapshot) * speed_scale;
+    intent.suggestedAnim =
+        speed_scale > 1.5f ? LocomotionState::Run : LocomotionState::Walk;
+  }
+  sink.SetIntent(view.Id, intent);
+  RecordBrainIntent(view.Id, view, snapshot, blackboard.state, intent,
+                    "head_for");
+}
+
 void PursueAndStrike(UCreatureActivityBlackboard &blackboard,
                      CreatureId self_id, IUWorldPerception &perception,
                      IUCreatureActivitySink &sink, float dt,
@@ -193,39 +254,22 @@ void PursueAndStrike(UCreatureActivityBlackboard &blackboard,
                       "chase_mob_aerial");
     return;
   }
-  NavigationQuery query;
-  query.search_distance = 32;
-  query.body_height = NavigationBodyHeightForBounds(snapshot.boundsSize.y);
-  query.body_width = NavigationBodyWidthForBounds(snapshot.boundsSize);
-  query.max_jump = snapshot.locomotion.jumpHeightBlocks;
-  // Land mobs must not path across water: a lake-floor A* route ends at the
-  // post-motor habitat gate (habitat_reject) or strands the mob at the shore.
-  query.reject_fluid_nodes = snapshot.habitat == CreatureHabitat::Terrestrial;
-  const CreatureNavigationSteerResult steer = SteerCreatureAlongPath(
-      blackboard.navigation, sink.GetWorld(), view.bodyOrigin,
+  const auto way = FindGroundWay(
+      blackboard, view, snapshot, perception, world, dt,
       pack ? GroupSteering::PackApproach(view.bodyOrigin, target.goal,
                                          groups->IndexOf(self_id))
            : target.goal,
-      query, dt, 0.45f, self_id, view.typeId);
-  glm::vec3 move_dir = steer.move_dir;
-  if (!steer.has_path || glm::length(move_dir) < 1e-4f)
+      target.goal);
+  if (!way)
   {
-    const glm::vec3 to_target =
-        XzDirectionFromTo(view.bodyOrigin, target.goal);
-    if (!PickApproachDirection(perception, snapshot.habitat,
-                               view.bodyOrigin, to_target,
-                               snapshot.boundsSize, self_id, move_dir))
-    {
-      intent.moveDirWorld = glm::vec3(0.0f);
-      intent.moveSpeed = 0.0f;
-      intent.suggestedAnim = LocomotionState::Idle;
-      sink.SetIntent(self_id, intent);
-      return;
-    }
+    intent.moveDirWorld = glm::vec3(0.0f);
+    intent.moveSpeed = 0.0f;
+    intent.suggestedAnim = LocomotionState::Idle;
+    sink.SetIntent(self_id, intent);
+    return;
   }
-  move_dir = SteerWithFeelersAndSeparation(perception, view, snapshot,
-                                           move_dir, 0.45f);
-  intent.moveDirWorld = move_dir;
+  intent.moveDirWorld =
+      SteerWithFeelersAndSeparation(perception, view, snapshot, *way, 0.45f);
   intent.moveSpeed = ResolveIntentMoveSpeed(snapshot) * speed_scale;
   intent.suggestedAnim = LocomotionState::Run;
   sink.SetIntent(self_id, intent);

@@ -2,6 +2,7 @@
 #include "Activity/Groups/CreatureGroupRegistry.h"
 #include "Activity/Groups/GroupMembership.h"
 #include "Activity/Helpers/CreatureActivitySteering.h"
+#include "Activity/Helpers/PlayerFear.h"
 #include "Creatures/Core/CreatureIntent.h"
 #include "World/Diagnostics/CreatureMovementDiagnostics.h"
 #include <algorithm>
@@ -140,7 +141,10 @@ void UWanderActivityAgent::TickCreature(CreatureId Id,
           st.flight, perception, view->bodyOrigin, snapshot->boundsSize,
           snapshot->ecology, view->onGround,
           player ? std::optional<glm::vec3>(player->bodyOrigin) : std::nullopt,
-          ActivitySteeringRng(), dt, lead);
+          ActivitySteeringRng(), dt, lead,
+          player && sink.BondsEnabled()
+              ? PlayerFearRadius(*view, *snapshot, *player, sink)
+              : FlightPlanner::kStartleBlocks);
       if (UCreatureGroupRegistry *groups = order.startled && player
                                                ? sink.Groups()
                                                : nullptr)

@@ -1,0 +1,407 @@
+#include "Creatures/Bonds/CreatureBonds.h"
+#include "Activity/Groups/CreatureGroupRegistry.h"
+#include "Activity/Helpers/CreatureActivitySteering.h"
+#include "Audio/AudioApi.h"
+#include "Creatures/Core/Creature.h"
+#include "Creatures/Definition/CreatureDefinition.h"
+#include "Creatures/Environment/CreatureEnvironment.h"
+#include "Game/Economy/ResourceEconomy.h"
+#include "World/Core/World.h"
+#include <cmath>
+#include <random>
+
+namespace cutum
+{
+namespace
+{
+
+constexpr float kGuardSec = 10.f;
+constexpr float kPetHealth = 2.f;
+constexpr float kPi = 3.14159265f;
+/// A pet left behind for this long is brought to its owner.
+constexpr float kLostDistance = 20.f;
+constexpr float kFarAwayDistance = 48.f;
+constexpr float kLostSec = 4.f;
+/// With this many creatures in the world nobody has young.
+constexpr std::size_t kFullWorld = 96;
+
+float Roll(float low, float high)
+{
+  return std::uniform_real_distribution<float>(low, high)(
+      ActivitySteeringRng());
+}
+
+const CreatureDefinition *AnimalDefinition(const UWorld &world,
+                                           const UCreature &creature)
+{
+  if (!world.IsCreatureBondsEnabled() || creature.IsPlayerCharacter() ||
+      creature.IsPossessed())
+  {
+    return nullptr;
+  }
+  const CreatureDefinition *def =
+      world.GetCreatureDefinition(creature.GetTypeId());
+  return def && def->ecology.diet ? def : nullptr;
+}
+
+/// Percent of a full stomach the held item gives this species, 0: not food.
+float HeldFood(const UWorld &world, const UCreature &actor,
+               const CreatureDefinition &def)
+{
+  const InventoryEntryRef *held = actor.GetInventory().GetActiveEntryRef();
+  if (!held || held->empty || held->broken || actor.CarryHandCount > 0)
+  {
+    return 0.f;
+  }
+  return world.GetCreatureEcology().TreatValue(
+      world, *held, *def.ecology.diet);
+}
+
+bool NeedsFood(const UCreature &animal)
+{
+  const CreatureVitals &vitals = animal.GetVitals();
+  return vitals.satiety < vitals.maxSatiety * 0.95f ||
+         vitals.health < vitals.maxHealth;
+}
+
+} // namespace
+
+UCreatureBonds::Offer UCreatureBonds::WhatUseDoes(const UWorld &world,
+                                                  const UCreature &actor,
+                                                  const UCreature &target) const
+{
+  const CreatureDefinition *def = AnimalDefinition(world, target);
+  if (!def || target.ExternalMotion || &actor == &target ||
+      actor.CarryHandCount > 0)
+  {
+    return Offer::None;
+  }
+  const CreatureBond &bond = target.GetBond();
+  // A pet that has had enough listens instead.
+  if (HeldFood(world, actor, *def) > 0.f &&
+      (!bond.tame || bond.chewSec > 0.f ||
+       BondRules::Takes(bond, NeedsFood(target), def->ecology.tameable)))
+  {
+    return Offer::Feed;
+  }
+  return !bond.tame      ? Offer::None
+         : bond.waiting ? Offer::TellToFollow
+                        : Offer::TellToWait;
+}
+
+std::string UCreatureBonds::Use(UWorld &world, UCreature &actor,
+                                UCreature &target)
+{
+  const Offer offer = WhatUseDoes(world, actor, target);
+  if (offer == Offer::None)
+  {
+    return {};
+  }
+  const CreatureDefinition &def =
+      *world.GetCreatureDefinition(target.GetTypeId());
+  CreatureBond &bond = target.GetBond();
+  if (offer != Offer::Feed)
+  {
+    bond.waiting = offer == Offer::TellToWait;
+    return def.displayName + (bond.waiting ? " waits here" : " follows you");
+  }
+  if (bond.chewSec > 0.f)
+  {
+    return def.displayName + " is still eating";
+  }
+  const InventoryEntryRef held = *actor.GetInventory().GetActiveEntryRef();
+  const float value = HeldFood(world, actor, def);
+  CreatureVitals &vitals = target.GetVitals();
+  CreatureBond after = bond;
+  const BondRules::Fed fed =
+      BondRules::Feed(after, NeedsFood(target), def.ecology.tameable);
+  if (fed == BondRules::Fed::Refused)
+  {
+    return def.displayName + " is not hungry";
+  }
+  if (!ResourceEconomyService::ConsumeUnits(world.GetGameMode(),
+                                            actor.GetInventory(), held.kind,
+                                            held.Id, 1))
+  {
+    return "Nothing to give";
+  }
+  bond = after;
+  vitals.satiety = std::min(vitals.maxSatiety,
+                            vitals.satiety + vitals.maxSatiety * value / 100.f);
+  vitals.health =
+      std::min(vitals.maxHealth, vitals.health + vitals.maxHealth * 0.1f);
+  // Somebody cares for it: it stays when the player goes away.
+  if (target.GetSpawnSource() == CreatureSpawnSource::NaturalPopulation)
+  {
+    target.SetSpawnSource(CreatureSpawnSource::Kept);
+  }
+  UAudioEvent audio;
+  audio.Kind = AudioEventKind::Eat;
+  const glm::vec3 at = target.GetBodyOrigin();
+  audio.X = at.x;
+  audio.Y = at.y;
+  audio.Z = at.z;
+  audio.EntityId = static_cast<std::uint32_t>(target.GetId());
+  UAudioApi::Post(audio);
+  switch (fed)
+  {
+  case BondRules::Fed::Tamed:
+    MakePet(world, target);
+    return def.displayName + " is your pet now";
+  case BondRules::Fed::Courting:
+    return def.displayName + " looks for a mate";
+  default:
+    return def.displayName +
+           (def.ecology.tameable && !bond.tame ? " trusts you more" : " is fed");
+  }
+}
+
+void UCreatureBonds::MakePet(UWorld &world, UCreature &animal)
+{
+  CreatureBond &bond = animal.GetBond();
+  bond.tame = true;
+  bond.trust = 1.f;
+  world.GetCreatureGroups().Leave(animal.GetId());
+  CreatureVitals &vitals = animal.GetVitals();
+  vitals.maxHealth *= kPetHealth;
+  vitals.health = vitals.maxHealth;
+}
+
+bool UCreatureBonds::SeesTreat(const UWorld &world,
+                               const UCreature &animal) const
+{
+  const UCreature *player = world.GetControlledCreature();
+  if (!player || !player->IsPlayerCharacter() || world.IsPlayerDead() ||
+      glm::distance(player->GetBodyOrigin(), animal.GetBodyOrigin()) >
+          BondRules::kTreatSight)
+  {
+    return false;
+  }
+  const CreatureDefinition *def = AnimalDefinition(world, animal);
+  return def && HeldFood(world, *player, *def) > 0.f;
+}
+
+void UCreatureBonds::NoteHurt(UWorld &world, CreatureId attacker,
+                              UCreature &victim)
+{
+  const CreatureId player = world.GetControlledCreatureId();
+  const auto guard = [&](CreatureId enemy)
+  {
+    Enemy = enemy;
+    GuardSec = kGuardSec;
+  };
+  if (victim.GetId() == player)
+  {
+    const UCreature *enemy = world.GetCreature(attacker);
+    if (enemy && attacker != player && !enemy->GetBond().tame)
+    {
+      guard(attacker);
+    }
+    return;
+  }
+  if (attacker != player)
+  {
+    return;
+  }
+  const CreatureDefinition *def =
+      world.GetCreatureDefinition(victim.GetTypeId());
+  if (def && HasCreatureTag(def->catalog.tags, "hostile"))
+  {
+    guard(victim.GetId());
+    return;
+  }
+  BondRules::Hurt(victim.GetBond(), BondRules::kHurtTrust);
+  if (const auto *herd = world.GetCreatureGroups().Find(victim.GetId()))
+  {
+    for (const CreatureId id : herd->members)
+    {
+      if (UCreature *mate =
+              id != victim.GetId() ? world.GetCreature(id) : nullptr)
+      {
+        BondRules::Hurt(mate->GetBond(), BondRules::kWitnessTrust);
+      }
+    }
+  }
+}
+
+CreatureId UCreatureBonds::FindMate(const UWorld &world,
+                                    const UCreature &animal) const
+{
+  CreatureId best = 0;
+  float nearest = 0.f;
+  for (const CreatureNeighborView &kin : world.QueryCreatureNeighborsInRadius(
+           animal.GetBodyOrigin(), 10.f, animal.GetId()))
+  {
+    const UCreature *other = world.GetCreature(kin.Id);
+    if (!other || other->GetTypeId() != animal.GetTypeId() ||
+        other->GetBond().courtSec <= 0.f || other->ExternalMotion)
+    {
+      continue;
+    }
+    const float d = glm::distance(kin.bodyOrigin, animal.GetBodyOrigin());
+    if (best == 0 || d < nearest)
+    {
+      best = kin.Id;
+      nearest = d;
+    }
+  }
+  return best;
+}
+
+void UCreatureBonds::NoteMeeting(CreatureId first, CreatureId second)
+{
+  if (Meetings.empty())
+  {
+    Meetings.emplace_back(first, second);
+  }
+}
+
+bool UCreatureBonds::Breed(UWorld &world, UCreature &first, UCreature &second)
+{
+  CreatureBond &a = first.GetBond();
+  CreatureBond &b = second.GetBond();
+  const CreatureDefinition *def = AnimalDefinition(world, first);
+  if (!def || a.courtSec <= 0.f || b.courtSec <= 0.f ||
+      first.GetTypeId() != second.GetTypeId())
+  {
+    return false;
+  }
+  int kin = 0;
+  std::size_t all = 0;
+  world.ForEachCreature(
+      [&](const UCreature &creature)
+      {
+        ++all;
+        kin += creature.GetTypeId() == first.GetTypeId() &&
+                       glm::distance(creature.GetBodyOrigin(),
+                                     first.GetBodyOrigin()) <=
+                           BondRules::kCrowdRadius
+                   ? 1
+                   : 0;
+      });
+  if (kin >= BondRules::kCrowd || all >= kFullWorld)
+  {
+    a.courtSec = b.courtSec = 0.f;
+    return false;
+  }
+  const glm::vec3 middle =
+      (first.GetBodyOrigin() + second.GetBodyOrigin()) * 0.5f;
+  const glm::vec3 size = def->bounds.restSizeBlocks;
+  const float reach = std::max(size.x, size.z);
+  const float start = Roll(-kPi, kPi);
+  for (int n = 0; n < 16; ++n)
+  {
+    const float angle = start + kPi * 0.25f * static_cast<float>(n);
+    const glm::vec3 at =
+        middle + glm::vec3(std::cos(angle), 0.f, std::sin(angle)) * reach *
+                     (n < 8 ? 1.2f : 2.f);
+    if (!CanSpawnCreatureAt(world, *def, at))
+    {
+      continue;
+    }
+    UCreature *young = world.GetCreature(
+        world.SpawnCreature(first.GetTypeId(), at, first.GetSkinId(),
+                            CreatureSpawnSource::Kept));
+    if (!young)
+    {
+      continue;
+    }
+    CreatureBond &bond = young->GetBond();
+    bond.growSec = BondRules::kGrowSec;
+    bond.trust = std::max(0.f, std::min(a.trust, b.trust));
+    if (a.tame && b.tame)
+    {
+      MakePet(world, *young);
+    }
+    if (!bond.tame && world.IsCreatureGroupsEnabled())
+    {
+      UCreatureGroupRegistry &groups = world.GetCreatureGroups();
+      const auto herd = groups.GroupOf(first.GetId());
+      groups.Join(herd ? herd : groups.Create(first.GetId(), first.GetTypeId()),
+                  young->GetId(), first.GetTypeId());
+    }
+    a.courtSec = b.courtSec = 0.f;
+    a.restSec = b.restSec = BondRules::kRestSec;
+    ++Born;
+    return true;
+  }
+  return false; // crowded in: they try again until the time is up
+}
+
+bool UCreatureBonds::BringPet(UWorld &world, UCreature &pet) const
+{
+  const UCreature *owner = world.GetControlledCreature();
+  if (!owner)
+  {
+    return false;
+  }
+  for (int n = 0; n < 4; ++n)
+  {
+    const float angle = Roll(-kPi, kPi);
+    if (world.MoveCreatureUnseen(
+            pet, owner->GetBodyOrigin() +
+                     glm::vec3(std::cos(angle), 0.f, std::sin(angle)) *
+                         Roll(3.f, 6.f)))
+    {
+      return true;
+    }
+  }
+  return false;
+}
+
+void UCreatureBonds::Tick(UWorld &world, float dt)
+{
+  GuardSec = std::max(0.f, GuardSec - std::max(0.f, dt));
+  for (const auto &[one, other] : std::exchange(Meetings, {}))
+  {
+    UCreature *first = world.GetCreature(one);
+    UCreature *second = world.GetCreature(other);
+    if (first && second)
+    {
+      Breed(world, *first, *second);
+    }
+  }
+  SecondSec += std::max(0.f, dt);
+  if (SecondSec < 1.f)
+  {
+    return;
+  }
+  const float elapsed = std::exchange(SecondSec, 0.f);
+  const UCreature *owner = world.GetControlledCreature();
+  std::vector<CreatureId> lost;
+  world.ForEachCreature(
+      [&](UCreature &creature)
+      {
+        CreatureBond &bond = creature.GetBond();
+        if (creature.IsPlayerCharacter())
+        {
+          return;
+        }
+        BondRules::Tick(bond, elapsed);
+        const float away =
+            owner && bond.tame && !bond.waiting && !creature.ExternalMotion
+                ? glm::distance(owner->GetBodyOrigin(),
+                                creature.GetBodyOrigin())
+                : 0.f;
+        bond.lostSec = away > kLostDistance ? bond.lostSec + elapsed : 0.f;
+        // Never under the player's eyes, unless it is a dot in the distance.
+        if (bond.lostSec >= kLostSec &&
+            (away > kFarAwayDistance ||
+             !world.IsVisibleToPlayer(creature.GetBodyOrigin(),
+                                      creature.GetCollisionSize().y)))
+        {
+          lost.push_back(creature.GetId());
+        }
+      });
+  for (const CreatureId id : lost)
+  {
+    if (UCreature *pet = world.GetCreature(id); pet && BringPet(world, *pet))
+    {
+      pet->GetBond().lostSec = 0.f;
+    }
+  }
+}
+
+void UCreatureBonds::Clear() { *this = UCreatureBonds{}; }
+
+} // namespace cutum

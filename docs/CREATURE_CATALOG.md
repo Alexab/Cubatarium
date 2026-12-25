@@ -89,6 +89,8 @@ Regenerate glTF from b3d: `python tools/convert_creature_mesh_to_gltf.py --all-w
   - `hunger_sec`: seconds from full to empty (600 for grazers, 960 for hunters). It looks for food below one half. Hunger never hurts.
   - `hunt_speed`: speed of a chase in walking speeds (1.25 by default).
   - `temper`: `timid` (default) runs from an attacker, `fights_back` turns on it with its pack, `bold` also attacks the player when starving, in a pack on land or in the water.
+  - `wariness`: blocks at which it runs from a stranger who walks (6 for flyers that sit, 0 otherwise: it does not care).
+  - `tameable`: becomes a pet when fed by hand; `guards`: as a pet it attacks whoever hurts its owner. See [CREATURE_AGENTS.md](CREATURE_AGENTS.md#bonds).
   - The rules are in `CreatureExposure.h`, `HabitatEscape.cpp` and `FlightPlanner.cpp`. `gameplay.creature_habitat_survival: false` switches them off.
 - `visual`: `backend` (`rigid_voxels` | `gltf_skeleton`), `texture_layout` (`player_skin_atlas` | `rigid_crop`), `animation` (`walk_cycle_hz`, `leg_swing_deg`, `arm_swing_deg`, `fly_body_pitch_deg`, `body_bob_blocks`, `tail_swing_deg`, `run_speed_multiplier`, `crouch_leg_bend_deg`, `wing_idle_swing_deg`), `default_texture`, `parts[]` (`id`, `offset`, `size`, `texture`, optional `pivot`, `limb`, `limb_axis`), `icon` (`mode`: `parts_preview`, `species_texture`, `color`)
 

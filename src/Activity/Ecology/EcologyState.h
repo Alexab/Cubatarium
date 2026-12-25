@@ -34,6 +34,12 @@ struct EcologyState
   float trekSec{0.f};
   glm::vec3 trekDir{0.f};
   ProgressWatch trek;
+
+  /// Whom it goes to after being fed by hand, and until the next look.
+  CreatureId mate{0};
+  float mateSec{0.f};
+  /// A pet on its way to the owner.
+  bool following{false};
 };
 
 } // namespace cutum

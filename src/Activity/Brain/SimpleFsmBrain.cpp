@@ -5,6 +5,7 @@
 #include "Activity/Helpers/CreatureActivitySteering.h"
 #include "Activity/Helpers/CreatureHostility.h"
 #include "Activity/Helpers/MeleePursuit.h"
+#include "Activity/Helpers/PlayerFear.h"
 #include "Creatures/Combat/CreatureCombat.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureIntent.h"
@@ -36,6 +37,8 @@ constexpr float kSightAlarmSec = 2.5f;
 /// A pack member follows the others' target this much beyond its own sight.
 constexpr float kPackCallReach = 2.5f;
 constexpr float kPackTargetSec = 4.f;
+/// One that would let the player this close does not run with its herd.
+constexpr float kCalmFear = 1.5f;
 
 } // namespace
 
@@ -103,6 +106,19 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
   const UWorld &world = sink.GetWorld();
   glm::vec3 threat_body = view.bodyOrigin;
   bool has_threat = false;
+  const std::optional<ControlledCreatureInfo> controlled =
+      perception.QueryControlledCreatureInfo();
+  float flee_radius = Mode == SimpleFsmMode::Panic
+                          ? 0.f
+                          : snapshot.behavior.fleeRadius;
+  float safe_distance = snapshot.behavior.safeDistance;
+  if (sink.BondsEnabled())
+  {
+    flee_radius = controlled
+                      ? PlayerFearRadius(view, snapshot, *controlled, sink)
+                      : 0.f;
+    safe_distance = std::min(safe_distance, flee_radius * 1.75f);
+  }
   if (const UCreature *self = world.GetCreature(self_id))
   {
     if (self->GetDamageMemorySec() > 0.f &&
@@ -126,7 +142,9 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
   if (UCreatureGroupRegistry *groups = has_threat ? nullptr : sink.Groups())
   {
     if (const auto *group = groups->Find(self_id);
-        group && group->alarmSec > 0.f)
+        group && group->alarmSec > 0.f &&
+        !(controlled && group->alarmBy == controlled->Id &&
+          sink.BondsEnabled() && flee_radius < kCalmFear))
     {
       const UCreature *by = world.GetCreature(group->alarmBy);
       const glm::vec3 at = by ? by->GetBodyOrigin() : group->alarmAt;
@@ -138,12 +156,10 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
       }
     }
   }
-  const std::optional<ControlledCreatureInfo> controlled =
-      perception.QueryControlledCreatureInfo();
   bool sees_player = false;
   if (!has_threat)
   {
-    if (!controlled || Mode == SimpleFsmMode::Panic)
+    if (!controlled || flee_radius <= 0.f)
     {
       blackboard.state = CreatureFsmState::Idle;
       intent.suggestedAnim = LocomotionState::Idle;
@@ -158,7 +174,7 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
   // Height counts: a player flying high above used to keep the sheep below
   // running for as long as they stayed there.
   const float dist = glm::distance(view.bodyOrigin, threat_body);
-  if (sees_player && dist <= snapshot.behavior.fleeRadius)
+  if (sees_player && dist <= flee_radius)
   {
     if (UCreatureGroupRegistry *groups = sink.Groups())
     {
@@ -167,7 +183,7 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
   }
   // A hurt animal runs for as long as it remembers the hit, however far the
   // shot came from.
-  if (!has_threat && dist > snapshot.behavior.safeDistance)
+  if (!has_threat && dist > safe_distance)
   {
     blackboard.state = CreatureFsmState::Idle;
     intent.suggestedAnim = LocomotionState::Idle;
@@ -176,7 +192,7 @@ void USimpleFsmBrain::TickFlee(UCreatureActivityBlackboard &blackboard,
                       "flee_safe");
     return;
   }
-  if (has_threat || dist <= snapshot.behavior.fleeRadius)
+  if (has_threat || dist <= flee_radius)
   {
     if (blackboard.state != CreatureFsmState::Flee)
     {
