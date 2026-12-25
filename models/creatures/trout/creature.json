@@ -49,6 +49,9 @@
   "ecology": {
     "group_max": 10
   },
+  "vitals": {
+    "max_health": 12
+  },
   "behavior": "wander",
   "behavior_params": {
     "move_speed": 2.5,

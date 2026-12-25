@@ -82,40 +82,67 @@ void TestVisibilityAndDaylight()
 void TestSeparateLimits()
 {
   using namespace cutum;
+  using Rules = CreaturePopulationRules;
   const auto add = [](CreaturePopulationCounts &c, CreatureSpawnSource source,
-                      bool hostile, int n)
+                      PopulationClass kind, std::size_t n)
   {
-    for (int i = 0; i < n; ++i)
-      CreaturePopulationRules::Accumulate(c, source, hostile, true);
+    for (std::size_t i = 0; i < n; ++i)
+      Rules::Accumulate(c, source, kind, true);
   };
-  const auto can = [](const CreaturePopulationCounts &c, bool hostile)
+  const auto can = [](const CreaturePopulationCounts &c, PopulationClass kind,
+                      bool separate = true)
   {
-    return CreaturePopulationRules::CanAddNaturalCreature(
-        c, hostile, WorldDifficulty::Normal);
+    return Rules::CanAddNaturalCreature(c, kind, WorldDifficulty::Normal,
+                                        WorldGameMode::Survival, separate);
   };
+  constexpr auto Natural = CreatureSpawnSource::NaturalPopulation;
+  constexpr PopulationClass kinds[] = {
+      PopulationClass::Land, PopulationClass::Water, PopulationClass::Air,
+      PopulationClass::Predator, PopulationClass::Monster};
+  for (const PopulationClass full : kinds)
+  {
+    CreaturePopulationCounts counts;
+    add(counts, Natural, full,
+        full == PopulationClass::Monster
+            ? Rules::HostileLocalLimitBase
+            : Rules::AnimalLocalLimits[static_cast<std::size_t>(full)]);
+    for (const PopulationClass other : kinds)
+    {
+      Expect(can(counts, other) == (other != full),
+             "a full class has no room and leaves the others theirs");
+    }
+  }
+
+  // Bees that have flown out of sight do not take the cows' share.
+  CreaturePopulationCounts away;
+  std::size_t shares = 0;
+  for (const std::size_t share : Rules::AnimalWorldLimits)
+    shares += share;
+  for (std::size_t i = 0; i < Rules::AnimalWorldLimits[2]; ++i)
+    Rules::Accumulate(away, Natural, PopulationClass::Air, false);
+  Expect(!can(away, PopulationClass::Air) && can(away, PopulationClass::Land) &&
+             shares <= Rules::PassiveWorldLimit,
+         "every class has its share of the whole world");
 
   CreaturePopulationCounts flock;
-  add(flock, CreatureSpawnSource::NaturalPopulation, false,
-      static_cast<int>(CreaturePopulationRules::PassiveLocalLimit));
-  Expect(!can(flock, false) && can(flock, true),
-         "a full passive population leaves room for hostiles");
+  add(flock, Natural, PopulationClass::Air, 8);
+  add(flock, Natural, PopulationClass::Land, 4);
+  Expect(!can(flock, PopulationClass::Land, false) &&
+             can(flock, PopulationClass::Monster, false),
+         "without the ecology all animals share twelve places");
 
   CreaturePopulationCounts pen;
-  add(pen, CreatureSpawnSource::CreativeManual, false, 40);
-  add(pen, CreatureSpawnSource::CreativeManual, true, 40);
-  Expect(pen.local == 0 && can(pen, false) && can(pen, true),
+  add(pen, CreatureSpawnSource::CreativeManual, PopulationClass::Land, 40);
+  add(pen, CreatureSpawnSource::CreativeManual, PopulationClass::Monster, 40);
+  Expect(pen.LocalAnimals() == 0 && can(pen, PopulationClass::Land) &&
+             can(pen, PopulationClass::Monster),
          "hand-placed creatures take no natural room");
 
-  CreaturePopulationCounts pack;
-  add(pack, CreatureSpawnSource::NaturalPopulation, true,
-      static_cast<int>(CreaturePopulationRules::HostileLocalLimitBase));
-  Expect(can(pack, false) && !can(pack, true),
-         "a full hostile population leaves room for passives");
-
   CreaturePopulationCounts world;
-  world.naturalWorld = CreaturePopulationRules::PassiveWorldLimit;
-  Expect(!can(world, false) && can(world, true),
-         "passives far away cannot fill the hostile share of the world");
+  world.naturalWorld = Rules::PassiveWorldLimit;
+  Expect(!can(world, PopulationClass::Land) &&
+             can(world, PopulationClass::Monster),
+         "animals far away cannot fill the monsters' share of the world");
 }
 
 } // namespace

@@ -1,0 +1,44 @@
+{
+  "format_version": 1,
+  "plants": [
+    {
+      "kind": "grass",
+      "satiety": 25,
+      "blocks": [
+        "mtg_grass_1",
+        "mtg_dry_grass_1",
+        "mtg_marram_grass_1",
+        "mtg_junglegrass",
+        "mtg_fern_1",
+        "tall_grass"
+      ]
+    },
+    {
+      "kind": "flowers",
+      "satiety": 15,
+      "blocks": ["flower", "rose", "cu_organic_flower_*"]
+    },
+    {
+      "kind": "mushrooms",
+      "satiety": 20,
+      "blocks": ["brown_mushroom", "red_mushroom", "cu_organic_mushroom_*"]
+    },
+    {
+      "kind": "reeds",
+      "satiety": 25,
+      "blocks": ["reeds", "mtg_papyrus", "cu_organic_reed_*"]
+    },
+    {
+      "kind": "berries",
+      "satiety": 30,
+      "blocks": ["mtg_blueberry_bush_leaves_with_berries"],
+      "leaves": "mtg_blueberry_bush_leaves"
+    },
+    {
+      "kind": "water_plants",
+      "satiety": 30,
+      "blocks": ["cu_organic_kelp_*"],
+      "leaves": "water"
+    }
+  ]
+}

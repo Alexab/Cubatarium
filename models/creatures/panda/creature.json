@@ -44,6 +44,12 @@
     "jump_height": 1.0,
     "walk_speed": 1.8
   },
+  "ecology": {
+    "diet": [
+      "reeds",
+      "grass"
+    ]
+  },
   "behavior": "wander",
   "behavior_params": {
     "move_speed": 1.8,

@@ -40,7 +40,8 @@ void UFleeActivityAgent::TickIds(const Ids &ids, IUWorldPerception &perception,
       continue;
     }
     UCreatureActivityBlackboard &blackboard = State[Id];
-    if (const auto snapshot = sink.GetBehaviorSnapshot(Id))
+    const auto snapshot = sink.GetBehaviorSnapshot(Id);
+    if (snapshot)
     {
       if (sink.HabitatSurvivalEnabled() &&
           TryEscapeToHabitat(blackboard.escape, *view, *snapshot, perception,
@@ -50,12 +51,26 @@ void UFleeActivityAgent::TickIds(const Ids &ids, IUWorldPerception &perception,
       }
       MaintainGroup(blackboard.group, *view, *snapshot, perception, sink, dt);
     }
-    Brain->Tick(blackboard, Id, perception, sink, dt);
-    // Nothing to run from: graze instead of standing at the spawn point.
-    if (blackboard.state != CreatureFsmState::Flee)
+    if (snapshot && UEcologyBrain::StandsUp(*view, *snapshot, sink))
     {
-      Wander.TickCreature(Id, perception, sink, dt);
+      blackboard.state = CreatureFsmState::Idle;
     }
+    else
+    {
+      Brain->Tick(blackboard, Id, perception, sink, dt);
+    }
+    if (blackboard.state == CreatureFsmState::Flee)
+    {
+      continue;
+    }
+    if (snapshot && sink.EcologyEnabled() && UEcologyBrain::Serves(*snapshot) &&
+        Ecology.Tick({*view, *snapshot, blackboard, perception, sink, dt}))
+    {
+      continue;
+    }
+    // Nothing to run from and nothing to eat: roam instead of standing at the
+    // spawn point.
+    Wander.TickCreature(Id, perception, sink, dt);
   }
 }
 

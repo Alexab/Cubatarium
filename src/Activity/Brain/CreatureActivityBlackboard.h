@@ -2,6 +2,7 @@
 #define CREATUREACTIVITYBLACKBOARD_H
 
 #include "Activity/CreatureActivityTypes.h"
+#include "Activity/Ecology/EcologyState.h"
 #include "Activity/Groups/GroupMembership.h"
 #include "Activity/Helpers/CreatureActivityNavigation.h"
 #include "Activity/Helpers/HabitatEscape.h"
@@ -32,6 +33,7 @@ struct UCreatureActivityBlackboard
   CreatureNavigationState navigation;
   HabitatEscapeState escape;
   GroupMemberState group;
+  EcologyState ecology;
   /// Cornered while fleeing: run aside for a moment.
   ProgressWatch fleeProgress;
   float sidestepSec{0.0f};

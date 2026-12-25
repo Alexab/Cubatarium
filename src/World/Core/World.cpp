@@ -16902,6 +16902,42 @@ bool UWorld::ReplaceBlockAt(glm::ivec3 pos, const std::string &type)
   return true;
 }
 
+bool UWorld::HasPlantEditRoom() const
+{
+  return !LightingRelightDeferred && ProceduralTemplate.AsyncRelight &&
+         HasAsyncRelightAdmissionRoom();
+}
+
+bool UWorld::ReplacePlantAt(glm::ivec3 pos, BlockId id)
+{
+  if (!BlockRegistry || !HasPlantEditRoom())
+    return false;
+  const BlockId old = BlockWorld.GetBlock(pos);
+  const auto soft = [&](BlockId block)
+  {
+    return block == BLOCK_AIR || (!BlockRegistry->IsSolid(block) &&
+                                  BlockRegistry->GetLightEmission(block) == 0);
+  };
+  const bool floods = BlockRegistry->IsLiquid(id);
+  if (old == id || !soft(old) || !soft(id) || !CanEditTerrainAt(pos))
+    return false;
+  // Water plants stand in for the water of their cell. Anywhere else a new
+  // source would flow.
+  if (floods && !BlockRegistry->IsLiquid(
+                    BlockWorld.GetBlock(pos + glm::ivec3(0, 1, 0))))
+    return false;
+  BlockWorld.SetBlock(pos, id);
+  if (BlockWorld.GetBlock(pos) != id)
+    return false;
+  RelightPlayerEdit({pos}, ProceduralTemplate.MinHeight);
+  if (ChunkDirtyService)
+    ChunkDirtyService->MarkVisualRemesh(*this, pos);
+  if (MeshService && (floods || BlockRegistry->IsLiquid(old)))
+    MeshService->NotifyFluidSurfaceDirtyAtBlock(BlockWorld, BlockRegistry.get(),
+                                                pos);
+  return true;
+}
+
 bool UWorld::DelBlockAt(glm::ivec3 blockPos)
 {
   if (!BlockRegistry)

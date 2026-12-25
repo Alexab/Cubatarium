@@ -2,6 +2,8 @@
 #define IUWORLDPERCEPTION_H
 
 #include "Activity/CreatureActivityTypes.h"
+#include "Creatures/Core/CreatureCatalogTypes.h"
+#include "Creatures/Ecology/PlantFood.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include <glm/glm.hpp>
 #include <optional>
@@ -51,6 +53,13 @@ public:
                                                   const glm::vec3 &) const
   {
     return {};
+  }
+  /// A plant of the diet near the position, not yet claimed by another animal.
+  virtual std::optional<ForageSpot> FindForage(const CreatureDiet &,
+                                               const glm::vec3 &,
+                                               float /*radius*/) const
+  {
+    return std::nullopt;
   }
   /// Nearest place of the habitat a creature outside it could reach.
   virtual std::optional<glm::vec3> FindRefuge(CreatureHabitat,

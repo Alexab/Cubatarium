@@ -4,7 +4,7 @@
   "catalog": {
     "tags": [
       "mobs",
-      "hostile"
+      "predator"
     ],
     "spawnable": true,
     "sort_order": 20,
@@ -49,9 +49,16 @@
     "walk_speed": 2.8
   },
   "ecology": {
-    "group_max": 5
+    "group_max": 5,
+    "prey": [
+      "sheep",
+      "pig",
+      "bunny",
+      "chicken"
+    ],
+    "temper": "bold"
   },
-  "behavior": "melee_attack",
+  "behavior": "wander",
   "behavior_params": {
     "move_speed": 2.8,
     "wander_pause_min": 1.0,

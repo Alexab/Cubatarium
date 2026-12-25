@@ -33,6 +33,9 @@ struct WanderAgentState
   FlightState flight;
   /// Walking back to the herd; hysteresis of GroupSteering::Herd.
   bool followingHerd{false};
+  /// Side taken around an obstacle while following, and for how long it holds.
+  glm::vec3 sideWay{0.0f};
+  float sideWaySec{0.0f};
   /// The way to the leader is blocked: walk around for a moment, then try
   /// again.
   float detourSec{0.0f};

@@ -7,6 +7,7 @@
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureRemovalQueue.h"
 #include "Creatures/Core/CreatureCatalogTypes.h"
+#include "Creatures/Ecology/CreatureEcology.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Pose/CreaturePosePresenterRegistry.h"
 #include "Creatures/Spawning/CreatureLoadRecovery.h"
@@ -181,6 +182,10 @@ public:
   {
     return CreatureGroups;
   }
+  UCreatureEcology &GetCreatureEcology() { return Ecology; }
+  const UCreatureEcology &GetCreatureEcology() const { return Ecology; }
+  /// True when the player could see a body of this height at the origin.
+  bool IsVisibleToPlayer(const glm::vec3 &origin, float height) const;
   const UCreatureActivityDirector &GetActivityDirector() const
   {
     return ActivityDirector;
@@ -197,8 +202,6 @@ public:
 private:
   /// Terrain surface at the column, without trees and buildings on top of it.
   float TerrainSurfaceYAt(const glm::vec3 &position) const;
-  /// True when the player could see a body of this height at the origin.
-  bool IsVisibleToPlayer(const glm::vec3 &origin, float height) const;
   /// Feet height for a new walker near the candidate, nullopt without ground.
   std::optional<float> FindNaturalSpawnFeetY(const glm::vec3 &candidate,
                                              float height) const;
@@ -223,6 +226,7 @@ private:
   std::shared_ptr<USkinDefinitionStorage> SkinDefinitions;
   UCreatureActivityDirector ActivityDirector;
   UCreatureGroupRegistry CreatureGroups;
+  UCreatureEcology Ecology;
   UCreaturePosePresenterRegistry PosePresenterRegistry;
   UCreatureSpatialIndex CreatureSpatialIndex;
   bool CreatureSpatialIndexReady{false};

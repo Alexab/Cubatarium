@@ -4,6 +4,7 @@
 #include "Activity/Agents/WanderActivityAgent.h"
 #include "Activity/Brain/CreatureActivityBlackboard.h"
 #include "Activity/Brain/SimpleFsmBrain.h"
+#include "Activity/Ecology/EcologyBrain.h"
 #include "Activity/IUCreatureActivityAgent.h"
 #include <memory>
 #include <unordered_map>
@@ -12,7 +13,8 @@
 namespace cutum
 {
 
-/// Animals that run from danger and roam while there is none. The mode decides
+/// Animals: they run from danger, feed when hungry (UEcologyBrain) and roam the
+/// rest of the time. Bold ones fight an attacker instead. The mode decides
 /// what counts as danger: SimpleFsmMode::Flee also fears the player,
 /// SimpleFsmMode::Panic only a creature that has just hurt this one.
 class UFleeActivityAgent : public IUCreatureActivityAgent
@@ -38,6 +40,7 @@ private:
   std::unordered_set<CreatureId> Members;
   std::unordered_map<CreatureId, UCreatureActivityBlackboard> State;
   std::unique_ptr<IUAgentBrain> Brain;
+  UEcologyBrain Ecology;
   UWanderActivityAgent Wander;
 };
 

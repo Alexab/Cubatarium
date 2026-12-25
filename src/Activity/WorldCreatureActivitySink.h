@@ -20,6 +20,10 @@ public:
   void SetIntent(CreatureId Id, const CreatureIntent &intent) override;
   const UWorld &GetWorld() const override { return World; }
   bool HabitatSurvivalEnabled() const override;
+  bool EcologyEnabled() const override;
+  bool EatPlant(CreatureId Id, const ForageSpot &spot) override;
+  bool IsPrey(CreatureId hunter, CreatureId other) const override;
+  bool MayFight(CreatureId self, CreatureId other) const override;
   UCreatureGroupRegistry *Groups() override;
   std::optional<glm::vec3> LeaderOrigin(CreatureId Id) const override;
 

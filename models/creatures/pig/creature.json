@@ -49,7 +49,12 @@
     "walk_speed": 2.2
   },
   "ecology": {
-    "group_max": 7
+    "group_max": 7,
+    "diet": [
+      "grass",
+      "mushrooms",
+      "berries"
+    ]
   },
   "behavior": "wander",
   "behavior_params": {

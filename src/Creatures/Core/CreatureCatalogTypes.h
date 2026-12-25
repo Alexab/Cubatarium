@@ -143,9 +143,42 @@ enum class CreatureLandMotion : uint8_t
   Walk
 };
 
+/// What a creature does about an attacker.
+enum class CreatureTemper : uint8_t
+{
+  /// Runs.
+  Timid,
+  /// Fights it, and so does its pack.
+  FightsBack,
+  /// Also goes for the player when starving, if it has the advantage: a pack
+  /// on land, any swimmer in the water.
+  Bold
+};
+
+/// What a species lives on. Species without it never get hungry.
+struct CreatureDiet
+{
+  /// Plant kinds of content/creature_food.json.
+  std::vector<std::string> plants;
+  /// Species it hunts.
+  std::vector<std::string> prey;
+  /// Seconds from full to empty; it looks for food at half.
+  float hungerSec{600.f};
+  /// Speed while hunting, in walking speeds.
+  float huntSpeed{1.25f};
+
+  bool Hunts(const std::string &species) const
+  {
+    return std::find(prey.begin(), prey.end(), species) != prey.end();
+  }
+};
+
 /// The `ecology` block of creature.json; the loader fills habitat defaults.
 struct CreatureEcologyParams
 {
+  /// Shared and never changed: brains copy these parameters on every tick.
+  std::shared_ptr<const CreatureDiet> diet;
+  CreatureTemper temper{CreatureTemper::Timid};
   /// Seconds a creature lasts outside its element; 0: the habitat's default.
   float outOfHabitatSec{0.f};
   bool fireproof{false};

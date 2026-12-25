@@ -4,6 +4,7 @@
 #include "Activity/CreatureActivityTypes.h"
 #include "Creatures/Core/CreatureCatalogTypes.h"
 #include "Creatures/Core/CreatureIntent.h"
+#include "Creatures/Ecology/PlantFood.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include <optional>
 
@@ -33,6 +34,21 @@ public:
   virtual void SetIntent(CreatureId Id, const CreatureIntent &intent) = 0;
   virtual const UWorld &GetWorld() const = 0;
   virtual bool HabitatSurvivalEnabled() const { return true; }
+  /// Hunger, grazing and hunting.
+  virtual bool EcologyEnabled() const { return false; }
+  /// Feeds the animal now; the plant follows shortly. False when the plant is
+  /// gone or taken.
+  virtual bool EatPlant(CreatureId, const ForageSpot &) { return false; }
+  /// The other creature is food for this one and may be taken.
+  virtual bool IsPrey(CreatureId /*hunter*/, CreatureId /*other*/) const
+  {
+    return false;
+  }
+  /// Hitting back is allowed (a dead or a creative player is left alone).
+  virtual bool MayFight(CreatureId /*self*/, CreatureId /*other*/) const
+  {
+    return false;
+  }
   /// Null while groups are switched off.
   virtual UCreatureGroupRegistry *Groups() { return nullptr; }
   /// Where a leader is, unless it cannot lead now (carried, possessed).

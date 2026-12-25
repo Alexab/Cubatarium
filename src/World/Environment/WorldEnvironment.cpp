@@ -37,6 +37,7 @@
 #include "World/Math/GridMath.h"
 #include "World/Raycast/BlockRaycast.h"
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <filesystem>
@@ -378,6 +379,7 @@ void UWorldEnvironment::ClearCreatures()
 {
   ActivityDirector.Clear();
   CreatureGroups.Clear();
+  Ecology.Clear();
   CreatureRemovals.Clear();
   Creatures.clear();
   CreatureGeneration = NextCreatureGeneration();
@@ -534,8 +536,9 @@ CreatureId UWorldEnvironment::SpawnCreature(const std::string &speciesId,
     const CreaturePopulationCounts counts =
         CountNaturalPopulation(player->GetBodyOrigin());
     if (!CreaturePopulationRules::CanAddNaturalCreature(
-            counts, HasCreatureTag(def->catalog.tags, "hostile"),
-            Owner.GetDifficulty(), Owner.GetGameMode()))
+            counts, PopulationClassOf(def->catalog.tags, def->habitat),
+            Owner.GetDifficulty(), Owner.GetGameMode(),
+            Owner.IsCreatureEcologyEnabled()))
     {
       return 0;
     }
@@ -584,6 +587,11 @@ CreatureId UWorldEnvironment::SpawnCreature(const std::string &speciesId,
   buildParams.AllowFlight =
       ModePolicy::AllowsFlight(Owner.GetGameMode(), def->habitat);
   Creatures[id] = UCreatureFactory::Build(*def, buildParams);
+  if (def->ecology.diet && Owner.IsCreatureEcologyEnabled())
+  {
+    CreatureVitals &vitals = Creatures[id]->GetVitals();
+    vitals.satiety = vitals.maxSatiety * UCreatureEcology::BirthSatiety(source);
+  }
   Creatures[id]->GetInventory().SetItemDefinitions(
       Owner.GetItemDefinitionStorage());
   Creatures[id]->GetInventory().SetCreative(Owner.GetGameMode() ==
@@ -630,13 +638,15 @@ UWorldEnvironment::CountNaturalPopulation(const glm::vec3 &playerOrigin)
         }
         const CreatureDefinition *definition =
             GetCreatureDefinition(creature.GetTypeId());
-        const bool hostile =
-            definition && HasCreatureTag(definition->catalog.tags, "hostile");
+        const PopulationClass kind =
+            definition ? PopulationClassOf(definition->catalog.tags,
+                                           definition->habitat)
+                       : PopulationClass::Land;
         const bool local =
             glm::distance(creature.GetBodyOrigin(), playerOrigin) <=
             CreaturePopulationRules::LocalRadiusBlocks;
         CreaturePopulationRules::Accumulate(counts, creature.GetSpawnSource(),
-                                            hostile, local);
+                                            kind, local);
       });
   return counts;
 }
@@ -1274,6 +1284,7 @@ void UWorldEnvironment::LoadCreatures(const std::string &file_name)
     }
     UWorldItemSystem::Instance().Deserialize(data);
     USurvivalSystems::Instance().Deserialize(data);
+    Ecology.Load(Owner, data);
     SyncCreatureSpatialIndex();
   }
   catch (const std::exception &e)
@@ -1328,6 +1339,7 @@ void UWorldEnvironment::SaveCreatures(const std::string &file_name)
   }
   root["creatures"] = arr;
   USurvivalSystems::Instance().Serialize(root);
+  Ecology.Save(Owner, root);
   UWorldItemSystem::Instance().Serialize(root);
 
   const auto text = root.dump(2);
@@ -1513,12 +1525,16 @@ void UWorldEnvironment::TickNaturalPopulation(float dt)
       CountNaturalPopulation(playerOrigin);
   SpawnLog(
       "timer fired naturalWorld=" + std::to_string(currentCounts.naturalWorld) +
-      " local=" + std::to_string(currentCounts.local));
-  const bool passiveRoom = CreaturePopulationRules::CanAddNaturalCreature(
-      currentCounts, false, Owner.GetDifficulty(), Owner.GetGameMode());
-  const bool hostileRoom = CreaturePopulationRules::CanAddNaturalCreature(
-      currentCounts, true, Owner.GetDifficulty(), Owner.GetGameMode());
-  if (!passiveRoom && !hostileRoom)
+      " local=" + std::to_string(currentCounts.LocalAnimals()));
+  std::array<bool, kPopulationClasses> room{};
+  for (std::size_t kind = 0; kind < room.size(); ++kind)
+  {
+    room[kind] = CreaturePopulationRules::CanAddNaturalCreature(
+        currentCounts, static_cast<PopulationClass>(kind),
+        Owner.GetDifficulty(), Owner.GetGameMode(),
+        Owner.IsCreatureEcologyEnabled());
+  }
+  if (std::none_of(room.begin(), room.end(), [](bool free) { return free; }))
   {
     SpawnLog("early: cannot add creature");
     return;
@@ -1532,8 +1548,7 @@ void UWorldEnvironment::TickNaturalPopulation(float dt)
     spawnable.push_back(CreatureDefinitions->Get(id));
   }
   const auto eligible = SpawnPlanner.BuildEligibleOptions(
-      spawnable, passiveRoom, hostileRoom,
-      profile.HostileSpawnPressureMultiplier);
+      spawnable, room, profile.HostileSpawnPressureMultiplier);
   if (eligible.empty() || TotalSpawnOptionWeight(eligible) <= 0.f)
   {
     SpawnLog("early: eligible empty (spawnable=" +
@@ -1551,9 +1566,11 @@ void UWorldEnvironment::TickNaturalPopulation(float dt)
   {
     std::ofstream log(logPath, std::ios::app);
     log << "tick naturalWorld=" << currentCounts.naturalWorld
-        << " local=" << currentCounts.local
-        << " hostileLocal=" << currentCounts.hostileLocal
-        << " passiveRoom=" << passiveRoom << " hostileRoom=" << hostileRoom
+        << " land=" << currentCounts.Local(PopulationClass::Land)
+        << " water=" << currentCounts.Local(PopulationClass::Water)
+        << " air=" << currentCounts.Local(PopulationClass::Air)
+        << " predators=" << currentCounts.Local(PopulationClass::Predator)
+        << " monsters=" << currentCounts.Local(PopulationClass::Monster)
         << " eligible=" << eligible.size() << " night=" << Owner.IsNightTime()
         << " burst=" << NaturalPopulationBurstRemaining
         << " spawnedGroups=" << spawnedGroups << "\n";
@@ -1723,6 +1740,39 @@ int UWorldEnvironment::TryNaturalPopulationSpawn(
     glm::vec3 origin{0.f};
   };
   size_t spawned = 0;
+  const bool ecology = Owner.IsCreatureEcologyEnabled();
+  std::unordered_map<std::string, int> nearby;
+  if (ecology)
+  {
+    ForEachCreature(
+        [&](const UCreature &creature)
+        {
+          if (!creature.IsPlayerCharacter() &&
+              glm::distance(creature.GetBodyOrigin(), playerOrigin) <=
+                  CreaturePopulationRules::LocalRadiusBlocks)
+          {
+            ++nearby[creature.GetTypeId()];
+          }
+        });
+  }
+  // How many of a hunting species the prey around can feed.
+  const auto hunterRoom = [&](const CreatureDefinition &definition)
+  {
+    if (!ecology || !definition.ecology.diet ||
+        PopulationClassOf(definition.catalog.tags, definition.habitat) !=
+            PopulationClass::Predator)
+    {
+      return std::numeric_limits<int>::max();
+    }
+    int prey = 0;
+    for (const std::string &species : definition.ecology.diet->prey)
+    {
+      const auto it = nearby.find(species);
+      prey += it != nearby.end() ? it->second : 0;
+    }
+    return SpawnEcology::HunterRoom(
+        prey, static_cast<int>(counts.Local(PopulationClass::Predator)));
+  };
   for (int candidateIndex = 0; candidateIndex < 8 && spawned == 0;
        ++candidateIndex)
   {
@@ -1742,6 +1792,7 @@ int UWorldEnvironment::TryNaturalPopulationSpawn(
     std::map<int, std::optional<float>> feetByClearance;
     std::map<int, UWorld::CaveBiomeIds> caveBiomes;
     std::map<int, bool> darkByHeight;
+    std::optional<UCreatureEcology::PlantSample> plants;
     const auto darkEnough = [&](const glm::vec3 &origin)
     {
       const int y = WorldCoordToBlockIndex(origin.y);
@@ -1817,7 +1868,25 @@ int UWorldEnvironment::TryNaturalPopulationSpawn(
       {
         continue;
       }
-      placements.push_back({SpawnPlacement{definition, origin}, entry.weight});
+      float weight = entry.weight;
+      if (ecology && !HasCreatureTag(definition->catalog.tags, "hostile"))
+      {
+        if (hunterRoom(*definition) <= 0)
+        {
+          continue;
+        }
+        weight *= Ecology.GetDepletion().Factor(origin);
+        if (definition->ecology.diet && !definition->ecology.diet->plants.empty())
+        {
+          if (!plants)
+          {
+            plants = Ecology.SamplePlants(Owner, candidate);
+          }
+          weight *= Ecology.GrazingFactor(Owner, *definition->ecology.diet,
+                                          *plants);
+        }
+      }
+      placements.push_back({SpawnPlacement{definition, origin}, weight});
     }
     const auto viable = FilterViableSpawnOptions(
         placements,
@@ -1852,8 +1921,12 @@ int UWorldEnvironment::TryNaturalPopulationSpawn(
     }
     const CreatureDefinition *selected = choice->value.definition;
     const glm::vec3 spawnOrigin = choice->value.origin;
-    const int requestedGroupSize = SpawnPlanner.NextGroupSize(
-        selected->catalog.spawnGroupMin, selected->catalog.spawnGroupMax);
+    const int requestedGroupSize =
+        std::min(hunterRoom(*selected),
+                 SpawnPlanner.NextGroupSize(selected->catalog.spawnGroupMin,
+                                            selected->catalog.spawnGroupMax));
+    const PopulationClass kind =
+        PopulationClassOf(selected->catalog.tags, selected->habitat);
     const bool selectedHostile =
         HasCreatureTag(selected->catalog.tags, "hostile");
     const float spread = UCreatureSpawnPlanner::GroupSpread(
@@ -1862,13 +1935,13 @@ int UWorldEnvironment::TryNaturalPopulationSpawn(
 
     for (int groupIndex = 0; groupIndex < requestedGroupSize; ++groupIndex)
     {
-      const CreaturePopulationCounts beforeSpawn{
-          counts.naturalWorld + spawned, counts.local + spawned,
-          counts.hostileWorld + (selectedHostile ? spawned : 0),
-          counts.hostileLocal + (selectedHostile ? spawned : 0)};
+      CreaturePopulationCounts beforeSpawn = counts;
+      beforeSpawn.naturalWorld += spawned;
+      beforeSpawn.Local(kind) += spawned;
+      beforeSpawn.World(kind) += spawned;
       if (!CreaturePopulationRules::CanAddNaturalCreature(
-              beforeSpawn, selectedHostile, Owner.GetDifficulty(),
-              Owner.GetGameMode()))
+              beforeSpawn, kind, Owner.GetDifficulty(), Owner.GetGameMode(),
+              ecology))
       {
         break;
       }
