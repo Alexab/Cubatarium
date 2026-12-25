@@ -41,6 +41,9 @@ public:
   CreatureBehaviorSnapshot species;
   /// A wall at x 8 to 9, this far to both sides of z 0.
   float wallHalf{0.f};
+  /// Bodies ahead at x 5 to 7 and on the left from z 1 on: only the right side
+  /// is open, further off.
+  bool corner{false};
   bool InWall(const glm::vec3 &p) const
   { return p.x > 7.5f && p.x < 9.5f && std::abs(p.z) < wallHalf; }
 
@@ -95,8 +98,12 @@ public:
     }
     return out;
   }
-  bool CreaturesClearAt(const glm::vec3 &, const glm::vec3 &,
-                        CreatureId) const override { return true; }
+  bool CreaturesClearAt(const glm::vec3 &at, const glm::vec3 &,
+                        CreatureId) const override
+  {
+    return !corner || !((at.x > 5.f && at.x < 7.f && at.z > -3.f) ||
+                        (at.x > 2.f && at.x < 7.f && at.z > 1.f));
+  }
   std::optional<glm::vec3> GetCreatureBodyOrigin(CreatureId id) const override
   {
     const auto it = bodies.find(id);
@@ -405,6 +412,43 @@ void TestWallBetween()
   Expect(arrived >= 18, "a wall does not hold a straggler for good");
 }
 
+void TestBodyInTheWay()
+{
+  // Others stand between a follower and its leader: round, not to and fro.
+  int turns = 0, arrived = 0;
+  for (unsigned seed = 1; seed <= 10; ++seed)
+  {
+    UMeadow meadow;
+    meadow.species.locomotion.walkSpeed = 2.f;
+    meadow.species.ecology.groupMax = 8;
+    meadow.species.boundsSize = glm::vec3(1.1f, 1.3f, 1.8f);
+    meadow.bodies[1].pos = glm::vec3(20.f, 0.f, 0.f);
+    meadow.bodies[2].pos = glm::vec3(0.f);
+    meadow.corner = true;
+    meadow.groups.Join(meadow.groups.Create(1, "sheep"), 2, "sheep");
+    ActivitySteeringRng().seed(seed);
+    UWanderActivityAgent agent;
+    agent.OnCreatureAdded(2, meadow.species.behavior);
+    glm::vec3 before(0.f);
+    for (float t = 0.f; t < 40.f; t += 0.05f)
+    {
+      agent.Tick(meadow, meadow, 0.05f);
+      meadow.Step(0.05f);
+      const glm::vec3 dir = meadow.bodies[2].intent.moveDirWorld;
+      turns += glm::dot(dir, before) < -0.2f ? 1 : 0;
+      before = dir;
+      if (glm::distance(meadow.bodies[1].pos, meadow.bodies[2].pos) < 8.f)
+      {
+        ++arrived;
+        break;
+      }
+    }
+  }
+  std::cout << "body in the way: " << arrived << " of 10 arrived, " << turns
+            << " sharp turns\n";
+  Expect(arrived == 10 && turns <= 30, "a body in the way is walked around");
+}
+
 void TestFlockRests()
 {
   // When the leader sits the others come down beside it, and follow it up.
@@ -471,6 +515,7 @@ int main()
   TestCarriedLeader();
   TestRoaming();
   TestWallBetween();
+  TestBodyInTheWay();
   TestFlockRests();
   std::cout << "creature_group_test: ok" << std::endl;
   return 0;

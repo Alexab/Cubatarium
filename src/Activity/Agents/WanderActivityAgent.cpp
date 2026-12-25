@@ -238,6 +238,22 @@ void UWanderActivityAgent::TickCreature(CreatureId Id,
                               st.direction);
         st.pauseTimer = 0.0f;
         st.timer = std::max(st.timer, 1.0f);
+        st.sideWaySec = std::max(0.0f, st.sideWaySec - dt);
+        if (glm::dot(st.direction, steer->dir) < 0.3f)
+        {
+          // Only a way far to one side is open. It stays on the side it has
+          // taken: in a corner it used to turn left and right on every tick.
+          if (st.sideWaySec > 0.0f &&
+              glm::dot(st.direction, st.sideWay) < 0.0f &&
+              ProbeLocomotionDirectionClear(
+                  perception, snapshot->habitat, view->bodyOrigin, st.sideWay,
+                  snapshot->boundsSize, view->Id))
+          {
+            st.direction = st.sideWay;
+          }
+          st.sideWay = st.direction;
+          st.sideWaySec = 4.0f;
+        }
         // Close by, no progress only means that the leader is turning.
         if (st.followProgress.Stalled(view->bodyOrigin, dt) &&
             glm::distance(lead->pos, view->bodyOrigin) >
