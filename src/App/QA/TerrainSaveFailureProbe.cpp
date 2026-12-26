@@ -210,6 +210,100 @@ void RunTerrainSaveFailureProbe(UCore &core)
     if (recovery_only)
     {
       report["variant"] = "save_recovery";
+      // Reproduce the interrupted menu-cycle read at (8, 0). Lighting can
+      // already be scheduled even though one solid section is absent in RAM.
+      const auto check_partial_lighting = [&]()
+      {
+        const auto folder = root / "partial-lighting";
+        fs::create_directories(folder / "chunks");
+        auto owner = std::make_unique<UWorld>(nullptr, nullptr);
+        auto &world = *owner;
+        world.ProceduralTemplate.MinHeight = -64;
+        world.ProceduralTemplate.MaxHeight = 79;
+        world.ProceduralTemplate.SeaLevel = 32;
+        world.BlockWorld.SetVerticalProfile({-64, 79, 32});
+        auto definitions = std::make_shared<UBlockDefinitionStorage>();
+        BlockDefinition stone, water;
+        stone.Name = "stone";
+        stone.Physics = BlockPhysicsProfile::Solid();
+        water.Name = "water";
+        water.Physics.IsLiquid = true;
+        water.Physics.FluidKindPreset = FluidKind::Water;
+        water.Render.Style = BlockRenderStyle::Fluid;
+        definitions->ReplaceAll({{8, stone}, {9, water}}, {{"stone", 8}, {"water", 9}});
+        world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+        world.BlockWorld.SetFluidDefinitions(definitions.get());
+        world.SetWorldFolderPath(folder.string());
+        auto &storage = world.GetChunkStorage();
+        auto &blocks = world.BlockWorld;
+        auto &chunks = blocks.GetChunkManager();
+        const glm::ivec3 column(8, 0, 0), missing(8, -3, 0), upper(8, 4, 0);
+        const glm::ivec3 water_cell = upper * CHUNK_SIZE + glm::ivec3(1, 2, 3);
+        const auto flow = FluidCellState::Flowing(3, true).WithKind(FluidKind::Water);
+        for (int cy = -4; cy <= 4; ++cy)
+        {
+          const glm::ivec3 coord(8, cy, 0);
+          UChunk frame(coord);
+          for (int x = 0; x < CHUNK_SIZE; ++x)
+            for (int z = 0; z < CHUNK_SIZE; ++z)
+              for (int y = 0; y < (coord == missing ? CHUNK_SIZE : 1); ++y)
+                frame.SetBlockLocal({x, y, z}, 8);
+          if (coord == upper)
+          {
+            frame.SetBlockLocal({1, 2, 3}, 9);
+            frame.SetFluidLocal({1, 2, 3}, flow);
+          }
+          require(storage.SaveChunk(coord, frame, folder.string(), *world.BlockRegistry) &&
+                      storage.DetectFormatOnDisk(folder.string(), coord) == ChunkDiskFormat::Binary &&
+                      storage.LoadChunk(coord, blocks, folder.string(), *world.BlockRegistry) > 0 &&
+                      chunks.HasDecodedTerrainSlice(coord), "decode nine real binary terrain sections");
+        }
+        const auto automatic = [&] {
+          return IsSessionTerrainColumnSaveCandidate(world, column, 79, -64);
+        };
+        require(automatic() && chunks.GetChunk(missing)->GetNonAirCount() == CHUNK_VOLUME &&
+                    PackFluidCellState(blocks.GetFluidState(water_cell)) == PackFluidCellState(flow),
+                "complete lighting fixture must contain solid terrain and packed water");
+        chunks.RemoveChunk(missing);
+        world.SetColumnEmergeState(column, ColumnEmergeState::Lighting);
+        const auto before = capture(folder / "chunks");
+        require(world.GetColumnEmergeState(column) == ColumnEmergeState::Lighting &&
+                    !chunks.HasLoadedTerrainSlice(missing) && world.ModifiedChunks.empty() &&
+                    !automatic() && !storage.SaveTerrainColumn(column, blocks, folder.string(),
+                        *world.BlockRegistry, 79, -64) && capture(folder / "chunks") == before,
+                "only enumeration may skip an unedited partial Lighting column");
+        const auto cell = column * CHUNK_SIZE;
+        blocks.SetBlock(cell, BLOCK_AIR);
+        require(world.ModifiedChunks.empty() && automatic(), "unmarked block edit must block partial save");
+        blocks.SetBlock(cell, 8);
+        blocks.SetFluidState(water_cell, FluidCellState::Flowing(3).WithKind(FluidKind::Water));
+        require(world.ModifiedChunks.empty() && automatic(), "unmarked packed fluid edit must block partial save");
+        blocks.SetFluidState(water_cell, flow);
+        require(!automatic(), "restored voxel and packed fluid must match the source");
+        const auto save = [&] {
+          Progress progress;
+          const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(12);
+          world.BeginCooperativeSave(folder.string(), false);
+          while (!world.TickCooperativeSave(progress, 1))
+            require(std::chrono::steady_clock::now() < deadline, "partial Lighting save timeout");
+        };
+        save();
+        require(world.GetCooperativeSaveError().empty() && world.ModifiedChunks.empty() &&
+                    !chunks.HasLoadedTerrainSlice(missing) && capture(folder / "chunks") == before,
+                "a verified partial Lighting read must leave all nine files unchanged");
+        world.ModifiedChunks.insert(upper);
+        save();
+        require(world.GetCooperativeSaveError().find("Terrain is incomplete") != std::string::npos &&
+                    world.ModifiedChunks.count(upper) && capture(folder / "chunks") == before,
+                "explicit edits still require complete terrain");
+        world.ModifiedChunks.erase(upper);
+        const auto path = storage.ChunkFilePath(folder.string(), missing, ChunkDiskFormat::Binary);
+        std::ofstream(path, std::ios::binary | std::ios::trunc).put('!');
+        const auto damaged = capture(folder / "chunks");
+        require(fs::file_size(path) == 1 && automatic() && capture(folder / "chunks") == damaged,
+                "a corrupt nonresident section cannot prove a complete disk column");
+      };
+      check_partial_lighting();
       const auto folder = root / "upper-edit";
       fs::create_directories(folder);
       UWorld world(nullptr, nullptr);
