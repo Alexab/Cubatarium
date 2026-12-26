@@ -130,6 +130,8 @@ public:
   void RequestQuit();
   /// Window close / quit: cooperative shutdown with progress UI.
   bool TryBeginShutdownFromWindowClose();
+  bool DidCompleteWindowClose() const;
+  bool IsLoadFailureVisible() const;
   void BeginShutdownOperation(bool saveSession, bool closeAfter);
   void PrepareForShutdown();
   void SetWindow(GLFWwindow *window) { Window = window; }
@@ -387,6 +389,7 @@ private:
   bool PendingQuit{false};
   bool PendingShutdownSave{false};
   bool ShutdownCloseAfter{false};
+  bool ShutdownFromWindowClose{false};
   bool StartupOk{false};
   bool MinimalOverlayForBench{false};
   std::function<void()> PendingMenuAction;

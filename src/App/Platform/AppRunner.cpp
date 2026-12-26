@@ -1,3 +1,4 @@
+#include "App/Diagnostics/AutoloadResult.h"
 #include "App/Diagnostics/DiagnosticCameraStep.h"
 #include "Render/Camera/CameraLookSettings.h"
 #include "App/Platform/AppRunner.h"
@@ -654,7 +655,8 @@ int RunAutoloadLastWorld(IUPlatformPaths &paths,
     return 1;
   }
 
-  std::string exit_reason = "unknown";
+  std::string_view stop_reason = "unknown";
+  bool saw_load_failure = false;
   try
   {
     IUPlatformPaths::SetGlobal(
@@ -743,12 +745,22 @@ int RunAutoloadLastWorld(IUPlatformPaths &paths,
                   .count();
           if (elapsed_sec >= opt.TimeoutSec)
           {
-            exit_reason = "timeout";
+            stop_reason = "timeout";
             return true;
           }
           if (application->GetState() == AppState::Loading)
           {
             loading_seen = true;
+          }
+          if (application->IsLoadFailureVisible())
+          {
+            // Give the window a complete render cycle to record the error.
+            if (saw_load_failure)
+            {
+              stop_reason = "load_failed";
+              return true;
+            }
+            saw_load_failure = true;
           }
           if (application->GetState() == AppState::InGame)
           {
@@ -794,7 +806,7 @@ int RunAutoloadLastWorld(IUPlatformPaths &paths,
             if(ingame_frames_seen==1)WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"autoload","in-game");
             if (ingame_frames_seen >= opt.InGameFrames)
             {
-              exit_reason = "ingame_ok";
+              stop_reason = "ingame_ok";
               return true;
             }
           }
@@ -904,30 +916,10 @@ int RunAutoloadLastWorld(IUPlatformPaths &paths,
     UWorld::EnterGameMeshWarmupBlockers blockers{};
     world->SampleEnterGameMeshWarmupBlockers(blockers);
 
-    int exit_code = 0;
-    if (!loading_seen)
-    {
-      exit_reason = "no_loading_screen";
-      exit_code = 1;
-    }
-    else if (ingame_frames_seen < opt.InGameFrames)
-    {
-      if (exit_reason == "unknown")
-      {
-        exit_reason = "stuck_loading";
-      }
-      exit_code = 1;
-    }
-    else if (!drop_test_passed)
-    {
-      exit_reason = "player_drop_failed";
-      exit_code = 1;
-    }
-    else if (!hardcore_death_passed)
-    {
-      exit_reason = "hardcore_death_failed";
-      exit_code = 1;
-    }
+    const bool window_closed = application->DidCompleteWindowClose();
+    const auto [exit_code, exit_reason] = ResolveAutoloadResult(
+        stop_reason, loading_seen, ingame_frames_seen, opt.InGameFrames,
+        window_closed, drop_test_passed, hardcore_death_passed);
 
     const std::filesystem::path report_path =
         GetExecutableDirectory() / "logs" / "autoload_report.txt";
@@ -944,6 +936,8 @@ int RunAutoloadLastWorld(IUPlatformPaths &paths,
              << "elapsed_sec=" << elapsed_sec << '\n'
              << "loading_seen=" << (loading_seen ? 1 : 0) << '\n'
              << "ingame_frames=" << ingame_frames_seen << '\n'
+             << "ingame_frames_requested=" << opt.InGameFrames << '\n'
+             << "window_close_completed=" << (window_closed ? 1 : 0) << '\n'
              << "default_world=" << core->GetAppSettings().DefaultWorld << '\n'
              << "loaded_world_name=" << world->GetWorldName() << '\n'
              << "world_folder=" << world_folder.string() << '\n'

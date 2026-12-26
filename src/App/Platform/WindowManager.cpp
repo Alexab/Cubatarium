@@ -1356,6 +1356,7 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
     modernMaterialWritten = true;
   };
   uint64_t rendered_frame_sequence = 0;
+  bool capturedLoadFailure = false;
   std::unique_ptr<std::ofstream> frameReport;
   uint64_t reportFrames = 0;
   glm::vec3 lastRouteEye{};
@@ -1618,6 +1619,18 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
         std::getenv("CUBA_FLIGHT_CAPTURE_DIR");
     static const bool flight_capture_front_after_swap =
         ReadFlightCaptureEnvBool("CUBA_FLIGHT_CAPTURE_FRONT_AFTER_SWAP");
+    // A rejected save never reaches the in-game capture path. Keep its
+    // diagnostic image separate from numbered world and inspection frames.
+    if (flight_capture_dir && *flight_capture_dir && Application &&
+        Application->IsLoadFailureVisible())
+    {
+      if (!capturedLoadFailure)
+        capturedLoadFailure = QueueFlightCapture(
+            std::filesystem::path(flight_capture_dir) / "load-failure.png",
+            0, 0.f, 0.f, GL_BACK);
+      if (FlightCapture)
+        FlightCapture->PollCompleted();
+    }
     if (flight_capture_dir && flight_capture_dir[0] != '\0' && World &&
         Application && Application->GetState() == AppState::InGame)
     {

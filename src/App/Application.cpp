@@ -432,7 +432,22 @@ bool UApplication::TryBeginShutdownFromWindowClose()
     return true; // Consume repeated close; never bypass the active save.
   }
   BeginShutdownOperation(HasWorldSession(), true);
+  ShutdownFromWindowClose = true;
   return true;
+}
+
+bool UApplication::DidCompleteWindowClose() const
+{
+  return ShutdownFromWindowClose && QuitRequested && WorldOpRunner &&
+         WorldOpRunner->ShouldCloseApplication();
+}
+
+bool UApplication::IsLoadFailureVisible() const
+{
+  return State == AppState::MainMenu && ProgressScreen && GuiContext &&
+         GuiContext->GetScreen() == ProgressScreen && WorldOpRunner &&
+         !WorldOpRunner->Succeeded() && !WorldOpRunner->HasSaveFailure() &&
+         !WorldOpRunner->ErrorMessage().empty();
 }
 
 void UApplication::RequestEnterGame()
@@ -484,6 +499,7 @@ void UApplication::BeginWorldOperation(WorldRunnerRequest request,
   {
     return;
   }
+  ShutdownFromWindowClose = false;
   WorldOpOnComplete = std::move(onComplete);
   if (!WorldOpRunner)
   {

@@ -1,3 +1,4 @@
+#include "App/Diagnostics/AutoloadResult.h"
 #include "App/Diagnostics/DiagnosticCameraStep.h"
 #include "App/Diagnostics/DiagnosticFlightController.h"
 
@@ -14,6 +15,33 @@ static void Expect(bool condition, const char *message)
     std::cerr << message << '\n';
     std::exit(EXIT_FAILURE);
   }
+}
+
+static void TestAutoloadWindowClose()
+{
+  const auto check = [](AutoloadResult result, int code, std::string_view reason)
+  {
+    Expect(result.code == code && result.reason == reason,
+           "wrong autoload result after window close or predicate stop");
+  };
+  check(ResolveAutoloadResult("unknown", true, 215, 1000000, true, true, true),
+        1, "window_closed");
+  check(ResolveAutoloadResult("unknown", true, 4, 5, false, true, true),
+        1, "stuck_loading");
+  check(ResolveAutoloadResult("unknown", true, 0, 5, true, true, true),
+        1, "stuck_loading");
+  check(ResolveAutoloadResult("load_failed", true, 0, 5, false, true, true),
+        1, "load_failed");
+  check(ResolveAutoloadResult("unknown", false, 1, 5, true, true, true),
+        1, "no_loading_screen");
+  check(ResolveAutoloadResult("timeout", true, 4, 5, true, true, true),
+        1, "timeout");
+  check(ResolveAutoloadResult("ingame_ok", true, 5, 5, true, false, true),
+        1, "player_drop_failed");
+  check(ResolveAutoloadResult("ingame_ok", true, 5, 5, true, true, false),
+        1, "hardcore_death_failed");
+  check(ResolveAutoloadResult("ingame_ok", true, 5, 5, false, true, true),
+        0, "ingame_ok");
 }
 
 static DiagnosticSegmentState Clear(glm::vec3, glm::vec3)
@@ -45,6 +73,7 @@ static void Step(DiagnosticFlightController &bot,
 
 int main()
 {
+  TestAutoloadWindowClose();
   Expect(!DiagnosticCameraStepActive, "optical step must default off");
   {
     ScopedDiagnosticAnimation inactive(true, 12);
