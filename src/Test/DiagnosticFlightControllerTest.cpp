@@ -32,6 +32,13 @@ static void TestAutoloadWindowClose()
         1, "stuck_loading");
   check(ResolveAutoloadResult("load_failed", true, 0, 5, false, true, true),
         1, "load_failed");
+  check(ResolveAutoloadResult("load_failed", false, 0, 5, false, true, true),
+        1, "load_failed");
+  static_assert(!CanExportAutoloadCreatures("load_failed", 0, true));
+  static_assert(!CanExportAutoloadCreatures("timeout", 3, true));
+  static_assert(!CanExportAutoloadCreatures("unknown", 3, true));
+  static_assert(!CanExportAutoloadCreatures("ingame_ok", 5, false));
+  static_assert(CanExportAutoloadCreatures("ingame_ok", 5, true));
   check(ResolveAutoloadResult("unknown", false, 1, 5, true, true, true),
         1, "no_loading_screen");
   check(ResolveAutoloadResult("timeout", true, 4, 5, true, true, true),

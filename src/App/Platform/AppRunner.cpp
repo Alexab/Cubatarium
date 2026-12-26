@@ -856,16 +856,21 @@ int RunAutoloadLastWorld(IUPlatformPaths &paths,
             : std::filesystem::path(world->GetWorldFolderPath());
     const std::filesystem::path creature_save_path =
         world_folder / "creatures.json";
+    // This diagnostic export is separate from the application's shutdown
+    // save. Do not write, or credit stale files, after a failed or partial run.
+    const bool export_creatures = CanExportAutoloadCreatures(
+        stop_reason, ingame_frames_seen, world->CanWriteOwnership());
     std::error_code creature_save_ec;
-    std::filesystem::create_directories(creature_save_path.parent_path(),
-                                        creature_save_ec);
-    if (!creature_save_ec)
+    if (export_creatures)
     {
-      world->SaveCreatures(creature_save_path.string());
+      std::filesystem::create_directories(creature_save_path.parent_path(),
+                                          creature_save_ec);
+      if (!creature_save_ec)
+        world->SaveCreatures(creature_save_path.string());
     }
     size_t saved_creature_count = 0;
     bool creatures_saved = false;
-    if (!creature_save_ec)
+    if (export_creatures && !creature_save_ec)
     {
       std::ifstream creature_save_file(creature_save_path);
       if (creature_save_file)

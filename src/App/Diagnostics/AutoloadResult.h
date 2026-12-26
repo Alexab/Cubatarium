@@ -11,10 +11,18 @@ struct AutoloadResult
   std::string_view reason;
 };
 
+constexpr bool CanExportAutoloadCreatures(std::string_view stopReason,
+                                          int frames, bool writable)
+{
+  return stopReason == "ingame_ok" && frames > 0 && writable;
+}
+
 constexpr AutoloadResult ResolveAutoloadResult(
     std::string_view stopReason, bool loadingSeen, int frames, int required,
     bool windowCloseCompleted, bool dropPassed, bool hardcorePassed)
 {
+  if (stopReason == "load_failed")
+    return {1, stopReason};
   if (!loadingSeen)
     return {1, "no_loading_screen"};
   if (stopReason != "unknown" && stopReason != "ingame_ok")
