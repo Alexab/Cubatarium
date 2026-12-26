@@ -59,14 +59,22 @@ inline nlohmann::json RunAllocatorOwnerGraphProbe(){
   UChunkManager scratch_manager;AllocatorOwnerCensus scratch_census(64);AllocatorOwnerCensus::Snapshot scratch_state;
   const auto widths = AllocatorOwnerCensus::RequestWidths();
   const size_t scratch_control_bytes = 3 * widths[idx(Kind::Resource)] + widths[idx(Kind::Budget)];
+  size_t scratch_measured{};
   {
     UPopulationScratchBudget scratch(scratch_manager,{scratch_budget,scratch_job});
     scratch_manager.EnsureChunk({0,0,0});const auto used=scratch_budget->UsedBytes();
-    auto fields=scratch.GetFieldAllocationResource();scratch_census.Scratch(scratch,scratch_control);
+    auto fields=scratch.GetFieldAllocationResource();
+    // Count the actual two allocate_shared requests independently of the census.
+    const auto job_bytes = scratch_control->GetSnapshot().live_bytes;
+    const auto field_bytes = fields->GetSnapshot().live_bytes;
+    require(job_bytes == widths[idx(Kind::JobCounted)] && field_bytes == widths[idx(Kind::LightCounted)] &&
+            job_bytes && field_bytes, "allocator scratch request widths");
+    scratch_measured = job_bytes + field_bytes;
+    scratch_census.Scratch(scratch,scratch_control);
     scratch_census.Manager(scratch_manager,&fields,true,true);scratch_state=scratch_census.Result(true);
     require(scratch_state.supported && scratch_state.blocks[idx(Kind::Resource)]==3 &&
       scratch_state.blocks[idx(Kind::LightCounted)]==1 && scratch_state.additional_requests==scratch_control_bytes &&
-      scratch_state.covered_requests==5096 && scratch_budget->UsedBytes()==used,"allocator active scratch source closure");
+      scratch_state.covered_requests==scratch_measured && scratch_budget->UsedBytes()==used,"allocator active scratch source closure");
   }
   scratch_job.reset();require(!scratch_control->GetSnapshot().live_bytes && !scratch_budget->UsedBytes(),"allocator scratch retires credit/control");
   UChunkManager move_source;UChunkManager moved(std::move(move_source));AllocatorOwnerCensus moved_source(16);
@@ -81,7 +89,7 @@ inline nlohmann::json RunAllocatorOwnerGraphProbe(){
     {"free_list_and_air_fields",1},{"pooled_geometry",pooled_geometry},{"pooled_field_retired",true},
     {"settings_owner_deduplicated",true},{"job_and_result_retired",true},
     {"scratch_blocks",scratch_state.blocks},{"scratch_additional",scratch_state.additional_requests},
-    {"scratch_covered",scratch_state.covered_requests},{"scratch_credit_unchanged_by_query",true},{"scratch_retired",true},
+    {"scratch_covered",scratch_state.covered_requests},{"scratch_measured",scratch_measured},{"scratch_credit_unchanged_by_query",true},{"scratch_retired",true},
     {"moved_from_allocator_resource_counted",true},
     {"scope","Actual stable manager/free-list/queued/completed/buffer/scheduler source graph. Active worker and foreign/caller/TLS escapes require separate complete source views."}};
 }

@@ -432,7 +432,22 @@ bool UApplication::TryBeginShutdownFromWindowClose()
     return true; // Consume repeated close; never bypass the active save.
   }
   BeginShutdownOperation(HasWorldSession(), true);
+  ShutdownFromWindowClose = true;
   return true;
+}
+
+bool UApplication::DidCompleteWindowClose() const
+{
+  return ShutdownFromWindowClose && QuitRequested && WorldOpRunner &&
+         WorldOpRunner->ShouldCloseApplication();
+}
+
+bool UApplication::IsLoadFailureVisible() const
+{
+  return State == AppState::MainMenu && ProgressScreen && GuiContext &&
+         GuiContext->GetScreen() == ProgressScreen && WorldOpRunner &&
+         !WorldOpRunner->Succeeded() && !WorldOpRunner->HasSaveFailure() &&
+         !WorldOpRunner->ErrorMessage().empty();
 }
 
 void UApplication::RequestEnterGame()
@@ -484,6 +499,7 @@ void UApplication::BeginWorldOperation(WorldRunnerRequest request,
   {
     return;
   }
+  ShutdownFromWindowClose = false;
   WorldOpOnComplete = std::move(onComplete);
   if (!WorldOpRunner)
   {
@@ -692,6 +708,10 @@ void UApplication::OnWorldOperationFinished()
   if (WorldOpRunner && WorldOpRunner->ShouldEnterGame())
   {
     World->PrepareEnterGameSession();
+    if (World->ConsumeOwnershipRecoveryNotice())
+      ShowInteractionMessage("Recovered a saved generation or detached an invalid group. "
+                             "To undo, close the game and restore originals from "
+                             "ownership-backups in this world folder.", 15.f);
     if (const char *probe = std::getenv("CUBA_FLIGHT_QA_FIRST_PAINT_DEBT");
         probe && std::string(probe) == "1")
     {

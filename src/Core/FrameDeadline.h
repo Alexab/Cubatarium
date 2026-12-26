@@ -139,6 +139,22 @@ private:
   double LastCriticalUnitMs_{0.0};
 };
 
+/// Loading runs outside the world-view frame loop. Give its producers a
+/// bounded budget without changing the enclosing frame on return or throw.
+class ScopedFrameDeadline
+{
+public:
+  explicit ScopedFrameDeadline(double budget_ms) : Previous(UFrameDeadline::Get())
+  {
+    UFrameDeadline::Get().BeginFrame(budget_ms);
+  }
+  ~ScopedFrameDeadline() { UFrameDeadline::Get() = Previous; }
+  ScopedFrameDeadline(const ScopedFrameDeadline &) = delete;
+  ScopedFrameDeadline &operator=(const ScopedFrameDeadline &) = delete;
+private:
+  UFrameDeadline Previous;
+};
+
 /// A26 N4: resumable main-thread unit cursor — preserves progress across frames.
 struct ResumableWorkCursor
 {

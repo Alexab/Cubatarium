@@ -659,6 +659,67 @@ static void TestCommittedShoreSealPreservesRetiredNeighbors()
     }
 }
 
+static void TestCommittedShoreSealDefersIncompleteColumns()
+{
+  using namespace cutum;
+  // World_261 save/reload: both columns had an isolated section below sea
+  // level and another in the canopy, but no terrain base or disk owner.
+  for (const glm::ivec3 section : {glm::ivec3(9, 2, 6), glm::ivec3(9, 3, 7)})
+    for (const bool air_only : {false, true})
+    {
+      bool complete = false;
+      UBlockWorld world;
+      UBlockRegistry registry(nullptr, FluidTest::MakeTestFluidDefinitions());
+      ProceduralSettings settings;
+      settings.FillWater = true;
+      settings.EnableCaves = false;
+      settings.SeaLevel = 63;
+      const glm::ivec3 target = section * CHUNK_SIZE + glm::ivec3(0, 14, 7);
+      const glm::ivec3 source = target - glm::ivec3(1, 0, 0);
+      const glm::ivec3 owner(section.x - 1, 0, section.z);
+      const glm::ivec3 fragment = target + glm::ivec3(1, 0, 0);
+      world.SetBlock(fragment, kStone);
+      world.SetBlock({fragment.x, 4 * CHUNK_SIZE, fragment.z}, kStone);
+      world.SetBlock(source, kWater);
+      world.SetFluidState(source,
+                          FluidCellState::Source().WithKind(FluidKind::Water));
+      world.SetTerrainColumnWriteAdmission(
+          [](const void *context, glm::ivec3 column)
+          { return column.x == 8 || *static_cast<const bool *>(context); },
+          &complete);
+      const auto before =
+          world.GetChunkManager().GetChunk(section)->GetContentRevision();
+      std::vector<glm::ivec3> changed;
+      auto seal = [&](glm::ivec3 column)
+      {
+        changed.clear();
+        return air_only
+                   ? SealFluidShoreAirOnChunkCommitted(
+                         world, registry, settings, "", column, &changed)
+                   : SealFluidShoreOnChunkCommitted(
+                         world, registry, settings, "", column, true, &changed);
+      };
+      FluidTest::Expect(!seal(section) && changed.empty(), kTestName,
+                        "stale shore work for an incomplete owner is deferred");
+      seal(owner);
+      FluidTest::Expect(
+          world.GetBlock(target) == BLOCK_AIR &&
+              PackFluidCellState(world.GetFluidState(target)) == 0 &&
+              world.GetChunkManager().GetChunk(section)->GetContentRevision() ==
+                  before &&
+              std::find(changed.begin(), changed.end(), section) == changed.end(),
+          kTestName,
+          "resident fragments receive neither shore writes nor save obligations");
+      complete = true;
+      seal(owner);
+      FluidTest::Expect(
+          world.GetBlock(target) == kWater && world.GetBlock(fragment) == kStone &&
+              PackFluidCellState(world.GetFluidState(target)) != 0 &&
+              std::find(changed.begin(), changed.end(), section) != changed.end(),
+          kTestName, "a later admitted shore pass fills and publishes the seam");
+    }
+}
+
 static void TestCommittedShoreSealReportsDeepNeighborMutations()
 {
   using namespace cutum;
@@ -697,6 +758,7 @@ int main()
   TestRiverStepsAreHeldBySills();
   TestSeaWaitsForItsBarrier();
   TestCommittedShoreSealPreservesRetiredNeighbors();
+  TestCommittedShoreSealDefersIncompleteColumns();
   TestFillColumnBelowSea();
   TestFillColumnAboveSea();
   TestFillColumnAfterRavineCarve();

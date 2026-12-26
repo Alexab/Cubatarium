@@ -658,6 +658,38 @@ class IsolatedFixtureTest(unittest.TestCase):
             engine_smoke_run.run("World_261", self.artifacts, extend_menu_cycles=True,
                                  normal_shutdown=True, startup_only=True)
 
+    def test_explicit_menu_count_is_bounded_and_exclusive(self):
+        for kwargs in (dict(menu_cycle_count=32),
+                       dict(menu_cycles=True, extend_menu_cycles=True, menu_cycle_count=8),
+                       *(dict(menu_cycles=True, menu_cycle_count=n) for n in (4, 101, 5.5, True))):
+            with self.subTest(kwargs=kwargs), self.assertRaisesRegex(ValueError, "menu-cycle-count"):
+                engine_smoke_run.run("World_261", self.artifacts, normal_shutdown=True,
+                                     startup_only=True, **kwargs)
+
+    def test_long_menu_budget_preserves_explicit_deadline(self):
+        self.world.rename(self.world.with_name("World_261"))
+        (self.runtime / "Cubatarium.exe").write_bytes(b"test executable identity")
+        for requested, expected in ((None, 33 * 120 + 900), (800, 800)):
+            destination = self.artifacts / str(requested)
+
+            def inspect_launch(command, **kwargs):
+                self.assertEqual(kwargs["env"]["CUBA_FLIGHT_QA_EXTEND_MENU_CYCLES"], "count=32")
+                self.assertEqual(float(command[command.index("--process-timeout") + 1]), expected)
+                raise RuntimeError("controlled menu launch")
+
+            with self.subTest(deadline=requested), \
+                 patch.object(engine_smoke_run, "ROOT", self.root), \
+                 patch("flight_sim_run.exe_writable", return_value=True), \
+                 patch.object(engine_smoke_run.subprocess, "check_output", return_value="test-sha"), \
+                 patch.object(engine_smoke_run.subprocess, "Popen", side_effect=inspect_launch):
+                with self.assertRaisesRegex(RuntimeError, "controlled menu launch"):
+                    engine_smoke_run.run("World_261", destination, startup_only=True,
+                                         normal_shutdown=True, menu_cycles=True,
+                                         menu_cycle_count=32, process_timeout=requested)
+                route = json.loads((destination / "route.json").read_text())
+                self.assertEqual(route["menu_cycles_after_warmup"], 32)
+                self.assertEqual(self.config.read_bytes(), self.original)
+
     def test_menu_cycles_require_isolated_normal_startup(self):
         for kwargs in (dict(), dict(startup_only=True), dict(normal_shutdown=True),
                        dict(startup_only=True, normal_shutdown=True, route_frames=True),

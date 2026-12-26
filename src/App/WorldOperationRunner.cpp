@@ -168,6 +168,12 @@ void UWorldOperationRunner::Fail(const std::string &message,
 bool UWorldOperationRunner::TickSave(IUProgressSink &sink, int budget,
                                      bool resume_streaming)
 {
+  if (!World.CanWriteOwnership())
+  {
+    SaveFailure = true;
+    Fail("Cannot save an incomplete world. Original files preserved.", sink);
+    return true;
+  }
   if (std::chrono::steady_clock::now() < SaveRetryAt)
   {
     sink.Report("save", -1.0f, "Saving world...");
@@ -216,6 +222,12 @@ bool UWorldOperationRunner::TickSave(IUProgressSink &sink, int budget,
 
 bool UWorldOperationRunner::TickRelocation(IUProgressSink &sink, int budget)
 {
+  if (!World.CanWriteOwnership())
+  {
+    SaveFailure = true;
+    Fail("Cannot save an incomplete world. Original files preserved.", sink);
+    return true;
+  }
   if (std::chrono::steady_clock::now() < SaveRetryAt)
     return false;
   SaveRetryAt = {};
@@ -344,8 +356,9 @@ bool UWorldOperationRunner::TickWorldOp(IUProgressSink &sink, int chunkBudget)
     {
       return World.TickCooperativeLoad(sink, budget);
     }
-    catch (const std::runtime_error &error)
+    catch (const std::exception &error)
     {
+      // JSON parse and field errors also derive directly from std::exception.
       // Recovery and block-table failures must not continue with guessed
       // terrain or escape into the desktop event loop.
       World.CancelCooperativeOperation();

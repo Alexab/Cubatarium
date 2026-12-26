@@ -12954,12 +12954,16 @@ static void TestGeometryLightQueueCapacity(
                    std::min<size_t>(n + 1, 32) &&
                cache.GetGeometryAwaitingLightBytes() <= 32u * 1024u * 1024u,
            "awaiting-field result count and retained payload stay bounded");
+    Expect(cache.GetLastMeshSnapshotDeferStats().GeometryLightCapacityRefused == (n == 32),
+           "only the refused 33rd mesh requests a streaming handoff");
   }
   const glm::ivec3 last(96, 0, 0);
   Expect(!cache.IsGeometryAwaitingLight(last) && cache.IsChunkMeshDirty(last),
          "full awaiting-field queue preserves the unadmitted geometry retry");
   cache.RemoveChunk({0, 0, 0});
   schedule(last);
+  Expect(!cache.GetLastMeshSnapshotDeferStats().GeometryLightCapacityRefused,
+         "a successful retry clears the previous capacity refusal");
   Expect(cache.IsGeometryAwaitingLight(last) &&
              cache.GetGeometryAwaitingLightCount() == 32,
          "eviction releases queue capacity for a waiting successor");

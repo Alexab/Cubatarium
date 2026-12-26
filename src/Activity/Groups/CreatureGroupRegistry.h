@@ -3,6 +3,7 @@
 
 #include "Activity/CreatureActivityTypes.h"
 #include <cstddef>
+#include <cstdint>
 #include <glm/glm.hpp>
 #include <string>
 #include <unordered_map>
@@ -17,6 +18,14 @@ class UCreatureGroupRegistry
 {
 public:
   using GroupId = uint64_t;
+
+  struct SavedMember
+  {
+    GroupId group;
+    CreatureId id;
+    std::string species;
+    uint64_t order{UINT64_MAX};
+  };
 
   struct Course
   {
@@ -48,6 +57,8 @@ public:
   bool Join(GroupId group, CreatureId id, const std::string &species);
   /// A saved membership: creates the group under its old number if needed.
   void Restore(GroupId group, CreatureId id, const std::string &species);
+  /// Older saves omitted the join order. Break ties deterministically by ID.
+  void RestoreMembers(std::vector<SavedMember> members);
   void Leave(CreatureId id);
   void Clear();
 

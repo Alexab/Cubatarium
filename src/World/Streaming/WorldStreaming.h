@@ -56,6 +56,8 @@ class UWorldStreaming
 public:
   /// For the last save of a session. Returns the number of columns served.
   int ServeAllTerrainShoreSeals(UWorld &world);
+  /// Background save only. True means one column was served; yield this tick.
+  bool ServeNextTerrainShoreSealForSave(UWorld &world);
   void NoteTerrainLifecycleTransition() noexcept {if(TerrainLifecycleRevision!=UINT64_MAX)++TerrainLifecycleRevision;}
   CooperativeTerrainHandoffSource ReadCooperativeTerrainHandoffSource(const UWorld &world) const noexcept;
   bool IsCooperativeTerrainHandoffSourceCurrent(const UWorld &world,const CooperativeTerrainHandoffSource &source) const noexcept;

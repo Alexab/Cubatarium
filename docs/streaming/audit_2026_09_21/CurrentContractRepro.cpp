@@ -5,7 +5,7 @@
 #include "Core/Jobs/PipelineAdmission.h"
 #include "Render/Camera/GpuPassRefreshPolicy.h"
 #include "Render/Mesh/MeshCaptureStore.h"
-#include "Render/Mesh/MeshPublishContract.h"
+#include "World/Mesh/Contracts/MeshPublishContract.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Streaming/RelightInstallPlanner.h"
 

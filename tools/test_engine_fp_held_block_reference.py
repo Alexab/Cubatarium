@@ -8,11 +8,12 @@ import unittest
 from unittest.mock import patch
 
 import engine_fp_held_block_reference as oracle
+from prepare_render_references import fixture
 
 
 class FpHeldBlockReferenceTest(unittest.TestCase):
     def source(self):
-        runtime = oracle.ROOT / "bin"
+        runtime = oracle.ROOT
         arm = json.loads(oracle.read_pinned(runtime / oracle.ARM_REL, oracle.ARM_SHA))
         definition = json.loads(oracle.read_pinned(runtime / oracle.DEFINITION_REL, oracle.DEFINITION_SHA))
         texture = oracle.read_pinned(runtime / oracle.TEXTURE_REL, oracle.TEXTURE_SHA)
@@ -56,6 +57,13 @@ class FpHeldBlockReferenceTest(unittest.TestCase):
                 "errors": {key: {"codes": [], "truncated": False} for key in
                            ("prior", "snapshot", "setup", "read", "restore", "post_snapshot")}}
 
+    def test_legacy_shader_matches_lf_archive_and_windows_checkout(self):
+        original = fixture("legacy-item.glsl")
+        name = "fshader_fp_legacy_item.glsl"
+        current = oracle.read_pinned(oracle.ROOT / "shaders" / name, oracle.SHADER_HASHES[name])
+        self.assertEqual(current.split(b"\r\n"), original.split(b"\n"))
+        self.assertNotIn(b"\r", original)
+
     def test_real_stone_row_orientation_and_geometry_hash(self):
         _, atlas = self.source()
         self.assertEqual(atlas[:2], (96, 16))
@@ -65,7 +73,7 @@ class FpHeldBlockReferenceTest(unittest.TestCase):
         self.assertEqual(oracle.UVS[16], (oracle.f32(4 / 6), 0))
         first, second = atlas[2][:64], atlas[2][64:128]
         self.assertEqual(first, second)
-        tile = oracle.decode_png_rgba((oracle.ROOT / "bin" / oracle.TEXTURE_REL).read_bytes())[2]
+        tile = oracle.decode_png_rgba((oracle.ROOT / oracle.TEXTURE_REL).read_bytes())[2]
         self.assertEqual(atlas[2][6 * 64:7 * 64], tile[64:128])
         self.assertNotEqual(atlas[2][6 * 64:7 * 64], tile[14 * 64:15 * 64])
 
@@ -149,7 +157,7 @@ class FpHeldBlockReferenceTest(unittest.TestCase):
                             "light_sample": {"physical": True, "ready": True, "state": 2, "packed": 192,
                                              "sky": 0, "block_light": 12, "cell": [0, 5, 0],
                                              "field_incarnation": 2, "field_revision": 5},
-                            "occlusion": {"arm_directory": str((oracle.ROOT / "bin" / oracle.ARM_REL).parent),
+                            "occlusion": {"arm_directory": str((folder / "bin" / oracle.ARM_REL).parent),
                                           "arm_file": oracle.ARM_REL.name, "species": "human",
                                           "backend": "bone_skeleton", "has_arm_source": True,
                                           "appearance": "male/short/chestnut", "geometry": oracle.ARM_GEOMETRY,
@@ -178,7 +186,18 @@ class FpHeldBlockReferenceTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)
             report_path, fixture_path, report, sources = self.synthetic_capture(folder)
-            with patch.object(oracle, "fixture_sources", return_value=sources):
+            # Exercise the real two-file identity check without a pre-existing bin tree.
+            for name, digest in oracle.SHADER_HASHES.items():
+                source = oracle.read_pinned(oracle.ROOT / "shaders" / name, digest)
+                for base in (folder / "shaders", folder / "bin/shaders"):
+                    base.mkdir(parents=True, exist_ok=True)
+                    (base / name).write_bytes(source)
+            with patch.object(oracle, "ROOT", folder), patch.object(oracle, "fixture_sources", return_value=sources):
+                runtime = folder / "bin/shaders" / name
+                runtime.write_bytes(source + b"\n")
+                with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                    oracle.verify_capture(report_path, fixture_path)
+                runtime.write_bytes(source)
                 verified = oracle.verify_capture(report_path, fixture_path)
                 self.assertTrue(verified["passed"])
                 x, y = verified["probes"][0]["pixel_gl"]

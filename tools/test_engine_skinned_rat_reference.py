@@ -1,6 +1,10 @@
+import json
 import math
 import struct
 import unittest
+from unittest.mock import patch
+
+from prepare_render_references import FIXTURES, fixture
 
 import engine_skinned_rat_reference as rat
 
@@ -9,6 +13,14 @@ class SkinnedRatReferenceTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.source = rat.read_source_assets()
+
+    def test_rat_definition_preserves_visual_and_rig_contract(self):
+        old = json.loads(fixture("rat-ab4ea98df.json"))
+        self.assertNotIn("ecology", old)
+        self.assertEqual(old["behavior"], "wander")
+        old["ecology"] = {"wariness": 5., "group_max": 6, "diet": ["grass", "berries"]}
+        old["behavior_params"].update(wander_pause_min=1.5, wander_pause_max=5.)
+        self.assertEqual(self.source.definition, old)
 
     def test_pinned_geometry_joint_weights_inverses_and_alpha(self):
         source = self.source
@@ -42,7 +54,10 @@ class SkinnedRatReferenceTest(unittest.TestCase):
             rat.expected_playback(source, "walk", "idle", 1., True, False)
 
     def test_source_only_visibility_uses_true_authored_alpha(self):
-        result = rat.source_only(self.source)
+        camera = fixture("camera.json")
+        with patch.object(rat, "SAVED_INITIAL_WORLD", FIXTURES / "camera.json"):
+            result = rat.source_only(self.source)
+        self.assertEqual(result["original_saved_users_sha256"], rat.sha256(camera))
         self.assertEqual(result["native_status"], "UNTESTED")
         self.assertEqual([c["source_candidate_counts"]["strict_visible_candidates"] for c in result["cases"]], [266, 276, 292, 322])
         for case in result["cases"]:

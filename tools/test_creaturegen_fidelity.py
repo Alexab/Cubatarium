@@ -22,6 +22,13 @@ from research.audit_creature_coplanar_faces import overlaps
 from research.review_creature_redesign import accessor, sample_nodes, world_matrices, authored_vertex_owners
 
 
+def sole_vertices(joints, weights, foot):
+    """Include rigid ankle/sole seams regardless of atlas owner or skin slot."""
+    # The treeman's lowest ring belongs to the shin cube but is fully
+    # controlled by the foot through the second glTF joint influence.
+    return np.where(joints == foot, weights, 0).sum(axis=1) > .99
+
+
 class FidelityTests(unittest.TestCase):
     def test_gltf_uv_faces_match_anatomical_surface_coordinates(self):
         # A non-square box exposes swapped side islands and mirrored Z masks.
@@ -69,7 +76,7 @@ class FidelityTests(unittest.TestCase):
         v=np.column_stack([p,np.ones(len(p))]);j=accessor(g,[blob],a['JOINTS_0']).astype(int);w=accessor(g,[blob],a['WEIGHTS_0'])
         inv=accessor(g,[blob],g['skins'][0]['inverseBindMatrices']).reshape(-1,4,4).transpose(0,2,1)
         foot=next(i for i,b in enumerate(model.bones) if b.name=='foot_left')
-        mask=(authored_vertex_owners(model,g,[blob])==foot)&(w[:,0]>.99)
+        mask=sole_vertices(j,w,foot)
         def sample(clip,phase):
             world=world_matrices(sample_nodes(g,[blob],clip,phase))
             pal=np.array([world[n]@iv for n,iv in zip(g['skins'][0]['joints'],inv)])
@@ -104,8 +111,13 @@ class FidelityTests(unittest.TestCase):
             for clip in ('idle','walk','run','punch'):
                 # Include half-key phases: authored contact keys alone cannot
                 # prove that quaternion interpolation keeps the sole clear.
-                for i in range(257):
-                    q,_=sample(clip,i/256)
+                intervals=256
+                if sid=='orc' and clip in ('walk','run'):
+                    # Check between consecutive contact keys, including both
+                    # changes of supporting foot in the three-stride Run.
+                    intervals=2*(model.motion['clips'][clip]['contact']['samples']-1)
+                for i in range(intervals+1):
+                    q,_=sample(clip,i/intervals)
                     self.assertGreaterEqual(q[:,1].min(),-.001,sid+': mesh or weapon penetrates floor')
                     self.assertLess(q[:,1].min(),.001,sid+': floating contact')
                 for side in ('left','right'):
@@ -123,7 +135,7 @@ class FidelityTests(unittest.TestCase):
                             expected=(v[roots]@palette[names[bone.parent]].T)[:,:3]
                             self.assertTrue(np.allclose(q[roots],expected,atol=1e-5),sid+': proximal attachment')
                     if clip in ('walk','run'):
-                        mask=(authored_vertex_owners(model,g,[blob])==names['foot_'+side])&(w[:,0]>.99)
+                        mask=sole_vertices(j,w,names['foot_'+side])
                         poses=[sample(clip,i/64)[0][mask] for i in range(65)]
                         heights=[q[:,1].min() for q in poses]
                         self.assertGreater(max(heights),.03,sid+': no swing')
@@ -193,7 +205,7 @@ class FidelityTests(unittest.TestCase):
                     self.assertGreaterEqual(q[:,1].min(),-.001,sid+': floor penetration')
                     self.assertLess(q[:,1].min(),.001,sid+': floating')
             for side in ('left','right'):
-                mask=(authored_vertex_owners(model,g,[blob])==names['foot_'+side])&(w[:,0]>.99)
+                mask=sole_vertices(j,w,names['foot_'+side])
                 for clip in ('walk','run'):
                     poses=[sample(clip,i/64)[0][mask] for i in range(65)]
                     heights=[q[:,1].min() for q in poses]

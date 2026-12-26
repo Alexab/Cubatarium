@@ -94,3 +94,10 @@ docs/research/item-visual-redesign-2026-11-14/carry-input-checkpoint/selected-na
 /docs/streaming/S5_04_MODERN_FP_TOOL_OCCLUSION_SLICE_2026_11_30.json -text
 /docs/streaming/S5_04_MODERN_FP_TOOL_OCCLUSION_NATIVE_PREREG_2026_11_30.json -text
 /docs/streaming/S5_04_FP_DEPTH_READBACK_STATE_SLICE_2026_11_30.json -text
+
+# Source-only render controls preserve their historical byte sequences.
+/tests/fixtures/render-references/*.glsl -text whitespace=cr-at-eol
+# The pinned 961c30149 shader includes one intentional trailing blank line.
+/tests/fixtures/render-references/greedy-961c30149.glsl -text whitespace=cr-at-eol,-blank-at-eof
+/tests/fixtures/render-references/*.json -text whitespace=cr-at-eol
+/tools/engine_modern_pending_material_reference.py text eol=lf

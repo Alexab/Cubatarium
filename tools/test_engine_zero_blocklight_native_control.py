@@ -11,6 +11,7 @@ import engine_smoke_fixtures
 import engine_smoke_run as smoke
 import engine_zero_blocklight_native_control as control
 import flight_sim_run
+from prepare_render_references import fixture
 
 
 class ZeroBlocklightNativeControlTest(unittest.TestCase):
@@ -30,7 +31,26 @@ class ZeroBlocklightNativeControlTest(unittest.TestCase):
         self.provenance = {"status": "PASS", "record": {"source": {"files": {
             control.SHADER: control.ORDINARY_SHA}}}}
 
-    def test_historical_patch_and_sha_guards(self):
+    def test_historical_controls_remain_separate_from_live_checkout(self):
+        for path, apply, expected in (
+                ("greedy-961c30149.glsl", lambda data: control.zero_shader(data, historical=True),
+                 control.HISTORICAL_ZERO_SHA),
+                ("greedy-b3c580729.glsl", control.previous_shader, control.PREVIOUS_ZERO_SHA)):
+            with self.subTest(path=path):
+                data = fixture(path)
+                zero = apply(data)
+                self.assertEqual(control.digest(zero), expected)
+                self.assertEqual(zero.replace(control.HISTORICAL_WRITE, b"", 1), data)
+                with self.assertRaises(ValueError):
+                    control.zero_shader(data)
+                with self.assertRaises(ValueError):
+                    apply(self.ordinary)
+
+    def test_current_patch_and_sha_guards(self):
+        # The control must override the fetch before any sky/ambient expression.
+        tail = b"        " + control.BOUND_FETCH + b"\r\n    }\r\n"
+        self.assertIn(tail + control.AFTER_FETCH, self.ordinary)
+        self.assertIn(tail + control.ZERO_WRITE + control.AFTER_FETCH, self.zero)
         self.assertEqual(self.zero.replace(control.ZERO_WRITE, b"", 1), self.ordinary)
         self.assertEqual(control.digest(self.zero), control.ZERO_SHA)
         for bad in (self.ordinary + b"\n", self.ordinary + control.AFTER_FETCH, self.zero,

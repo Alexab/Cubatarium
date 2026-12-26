@@ -165,14 +165,7 @@ bool UWorldCreatureActivitySink::IsPrey(CreatureId hunter,
 {
   const UCreature *self = World.GetCreature(hunter);
   const UCreature *prey = World.GetCreature(other);
-  if (!self || !prey || prey->IsPlayerCharacter() || prey->IsPossessed() ||
-      prey->ExternalMotion || prey->GetBond().tame)
-  {
-    return false;
-  }
-  // A zoo built by hand in Creative stays whole.
-  if (World.GetGameMode() == WorldGameMode::Creative &&
-      prey->GetSpawnSource() == CreatureSpawnSource::CreativeManual)
+  if (!self || !prey || !UCreatureEcology::IsAvailablePrey(World, *prey))
   {
     return false;
   }

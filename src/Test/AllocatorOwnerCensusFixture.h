@@ -10,6 +10,7 @@ inline nlohmann::json Run(){
   AllocatorOwnerCensus live(32),weak(32),collision(32),missing(32),unknown(8);
   bool exact{},no_owners{},zero_query{},weak_exact{},final0{},controls{},unknown_hook{};
   AllocatorOwnerCensus::Snapshot counted,expired;
+  size_t measured{};
   {
     observation::Scope scope;
     auto control=std::make_shared<UConcurrentAllocationCountingResource>();
@@ -21,6 +22,9 @@ inline nlohmann::json Run(){
     std::shared_ptr<SectionLightField> field;
     {UScopedSharedAllocationResource active(fields);field=MakeScopedShared<SectionLightField>();}
     std::weak_ptr<SectionLightField> weak_field=field;std::weak_ptr<BufferBudgetJob> weak_job=job;
+    const auto job_bytes=control->GetSnapshot().live_bytes;
+    const auto field_bytes=fields->GetSnapshot().live_bytes;
+    measured=job_bytes+field_bytes;
     std::array<long,5> before{control.use_count(),fields.use_count(),budget.use_count(),job.use_count(),field.use_count()};
     const auto attempts=observation::State.attempts,bytes=observation::State.live;observation::State.fail_after=attempts;
     live.CountedJob(job,control,true);live.CountedField(field,fields,true);
@@ -28,7 +32,8 @@ inline nlohmann::json Run(){
     counted=live.Result(true);
     no_owners=before==std::array<long,5>{control.use_count(),fields.use_count(),budget.use_count(),job.use_count(),field.use_count()};
     zero_query=observation::State.attempts==attempts;
-    exact=counted.supported && !counted.overflow && counted.additional_requests==control_bytes && counted.covered_requests==5096 &&
+    exact=counted.supported && !counted.overflow && counted.additional_requests==control_bytes && counted.covered_requests==measured &&
+      job_bytes && field_bytes && job_bytes==widths[index(Kind::JobCounted)] && field_bytes==widths[index(Kind::LightCounted)] &&
       counted.additional_requests+counted.covered_requests==bytes && counted.blocks[index(Kind::Resource)]==2 &&
       counted.blocks[index(Kind::Budget)]==1 && counted.blocks[index(Kind::JobCounted)]==1 && counted.blocks[index(Kind::LightCounted)]==1;
     collision.DefaultJob(job);collision.CountedJob(job,control,true);
@@ -67,7 +72,7 @@ inline nlohmann::json Run(){
   const bool pass=exact && no_owners && zero_query && weak_exact && final0 && controls && unknown_hook && decoder_graph && decoder_final0 && default_process_only;
   return {{"schema","allocator-owner-census-unit.v1"},{"status",pass?"PASS":"FAIL"},
     {"blocks",counted.blocks},{"covered",counted.covered},{"weak_only",expired.weak_only},
-    {"additional_requests",counted.additional_requests},{"covered_requests",counted.covered_requests},{"aliases",counted.aliases},
+    {"additional_requests",counted.additional_requests},{"covered_requests",counted.covered_requests},{"measured_requests",measured},{"aliases",counted.aliases},
     {"actual_requests_exact",exact},{"no_owner_count_changes",no_owners},{"reserved_walk_allocates0",zero_query},
     {"weak_only_source_bound",weak_exact},{"source_final0_with_live_inspectors",final0},
     {"incomplete_profile_unbound_job_controls",controls},{"unknown_callback_rejected_without_call",unknown_hook},

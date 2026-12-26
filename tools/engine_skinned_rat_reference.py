@@ -26,7 +26,7 @@ from engine_modern_fp_tool_reference import (
 ROOT = Path(__file__).resolve().parents[1]
 RAT = Path("models/creatures/rat")
 ASSETS = {
-    "rat_definition": ("creature.json", "ddf2026fcdfa5e77ff0b51e2ad7af70262d11743a72a87e01469f9828492d9f1"),
+    "rat_definition": ("creature.json", "d00f2e6861e4aac8602a755c5c8f73e250e269cabdb109b9c1c49a490c90d7db"),
     "rat_gltf": ("model.gltf", "e7000906c235448f2d543e6d29d982af1da4fa614109dd49fa870817a65f73b7"),
     "rat_bin": ("model.bin", "4f03c30ad696771fdd643a6acb8dc13fa83629a2cbbdde265cff4a4149a6295c"),
     "rat_texture": ("textures/body.png", "e53f7470d8c4663e2937cd4582caefd5e6159db8000892e04f1af7a575c047f6"),

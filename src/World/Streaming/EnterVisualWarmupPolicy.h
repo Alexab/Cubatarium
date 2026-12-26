@@ -1066,9 +1066,24 @@ inline size_t MeshWarmupDisplayTotal(size_t start_pending,
   return std::max<size_t>({1, start_pending, max_pending_seen});
 }
 
+/// A build returning to Dirty can be counted as completed every frame.
+/// Only a new low in the combined dirty and in-flight queue drains debt.
+/// This signal is for handing work to streaming, never for entering play.
+inline bool MeshWarmupBacklogStalled(size_t pending, size_t &minimum, int &ticks)
+{
+  if (pending == 0 || pending < minimum)
+  {
+    minimum = pending;
+    ticks = 0;
+    return false;
+  }
+  constexpr int observation_ticks = 64;
+  return ++ticks >= observation_ticks;
+}
+
 inline size_t MeshWarmupResolved(size_t pending_now, size_t display_total)
 {
-  return pending_now >= display_total ? display_total
+  return pending_now >= display_total ? 0
                                       : display_total - pending_now;
 }
 

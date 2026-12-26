@@ -1,3 +1,4 @@
+#include "App/Diagnostics/AutoloadResult.h"
 #include "App/Diagnostics/DiagnosticCameraStep.h"
 #include "Render/Camera/CameraLookSettings.h"
 #include "App/Platform/AppRunner.h"
@@ -654,7 +655,8 @@ int RunAutoloadLastWorld(IUPlatformPaths &paths,
     return 1;
   }
 
-  std::string exit_reason = "unknown";
+  std::string_view stop_reason = "unknown";
+  bool saw_load_failure = false;
   try
   {
     IUPlatformPaths::SetGlobal(
@@ -743,12 +745,22 @@ int RunAutoloadLastWorld(IUPlatformPaths &paths,
                   .count();
           if (elapsed_sec >= opt.TimeoutSec)
           {
-            exit_reason = "timeout";
+            stop_reason = "timeout";
             return true;
           }
           if (application->GetState() == AppState::Loading)
           {
             loading_seen = true;
+          }
+          if (application->IsLoadFailureVisible())
+          {
+            // Give the window a complete render cycle to record the error.
+            if (saw_load_failure)
+            {
+              stop_reason = "load_failed";
+              return true;
+            }
+            saw_load_failure = true;
           }
           if (application->GetState() == AppState::InGame)
           {
@@ -794,7 +806,7 @@ int RunAutoloadLastWorld(IUPlatformPaths &paths,
             if(ingame_frames_seen==1)WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"autoload","in-game");
             if (ingame_frames_seen >= opt.InGameFrames)
             {
-              exit_reason = "ingame_ok";
+              stop_reason = "ingame_ok";
               return true;
             }
           }
@@ -844,16 +856,21 @@ int RunAutoloadLastWorld(IUPlatformPaths &paths,
             : std::filesystem::path(world->GetWorldFolderPath());
     const std::filesystem::path creature_save_path =
         world_folder / "creatures.json";
+    // This diagnostic export is separate from the application's shutdown
+    // save. Do not write, or credit stale files, after a failed or partial run.
+    const bool export_creatures = CanExportAutoloadCreatures(
+        stop_reason, ingame_frames_seen, world->CanWriteOwnership());
     std::error_code creature_save_ec;
-    std::filesystem::create_directories(creature_save_path.parent_path(),
-                                        creature_save_ec);
-    if (!creature_save_ec)
+    if (export_creatures)
     {
-      world->SaveCreatures(creature_save_path.string());
+      std::filesystem::create_directories(creature_save_path.parent_path(),
+                                          creature_save_ec);
+      if (!creature_save_ec)
+        world->SaveCreatures(creature_save_path.string());
     }
     size_t saved_creature_count = 0;
     bool creatures_saved = false;
-    if (!creature_save_ec)
+    if (export_creatures && !creature_save_ec)
     {
       std::ifstream creature_save_file(creature_save_path);
       if (creature_save_file)
@@ -904,30 +921,10 @@ int RunAutoloadLastWorld(IUPlatformPaths &paths,
     UWorld::EnterGameMeshWarmupBlockers blockers{};
     world->SampleEnterGameMeshWarmupBlockers(blockers);
 
-    int exit_code = 0;
-    if (!loading_seen)
-    {
-      exit_reason = "no_loading_screen";
-      exit_code = 1;
-    }
-    else if (ingame_frames_seen < opt.InGameFrames)
-    {
-      if (exit_reason == "unknown")
-      {
-        exit_reason = "stuck_loading";
-      }
-      exit_code = 1;
-    }
-    else if (!drop_test_passed)
-    {
-      exit_reason = "player_drop_failed";
-      exit_code = 1;
-    }
-    else if (!hardcore_death_passed)
-    {
-      exit_reason = "hardcore_death_failed";
-      exit_code = 1;
-    }
+    const bool window_closed = application->DidCompleteWindowClose();
+    const auto [exit_code, exit_reason] = ResolveAutoloadResult(
+        stop_reason, loading_seen, ingame_frames_seen, opt.InGameFrames,
+        window_closed, drop_test_passed, hardcore_death_passed);
 
     const std::filesystem::path report_path =
         GetExecutableDirectory() / "logs" / "autoload_report.txt";
@@ -944,6 +941,8 @@ int RunAutoloadLastWorld(IUPlatformPaths &paths,
              << "elapsed_sec=" << elapsed_sec << '\n'
              << "loading_seen=" << (loading_seen ? 1 : 0) << '\n'
              << "ingame_frames=" << ingame_frames_seen << '\n'
+             << "ingame_frames_requested=" << opt.InGameFrames << '\n'
+             << "window_close_completed=" << (window_closed ? 1 : 0) << '\n'
              << "default_world=" << core->GetAppSettings().DefaultWorld << '\n'
              << "loaded_world_name=" << world->GetWorldName() << '\n'
              << "world_folder=" << world_folder.string() << '\n'
@@ -1485,15 +1484,18 @@ void TickFlightExposureProbe(UWorld &world, int frame, std::ostream &log)
     const auto camera = world.GetCurrentUserCamera();
     if (!camera)
     {
-      return;
+      throw std::runtime_error("Exposure QA requires a camera");
     }
-    origin = WorldPosToBlock(camera->GetPosition()) + glm::ivec3(6, -6, -10);
+    // Keep the rooms clear of the terrain underneath the camera.
+    origin = WorldPosToBlock(camera->GetPosition()) + glm::ivec3(6, 4, -10);
     start = std::chrono::steady_clock::now();
   }
-  if (step < kRooms)
+  if (step <= kRooms)
   {
-    // One room per frame: floor, walls, then what is inside.
-    const Room &room = rooms[step];
+    // Build an empty nursery separate from the test subjects. Its dry half
+    // supports the entire cow footprint and its pool stays free for swimmers.
+    const Room nursery = {"", 'p', 0, false};
+    const Room &room = step == kRooms ? nursery : rooms[step];
     const glm::ivec3 c = corner(step);
     const bool pool = room.kind == 'p' || room.kind == 'n';
     for (int x = 0; x < 9; ++x)
@@ -1511,8 +1513,12 @@ void TickFlightExposureProbe(UWorld &world, int frame, std::ostream &log)
             block = "water";
           else if (y == 1 && basin && room.kind == 'v')
             block = "lava";
-          if (block != std::string_view("air"))
-            world.ReplaceBlockAt(c + glm::ivec3(x, y, z), block);
+          if (!world.ReplaceBlockAt(c + glm::ivec3(x, y, z), block))
+          {
+            throw std::runtime_error("Exposure QA failed to place " +
+                                     std::string(block) + " in room " +
+                                     std::to_string(step));
+          }
         }
     return;
   }
@@ -1530,17 +1536,20 @@ void TickFlightExposureProbe(UWorld &world, int frame, std::ostream &log)
       const bool aquatic = def(room) && def(room)->habitat == CreatureHabitat::Aquatic;
       const bool aerial = def(room) && def(room)->habitat == CreatureHabitat::Aerial;
       const glm::vec3 nursery =
-          aquatic ? glm::vec3(corner(3) + glm::ivec3(5, 2, 4))
-                  : glm::vec3(corner(3) + glm::ivec3(1, aerial ? 6 : 3, 4)) -
+          aquatic ? glm::vec3(corner(kRooms) + glm::ivec3(5, 2, 4))
+                  : glm::vec3(corner(kRooms) + glm::ivec3(2, aerial ? 6 : 3, 4)) -
                         glm::vec3(0.f, 0.5f, 0.f);
       room.id = world.SpawnCreature(room.species, nursery, "",
                                     CreatureSpawnSource::Qa);
       UCreature *creature = world.GetCreature(room.id);
       log << "expose room=" << n << ' ' << room.species << ' ' << room.kind
           << " id=" << room.id << '\n';
-      if (!creature)
+      if (!room.id || !creature)
       {
-        return;
+        log.flush();
+        throw std::runtime_error("Exposure QA failed to spawn " +
+                                 std::string(room.species) + " in room " +
+                                 std::to_string(n));
       }
       const bool top = room.kind == 'p' || room.kind == 'n';
       const glm::ivec3 cell = room.kind == 'n' ? glm::ivec3(2, 3, 4)
@@ -1675,12 +1684,16 @@ void TickFlightBondProbe(UWorld &world, std::ostream &log)
   }
   if (const char *grow = std::getenv("CUBA_FLIGHT_QA_GROW"))
   {
+    const float seconds = std::strtof(grow, nullptr);
+    if (seconds <= 0.f || !std::isfinite(seconds))
+    {
+      throw std::runtime_error("CUBA_FLIGHT_QA_GROW requires positive seconds");
+    }
     world.ForEachCreature(
         [&](UCreature &creature)
         {
-          float &left = creature.GetBond().growSec;
-          left = std::max(0.f, left - dt * BondRules::kGrowSec /
-                                          std::strtof(grow, nullptr));
+          UCreatureBonds::AdvanceGrowth(world, creature,
+                                        dt * BondRules::kGrowSec / seconds);
         });
   }
 }
@@ -1891,7 +1904,8 @@ void TickFlightCreatureBehavior(const std::shared_ptr<UWorld> &world,
     }
     // Follow-cam on the first QA creature (CUBA_FLIGHT_QA_FOLLOW=1)
     // so captures show limb motion at readable size.
-    if (qaBehaviorSpawned && std::getenv("CUBA_FLIGHT_QA_FOLLOW") != nullptr)
+    if (const char *follow = std::getenv("CUBA_FLIGHT_QA_FOLLOW");
+        qaBehaviorSpawned && follow != nullptr)
     {
       if (auto camera = world->GetCurrentUserCamera())
       {
@@ -1932,9 +1946,7 @@ void TickFlightCreatureBehavior(const std::shared_ptr<UWorld> &world,
               camera->SetFreeMove(true);
               // CUBA_FLIGHT_QA_FOLLOW above 1 is the distance in blocks: a
               // bird does not sit down with the player next to it.
-              const float back = std::max(
-                  3.0f, std::strtof(std::getenv("CUBA_FLIGHT_QA_FOLLOW"),
-                                    nullptr));
+              const float back = std::max(3.0f, std::strtof(follow, nullptr));
               camera->SetPosition(p + glm::vec3(-back, 1.4f, 0.0f));
               camera->SetOrientation(0.0f, back > 3.0f ? 0.0f : -8.0f);
             });
@@ -2901,6 +2913,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
       if (!startup_observation || !normalShutdown || !options.StrictNoRelocation)
         throw std::runtime_error("menu cycles require isolated startup and normal shutdown");
       menuCycles.emplace(output, options.WorldName, isolated_world_folder);
+      safety_timeout += menuCycles->VisitBudgetSeconds();
     }
     const auto sampleMenuCycle = [&]()
     {
@@ -2933,6 +2946,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
       imageStats.erase("images");
       return nlohmann::json{{"pid", memory.processId},
           {"process", DescribeWindowsProcessCommit(memory.before)},
+          {"address_space", DescribeWindowsAddressSpace(memory.addressSpace)},
           {"process_heap", heap},
           {"gpu", DescribeWindowsGpuMemory(memory.driver)},
           {"buffers", DescribeSelectedGpuBuffers({&buffers})},

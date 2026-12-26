@@ -447,7 +447,8 @@ void UWorld::ResetCreaturesBeforeEntityLoad()
 
 void UWorld::LoadCreatures(const std::string &file_name)
 {
-  Environment.LoadCreatures(file_name);
+  try { Environment.LoadCreatures(file_name); }
+  catch (...) { OwnershipWriteBlocked = true; throw; }
 }
 
 void UWorld::SaveCreatures(const std::string &file_name)

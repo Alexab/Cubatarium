@@ -1157,6 +1157,22 @@ int main()
     Expect(FormatMeshWarmupProgress(100, 465) ==
                std::string("Building meshes... 365/465"),
            "Era51: progress uses queue depth (frozen total)");
+    Expect(MeshWarmupResolvedFraction(465, 465) == 0.0f &&
+               MeshWarmupResolvedFraction(486, 465) == 0.0f,
+           "a full or growing mesh queue has not resolved any work");
+    size_t minimum = 1500;
+    int stalled = 0;
+    for (int i = 0; i < 63; ++i)
+      Expect(!cutum::MeshWarmupBacklogStalled(1500 + i % 2, minimum, stalled),
+             "brief fluctuations do not request streaming");
+    Expect(!cutum::MeshWarmupBacklogStalled(1426, minimum, stalled) && !stalled,
+           "net progress restarts warmup observation");
+    for (int i = 0; i < 63; ++i)
+      cutum::MeshWarmupBacklogStalled(1426 + i % 2, minimum, stalled);
+    Expect(cutum::MeshWarmupBacklogStalled(1427, minimum, stalled),
+           "active retries without progress request streaming");
+    Expect(!cutum::MeshWarmupBacklogStalled(0, minimum, stalled) && !stalled,
+           "a drained queue clears a prior stall");
     Expect(MeshWarmupResolvedFraction(100, 465) > 0.78f,
            "Era51: resolved fraction from pending (frozen total)");
     Expect(MeshWarmupDisplayTotal(465, 512) == 512,

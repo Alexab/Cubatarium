@@ -55040,7 +55040,7 @@ motion:
         - foot_left
         - foot_right
         geometry: skinned_mesh
-        samples: 385
+        samples: 769
       gait_cycles_per_loop: 3
       sway_cycles_per_loop: 1
     punch:

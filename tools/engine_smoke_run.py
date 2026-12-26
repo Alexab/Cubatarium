@@ -439,6 +439,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         fixed_transition_fog: bool = False, flight_timing: str | None = None,
         profile_cpu: bool = False, route_frames: bool = False, route_fast: bool = False,
         menu_cycles: bool = False, extend_menu_cycles: bool = False,
+        menu_cycle_count: int | None = None,
         world_archive: Path | None = None, stock_config: bool = False,
         gate_flight: bool = False) -> dict:
     # The pinned archive is restored later, under the lease; only its record is checked here.
@@ -455,10 +456,19 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         stock_config = round_trip = normal_shutdown = True
     if extend_menu_cycles and not menu_cycles:
         raise ValueError("extended cycles require --menu-cycles")
+    if menu_cycle_count is not None and (
+            not menu_cycles or extend_menu_cycles or type(menu_cycle_count) is not int or
+            not 5 <= menu_cycle_count <= 100):
+        raise ValueError("use --menu-cycle-count 5..100 with --menu-cycles and without --extend-menu-cycles")
     if menu_cycles and (world != "World_261" or not normal_shutdown or not startup_only or
                         fixture_scene or world_actions or round_trip or route_frames or flight_timing or
                         probe_terrain_save_failure or probe_generation_shutdown or probe_column_record_writers):
         raise ValueError("menu cycles require isolated World_261 startup and normal shutdown")
+    if menu_cycles and process_timeout is None:
+        # Match FlightMenuCycles::VisitBudgetSeconds, plus the ordinary
+        # startup observation and shutdown. An explicit deadline still wins.
+        visits = 1 + (menu_cycle_count or (8 if extend_menu_cycles else 5))
+        process_timeout = 120.0 * visits + max(900.0, idle_seconds + fly_seconds + stop_seconds + 120.0)
     if route_fast and (not route_frames or walking or sprint):
         raise ValueError("fast flight requires a separate route observation without walk or sprint")
     if route_frames and (flight_timing or not normal_shutdown or startup_only or
@@ -778,6 +788,8 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
         if menu_cycles:
             env["CUBA_FLIGHT_QA_MENU_CYCLES"] = str((artifacts / "menu-cycles.jsonl").resolve())
             env["CUBA_FLIGHT_QA_EXTEND_MENU_CYCLES"] = "1" if extend_menu_cycles else "0"
+            if menu_cycle_count is not None:
+                env["CUBA_FLIGHT_QA_EXTEND_MENU_CYCLES"] = f"count={menu_cycle_count}"
             env["CUBA_FLIGHT_CAPTURE_INTERVAL_SEC"] = "3600"
             env["CUBA_FLIGHT_CAPTURE_DELAY_SEC"] = "3600"
             for name in list(env):
@@ -1027,7 +1039,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             route["zero_blocklight_phase"] = zero_blocklight_phase
         if menu_cycles:
             route["menu_cycles"] = True
-            route["menu_cycles_after_warmup"] = 8 if extend_menu_cycles else 5
+            route["menu_cycles_after_warmup"] = menu_cycle_count or (8 if extend_menu_cycles else 5)
         if route_frames:
             route["route_frames"] = True
             route["route_fast"] = route_fast
@@ -1543,6 +1555,8 @@ def main() -> int:
     parser.add_argument("--qhd-window", action="store_true", help="verify 2560x1440 client and post-render viewport")
     parser.add_argument("--extend-menu-cycles", action="store_true",
                         help="append three plateau checks to the same five-cycle session")
+    parser.add_argument("--menu-cycle-count", type=int,
+                        help="run 5 to 100 cycles after warmup in one --menu-cycles session")
     parser.add_argument("--menu-cycles", action="store_true",
                         help="run a warmup and five load, move and menu cycles before the startup observation")
     parser.add_argument("--route-fast", action="store_true",
@@ -1609,6 +1623,7 @@ def main() -> int:
                   profile_cpu=args.profile_cpu,
                   route_frames=args.route_frames, route_fast=args.route_fast, menu_cycles=args.menu_cycles,
                   extend_menu_cycles=args.extend_menu_cycles,
+                  menu_cycle_count=args.menu_cycle_count,
                   qhd_window=args.qhd_window, optics_observer=args.optics_observer,
                   fixed_transition_fog=args.fixed_transition_fog,
                   probe_generation_shutdown=args.probe_generation_shutdown,

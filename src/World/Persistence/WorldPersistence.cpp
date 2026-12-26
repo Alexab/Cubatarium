@@ -28,6 +28,7 @@
 #include "World/Chunks/TerrainColumnUtil.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/RuntimeTuning.h"
+#include "World/Core/SessionTerrainColumn.h"
 #include "World/Core/World.h"
 #include "World/Diagnostics/JobStageTrace.h"
 #include "World/IO/AtomicWorldFile.h"
@@ -76,6 +77,7 @@
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
+#include "World/Persistence/OwnershipSnapshot.h"
 #include <sstream>
 #include <string_view>
 #include <thread>
@@ -5186,6 +5188,7 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     CubatariumLogInfo("StreamingDetail", message);
   }
   bool light_restores_drained = false;
+  std::vector<AsyncChunkLoadResult> completed_loads;
   if (AsyncChunkIo && world.ProceduralTemplate.AsyncChunkIo)
   {
     if (AirCancellationProbe.Enabled())
@@ -5298,7 +5301,6 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     const bool prefer_field_input =
         PreferFieldInputLoadNext_ && world.MeshService &&
         world.MeshService->GetCache().GetGeometryAwaitingLightCount() != 0;
-    std::vector<AsyncChunkLoadResult> completed_loads;
     try
     {
       completed_loads = AsyncChunkIo->DrainConsumerLoadsUpTo(
@@ -5773,7 +5775,12 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     }
     // Includes retry rows just prepared above, as in the original handoff.
     PumpTerrainColumnReads(world);
+  }
 
+  // Switching to synchronous reads does not cancel already submitted writes.
+  // Consume their ACKs even when no new asynchronous work is being admitted.
+  if (AsyncChunkIo)
+  {
     const auto save_drain_started = std::chrono::steady_clock::now();
     const auto drain_saves = [&] {
       auto results = AsyncChunkIo->DrainSaves();
@@ -6021,6 +6028,19 @@ void UWorldPersistence::FlushAsyncChunkIo(UWorld &world)
 void UWorldPersistence::AbortAsyncChunkIo(UWorld &world)
 {
   (void)AbortAsyncChunkIoFor(world, std::chrono::milliseconds(200));
+}
+
+bool UWorldPersistence::TryRetireTerrainWritesForWorldReplace(UWorld &world)
+{
+  // Poll without blocking the main thread. The runner retries this phase.
+  (void)AbortAsyncChunkIoFor(world, std::chrono::milliseconds(0));
+  if (!PendingAsyncColumnSaveSlices.empty())
+    return false;
+
+  // Completed receipts can only authorize eviction of the old resident
+  // terrain. Reloading the same folder skips SetWorldFolderPath's cleanup.
+  UnloadSaveReceipts.clear();
+  return true;
 }
 
 bool UWorldPersistence::AbortAsyncChunkIoFor(
@@ -6381,6 +6401,8 @@ void UWorldPersistence::ObserveReadFailureSaveProbe(UWorld &world,
 bool UWorldPersistence::TrySaveTerrainColumnForUnload(UWorld &world,
                                                      glm::ivec3 ground)
 {
+  if (!world.CanWriteOwnership() || SessionOwnsTerrainWrites(world.CoopSession.get()))
+    return false;
   NoteTerrainIoWorld(world);
   ground.y = 0;
   if (!world.BlockRegistry || !ChunkStorage || world.IsTerrainColumnQuarantined(ground) ||
@@ -6489,6 +6511,8 @@ bool UWorldPersistence::TrySaveTerrainColumnForUnload(UWorld &world,
 bool UWorldPersistence::RequestAsyncTerrainColumnSave(UWorld &world,
                                                       glm::ivec3 ground_coord)
 {
+  if (SessionOwnsTerrainWrites(world.CoopSession.get()))
+    return false;
   NoteTerrainIoWorld(world);
   const auto request_started = std::chrono::steady_clock::now();
   if (!AsyncChunkIo || !ChunkStorage || !world.BlockRegistry)
@@ -7211,31 +7235,24 @@ void UWorldPersistence::LoadInitialTerrainColumns(UWorld &world,
   }
 }
 
-void UWorldPersistence::LoadUsers(UWorld &world, const std::string &file_name)
+void UWorldPersistence::LoadUsers(UWorld &world, const std::string &file_name,
+                                  const json *staged)
 {
-  std::string val;
-  std::ifstream file(file_name);
-  if (file.is_open())
-  {
-    std::stringstream buffer;
-    buffer << file.rdbuf();
-    val = buffer.str();
-    file.close();
-  }
-  else
-  {
-    std::cerr << "Failed to open users file: " << file_name << std::endl;
+  if (!staged && !std::filesystem::exists(file_name))
     return;
-  }
-
   try
   {
-    json d = json::parse(val);
+    auto d = staged ? *staged : ReadOwnershipJson(file_name);
+    if (!staged)
+    {
+      json empty = {{"creatures",json::array()}};
+      ownership::Validate(empty, d);
+    }
     bool legacyInventory = false;
     for (const auto &saved : d)
       legacyInventory |=
           saved.is_object() && saved.value("inventory_version", 0) < 4;
-    if (legacyInventory)
+    if (legacyInventory && !staged)
     {
       std::error_code backupError;
       std::filesystem::copy_file(file_name, file_name + ".inventory-pre-v4.bak",
@@ -7251,13 +7268,12 @@ void UWorldPersistence::LoadUsers(UWorld &world, const std::string &file_name)
       const auto user_name = i.key();
       const auto user_data = i.value();
 
-      world.AddUser(user_name);
+      world.AddUser(user_name, user_data.value("player_creature_id", CreatureId{0}));
       auto user = world.GetUser(user_name);
-      if (!user)
-      {
-        continue;
-      }
-
+      ownership::Check(user != nullptr, "missing user");
+      const auto requiredId = user_data.value("player_creature_id", CreatureId{0});
+      ownership::Check(!requiredId || user->GetPlayerCreatureId() == requiredId,
+                       "could not restore player identity");
       glm::vec3 position = world.SpawnPoint;
       const auto position_value = user_data.value("position", json::array());
       if (position_value.is_array() && position_value.size() == 3)
@@ -7368,7 +7384,7 @@ void UWorldPersistence::LoadUsers(UWorld &world, const std::string &file_name)
             inv.InitCreativeDefaults();
           }
         }
-        if (!had_hotbars || inv.IsPrimaryHotbarEmpty())
+        if (user_data.value("inventory_version", 0) < 3 && (!had_hotbars || inv.IsPrimaryHotbarEmpty()))
         {
           inv.EnsureDefaultHotbar();
         }
@@ -7411,11 +7427,13 @@ void UWorldPersistence::LoadUsers(UWorld &world, const std::string &file_name)
   catch (const json::exception &e)
   {
     std::cerr << "JSON parsing error in LoadUsers: " << e.what() << std::endl;
+    throw;
   }
 }
 
 void UWorldPersistence::SaveUsers(UWorld &world, const std::string &file_name)
 {
+  world.RequireOwnershipWrite();
   json objects;
 
   for (auto i = world.Users.begin(); i != world.Users.end(); ++i)
@@ -7727,6 +7745,8 @@ void UWorldPersistence::RequestWorldMetadataSave() noexcept
 std::error_code UWorldPersistence::TickWorldMetadataSave(
     UWorld &world, std::chrono::steady_clock::time_point now)
 {
+  if (!world.CanWriteOwnership())
+    return std::make_error_code(std::errc::operation_not_permitted);
   if (WorldMetadataRetryAt == std::chrono::steady_clock::time_point{} || now < WorldMetadataRetryAt)
     return {};
   WorldMetadataRetryAt = now + kSaveRetryDelay;
@@ -7862,6 +7882,7 @@ void UWorldPersistence::SuspendWorldMetadataSave() noexcept
 void UWorldPersistence::SaveWorldData(UWorld &world,
                                       const std::string &file_name)
 {
+  world.RequireOwnershipWrite();
   const bool acknowledges_current_metadata =
       WorldMetadataRetryAt != std::chrono::steady_clock::time_point{} &&
       file_name == WorldFolderPath + "/world_data.json";

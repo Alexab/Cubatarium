@@ -39,6 +39,9 @@ public:
   /// Called before the body is removed. Feeds the hunter and its pack.
   void NoteKill(UWorld &world, CreatureId killer, const UCreature &victim);
 
+  /// Target selection and hunter population must count the same prey.
+  static bool IsAvailablePrey(const UWorld &world, const UCreature &prey);
+
   /// Share of a full stomach an animal comes into the world with.
   static float BirthSatiety(CreatureSpawnSource source);
   /// Plant kinds in random columns around a place, on the ground or on the

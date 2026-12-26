@@ -19,6 +19,7 @@
 #include "World/Chunks/TerrainColumnUtil.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/RuntimeTuning.h"
+#include "World/Core/SessionTerrainColumn.h"
 #include "World/Core/World.h"
 #include "World/Core/WorldCooperativeOps.h"
 #include "World/Diagnostics/DrawOracle.h"
@@ -83,6 +84,7 @@
 #include <new>
 #include <optional>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -904,6 +906,19 @@ bool UWorldStreaming::ServeTerrainShoreSeal(UWorld &world, glm::ivec3 column,
   return true;
 }
 
+bool UWorldStreaming::ServeNextTerrainShoreSealForSave(UWorld &world)
+{
+  if (DeferredShoreSealQueue.size() != DeferredShoreSealQueued.size() ||
+      DeferredIntraChunkSealNeeded.size() > DeferredShoreSealQueue.size())
+    throw std::runtime_error("Inconsistent terrain shore queue during save.");
+  if (DeferredShoreSealQueue.empty())
+    return false;
+  if (!world.BlockRegistry ||
+      !ServeTerrainShoreSeal(world, DeferredShoreSealQueue.front(), false))
+    throw std::runtime_error("Could not process pending terrain shores during save.");
+  return true;
+}
+
 int UWorldStreaming::ServeAllTerrainShoreSeals(UWorld &world)
 {
   int served = 0;
@@ -1111,6 +1126,9 @@ auto UWorldStreaming::MakeStoredInitStreamerCallbacks4(UWorld &world)
 {
   return [this, &world](glm::ivec3 ground, int max_cy) -> bool
       {
+        // Defer before shore work, light invalidation or consuming a receipt.
+        if (SessionOwnsTerrainWrites(world.CoopSession.get()))
+          return false;
         if (world.BlockWorld.GetChunkManager().HasUnresolvedTerrainColumnRead(
                 ground))
           return false; // A failed read cannot authorize saving/purging local

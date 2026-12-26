@@ -84,7 +84,7 @@ inline void Run(const fs::path &repository, const fs::path &sealedFixture,
   const auto fixture = ReadJson(sealedFixture);
   Require(fixture.at("item") == itemId && fixture.at("schema") == "modern-fp-tool-reference-fixture.v1",
           "authoritative dig tool asset fixture");
-  const auto asset = fs::path(fixture.at("asset_root").get<std::string>());
+  const auto asset = sealedFixture.parent_path() / fs::path(fixture.at("asset_root").get<std::string>());
   const auto model = asset / "model.gltf";
   const auto shippedItem = repository / "content/items/wood_pickaxe.json";
   const auto presetPath = repository / "content/item_visual_presets.json";

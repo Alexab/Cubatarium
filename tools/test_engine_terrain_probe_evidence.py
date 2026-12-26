@@ -20,6 +20,13 @@ def ui_report():
     }
 
 
+def replacement_report(*, gpu):
+    return dict(mesh_world_replacement=[dict(status="PASS", gpu=gpu, cpu_forced=not gpu, packed_allowed=gpu,
+                                             old_accepted=True, completed=int(not gpu), gpu_pending=int(gpu),
+                                             gpu_queued=int(gpu), retired=True, current=True, packed_successor=gpu)],
+                relight_world_retirement=[dict(gpu=gpu, queued=0, retired=True)])
+
+
 def terrain_report():
     cases = {kind: dict(kind=kind, status="PASS", **dict.fromkeys(flags, True))
              for kind, flags in probe.DEFAULT_CASE_FLAGS.items()}
@@ -40,11 +47,12 @@ def terrain_report():
             runner_failure_gates=[dict(operation=op, status="PASS", phases=["scan", "save_failed"])
                                   for op in ("save_then_load", "save_then_create", "shutdown")],
             write_fence_evidence=dict(timeout_seconds=10.01, timeout_phases=["save_failed"],
+                                      blocked_after_drain=True, ack_after_sync_switch=True,
                                       fenced_save_phases=["done"], late_exit_phases=["save_failed"],
                                       resumable_late_edit_phases=["done"]) if write else {},
         )
     return dict(schema="terrain-save-failure-native.v1", status="PASS", cases=list(cases.values()),
-                fluid_drying_policy_restored=True)
+                fluid_drying_policy_restored=True, **replacement_report(gpu=True))
 
 
 def flat_report(*, face=False, flow=False):
@@ -69,6 +77,7 @@ def flat_report(*, face=False, flow=False):
             ],
         )
     else:
+        report.update(replacement_report(gpu=False))
         report.update(
             cases=[dict(kind="flat_section_publication", status="PASS", physical_certificate_absent=True,
                         actual_publication_recovers=True, geometry_mutation_rejected=True, replacement_without_relight=True)],
@@ -159,6 +168,17 @@ class TerrainProbeEvidenceTest(unittest.TestCase):
                 copy_report["cases"][-1][field] = invalid
                 self.assertEqual(self.terrain_result(copy_report)["status"], "FAIL")
 
+        for field in ("blocked_after_drain", "ack_after_sync_switch"):
+            for value in (False, None, 1):
+                copy_report = copy.deepcopy(report)
+                fence = copy_report["cases"][-1]["write_fence_evidence"]
+                if value is None:
+                    del fence[field]
+                else:
+                    fence[field] = value
+                with self.subTest(field=field, value=value):
+                    self.assertEqual(self.terrain_result(copy_report)["status"], "FAIL")
+
     def test_each_flat_mode_is_scoped_and_requires_its_exact_case_and_flags(self):
         for face, flow in ((False, False), (True, False), (False, True)):
             with self.subTest(face=face, flow=flow):
@@ -185,6 +205,21 @@ class TerrainProbeEvidenceTest(unittest.TestCase):
                 self.assertEqual(self.terrain_result(source, flat_publication=True, **opts)["status"], "FAIL")
         self.assertEqual(self.terrain_result(flat_report(face=True), flat_publication=True, flow_only=True)["status"],
                          "FAIL")
+
+    def test_world_replacement_requires_the_correct_backend_and_owners(self):
+        for gpu, make in ((False, flat_report), (True, terrain_report)):
+            options = {"flat_publication": not gpu}
+            other = make() | replacement_report(gpu=not gpu)
+            self.assertEqual(self.terrain_result(other, **options)["status"], "FAIL")
+            for key in ("mesh_world_replacement", "relight_world_retirement"):
+                for rows in ([], make()[key] * 2):
+                    self.assertEqual(self.terrain_result(make() | {key: rows}, **options)["status"], "FAIL")
+                for field, value in make()[key][0].items():
+                    with self.subTest(gpu=gpu, key=key, field=field):
+                        source = make()
+                        source[key][0][field] = (not value if type(value) is bool
+                                                 else value + 1 if type(value) is int else "FAIL")
+                        self.assertEqual(self.terrain_result(source, **options)["status"], "FAIL")
 
     def test_save_recovery_requires_consent_and_both_format_refusals(self):
         def verdict(report):

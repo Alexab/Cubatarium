@@ -9,6 +9,7 @@
 #include "World/Core/CooperativeTerrainGenerationPlanSource.h"
 #include "World/IO/ColumnSaveReceipt.h"
 #include <chrono>
+#include <memory>
 #include <climits>
 #include <filesystem>
 #include <glm/glm.hpp>
@@ -29,6 +30,7 @@ class UWorld;
 class UCore;
 
 struct CooperativeParallelGenState;
+struct OwnershipReadPlan;
 
 enum class WorldCoopKind
 {
@@ -250,6 +252,7 @@ private:
   std::string TimedPhaseId;
   std::chrono::steady_clock::time_point OperationStartedAt{};
   std::chrono::steady_clock::time_point PhaseStartedAt{};
+  std::shared_ptr<OwnershipReadPlan> OwnershipPlan;
   std::string FolderPath;
   std::string StagedSaveSource;
   std::string TargetWorldName;
@@ -321,8 +324,8 @@ private:
     size_t MeshWarmupStartPending{0};
     size_t MeshWarmupSeenTotal{0};
     bool MeshWarmupFinalizeOnly{false};
-    size_t MeshWarmupProcessedMax{0};
-    size_t MeshWarmupCompletedTotal{0};
+    size_t MinimumPending{0};
+    int TicksWithoutProgress{0};
     bool MeshWarmupTimedOutWithDirty{false};
   };
   FMeshWarmupState MeshWarmup;

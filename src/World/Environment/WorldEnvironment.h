@@ -1,6 +1,7 @@
 #ifndef WORLDENVIRONMENT_H
 #define WORLDENVIRONMENT_H
 
+#include <nlohmann/json_fwd.hpp>
 #include "Activity/CreatureActivityDirector.h"
 #include "Activity/CreatureActivityTypes.h"
 #include "Activity/Groups/CreatureGroupRegistry.h"
@@ -97,7 +98,7 @@ public:
                            const glm::vec3 &bodyOrigin,
                            const std::string &skinId = "",
                            CreatureSpawnSource source =
-                               CreatureSpawnSource::CreativeManual);
+                               CreatureSpawnSource::CreativeManual, CreatureId savedPlayerId = 0);
   bool SpawnCreatureByView(const std::string &speciesId);
   bool CanSpawnCreatureByView(const std::string &speciesId);
   std::string GetCreatureSpawnBlockedHint(const std::string &speciesId);
@@ -127,7 +128,7 @@ public:
   void LinkUsersToPlayerCreatures(
       std::map<std::string, std::shared_ptr<UUser>> &users);
 
-  void LoadCreatures(const std::string &file_name);
+  void LoadCreatures(const std::string &file_name, const nlohmann::json *staged = nullptr);
   void SaveCreatures(const std::string &file_name);
   void ReloadAllCreatureVisuals();
 
@@ -138,11 +139,15 @@ public:
   /// Per-move spatial index maintenance (skips player characters).
   void UpdateCreatureInSpatialIndex(const UCreature &creature);
 
+  using NearbyPrey = std::unordered_map<std::string, int>;
   CreaturePopulationCounts CountNaturalPopulation(
-      const glm::vec3 &playerOrigin);
+      const glm::vec3 &playerOrigin, NearbyPrey *nearby);
+  int HunterRoom(const CreatureDefinition &definition, const NearbyPrey &nearby,
+                 const CreaturePopulationCounts &counts) const;
   /// Spawns at most one natural group; returns 1 when a group appeared.
   int TryNaturalPopulationSpawn(
       const glm::vec3 &playerOrigin, const CreaturePopulationCounts &counts,
+      const NearbyPrey &nearby,
       const std::vector<WeightedSpawnOption<const CreatureDefinition *>>
           &eligible,
       bool isNight);

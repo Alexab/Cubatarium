@@ -36,6 +36,7 @@
 #include "Render/Lighting/SectionRenderLightBindings.h"
 #include "Render/Camera/Frustum.h"
 #include "Render/Backend/RenderBackendFactory.h"
+#include "Render/Backend/DesktopCompute.h"
 #include "Render/Mesh/GpuGreedyMesher.h"
 #include "Render/Mesh/GpuMeshPipeline.h"
 #include "Core/FrameDeadline.h"
@@ -183,11 +184,126 @@ void RunTerrainSaveFailureProbe(UCore &core)
   };
   try
   {
+    // Auxiliary ownership diagnostics must not hide independent save/retry evidence.
+    // Keep every failing component in the receipt and fail the aggregate as well.
+    bool diagnostics_ok = true;
+    const auto allocator_probe = [&](const char *name, auto run)
+    {
+      try
+      {
+        report[name] = run();
+      }
+      catch (const std::exception &error)
+      {
+        report[name] = {{"status", "FAIL"}, {"error", error.what()}};
+      }
+      if (report[name].value("status", "") != "PASS")
+      {
+        diagnostics_ok = false;
+        report["diagnostic_failures"].push_back(name);
+        if (!report.contains("error"))
+          report["error"] = report[name].value("error", std::string(name) + " did not pass");
+      }
+    };
     const char *selected = std::getenv("CUBA_FLIGHT_QA_TERRAIN_SAVE_VARIANT");
     const bool recovery_only = selected && std::string(selected) == "save_recovery";
     if (recovery_only)
     {
       report["variant"] = "save_recovery";
+      // Reproduce the interrupted menu-cycle read at (8, 0). Lighting can
+      // already be scheduled even though one solid section is absent in RAM.
+      const auto check_partial_lighting = [&]()
+      {
+        const auto folder = root / "partial-lighting";
+        fs::create_directories(folder / "chunks");
+        auto owner = std::make_unique<UWorld>(nullptr, nullptr);
+        auto &world = *owner;
+        world.ProceduralTemplate.MinHeight = -64;
+        world.ProceduralTemplate.MaxHeight = 79;
+        world.ProceduralTemplate.SeaLevel = 32;
+        world.BlockWorld.SetVerticalProfile({-64, 79, 32});
+        auto definitions = std::make_shared<UBlockDefinitionStorage>();
+        BlockDefinition stone, water;
+        stone.Name = "stone";
+        stone.Physics = BlockPhysicsProfile::Solid();
+        water.Name = "water";
+        water.Physics.IsLiquid = true;
+        water.Physics.FluidKindPreset = FluidKind::Water;
+        water.Render.Style = BlockRenderStyle::Fluid;
+        definitions->ReplaceAll({{8, stone}, {9, water}}, {{"stone", 8}, {"water", 9}});
+        world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+        world.BlockWorld.SetFluidDefinitions(definitions.get());
+        world.SetWorldFolderPath(folder.string());
+        auto &storage = world.GetChunkStorage();
+        auto &blocks = world.BlockWorld;
+        auto &chunks = blocks.GetChunkManager();
+        const glm::ivec3 column(8, 0, 0), missing(8, -3, 0), upper(8, 4, 0);
+        const glm::ivec3 water_cell = upper * CHUNK_SIZE + glm::ivec3(1, 2, 3);
+        const auto flow = FluidCellState::Flowing(3, true).WithKind(FluidKind::Water);
+        for (int cy = -4; cy <= 4; ++cy)
+        {
+          const glm::ivec3 coord(8, cy, 0);
+          UChunk frame(coord);
+          for (int x = 0; x < CHUNK_SIZE; ++x)
+            for (int z = 0; z < CHUNK_SIZE; ++z)
+              for (int y = 0; y < (coord == missing ? CHUNK_SIZE : 1); ++y)
+                frame.SetBlockLocal({x, y, z}, 8);
+          if (coord == upper)
+          {
+            frame.SetBlockLocal({1, 2, 3}, 9);
+            frame.SetFluidLocal({1, 2, 3}, flow);
+          }
+          require(storage.SaveChunk(coord, frame, folder.string(), *world.BlockRegistry) &&
+                      storage.DetectFormatOnDisk(folder.string(), coord) == ChunkDiskFormat::Binary &&
+                      storage.LoadChunk(coord, blocks, folder.string(), *world.BlockRegistry) > 0 &&
+                      chunks.HasDecodedTerrainSlice(coord), "decode nine real binary terrain sections");
+        }
+        const auto automatic = [&] {
+          return IsSessionTerrainColumnSaveCandidate(world, column, 79, -64);
+        };
+        require(automatic() && chunks.GetChunk(missing)->GetNonAirCount() == CHUNK_VOLUME &&
+                    PackFluidCellState(blocks.GetFluidState(water_cell)) == PackFluidCellState(flow),
+                "complete lighting fixture must contain solid terrain and packed water");
+        chunks.RemoveChunk(missing);
+        world.SetColumnEmergeState(column, ColumnEmergeState::Lighting);
+        const auto before = capture(folder / "chunks");
+        require(world.GetColumnEmergeState(column) == ColumnEmergeState::Lighting &&
+                    !chunks.HasLoadedTerrainSlice(missing) && world.ModifiedChunks.empty() &&
+                    !automatic() && !storage.SaveTerrainColumn(column, blocks, folder.string(),
+                        *world.BlockRegistry, 79, -64) && capture(folder / "chunks") == before,
+                "only enumeration may skip an unedited partial Lighting column");
+        const auto cell = column * CHUNK_SIZE;
+        blocks.SetBlock(cell, BLOCK_AIR);
+        require(world.ModifiedChunks.empty() && automatic(), "unmarked block edit must block partial save");
+        blocks.SetBlock(cell, 8);
+        blocks.SetFluidState(water_cell, FluidCellState::Flowing(3).WithKind(FluidKind::Water));
+        require(world.ModifiedChunks.empty() && automatic(), "unmarked packed fluid edit must block partial save");
+        blocks.SetFluidState(water_cell, flow);
+        require(!automatic(), "restored voxel and packed fluid must match the source");
+        const auto save = [&] {
+          Progress progress;
+          const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(12);
+          world.BeginCooperativeSave(folder.string(), false);
+          while (!world.TickCooperativeSave(progress, 1))
+            require(std::chrono::steady_clock::now() < deadline, "partial Lighting save timeout");
+        };
+        save();
+        require(world.GetCooperativeSaveError().empty() && world.ModifiedChunks.empty() &&
+                    !chunks.HasLoadedTerrainSlice(missing) && capture(folder / "chunks") == before,
+                "a verified partial Lighting read must leave all nine files unchanged");
+        world.ModifiedChunks.insert(upper);
+        save();
+        require(world.GetCooperativeSaveError().find("Terrain is incomplete") != std::string::npos &&
+                    world.ModifiedChunks.count(upper) && capture(folder / "chunks") == before,
+                "explicit edits still require complete terrain");
+        world.ModifiedChunks.erase(upper);
+        const auto path = storage.ChunkFilePath(folder.string(), missing, ChunkDiskFormat::Binary);
+        std::ofstream(path, std::ios::binary | std::ios::trunc).put('!');
+        const auto damaged = capture(folder / "chunks");
+        require(fs::file_size(path) == 1 && automatic() && capture(folder / "chunks") == damaged,
+                "a corrupt nonresident section cannot prove a complete disk column");
+      };
+      check_partial_lighting();
       const auto folder = root / "upper-edit";
       fs::create_directories(folder);
       UWorld world(nullptr, nullptr);
@@ -217,12 +333,34 @@ void RunTerrainSaveFailureProbe(UCore &core)
     }
     else
     {
-    report["allocator_owner_graph"]=RunAllocatorOwnerGraphProbe();
-    report["allocator_worker_threads"]=RunAllocatorWorkerThreadProbe();
-    report["allocator_returned_controls"]=RunAllocatorReturnedControlsProbe();
+    allocator_probe("allocator_owner_graph", [] { return RunAllocatorOwnerGraphProbe(); });
+    allocator_probe("allocator_worker_threads", [] { return RunAllocatorWorkerThreadProbe(); });
+    allocator_probe("allocator_returned_controls", [] { return RunAllocatorReturnedControlsProbe(); });
     report.update(RunStreamingSchedulerReinitProbe(root / "generation-replacement"));
     report["async_io_storage"] = RunAsyncIoStorageProbe(root / "async-io-storage");
-    RunTerrainProbePhase([&] {
+    // Each of these fixtures creates its own world. Keep the failing
+    // assertion and the final FAIL verdict, then exercise the other fixtures.
+    const auto runIndependent = [&](int line, auto phase)
+    {
+      try { RunTerrainProbePhase(phase); }
+      catch (const std::exception &error)
+      {
+        diagnostics_ok = false;
+        report["phase_failures"].push_back({{"line",line},{"error",error.what()}});
+        if (fluid_arrival_stage)
+        {
+          report["fluid_arrival_failure"] = {
+              {"stage", fluid_arrival_stage}, {"async_io", fluid_arrival_async},
+              {"frontier", fluid_arrival_frontier},
+              {"section", {fluid_arrival_section.x, fluid_arrival_section.y, fluid_arrival_section.z}}};
+          fluid_arrival_stage = nullptr;
+        }
+        if (!report.contains("error"))
+          report["error"] = error.what();
+        std::ofstream(root/"report.json") << report.dump(2) << '\n';
+      }
+    };
+    runIndependent(__LINE__, [&] {
       using namespace std::chrono_literals;
       auto owner = std::make_unique<UWorld>(nullptr, nullptr);
       auto &world = *owner;
@@ -551,7 +689,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
           {"cached_folders", storage.InspectDiskIndexStorage().folders},
           {"final_warmups", io.GetOutstandingIndexWarmupCount()}};
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       struct RestoreFramePolicy
       {
         int unload_mode = URuntimeTuning::Get().UnloadAmortizeMode;
@@ -650,7 +788,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
           {"physical_veto", true}, {"later_column_saved", true}, {"cold_resumption", true},
           {"old_record_retired", true}, {"recovered_edit_on_disk", true}};
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       auto cases = Json::array();
       auto extents = Json::array();
       for (const auto generator : {ProceduralGenerator::Flat, ProceduralGenerator::Heightmap,
@@ -742,7 +880,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
       report["synchronous_generation_residency"] = {{"status", "PASS"}, {"cases", cases}};
       report["generation_write_extents"] = {{"status", "PASS"}, {"cases", extents}};
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       const auto folder = root / "cooperative-terrain";
       const auto directory = folder / "chunks";
       fs::create_directories(directory);
@@ -905,7 +1043,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
           {"scan_cancelled_cursor_released", true}, {"candidate_paths_released", true},
           {"scope", "Physical terrain writes with the isolated direct mesh observer detached"}, {"cases", cases}};
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       UObjectLibrary objects;
       auto owner = std::make_unique<UWorld>(nullptr, nullptr);
       auto &world = *owner;
@@ -961,12 +1099,35 @@ void RunTerrainSaveFailureProbe(UCore &core)
                   world.ModifiedChunks.size() == dirty_before_refusal && world.BlockWorld.IsAir(anchor),
               "a full streaming domain refuses cold edits before world or dirty-state mutation");
       const auto resident_fluid = anchor + glm::ivec3(2, 0, 2);
-      require(world.AddObject("stone", glm::vec3(edit_above)) && world.ReplaceBlockAt(edit_above, "grass") &&
-                  world.PlaceObject("local_edit", anchor + glm::ivec3(3, 0, 3)) &&
+      const auto ground = UChunkManager::WorldToChunk(anchor);
+      require(!world.BlockWorld.AdmitsTerrainColumnWrite(ground) &&
+                  !world.AddObject("water", glm::vec3(resident_fluid)) &&
+                  world.BlockWorld.IsAir(resident_fluid) && world.ModifiedChunks.size() == dirty_before_refusal &&
+                  chunks.GetResidentTerrainColumnCount() == limit,
+              "an isolated resident fragment cannot receive fluid, even in an allocated slice");
+      // A resident chunk alone is not a complete terrain column. Supply the
+      // physical base for every XZ cell, keeping the upper slice absent.
+      for (int dx = 0; dx < CHUNK_SIZE; ++dx)
+        for (int dz = 0; dz < CHUNK_SIZE; ++dz)
+          world.BlockWorld.SetBlock({ground.x * CHUNK_SIZE + dx, 0, ground.z * CHUNK_SIZE + dz}, 8);
+      streamer.InvalidateTerrainSliceEvidence(ground);
+      require(!chunks.HasChunk(UChunkManager::WorldToChunk(edit_above)) &&
+                  chunks.GetResidentTerrainColumnCount() == limit,
+              "completing the resident base preserves capacity and the missing upper slice");
+      require(world.AddObject("stone", glm::vec3(edit_above)) &&
+                  world.BlockWorld.GetBlock(edit_above) == 8,
+              "resident solid placement admits a new vertical slice at capacity");
+      require(world.ReplaceBlockAt(edit_above, "grass") && world.BlockWorld.GetBlock(edit_above) == 9,
+              "resident replacement advances at capacity");
+      const auto local_edit = anchor + glm::ivec3(3, 0, 3);
+      require(world.PlaceObject("local_edit", local_edit) && world.BlockWorld.GetBlock(local_edit) == 8 &&
+                  world.BlockWorld.GetBlock(local_edit + glm::ivec3(0, 1, 0)) == 9,
+              "resident prefab commits both voxels at capacity");
+      require(world.BlockWorld.AdmitsTerrainColumnWrite(ground) &&
                   world.AddObject("water", glm::vec3(resident_fluid)) &&
                   world.BlockWorld.GetBlock(edit_above) == 9 && world.BlockWorld.GetBlock(resident_fluid) == 10 &&
                   chunks.GetResidentTerrainColumnCount() == limit,
-              "resident solid, liquid and prefab edits advance at capacity, including a new vertical slice");
+              "resident liquid placement requires a complete column and preserves the new slice at capacity");
 
       chunks.RemoveChunk({100, 0, 0});
       require(!world.AddObject("water", glm::vec3(cold_fluid)) &&
@@ -996,11 +1157,12 @@ void RunTerrainSaveFailureProbe(UCore &core)
               "returning to streaming preserves existing data and blocks new edit columns above capacity");
       world.ObjectLibrary = nullptr;
       report["direct_edit_residency"] = {{"status", "PASS"}, {"terrain_limit", limit},
+          {"resident_fragment_fluid_refused", true}, {"resident_base_cells", CHUNK_SIZE * CHUNK_SIZE},
           {"resident_paths_at_capacity", true}, {"new_solid_columns", 1}, {"new_replacement_columns", 1},
           {"new_prefab_columns", 2}, {"prefab_required_voxels", 4}, {"prefab_writes_on_refusal", 0},
           {"unstreamed_columns", limit + 1}, {"over_limit_cold_refused", true}};
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       auto owner = std::make_unique<UWorld>(nullptr, nullptr);
       auto &world = *owner;
       auto definitions = std::make_shared<UBlockDefinitionStorage>();
@@ -1181,7 +1343,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
           {"paused_coalesced", retained_once}, {"fresh_completed", fresh_completed},
           {"world_retired", world_retired}};
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       struct RestoreDeadline
       {
         UFrameDeadline saved = UFrameDeadline::Get();
@@ -1348,7 +1510,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
       require(light_before_unload && light_held_at_veto && light_retired_at_unload,
               "deferred relight follows the loaded column through save veto and unload");
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       struct RestoreDeadline
       {
         UFrameDeadline saved = UFrameDeadline::Get();
@@ -1825,7 +1987,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
                   exact_successor.min_world_y == -48 && exact_successor.max_world_y == 31 && displaced_installed,
               "relight FIFO bounds both lanes, serves exact visible work and retains signed displaced work");
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       UWorld world(nullptr, nullptr);
       auto definitions = std::make_shared<UBlockDefinitionStorage>();
       BlockDefinition stone;
@@ -1895,7 +2057,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
                   peak_visits == 32 && retained_owners && released_owner && replaced,
               "full-profile light ranges keep exact section counts and retire with their terrain owners");
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       UWorld world(nullptr, nullptr);
       auto definitions = std::make_shared<UBlockDefinitionStorage>();
       BlockDefinition stone;
@@ -1985,7 +2147,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
       report["column_light_reconciliation"] = WorldOwnedStorageProbe::ColumnLightReconciliation();
       report["held_section_publication"] = WorldOwnedStorageProbe::HeldSectionPublication();
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       struct RestoreDeadline
       {
         UFrameDeadline saved = UFrameDeadline::Get();
@@ -2076,7 +2238,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
           {"placed", placed}, {"immediate_cross_column_levels", prefab_light}};
       require(placed && prefab_light, "real bulk edit settles both signed slices before returning");
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       struct RestoreDeadline
       {
         UFrameDeadline saved = UFrameDeadline::Get();
@@ -2120,6 +2282,14 @@ void RunTerrainSaveFailureProbe(UCore &core)
       flags.EnableMaterialRules = true;
       world.SetPhysicsFeatureFlags(flags);
       constexpr int water_sources = 16;
+      // Light sampling sees open sky outside these two columns, but that
+      // does not by itself admit a fluid write inside a terrain fragment.
+      for (int x = -CHUNK_SIZE; x < CHUNK_SIZE; ++x)
+        for (int z = 0; z < CHUNK_SIZE; ++z)
+          terrain.SetBlock({x, profile.MinY, z}, 8);
+      require(terrain.AdmitsTerrainColumnWrite({-1, -3, 0}) &&
+                  terrain.AdmitsTerrainColumnWrite({0, -3, 0}),
+              "both signed receiving columns are complete before the relight tick");
       const glm::ivec3 contact(-1, -33, 14), wet_neighbor(0, -33, 14);
       terrain.SetBlock(contact, 10);
       terrain.SetBlock(wet_neighbor, 9);
@@ -2228,7 +2398,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
                   mesh_updated && save_owner && cold_fluid,
               "a real fluid level change preserves light and updates mesh and saved bytes");
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       struct RestoreDeadline
       {
         UFrameDeadline saved = UFrameDeadline::Get();
@@ -2481,7 +2651,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
       require(ordered && peak_retry_depth == 3 && retry.GetStats().Dropped == 6 && retry.Size() == 0,
               "fluid retry preserves the unserved suffix when its queue refills");
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       struct RestoreDeadline
       {
         UFrameDeadline saved = UFrameDeadline::Get();
@@ -2746,7 +2916,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
       }
       require(all_passed, "fluid section scans retain, retire and fairly share actual streaming work");
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       auto owner = std::make_unique<UWorld>(nullptr, nullptr);
       auto &world = *owner;
       auto definitions = std::make_shared<UBlockDefinitionStorage>();
@@ -3138,10 +3308,184 @@ void RunTerrainSaveFailureProbe(UCore &core)
           {"duplicate_settings_deduplicated",true},{"json_roots_observed",0},
           {"scope","Current supplied world settings and resolved feature member only. Settings include actual capacities/MSVC request alignment;inline world member shells separate. Joined catalog census remains known components,not exact heap/RSS/all-version/process cap. No live pre-parsed DOM in this native snapshot;isolated unit covers DOM. No collector owners retained."}};
     }
-    const char *variant=std::getenv("CUBA_FLIGHT_QA_TERRAIN_SAVE_VARIANT");
-    if(variant && std::string(variant)=="flat_publication")
+    // The Flat session deliberately forces CPU backends. Exercise packed
+    // retirement under the ordinary desktop policy, on a separate world.
+    // Neither test changes the live backend selection or drains its jobs.
+    const auto replacement_probe = [&](bool gpu)
     {
+      const auto &caps = GetActiveRenderBackendCaps();
+      const auto selected_mesher = URenderBackendFactory::Select(caps).Mesher;
+      auto &rows = report["mesh_world_replacement"];
+      rows.push_back({{"gpu", gpu}, {"status", "FAIL"},
+                      {"cpu_forced", caps.ForceCpuBackends},
+                      {"packed_allowed", CanUseDesktopPacked(caps)},
+                      {"renderer", caps.GlRenderer}, {"version", caps.GlVersion}});
+      auto &row = rows.back();
+      require(gpu ? CanUseDesktopPacked(caps) && selected_mesher == MesherBackendKind::GpuGreedy
+                  : caps.ForceCpuBackends && !CanUseDesktopPacked(caps) &&
+                        selected_mesher == MesherBackendKind::CpuGreedy,
+              "replacement probe requires the actual backend of the selected session");
 
+      UGpuGreedyMesher gpu_backend;
+      SectionRenderLightBindings bindings;
+      const auto definitions = std::make_shared<UBlockDefinitionStorage>();
+      BlockDefinition stone;
+      stone.Name = "stone";
+      stone.Physics = BlockPhysicsProfile::Solid();
+      definitions->ReplaceAll({{8, stone}}, {{"stone", 8}});
+      const glm::ivec3 coord(0, -3, 0);
+      auto owner = std::make_unique<UWorld>(nullptr, nullptr);
+      auto &world = *owner;
+      world.SetSpawnPoint({8, -40, 8});
+      world.ProceduralTemplate.MinHeight = -48;
+      world.ProceduralTemplate.MaxHeight = -33;
+      world.ProceduralTemplate.SeaLevel = -40;
+      world.BlockWorld.SetVerticalProfile({-48, -33, -40});
+      world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+      RenderSettings settings;
+      settings.Lighting = gpu ? LightingMode::Full : LightingMode::Flat;
+      settings.LightingModeExplicit = true;
+      settings.AsyncMeshing = true;
+      settings.GpuPackedMeshing = gpu;
+      settings.FrustumCulling = false;
+      world.SetRenderSettings(settings);
+      require(world.GetLightingPipeline().GetMode() == settings.Lighting,
+              "replacement lighting mode must match the backend under test");
+      auto &service = world.GetMeshService();
+      auto &cache = service.GetCache();
+      if (gpu)
+      {
+        service.SetMesherBackend(&gpu_backend);
+        auto *pipeline = cache.GetGpuMeshPipeline();
+        require(pipeline && pipeline->IsReady(), "world replacement GPU pipeline initialization");
+        cache.SetPrepareRenderLightFn([&](uint64_t epoch,
+            const SectionGeometryRenderInputs &geometry, const SectionRenderLightSnapshot &light) {
+          return bindings.Prepare(epoch, geometry, light);
+        });
+      }
+      service.SetMeshRebuildFocus({0, 0, 0}, 1, 1);
+      service.SetMeshSnapshotBudgetMs(1000);
+      service.SetMeshEmergeTotalBudgetMs(1000);
+      MeshWorkAdmission admission;
+      admission.enforce_schedule_lanes = true;
+      admission.max_schedule = admission.first_mesh_schedule = admission.remesh_schedule = 1;
+      service.SetMeshWorkAdmission(admission);
+
+      const auto submit = [&](bool successor)
+      {
+        world.BlockWorld.SetFluidDefinitions(definitions.get());
+        world.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+        for (int x = 0; x < CHUNK_SIZE; ++x)
+          for (int z = 0; z < CHUNK_SIZE; ++z)
+            world.BlockWorld.SetBlock({x, -48, z}, 8);
+        world.BlockWorld.SetBlock(successor ? glm::ivec3(10, -40, 10) : glm::ivec3(8, -40, 8), 8);
+        const auto epoch = cache.GetCaptureStore().WorldEpoch();
+        if (gpu)
+        {
+          // A Full mesh needs the physical certificate and a real binding
+          // for this epoch. The Flat fill helper does no work in Full mode.
+          RelightJobSpec spec;
+          spec.min_world_y = -48;
+          spec.max_world_y = -33;
+          auto snapshot = UChunkRelightSnapshot::CaptureSections(world.BlockWorld, spec, {coord});
+          const auto catalog = world.BlockRegistry->GetDefinitionsCatalogSnapshot();
+          snapshot.SetInputCatalog(catalog);
+          const auto result = snapshot.Compute(*world.BlockRegistry);
+          require(result.inputs_complete && result.chunks.size() == 1 && result.chunks[0].coord == coord,
+                  "world replacement requires a complete section light calculation");
+          InstallComputedLight(world.BlockWorld, result.chunks[0], true, true);
+          require(world.BlockWorld.RecordLightCalculation(result, catalog) == 1,
+                  "world replacement must record the physical field");
+          const auto light = world.BlockWorld.CaptureRenderLightSnapshot(coord);
+          require(light && bindings.BeginWorld(epoch, light->GeometryInputs().world_geometry_identity,
+                                                16, 8u * SectionLightVolume::CellCount, 8),
+                  "world replacement light binding must belong to this world");
+        }
+        else
+          world.GetLightingPipeline().FillAllLoadedChunks(world.BlockWorld);
+        cache.MarkDirtyPriority(coord);
+        const auto *chunk = world.BlockWorld.GetChunkManager().GetChunk(coord);
+        require(chunk != nullptr, "world replacement source section absent");
+        cache.GetRenderDemandStore().NoteDemand(coord, cache.GetChunkMeshRevision(coord),
+            chunk->GetLightFieldRevision(), 0, 1.0, epoch, chunk->GetIncarnation());
+        world.NoteChunkSliceLightCalculationSettled(coord);
+        require(WaitForProbeMeshCapture(cache, world.BlockWorld, *world.BlockRegistry,
+                    coord, cache.GetChunkMeshRevision(coord)), "world replacement actual mesh capture");
+        const auto tick = cache.RebuildDirtyChunksWithStats(
+            world.BlockWorld, *world.BlockRegistry, 0, 1, false, 0, 1000, true);
+        require(tick.Scheduled == 1 && cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
+                "world replacement actual worker completes");
+        require(cache.GetMeshCompletedSize() == 1, "world replacement worker owns one completion");
+        if (gpu || successor)
+        {
+          // The worker has completed. Give this distinct main-thread drain
+          // its own frame budget, independent of GL setup and worker latency.
+          const ScopedFrameDeadline deadline(5000);
+          const auto drain = service.DrainAsyncMeshResults(world.BlockWorld, *world.BlockRegistry, 1);
+          require(!drain.deferred && drain.consumed == 1, "world replacement consumes the exact completion");
+        }
+      };
+      const ScopedFrameDeadline deadline(5000);
+      const auto baseline = UPipelineAdmission::Get().GpuPendingBytes();
+      submit(false);
+      const auto old_epoch = cache.GetCaptureStore().WorldEpoch();
+      const bool old_accepted = gpu
+          ? cache.GetPendingGpuAppliesCount() == 1 && cache.GetPendingGpuQueuedCount() == 1 &&
+                cache.IsPendingGpuApply(coord) && UPipelineAdmission::Get().GpuPendingBytes() > baseline
+          : cache.GetMeshCompletedSize() == 1 && cache.GetPendingGpuAppliesCount() == 0;
+      row["old_accepted"] = old_accepted;
+      row["completed"] = cache.GetMeshCompletedSize();
+      row["gpu_queued"] = cache.GetPendingGpuQueuedCount();
+      row["gpu_pending"] = cache.GetPendingGpuAppliesCount();
+      require(old_accepted, "world replacement retains actual old accepted work");
+      auto &fifo = *world.Persistence;
+      fifo.EnqueueBoundaryDependencyRelight(world, 0, 0, -48, -33);
+      fifo.NoteVisibleFirstMeshRelight({0, 0}, -48, -33);
+      fifo.DeferFarRelightColumn({3, 0}, -48, -33, true, "q08_world_retirement");
+      require(fifo.IsTerrainColumnRelightQueued({0, 0}) &&
+                  fifo.GetTerrainColumnRelightQueueInfo({48, 0}).deferred_far,
+              "world retirement has actual queued and deferred work");
+      require(world.TryAbandonTerrainForWorldReplace(), "retire idle relight world");
+      const auto old_queue = fifo.GetTerrainColumnRelightQueueInfo({0, 0});
+      const bool relight_retired = fifo.GetPendingTerrainColumnRelightCount() == 0 &&
+          !old_queue.boundary_dependency && !old_queue.y_band_defined &&
+          !fifo.GetTerrainColumnRelightQueueInfo({48, 0}).deferred_far;
+      report["relight_world_retirement"].push_back({{"gpu", gpu}, {"retired", relight_retired},
+          {"queued", fifo.GetPendingTerrainColumnRelightCount()}});
+      require(relight_retired, "actual world replacement retires persistence relight owners");
+      const bool retired = cache.GetCaptureStore().WorldEpoch() != old_epoch &&
+          cache.GetPendingGpuAppliesCount() == 0 && cache.GetMeshCompletedSize() == 0 &&
+          !cache.HasInflightMeshBuild(coord) && !cache.HasPendingDirty() &&
+          world.BlockWorld.CountNonAir() == 0 && UPipelineAdmission::Get().GpuPendingBytes() == baseline;
+      row["retired"] = retired;
+      require(retired, "actual UWorld teardown retires old accepted mesh and byte owner");
+      const ScopedFrameDeadline successor_deadline(5000);
+      service.DrainAsyncMeshResults(world.BlockWorld, *world.BlockRegistry, 8);
+      require(!cache.HasPendingDirty() && !cache.HasPublishedSectionDraw(coord),
+              "old world result cannot recreate debt or draw after teardown");
+      submit(true);
+      for (int pass = 0; pass < 16 && cache.GetPendingGpuAppliesCount(); ++pass)
+      {
+        cache.DrainPendingGpuMeshes(world.BlockWorld, *world.BlockRegistry, 8, 1000);
+        glFinish();
+      }
+      const auto *pipeline = static_cast<const UChunkMeshCache &>(cache).GetGpuMeshPipeline();
+      const bool packed = pipeline && pipeline->HasGpuMesh(coord);
+      const bool current = world.HasCurrentChunkSlicePublication(coord) &&
+          cache.IsPublishedMeshCurrentForInputs(coord, world.BlockWorld) && packed == gpu &&
+          !cache.IsChunkMeshDirty(coord) && cache.GetPendingGpuAppliesCount() == 0 &&
+          UPipelineAdmission::Get().GpuPendingBytes() == baseline;
+      row["current"] = current;
+      row["packed_successor"] = packed;
+      require(current, "new terrain after actual UWorld teardown publishes current mesh");
+      row["status"] = "PASS";
+    };
+    const char *variant=std::getenv("CUBA_FLIGHT_QA_TERRAIN_SAVE_VARIANT");
+    const bool flat_session = variant && std::string(variant) == "flat_publication";
+    if (!flat_session)
+      runIndependent(__LINE__, [&] { replacement_probe(true); });
+    if (flat_session)
+    {
       report["variant"]="flat_publication";
       const char *face_phase=std::getenv("CUBA_FLIGHT_QA_FACE_REPAIR_ONLY");
       const bool face_only=face_phase && std::string(face_phase)=="1";
@@ -3149,6 +3493,8 @@ void RunTerrainSaveFailureProbe(UCore &core)
       const bool flow_only=flow_phase && std::string(flow_phase)=="1";
       report["flow_only"]=flow_only;
       report["face_repair_only"]=face_only;
+      if (!face_only && !flow_only)
+        runIndependent(__LINE__, [&] { replacement_probe(false); });
       report["scope"]="Actual CPU/Flat UWorld section publication/input readiness; no Full solver or framebuffer acceptance";
       const auto &caps=GetActiveRenderBackendCaps();
       require(caps.ForceCpuBackends &&
@@ -3226,6 +3572,45 @@ void RunTerrainSaveFailureProbe(UCore &core)
         publish('d');release_reads();Domain signature;p.InspectCatalogDomain(signature);signature.BlockCatalog(defs->GetCatalogSnapshot());
         require(!old_c.expired() && signature.Catalogs().Objects(CatalogObjectKind::Blocks)==2,"signature memo retains previous catalog until refresh");
         p.CurrentLightCacheSignature();release_reads();require(old_c.expired(),"signature refresh retires previous catalog despite weak inspectors");
+        // An ACK can arrive just before the player leaves. With no second
+        // unload visit, retiring the world must retire its completed receipt
+        // even if the next load uses the identical save folder.
+        const std::weak_ptr<const BlockDefinitionCatalog> old_d = defs->GetCatalogSnapshot();
+        const glm::ivec3 last_edit(6, 4, 4);
+        test.BlockWorld.SetBlock(last_edit, 8);
+        test.ModifiedChunks.insert(column);
+        require(!p.TrySaveTerrainColumnForUnload(test, column) &&
+                    p.GetChunkStorage().IsColumnSavePending(column),
+                "same-folder test must issue a real unload write");
+        wait_ack();
+        require(p.UnloadSaveReceipts.at(column).complete && p.UnloadSaveReceipts.at(column).success &&
+                    !p.GetChunkStorage().HasPendingColumnCommit(folder.string(), column),
+                "same-folder test requires a committed ACK before world retirement");
+        UNullProgressSink quiet;
+        test.BeginCooperativeSave(folder.string(), false);
+        const auto save_by = std::chrono::steady_clock::now() + std::chrono::seconds(12);
+        while (!test.TickCooperativeSave(quiet, 16))
+        {
+          require(std::chrono::steady_clock::now() < save_by, "same-folder session save deadline");
+          std::this_thread::yield();
+        }
+        require(test.GetCooperativeSaveError().empty() && test.ModifiedChunks.empty() &&
+                    test.TryAbandonTerrainForWorldReplace(),
+                "committed session must permit world replacement");
+        test.BeginCooperativeLoad(folder.string()); // Drop the session save's own catalog.
+        require(!test.TickCooperativeLoad(quiet, 1) && test.GetWorldFolderPath() == folder.string(),
+                "same-folder load must initialize without switching paths");
+        test.CancelCooperativeOperation(); // Avoid spatial generation and render warmup here.
+        publish('e');
+        p.CurrentLightCacheSignature();
+        release_reads();
+        require(!p.UnloadSaveReceipts.count(column) && old_d.expired(),
+                "retired unload ACK must not pin the previous world catalog");
+        require(p.GetChunkStorage().LoadTerrainColumn(column, test.BlockWorld, folder.string(),
+                    *test.BlockRegistry, 15, 0) > 0 && test.BlockWorld.GetBlock(last_edit) == 8,
+                "same-folder reload must retain the final acknowledged edit");
+        report["same_folder_retirement"] = {{"status", "PASS"}, {"receipt_released", true},
+                                             {"old_catalog_expired", true}, {"cold_latest", true}};
         report["catalog_save_owner_roots"]={{"status","PASS"},{"receipt_union_catalogs",2},{"old_receipt_payloads_after_replace",0},{"current_ack",true},{"cold_latest",true},{"cooperative_save_union_catalogs",2},{"after_session_release",0},{"signature_union_catalogs",2},{"after_signature_refresh",0},{"scope","Actual isolated async save receipt,ACK,cold load,cooperative ScanSaveChunkCoords and signature memo;not full cooperative save,UI relocation or process heap acceptance"}};
       });
       if(!face_only) RunTerrainProbePhase([&] {
@@ -3923,103 +4308,6 @@ void RunTerrainSaveFailureProbe(UCore &core)
         }
       }
       {
-        struct ReplaceDeadlineRestore {
-          UFrameDeadline previous=UFrameDeadline::Get();
-          ~ReplaceDeadlineRestore() { UFrameDeadline::Get()=previous; }
-        } restore;
-        for (const bool gpu : {false,true}) {
-          UFrameDeadline::Get().BeginFrame(5000);
-          UGpuGreedyMesher gpu_backend;
-          auto replaced_fixture_owner=std::make_unique<UWorld>(nullptr,nullptr);
-          auto &replaced=*replaced_fixture_owner;
-          replaced.SetSpawnPoint({8,-40,8});
-          replaced.BlockWorld.SetVerticalProfile({-48,-33,-40});
-          replaced.BlockRegistry=std::make_unique<UBlockRegistry>(nullptr,definitions);
-          replaced.BlockWorld.SetFluidDefinitions(definitions.get());
-          replaced.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3){return true;});
-          auto replacement_settings=settings;
-          replacement_settings.AsyncMeshing=true;
-          replacement_settings.GpuPackedMeshing=gpu;
-          replaced.SetRenderSettings(replacement_settings);
-          auto &service=replaced.GetMeshService(); auto &rc=service.GetCache();
-          if(gpu) service.SetMesherBackend(&gpu_backend);
-          service.SetMeshRebuildFocus({0,0,0},1,1);
-          service.SetMeshSnapshotBudgetMs(1000); service.SetMeshEmergeTotalBudgetMs(1000);
-          MeshWorkAdmission admission;
-          admission.enforce_schedule_lanes=true; admission.max_schedule=1;
-          admission.first_mesh_schedule=1; admission.remesh_schedule=1;
-          service.SetMeshWorkAdmission(admission);
-          const auto populate=[&](bool successor) {
-            replaced.BlockWorld.SetFluidDefinitions(definitions.get());
-            replaced.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3){return true;});
-            for(int x=0;x<16;++x) for(int z=0;z<16;++z)
-              replaced.BlockWorld.SetBlock({x,-48,z},8);
-            replaced.BlockWorld.SetBlock(successor?glm::ivec3(10,-40,10):glm::ivec3(8,-40,8),8);
-            replaced.GetLightingPipeline().FillAllLoadedChunks(replaced.BlockWorld);
-          };
-          const auto submit=[&]() {
-            rc.MarkDirtyPriority(coord);
-            const auto *chunk=replaced.BlockWorld.GetChunkManager().GetChunk(coord);
-            auto &demand=rc.GetRenderDemandStore(); const auto epoch=rc.GetCaptureStore().WorldEpoch();
-            demand.NoteDemand(coord,rc.GetChunkMeshRevision(coord),chunk->GetLightFieldRevision(),
-                0,1.0,epoch,chunk->GetIncarnation());
-            demand.NoteLightCalculationSettled(coord,epoch,chunk->GetIncarnation(),
-                chunk->GetLightFieldRevision(),chunk->GetBlockIdRevision());
-            require(WaitForProbeMeshCapture(rc,replaced.BlockWorld,*replaced.BlockRegistry,
-                coord,rc.GetChunkMeshRevision(coord)),"world replacement actual mesh capture");
-            const auto tick=rc.RebuildDirtyChunksWithStats(replaced.BlockWorld,
-                *replaced.BlockRegistry,0,1,false,0,1000,true);
-            require(tick.Scheduled==1 && rc.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
-                "world replacement actual worker completes");
-          };
-          const auto baseline=UPipelineAdmission::Get().GpuPendingBytes();
-          populate(false); submit();
-          if(gpu) service.DrainAsyncMeshResults(replaced.BlockWorld,*replaced.BlockRegistry,1);
-          const bool old_accepted=gpu?rc.GetPendingGpuAppliesCount()==1:
-              rc.GetMeshCompletedSize()==1;
-          require(old_accepted,"world replacement retains actual old accepted work");
-          const auto old_epoch=rc.GetCaptureStore().WorldEpoch();
-          auto &old_fifo=*replaced.Persistence;
-          old_fifo.EnqueueBoundaryDependencyRelight(replaced,0,0,-48,-33);
-          old_fifo.NoteVisibleFirstMeshRelight({0,0},-48,-33);
-          old_fifo.DeferFarRelightColumn({3,0},-48,-33,true,"q08_world_retirement");
-          require(old_fifo.IsTerrainColumnRelightQueued({0,0}) &&
-              old_fifo.GetTerrainColumnRelightQueueInfo({48,0}).deferred_far,
-              "world retirement has actual queued and deferred work");
-          require(replaced.TryAbandonTerrainForWorldReplace(), "retire idle relight world");
-          const auto old_queue=old_fifo.GetTerrainColumnRelightQueueInfo({0,0});
-          const bool relight_retired=old_fifo.GetPendingTerrainColumnRelightCount()==0 &&
-              !old_queue.boundary_dependency &&
-              !old_queue.y_band_defined && !old_fifo.GetTerrainColumnRelightQueueInfo({48,0}).deferred_far;
-          report["relight_world_retirement"].push_back({{"gpu",gpu},{"retired",relight_retired},
-              {"queued",old_fifo.GetPendingTerrainColumnRelightCount()}});
-          require(relight_retired,"actual world replacement retires persistence relight owners");
-          const bool retired=rc.GetCaptureStore().WorldEpoch()!=old_epoch &&
-              rc.GetPendingGpuAppliesCount()==0 && rc.GetMeshCompletedSize()==0 &&
-              !rc.HasInflightMeshBuild(coord) && !rc.HasPendingDirty() &&
-              replaced.BlockWorld.CountNonAir()==0 &&
-              UPipelineAdmission::Get().GpuPendingBytes()==baseline;
-          require(retired,"actual UWorld teardown retires old accepted mesh and byte owner");
-          service.DrainAsyncMeshResults(replaced.BlockWorld,*replaced.BlockRegistry,8);
-          require(!rc.HasPendingDirty() && !rc.HasPublishedSectionDraw(coord),
-              "old world result cannot recreate debt or draw after teardown");
-          populate(true); submit();
-          service.DrainAsyncMeshResults(replaced.BlockWorld,*replaced.BlockRegistry,8);
-          for(int n=0;n<16 && rc.GetPendingGpuAppliesCount();++n) {
-            rc.DrainPendingGpuMeshes(replaced.BlockWorld,*replaced.BlockRegistry,8,1000);
-            glFinish();
-          }
-          const bool current=replaced.HasCurrentChunkSlicePublication(coord) &&
-              rc.IsPublishedMeshCurrentForInputs(coord,replaced.BlockWorld) &&
-              (!gpu || (rc.GetGpuMeshPipeline() && rc.GetGpuMeshPipeline()->HasGpuMesh(coord))) &&
-              !rc.IsChunkMeshDirty(coord) && rc.GetPendingGpuAppliesCount()==0 &&
-              UPipelineAdmission::Get().GpuPendingBytes()==baseline;
-          report["mesh_world_replacement"].push_back({{"gpu",gpu},{"old_accepted",old_accepted},
-              {"retired",retired},{"current",current}});
-          require(current,"new terrain after actual UWorld teardown publishes current mesh");
-        }
-      }
-      {
         struct FifoDeadlineRestore {
           UFrameDeadline previous=UFrameDeadline::Get();
           ~FifoDeadlineRestore() { UFrameDeadline::Get()=previous; }
@@ -4465,6 +4753,14 @@ void RunTerrainSaveFailureProbe(UCore &core)
         arrival.BlockWorld.SetFluidDefinitions(definitions.get());
         arrival.SetRenderSettings(settings);
         arrival.BlockWorld.SetBlock({8,-40,8},9); arrival.BlockWorld.SetBlock({8,24,8},9);
+        // A sparse pair of generation events can name distant bands, but
+        // their receiving column must have a real base and no unloaded gaps.
+        for(int x=0;x<CHUNK_SIZE;++x) for(int z=0;z<CHUNK_SIZE;++z)
+          arrival.BlockWorld.SetBlock({x,-48,z},8);
+        MaterializeTerrainColumnAirSlices(arrival.BlockWorld,{0,0,0},31,-48);
+        require(arrival.BlockWorld.AdmitsTerrainColumnWrite({0,-3,0}) &&
+                    arrival.BlockWorld.AdmitsTerrainColumnWrite({0,1,0}),
+                "both signed event bands have writable fluid receivers");
         arrival.BlockWorld.SetFluidState({8,-40,8},FluidCellState::Flowing(3).WithKind(FluidKind::Water));
         arrival.BlockWorld.SetFluidState({8,24,8},FluidCellState::Flowing(3).WithKind(FluidKind::Water));
         PhysicsFeatureFlags seed_flags;
@@ -7554,7 +7850,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
       else report["cases"].push_back({{"kind","flat_section_publication"},{"status","PASS"},
           {"physical_certificate_absent",true},{"actual_publication_recovers",true},
           {"geometry_mutation_rejected",true},{"replacement_without_relight",true}});
-      report["status"]="PASS";
+      report["status"] = diagnostics_ok ? "PASS" : "FAIL";
       std::ofstream(root/"report.json") << report.dump(2) << '\n';
       return;
 
@@ -8879,7 +9175,19 @@ void RunTerrainSaveFailureProbe(UCore &core)
       require(!world.Persistence->TrySaveTerrainColumnForUnload(world, column) &&
                   storage.IsColumnSavePending(column), "enqueue cannot admit retirement");
       world.BlockWorld.SetBlock(during, 8);
+      // Exercise both an unchanged I/O mode and a switch after submission.
+      if (io_failure)
+        world.ProceduralTemplate.AsyncChunkIo = false;
       drain();
+      if (io_failure)
+      {
+        require(world.Persistence->PendingAsyncColumnSaveSlices.empty() &&
+                    world.Persistence->UnloadSaveReceipts.at(column).complete &&
+                    world.ModifiedChunks.count(floor),
+                "switching to synchronous reads must still drain the old write ACK");
+        world.ProceduralTemplate.AsyncChunkIo = true;
+        fence_evidence["ack_after_sync_switch"] = true;
+      }
       require(
           !world.Persistence->TrySaveTerrainColumnForUnload(world, column) &&
               storage.IsColumnSavePending(column) &&
@@ -9177,6 +9485,22 @@ void RunTerrainSaveFailureProbe(UCore &core)
         world.BeginCooperativeSave(switched.string(), true);
         const auto background_retry_by =
             std::chrono::steady_clock::now() + std::chrono::seconds(10);
+        while (world.CoopSession->CurrentPhase != UWorldCooperativeSession::Phase::ScanSaveChunks)
+        {
+          require(std::chrono::steady_clock::now() < background_retry_by &&
+                      !world.TickCooperativeSave(background_retry, 1),
+                  "resumable retry reached the drained save boundary");
+          std::this_thread::yield();
+        }
+        // A writer admitted here could replace a newer session edit after
+        // its dirty bit is cleared. A queued unload also returns false.
+        require(!world.Persistence->TrySaveTerrainColumnForUnload(world, column) &&
+                    !world.Persistence->RequestAsyncTerrainColumnSave(world, column) &&
+                    !storage.IsColumnSavePending(column) &&
+                    world.Persistence->PendingAsyncColumnSaveSlices.empty() &&
+                    world.ModifiedChunks.count(floor),
+                "no new unload or direct terrain writer after the session drain");
+        fence_evidence["blocked_after_drain"] = true;
         while (!world.TickCooperativeSave(background_retry, 1))
         {
           require(std::chrono::steady_clock::now() < background_retry_by,
@@ -9221,7 +9545,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
            {"write_fence_evidence", fence_evidence},
            {"late_edit_and_column_checked", io_failure}});
     }
-    report["status"] = "PASS";
+    report["status"] = diagnostics_ok ? "PASS" : "FAIL";
   }
   catch (const std::exception &error)
   {

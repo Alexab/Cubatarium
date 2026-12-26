@@ -93,6 +93,9 @@ def export_gltf(model: Model, clip_names: list[str]) -> tuple[dict, bytes]:
                 (ox, oy, oz),
                 (ox + sx, oy, oz),
             ]
+            # A slanted limb can have overlapping Y ranges at its two ends.
+            # In box space, all four seam vertices retain the same weight.
+            box_corners = corners
             if cube.shape:
                 shaped = []
                 for x, y, z in corners:
@@ -140,7 +143,8 @@ def export_gltf(model: Model, clip_names: list[str]) -> tuple[dict, bytes]:
                     shaped.append((xx, yy, z))
                 corners = shaped
             uvs = _box_uvs(cube, model.texture_size)
-            by_material.setdefault(material, []).append((corners, uvs, bone_index, cube.blend))
+            controls = box_corners if cube.blend.get("space") == "box" else corners
+            by_material.setdefault(material, []).append((corners, uvs, bone_index, cube.blend, controls))
 
     blob = bytearray()
     buffer_views = []
@@ -176,10 +180,10 @@ def export_gltf(model: Model, clip_names: list[str]) -> tuple[dict, bytes]:
         uvs = []
         joints = []
         weights = []
-        for corners, corner_uvs, bone_index, blend in chunks:
+        for corners, corner_uvs, bone_index, blend, controls in chunks:
             positions.extend(corners)
             uvs.extend(corner_uvs)
-            for vertex in corners:
+            for vertex in controls:
                 if blend:
                     other = joint_by_name[blend["bone"]]
                     axis = {"x":0,"y":1,"z":2}[blend.get("axis", "z")]

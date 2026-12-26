@@ -11244,7 +11244,8 @@ void UGeometryEngine::RenderSelectionOutline()
   glGetFloatv(GL_LINE_WIDTH, &previousLineWidth);
 
   glDisable(GL_CULL_FACE);
-  glLineWidth(2.0f);
+  constexpr float selectionLinePx = 2.0f;
+  glLineWidth(selectionLinePx);
 
   const auto draw = [&](const glm::ivec3 &cell, const glm::vec4 &color, bool breakTarget)
   {
@@ -11298,7 +11299,12 @@ void UGeometryEngine::RenderSelectionOutline()
   if (showBreak)
   {
     const auto cell = WorldInstance->GetBreakBlockPos();
-    DrawOutlineHalo(viewProj, cell, frameWidth + 1.0f * frameScale,
+    // A subpixel rim can share all its samples with the dark core on
+    // pixel-aligned edges. Leave at least one pixel on each side of both
+    // the prism and the requested line, even at small UI scales.
+    const float rimWidth = std::max(frameWidth, selectionLinePx) +
+                           std::max(2.0f, frameScale);
+    DrawOutlineHalo(viewProj, cell, rimWidth,
                     glm::vec4(1.0f, 1.0f, 1.0f, 0.12f));
     DrawOutlineHalo(viewProj, cell, frameWidth, glm::vec4(0.0f, 0.0f, 0.0f, 0.38f));
   }

@@ -140,7 +140,10 @@ def apply_ground_contact(model):
                                     blend=cube.blend
                                     axis={"x":0,"y":1,"z":2}[blend.get("axis","z")]
                                     lo,hi=blend["range"]
-                                    t=max(0,min(1,(bind[axis]-lo)/max(hi-lo,1e-8)))
+                                    # Match the exporter's pre-shape blend coordinates.
+                                    control = (cube.origin[axis] + cube.size[axis] * (ix,iy,iz)[axis]
+                                               if blend.get("space") == "box" else bind[axis])
+                                    t=max(0,min(1,(control-lo)/max(hi-lo,1e-8)))
                                     a,b=blend["weights"]
                                     weight=max(0,min(1,a*(1-t)+b*t))
                                     other=pose_point(bind,by_name[blend["bone"]])

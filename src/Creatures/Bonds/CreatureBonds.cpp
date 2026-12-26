@@ -7,6 +7,7 @@
 #include "Creatures/Environment/CreatureEnvironment.h"
 #include "Game/Economy/ResourceEconomy.h"
 #include "World/Core/World.h"
+#include "World/Math/GridMath.h"
 #include <cmath>
 #include <random>
 
@@ -161,6 +162,10 @@ void UCreatureBonds::MakePet(UWorld &world, UCreature &animal)
   CreatureBond &bond = animal.GetBond();
   bond.tame = true;
   bond.trust = 1.f;
+  if (CountsTowardNaturalPopulationLimit(animal.GetSpawnSource()))
+  {
+    animal.SetSpawnSource(CreatureSpawnSource::Kept);
+  }
   world.GetCreatureGroups().Leave(animal.GetId());
   CreatureVitals &vitals = animal.GetVitals();
   vitals.maxHealth *= kPetHealth;
@@ -211,6 +216,10 @@ void UCreatureBonds::NoteHurt(UWorld &world, CreatureId attacker,
     return;
   }
   BondRules::Hurt(victim.GetBond(), BondRules::kHurtTrust);
+  if (!world.IsCreatureGroupsEnabled())
+  {
+    return;
+  }
   if (const auto *herd = world.GetCreatureGroups().Find(victim.GetId()))
   {
     for (const CreatureId id : herd->members)
@@ -227,6 +236,10 @@ void UCreatureBonds::NoteHurt(UWorld &world, CreatureId attacker,
 CreatureId UCreatureBonds::FindMate(const UWorld &world,
                                     const UCreature &animal) const
 {
+  if (animal.GetBond().IsYoung())
+  {
+    return 0;
+  }
   CreatureId best = 0;
   float nearest = 0.f;
   for (const CreatureNeighborView &kin : world.QueryCreatureNeighborsInRadius(
@@ -234,7 +247,8 @@ CreatureId UCreatureBonds::FindMate(const UWorld &world,
   {
     const UCreature *other = world.GetCreature(kin.Id);
     if (!other || other->GetTypeId() != animal.GetTypeId() ||
-        other->GetBond().courtSec <= 0.f || other->ExternalMotion)
+        other->GetBond().IsYoung() || other->GetBond().courtSec <= 0.f ||
+        other->ExternalMotion)
     {
       continue;
     }
@@ -261,7 +275,8 @@ bool UCreatureBonds::Breed(UWorld &world, UCreature &first, UCreature &second)
   CreatureBond &a = first.GetBond();
   CreatureBond &b = second.GetBond();
   const CreatureDefinition *def = AnimalDefinition(world, first);
-  if (!def || a.courtSec <= 0.f || b.courtSec <= 0.f ||
+  if (!def || a.IsYoung() || b.IsYoung() ||
+      a.courtSec <= 0.f || b.courtSec <= 0.f ||
       first.GetTypeId() != second.GetTypeId())
   {
     return false;
@@ -350,17 +365,18 @@ bool UCreatureBonds::BringPet(UWorld &world, UCreature &pet) const
   return false;
 }
 
-/// One step bigger when it is time and there is room under the roof.
-static void Grow(const UWorld &world, UCreature &creature)
+/// Never advance the saved stage beyond the size that physically fits.
+static bool Grow(const UWorld &world, UCreature &creature, float scale)
 {
-  const float scale = BondRules::BodyScale(creature.GetBond());
+  if (scale == creature.GetBodyScale())
+  {
+    return true;
+  }
   const CreatureDefinition *def =
-      scale != creature.GetBodyScale()
-          ? world.GetCreatureDefinition(creature.GetTypeId())
-          : nullptr;
+      world.GetCreatureDefinition(creature.GetTypeId());
   if (!def)
   {
-    return;
+    return false;
   }
   const glm::vec3 size = creature.GetCollisionSize();
   const glm::vec3 bigger = size * (scale / creature.GetBodyScale());
@@ -375,12 +391,30 @@ static void Grow(const UWorld &world, UCreature &creature)
   {
     const glm::vec3 at = creature.GetBodyOrigin() +
                          glm::vec3(side.x * step.x, 0.f, side.y * step.z);
-    if (!world.CheckBlockCollisionVolume(
-            InsetCollisionVolumeForSpawn(CollisionVolumeFromBody(at, bigger))))
+    if (world.IsCollisionReadyAtFeet(WorldPosToBlock(at)) &&
+        !world.CheckCollisionVolume(
+            InsetCollisionVolumeForSpawn(CollisionVolumeFromBody(at, bigger)),
+            creature.GetId()))
     {
       creature.SetBodyOrigin(at);
       creature.SetBodyScale(*def, scale);
-      return;
+      return true;
+    }
+  }
+  return false;
+}
+
+void UCreatureBonds::AdvanceGrowth(const UWorld &world, UCreature &creature,
+                                   float dt)
+{
+  CreatureBond &bond = creature.GetBond();
+  if (bond.IsYoung() && dt > 0.f)
+  {
+    CreatureBond next = bond;
+    BondRules::Tick(next, dt);
+    if (Grow(world, creature, BondRules::BodyScale(next)))
+    {
+      bond.growSec = next.growSec;
     }
   }
 }
@@ -413,8 +447,12 @@ void UCreatureBonds::Tick(UWorld &world, float dt)
         {
           return;
         }
+        const float previousAge = bond.growSec;
         BondRules::Tick(bond, elapsed);
-        Grow(world, creature);
+        if (previousAge > 0.f && !Grow(world, creature, BondRules::BodyScale(bond)))
+        {
+          bond.growSec = previousAge;
+        }
         const float away =
             owner && bond.tame && !bond.waiting && !creature.ExternalMotion
                 ? glm::distance(owner->GetBodyOrigin(),

@@ -76,6 +76,7 @@ struct MeshSnapshotDeferStats
   int StoreCommitRejected{0};
   int MissingNeighborFaces{0};
   int AllocationRefused{0};
+  bool GeometryLightCapacityRefused{false};
 };
 
 struct FaceInstance

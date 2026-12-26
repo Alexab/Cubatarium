@@ -94,10 +94,29 @@ if(TARGET CubatariumCompileConfig)
     LABELS "gpu;integration;rendering;lighting"
     ENVIRONMENT "CUBA_VISUAL_BLACK_TRACE=1;CUBATARIUM_LOG_DIR=${CMAKE_CURRENT_BINARY_DIR}/s5-legacy-loose/driver-logs"
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
+  # This stand-alone fixture uses the authored mesh with the sealed 2x2 test
+  # texture. Never depend on an untracked absolute path from a previous run.
+  set(_dig_source "${CMAKE_SOURCE_DIR}/tests/fixtures/fp-dig-tool")
+  set(_dig_root "${CMAKE_CURRENT_BINARY_DIR}/ctest-fixtures/fp-dig-tool")
+  function(_stage_dig_input input target expected)
+    file(SHA256 "${input}" actual)
+    if(NOT actual STREQUAL expected)
+      message(FATAL_ERROR "Unexpected dig tool fixture input: ${input}")
+    endif()
+    configure_file("${input}" "${_dig_root}/${target}" COPYONLY)
+  endfunction()
+  _stage_dig_input("${_dig_source}/fixture.json" fixture.json
+    84c82d53bbfe7025230abcd84d917783c28fc3ffe470392e3b9f386bdf9562b9)
+  _stage_dig_input("${_dig_source}/diffuse.png" fixture-assets/textures/diffuse.png
+    068f9912c8ad31898d7c06fb832072f047b8b45a3139f5deaeaca0da75ec832e)
+  _stage_dig_input("${CMAKE_SOURCE_DIR}/models/items/wood_pickaxe/model.gltf" fixture-assets/model.gltf
+    42bc6a4c244b996a24cf67990894d973d4d92eec55cdbdd193bb8252291c6243)
+  _stage_dig_input("${CMAKE_SOURCE_DIR}/models/items/wood_pickaxe/model.bin" fixture-assets/model.bin
+    f4fa851f46f87873ae54bbc07cda3979542f38abbb29942b0e8e725e32737eb8)
   add_test(NAME fp_dig_tool_event_lifecycle_driver_test
     COMMAND $<TARGET_FILE:legacy_fp_item_field_driver_test> --fp-dig-tool-event-lifecycle-auto
       "${CMAKE_SOURCE_DIR}"
-      "${CMAKE_CURRENT_BINARY_DIR}/s5-modern-fp-tool/fixture.json"
+      "${_dig_root}/fixture.json"
       "${CMAKE_CURRENT_BINARY_DIR}/s5-fp-dig-tool-event-lifecycle/ctest-runs")
   set_tests_properties(fp_dig_tool_event_lifecycle_driver_test PROPERTIES
     LABELS "gpu;integration;rendering;regression"
@@ -216,11 +235,40 @@ add_test(NAME catalog_cooperative_owners_test
         ${CMAKE_CURRENT_BINARY_DIR}/catalog-cooperative-owners.json)
 set_tests_properties(catalog_cooperative_owners_test PROPERTIES LABELS "integration;catalog" TIMEOUT 120)
 
+if(TARGET CubatariumObjects_world_core)
+  cubatarium_add_test(NAME ownership_round_trip_test
+      SOURCES src/Test/OwnershipRoundTripTest.cpp
+      LIBRARIES CubatariumCompileConfig
+      WIN32_LIBRARIES dbghelp)
+  foreach(_source_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
+    if(NOT _source_group STREQUAL "src")
+      target_sources(ownership_round_trip_test PRIVATE $<TARGET_OBJECTS:CubatariumObjects_${_source_group}>)
+    endif()
+  endforeach()
+  add_test(NAME ownership_round_trip_test COMMAND $<TARGET_FILE:ownership_round_trip_test>)
+  set_tests_properties(ownership_round_trip_test PROPERTIES
+      LABELS "integration;ownership;creatures" WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" TIMEOUT 120)
+  if(MSVC)
+    target_compile_options(ownership_round_trip_test PRIVATE /bigobj)
+  endif()
+endif()
+
 cubatarium_add_test(NAME generation_column_source_test
     SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES} src/Test/GenerationColumnSourceTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog
     WIN32_LIBRARIES dbghelp)
+
+# Both programs accept a report path. Keep their fixtures and receipts out
+# of the source tree, even across repeated CTest runs in one build directory.
+foreach(_report_test IN ITEMS generation_column_source_test catalog_worker_retirement_test)
+  add_test(NAME ${_report_test} COMMAND "${CMAKE_COMMAND}"
+    "-DPROGRAM=$<TARGET_FILE:${_report_test}>"
+    "-DREPORT_ROOT=${CMAKE_CURRENT_BINARY_DIR}/ctest-runs/${_report_test}"
+    -P "${CMAKE_SOURCE_DIR}/cmake/Tests/FreshReport.cmake"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+  set_tests_properties(${_report_test} PROPERTIES LABELS "unit" TIMEOUT 300)
+endforeach()
 
 cubatarium_add_test(NAME worldgen_vegetation_placement_integration_test
     SOURCES

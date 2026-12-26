@@ -67,7 +67,8 @@ def check_release_inputs():
                          (ROOT / "CMakeLists.txt").read_text(encoding="utf-8"))
 
 
-def stage():
+def stage(out=OUT):
+    bin_dir = out / "bin"
     version = check_release_inputs()
     header = ROOT / "build/desktop-msvc/generated/Version.h"
     built = re.search(r'kCubatariumVersion = "([^"]+)"', header.read_text()).group(1)
@@ -84,25 +85,25 @@ def stage():
         raise ValueError(f"Rebuild from the current commit {head} before staging {built}")
     # Fail before copying anything: a release without its sounds is silent.
     sounds = sound_pack.check_installed()
-    if OUT.exists():
-        raise FileExistsError(OUT)
+    if out.exists():
+        raise FileExistsError(out)
     trees = ["shaders", "content", "models", "objects", "fonts", "resource_packs"]
     paths = subprocess.check_output(["git", "ls-files", "-z", "--", *trees], cwd=ROOT)
     for name in paths.decode("utf-8").split("\0"):
         if not name or name.endswith("/.gitkeep") or name.startswith("resource_packs/minecraft_legacy_16/"):
             continue
-        copy(ROOT / name, BIN / name)
+        copy(ROOT / name, bin_dir / name)
     for tree in trees:
-        if not (BIN / tree).is_dir():
+        if not (bin_dir / tree).is_dir():
             raise ValueError(f"Empty tree: {tree}")
     for name in ["LICENSE", "THIRD_PARTY_NOTICES.md"]:
-        copy(ROOT / name, OUT / name)
-    copy(ROOT / "bin/Cubatarium.exe", BIN / "Cubatarium.exe")
-    copy(ROOT / "resources/branding/icon-64.png", BIN / "icon.png")
-    copy(ROOT / "config.json.example", BIN / "config.json")
-    check_stock_config(BIN / "config.json")
+        copy(ROOT / name, out / name)
+    copy(ROOT / "bin/Cubatarium.exe", bin_dir / "Cubatarium.exe")
+    copy(ROOT / "resources/branding/icon-64.png", bin_dir / "icon.png")
+    copy(ROOT / "config.json.example", bin_dir / "config.json")
+    check_stock_config(bin_dir / "config.json")
     for name in sounds:
-        copy(sound_pack.INSTALLED / name, BIN / "audio/sounds" / name)
+        copy(sound_pack.INSTALLED / name, bin_dir / "audio/sounds" / name)
 
 
 if __name__ == "__main__":

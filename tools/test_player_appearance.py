@@ -50,7 +50,27 @@ class PlayerAppearanceTests(unittest.TestCase):
  def test_deterministic_export_and_published_payload(self):
   with tempfile.TemporaryDirectory() as a,tempfile.TemporaryDirectory() as b:
    x=generate(Path(a));y=generate(Path(b));self.assertEqual(x,y);self.assertEqual(len(x['files']),42)
-   for p,sha in x['files'].items():self.assertEqual(hashlib.sha256((ROOT/'models'/p).read_bytes()).hexdigest(),sha,p)
+   published=json.loads((ROOT/'models/creatures/human/appearance_manifest.json').read_text(encoding='utf-8'))
+   self.assertEqual(x['files'].keys(),published['files'].keys())
+   same_encoder=all(x['toolchain'][key]==published['toolchain'][key] for key in ('Pillow','Pillow_zlib'))
+   for p,sha in x['files'].items():
+    with self.subTest(path=p):
+     expected=ROOT/'models'/p
+     actual=Path(a)/p
+     self.assertEqual(hashlib.sha256(expected.read_bytes()).hexdigest(),published['files'][p])
+     self.assertEqual(hashlib.sha256(actual.read_bytes()).hexdigest(),sha)
+     self.assertEqual(actual.read_bytes(),(Path(b)/p).read_bytes())
+     if not p.endswith('.png') or same_encoder:
+      self.assertEqual(sha,published['files'][p])
+      continue
+     # Pillow versions can encode identical scanlines into different IDAT
+     # streams. Keep exact published hashes above and compare decoded assets.
+     with Image.open(expected) as original, Image.open(actual) as candidate:
+      for image in (original,candidate):
+       self.assertEqual((image.format,image.mode,image.n_frames),('PNG','RGBA',1))
+      self.assertEqual(original.size,candidate.size)
+      self.assertEqual(original.info,candidate.info)
+      self.assertEqual(original.tobytes(),candidate.tobytes())
  def test_all_180_geometry_atlas_pairs_have_painted_faces(self):
   pairs=0
   for body in BODIES:

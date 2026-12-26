@@ -1,0 +1,20 @@
+{
+  "schema": "modern-fp-tool-reference-fixture.v1",
+  "item": "wood_pickaxe",
+  "asset_root": "fixture-assets",
+  "asset_sha256": {
+    "model.gltf": "42bc6a4c244b996a24cf67990894d973d4d92eec55cdbdd193bb8252291c6243",
+    "model.bin": "f4fa851f46f87873ae54bbc07cda3979542f38abbb29942b0e8e725e32737eb8",
+    "textures/diffuse.png": "068f9912c8ad31898d7c06fb832072f047b8b45a3139f5deaeaca0da75ec832e"
+  },
+  "extent": [
+    1600,
+    900
+  ],
+  "expected_texel": [
+    192,
+    128,
+    64,
+    255
+  ]
+}

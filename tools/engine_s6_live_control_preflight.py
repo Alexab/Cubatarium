@@ -87,7 +87,7 @@ def zero_inputs(primary, ordinary):
         if digest((primary_build / name).read_bytes()) != expected:
             raise ValueError(f"archived launcher differs: {name}")
     if (digest(ordinary) != receipt["before_shader_sha256"] or
-            digest(zero_shader(ordinary)) != receipt["control_shader_sha256"] or
+            digest(zero_shader(ordinary, historical=True)) != receipt["control_shader_sha256"] or
             receipt["exact_shader_restore"] is not True):
         raise ValueError("the target GLSL cannot reproduce the historical native shader bytes")
     runs = {}

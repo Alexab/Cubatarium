@@ -6,13 +6,15 @@ import unittest
 from unittest.mock import patch
 
 import engine_modern_pending_material_reference as ref
+from prepare_render_references import portable_material_inputs
 
 
 class ModernPendingMaterialReferenceTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.source = ref.load_source()
-        eye, front = ref.archived_inspection_camera()
+        with portable_material_inputs():
+            cls.source = ref.load_source()
+            eye, front = ref.archived_inspection_camera()
         cls.eye, cls.front = tuple(map(ref.float32, eye)), tuple(map(ref.float32, front))
         cls.view = ref.fps_camera_view(cls.eye, cls.front)
         cls.naive_view, cls.projection = ref.camera_matrices(

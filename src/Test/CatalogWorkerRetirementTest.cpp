@@ -864,7 +864,12 @@ int main(int argc,char **argv)
     }catch(const std::exception &e){std::cerr<<e.what()<<std::endl;return 1;}
   }
   if(argc==3 && std::string(argv[1])=="--allocator-graph"){
-    const auto result=RunAllocatorOwnerGraphProbe();std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';std::cout<<result.dump()<<std::endl;
+    Json result;
+    try { result=RunAllocatorOwnerGraphProbe(); }
+    catch (const std::exception &error) {
+      result={{"schema","allocator-owner-graph.v1"},{"status","FAIL"},{"error",error.what()}};
+    }
+    std::ofstream out(argv[2]);out<<result.dump(2)<<'\n';std::cout<<result.dump()<<std::endl;
     return out&&result["status"]=="PASS"?0:1;
   }
   if(argc==3 && (std::string(argv[1])=="--control-refusal" || std::string(argv[1])=="--control-refusal-baseline")){

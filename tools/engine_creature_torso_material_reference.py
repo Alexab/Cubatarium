@@ -218,7 +218,7 @@ def qualify_outline(report, joint, camera):
             require(cell == torch and draw["block"] == 570, "actual break outline does not target the source fixture torch")
         same_vector(draw["low"], [c-OUTLINE_HALF for c in cell], "wrong selection line source AABB low")
         same_vector(draw["high"], [c+OUTLINE_HALF for c in cell], "wrong selection line source AABB high")
-        color = (0, 0, 0, 1) if breaks else (.2, .8, .2, 1)
+        color = (0, 0, 0, .6) if breaks else (.45, .8, .45, .6)
         same_vector(draw["submitted_color"], color, "wrong submitted selection line color")
         same_vector(draw["bound_color"], color, "wrong bound selection line color")
         mvp = product(camera, translate(*cell))

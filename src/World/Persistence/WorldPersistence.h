@@ -1,3 +1,4 @@
+#include <nlohmann/json_fwd.hpp>
 #include "Core/Memory/MemberCallbackStorage.h"
 #ifndef WORLDPERSISTENCE_H
 #define WORLDPERSISTENCE_H
@@ -176,7 +177,7 @@ public:
   const std::string &GetWorldFolderPath() const { return WorldFolderPath; }
   void SetWorldFolderPath(const std::string &path);
 
-  void LoadUsers(UWorld &world, const std::string &file_name);
+  void LoadUsers(UWorld &world, const std::string &file_name, const nlohmann::json *staged = nullptr);
   void SaveUsers(UWorld &world, const std::string &file_name);
   void LoadWorldData(UWorld &world, const std::string &file_name);
   void SaveWorldData(UWorld &world, const std::string &file_name);
@@ -206,6 +207,8 @@ public:
   void AbortAsyncChunkIo(UWorld &world);
   bool AbortAsyncChunkIoFor(UWorld &world, std::chrono::milliseconds timeout,
                            ChunkIoDrainIntent intent = ChunkIoDrainIntent::Ordinary);
+  /// Only for permanent replacement. Pending unloads still own their data until ACK.
+  [[nodiscard]] bool TryRetireTerrainWritesForWorldReplace(UWorld &world);
   void EnqueueTerrainColumnRelight(int world_x, int world_z,
                                    bool priority, int min_y,
                                    int max_y,
