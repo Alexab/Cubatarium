@@ -12,6 +12,7 @@
 #include <filesystem>
 #include <fstream>
 #include <nlohmann/json.hpp>
+#include <string_view>
 
 namespace cutum
 {
@@ -53,16 +54,21 @@ public:
     if (name.rfind("EngineSmoke_", 0) != 0 || name != expected.filename().string() ||
         std::filesystem::exists(output))
       throw std::runtime_error("menu cycles require a fresh isolated fixture");
-    // Continue the same session when a five-cycle series needs a plateau check.
-    if (const char *extend = std::getenv("CUBA_FLIGHT_QA_EXTEND_MENU_CYCLES");
-        extend && std::string(extend) == "1")
-      lastCycle += 3;
-    if (const char *value = std::getenv("CUBA_FLIGHT_QA_MENU_CYCLE_COUNT"); value && *value)
+    // Keep the registered QA switch's legacy 0/1 forms for five/eight
+    // visits. Only an explicit count=... selects a longer measurement.
+    if (const char *value = std::getenv("CUBA_FLIGHT_QA_EXTEND_MENU_CYCLES"))
     {
-      const auto end = value + std::char_traits<char>::length(value);
-      const auto parsed = std::from_chars(value, end, lastCycle);
-      if (parsed.ec != std::errc{} || parsed.ptr != end || lastCycle < 5 || lastCycle > 100)
-        throw std::runtime_error("expected 5 to 100 menu cycles after warmup");
+      const std::string_view setting(value);
+      constexpr std::string_view prefix("count=");
+      if (setting == "1")
+        lastCycle += 3;
+      else if (setting.substr(0, prefix.size()) == prefix)
+      {
+        const auto end = value + setting.size();
+        const auto parsed = std::from_chars(value + prefix.size(), end, lastCycle);
+        if (parsed.ec != std::errc{} || parsed.ptr != end || lastCycle < 5 || lastCycle > 100)
+          throw std::runtime_error("expected 5 to 100 menu cycles after warmup");
+      }
     }
     report.open(output);
     Emit({{"schema", "flight-menu-cycles.v1"}, {"phase", "begin"}, {"world", name},

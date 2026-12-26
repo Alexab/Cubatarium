@@ -673,7 +673,7 @@ class IsolatedFixtureTest(unittest.TestCase):
             destination = self.artifacts / str(requested)
 
             def inspect_launch(command, **kwargs):
-                self.assertEqual(kwargs["env"]["CUBA_FLIGHT_QA_MENU_CYCLE_COUNT"], "32")
+                self.assertEqual(kwargs["env"]["CUBA_FLIGHT_QA_EXTEND_MENU_CYCLES"], "count=32")
                 self.assertEqual(float(command[command.index("--process-timeout") + 1]), expected)
                 raise RuntimeError("controlled menu launch")
 

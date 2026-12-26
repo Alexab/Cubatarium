@@ -789,7 +789,7 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
             env["CUBA_FLIGHT_QA_MENU_CYCLES"] = str((artifacts / "menu-cycles.jsonl").resolve())
             env["CUBA_FLIGHT_QA_EXTEND_MENU_CYCLES"] = "1" if extend_menu_cycles else "0"
             if menu_cycle_count is not None:
-                env["CUBA_FLIGHT_QA_MENU_CYCLE_COUNT"] = str(menu_cycle_count)
+                env["CUBA_FLIGHT_QA_EXTEND_MENU_CYCLES"] = f"count={menu_cycle_count}"
             env["CUBA_FLIGHT_CAPTURE_INTERVAL_SEC"] = "3600"
             env["CUBA_FLIGHT_CAPTURE_DELAY_SEC"] = "3600"
             for name in list(env):
