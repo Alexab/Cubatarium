@@ -464,6 +464,11 @@ def run(world: str, artifacts: Path, *, fly_seconds: float = 300,
                         fixture_scene or world_actions or round_trip or route_frames or flight_timing or
                         probe_terrain_save_failure or probe_generation_shutdown or probe_column_record_writers):
         raise ValueError("menu cycles require isolated World_261 startup and normal shutdown")
+    if menu_cycles and process_timeout is None:
+        # Match FlightMenuCycles::VisitBudgetSeconds, plus the ordinary
+        # startup observation and shutdown. An explicit deadline still wins.
+        visits = 1 + (menu_cycle_count or (8 if extend_menu_cycles else 5))
+        process_timeout = 120.0 * visits + max(900.0, idle_seconds + fly_seconds + stop_seconds + 120.0)
     if route_fast and (not route_frames or walking or sprint):
         raise ValueError("fast flight requires a separate route observation without walk or sprint")
     if route_frames and (flight_timing or not normal_shutdown or startup_only or

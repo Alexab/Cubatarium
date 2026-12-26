@@ -70,6 +70,9 @@ public:
   }
 
   bool Done() const { return phase == Phase::Done; }
+  // The motor route and the final stationary observation have their own
+  // clocks. Budget the warmup and every menu visit before either starts.
+  double VisitBudgetSeconds() const { return 120.0 * (lastCycle + 1); }
 
   template<class Sample, class Probe>
   void Tick(double now, UApplication &app, UWorld &world, UDesktopPlatformWindow &window,

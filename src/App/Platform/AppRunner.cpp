@@ -2913,6 +2913,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
       if (!startup_observation || !normalShutdown || !options.StrictNoRelocation)
         throw std::runtime_error("menu cycles require isolated startup and normal shutdown");
       menuCycles.emplace(output, options.WorldName, isolated_world_folder);
+      safety_timeout += menuCycles->VisitBudgetSeconds();
     }
     const auto sampleMenuCycle = [&]()
     {
