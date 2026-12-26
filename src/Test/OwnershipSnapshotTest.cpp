@@ -28,7 +28,7 @@ int main()
                       {"human_appearance", {{"hair", "new"}}}};
     Json bodies = Json::array();
     if (drops)
-      bodies.push_back({{"item","sand"},{"id",1},{"instance",101},{"count",drops},
+      bodies.push_back({{"item","sand"},{"kind",0},{"id",1},{"instance",101},{"count",drops},
                         {"position",{0,1,2}},{"velocity",{0,0,0}},{"size",{1,1,1}}});
     WriteOwnershipJson(dir / "users.json", {{"player",inventory}});
     WriteOwnershipJson(dir / "creatures.json",
@@ -73,9 +73,21 @@ int main()
     rejects([&]{ RestoreOwnershipBundle(dir); }, "valid checksum with duplicate player");
     WriteOwnershipJson(dir / "ownership_snapshot.json", valid);
     auto conflict = valid["creatures"];
-    conflict["world_physical_v2"].push_back({{"item","stone"},{"id",3},{"instance",100},{"count",1},
+    conflict["world_physical_v2"].push_back({{"item","stone"},{"kind",0},{"id",3},{"instance",100},{"count",1},
                                                {"position",{1,2,3}},{"velocity",{0,0,0}},{"size",{1,1,1}}});
     rejects([&]{ CommitOwnershipBundle(dir, valid["users"], conflict); }, "two owners of one item");
+    auto noVersion = valid["users"];
+    noVersion["player"].erase("inventory_version");
+    rejects([&]{ CommitOwnershipBundle(dir, noVersion, valid["creatures"]); }, "modern slots in legacy inventory");
+    auto malformed = conflict;
+    malformed["world_physical_v2"][0]["instance"] = 102;
+    malformed["world_physical_v2"][0]["kind"] = 123;
+    rejects([&]{ CommitOwnershipBundle(dir, valid["users"], malformed); }, "physical kind coerced");
+    auto alone = dir / "missing-user";
+    std::filesystem::create_directory(alone);
+    WriteOwnershipJson(alone / "world_data.json", {{"world_name","established"}});
+    WriteOwnershipJson(alone / "creatures.json", valid["creatures"]);
+    rejects([&]{ ReadOwnershipPlan(alone); }, "missing users in an established world");
     auto legacy = dir / "legacy";
     std::filesystem::create_directory(legacy);
     auto broken = valid["creatures"];

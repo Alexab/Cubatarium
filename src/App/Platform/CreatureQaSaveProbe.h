@@ -4,16 +4,46 @@
 #include "Creatures/Stats/CreatureStatsJson.h"
 #include "Creatures/Visual/CreatureVisualBackendSelect.h"
 #include "Game/ModePolicy.h"
+#include "Game/Survival/SurvivalSystems.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Test/Native/CreatureQaResourceCacheProbe.h"
 #include "World/Core/World.h"
 #include "World/Environment/WorldEnvironment.h"
+#include "World/Items/WorldItemSystem.h"
+#include <utility>
 
 namespace cutum
 {
 namespace creature_save_qa
 {
 using Json = nlohmann::json;
+// LoadCreatures clears process-wide systems even for an isolated environment.
+// Swap out the entire state (including sleeping items and timers) for the
+// synchronous probe, restoring the live world on every exit, including throws.
+template <class System>
+class ScopedProbeSystem
+{
+  System &Live;
+  System Original;
+
+public:
+  explicit ScopedProbeSystem(System &live)
+      : Live(live), Original(std::exchange(live, System{}))
+  {
+  }
+  ~ScopedProbeSystem() { Live = std::move(Original); }
+  ScopedProbeSystem(const ScopedProbeSystem &) = delete;
+  ScopedProbeSystem &operator=(const ScopedProbeSystem &) = delete;
+};
+
+inline Json SharedSystemsState()
+{
+  Json state = Json::object();
+  UWorldItemSystem::Instance().Serialize(state);
+  USurvivalSystems::Instance().Serialize(state);
+  return state;
+}
+
 inline Json State(const UCreature &c)
 {
   Json out = {
@@ -107,6 +137,7 @@ inline void ExportCreatureQaSaveProbe(UCore &core, UWorld &world,
   std::filesystem::create_directories(folder);
   const auto *controlled = world.GetControlledCreature();
   const Json controlledBefore = controlled ? State(*controlled) : Json();
+  const Json systemsBefore = SharedSystemsState();
   Json worldBefore = Json::object();
   world.ForEachCreature([&](const UCreature &c)
                         { worldBefore[std::to_string(c.GetId())] = State(c); });
@@ -138,6 +169,8 @@ inline void ExportCreatureQaSaveProbe(UCore &core, UWorld &world,
   bool passed = true;
   for (const bool legacy : {true, false})
   {
+    ScopedProbeSystem itemScope(UWorldItemSystem::Instance());
+    ScopedProbeSystem survivalScope(USurvivalSystems::Instance());
     const std::string prefix = legacy ? "legacy" : "v2";
     UWorldEnvironment first(world), second(world);
     for (auto *env : {&first, &second})
@@ -299,9 +332,12 @@ inline void ExportCreatureQaSaveProbe(UCore &core, UWorld &world,
   world.ForEachCreature([&](const UCreature &c)
                         { worldAfter[std::to_string(c.GetId())] = State(c); });
   report["world_actors_unchanged"] = worldBefore == worldAfter;
+  report["world_systems_unchanged"] = systemsBefore == SharedSystemsState();
+  report["world_physical_count"] = systemsBefore.at("world_physical_v2").size();
   report["world_actor_count"] = worldBefore.size();
   report["passed"] = passed &&
                      report["controlled_actor_unchanged"].get<bool>() &&
+                     report["world_systems_unchanged"].get<bool>() &&
                      report["world_actors_unchanged"].get<bool>();
   Write(folder / "manifest.json", report);
   if (!report["passed"].get<bool>())

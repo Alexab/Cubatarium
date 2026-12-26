@@ -1,3 +1,5 @@
+#include <climits>
+#include <stdexcept>
 #include "Audio/ItemAudio.h"
 #include "World/Items/WorldItemSystem.h"
 #include "App/Platform/Log.h"
@@ -141,7 +143,12 @@ int UWorldItemSystem::Add(WorldItem item)
 {
   if (!item.creatureId && !item.stack.empty)
     item.stack.instanceId = InventoryInstanceIdentity(item.stack.instanceId);
-  item.id = NextId++;
+  if (item.id < 0 || item.id == INT_MAX || (!item.id && NextId == INT_MAX))
+    throw std::overflow_error("Physical body identifier exhausted");
+  if (!item.id)
+    item.id = NextId++;
+  else
+    NextId = std::max(NextId, item.id + 1);
   DormantDirty = true;
   int id = item.id;
   if (item.carrierId && !Ticking && Items.size() >= 512)
@@ -640,6 +647,8 @@ bool UWorldItemSystem::Grab(UWorld &world, UCreature &actor,
   {
     auto rest = *nearest;
     rest.stack.count--;
+    if (NextId == INT_MAX)
+      return false;
     rest.id = NextId++;
     if (Pending.size() < 512)
       Pending.push_back(rest);
@@ -1212,7 +1221,7 @@ void UWorldItemSystem::Step(UWorld &world, float dt)
         if (!accepted.remainder)
           i.id = 0;
         else
-          i.stack.instanceId = 0;
+          i.stack.instanceId = InventoryInstanceIdentity(0);
       }
     }
   }
@@ -1289,7 +1298,7 @@ void UWorldItemSystem::Tick(UWorld &world, float dt)
         UAudioApi::Post(pickup);
         it->stack.count = accepted.remainder;
         if (accepted.remainder)
-          it->stack.instanceId = 0;
+          it->stack.instanceId = InventoryInstanceIdentity(0);
       }
       if (!it->stack.count)
       {
@@ -1633,6 +1642,10 @@ void UWorldItemSystem::Deserialize(const nlohmann::json &root)
         continue;
       }
       WorldItem i;
+      // Preserve body identity as well as the stack's instance identity.
+      // Legacy rows without a body ID still receive a fresh one.
+      if (root.contains("world_physical_v2") && j.contains("id"))
+        i.id = j.at("id").get<int>();
       i.stack.Id = j.value("item", "");
       i.stack.kind = InventoryEntryKind(std::clamp(j.value("kind", 4), 0, 4));
       i.stack.empty = i.stack.Id.empty();

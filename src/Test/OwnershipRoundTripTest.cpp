@@ -6,6 +6,7 @@
 #include "World/Persistence/OwnershipSnapshot.h"
 #include "Test/CreatureLifeCycleFixture.h"
 #include <iostream>
+#include "World/Items/WorldItemSystem.h"
 
 using namespace cutum;
 using Json = nlohmann::json;
@@ -28,6 +29,19 @@ void TestWorldRoundTrip(const fs::path &root)
     world->SetCreatureDefinitionStorage(defs);
     return world;
   };
+  auto &physics = UWorldItemSystem::Instance();
+  const Json body = {{"id",16},{"kind",0},{"instance",4001},{"count",2},{"item","sand"},
+                     {"position",{1,2,3}},{"velocity",{0,0,0}},{"size",{1,1,1}}};
+  Json stored = {{"world_physical_v2",Json::array({body})}};
+  for (int pass = 0; pass < 2; ++pass)
+  {
+    physics.Deserialize(stored);
+    physics.Serialize(stored);
+    const auto &saved = stored.at("world_physical_v2").at(0);
+    Require(saved.at("id") == 16 && saved.at("instance") == 4001 && saved.at("count") == 2,
+            "body ID or stack payload changed");
+  }
+  physics.Clear();
   const auto original = Json::array({
       {{"id", 2}, {"type","wolf"}}, {{"id", 4294967298ULL}, {"type","sheep"}},
       {{"id", 5}, {"type","wolf"}}});
@@ -55,7 +69,7 @@ void TestWorldRoundTrip(const fs::path &root)
               "ownership bundle truncated");
     }
   }
-  for (const Json &id : Json::array({nullptr, 2, 0, -4, 2.5, "12", UINT64_MAX}))
+  for (const Json &id : Json::array({nullptr, 2, 0, -4, 2.5, "12", UINT64_MAX - 1, UINT64_MAX}))
   {
     auto rows = original;
     rows[1]["id"] = id;

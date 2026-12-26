@@ -4,6 +4,7 @@
 #include <climits>
 #include <string_view>
 #include <stdexcept>
+#include <system_error>
 #include <string>
 #include <unordered_set>
 
@@ -14,7 +15,8 @@ using Json = nlohmann::json;
 inline void Check(bool valid, const char *reason)
 {
   if (!valid)
-    throw std::runtime_error(std::string("Ownership recovery required: ") + reason);
+    throw std::system_error(std::make_error_code(std::errc::invalid_argument),
+                            std::string("Ownership recovery required: ") + reason);
 }
 
 // Never let json::value infer a narrower integer from a default or convert a float.
@@ -28,7 +30,7 @@ inline uint64_t Number(const Json &v, bool allowZero = false)
 {
   Check(Unsigned(v), "invalid integer identifier");
   const auto id = v.get<uint64_t>();
-  Check((allowZero || id != 0) && id < UINT64_MAX, "zero or exhausted identifier");
+  Check((allowZero || id != 0) && id < UINT64_MAX - 1, "zero or exhausted identifier");
   return id;
 }
 
@@ -51,14 +53,26 @@ inline void CheckStack(const Json &slot, bool physical, bool modern,
     return;
   Check(slot.contains(key) && slot.at(key).is_string() &&
         !slot.at(key).get_ref<const std::string &>().empty(), "missing item type");
-  const bool catalog = !physical && slot.value("form", "") == "catalog";
+  if (modern)
+  {
+    const auto &kind = slot.at("kind");
+    if (physical)
+      Check(Unsigned(kind) && (kind == 0 || kind == 4), "invalid physical item kind");
+    else
+    {
+      Check(kind == "block" || kind == "object" || kind == "item" ||
+            kind == "skin" || kind == "creature", "invalid item kind");
+      Check(slot.at("form") == "finite" || slot.at("form") == "catalog",
+            "invalid stack form");
+    }
+  }
   if (modern || slot.contains("count"))
     Check(Number(slot.at("count")) <= INT_MAX, "invalid item count");
   const auto instanceKey = physical ? "instance" : "instance_id";
   if (modern || slot.contains(instanceKey))
   {
-    const auto id = Number(slot.at(instanceKey), catalog || !modern);
-    if (id && !catalog)
+    const auto id = Number(slot.at(instanceKey), !modern);
+    if (id)
       Check(instances.insert(id).second, "item instance has multiple owners");
   }
   const auto units = physical ? "units" : "contents_units";
@@ -72,9 +86,39 @@ inline void CheckInventory(const Json &owner, std::unordered_set<uint64_t> &inst
       Number(owner.at("inventory_version"), true) : 0;
   Check(version <= 4, "unsupported inventory version");
   const bool modern = version == 4;
+  if (version < 3)
+  {
+    for (const char *name : {"owned_slots","creative_slots","inventory_recovery",
+                             "creative_recovery","creative_armor","creative_offhand"})
+      Check(!owner.contains(name), "modern inventory without its version");
+    if (owner.contains("storage"))
+    {
+      const auto &storage = owner.at("storage");
+      Check(storage.is_object(), "invalid legacy storage");
+      for (auto it = storage.begin(); it != storage.end(); ++it)
+        Check(!it.key().empty() && ((it.value() == -1 && it.value().is_number_integer()) ||
+               (Unsigned(it.value()) && it.value().get<uint64_t>() <= INT_MAX)),
+              "invalid legacy quantity");
+    }
+    if (owner.contains("hotbars"))
+    {
+      const auto &bars = owner.at("hotbars");
+      Check(bars.is_array(), "invalid legacy hotbars");
+      for (const auto &bar : bars)
+      {
+        Check(bar.is_array(), "invalid legacy hotbar");
+        for (const auto &slot : bar)
+          Check(slot.is_object() && (!slot.contains("count") ||
+                 (slot.at("count").is_number_integer() && (slot.at("count") == -1 ||
+                   (Unsigned(slot.at("count")) && slot.at("count").get<uint64_t>() <= INT_MAX)))),
+                "invalid legacy slot");
+      }
+    }
+  }
+  if (owner.contains("next_instance_id") || modern)
+    (void)Number(owner.at("next_instance_id"));
   if (modern)
   {
-    (void)Number(owner.at("next_instance_id"));
     Check(Number(owner.at("active_bar"), true) < 4 &&
           Number(owner.at("active_slot"), true) < 10, "invalid active slot");
   }
@@ -108,6 +152,7 @@ inline bool Validate(Json &creatures, const Json &users, bool checkLinks = true)
   if (creatures.contains("format_version"))
     Check(Number(creatures.at("format_version"), true) <= 2, "unsupported creature version");
   std::unordered_set<uint64_t> entities, instances, bodies, carried, carriers;
+  Check(users.size() <= 1, "multiple users cannot share the controlled player");
   for (const auto &user : users)
   {
     Check(user.is_object(), "invalid player record");
@@ -129,7 +174,7 @@ inline bool Validate(Json &creatures, const Json &users, bool checkLinks = true)
           "missing creature type");
     CheckInventory(row, instances);
     const auto group = row.find("group_id");
-    if (group != row.end() && (!Unsigned(*group) || group->get<uint64_t>() == UINT64_MAX))
+    if (group != row.end() && (!Unsigned(*group) || group->get<uint64_t>() >= UINT64_MAX - 1))
     {
       row.erase("group_id");
       row.erase("group_order");
@@ -137,6 +182,8 @@ inline bool Validate(Json &creatures, const Json &users, bool checkLinks = true)
     }
   }
   const bool modern = creatures.contains("world_physical_v2");
+  Check(!creatures.contains("physical_recovery") || modern || creatures.contains("world_physical_v1"),
+        "physical recovery without its inventory");
   Check(!modern || !creatures.contains("world_physical_v1"), "ambiguous physical inventory");
   for (const auto *key : {"world_physical_v2","world_physical_v1","physical_recovery"})
   {
@@ -148,7 +195,10 @@ inline bool Validate(Json &creatures, const Json &users, bool checkLinks = true)
     {
       CheckStack(row, true, modern, instances);
       if (modern || row.contains("id"))
-        Check(bodies.insert(Number(row.at("id"))).second, "duplicate physical body");
+      {
+        const auto id = Number(row.at("id"));
+        Check(id < INT_MAX - 1 && bodies.insert(id).second, "invalid or duplicate physical body");
+      }
       for (const char *field : {"carrier","creature"})
         if (row.contains(field))
         {

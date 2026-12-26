@@ -48,3 +48,20 @@ against the installed bin, check in-game frames and screenshots, then reload
 the saved world. For hills seed 12347 use --cruise-eye-y 135 --level-forward
 --pitch -20. The default autopilot can position the camera inside a slope.
 Back up existing installations and saves before any upgrade.
+
+## Isolated portable installation check
+
+Use a clean Release checkout with a verified build record. Build the ZIP once,
+then transfer the same file and the independently recorded archive SHA-256 to
+each test machine with the matching checkout and Release runtime.
+
+```powershell
+python -B packaging/windows/installer/check_portable.py --prepare build/package15.zip
+python -B packaging/windows/installer/check_portable.py --install build/package15.zip --sha256 $archiveSha256 --directory build/install15
+```
+
+The check requires new paths. It inventories the installed files against Git,
+the pinned sounds, stock configuration and executable hash, then verifies
+write access. It never writes registry keys or launches the game. Actual
+Installer registration, shortcuts, upgrades and removal still require a
+separate test in a disposable Windows environment.

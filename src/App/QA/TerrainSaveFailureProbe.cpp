@@ -243,7 +243,21 @@ void RunTerrainSaveFailureProbe(UCore &core)
     allocator_probe("allocator_returned_controls", [] { return RunAllocatorReturnedControlsProbe(); });
     report.update(RunStreamingSchedulerReinitProbe(root / "generation-replacement"));
     report["async_io_storage"] = RunAsyncIoStorageProbe(root / "async-io-storage");
-    RunTerrainProbePhase([&] {
+    // Each of these fixtures creates its own world. Keep the failing
+    // assertion and the final FAIL verdict, then exercise the other fixtures.
+    const auto runIndependent = [&](int line, auto phase)
+    {
+      try { RunTerrainProbePhase(phase); }
+      catch (const std::exception &error)
+      {
+        diagnostics_ok = false;
+        report["phase_failures"].push_back({{"line",line},{"error",error.what()}});
+        if (!report.contains("error"))
+          report["error"] = error.what();
+        std::ofstream(root/"report.json") << report.dump(2) << '\n';
+      }
+    };
+    runIndependent(__LINE__, [&] {
       using namespace std::chrono_literals;
       auto owner = std::make_unique<UWorld>(nullptr, nullptr);
       auto &world = *owner;
@@ -572,7 +586,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
           {"cached_folders", storage.InspectDiskIndexStorage().folders},
           {"final_warmups", io.GetOutstandingIndexWarmupCount()}};
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       struct RestoreFramePolicy
       {
         int unload_mode = URuntimeTuning::Get().UnloadAmortizeMode;
@@ -671,7 +685,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
           {"physical_veto", true}, {"later_column_saved", true}, {"cold_resumption", true},
           {"old_record_retired", true}, {"recovered_edit_on_disk", true}};
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       auto cases = Json::array();
       auto extents = Json::array();
       for (const auto generator : {ProceduralGenerator::Flat, ProceduralGenerator::Heightmap,
@@ -763,7 +777,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
       report["synchronous_generation_residency"] = {{"status", "PASS"}, {"cases", cases}};
       report["generation_write_extents"] = {{"status", "PASS"}, {"cases", extents}};
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       const auto folder = root / "cooperative-terrain";
       const auto directory = folder / "chunks";
       fs::create_directories(directory);
@@ -926,7 +940,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
           {"scan_cancelled_cursor_released", true}, {"candidate_paths_released", true},
           {"scope", "Physical terrain writes with the isolated direct mesh observer detached"}, {"cases", cases}};
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       UObjectLibrary objects;
       auto owner = std::make_unique<UWorld>(nullptr, nullptr);
       auto &world = *owner;
@@ -982,12 +996,35 @@ void RunTerrainSaveFailureProbe(UCore &core)
                   world.ModifiedChunks.size() == dirty_before_refusal && world.BlockWorld.IsAir(anchor),
               "a full streaming domain refuses cold edits before world or dirty-state mutation");
       const auto resident_fluid = anchor + glm::ivec3(2, 0, 2);
-      require(world.AddObject("stone", glm::vec3(edit_above)) && world.ReplaceBlockAt(edit_above, "grass") &&
-                  world.PlaceObject("local_edit", anchor + glm::ivec3(3, 0, 3)) &&
+      const auto ground = UChunkManager::WorldToChunk(anchor);
+      require(!world.BlockWorld.AdmitsTerrainColumnWrite(ground) &&
+                  !world.AddObject("water", glm::vec3(resident_fluid)) &&
+                  world.BlockWorld.IsAir(resident_fluid) && world.ModifiedChunks.size() == dirty_before_refusal &&
+                  chunks.GetResidentTerrainColumnCount() == limit,
+              "an isolated resident fragment cannot receive fluid, even in an allocated slice");
+      // A resident chunk alone is not a complete terrain column. Supply the
+      // physical base for every XZ cell, keeping the upper slice absent.
+      for (int dx = 0; dx < CHUNK_SIZE; ++dx)
+        for (int dz = 0; dz < CHUNK_SIZE; ++dz)
+          world.BlockWorld.SetBlock({ground.x * CHUNK_SIZE + dx, 0, ground.z * CHUNK_SIZE + dz}, 8);
+      streamer.InvalidateTerrainSliceEvidence(ground);
+      require(!chunks.HasChunk(UChunkManager::WorldToChunk(edit_above)) &&
+                  chunks.GetResidentTerrainColumnCount() == limit,
+              "completing the resident base preserves capacity and the missing upper slice");
+      require(world.AddObject("stone", glm::vec3(edit_above)) &&
+                  world.BlockWorld.GetBlock(edit_above) == 8,
+              "resident solid placement admits a new vertical slice at capacity");
+      require(world.ReplaceBlockAt(edit_above, "grass") && world.BlockWorld.GetBlock(edit_above) == 9,
+              "resident replacement advances at capacity");
+      const auto local_edit = anchor + glm::ivec3(3, 0, 3);
+      require(world.PlaceObject("local_edit", local_edit) && world.BlockWorld.GetBlock(local_edit) == 8 &&
+                  world.BlockWorld.GetBlock(local_edit + glm::ivec3(0, 1, 0)) == 9,
+              "resident prefab commits both voxels at capacity");
+      require(world.BlockWorld.AdmitsTerrainColumnWrite(ground) &&
                   world.AddObject("water", glm::vec3(resident_fluid)) &&
                   world.BlockWorld.GetBlock(edit_above) == 9 && world.BlockWorld.GetBlock(resident_fluid) == 10 &&
                   chunks.GetResidentTerrainColumnCount() == limit,
-              "resident solid, liquid and prefab edits advance at capacity, including a new vertical slice");
+              "resident liquid placement requires a complete column and preserves the new slice at capacity");
 
       chunks.RemoveChunk({100, 0, 0});
       require(!world.AddObject("water", glm::vec3(cold_fluid)) &&
@@ -1017,11 +1054,12 @@ void RunTerrainSaveFailureProbe(UCore &core)
               "returning to streaming preserves existing data and blocks new edit columns above capacity");
       world.ObjectLibrary = nullptr;
       report["direct_edit_residency"] = {{"status", "PASS"}, {"terrain_limit", limit},
+          {"resident_fragment_fluid_refused", true}, {"resident_base_cells", CHUNK_SIZE * CHUNK_SIZE},
           {"resident_paths_at_capacity", true}, {"new_solid_columns", 1}, {"new_replacement_columns", 1},
           {"new_prefab_columns", 2}, {"prefab_required_voxels", 4}, {"prefab_writes_on_refusal", 0},
           {"unstreamed_columns", limit + 1}, {"over_limit_cold_refused", true}};
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       auto owner = std::make_unique<UWorld>(nullptr, nullptr);
       auto &world = *owner;
       auto definitions = std::make_shared<UBlockDefinitionStorage>();
@@ -1202,7 +1240,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
           {"paused_coalesced", retained_once}, {"fresh_completed", fresh_completed},
           {"world_retired", world_retired}};
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       struct RestoreDeadline
       {
         UFrameDeadline saved = UFrameDeadline::Get();
@@ -1369,7 +1407,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
       require(light_before_unload && light_held_at_veto && light_retired_at_unload,
               "deferred relight follows the loaded column through save veto and unload");
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       struct RestoreDeadline
       {
         UFrameDeadline saved = UFrameDeadline::Get();
@@ -1846,7 +1884,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
                   exact_successor.min_world_y == -48 && exact_successor.max_world_y == 31 && displaced_installed,
               "relight FIFO bounds both lanes, serves exact visible work and retains signed displaced work");
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       UWorld world(nullptr, nullptr);
       auto definitions = std::make_shared<UBlockDefinitionStorage>();
       BlockDefinition stone;
@@ -1916,7 +1954,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
                   peak_visits == 32 && retained_owners && released_owner && replaced,
               "full-profile light ranges keep exact section counts and retire with their terrain owners");
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       UWorld world(nullptr, nullptr);
       auto definitions = std::make_shared<UBlockDefinitionStorage>();
       BlockDefinition stone;
@@ -2006,7 +2044,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
       report["column_light_reconciliation"] = WorldOwnedStorageProbe::ColumnLightReconciliation();
       report["held_section_publication"] = WorldOwnedStorageProbe::HeldSectionPublication();
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       struct RestoreDeadline
       {
         UFrameDeadline saved = UFrameDeadline::Get();
@@ -2097,7 +2135,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
           {"placed", placed}, {"immediate_cross_column_levels", prefab_light}};
       require(placed && prefab_light, "real bulk edit settles both signed slices before returning");
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       struct RestoreDeadline
       {
         UFrameDeadline saved = UFrameDeadline::Get();
@@ -2141,6 +2179,14 @@ void RunTerrainSaveFailureProbe(UCore &core)
       flags.EnableMaterialRules = true;
       world.SetPhysicsFeatureFlags(flags);
       constexpr int water_sources = 16;
+      // Light sampling sees open sky outside these two columns, but that
+      // does not by itself admit a fluid write inside a terrain fragment.
+      for (int x = -CHUNK_SIZE; x < CHUNK_SIZE; ++x)
+        for (int z = 0; z < CHUNK_SIZE; ++z)
+          terrain.SetBlock({x, profile.MinY, z}, 8);
+      require(terrain.AdmitsTerrainColumnWrite({-1, -3, 0}) &&
+                  terrain.AdmitsTerrainColumnWrite({0, -3, 0}),
+              "both signed receiving columns are complete before the relight tick");
       const glm::ivec3 contact(-1, -33, 14), wet_neighbor(0, -33, 14);
       terrain.SetBlock(contact, 10);
       terrain.SetBlock(wet_neighbor, 9);
@@ -2249,7 +2295,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
                   mesh_updated && save_owner && cold_fluid,
               "a real fluid level change preserves light and updates mesh and saved bytes");
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       struct RestoreDeadline
       {
         UFrameDeadline saved = UFrameDeadline::Get();
@@ -2502,7 +2548,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
       require(ordered && peak_retry_depth == 3 && retry.GetStats().Dropped == 6 && retry.Size() == 0,
               "fluid retry preserves the unserved suffix when its queue refills");
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       struct RestoreDeadline
       {
         UFrameDeadline saved = UFrameDeadline::Get();
@@ -2767,7 +2813,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
       }
       require(all_passed, "fluid section scans retain, retire and fairly share actual streaming work");
     });
-    RunTerrainProbePhase([&] {
+    runIndependent(__LINE__, [&] {
       auto owner = std::make_unique<UWorld>(nullptr, nullptr);
       auto &world = *owner;
       auto definitions = std::make_shared<UBlockDefinitionStorage>();
@@ -4486,6 +4532,14 @@ void RunTerrainSaveFailureProbe(UCore &core)
         arrival.BlockWorld.SetFluidDefinitions(definitions.get());
         arrival.SetRenderSettings(settings);
         arrival.BlockWorld.SetBlock({8,-40,8},9); arrival.BlockWorld.SetBlock({8,24,8},9);
+        // A sparse pair of generation events can name distant bands, but
+        // their receiving column must have a real base and no unloaded gaps.
+        for(int x=0;x<CHUNK_SIZE;++x) for(int z=0;z<CHUNK_SIZE;++z)
+          arrival.BlockWorld.SetBlock({x,-48,z},8);
+        MaterializeTerrainColumnAirSlices(arrival.BlockWorld,{0,0,0},31,-48);
+        require(arrival.BlockWorld.AdmitsTerrainColumnWrite({0,-3,0}) &&
+                    arrival.BlockWorld.AdmitsTerrainColumnWrite({0,1,0}),
+                "both signed event bands have writable fluid receivers");
         arrival.BlockWorld.SetFluidState({8,-40,8},FluidCellState::Flowing(3).WithKind(FluidKind::Water));
         arrival.BlockWorld.SetFluidState({8,24,8},FluidCellState::Flowing(3).WithKind(FluidKind::Water));
         PhysicsFeatureFlags seed_flags;

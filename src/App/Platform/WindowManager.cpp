@@ -2278,7 +2278,7 @@ void UWindowManager::TickBudgetedAutosave(std::chrono::steady_clock::time_point 
       Application && (Application->GetState() == AppState::InGame ||
                       (Application->GetState() == AppState::MainMenu &&
                        Application->HasWorldSession()));
-  if (!World || !Core || !saves_here)
+  if (!World || !Core || !saves_here || !World->CanWriteOwnership())
   {
     if (Application && (AutosaveInProgress || AutosaveRequested))
     {

@@ -15980,6 +15980,7 @@ void UWorld::SaveSessionSnapshotMetadataOnly(
   {
     return;
   }
+  (void)LoadOwnershipBundle(world_folder_path);
   std::filesystem::create_directories(world_folder_path);
   std::filesystem::create_directories(world_folder_path + "/chunks");
   SetWorldFolderPath(world_folder_path);
@@ -16023,6 +16024,7 @@ void UWorld::SaveSessionSnapshot(const std::string &world_folder_path,
     throw std::runtime_error(
         "Pending terrain I/O must finish before saving a session snapshot");
   RefreshBlockRegistry();
+  (void)LoadOwnershipBundle(world_folder_path);
   std::filesystem::create_directories(world_folder_path);
   std::filesystem::create_directories(world_folder_path + "/chunks");
   SetWorldFolderPath(world_folder_path);
@@ -16126,7 +16128,16 @@ bool UWorld::TickCooperativeLoad(IUProgressSink &sink, int chunkBudget)
   {
     return true;
   }
-  return CoopSession->Tick(*this, sink, chunkBudget);
+  try
+  {
+    return CoopSession->Tick(*this, sink, chunkBudget);
+  }
+  catch (...)
+  {
+    // The entity phase can succeed before a later terrain or metadata failure.
+    OwnershipWriteBlocked = true;
+    throw;
+  }
 }
 
 bool UWorld::ForceCapEnterGameLoad(IUProgressSink &sink)

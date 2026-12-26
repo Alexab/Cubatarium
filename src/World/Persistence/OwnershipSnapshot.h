@@ -101,6 +101,9 @@ inline nlohmann::json LoadOwnershipBundle(const std::filesystem::path &folder)
     try
     {
       auto j = ReadOwnershipJson(path);
+      if (j.is_object() && j.contains("version"))
+        ownership::Check(ownership::Unsigned(j.at("version")) && j.at("version") == 1,
+                         "unsupported snapshot version");
       if (OwnershipEnvelopeIntact(j) &&
           (best.is_null() || j.at("generation").get<uint64_t>() >
                                  best.at("generation").get<uint64_t>()))
@@ -109,15 +112,11 @@ inline nlohmann::json LoadOwnershipBundle(const std::filesystem::path &folder)
     catch (const nlohmann::json::exception &)
     {
     }
-    catch (const std::runtime_error &)
-    {
-    }
   }
-  if (found && best.is_null())
-    throw std::runtime_error(
-        "Both ownership snapshot generations are invalid; recovery required");
-  if (!best.is_null() && !ValidOwnershipBundle(best))
-    throw std::runtime_error("Ownership conflict in latest complete snapshot. Original files preserved.");
+  ownership::Check(!found || !best.is_null(),
+                   "Both ownership snapshot generations are invalid; recovery required");
+  ownership::Check(best.is_null() || ValidOwnershipBundle(best),
+                   "Ownership conflict in latest complete snapshot. Original files preserved.");
   return best;
 }
 inline void CommitOwnershipBundle(const std::filesystem::path &folder,
@@ -248,8 +247,17 @@ inline OwnershipReadPlan ReadOwnershipPlan(const std::filesystem::path &folder)
   auto creatures = read("creatures.json");
   if (selected.is_null())
   {
+    if (std::filesystem::exists(folder / "world_data.json"))
+      ownership::Check(std::filesystem::exists(folder / "users.json") &&
+                       std::filesystem::exists(folder / "creatures.json"),
+                       "missing member of an established world");
     if (users.is_null())
+    {
+      ownership::Check(!std::filesystem::exists(folder / "users.json") ||
+                       (creatures.is_object() && creatures.contains("creatures") &&
+                        creatures.at("creatures").empty()), "null ownership map");
       users = Json::object();
+    }
     if (creatures.is_null())
     {
       ownership::Check(!std::filesystem::exists(folder / "creatures.json"), "empty creature save");

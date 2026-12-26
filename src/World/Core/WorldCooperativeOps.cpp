@@ -1241,6 +1241,9 @@ CooperativeTerrainBounds UWorldCooperativeSession::GetTerrainColumnBounds(
 
 void UWorldCooperativeSession::ScanSaveChunkCoords(UWorld &world)
 {
+  // Reject an already broken generation before publishing terrain or its marker.
+  // CommitOwnershipBundle checks again against changes during the save.
+  (void)LoadOwnershipBundle(FolderPath);
   Save.SaveChunkCoords.clear();
   Save.WrittenColumns.clear();
   Save.MinY = world.ProceduralTemplate.MinHeight;
@@ -2212,9 +2215,8 @@ try
   }
   case Phase::SaveMetadataMarker:
   {
-    // UX U2/S7: the old single SaveMetadata tick wrote five files in one
-    // go (10-100s ms+ with inventories) - one file per tick now, each with
-    // an indeterminate marquee report.
+    // Separate filesystem phases, except for the two halves of ownership.
+    // They must observe the same game tick, including during autosave.
     CubatariumLogInfo("Save", "save_metadata begin");
     if (!world.GetChunkStorage().WriteStorageMarker(FolderPath,
                                                    &SaveFailureCode))
@@ -2229,14 +2231,15 @@ try
   }
   case Phase::SaveMetadataUsers:
   {
+    // A pickup between these calls would be absent from both snapshots.
     world.SaveUsers(FolderPath + "/users.pending.json");
+    world.SaveCreatures(FolderPath + "/creatures.pending.json");
     CurrentPhase = Phase::SaveMetadataCreatures;
     Report(sink, "save_metadata", -1.f, "Saving world metadata...");
     break;
   }
   case Phase::SaveMetadataCreatures:
   {
-    world.SaveCreatures(FolderPath + "/creatures.pending.json");
     PublishOwnershipSave(FolderPath);
     CurrentPhase = Phase::SaveMetadataWorldData;
     Report(sink, "save_metadata", -1.f, "Saving world metadata...");
@@ -2354,6 +2357,14 @@ catch (const std::bad_alloc &error)
     return false;
   if(Kind!=WorldCoopKind::Save)throw;
   SaveFailureCode = std::make_error_code(std::errc::io_error);
+  FailSave(world, sink, error.what());
+  return true;
+}
+catch (const nlohmann::json::exception &error)
+{
+  if (Kind != WorldCoopKind::Save)
+    throw;
+  SaveFailureCode = std::make_error_code(std::errc::invalid_argument);
   FailSave(world, sink, error.what());
   return true;
 }
@@ -3133,6 +3144,7 @@ void UWorldCooperativeSession::HandlePhaseMeshWarmup(UWorld &world,
   }
   const size_t dirty_before = world.MeshService->GetDirtyCount();
   MeshRebuildTickStats tick_stats;
+  bool light_capacity_refused = false;
   // UX U2/S11: the create path forces sync meshing (8 passes x up to
   // budget*4 chunks); a wall cap keeps each frame bounded on heavy chunks.
   const auto mesh_tick_start = std::chrono::steady_clock::now();
@@ -3166,6 +3178,9 @@ void UWorldCooperativeSession::HandlePhaseMeshWarmup(UWorld &world,
     {
       world.MeshService->DrainAsyncMeshResults(
           world.BlockWorld, *world.BlockRegistry, mesh_budget.MaxMeshDrain);
+      // The next pass resets per-pass statistics.
+      light_capacity_refused |=
+          world.MeshService->GetLastMeshSnapshotDeferStats().GeometryLightCapacityRefused;
     }
     if (!world.MeshService->HasPendingDirty() &&
         !world.MeshService->HasPendingAsyncMeshWork())
@@ -3248,15 +3263,24 @@ void UWorldCooperativeSession::HandlePhaseMeshWarmup(UWorld &world,
       tick_stats.Scheduled == 0 && tick_stats.Completed == 0 &&
       (world.MeshService->GetLastMeshSnapshotDeferStats().MissingNeighborFaces > 0 ||
        world.MeshService->GetCache().GetGeometryAwaitingLightCount() > 0);
-  const bool needs_streaming = !mesh_done && world.MeshService->GetAsyncInFlightCount() == 0 &&
-                               (stalled_create || stalled_load);
+  // A full waiting queue returns further builds to Dirty. Those retries
+  // keep workers busy even though this phase cannot supply the missing
+  // fields. Preserve the running jobs, retries and owners across the same
+  // handoff to PrepareView as an idle stall. Visibility is still gated.
+  const bool needs_light_input = Kind == WorldCoopKind::Load && Spatial.SpatialStreamingLoad &&
+      light_capacity_refused && world.MeshService->GetCache().GetGeometryAwaitingLightCount() > 0;
+  const bool needs_streaming = !mesh_done &&
+      (needs_light_input || (world.MeshService->GetAsyncInFlightCount() == 0 &&
+                             (stalled_create || stalled_load)));
   if (needs_streaming)
     CubatariumLogInfo("WorldLoad", "mesh warmup waiting for streaming inputs dirty=" +
         std::to_string(world.MeshService->GetDirtyCount()) + " sync_rebuilt=" +
         std::to_string(tick_stats.SyncRebuilt) + " missing_neighbors=" +
         std::to_string(world.MeshService->GetLastMeshSnapshotDeferStats().MissingNeighborFaces) +
         " awaiting_light=" +
-        std::to_string(world.MeshService->GetCache().GetGeometryAwaitingLightCount()));
+        std::to_string(world.MeshService->GetCache().GetGeometryAwaitingLightCount()) +
+        " capacity_refused=" + std::to_string(light_capacity_refused) +
+        " inflight=" + std::to_string(world.MeshService->GetAsyncInFlightCount()));
   if (mesh_done || needs_streaming)
   {
     world.SetLightingRelightDeferred(false);

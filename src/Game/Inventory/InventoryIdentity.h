@@ -3,6 +3,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <stdexcept>
 namespace cutum
 {
 inline uint64_t InventoryInstanceIdentity(uint64_t existing,
@@ -13,12 +14,18 @@ inline uint64_t InventoryInstanceIdentity(uint64_t existing,
                    std::chrono::system_clock::now().time_since_epoch())
                    .count())
       << 16};
-  const auto floor = std::max(minimum, existing ? existing + 1 : minimum);
+  if (existing >= UINT64_MAX - 1 || minimum >= UINT64_MAX - 1)
+    throw std::overflow_error("Inventory identifier exhausted");
   auto seen = serial.load(std::memory_order_relaxed);
-  while (seen < floor &&
-         !serial.compare_exchange_weak(seen, floor, std::memory_order_relaxed))
+  for (;;)
   {
+    const auto candidate = std::max(seen, minimum);
+    const auto id = existing ? existing : candidate;
+    if (id >= UINT64_MAX - 1)
+      throw std::overflow_error("Inventory identifier exhausted");
+    const auto next = std::max(candidate, id + 1);
+    if (serial.compare_exchange_weak(seen, next, std::memory_order_relaxed))
+      return id;
   }
-  return existing ? existing : serial.fetch_add(1, std::memory_order_relaxed);
 }
 } // namespace cutum

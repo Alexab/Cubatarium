@@ -10558,10 +10558,15 @@ bool UChunkMeshCache::RetainGeometryAwaitingLight(
     storage.Add(UGpuMeshSlotAllocator::kBytesPerSlot);
   }
   const size_t bytes = storage.bytes.requested;
-  if (storage.bytes.overflow || GeometryAwaitingLight_.count(result.coord) ||
-      GeometryAwaitingLight_.size() >= kAwaitingLightMaxCount ||
-      bytes > kAwaitingLightMaxBytes - GeometryAwaitingLightBytes_)
+  if (storage.bytes.overflow || GeometryAwaitingLight_.count(result.coord))
     return false;
+  if (GeometryAwaitingLight_.size() >= kAwaitingLightMaxCount ||
+      bytes > kAwaitingLightMaxBytes - GeometryAwaitingLightBytes_)
+  {
+    // The existing caller owns the retry. Only record why it was needed.
+    LastMeshSnapshotDeferStats.GeometryLightCapacityRefused = true;
+    return false;
+  }
   const glm::ivec3 coord = result.coord;
   auto owner = GeometryAwaitingLight_.end();
   try

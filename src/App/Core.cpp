@@ -1290,7 +1290,7 @@ bool UCore::ApplyViewSettingsToCurrentWorld(const WorldViewSettings &view)
 
 bool UCore::PersistWorldMetadata()
 {
-  if (!WorldInstance || WorldInstance->GetWorldName().empty())
+  if (!WorldInstance || !WorldInstance->CanWriteOwnership() || WorldInstance->GetWorldName().empty())
   {
     return false;
   }
