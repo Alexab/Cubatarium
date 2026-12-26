@@ -15,6 +15,9 @@ from engine_modern_fp_tool_reference import ITEM, authored_asset, numbers, requi
 
 MOTION_TOLERANCE = 32 * 2**-23
 FIXTURE_SHA = "59adc48baee6c3330cef9a55f4c47d90cd2141788e4d4b8447bab01b6660f42e"
+# The portable receipt pins exactly the same assets but resolves their root
+# relative to the receipt. Historical absolute-root captures keep their own pin.
+PORTABLE_FIXTURE_SHA = "84c82d53bbfe7025230abcd84d917783c28fc3ffe470392e3b9f386bdf9562b9"
 PRESET_SHA = "113c0b3cca767a65376b5c8babb0ee1066cf9a427c9281d3f6a4a04e0f8a27e4"
 SPECIES_SHA = "940daef0f3f6227beae241d7ba3456be49f69489368a25cb8bcf00d62d8848e0"
 SKIN_SHA = "f9a5f5ac913848f162c6b28386b5ccb4bd9ebfc9b15ce18fa55fab256d5b0f9d"
@@ -168,8 +171,11 @@ def verify_event(report, sealed_fixture):
             "missing motion observer layout")
     assets = report["assets"]
     require(Path(assets["fixture"]).resolve() == sealed_fixture.resolve(), "unregistered sealed item asset fixture")
-    fixture = json.loads(read_pinned(sealed_fixture, FIXTURE_SHA))
-    asset_root = Path(fixture["asset_root"]).resolve()
+    fixture_bytes = sealed_fixture.read_bytes()
+    require(hashlib.sha256(fixture_bytes).hexdigest() in (FIXTURE_SHA, PORTABLE_FIXTURE_SHA),
+            "source SHA-256 mismatch: unregistered dig tool fixture")
+    fixture = json.loads(fixture_bytes)
+    asset_root = (sealed_fixture.parent / fixture["asset_root"]).resolve()
     geometry = authored_asset(asset_root, fixture["asset_sha256"])
     model_path = asset_root / "model.gltf"
     gltf = json.loads(model_path.read_bytes())

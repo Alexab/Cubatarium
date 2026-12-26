@@ -5,18 +5,17 @@ import unittest
 from unittest.mock import patch
 
 import engine_modern_pending_source_gate as gate
-
-
-SUMMARY = (gate.optical.ROOT / "build/desktop-msvc/s5-modern-pending-causal-r1/"
-           "native-r1/captures/modern_pending.material-summary.json")
+from prepare_render_references import RAW, SUMMARY, fixture, portable_material_inputs
 
 
 class ModernPendingSourceGateTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.source = gate.optical.load_source()
-        cls.raw = json.loads(gate.optical.pinned(SUMMARY, gate.SUMMARY_SHA))
-        cls.inputs = gate.inspection_inputs(cls.raw)["actual-r1-camera"]
+        gate.optical.require(RAW[SUMMARY] == gate.SUMMARY_SHA, "unexpected original summary pin")
+        cls.raw = json.loads(fixture("summary.json"))
+        with portable_material_inputs():
+            cls.source = gate.optical.load_source()
+            cls.inputs = gate.inspection_inputs(cls.raw)["actual-r1-camera"]
 
     def test_exact_clamped_bilinear_breakpoints(self):
         a, b = Fraction(1, 8), Fraction(7, 8)

@@ -183,6 +183,27 @@ void RunTerrainSaveFailureProbe(UCore &core)
   };
   try
   {
+    // Auxiliary ownership diagnostics must not hide independent save/retry evidence.
+    // Keep every failing component in the receipt and fail the aggregate as well.
+    bool diagnostics_ok = true;
+    const auto allocator_probe = [&](const char *name, auto run)
+    {
+      try
+      {
+        report[name] = run();
+      }
+      catch (const std::exception &error)
+      {
+        report[name] = {{"status", "FAIL"}, {"error", error.what()}};
+      }
+      if (report[name].value("status", "") != "PASS")
+      {
+        diagnostics_ok = false;
+        report["diagnostic_failures"].push_back(name);
+        if (!report.contains("error"))
+          report["error"] = report[name].value("error", std::string(name) + " did not pass");
+      }
+    };
     const char *selected = std::getenv("CUBA_FLIGHT_QA_TERRAIN_SAVE_VARIANT");
     const bool recovery_only = selected && std::string(selected) == "save_recovery";
     if (recovery_only)
@@ -217,9 +238,9 @@ void RunTerrainSaveFailureProbe(UCore &core)
     }
     else
     {
-    report["allocator_owner_graph"]=RunAllocatorOwnerGraphProbe();
-    report["allocator_worker_threads"]=RunAllocatorWorkerThreadProbe();
-    report["allocator_returned_controls"]=RunAllocatorReturnedControlsProbe();
+    allocator_probe("allocator_owner_graph", [] { return RunAllocatorOwnerGraphProbe(); });
+    allocator_probe("allocator_worker_threads", [] { return RunAllocatorWorkerThreadProbe(); });
+    allocator_probe("allocator_returned_controls", [] { return RunAllocatorReturnedControlsProbe(); });
     report.update(RunStreamingSchedulerReinitProbe(root / "generation-replacement"));
     report["async_io_storage"] = RunAsyncIoStorageProbe(root / "async-io-storage");
     RunTerrainProbePhase([&] {
@@ -7554,7 +7575,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
       else report["cases"].push_back({{"kind","flat_section_publication"},{"status","PASS"},
           {"physical_certificate_absent",true},{"actual_publication_recovers",true},
           {"geometry_mutation_rejected",true},{"replacement_without_relight",true}});
-      report["status"]="PASS";
+      report["status"] = diagnostics_ok ? "PASS" : "FAIL";
       std::ofstream(root/"report.json") << report.dump(2) << '\n';
       return;
 
@@ -9221,7 +9242,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
            {"write_fence_evidence", fence_evidence},
            {"late_edit_and_column_checked", io_failure}});
     }
-    report["status"] = "PASS";
+    report["status"] = diagnostics_ok ? "PASS" : "FAIL";
   }
   catch (const std::exception &error)
   {

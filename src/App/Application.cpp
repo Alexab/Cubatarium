@@ -692,6 +692,10 @@ void UApplication::OnWorldOperationFinished()
   if (WorldOpRunner && WorldOpRunner->ShouldEnterGame())
   {
     World->PrepareEnterGameSession();
+    if (World->ConsumeOwnershipRecoveryNotice())
+      ShowInteractionMessage("Recovered a saved generation or detached an invalid group. "
+                             "To undo, close the game and restore originals from "
+                             "ownership-backups in this world folder.", 15.f);
     if (const char *probe = std::getenv("CUBA_FLIGHT_QA_FIRST_PAINT_DEBT");
         probe && std::string(probe) == "1")
     {

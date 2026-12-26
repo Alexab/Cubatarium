@@ -1485,15 +1485,18 @@ void TickFlightExposureProbe(UWorld &world, int frame, std::ostream &log)
     const auto camera = world.GetCurrentUserCamera();
     if (!camera)
     {
-      return;
+      throw std::runtime_error("Exposure QA requires a camera");
     }
-    origin = WorldPosToBlock(camera->GetPosition()) + glm::ivec3(6, -6, -10);
+    // Keep the rooms clear of the terrain underneath the camera.
+    origin = WorldPosToBlock(camera->GetPosition()) + glm::ivec3(6, 4, -10);
     start = std::chrono::steady_clock::now();
   }
-  if (step < kRooms)
+  if (step <= kRooms)
   {
-    // One room per frame: floor, walls, then what is inside.
-    const Room &room = rooms[step];
+    // Build an empty nursery separate from the test subjects. Its dry half
+    // supports the entire cow footprint and its pool stays free for swimmers.
+    const Room nursery = {"", 'p', 0, false};
+    const Room &room = step == kRooms ? nursery : rooms[step];
     const glm::ivec3 c = corner(step);
     const bool pool = room.kind == 'p' || room.kind == 'n';
     for (int x = 0; x < 9; ++x)
@@ -1511,8 +1514,12 @@ void TickFlightExposureProbe(UWorld &world, int frame, std::ostream &log)
             block = "water";
           else if (y == 1 && basin && room.kind == 'v')
             block = "lava";
-          if (block != std::string_view("air"))
-            world.ReplaceBlockAt(c + glm::ivec3(x, y, z), block);
+          if (!world.ReplaceBlockAt(c + glm::ivec3(x, y, z), block))
+          {
+            throw std::runtime_error("Exposure QA failed to place " +
+                                     std::string(block) + " in room " +
+                                     std::to_string(step));
+          }
         }
     return;
   }
@@ -1530,17 +1537,20 @@ void TickFlightExposureProbe(UWorld &world, int frame, std::ostream &log)
       const bool aquatic = def(room) && def(room)->habitat == CreatureHabitat::Aquatic;
       const bool aerial = def(room) && def(room)->habitat == CreatureHabitat::Aerial;
       const glm::vec3 nursery =
-          aquatic ? glm::vec3(corner(3) + glm::ivec3(5, 2, 4))
-                  : glm::vec3(corner(3) + glm::ivec3(1, aerial ? 6 : 3, 4)) -
+          aquatic ? glm::vec3(corner(kRooms) + glm::ivec3(5, 2, 4))
+                  : glm::vec3(corner(kRooms) + glm::ivec3(2, aerial ? 6 : 3, 4)) -
                         glm::vec3(0.f, 0.5f, 0.f);
       room.id = world.SpawnCreature(room.species, nursery, "",
                                     CreatureSpawnSource::Qa);
       UCreature *creature = world.GetCreature(room.id);
       log << "expose room=" << n << ' ' << room.species << ' ' << room.kind
           << " id=" << room.id << '\n';
-      if (!creature)
+      if (!room.id || !creature)
       {
-        return;
+        log.flush();
+        throw std::runtime_error("Exposure QA failed to spawn " +
+                                 std::string(room.species) + " in room " +
+                                 std::to_string(n));
       }
       const bool top = room.kind == 'p' || room.kind == 'n';
       const glm::ivec3 cell = room.kind == 'n' ? glm::ivec3(2, 3, 4)
@@ -1675,12 +1685,16 @@ void TickFlightBondProbe(UWorld &world, std::ostream &log)
   }
   if (const char *grow = std::getenv("CUBA_FLIGHT_QA_GROW"))
   {
+    const float seconds = std::strtof(grow, nullptr);
+    if (seconds <= 0.f || !std::isfinite(seconds))
+    {
+      throw std::runtime_error("CUBA_FLIGHT_QA_GROW requires positive seconds");
+    }
     world.ForEachCreature(
         [&](UCreature &creature)
         {
-          float &left = creature.GetBond().growSec;
-          left = std::max(0.f, left - dt * BondRules::kGrowSec /
-                                          std::strtof(grow, nullptr));
+          UCreatureBonds::AdvanceGrowth(world, creature,
+                                        dt * BondRules::kGrowSec / seconds);
         });
   }
 }
@@ -1891,7 +1905,8 @@ void TickFlightCreatureBehavior(const std::shared_ptr<UWorld> &world,
     }
     // Follow-cam on the first QA creature (CUBA_FLIGHT_QA_FOLLOW=1)
     // so captures show limb motion at readable size.
-    if (qaBehaviorSpawned && std::getenv("CUBA_FLIGHT_QA_FOLLOW") != nullptr)
+    if (const char *follow = std::getenv("CUBA_FLIGHT_QA_FOLLOW");
+        qaBehaviorSpawned && follow != nullptr)
     {
       if (auto camera = world->GetCurrentUserCamera())
       {
@@ -1932,9 +1947,7 @@ void TickFlightCreatureBehavior(const std::shared_ptr<UWorld> &world,
               camera->SetFreeMove(true);
               // CUBA_FLIGHT_QA_FOLLOW above 1 is the distance in blocks: a
               // bird does not sit down with the player next to it.
-              const float back = std::max(
-                  3.0f, std::strtof(std::getenv("CUBA_FLIGHT_QA_FOLLOW"),
-                                    nullptr));
+              const float back = std::max(3.0f, std::strtof(follow, nullptr));
               camera->SetPosition(p + glm::vec3(-back, 1.4f, 0.0f));
               camera->SetOrientation(0.0f, back > 3.0f ? 0.0f : -8.0f);
             });

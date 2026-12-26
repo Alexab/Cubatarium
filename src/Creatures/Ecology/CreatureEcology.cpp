@@ -226,6 +226,10 @@ void UCreatureEcology::NoteKill(UWorld &world, CreatureId killer,
   }
   ++HunterKills;
   hunter->GetVitals().satiety = hunter->GetVitals().maxSatiety;
+  if (!world.IsCreatureGroupsEnabled())
+  {
+    return;
+  }
   const auto *pack = world.GetCreatureGroups().Find(killer);
   if (!pack)
   {
@@ -233,13 +237,21 @@ void UCreatureEcology::NoteKill(UWorld &world, CreatureId killer,
   }
   for (const CreatureId id : pack->members)
   {
-    UCreature *mate = world.GetCreature(id);
+    UCreature *mate = id == killer ? nullptr : world.GetCreature(id);
     if (mate && glm::distance(mate->GetBodyOrigin(), victim.GetBodyOrigin()) <=
                     kFeastRadius)
     {
       mate->GetVitals().satiety = mate->GetVitals().maxSatiety;
     }
   }
+}
+
+bool UCreatureEcology::IsAvailablePrey(const UWorld &world, const UCreature &prey)
+{
+  return !prey.IsPlayerCharacter() && !prey.IsPossessed() &&
+         !prey.ExternalMotion && !prey.GetBond().tame &&
+         !(world.GetGameMode() == WorldGameMode::Creative &&
+           prey.GetSpawnSource() == CreatureSpawnSource::CreativeManual);
 }
 
 float UCreatureEcology::BirthSatiety(CreatureSpawnSource source)

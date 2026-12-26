@@ -18,10 +18,18 @@ def make_flight(folder, run_id, *, travel=20.0, hold=15.0, slow=0, renderer="GPU
     make_run(folder, run_id)
     update(folder / "route.json", exe_sha256="e" * 64)
     write(folder / "legacy-gates.json", {"metrics": {"gl_renderer": renderer, "gl_version": driver}})
-    write(folder / "smoke-verdict.json", {"components": {
-        "gate_counters": {"status": "PASS"}, "route_path": {"status": "PASS"},
+    parts = {k: {"status": "PASS"} for k in ("runtime", "startup", "route", "route_path", "normal_shutdown")}
+    parts.update({
+        "inspection": dict(status="PASS", requested=24, verified=24, queued=24),
+        "gate_counters": dict(status="PASS", frames=750, periods=8, hold_seconds=20,
+                              frames_with_holes=0, visual_holes_enter=0, visual_faults=0, invalid=0,
+                              maxima=dict(visual_holes=0, visible_black_fully_dark_stalled_n=0),
+                              final_period=dict(focus_visual_pending_light_n=0, pending_light_focus_n=0)),
         "visual": {"status": "UNTESTED"}, "performance": {"status": "UNTESTED"},
-        "build_provenance": {"status": "UNTESTED"}}})
+        "build_provenance": {"status": "UNTESTED"}})
+    write(folder / "smoke-verdict.json", dict(schema="engine-smoke-verdict.v1", status="UNTESTED",
+                                               components=parts, required_components=sorted(parts),
+                                               malformed_trace_rows=0))
     rows = ["wall_ms,forward,stopped"] + [f"{travel},1,0"] * (400 - slow) + ["80,1,0"] * slow
     # Turning at an inspection is neither travel nor the final hold.
     rows += ["500,0,0"] * 50 + [f"{hold},0,1"] * 300
@@ -105,6 +113,46 @@ class GateBaselineTest(unittest.TestCase):
         write(self.runs[1] / "smoke-verdict.json", {"components": {"gate_counters": {"status": "FAIL"}}})
         with self.assertRaisesRegex(ValueError, "not accepted"):
             baseline.record(self.runs)
+
+    def test_only_candidates_must_share_a_build(self):
+        limits = self.approved()
+        slow = [make_flight(self.root / n, n, travel=48) for n in "def"]
+        for run in slow:
+            update(run / "route.json", exe_sha256="b" * 64)
+        for count, status in enumerate(("UNTESTED", "UNTESTED", "FAIL"), 1):
+            self.assertEqual(baseline.check(limits, self.runs[0], slow[:count])["status"], status)
+        with self.assertRaisesRegex(ValueError, "different builds"):
+            baseline.check(limits, self.runs[0], [slow[0], *self.runs[1:]])
+        for sha in (None, "", "z" * 64, "ab"):
+            update(slow[0] / "route.json", exe_sha256=sha)
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                baseline.check(limits, self.runs[0], slow[:1])
+
+    def test_reject_partial_or_contradictory_evidence(self):
+        limits = self.approved()
+        run = self.runs[1]
+        path = run / "smoke-verdict.json"
+        original = views.read(path)
+        for key in original["components"]:
+            incomplete = views.read(path)
+            del incomplete["components"][key]
+            incomplete["required_components"].remove(key)
+            write(path, incomplete)
+            with self.assertRaisesRegex(ValueError, "not accepted"):
+                baseline.check(limits, self.runs[0], [run])
+            write(path, original)
+        for key, patch in (("inspection", {"verified": 23}), ("gate_counters", {"hold_seconds": 19}),
+                           ("gate_counters", {"frames": 751}), ("gate_counters", {"final_period": {}}),
+                           ("gate_counters", {"visual_faults": 1}), ("build_provenance", {"status": "PASS"})):
+            changed = views.read(path)
+            changed["components"][key].update(patch)
+            write(path, changed)
+            with self.assertRaises(ValueError):
+                baseline.check(limits, self.runs[0], [run])
+            write(path, original)
+        write(path, {"components": {"gate_counters": {"status": "PASS"}}})
+        with self.assertRaisesRegex(ValueError, "not accepted"):
+            baseline.check(limits, self.runs[0], [run])
 
     def test_reject_foreign_gpu_or_reference(self):
         limits = self.approved()

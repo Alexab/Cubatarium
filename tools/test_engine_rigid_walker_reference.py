@@ -2,6 +2,9 @@ import copy
 import math
 import struct
 import unittest
+from unittest.mock import patch
+
+from prepare_render_references import FIXTURES, fixture
 
 import engine_rigid_walker_reference as walker
 
@@ -65,7 +68,10 @@ class RigidWalkerReferenceTest(unittest.TestCase):
             self.assertAlmostEqual(predicted, actual)
 
     def test_all_ten_source_occluders_leave_three_separated_torso_probes(self):
-        result = walker.source_only(self.source)
+        camera = fixture("camera.json")
+        with patch.object(walker, "SAVED_INITIAL_WORLD", FIXTURES / "camera.json"):
+            result = walker.source_only(self.source)
+        self.assertEqual(result["original_saved_users_sha256"], walker.sha256(camera))
         self.assertEqual(result["native_status"], "UNTESTED")
         self.assertEqual([case["source_candidate_counts"]["strict_visible_torso_candidates"] for case in result["cases"]],
                          [1284, 1655, 465, 1344])

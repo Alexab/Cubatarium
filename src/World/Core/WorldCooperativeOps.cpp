@@ -995,6 +995,8 @@ void UWorldCooperativeSession::ResetForOperation()
 void UWorldCooperativeSession::BeginLoad(UWorld &world,
                                          const std::string &world_folder_path)
 {
+  world.OwnershipWriteBlocked = true;
+  world.OwnershipRecoveryNotice = false;
   const ProceduralSettings &runtime_settings = world.GetProceduralSettings();
   const bool runtime_async_chunk_generation =
       runtime_settings.AsyncChunkGeneration;
@@ -1020,6 +1022,7 @@ void UWorldCooperativeSession::BeginSave(UWorld &world,
                                          const std::string &world_folder_path,
                                          bool resume_streaming_after_save)
 {
+  world.RequireOwnershipWrite();
   // The queue of missing barriers ends with the session, the terrain does not.
   if (!resume_streaming_after_save && world.Streaming)
   {
@@ -1100,6 +1103,8 @@ void UWorldCooperativeSession::BeginCreate(UWorld &world,
                                            const std::string &world_name,
                                            const bool prepare_visuals)
 {
+  world.OwnershipWriteBlocked = false;
+  world.OwnershipRecoveryNotice = false;
   ResetForOperation();
   Kind = WorldCoopKind::Create;
   Active = true;
@@ -2022,12 +2027,19 @@ try
   case Phase::Entities:
   {
     world.ResetCreaturesBeforeEntityLoad();
-    RestoreOwnershipBundle(FolderPath);
-    world.LoadUsers(FolderPath + "/users.json");
-    world.LoadCreatures(FolderPath + "/creatures.json");
+    auto &plan = *OwnershipPlan;
+    world.Persistence->LoadUsers(world, FolderPath + "/users.json", &plan.users);
+    if (plan.recovery || std::filesystem::exists(FolderPath + "/creatures.json"))
+      world.Environment.LoadCreatures(FolderPath + "/creatures.json", &plan.creatures);
     world.LinkUsersToPlayerCreatures();
     world.RefreshBlockRegistry();
     UWorldItemSystem::Instance().ReconcileOwnership(world);
+    PublishOwnershipRepair(FolderPath, plan);
+    if (plan.recovery)
+      CubatariumLogInfo("Load", "ownership_recovered backup=" + plan.backup.string());
+    world.OwnershipRecoveryNotice = plan.recovery;
+    OwnershipPlan.reset();
+    world.OwnershipWriteBlocked = false;
     world.GetChunkStorage().ApplyStorageMarkerFromDisk(FolderPath);
     // The catalog is final (RefreshBlockRegistry above) and nothing has been
     // decoded yet: bind the world's block id table before ScanChunks.
@@ -2217,15 +2229,15 @@ try
   }
   case Phase::SaveMetadataUsers:
   {
-    world.SaveUsers(FolderPath + "/users.json");
+    world.SaveUsers(FolderPath + "/users.pending.json");
     CurrentPhase = Phase::SaveMetadataCreatures;
     Report(sink, "save_metadata", -1.f, "Saving world metadata...");
     break;
   }
   case Phase::SaveMetadataCreatures:
   {
-    world.SaveCreatures(FolderPath + "/creatures.json");
-    SaveOwnershipBundle(FolderPath);
+    world.SaveCreatures(FolderPath + "/creatures.pending.json");
+    PublishOwnershipSave(FolderPath);
     CurrentPhase = Phase::SaveMetadataWorldData;
     Report(sink, "save_metadata", -1.f, "Saving world metadata...");
     break;
@@ -2359,6 +2371,9 @@ void UWorldCooperativeSession::HandlePhaseInit(UWorld &world,
 {
   if (Kind == WorldCoopKind::Load)
   {
+    OwnershipPlan = std::make_shared<OwnershipReadPlan>(ReadOwnershipPlan(FolderPath));
+    if (OwnershipPlan->recovery || OwnershipPlan->needsMigrationBackup)
+      OwnershipPlan->backup = BackupOwnership(FolderPath);
     world.SetWorldFolderPath(FolderPath);
     world.ClearQuarantinedTerrainColumns();
     world.ClearSpawnAreaPreparedByCooperativeLoad();

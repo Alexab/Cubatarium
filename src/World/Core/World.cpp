@@ -15946,8 +15946,15 @@ void UWorld::Load(const std::string &world_folder_path)
   }
 }
 
+void UWorld::RequireOwnershipWrite() const
+{
+  if (OwnershipWriteBlocked)
+    throw std::runtime_error("Save blocked: ownership load is incomplete. Original files preserved.");
+}
+
 void UWorld::Save(const std::string &world_folder_path)
 {
+  RequireOwnershipWrite();
   // A synchronous full save is always explicit: flush terrain files too.
   const ScopedDurableTerrainWrites durable_terrain;
   UNullProgressSink sink;
@@ -15965,6 +15972,7 @@ void UWorld::Save(const std::string &world_folder_path)
 void UWorld::SaveSessionSnapshotMetadataOnly(
     const std::string &world_folder_path)
 {
+  RequireOwnershipWrite();
   if (GetSaveBlockingUnresolvedTerrainColumn())
     throw std::runtime_error("Cannot save unread terrain; saved files and "
                              "local edits were preserved");
@@ -15980,9 +15988,9 @@ void UWorld::SaveSessionSnapshotMetadataOnly(
   if (!GetChunkStorage().WriteStorageMarker(world_folder_path, &marker_error))
     throw std::filesystem::filesystem_error("Cannot save the storage marker",
                                             world_folder_path, marker_error);
-  SaveUsers(world_folder_path + "/users.json");
-  SaveCreatures(world_folder_path + "/creatures.json");
-  SaveOwnershipBundle(world_folder_path);
+  SaveUsers(world_folder_path + "/users.pending.json");
+  SaveCreatures(world_folder_path + "/creatures.pending.json");
+  PublishOwnershipSave(world_folder_path);
   SaveWorldData(world_folder_path + "/world_data.json");
   SaveMovementDiagnostics(world_folder_path + "/movement_diagnostics.json");
   // Metadata-only writes cannot acknowledge or clear unsaved terrain edits.
@@ -15991,6 +15999,7 @@ void UWorld::SaveSessionSnapshotMetadataOnly(
 void UWorld::SaveSessionSnapshot(const std::string &world_folder_path,
                                  const bool skip_quiesce)
 {
+  RequireOwnershipWrite();
   if (GetSaveBlockingUnresolvedTerrainColumn())
     throw std::runtime_error("Cannot save unread terrain; saved files and "
                              "local edits were preserved");
@@ -16053,9 +16062,9 @@ void UWorld::SaveSessionSnapshot(const std::string &world_folder_path,
   if (!GetChunkStorage().WriteStorageMarker(world_folder_path, &marker_error))
     throw std::filesystem::filesystem_error("Cannot save the storage marker",
                                             world_folder_path, marker_error);
-  SaveUsers(world_folder_path + "/users.json");
-  SaveCreatures(world_folder_path + "/creatures.json");
-  SaveOwnershipBundle(world_folder_path);
+  SaveUsers(world_folder_path + "/users.pending.json");
+  SaveCreatures(world_folder_path + "/creatures.pending.json");
+  PublishOwnershipSave(world_folder_path);
   SaveWorldData(world_folder_path + "/world_data.json");
   for (auto it = ModifiedChunks.begin(); it != ModifiedChunks.end();)
     if (IsTerrainColumnQuarantined(*it))
@@ -16072,6 +16081,7 @@ void UWorld::SaveSessionSnapshot(const std::string &world_folder_path,
 
 void UWorld::PersistWorldMetadata()
 {
+  RequireOwnershipWrite();
   const std::string &folder = GetWorldFolderPath();
   if (folder.empty())
   {
@@ -16082,6 +16092,8 @@ void UWorld::PersistWorldMetadata()
 
 bool UWorld::RequestWorldMetadataSave() noexcept
 {
+  if (OwnershipWriteBlocked)
+    return false;
   if (!Persistence || WorldName.empty() || GetWorldFolderPath().empty())
     return false;
   Persistence->RequestWorldMetadataSave();
@@ -16683,7 +16695,7 @@ UWorld::FindObjectAnchorFromView(const glm::vec3 &position,
   return hit->blockPos + normal;
 }
 
-bool UWorld::AddUser(const std::string &Name)
+bool UWorld::AddUser(const std::string &Name, CreatureId savedId)
 {
   if (Users.find(Name) != Users.end())
     return false;
@@ -16705,7 +16717,9 @@ bool UWorld::AddUser(const std::string &Name)
       speciesId = controlled;
     }
   }
-  const CreatureId pid = SpawnCreature(speciesId, bodyOrigin);
+  const CreatureId pid = savedId
+      ? Environment.SpawnCreature(speciesId, bodyOrigin, "", CreatureSpawnSource::CreativeManual, savedId)
+      : SpawnCreature(speciesId, bodyOrigin);
   user->SetPlayerCreatureId(pid);
   if (UPlayer *player = dynamic_cast<UPlayer *>(GetCreature(pid)))
   {
@@ -17317,7 +17331,8 @@ bool UWorld::TryStepUp(glm::vec3 &eyePos, const glm::vec3 &horiz,
 
 void UWorld::LoadUsers(const std::string &file_name)
 {
-  Persistence->LoadUsers(*this, file_name);
+  try { Persistence->LoadUsers(*this, file_name); }
+  catch (...) { OwnershipWriteBlocked = true; throw; }
 }
 
 void UWorld::SaveUsers(const std::string &file_name)

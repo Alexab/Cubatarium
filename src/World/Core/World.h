@@ -381,6 +381,14 @@ public:
   /// readiness.
   void CreateHeadless(const std::string &world_name);
   void Load(const std::string &world_folder_path);
+  void RequireOwnershipWrite() const;
+  bool CanWriteOwnership() const { return !OwnershipWriteBlocked; }
+  bool ConsumeOwnershipRecoveryNotice()
+  {
+    bool result = OwnershipRecoveryNotice;
+    OwnershipRecoveryNotice = false;
+    return result;
+  }
   void Save(const std::string &world_folder_path);
   /// Fast save for exit/autosave: metadata plus modified terrain only.
   void SaveSessionSnapshot(const std::string &world_folder_path,
@@ -434,7 +442,7 @@ public:
   [[nodiscard]] bool TryAbandonTerrainForWorldReplace();
 
   std::shared_ptr<UUser> GetUser(const std::string &Name);
-  bool AddUser(const std::string &Name);
+  bool AddUser(const std::string &Name, CreatureId savedId = 0);
   void DelUser(const std::string &Name);
 
   const std::string &GetCurrentUserName() const;
@@ -2052,6 +2060,8 @@ private:
   std::string WorldName;
   /// Read before anything sets it when a world folder has no metadata.
   glm::vec3 SpawnPoint{0.f};
+  bool OwnershipWriteBlocked{false};
+  bool OwnershipRecoveryNotice{false};
   bool PlayerDead{false};
   bool HardcoreDead{false};
   std::string CurrentUserName;

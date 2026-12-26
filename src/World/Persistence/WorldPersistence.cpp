@@ -76,6 +76,7 @@
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
+#include "World/Persistence/OwnershipSnapshot.h"
 #include <sstream>
 #include <string_view>
 #include <thread>
@@ -6381,6 +6382,8 @@ void UWorldPersistence::ObserveReadFailureSaveProbe(UWorld &world,
 bool UWorldPersistence::TrySaveTerrainColumnForUnload(UWorld &world,
                                                      glm::ivec3 ground)
 {
+  if (!world.CanWriteOwnership())
+    return false;
   NoteTerrainIoWorld(world);
   ground.y = 0;
   if (!world.BlockRegistry || !ChunkStorage || world.IsTerrainColumnQuarantined(ground) ||
@@ -7211,31 +7214,24 @@ void UWorldPersistence::LoadInitialTerrainColumns(UWorld &world,
   }
 }
 
-void UWorldPersistence::LoadUsers(UWorld &world, const std::string &file_name)
+void UWorldPersistence::LoadUsers(UWorld &world, const std::string &file_name,
+                                  const json *staged)
 {
-  std::string val;
-  std::ifstream file(file_name);
-  if (file.is_open())
-  {
-    std::stringstream buffer;
-    buffer << file.rdbuf();
-    val = buffer.str();
-    file.close();
-  }
-  else
-  {
-    std::cerr << "Failed to open users file: " << file_name << std::endl;
+  if (!staged && !std::filesystem::exists(file_name))
     return;
-  }
-
   try
   {
-    json d = json::parse(val);
+    auto d = staged ? *staged : ReadOwnershipJson(file_name);
+    if (!staged)
+    {
+      json empty = {{"creatures",json::array()}};
+      ownership::Validate(empty, d);
+    }
     bool legacyInventory = false;
     for (const auto &saved : d)
       legacyInventory |=
           saved.is_object() && saved.value("inventory_version", 0) < 4;
-    if (legacyInventory)
+    if (legacyInventory && !staged)
     {
       std::error_code backupError;
       std::filesystem::copy_file(file_name, file_name + ".inventory-pre-v4.bak",
@@ -7251,13 +7247,12 @@ void UWorldPersistence::LoadUsers(UWorld &world, const std::string &file_name)
       const auto user_name = i.key();
       const auto user_data = i.value();
 
-      world.AddUser(user_name);
+      world.AddUser(user_name, user_data.value("player_creature_id", CreatureId{0}));
       auto user = world.GetUser(user_name);
-      if (!user)
-      {
-        continue;
-      }
-
+      ownership::Check(user != nullptr, "missing user");
+      const auto requiredId = user_data.value("player_creature_id", CreatureId{0});
+      ownership::Check(!requiredId || user->GetPlayerCreatureId() == requiredId,
+                       "could not restore player identity");
       glm::vec3 position = world.SpawnPoint;
       const auto position_value = user_data.value("position", json::array());
       if (position_value.is_array() && position_value.size() == 3)
@@ -7368,7 +7363,7 @@ void UWorldPersistence::LoadUsers(UWorld &world, const std::string &file_name)
             inv.InitCreativeDefaults();
           }
         }
-        if (!had_hotbars || inv.IsPrimaryHotbarEmpty())
+        if (user_data.value("inventory_version", 0) < 3 && (!had_hotbars || inv.IsPrimaryHotbarEmpty()))
         {
           inv.EnsureDefaultHotbar();
         }
@@ -7411,11 +7406,13 @@ void UWorldPersistence::LoadUsers(UWorld &world, const std::string &file_name)
   catch (const json::exception &e)
   {
     std::cerr << "JSON parsing error in LoadUsers: " << e.what() << std::endl;
+    throw;
   }
 }
 
 void UWorldPersistence::SaveUsers(UWorld &world, const std::string &file_name)
 {
+  world.RequireOwnershipWrite();
   json objects;
 
   for (auto i = world.Users.begin(); i != world.Users.end(); ++i)
@@ -7727,6 +7724,8 @@ void UWorldPersistence::RequestWorldMetadataSave() noexcept
 std::error_code UWorldPersistence::TickWorldMetadataSave(
     UWorld &world, std::chrono::steady_clock::time_point now)
 {
+  if (!world.CanWriteOwnership())
+    return std::make_error_code(std::errc::operation_not_permitted);
   if (WorldMetadataRetryAt == std::chrono::steady_clock::time_point{} || now < WorldMetadataRetryAt)
     return {};
   WorldMetadataRetryAt = now + kSaveRetryDelay;
@@ -7862,6 +7861,7 @@ void UWorldPersistence::SuspendWorldMetadataSave() noexcept
 void UWorldPersistence::SaveWorldData(UWorld &world,
                                       const std::string &file_name)
 {
+  world.RequireOwnershipWrite();
   const bool acknowledges_current_metadata =
       WorldMetadataRetryAt != std::chrono::steady_clock::time_point{} &&
       file_name == WorldFolderPath + "/world_data.json";

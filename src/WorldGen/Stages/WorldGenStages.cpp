@@ -627,12 +627,14 @@ bool SealShoreAirAdjacencyInChunk(WorldGenContext &ctx, int base_x, int base_z)
       SealUnderElevatedWater(ctx, base_x, base_z) +
           SealElevatedWaterSides(ctx, base_x, base_z, ElevatedSideScope::Seam) >
       0;
-  // Committed maintenance may touch resident AIR, never invent geometry in
-  // an unloaded neighbor. Such a ghost slice can later classify a saved
-  // column as incomplete and purge its terrain and light receipts.
+  // A resident section can be a stray fragment from a neighbouring prefab.
+  // Writing into it would mark an incomplete column as edited, blocking save.
+  // Check admission once per column for this synchronous sweep. Its own
+  // commit will queue shore maintenance again when the terrain is ready.
   const auto ground = UChunkManager::WorldToChunk({base_x, 0, base_z});
   const auto &chunks = ctx.World.GetChunkManager();
-  std::array<bool, 9> resident{};
+  std::array<std::optional<bool>, 9> admitted{};
+  std::array<bool, 9> inspect{};
   std::optional<int> resident_cy;
   bool any = false;
   // 8 full-volume passes were 200–470ms on main (CB hole spikes). Two passes
@@ -649,11 +651,18 @@ bool SealShoreAirAdjacencyInChunk(WorldGenContext &ctx, int base_x, int base_z)
           for (int dz = -1; dz <= 1; ++dz)
           {
             const glm::ivec3 target(ground.x + dx, cy, ground.z + dz);
-            const bool present = chunks.HasChunk(target);
-            resident[(dx + 1) * 3 + dz + 1] = present;
-            if (!present)
+            const int slot = (dx + 1) * 3 + dz + 1;
+            if (!chunks.HasChunk(target))
+            {
+              inspect[slot] = false;
               TraceChunkResidency("shore_air_absent_band", target, ground, 0,
                                   &chunks);
+              continue;
+            }
+            if (!admitted[slot].has_value())
+              admitted[slot] = ctx.World.AdmitsTerrainColumnWrite(target);
+            // In a trace, identify the first actual rejected fill per band.
+            inspect[slot] = *admitted[slot] || TraceChunkResidencyEnabled(target);
           }
         resident_cy = cy;
       }
@@ -665,36 +674,42 @@ bool SealShoreAirAdjacencyInChunk(WorldGenContext &ctx, int base_x, int base_z)
         {
           const int z_slot =
               z < base_z ? 0 : (z > base_z + CHUNK_SIZE - 1 ? 2 : 1);
-          if (!resident[x_slot * 3 + z_slot])
+          const int slot = x_slot * 3 + z_slot;
+          if (!inspect[slot])
             continue;
           const glm::ivec3 pos(x, y, z);
           if (ctx.World.GetBlock(pos) != BLOCK_AIR)
           {
             continue;
           }
-          if (!AllowsAquiferWater(aquifer_sampler ? &*aquifer_sampler : nullptr,
-                                  pos, sea))
+          const bool wet = AllowsAquiferWater(
+              aquifer_sampler ? &*aquifer_sampler : nullptr, pos, sea);
+          if (wet ? !AirTouchesLiquidBlock(ctx, pos)
+                  : (ctx.Blocks.Stone == BLOCK_AIR ||
+                     !AirTouchesLiquidSideOrAbove(ctx, pos)))
+            continue;
+          if (!*admitted[slot])
+          {
+            TraceChunkResidency(wet ? "shore_water_blocked" : "shore_barrier_blocked",
+                                UChunkManager::WorldToChunk(pos), pos, 0, &chunks);
+            inspect[slot] = false;
+            continue;
+          }
+          if (!wet)
           {
             // A dry aquifer pocket must not border water directly: that shows
             // as a translucent water wall/ceiling from inside the sea. Seal
             // the interface with a barrier (as the aquifer sampler's own
             // Barrier class does) instead of leaving a bare water face.
-            if (ctx.Blocks.Stone != BLOCK_AIR && AirTouchesLiquidSideOrAbove(ctx, pos))
-            {
-              ctx.World.SetBlock(pos, ctx.Blocks.Stone);
-              ctx.World.SetFluidState(pos, FluidCellState{});
-              changed = true;
-              any = true;
-            }
-            continue;
+            ctx.World.SetBlock(pos, ctx.Blocks.Stone);
+            ctx.World.SetFluidState(pos, FluidCellState{});
           }
-          if (!AirTouchesLiquidBlock(ctx, pos))
+          else
           {
-            continue;
+            ctx.World.SetBlock(pos, water);
+            ctx.World.SetFluidState(
+                pos, FluidCellState::Source().WithKind(FluidKind::Water));
           }
-          ctx.World.SetBlock(pos, water);
-          ctx.World.SetFluidState(pos,
-                                  FluidCellState::Source().WithKind(FluidKind::Water));
           changed = true;
           any = true;
         }
@@ -1076,6 +1091,8 @@ bool RemoveSubmergedFloatingDecorInChunk(WorldGenContext &ctx, int base_x,
         const BlockId id = ctx.World.GetBlock(pos);
         if (id == pad)
         {
+          if (!ctx.World.AdmitsTerrainColumnWrite(UChunkManager::WorldToChunk(pos)))
+            break;
           // The two-pad prefab places its second pad blindly: a pad without
           // water directly below would float over air or sit on land.
           if (!ctx.Registry.IsLiquid(ctx.World.GetBlock(pos - glm::ivec3(0, 1, 0))))
@@ -1118,7 +1135,7 @@ bool SealFluidShoreOnChunkCommitted(UBlockWorld &world,
                                     bool include_shore_air,
                                     std::vector<glm::ivec3> *changed_chunks)
 {
-  if (!settings.FillWater)
+  if (!settings.FillWater || !world.AdmitsTerrainColumnWrite(chunk_coord))
   {
     return false;
   }
@@ -1166,7 +1183,7 @@ bool SealFluidShoreAirOnChunkCommitted(
     const std::string &worldgen_owner_pack_id, glm::ivec3 chunk_coord,
     std::vector<glm::ivec3> *changed_chunks)
 {
-  if (!settings.FillWater)
+  if (!settings.FillWater || !world.AdmitsTerrainColumnWrite(chunk_coord))
   {
     return false;
   }

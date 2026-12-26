@@ -200,6 +200,20 @@ void TestRegistry()
   Expect(loaded.CompanionCount() == 2 && loaded.GroupOf(23) == 0,
          "saved groups come back, creatures saved without one stay loners");
   Expect(loaded.Create(30, "cow") == 10, "new numbers do not hit saved ones");
+
+  UCreatureGroupRegistry restored;
+  restored.RestoreMembers({{3, 5, "wolf", 2}, {3, 7, "wolf", 0},
+                           {3, 8, "wolf", 1}, {3, 4, "wolf", 2},
+                           {4, 9, "cow"}, {4, 6, "cow"}});
+  Expect(restored.Find(5) && restored.Find(5)->Leader() == 7 &&
+             restored.Find(9) && restored.Find(9)->Leader() == 6,
+         "saved order wins, legacy herds elect by id");
+  restored.Leave(7);
+  Expect(restored.Find(5) && restored.Find(5)->Leader() == 8,
+         "the first surviving member succeeds the leader");
+  restored.Leave(8);
+  Expect(restored.Find(5) && restored.Find(5)->Leader() == 4,
+         "duplicate positions break ties by id");
 }
 
 void TestSteering()

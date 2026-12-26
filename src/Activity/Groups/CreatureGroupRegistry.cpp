@@ -1,5 +1,6 @@
 #include "Activity/Groups/CreatureGroupRegistry.h"
 #include <algorithm>
+#include <tuple>
 
 namespace cutum
 {
@@ -12,6 +13,11 @@ UCreatureGroupRegistry::Create(CreatureId first, const std::string &species)
     return 0;
   }
   Leave(first);
+  // An old world may already use high or sparse group numbers.
+  while (NextId == 0 || Groups.count(NextId))
+  {
+    ++NextId;
+  }
   const GroupId group = NextId++;
   Groups[group].species = species;
   Groups[group].members.push_back(first);
@@ -54,6 +60,20 @@ void UCreatureGroupRegistry::Restore(GroupId group, CreatureId id,
   if (Groups[group].members.empty())
   {
     Groups.erase(group);
+  }
+}
+
+void UCreatureGroupRegistry::RestoreMembers(std::vector<SavedMember> members)
+{
+  std::sort(members.begin(), members.end(),
+            [](const SavedMember &a, const SavedMember &b)
+            {
+              return std::tie(a.group, a.order, a.id) <
+                     std::tie(b.group, b.order, b.id);
+            });
+  for (const auto &member : members)
+  {
+    Restore(member.group, member.id, member.species);
   }
 }
 

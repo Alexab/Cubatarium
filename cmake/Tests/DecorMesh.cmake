@@ -145,8 +145,11 @@ add_test(NAME catalog_mesh_queue_owners_test
         ${CMAKE_CURRENT_BINARY_DIR}/catalog-mesh-queue-owners.json)
 set_tests_properties(catalog_mesh_queue_owners_test PROPERTIES LABELS "integration;catalog" TIMEOUT 120)
 add_test(NAME catalog_running_mesh_owner_join_test
-    COMMAND $<TARGET_FILE:decor_mesh_integration_test> --catalog-running-mesh-owner-join
-        ${CMAKE_CURRENT_BINARY_DIR}/s4-running-mesh-catalog-join/driver.json)
+    COMMAND "${CMAKE_COMMAND}"
+        "-DPROGRAM=$<TARGET_FILE:decor_mesh_integration_test>"
+        "-DMODE=--catalog-running-mesh-owner-join"
+        "-DREPORT_ROOT=${CMAKE_CURRENT_BINARY_DIR}/s4-running-mesh-catalog-join"
+        -P "${CMAKE_SOURCE_DIR}/cmake/Tests/FreshReport.cmake")
 set_tests_properties(catalog_running_mesh_owner_join_test PROPERTIES
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
     LABELS "integration;catalog;memory;ownership" TIMEOUT 120)

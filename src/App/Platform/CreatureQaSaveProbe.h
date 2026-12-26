@@ -185,6 +185,7 @@ inline void ExportCreatureQaSaveProbe(UCore &core, UWorld &world,
       v.fatigue = v.maxFatigue * .25f;
       v.breath = v.maxBreath * .875f;
       auto &inv = creature->GetInventory();
+      inv.SetItemDefinitions(core.GetItemDefinitionStorage().get());
       inv.AddItem("wood_sword", 3);
       inv.AddItem("wood_torch", 7);
       inv.EnsureHotbarCount(2);
@@ -194,8 +195,8 @@ inline void ExportCreatureQaSaveProbe(UCore &core, UWorld &world,
       main.count = 1;
       main.empty = false;
       main.wear = .375f;
-      inv.AssignToHotbar(1, 4, main);
-      inv.SetActiveSlot(1, 4);
+      if (!inv.AssignToHotbar(1, 4, main) || !inv.SetActiveSlot(1, 4))
+        throw std::runtime_error("Save QA main hand setup failed");
       if (r.species == "human" || r.species == "bot" || r.species == "zombie" ||
           r.species == "skeleton")
       {
@@ -205,7 +206,8 @@ inline void ExportCreatureQaSaveProbe(UCore &core, UWorld &world,
           auto armor = main;
           armor.Id = std::string("copper_") + slots[slot];
           armor.wear = .125f * static_cast<float>(slot + 1);
-          if (!inv.EquipArmor(slot, armor, *core.GetItemDefinitionStorage()))
+          if (!inv.Insert(armor) ||
+              !inv.EquipArmor(slot, armor, *core.GetItemDefinitionStorage()))
             throw std::runtime_error("Save QA armor equip failed");
         }
         auto off = main;

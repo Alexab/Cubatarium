@@ -320,9 +320,11 @@ cubatarium_add_test(NAME worldgen_structure_slope_gate_test
     SOURCES
         ${WORLDGEN_PIPELINE_TEST_SOURCES}
         src/WorldGen/Features/ObjectPlacementConstraints.cpp
+        src/App/Platform/Log.cpp
         src/Test/WorldGenStructureSlopeGateTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog
+    WIN32_LIBRARIES dbghelp)
 
 cubatarium_add_test(NAME worldgen_scatter_test
     SOURCES

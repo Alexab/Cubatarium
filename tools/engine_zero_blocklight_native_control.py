@@ -18,11 +18,16 @@ SCENE = "dry-rgb-negative-cave"
 PHASES = ("baseline", "zero", "restored")
 HISTORICAL_ORDINARY_SHA = "488e2e1a7215c3255090c5cd57d0e9589afd988918e86978f317289b960f4a9a"
 HISTORICAL_ZERO_SHA = "1fba0690d6e2329d35632822b9c7c8807df19b9cfba0c5236359cfb789ce774a"
-ORDINARY_SHA = "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6"
-ZERO_SHA = "b2b8335e85ff458d32b6c01760941003c0528e5ba4ec3a268e290e789062a089"
+PREVIOUS_ORDINARY_SHA = "b2cb8aefc4e5e9795122d0e77193db6d4ed2df12007799422cf8a94182578ea6"
+PREVIOUS_ZERO_SHA = "b2b8335e85ff458d32b6c01760941003c0528e5ba4ec3a268e290e789062a089"
+# 6b27bbdc1, Windows checkout. The bound fetch is still after all early
+# discards and immediately before the sky contributions, lines 1015-1017.
+ORDINARY_SHA = "ca810c1864ad14600edccb4ecd07c6b738f6203fc1b87c515364f4b51d94e9cd"
+ZERO_SHA = "18ba3379c93ca3517b8b4747d3d8e7d08c5d6882eb1595e0616a9834d981e565"
 AFTER_FETCH = b"    float daySky = clamp(uEnvDayFactor * uEnvSkyLightScale, 0.0, 1.0);"
 BOUND_FETCH = b"block01 = float((physicalLight >> 4u) & 15u) / 15.0;"
-ZERO_WRITE = b"    block01 = 0.0; // CUBA_RGB_REFERENCE_ZERO_BLOCKLIGHT_CONTROL\n"
+HISTORICAL_WRITE = b"    block01 = 0.0; // CUBA_RGB_REFERENCE_ZERO_BLOCKLIGHT_CONTROL\n"
+ZERO_WRITE = b"    block01 = 0.0; // CUBA_RGB_REFERENCE_ZERO_BLOCKLIGHT_CONTROL\r\n"
 SHADER_RECEIPT = "zero-blocklight-shader.json"
 VARIANT = "fshader_greedy.zero-blocklight.glsl"
 TRACE_ENV = {"CUBA_SURFACE_LIGHT_DIAGNOSTICS": "1", "CUBA_TRACE_CHUNK": "1,-3,3",
@@ -37,15 +42,24 @@ LIVE_COMPONENTS = ("runtime", "startup", "route", "route_path", "inspection", "f
 
 
 def zero_shader(ordinary, *, historical=False):
-    source_hash, variant_hash = ((HISTORICAL_ORDINARY_SHA, HISTORICAL_ZERO_SHA) if historical
-                                 else (ORDINARY_SHA, ZERO_SHA))
+    if historical:
+        return _validated_patch(ordinary, HISTORICAL_ORDINARY_SHA, HISTORICAL_ZERO_SHA, HISTORICAL_WRITE)
+    return _validated_patch(ordinary, ORDINARY_SHA, ZERO_SHA, ZERO_WRITE)
+
+
+def previous_shader(ordinary):
+    """Replay the intermediate LF control without accepting it in a live run."""
+    return _validated_patch(ordinary, PREVIOUS_ORDINARY_SHA, PREVIOUS_ZERO_SHA, HISTORICAL_WRITE)
+
+
+def _validated_patch(ordinary, source_hash, variant_hash, insertion):
     if (ordinary.count(AFTER_FETCH) != 1 or ordinary.count(BOUND_FETCH) != 1 or
             ordinary.index(BOUND_FETCH) >= ordinary.index(AFTER_FETCH) or
             b"CUBA_RGB_REFERENCE_ZERO_BLOCKLIGHT_CONTROL" in ordinary):
         raise ValueError("the exact historical after-fetch shader site is unavailable")
     if digest(ordinary) != source_hash:
         raise ValueError("ordinary shader differs from the pinned zero-blocklight source SHA-256")
-    zero = ordinary.replace(AFTER_FETCH, ZERO_WRITE + AFTER_FETCH, 1)
+    zero = ordinary.replace(AFTER_FETCH, insertion + AFTER_FETCH, 1)
     if digest(zero) != variant_hash:
         raise ValueError("generated zero-blocklight shader differs from its pinned SHA-256")
     return zero

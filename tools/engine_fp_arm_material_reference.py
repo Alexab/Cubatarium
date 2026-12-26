@@ -28,7 +28,7 @@ ATLAS_REL = Path("models/creatures/human/textures/appearance_male_chestnut.png")
 ATLAS_SHA = "f9a5f5ac913848f162c6b28386b5ccb4bd9ebfc9b15ce18fa55fab256d5b0f9d"
 SHADER_HASHES = {
     "vshader.glsl": "13a3bf316f000e0f3fb863656f08dd88ac4e96b7e8ddb95d5ffceeab37401dd9",
-    "fshader_fp_legacy_item.glsl": "0b10ae37bda5439d7e69c7a61c102e5137f09454939648162a3ece72489b9733",
+    "fshader_fp_legacy_item.glsl": "80abc2a5d9ede4384afbce085dd6d8844344448fc2c10c8a1e9be53325bf55f0",
 }
 SKIN_KEY = "human/appearance_male_chestnut"
 ROOM = "interior-lit"

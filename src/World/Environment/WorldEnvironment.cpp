@@ -47,6 +47,7 @@
 #include <limits>
 #include <map>
 #include <nlohmann/json.hpp>
+#include "World/Persistence/OwnershipSnapshot.h"
 #include <vector>
 
 namespace cutum
@@ -499,7 +500,7 @@ void UWorldEnvironment::SnapCreatureFeetToGround(UCreature &creature) const
 CreatureId UWorldEnvironment::SpawnCreature(const std::string &speciesId,
                                             const glm::vec3 &bodyOrigin,
                                             const std::string &skinId,
-                                            CreatureSpawnSource source)
+                                            CreatureSpawnSource source, CreatureId savedPlayerId)
 {
   const CreatureDefinition *def =
       CreatureDefinitions ? CreatureDefinitions->Get(speciesId) : nullptr;
@@ -540,12 +541,17 @@ CreatureId UWorldEnvironment::SpawnCreature(const std::string &speciesId,
     {
       return 0;
     }
-    const CreaturePopulationCounts counts =
-        CountNaturalPopulation(player->GetBodyOrigin());
+    const auto kind = PopulationClassOf(def->catalog.tags, def->habitat);
+    NearbyPrey nearby;
+    const CreaturePopulationCounts counts = CountNaturalPopulation(
+        player->GetBodyOrigin(), Owner.IsCreatureEcologyEnabled() &&
+                                          kind == PopulationClass::Predator
+                                      ? &nearby
+                                      : nullptr);
     if (!CreaturePopulationRules::CanAddNaturalCreature(
-            counts, PopulationClassOf(def->catalog.tags, def->habitat),
-            Owner.GetDifficulty(), Owner.GetGameMode(),
-            Owner.IsCreatureEcologyEnabled()))
+            counts, kind, Owner.GetDifficulty(), Owner.GetGameMode(),
+            Owner.IsCreatureEcologyEnabled()) ||
+        HunterRoom(*def, nearby, counts) <= 0)
     {
       return 0;
     }
@@ -584,7 +590,12 @@ CreatureId UWorldEnvironment::SpawnCreature(const std::string &speciesId,
     }
   }
 
-  const CreatureId id = NextCreatureId++;
+  if (NextCreatureId == UINT64_MAX ||
+      (savedPlayerId && (!controlledDefault || savedPlayerId == UINT64_MAX ||
+                         Creatures.count(savedPlayerId))))
+    return 0;
+  const CreatureId id = savedPlayerId ? savedPlayerId : NextCreatureId;
+  NextCreatureId = std::max(NextCreatureId, id + 1);
 
   CreatureBuildParams buildParams;
   buildParams.Id = id;
@@ -631,7 +642,8 @@ CreatureId UWorldEnvironment::SpawnCreature(const std::string &speciesId,
 }
 
 CreaturePopulationCounts
-UWorldEnvironment::CountNaturalPopulation(const glm::vec3 &playerOrigin)
+UWorldEnvironment::CountNaturalPopulation(const glm::vec3 &playerOrigin,
+                                          NearbyPrey *nearby)
 {
   // Single scan shared by cap checks and the population tick (audit S4 —
   // the loop was duplicated in SpawnCreature and TickNaturalPopulation).
@@ -652,6 +664,10 @@ UWorldEnvironment::CountNaturalPopulation(const glm::vec3 &playerOrigin)
         const bool local =
             glm::distance(creature.GetBodyOrigin(), playerOrigin) <=
             CreaturePopulationRules::LocalRadiusBlocks;
+        if (nearby && local && UCreatureEcology::IsAvailablePrey(Owner, creature))
+        {
+          ++(*nearby)[creature.GetTypeId()];
+        }
         CreaturePopulationRules::Accumulate(counts, creature.GetSpawnSource(),
                                             kind, local);
       });
@@ -1162,34 +1178,23 @@ void UWorldEnvironment::LinkUsersToPlayerCreatures(
   }
 }
 
-void UWorldEnvironment::LoadCreatures(const std::string &file_name)
+void UWorldEnvironment::LoadCreatures(const std::string &file_name, const json *staged)
 {
-  if (!CreatureDefinitions)
-  {
-    std::cerr << "LoadCreatures: definition storage is not attached; skipping "
-              << file_name << std::endl;
+  if (!staged && !std::filesystem::exists(file_name))
     return;
-  }
-  if (!std::filesystem::exists(file_name))
-  {
-    return;
-  }
-  // A persisted creature list means an established world: no initial burst.
-  LoadedFromPersistedCreatures = true;
-  NaturalPopulationBurstRemaining = 0;
   try
   {
-    std::ifstream file(file_name);
-    json data;
-    file >> data;
-    if (!data.contains("creatures") || !data["creatures"].is_array())
-    {
-      return;
-    }
+    json data = staged ? *staged : ReadOwnershipJson(file_name);
+    if (!staged && ownership::Validate(data, json::object(), false))
+      BackupOwnership(std::filesystem::path(file_name).parent_path());
+    if (!data.at("creatures").empty() && !CreatureDefinitions)
+      throw std::runtime_error("Creature definitions unavailable");
+    LoadedFromPersistedCreatures = true;
+    NaturalPopulationBurstRemaining = 0;
     bool legacyInventory = data.contains("world_physical_v1");
     for (const auto &saved : data["creatures"])
       legacyInventory |= saved.value("inventory_version", 0) < 4;
-    if (legacyInventory)
+    if (legacyInventory && !staged)
     {
       std::error_code backupError;
       std::filesystem::copy_file(file_name, file_name + ".inventory-pre-v4.bak",
@@ -1205,41 +1210,21 @@ void UWorldEnvironment::LoadCreatures(const std::string &file_name)
       std::cerr << "LoadCreatures: no format_version in " << file_name
                 << "; loading as pre-versioning save" << std::endl;
     }
-    else if (formatVersion > kCreatureSaveFormatVersion)
-    {
-      std::cerr << "LoadCreatures: format_version " << formatVersion
-                << " is newer than supported " << kCreatureSaveFormatVersion
-                << "; attempting best-effort load" << std::endl;
-    }
     ActivityDirector.Clear();
+    std::vector<UCreatureGroupRegistry::SavedMember> savedMembers;
     for (const auto &c : data["creatures"])
     {
-      const CreatureId id = c.value("id", 0);
-      if (id == 0)
-      {
-        continue;
-      }
-      std::string type = c.value("type", "sheep");
+      const auto id = c.at("id").get<CreatureId>();
+      ownership::Check(!Creatures.count(id), "identifier belongs to an existing actor");
+      std::string type = c.at("type").get<std::string>();
       RemapLegacySpeciesType(type);
-      if (type == "player")
-      {
-        continue;
-      }
+      ownership::Check(type != "player", "unexpected player in creature list");
       std::string skin = c.value("skin_id", "");
       RemapLegacySkinId(skin);
       const glm::vec3 bodyOrigin = ReadCreatureBodyOrigin(c, glm::vec3(0.0f));
       const CreatureDefinition *def = CreatureDefinitions->Get(type);
       if (!def)
-      {
-        std::cerr << "LoadCreatures: unknown type '" << type
-                  << "', falling back to sheep" << std::endl;
-        type = "sheep";
-      }
-      def = CreatureDefinitions->Get(type);
-      if (!def)
-      {
-        continue;
-      }
+        throw std::runtime_error("Unknown saved creature: " + type);
       CreatureBuildParams buildParams;
       buildParams.Id = id;
       buildParams.bodyOrigin = bodyOrigin;
@@ -1251,9 +1236,23 @@ void UWorldEnvironment::LoadCreatures(const std::string &file_name)
       buildParams.SavedState = &c;
       buildParams.AllowPlayerRole = false;
       auto creature = UCreatureFactory::Build(*def, buildParams);
-      if (creature && c.contains("human_appearance"))
+      ownership::Check(creature != nullptr, "could not build a saved creature");
+      if (c.contains("human_appearance"))
         creature->SetHumanAppearance(
             c["human_appearance"].get<HumanAppearance>());
+      // Resolve the position with the saved collision size, even before
+      // terrain has streamed in. A juvenile may fit where an adult cannot.
+      creature->GetBond() = ReadCreatureBond(c);
+      if (creature->GetBond().tame &&
+          CountsTowardNaturalPopulationLimit(creature->GetSpawnSource()))
+      {
+        creature->SetSpawnSource(CreatureSpawnSource::Kept);
+      }
+      if (const float scale = BondRules::BodyScale(creature->GetBond());
+          scale != 1.f)
+      {
+        creature->SetBodyScale(*def, scale);
+      }
       // Cooperative loading restores entities before it reads terrain chunks.
       // Only resolve collision/habitat now if this entity's chunk is present;
       // otherwise retain its saved position and retry as streaming loads it.
@@ -1277,20 +1276,23 @@ void UWorldEnvironment::LoadCreatures(const std::string &file_name)
       // Saved yaw: turn the collision box with the body before the index
       // sees it (a whale saved facing +X was restored 11 long along Z).
       creature->UpdateFootprintOrientation(Owner);
-      creature->GetBond() = ReadCreatureBond(c);
-      if (const float scale = BondRules::BodyScale(creature->GetBond());
-          scale != 1.f)
-      {
-        creature->SetBodyScale(*def, scale);
-      }
       ReadCreatureEffects(c, creature->GetStatusEffects());
       creature->GetInventory().SetItemDefinitions(
           Owner.GetItemDefinitionStorage());
       Creatures[id] = std::move(creature);
       ActivityDirector.OnCreatureAdded(id, def->behavior.Id, &def->behavior);
-      CreatureGroups.Restore(c.value("group_id", uint64_t{0}), id, type);
+      if (const auto group = c.value("group_id", uint64_t{0});
+          group && !Creatures.at(id)->GetBond().tame)
+      {
+        const auto rank = c.find("group_order");
+        const bool valid = rank != c.end() && rank->is_number_integer() &&
+                           (rank->is_number_unsigned() || rank->get<int64_t>() >= 0);
+        savedMembers.push_back(
+            {group, id, type, valid ? rank->get<uint64_t>() : UINT64_MAX});
+      }
       NextCreatureId = std::max(NextCreatureId, id + 1);
     }
+    CreatureGroups.RestoreMembers(std::move(savedMembers));
     if (PlayerCreatureId != 0 && ControlledCreatureId == 0)
     {
       ControlledCreatureId = PlayerCreatureId;
@@ -1303,11 +1305,13 @@ void UWorldEnvironment::LoadCreatures(const std::string &file_name)
   catch (const std::exception &e)
   {
     std::cerr << "LoadCreatures: " << e.what() << std::endl;
+    throw;
   }
 }
 
 void UWorldEnvironment::SaveCreatures(const std::string &file_name)
 {
+  Owner.RequireOwnershipWrite();
   FlushPendingCreatureRemovals();
   json root;
   root["format_version"] = kCreatureSaveFormatVersion;
@@ -1340,6 +1344,7 @@ void UWorldEnvironment::SaveCreatures(const std::string &file_name)
         group && group->members.size() > 1)
     {
       item["group_id"] = CreatureGroups.GroupOf(creature.GetId());
+      item["group_order"] = CreatureGroups.IndexOf(creature.GetId());
     }
     item["movement_mode"] =
         creature.GetMovementMode() == CreatureMovementMode::Flying ? "flying"
@@ -1355,6 +1360,7 @@ void UWorldEnvironment::SaveCreatures(const std::string &file_name)
   USurvivalSystems::Instance().Serialize(root);
   Ecology.Save(Owner, root);
   UWorldItemSystem::Instance().Serialize(root);
+  ownership::Validate(root, json::object(), false);
 
   const auto text = root.dump(2);
   std::error_code failure;
@@ -1559,8 +1565,9 @@ void UWorldEnvironment::TickNaturalPopulation(float dt)
 
   const glm::vec3 playerOrigin = player->GetBodyOrigin();
   DespawnDistantNaturalCreatures(playerOrigin);
-  const CreaturePopulationCounts currentCounts =
-      CountNaturalPopulation(playerOrigin);
+  NearbyPrey nearby;
+  const CreaturePopulationCounts currentCounts = CountNaturalPopulation(
+      playerOrigin, Owner.IsCreatureEcologyEnabled() ? &nearby : nullptr);
   SpawnLog(
       "timer fired naturalWorld=" + std::to_string(currentCounts.naturalWorld) +
       " local=" + std::to_string(currentCounts.LocalAnimals()));
@@ -1594,7 +1601,7 @@ void UWorldEnvironment::TickNaturalPopulation(float dt)
     return;
   }
   const int spawnedGroups = TryNaturalPopulationSpawn(
-      playerOrigin, currentCounts, eligible, Owner.IsNightTime());
+      playerOrigin, currentCounts, nearby, eligible, Owner.IsNightTime());
   if (initialBurst && spawnedGroups > 0)
   {
     NaturalPopulationBurstRemaining =
@@ -1766,8 +1773,30 @@ void UWorldEnvironment::DespawnDistantNaturalCreatures(
   }
 }
 
+// The planner and the final admission of each pack member share the same rule.
+int UWorldEnvironment::HunterRoom(const CreatureDefinition &definition,
+                                  const NearbyPrey &nearby,
+                                  const CreaturePopulationCounts &counts) const
+{
+  if (!Owner.IsCreatureEcologyEnabled() || !definition.ecology.diet ||
+      PopulationClassOf(definition.catalog.tags, definition.habitat) !=
+          PopulationClass::Predator)
+  {
+    return std::numeric_limits<int>::max();
+  }
+  int prey = 0;
+  for (const std::string &species : definition.ecology.diet->prey)
+  {
+    const auto it = nearby.find(species);
+    prey += it != nearby.end() ? it->second : 0;
+  }
+  return SpawnEcology::HunterRoom(
+      prey, static_cast<int>(counts.Local(PopulationClass::Predator)));
+}
+
 int UWorldEnvironment::TryNaturalPopulationSpawn(
     const glm::vec3 &playerOrigin, const CreaturePopulationCounts &counts,
+    const NearbyPrey &nearby,
     const std::vector<WeightedSpawnOption<const CreatureDefinition *>>
         &eligible,
     bool isNight)
@@ -1779,37 +1808,9 @@ int UWorldEnvironment::TryNaturalPopulationSpawn(
   };
   size_t spawned = 0;
   const bool ecology = Owner.IsCreatureEcologyEnabled();
-  std::unordered_map<std::string, int> nearby;
-  if (ecology)
-  {
-    ForEachCreature(
-        [&](const UCreature &creature)
-        {
-          if (!creature.IsPlayerCharacter() &&
-              glm::distance(creature.GetBodyOrigin(), playerOrigin) <=
-                  CreaturePopulationRules::LocalRadiusBlocks)
-          {
-            ++nearby[creature.GetTypeId()];
-          }
-        });
-  }
-  // How many of a hunting species the prey around can feed.
   const auto hunterRoom = [&](const CreatureDefinition &definition)
   {
-    if (!ecology || !definition.ecology.diet ||
-        PopulationClassOf(definition.catalog.tags, definition.habitat) !=
-            PopulationClass::Predator)
-    {
-      return std::numeric_limits<int>::max();
-    }
-    int prey = 0;
-    for (const std::string &species : definition.ecology.diet->prey)
-    {
-      const auto it = nearby.find(species);
-      prey += it != nearby.end() ? it->second : 0;
-    }
-    return SpawnEcology::HunterRoom(
-        prey, static_cast<int>(counts.Local(PopulationClass::Predator)));
+    return HunterRoom(definition, nearby, counts);
   };
   for (int candidateIndex = 0; candidateIndex < 8 && spawned == 0;
        ++candidateIndex)
@@ -2018,7 +2019,7 @@ int UWorldEnvironment::TryNaturalPopulationSpawn(
           born != 0)
       {
         ++spawned;
-        if (selected->ecology.groupMax > 1 &&
+        if (Owner.IsCreatureGroupsEnabled() && selected->ecology.groupMax > 1 &&
             !CreatureGroups.Join(kin, born, selected->Id))
         {
           kin = CreatureGroups.Create(born, selected->Id);

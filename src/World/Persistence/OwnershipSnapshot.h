@@ -8,6 +8,8 @@
 #include <stdexcept>
 #include <string>
 #include "World/IO/AtomicWorldFile.h"
+#include "World/Persistence/OwnershipValidation.h"
+#include <chrono>
 namespace cutum
 {
 inline nlohmann::json ReadOwnershipJson(const std::filesystem::path &path)
@@ -16,9 +18,7 @@ inline nlohmann::json ReadOwnershipJson(const std::filesystem::path &path)
   if (!in)
     throw std::runtime_error("Cannot read ownership snapshot: " +
                              path.string());
-  nlohmann::json j;
-  in >> j;
-  return j;
+  return nlohmann::json::parse(in);
 }
 inline void WriteOwnershipJson(const std::filesystem::path &path,
                                const nlohmann::json &j)
@@ -44,26 +44,48 @@ inline void WriteOwnershipJson(const std::filesystem::path &path,
     throw std::filesystem::filesystem_error("Cannot write ownership snapshot", tmp, error);
   }
 }
-inline std::string OwnershipChecksum(const nlohmann::json &users,
-                                     const nlohmann::json &creatures)
+inline std::string OwnershipByteChecksum(const std::string &bytes)
 {
   uint64_t hash = 14695981039346656037ull;
-  for (unsigned char c : users.dump() + creatures.dump())
+  for (unsigned char c : bytes)
   {
     hash ^= c;
     hash *= 1099511628211ull;
   }
   return std::to_string(hash);
 }
-inline bool ValidOwnershipBundle(const nlohmann::json &j)
+inline std::string OwnershipChecksum(const nlohmann::json &users,
+                                     const nlohmann::json &creatures)
 {
-  return j.is_object() && j.value("complete", false) && j.contains("users") &&
+  return OwnershipByteChecksum(users.dump() + creatures.dump());
+}
+inline bool OwnershipEnvelopeIntact(const nlohmann::json &j)
+{
+  return j.is_object() && j.contains("version") && j["version"] == 1 &&
+         j.contains("generation") && ownership::Unsigned(j.at("generation")) &&
+         j.at("generation") != 0 && j.at("generation") != UINT64_MAX &&
+         j.contains("complete") && j["complete"] == true && j.contains("users") &&
          (j["users"].is_object() || j["users"].is_null()) &&
          j.contains("creatures") && j["creatures"].is_object() &&
          j["creatures"].contains("creatures") &&
          j["creatures"]["creatures"].is_array() &&
-         j.value("checksum", std::string{}) ==
+         j.contains("checksum") && j["checksum"] ==
              OwnershipChecksum(j["users"], j["creatures"]);
+}
+inline bool ValidOwnershipBundle(const nlohmann::json &j)
+{
+  if (!OwnershipEnvelopeIntact(j))
+    return false;
+  auto creatures = j.at("creatures");
+  try
+  {
+    ownership::Validate(creatures, j.at("users"));
+    return true;
+  }
+  catch (const std::exception &)
+  {
+    return false;
+  }
 }
 inline nlohmann::json LoadOwnershipBundle(const std::filesystem::path &folder)
 {
@@ -79,9 +101,9 @@ inline nlohmann::json LoadOwnershipBundle(const std::filesystem::path &folder)
     try
     {
       auto j = ReadOwnershipJson(path);
-      if (ValidOwnershipBundle(j) &&
-          (best.is_null() || j.value("generation", uint64_t{0}) >
-                                 best.value("generation", uint64_t{0})))
+      if (OwnershipEnvelopeIntact(j) &&
+          (best.is_null() || j.at("generation").get<uint64_t>() >
+                                 best.at("generation").get<uint64_t>()))
         best = std::move(j);
     }
     catch (const nlohmann::json::exception &)
@@ -94,20 +116,20 @@ inline nlohmann::json LoadOwnershipBundle(const std::filesystem::path &folder)
   if (found && best.is_null())
     throw std::runtime_error(
         "Both ownership snapshot generations are invalid; recovery required");
+  if (!best.is_null() && !ValidOwnershipBundle(best))
+    throw std::runtime_error("Ownership conflict in latest complete snapshot. Original files preserved.");
   return best;
 }
-inline void SaveOwnershipBundle(const std::filesystem::path &folder)
+inline void CommitOwnershipBundle(const std::filesystem::path &folder,
+                                  const nlohmann::json &users,
+                                  nlohmann::json creatures)
 {
   const auto previous = LoadOwnershipBundle(folder);
-  auto users = ReadOwnershipJson(folder / "users.json");
-  if (users.is_null())
-    users = nlohmann::json::object();
-  if (!users.is_object())
-    throw std::runtime_error("Ownership users must be an object");
-  auto creatures = ReadOwnershipJson(folder / "creatures.json");
-  if (!creatures.is_object() || !creatures.contains("creatures") ||
-      !creatures["creatures"].is_array())
-    throw std::runtime_error("Invalid ownership creature snapshot");
+  ownership::Check(!ownership::Validate(creatures, users),
+                   "refusing to publish an invalid group");
+  if (!previous.is_null())
+    ownership::Check(previous.at("generation").get<uint64_t>() < UINT64_MAX-1,
+                     "snapshot generation exhausted");
   const uint64_t generation =
       previous.is_null() ? 1 : previous.value("generation", uint64_t{0}) + 1;
   nlohmann::json bundle = {{"version", 1},
@@ -118,43 +140,179 @@ inline void SaveOwnershipBundle(const std::filesystem::path &folder)
                            {"complete", true}};
   if (!previous.is_null())
     WriteOwnershipJson(folder / "ownership_snapshot.previous.json", previous);
-  WriteOwnershipJson(folder / "ownership_snapshot.json", bundle);
+  // Verify a staged generation on disk before the single atomic commit.
+  const auto next = folder / "ownership_snapshot.pending.json";
+  WriteOwnershipJson(next, bundle);
+  auto staged = ReadOwnershipJson(next);
+  ownership::Check(staged == bundle && ValidOwnershipBundle(staged), "invalid staged snapshot");
+  WriteOwnershipJson(folder / "ownership_snapshot.json", staged);
+  std::error_code cleanup;
+  std::filesystem::remove(next, cleanup);
 }
+inline void SaveOwnershipBundle(const std::filesystem::path &folder)
+{
+  auto users = ReadOwnershipJson(folder / "users.json");
+  if (users.is_null())
+    users = nlohmann::json::object();
+  CommitOwnershipBundle(folder, users, ReadOwnershipJson(folder / "creatures.json"));
+}
+// A regular save must be recoverable even for a pre-snapshot world. Stage
+// both files outside the live pair, then switch the generation before caches.
+inline void PublishOwnershipSave(const std::filesystem::path &folder)
+{
+  const auto pendingUsers = folder / "users.pending.json";
+  const auto pendingCreatures = folder / "creatures.pending.json";
+  auto users = ReadOwnershipJson(pendingUsers);
+  if (users.is_null())
+    users = nlohmann::json::object();
+  auto creatures = ReadOwnershipJson(pendingCreatures);
+  CommitOwnershipBundle(folder, users, creatures);
+  WriteOwnershipJson(folder / "users.json", users);
+  WriteOwnershipJson(folder / "creatures.json", creatures);
+  std::error_code cleanup;
+  std::filesystem::remove(pendingUsers, cleanup);
+  std::filesystem::remove(pendingCreatures, cleanup);
+}
+
+// Stage both members before writing either cache. The committed snapshot is
+// the only publication point; an interrupted cache refresh is replayable.
+struct OwnershipReadPlan
+{
+  using Json = nlohmann::json;
+  Json users, creatures;
+  bool recovery = false;
+  bool needsMigrationBackup = false;
+  std::filesystem::path backup;
+};
+
+inline std::string ReadOriginalBytes(const std::filesystem::path &file)
+{
+  std::ifstream input(file, std::ios::binary);
+  if (!input)
+    throw std::runtime_error("Cannot open recovery source: " + file.string());
+  std::string bytes((std::istreambuf_iterator<char>(input)), {});
+  if (input.bad() || bytes.size() != std::filesystem::file_size(file))
+    throw std::runtime_error("Incomplete recovery source: " + file.string());
+  return bytes;
+}
+
+inline std::filesystem::path BackupOwnership(const std::filesystem::path &folder)
+{
+  using namespace std::filesystem;
+  const auto dst = folder / "ownership-backups" /
+                   std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
+  ownership::Check(create_directories(dst), "could not create a fresh backup");
+  nlohmann::json manifest = nlohmann::json::object();
+  for (const char *name : {"users.json","creatures.json","ownership_snapshot.json",
+                            "ownership_snapshot.previous.json","world_data.json"})
+  {
+    auto from = folder / name;
+    if (!exists(from))
+    {
+      manifest[name] = nullptr;
+      continue;
+    }
+    const auto original = ReadOriginalBytes(from);
+    const auto to = dst / name;
+    auto err = WriteWorldFileAtomically(to, to.string()+".tmp", [&](std::ostream &o) {
+      o.write(original.data(), static_cast<std::streamsize>(original.size()));
+    }, WorldFileDurability::Flushed);
+    if (err)
+      throw filesystem_error("Cannot back up original ownership data", to, err);
+    ownership::Check(ReadOriginalBytes(to) == original, "backup verification failed");
+    manifest[name] = {{"size",original.size()}, {"checksum", OwnershipByteChecksum(original)}};
+  }
+  WriteOwnershipJson(dst / "files.json", manifest);
+  ownership::Check(ReadOwnershipJson(dst / "files.json") == manifest, "backup manifest mismatch");
+  return dst;
+}
+
+inline OwnershipReadPlan ReadOwnershipPlan(const std::filesystem::path &folder)
+{
+  using Json = nlohmann::json;
+  auto selected = LoadOwnershipBundle(folder);
+  OwnershipReadPlan plan;
+  const auto read = [&](const char *name) {
+    if (!std::filesystem::exists(folder / name))
+      return Json(nullptr);
+    try { return ReadOwnershipJson(folder / name); }
+    catch (const Json::exception &)
+    {
+      if (selected.is_null())
+        throw;
+      plan.recovery = true;
+      return Json(nullptr);
+    }
+  };
+  auto users = read("users.json");
+  auto creatures = read("creatures.json");
+  if (selected.is_null())
+  {
+    if (users.is_null())
+      users = Json::object();
+    if (creatures.is_null())
+    {
+      ownership::Check(!std::filesystem::exists(folder / "creatures.json"), "empty creature save");
+      creatures = {{"creatures", Json::array()}};
+    }
+    plan.users = std::move(users);
+    plan.creatures = std::move(creatures);
+  }
+  else
+  {
+    plan.users = selected["users"];
+    plan.creatures = selected["creatures"];
+    // Keep independently updated camera and appearance metadata, never mix
+    // ownership keys or import unrelated users from a partial generation.
+    if (users.is_object())
+      for (auto it = plan.users.begin(); it != plan.users.end(); ++it)
+        if (users.contains(it.key()) && users.at(it.key()).is_object())
+          for (const char *key : {"position","yaw","pitch","human_appearance",
+                                  "selected_skin_id","selected_appearance_type"})
+            if (users.at(it.key()).contains(key))
+              it.value()[key] = users.at(it.key()).at(key);
+    auto latest = read("ownership_snapshot.json");
+    // A generation selected after a failed commit must be republished once.
+    plan.recovery |= latest != selected || creatures != plan.creatures ||
+                     users != plan.users;
+    if (latest != selected)
+    {
+      // A stale generation must not silently overwrite a different inventory.
+      ownership::Check(users == plan.users && creatures == plan.creatures,
+                       "previous generation differs from current files");
+    }
+  }
+  plan.recovery |= ownership::Validate(plan.creatures, plan.users);
+  // A legacy conversion needs the same verified originals as a repair.
+  // Never publish the legacy data as if it were the converted inventory.
+  const auto legacy = [](const Json &rows) {
+    for (const auto &row : rows)
+      if (row.value("inventory_version", 0) < 4)
+        return true;
+    return false;
+  };
+  plan.needsMigrationBackup = legacy(plan.users) || legacy(plan.creatures.at("creatures")) ||
+                              plan.creatures.contains("world_physical_v1");
+  return plan;
+}
+
+inline void PublishOwnershipRepair(const std::filesystem::path &folder, OwnershipReadPlan &plan)
+{
+  if (!plan.recovery)
+    return;
+  if (plan.backup.empty())
+    plan.backup = BackupOwnership(folder);
+  CommitOwnershipBundle(folder, plan.users, plan.creatures);
+  WriteOwnershipJson(folder / "users.json", plan.users);
+  WriteOwnershipJson(folder / "creatures.json", plan.creatures);
+  auto verified = LoadOwnershipBundle(folder);
+  ownership::Check(verified.at("users") == plan.users && verified.at("creatures") == plan.creatures,
+                   "repair not committed");
+}
+
 inline void RestoreOwnershipBundle(const std::filesystem::path &folder)
 {
-  const auto bundle = LoadOwnershipBundle(folder);
-  if (bundle.is_null())
-    return;
-  nlohmann::json users;
-  try
-  {
-    users = ReadOwnershipJson(folder / "users.json");
-  }
-  catch (const std::exception &)
-  {
-    users = bundle["users"];
-  }
-  if (!users.is_object())
-    users = bundle["users"].is_object() ? bundle["users"]
-                                        : nlohmann::json::object();
-  const char *keys[] = {"inventory_version", "inventory_creative",
-                        "next_instance_id",  "active_bar",
-                        "active_slot",       "owned_slots",
-                        "creative_slots",    "equipped_armor",
-                        "creative_armor",    "equipped_offhand",
-                        "creative_offhand",  "inventory_recovery",
-                        "creative_recovery", "inventory_migration_warnings",
-                        "player_creature_id"};
-  for (auto it = bundle["users"].begin(); it != bundle["users"].end(); ++it)
-  {
-    if (!users.contains(it.key()))
-      users[it.key()] = it.value();
-    else
-      for (const auto *key : keys)
-        if (it.value().contains(key))
-          users[it.key()][key] = it.value()[key];
-  }
-  WriteOwnershipJson(folder / "users.json", users);
-  WriteOwnershipJson(folder / "creatures.json", bundle["creatures"]);
+  auto plan = ReadOwnershipPlan(folder);
+  PublishOwnershipRepair(folder, plan);
 }
 } // namespace cutum

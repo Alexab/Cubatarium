@@ -17,6 +17,7 @@ import hashlib
 from itertools import combinations
 import json
 import math
+import re
 from pathlib import Path
 import statistics
 import sys
@@ -45,8 +46,12 @@ TIMED_FLIGHTS = 3
 def frame_times(run):
     """Mean and 95th percentile in ms, and the share of frames over 50 ms."""
     samples = {phase: [] for phase in PHASES}
+    count = 0
     with (run / "flight-frames.csv").open(newline="", encoding="utf-8-sig") as source:
         for row in csv.DictReader(source):
+            count += 1
+            if row["stopped"] not in ("0", "1") or row["forward"] not in ("0", "1"):
+                raise ValueError(f"{run}: invalid flight flags")
             wall = float(row["wall_ms"])
             if not math.isfinite(wall) or wall < 0:
                 raise ValueError(f"{run}: invalid frame time")
@@ -54,6 +59,9 @@ def frame_times(run):
                 samples["hold"].append(wall)
             elif row["forward"] == "1":
                 samples["travel"].append(wall)
+    counters = views.read(run / "smoke-verdict.json")["components"]["gate_counters"]
+    if count != counters.get("frames"):
+        raise ValueError(f"{run}: inconsistent flight frame count")
     result = {}
     for phase, walls in samples.items():
         if len(walls) < 200:
@@ -69,14 +77,56 @@ def graphics(run):
     return {"renderer": metrics["gl_renderer"], "driver": metrics["gl_version"]}
 
 
+# Only the image and performance verdicts are supplied by this comparison.
+# Older recordings may lack a Release build record but always identify the EXE.
+OPEN_PARTS = {"visual", "performance", "build_provenance"}
+REQUIRED = OPEN_PARTS | {"runtime", "startup", "route", "route_path", "inspection",
+                         "gate_counters", "normal_shutdown"}
+
+
 def accepted(run):
-    """The flight itself must be clean; only its missing baselines may be open."""
-    parts = views.read(run / "smoke-verdict.json")["components"]
-    open_parts = {"visual", "performance", "build_provenance"}
-    bad = {name: part["status"] for name, part in parts.items()
-           if part["status"] == "FAIL" or (part["status"] != "PASS" and name not in open_parts)}
-    if bad or "gate_counters" not in parts:
-        raise ValueError(f"{run}: flight is not accepted: {bad or 'no gate counters'}")
+    verdict = views.read(run / "smoke-verdict.json")
+    parts = verdict["components"]
+    declared = set(verdict.get("required_components", []))
+    missing = (REQUIRED - declared) | ((REQUIRED | declared) - parts.keys())
+    bad = {name: part.get("status") for name, part in parts.items()
+           if part.get("status") != "PASS" and
+           not (name in OPEN_PARTS and part.get("status") == "UNTESTED")}
+    if (missing or bad or verdict.get("schema") != "engine-smoke-verdict.v1" or
+            verdict.get("status") not in {"PASS", "UNTESTED"} or verdict.get("malformed_trace_rows") != 0):
+        raise ValueError(f"{run}: flight is not accepted: {bad or sorted(missing) or 'invalid verdict'}")
+    inspection = parts["inspection"]
+    if any(inspection.get(key) != 24 for key in ("requested", "queued", "verified")):
+        raise ValueError(f"{run}: incomplete inspection")
+    gate = parts["gate_counters"]
+    hold = gate.get("hold_seconds")
+    if (type(hold) not in (int, float) or not math.isfinite(hold) or hold < 19.999 or
+            type(gate.get("periods")) is not int or gate["periods"] <= 0 or
+            type(gate.get("frames")) is not int or gate["frames"] <= 0 or
+            any(gate.get(k) != 0 for k in ("visual_holes_enter", "frames_with_holes", "visual_faults", "invalid")) or
+            any(gate.get("maxima", {}).get(k) != 0
+                for k in ("visual_holes", "visible_black_fully_dark_stalled_n")) or
+            any(gate.get("final_period", {}).get(k) != 0
+                for k in ("focus_visual_pending_light_n", "pending_light_focus_n"))):
+        raise ValueError(f"{run}: incomplete or inconsistent gate counters")
+    route = views.read(run / "route.json")
+    sha = route.get("exe_sha256")
+    if not isinstance(sha, str) or not re.fullmatch(r"[a-f0-9]{64}", sha):
+        raise ValueError(f"{run}: expected executable SHA-256")
+    if parts["build_provenance"]["status"] == "PASS":
+        provenance = route.get("build_provenance", {})
+        if (provenance.get("status") != "PASS" or provenance.get("record", {}).get("exe_sha256") != sha or
+                not provenance.get("record_sha256") or
+                provenance["record_sha256"] != parts["build_provenance"].get("record_sha256")):
+            raise ValueError(f"{run}: build record differs from flight")
+    return sha
+
+
+def same_build(runs):
+    if not runs:
+        raise ValueError("at least one candidate is required")
+    if len({accepted(run) for run in runs}) != 1:
+        raise ValueError("flights come from different builds")
 
 
 def capture_digest(run):
@@ -125,13 +175,10 @@ def frame_limits(runs):
 def record(runs):
     if len(runs) < 3:
         raise ValueError("record at least three flights")
-    for run in runs:
-        accepted(run)
+    same_build(runs)
     machine = graphics(runs[0])
     if any(graphics(run) != machine for run in runs):
         raise ValueError("flights come from different GPUs or drivers")
-    if len({views.read(run / "route.json")["exe_sha256"] for run in runs}) != 1:
-        raise ValueError("flights come from different builds")
     scores = [[] for _ in range(24)]
     changes = [[] for _ in range(24)]
     for reference, candidate in combinations(runs, 2):
@@ -160,9 +207,9 @@ def check(baseline, reference, candidates):
         raise ValueError("expected 24 tile limits")
     if capture_digest(reference) != baseline["reference_captures_sha256"]:
         raise ValueError("the reference flight is not the one the baseline was recorded from")
+    same_build(candidates)  # The approved reference can be a different build.
     low, seen = [], set()
     for candidate in candidates:
-        accepted(candidate)
         if graphics(candidate)["renderer"] != baseline["graphics"]["renderer"]:
             raise ValueError("the baseline belongs to another GPU")
         pictures = views.compare(reference, candidate, baseline["view_minima"])

@@ -21,21 +21,21 @@
   "bounds": {
     "rest": [
       0.7,
-      0.35,
+      0.24,
       1.0
     ],
     "max": [
       0.7,
-      0.35,
+      0.24,
       1.0
     ],
     "min": [
       0.7,
-      0.35,
+      0.24,
       1.0
     ]
   },
-  "eye_height": 0.25,
+  "eye_height": 0.23,
   "habitat": "aquatic",
   "locomotion_archetype": "aquatic",
   "locomotion": {

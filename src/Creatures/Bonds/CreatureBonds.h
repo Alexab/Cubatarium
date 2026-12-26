@@ -29,6 +29,8 @@ public:
   };
 
   void Tick(UWorld &world, float dt);
+  /// Accelerated aging for the flight probe uses the same collision checks.
+  static void AdvanceGrowth(const UWorld &world, UCreature &creature, float dt);
 
   Offer WhatUseDoes(const UWorld &world, const UCreature &actor,
                     const UCreature &target) const;
