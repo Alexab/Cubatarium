@@ -336,6 +336,12 @@ void UChunkBuffer::ApplyTo(UBlockWorld &world) const
   if(!Payload) return;
   std::optional<glm::ivec3> last_neighbor;
   bool saved_neighbor = false;
+  // Generated columns usually contain long runs in the same section. Reuse
+  // only established non-air sections within this synchronous apply. Never
+  // carry a pointer over a call that can allocate or notify the world.
+  UChunk *current = nullptr;
+  glm::ivec3 current_coord{};
+  const bool has_fluid = !Payload->FluidPacked.empty();
   for (const auto &entry : Payload->Blocks)
   {
     const auto target = UChunkManager::WorldToChunk(entry.first);
@@ -350,35 +356,47 @@ void UChunkBuffer::ApplyTo(UBlockWorld &world) const
       const glm::ivec3 column(target.x, 0, target.z);
       if (last_neighbor != column)
       {
+        current = nullptr;
         last_neighbor = column;
         saved_neighbor = world.HasSavedColumn(column);
       }
       if (saved_neighbor)
         continue;
     }
-    auto *chunk = world.GetChunkManager().GetChunk(target);
-    if (chunk && !chunk->IsAirOnly())
+    if (!current || current_coord != target)
+    {
+      current = world.GetChunkManager().GetChunk(target);
+      current_coord = target;
+    }
+    if (current && !current->IsAirOnly())
     {
       if (Payload->State.HasWorldGenOwnerChunk &&
-          !ShouldApplyGeneratedBlock(chunk->GetBlockLocal(UChunkManager::WorldToLocal(entry.first)),
+          !ShouldApplyGeneratedBlock(current->GetBlockLocal(UChunkManager::WorldToLocal(entry.first)),
                                      entry.second, ownerChunk, Payload->WorldGenTreeBlockRanks))
         continue;
-      world.SetBlockInChunk(*chunk, entry.first, entry.second);
+      world.SetBlockInChunk(*current, entry.first, entry.second);
     }
     else
     {
       // The manager owns allocation and the first non-air notification.
       // Do not keep a chunk pointer across that callback.
-      if (!chunk && TraceChunkResidencyEnabled(target))
+      if (!current && TraceChunkResidencyEnabled(target))
         TraceChunkResidency(
             Payload->State.HasWorldGenOwnerChunk ? "worldgen_buffer_missing" : "buffer_missing",
             target, Payload->State.WorldGenOwnerChunk, entry.second, &world.GetChunkManager());
+      current = nullptr;
       world.SetBlock(entry.first, entry.second);
     }
+    if (!has_fluid)
+      continue;
     const auto fluid_it = Payload->FluidPacked.find(entry.first);
     if (fluid_it != Payload->FluidPacked.end() && fluid_it->second != 0)
     {
-      world.SetFluidState(entry.first, UnpackFluidCellState(fluid_it->second));
+      const auto fluid = UnpackFluidCellState(fluid_it->second);
+      if (current)
+        world.SetFluidStateInChunk(*current, entry.first, fluid);
+      else
+        world.SetFluidState(entry.first, fluid);
     }
   }
   if (Payload->State.HasChunkLight)
