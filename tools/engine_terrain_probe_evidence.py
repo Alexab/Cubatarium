@@ -118,6 +118,7 @@ def validate_saves(cases):
         fence = case.get("write_fence_evidence")
         require(isinstance(fence, dict) and (write_failure or not fence), "invalid write fence evidence")
         if write_failure:
+            exact(fence, blocked_after_drain=True, ack_after_sync_switch=True)
             waited = fence.get("timeout_seconds")
             require(type(waited) in (int, float) and 9.99 <= waited < 13,
                     "invalid native I/O timeout")

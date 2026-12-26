@@ -5188,6 +5188,7 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     CubatariumLogInfo("StreamingDetail", message);
   }
   bool light_restores_drained = false;
+  std::vector<AsyncChunkLoadResult> completed_loads;
   if (AsyncChunkIo && world.ProceduralTemplate.AsyncChunkIo)
   {
     if (AirCancellationProbe.Enabled())
@@ -5300,7 +5301,6 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     const bool prefer_field_input =
         PreferFieldInputLoadNext_ && world.MeshService &&
         world.MeshService->GetCache().GetGeometryAwaitingLightCount() != 0;
-    std::vector<AsyncChunkLoadResult> completed_loads;
     try
     {
       completed_loads = AsyncChunkIo->DrainConsumerLoadsUpTo(
@@ -5775,7 +5775,12 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
     }
     // Includes retry rows just prepared above, as in the original handoff.
     PumpTerrainColumnReads(world);
+  }
 
+  // Switching to synchronous reads does not cancel already submitted writes.
+  // Consume their ACKs even when no new asynchronous work is being admitted.
+  if (AsyncChunkIo)
+  {
     const auto save_drain_started = std::chrono::steady_clock::now();
     const auto drain_saves = [&] {
       auto results = AsyncChunkIo->DrainSaves();

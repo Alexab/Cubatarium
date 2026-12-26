@@ -9175,7 +9175,19 @@ void RunTerrainSaveFailureProbe(UCore &core)
       require(!world.Persistence->TrySaveTerrainColumnForUnload(world, column) &&
                   storage.IsColumnSavePending(column), "enqueue cannot admit retirement");
       world.BlockWorld.SetBlock(during, 8);
+      // Exercise both an unchanged I/O mode and a switch after submission.
+      if (io_failure)
+        world.ProceduralTemplate.AsyncChunkIo = false;
       drain();
+      if (io_failure)
+      {
+        require(world.Persistence->PendingAsyncColumnSaveSlices.empty() &&
+                    world.Persistence->UnloadSaveReceipts.at(column).complete &&
+                    world.ModifiedChunks.count(floor),
+                "switching to synchronous reads must still drain the old write ACK");
+        world.ProceduralTemplate.AsyncChunkIo = true;
+        fence_evidence["ack_after_sync_switch"] = true;
+      }
       require(
           !world.Persistence->TrySaveTerrainColumnForUnload(world, column) &&
               storage.IsColumnSavePending(column) &&

@@ -47,6 +47,7 @@ def terrain_report():
             runner_failure_gates=[dict(operation=op, status="PASS", phases=["scan", "save_failed"])
                                   for op in ("save_then_load", "save_then_create", "shutdown")],
             write_fence_evidence=dict(timeout_seconds=10.01, timeout_phases=["save_failed"],
+                                      blocked_after_drain=True, ack_after_sync_switch=True,
                                       fenced_save_phases=["done"], late_exit_phases=["save_failed"],
                                       resumable_late_edit_phases=["done"]) if write else {},
         )
@@ -166,6 +167,17 @@ class TerrainProbeEvidenceTest(unittest.TestCase):
                 copy_report = copy.deepcopy(report)
                 copy_report["cases"][-1][field] = invalid
                 self.assertEqual(self.terrain_result(copy_report)["status"], "FAIL")
+
+        for field in ("blocked_after_drain", "ack_after_sync_switch"):
+            for value in (False, None, 1):
+                copy_report = copy.deepcopy(report)
+                fence = copy_report["cases"][-1]["write_fence_evidence"]
+                if value is None:
+                    del fence[field]
+                else:
+                    fence[field] = value
+                with self.subTest(field=field, value=value):
+                    self.assertEqual(self.terrain_result(copy_report)["status"], "FAIL")
 
     def test_each_flat_mode_is_scoped_and_requires_its_exact_case_and_flags(self):
         for face, flow in ((False, False), (True, False), (False, True)):
