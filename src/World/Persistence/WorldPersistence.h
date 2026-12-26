@@ -207,6 +207,8 @@ public:
   void AbortAsyncChunkIo(UWorld &world);
   bool AbortAsyncChunkIoFor(UWorld &world, std::chrono::milliseconds timeout,
                            ChunkIoDrainIntent intent = ChunkIoDrainIntent::Ordinary);
+  /// Only for permanent replacement. Pending unloads still own their data until ACK.
+  [[nodiscard]] bool TryRetireTerrainWritesForWorldReplace(UWorld &world);
   void EnqueueTerrainColumnRelight(int world_x, int world_z,
                                    bool priority, int min_y,
                                    int max_y,

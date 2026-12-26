@@ -12488,13 +12488,9 @@ bool UWorld::TryAbandonTerrainForWorldReplace()
   {
     CancelCooperativeOperation();
   }
+  if (Persistence && !Persistence->TryRetireTerrainWritesForWorldReplace(*this))
+    return false;
   GetColumnFlowExecutor().RetireWorld(this);
-
-  if (Persistence)
-  {
-    (void)Persistence->AbortAsyncChunkIoFor(*this,
-                                            std::chrono::milliseconds(0));
-  }
 
   if (MeshService)
   {

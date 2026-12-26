@@ -6025,6 +6025,19 @@ void UWorldPersistence::AbortAsyncChunkIo(UWorld &world)
   (void)AbortAsyncChunkIoFor(world, std::chrono::milliseconds(200));
 }
 
+bool UWorldPersistence::TryRetireTerrainWritesForWorldReplace(UWorld &world)
+{
+  // Poll without blocking the main thread. The runner retries this phase.
+  (void)AbortAsyncChunkIoFor(world, std::chrono::milliseconds(0));
+  if (!PendingAsyncColumnSaveSlices.empty())
+    return false;
+
+  // Completed receipts can only authorize eviction of the old resident
+  // terrain. Reloading the same folder skips SetWorldFolderPath's cleanup.
+  UnloadSaveReceipts.clear();
+  return true;
+}
+
 bool UWorldPersistence::AbortAsyncChunkIoFor(
     UWorld &world, const std::chrono::milliseconds timeout, ChunkIoDrainIntent intent)
 {

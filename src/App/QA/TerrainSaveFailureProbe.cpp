@@ -3572,6 +3572,45 @@ void RunTerrainSaveFailureProbe(UCore &core)
         publish('d');release_reads();Domain signature;p.InspectCatalogDomain(signature);signature.BlockCatalog(defs->GetCatalogSnapshot());
         require(!old_c.expired() && signature.Catalogs().Objects(CatalogObjectKind::Blocks)==2,"signature memo retains previous catalog until refresh");
         p.CurrentLightCacheSignature();release_reads();require(old_c.expired(),"signature refresh retires previous catalog despite weak inspectors");
+        // An ACK can arrive just before the player leaves. With no second
+        // unload visit, retiring the world must retire its completed receipt
+        // even if the next load uses the identical save folder.
+        const std::weak_ptr<const BlockDefinitionCatalog> old_d = defs->GetCatalogSnapshot();
+        const glm::ivec3 last_edit(6, 4, 4);
+        test.BlockWorld.SetBlock(last_edit, 8);
+        test.ModifiedChunks.insert(column);
+        require(!p.TrySaveTerrainColumnForUnload(test, column) &&
+                    p.GetChunkStorage().IsColumnSavePending(column),
+                "same-folder test must issue a real unload write");
+        wait_ack();
+        require(p.UnloadSaveReceipts.at(column).complete && p.UnloadSaveReceipts.at(column).success &&
+                    !p.GetChunkStorage().HasPendingColumnCommit(folder.string(), column),
+                "same-folder test requires a committed ACK before world retirement");
+        UNullProgressSink quiet;
+        test.BeginCooperativeSave(folder.string(), false);
+        const auto save_by = std::chrono::steady_clock::now() + std::chrono::seconds(12);
+        while (!test.TickCooperativeSave(quiet, 16))
+        {
+          require(std::chrono::steady_clock::now() < save_by, "same-folder session save deadline");
+          std::this_thread::yield();
+        }
+        require(test.GetCooperativeSaveError().empty() && test.ModifiedChunks.empty() &&
+                    test.TryAbandonTerrainForWorldReplace(),
+                "committed session must permit world replacement");
+        test.BeginCooperativeLoad(folder.string()); // Drop the session save's own catalog.
+        require(!test.TickCooperativeLoad(quiet, 1) && test.GetWorldFolderPath() == folder.string(),
+                "same-folder load must initialize without switching paths");
+        test.CancelCooperativeOperation(); // Avoid spatial generation and render warmup here.
+        publish('e');
+        p.CurrentLightCacheSignature();
+        release_reads();
+        require(!p.UnloadSaveReceipts.count(column) && old_d.expired(),
+                "retired unload ACK must not pin the previous world catalog");
+        require(p.GetChunkStorage().LoadTerrainColumn(column, test.BlockWorld, folder.string(),
+                    *test.BlockRegistry, 15, 0) > 0 && test.BlockWorld.GetBlock(last_edit) == 8,
+                "same-folder reload must retain the final acknowledged edit");
+        report["same_folder_retirement"] = {{"status", "PASS"}, {"receipt_released", true},
+                                             {"old_catalog_expired", true}, {"cold_latest", true}};
         report["catalog_save_owner_roots"]={{"status","PASS"},{"receipt_union_catalogs",2},{"old_receipt_payloads_after_replace",0},{"current_ack",true},{"cold_latest",true},{"cooperative_save_union_catalogs",2},{"after_session_release",0},{"signature_union_catalogs",2},{"after_signature_refresh",0},{"scope","Actual isolated async save receipt,ACK,cold load,cooperative ScanSaveChunkCoords and signature memo;not full cooperative save,UI relocation or process heap acceptance"}};
       });
       if(!face_only) RunTerrainProbePhase([&] {
