@@ -11,6 +11,14 @@
 
 namespace cutum
 {
+// The view can still request an unload between cooperative save ticks. Keep
+// the resident columns and the single writer guarantee from BeginSave until
+// completion, failure or cancellation. Already admitted jobs still drain.
+inline bool SessionOwnsTerrainWrites(const UWorldCooperativeSession *session) noexcept
+{
+  return session && session->Active && session->Kind == WorldCoopKind::Save;
+}
+
 // A light request may mark a partially read column Lighting just before
 // streaming is quiesced. Do not trust the visual state or infer AIR. Verify
 // every file, including the missing resident slices, without touching live

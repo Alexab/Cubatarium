@@ -9434,6 +9434,22 @@ void RunTerrainSaveFailureProbe(UCore &core)
         world.BeginCooperativeSave(switched.string(), true);
         const auto background_retry_by =
             std::chrono::steady_clock::now() + std::chrono::seconds(10);
+        while (world.CoopSession->CurrentPhase != UWorldCooperativeSession::Phase::ScanSaveChunks)
+        {
+          require(std::chrono::steady_clock::now() < background_retry_by &&
+                      !world.TickCooperativeSave(background_retry, 1),
+                  "resumable retry reached the drained save boundary");
+          std::this_thread::yield();
+        }
+        // A writer admitted here could replace a newer session edit after
+        // its dirty bit is cleared. A queued unload also returns false.
+        require(!world.Persistence->TrySaveTerrainColumnForUnload(world, column) &&
+                    !world.Persistence->RequestAsyncTerrainColumnSave(world, column) &&
+                    !storage.IsColumnSavePending(column) &&
+                    world.Persistence->PendingAsyncColumnSaveSlices.empty() &&
+                    world.ModifiedChunks.count(floor),
+                "no new unload or direct terrain writer after the session drain");
+        fence_evidence["blocked_after_drain"] = true;
         while (!world.TickCooperativeSave(background_retry, 1))
         {
           require(std::chrono::steady_clock::now() < background_retry_by,

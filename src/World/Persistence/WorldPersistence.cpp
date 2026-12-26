@@ -28,6 +28,7 @@
 #include "World/Chunks/TerrainColumnUtil.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/RuntimeTuning.h"
+#include "World/Core/SessionTerrainColumn.h"
 #include "World/Core/World.h"
 #include "World/Diagnostics/JobStageTrace.h"
 #include "World/IO/AtomicWorldFile.h"
@@ -6382,7 +6383,7 @@ void UWorldPersistence::ObserveReadFailureSaveProbe(UWorld &world,
 bool UWorldPersistence::TrySaveTerrainColumnForUnload(UWorld &world,
                                                      glm::ivec3 ground)
 {
-  if (!world.CanWriteOwnership())
+  if (!world.CanWriteOwnership() || SessionOwnsTerrainWrites(world.CoopSession.get()))
     return false;
   NoteTerrainIoWorld(world);
   ground.y = 0;
@@ -6492,6 +6493,8 @@ bool UWorldPersistence::TrySaveTerrainColumnForUnload(UWorld &world,
 bool UWorldPersistence::RequestAsyncTerrainColumnSave(UWorld &world,
                                                       glm::ivec3 ground_coord)
 {
+  if (SessionOwnsTerrainWrites(world.CoopSession.get()))
+    return false;
   NoteTerrainIoWorld(world);
   const auto request_started = std::chrono::steady_clock::now();
   if (!AsyncChunkIo || !ChunkStorage || !world.BlockRegistry)

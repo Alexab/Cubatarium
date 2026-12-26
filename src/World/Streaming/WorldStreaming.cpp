@@ -19,6 +19,7 @@
 #include "World/Chunks/TerrainColumnUtil.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/RuntimeTuning.h"
+#include "World/Core/SessionTerrainColumn.h"
 #include "World/Core/World.h"
 #include "World/Core/WorldCooperativeOps.h"
 #include "World/Diagnostics/DrawOracle.h"
@@ -1125,6 +1126,9 @@ auto UWorldStreaming::MakeStoredInitStreamerCallbacks4(UWorld &world)
 {
   return [this, &world](glm::ivec3 ground, int max_cy) -> bool
       {
+        // Defer before shore work, light invalidation or consuming a receipt.
+        if (SessionOwnsTerrainWrites(world.CoopSession.get()))
+          return false;
         if (world.BlockWorld.GetChunkManager().HasUnresolvedTerrainColumnRead(
                 ground))
           return false; // A failed read cannot authorize saving/purging local
