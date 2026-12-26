@@ -5,8 +5,8 @@ live in `bin/audio/` (gitignored) and are installed locally:
 
 - `bin/audio/sounds/<set folders>/*.wav|mp3|flac` — CC0 SFX packs (footsteps,
   dig, UI, hits, nature loops).
-- `bin/audio/music/*.mp3` — user-supplied music (Ragnarok Online OST picks).
-  **Never commit these files** (Gravity copyright).
+- `bin/audio/music/*.mp3` — the locally installed Cubatarium score.
+  Keep reference recordings outside the checkout and all distributions.
 
 Missing files are warned once at startup and stay silent — the game runs
 fine without any audio files installed.
@@ -19,8 +19,9 @@ The runtime uses the paths declared in `sounds.json`. The clips are pinned in
 that tree is copied into every build.
 
 ```powershell
-git lfs pull --include "packaging/audio/sounds.zip"
+git lfs pull --include "packaging/audio/sounds.zip,packaging/audio/music/*.mp3"
 python -B tools/audio/sound_pack.py --install
+python -B tools/audio/music_pack.py --install
 ```
 
 Installation keeps a local clip that differs from the pack unless `--replace`
@@ -126,30 +127,25 @@ The forest and ocean loops in `bin/audio/sounds/` are those CC0 recordings
 converted to 44.1 kHz 16-bit PCM. Bird one-shots stay separate from the
 forest bed.
 
-## Music (RO OST selection)
+## Cubatarium music
 
-Download from https://downloads.khinsider.com/game-soundtracks/album/ragnarok-online-original-soundtrack
-(per-track MP3 links are free; bulk download needs a free account) and place
-these files in `bin/audio/music/`:
+The 18 original MP3 files in `packaging/audio/music/` use Git LFS.
+`packaging/audio/music.json` pins their SHA-256 hashes. The local install
+command above copies missing tracks into `bin/audio/music/` and stops on a
+conflicting file. Release packaging reads only the pinned recordings.
+The playlist in `music_manifest.json` uses gain 0.32 and a 3-second crossfade.
+Each default biome has a dedicated track named after
+its ID, including separate themes for lush caves, dripstone caves and the
+deep dark. The menu and unknown biomes use `overworld.mp3`. The same
+biome selection applies day and night. A populated `night` playlist
+would override every biome at night.
 
-- overworld: `1-08 Theme of Prontera.mp3`, `1-14 Theme of Payon.mp3`,
-  `2-04 Be Nice'n Easy.mp3`, `2-05 One Step Closer.mp3`,
-  `2-16 Morning Gloomy.mp3`, `2-02 Dreamer's Dream.mp3`
-- travel: `1-23 Travel.mp3`, `1-25 Plateau.mp3`, `2-06 Brassy Road.mp3`,
-  `2-01 Everlasting Wanderers.mp3`, `1-12 Streamside.mp3`
-- forest: `1-03 Peaceful Forest.mp3`
-- desert: `1-24 Desert.mp3`, `1-11 Theme of Morroc.mp3`
-- caves: `1-19 Under the ground.mp3`, `1-16 Labyrinth.mp3`
-- night: `1-07 Wind of Tragedy.mp3`, `2-14 Fear....mp3`
+The director selects the longest matching biome key. If a matching
+playlist has no installed files, music fades out while ambience continues.
+The director adds unlisted audio files to the menu and fallback playlist,
+so keep that directory limited to the approved MP3 set. Keep master WAVs
+and working files separate. The sound effects package omits music.
 
-Playlists are mapped to contexts in `music_manifest.json`. A downloaded
-file matches its manifest entry when the letters and digits agree, so
-khinsider names like `1-08. Theme of Prontera.mp3` satisfy
-`1-08 Theme of Prontera.mp3`. Files that match nothing are added only to
-the overworld playlist.
-
-Music and biome ambience are separate. A forest, desert or cave context
-with none of its own files leaves the music bus silent; the biome loop
-keeps playing. `night` replaces the music playlist only when those files
-exist and it is night. `overworld` plays in the menu and in biomes without
-their own key.
+After changing a playlist, synchronize the manifest under `bin/content/audio/`
+before the next launch. Music volume is independent of the ambience and
+effects sliders.

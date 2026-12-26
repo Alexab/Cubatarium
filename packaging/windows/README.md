@@ -37,9 +37,12 @@ default configuration, icon, license and third-party notices, then runs
 scripts/doctor-windows.ps1. The objects directory supplies decoration data.
 No legacy prefabs directory is required. Sound effects must match
 packaging/audio/manifest.json. Install them with
-`python -B tools/audio/sound_pack.py --install`. A missing or changed clip
-stops staging. Never ship personal music,
-worlds, runtime preferences, test data or development packs.
+`python -B tools/audio/sound_pack.py --install`. Both packages take the
+18 original MP3 files directly from `packaging/audio/music/` (Git LFS).
+`python -B tools/audio/music_pack.py --verify` checks each recording against
+`packaging/audio/music.json` and verifies the menu and 17 biome playlists.
+Missing or changed audio stops staging. Local files in `bin/audio/music/`,
+worlds, runtime preferences, test data and development packs stay out of both packages.
 
 Test with a writable installation directory on Windows 10 or 11 x64 with
 OpenGL 3.3 Core. Check the actual renderer in bin/logs. A successful
@@ -61,7 +64,7 @@ python -B packaging/windows/installer/check_portable.py --install build/package1
 ```
 
 The check requires new paths. It inventories the installed files against Git,
-the pinned sounds, stock configuration and executable hash, then verifies
+the pinned sounds and music, stock configuration and executable hash, then verifies
 write access. It never writes registry keys or launches the game. Actual
 Installer registration, shortcuts, upgrades and removal still require a
 separate test in a disposable Windows environment.

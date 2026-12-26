@@ -26,14 +26,23 @@ class PortableInstallTest(unittest.TestCase):
     def test_isolated_writable_install_and_no_reuse(self):
         with patch.object(portable, "release", return_value=portable.file_hash(self.exe)), \
                 patch.object(portable, "expected_files", return_value=self.inputs), \
-                patch.object(portable.stage.sound_pack, "check_installed") as verify_audio:
+                patch.object(portable.stage.sound_pack, "check_installed") as verify_audio, \
+                patch.object(portable.stage.music_pack, "verify") as verify_music:
             digest = portable.file_hash(self.archive)
             report = portable.install(self.archive, digest, self.output)
             self.assertTrue(report["writable"])
             self.assertEqual(report["native_setup"], "UNTESTED")
             verify_audio.assert_called_once_with(self.output / "bin/audio/sounds")
+            verify_music.assert_called_once_with(self.output / "bin/audio/music", self.output / "bin/content")
             with self.assertRaises(FileExistsError):
                 portable.install(self.archive, digest, self.output)
+
+    def test_music_comes_from_release_assets(self):
+        with patch.object(portable.subprocess, "check_output", return_value=b""), \
+                patch.object(portable.stage.sound_pack, "check_installed", return_value=[]), \
+                patch.object(portable.stage.music_pack, "verify", return_value=["beach.mp3"]):
+            files = portable.expected_files()
+        self.assertEqual(files["bin/audio/music/beach.mp3"], portable.ROOT / "packaging/audio/music/beach.mp3")
 
     def test_changed_transfer_does_not_create_folder(self):
         with self.assertRaisesRegex(ValueError, "SHA-256"):

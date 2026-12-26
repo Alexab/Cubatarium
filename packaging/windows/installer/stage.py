@@ -1,4 +1,4 @@
-"""Assemble the Windows runtime from tracked assets and the pinned sound pack."""
+"""Assemble the Windows runtime from tracked assets and the pinned audio packs."""
 import argparse
 import json
 import re
@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools/audio"))
+import music_pack  # noqa: E402
 import sound_pack  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "InstallSources"
@@ -83,8 +84,9 @@ def stage(out=OUT):
             raise ValueError(f"Missing release tag for {built}")
     elif not built.endswith(f"-{head}"):
         raise ValueError(f"Rebuild from the current commit {head} before staging {built}")
-    # Fail before copying anything: a release without its sounds is silent.
+    # Check both audio inventories before creating InstallSources.
     sounds = sound_pack.check_installed()
+    music = music_pack.verify()
     if out.exists():
         raise FileExistsError(out)
     trees = ["shaders", "content", "models", "objects", "fonts", "resource_packs"]
@@ -104,6 +106,9 @@ def stage(out=OUT):
     check_stock_config(bin_dir / "config.json")
     for name in sounds:
         copy(sound_pack.INSTALLED / name, bin_dir / "audio/sounds" / name)
+    for name in music:
+        copy(music_pack.MUSIC / name, bin_dir / "audio/music" / name)
+    music_pack.verify(bin_dir / "audio/music", bin_dir / "content")
 
 
 if __name__ == "__main__":

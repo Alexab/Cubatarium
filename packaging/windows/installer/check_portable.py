@@ -25,7 +25,7 @@ def release():
 
 
 def expected_files():
-    """Derive the installation inventory from Git and the signed-off sound list."""
+    """Derive the installation inventory from Git and the pinned audio lists."""
     roots = ("shaders", "content", "models", "objects", "fonts", "resource_packs")
     listing = subprocess.check_output(["git", "ls-files", "-z", "--", *roots], cwd=ROOT)
     files = {"bin/" + name: ROOT / name for name in listing.decode().split("\0") if name
@@ -35,6 +35,8 @@ def expected_files():
                   "bin/icon.png": ROOT / "resources/branding/icon-64.png"})
     for name in stage.sound_pack.check_installed():
         files["bin/audio/sounds/" + name] = stage.sound_pack.INSTALLED / name
+    for name in stage.music_pack.verify():
+        files["bin/audio/music/" + name] = stage.music_pack.MUSIC / name
     return files
 
 
@@ -47,6 +49,7 @@ def verify_files(root, expected):
             raise ValueError(f"Portable file differs from source: {name}")
     stage.check_stock_config(root / "bin/config.json")
     stage.sound_pack.check_installed(root / "bin/audio/sounds")
+    stage.music_pack.verify(root / "bin/audio/music", root / "bin/content")
 
 
 def prepare(archive):
