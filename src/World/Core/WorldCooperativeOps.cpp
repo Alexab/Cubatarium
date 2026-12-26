@@ -2201,6 +2201,15 @@ try
   }
   case Phase::ScanSaveChunks:
   {
+    // Streaming is paused and older writes have drained. A shore pass can
+    // dirty a neighboring column, so collect the save list only afterwards.
+    // One column per tick, including when a caller gives us a large I/O budget.
+    if (ResumeStreamingAfterSave && world.Streaming &&
+        world.Streaming->ServeNextTerrainShoreSealForSave(world))
+    {
+      Report(sink, "scan", 0.01f, "Preparing shore barriers...");
+      break;
+    }
     CubatariumLogInfo("Save", "scan_save_chunks begin");
     ScanSaveChunkCoords(world);
     CurrentPhase = Phase::SaveChunks;

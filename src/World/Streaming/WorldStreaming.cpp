@@ -83,6 +83,7 @@
 #include <new>
 #include <optional>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -901,6 +902,19 @@ bool UWorldStreaming::ServeTerrainShoreSeal(UWorld &world, glm::ivec3 column,
           .count();
   if (changed || !changed_chunks.empty())
     PublishFluidSealMutations(world, std::move(changed_chunks), near_column);
+  return true;
+}
+
+bool UWorldStreaming::ServeNextTerrainShoreSealForSave(UWorld &world)
+{
+  if (DeferredShoreSealQueue.size() != DeferredShoreSealQueued.size() ||
+      DeferredIntraChunkSealNeeded.size() > DeferredShoreSealQueue.size())
+    throw std::runtime_error("Inconsistent terrain shore queue during save.");
+  if (DeferredShoreSealQueue.empty())
+    return false;
+  if (!world.BlockRegistry ||
+      !ServeTerrainShoreSeal(world, DeferredShoreSealQueue.front(), false))
+    throw std::runtime_error("Could not process pending terrain shores during save.");
   return true;
 }
 
