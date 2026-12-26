@@ -79,6 +79,86 @@ int main()
     auto noVersion = valid["users"];
     noVersion["player"].erase("inventory_version");
     rejects([&]{ CommitOwnershipBundle(dir, noVersion, valid["creatures"]); }, "modern slots in legacy inventory");
+    {
+      using Json = nlohmann::json;
+      const Json empty = {{"empty",true}};
+      const Json item = {{"id","copper_arms"},{"count",1}};
+      const auto accepted = [&](const Json &player) {
+        auto creatures = valid.at("creatures");
+        ownership::Validate(creatures, Json{{"player",player}});
+      };
+      for (int version : {0, 1, 2, 3})
+      {
+        Json player = {{"inventory_version",version},{"player_creature_id",1},
+                       {"equipped_armor",Json(4, empty)}};
+        accepted(player);
+        auto &armor = player["equipped_armor"];
+        armor.push_back(item);
+        rejects([&]{ accepted(player); }, "fifth armor slot would be lost");
+        armor.push_back(empty);
+        if (version < 3)
+          accepted(player);
+        else
+          rejects([&]{ accepted(player); }, "six-slot armor is pre-v3 only");
+        armor.push_back(item);
+        rejects([&]{ accepted(player); }, "seventh armor slot would be lost");
+      }
+      for (int version : {3, 4})
+      {
+        Json player = {{"inventory_version",version},{"player_creature_id",1},
+                       {"active_slot",0},{"active_bar",0},{"next_instance_id",1},
+                       {"owned_slots",Json(40,empty)},{"creative_slots",Json(40,empty)},
+                       {"equipped_armor",Json(4,empty)},{"creative_armor",Json(4,empty)},
+                       {"equipped_offhand",empty},{"creative_offhand",empty},
+                       {"inventory_recovery",Json::array()},{"creative_recovery",Json::array()}};
+        accepted(player);
+        player["storage"] = {{"stone",7}};
+        rejects([&]{ accepted(player); }, "unaccounted legacy storage alongside slots");
+        player["storage"] = Json::object();
+        player["hotbars"] = Json::array({Json::array({item})});
+        rejects([&]{ accepted(player); }, "unaccounted legacy hotbars alongside slots");
+        player["hotbars"] = Json::array();
+        accepted(player);
+        player["creative_armor"].push_back(empty);
+        rejects([&]{ accepted(player); }, "extra creative armor slot");
+      }
+    }
+    {
+      using Json = nlohmann::json;
+      const auto folder = dir / "bad-camera-cache";
+      std::filesystem::create_directory(folder);
+      auto users = valid.at("users");
+      users["player"]["position"] = {1,2,3};
+      users["player"]["yaw"] = 20;
+      users["player"]["selected_skin_id"] = "original";
+      CommitOwnershipBundle(folder, users, valid.at("creatures"));
+      CommitOwnershipBundle(folder, users, valid.at("creatures"));
+      WriteOwnershipJson(folder / "creatures.json", valid.at("creatures"));
+      auto cached = users;
+      cached["player"]["position"] = {0,nullptr,0};
+      cached["player"]["yaw"] = nullptr;
+      cached["player"]["pitch"] = 15;
+      cached["player"]["selected_skin_id"] = false;
+      cached["player"]["selected_appearance_type"] = Json::object();
+      cached["player"]["human_appearance"] = {{"hairstyle_id",2}};
+      WriteOwnershipJson(folder / "users.json", cached);
+      users["player"]["pitch"] = 15;
+      auto camera = ReadOwnershipPlan(folder);
+      check(camera.recovery && camera.users == users, "restore invalid cached fields only");
+      check(ReadOwnershipJson(folder / "users.json") == cached, "read plan changed cache");
+      WriteOwnershipJson(folder / "ownership_snapshot.json", {{"complete",false}});
+      camera = ReadOwnershipPlan(folder);
+      check(camera.recovery && camera.users == users, "previous generation with invalid camera");
+      cached["player"]["owned_slots"][0]["count"] = 999;
+      WriteOwnershipJson(folder / "users.json", cached);
+      rejects([&]{ ReadOwnershipPlan(folder); }, "camera repair masked ownership mismatch");
+      cached["player"]["owned_slots"] = users.at("player").at("owned_slots");
+      WriteOwnershipJson(folder / "users.json", cached);
+      PublishOwnershipRepair(folder, camera);
+      check(ReadOwnershipJson(camera.backup / "users.json") == cached &&
+            ReadOwnershipJson(folder / "users.json") == users && !ReadOwnershipPlan(folder).recovery,
+            "camera repair is backed up and idempotent");
+    }
     auto malformed = conflict;
     malformed["world_physical_v2"][0]["instance"] = 102;
     malformed["world_physical_v2"][0]["kind"] = 123;

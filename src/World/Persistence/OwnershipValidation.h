@@ -115,6 +115,17 @@ inline void CheckInventory(const Json &owner, std::unordered_set<uint64_t> &inst
       }
     }
   }
+  else
+  {
+    // The slot reader does not consume storage or hotbar mirrors. There is
+    // no safe way to infer whether their contents duplicate the slots.
+    if (owner.contains("storage"))
+      Check(owner.at("storage").is_object() && owner.at("storage").empty(),
+            "legacy storage alongside inventory slots");
+    if (owner.contains("hotbars"))
+      Check(owner.at("hotbars").is_array() && owner.at("hotbars").empty(),
+            "legacy hotbars alongside inventory slots");
+  }
   if (owner.contains("next_instance_id") || modern)
     (void)Number(owner.at("next_instance_id"));
   if (modern)
@@ -132,8 +143,14 @@ inline void CheckInventory(const Json &owner, std::unordered_set<uint64_t> &inst
     const auto field = std::string_view(name);
     if (modern && field.find("slots") != std::string_view::npos)
       Check(items.size() == 40, "incomplete inventory");
-    if (modern && field.find("armor") != std::string_view::npos)
-      Check(items.size() == 4, "incomplete armor");
+    if (field.find("armor") != std::string_view::npos)
+    {
+      // Only the pre-slot migration understands six pieces of equipment.
+      // It sends the old middle pair to recovery. No reader consumes five.
+      const bool legacySix = version < 3 && items.size() == 6;
+      Check(modern ? items.size() == 4 : items.size() <= 4 || legacySix,
+            "unsupported armor slot count");
+    }
     for (const auto &item : items)
       CheckStack(item, false, modern, instances);
   }

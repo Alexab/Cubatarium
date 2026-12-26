@@ -10,6 +10,8 @@
 #include "World/IO/AtomicWorldFile.h"
 #include "World/Persistence/OwnershipValidation.h"
 #include <chrono>
+#include <limits>
+#include <string_view>
 namespace cutum
 {
 inline nlohmann::json ReadOwnershipJson(const std::filesystem::path &path)
@@ -226,6 +228,32 @@ inline std::filesystem::path BackupOwnership(const std::filesystem::path &folder
   return dst;
 }
 
+inline bool ValidCachedUserField(std::string_view key, const nlohmann::json &value)
+{
+  const auto scalar = [](const nlohmann::json &v) {
+    if (!v.is_number())
+      return false;
+    const double n = v.get<double>();
+    constexpr double limit = (std::numeric_limits<float>::max)();
+    return -limit <= n && n <= limit;
+  };
+  if (key == "yaw" || key == "pitch")
+    return scalar(value);
+  if (key == "position")
+    return value.is_array() && value.size() == 3 && scalar(value[0]) &&
+           scalar(value[1]) && scalar(value[2]);
+  if (key == "human_appearance")
+  {
+    if (!value.is_object())
+      return false;
+    for (const char *name : {"body_variant","hairstyle_id","hair_color_id"})
+      if (value.contains(name) && !value.at(name).is_string())
+        return false;
+    return true;
+  }
+  return value.is_string();
+}
+
 inline OwnershipReadPlan ReadOwnershipPlan(const std::filesystem::path &folder)
 {
   using Json = nlohmann::json;
@@ -277,8 +305,24 @@ inline OwnershipReadPlan ReadOwnershipPlan(const std::filesystem::path &folder)
         if (users.contains(it.key()) && users.at(it.key()).is_object())
           for (const char *key : {"position","yaw","pitch","human_appearance",
                                   "selected_skin_id","selected_appearance_type"})
-            if (users.at(it.key()).contains(key))
-              it.value()[key] = users.at(it.key()).at(key);
+          {
+            auto &cached = users.at(it.key());
+            if (!cached.contains(key))
+              continue;
+            if (ValidCachedUserField(key, cached.at(key)))
+            {
+              it.value()[key] = cached.at(key);
+              continue;
+            }
+            // A malformed optional camera/appearance value must not poison
+            // a complete generation. Normalize this key only in the temporary
+            // comparison copy, keeping the strict ownership check below.
+            plan.recovery = true;
+            if (it.value().contains(key))
+              cached[key] = it.value().at(key);
+            else
+              cached.erase(key);
+          }
     auto latest = read("ownership_snapshot.json");
     // A generation selected after a failed commit must be republished once.
     plan.recovery |= latest != selected || creatures != plan.creatures ||
