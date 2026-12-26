@@ -252,6 +252,14 @@ void RunTerrainSaveFailureProbe(UCore &core)
       {
         diagnostics_ok = false;
         report["phase_failures"].push_back({{"line",line},{"error",error.what()}});
+        if (fluid_arrival_stage)
+        {
+          report["fluid_arrival_failure"] = {
+              {"stage", fluid_arrival_stage}, {"async_io", fluid_arrival_async},
+              {"frontier", fluid_arrival_frontier},
+              {"section", {fluid_arrival_section.x, fluid_arrival_section.y, fluid_arrival_section.z}}};
+          fluid_arrival_stage = nullptr;
+        }
         if (!report.contains("error"))
           report["error"] = error.what();
         std::ofstream(root/"report.json") << report.dump(2) << '\n';

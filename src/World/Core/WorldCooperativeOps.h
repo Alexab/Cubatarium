@@ -324,8 +324,8 @@ private:
     size_t MeshWarmupStartPending{0};
     size_t MeshWarmupSeenTotal{0};
     bool MeshWarmupFinalizeOnly{false};
-    size_t MeshWarmupProcessedMax{0};
-    size_t MeshWarmupCompletedTotal{0};
+    size_t MinimumPending{0};
+    int TicksWithoutProgress{0};
     bool MeshWarmupTimedOutWithDirty{false};
   };
   FMeshWarmupState MeshWarmup;

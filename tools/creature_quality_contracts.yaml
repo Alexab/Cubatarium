@@ -943,7 +943,7 @@ species:
     - walk
     - run
     - punch
-    review_state: accepted
+    review_state: pending
     count_reduction_policy: review_functional_equivalence_not_automatic_rejection
     r5_review_path: docs/research/creature-r6-v2/envelopes/motion_v5/revision_review.json
     r6_state: pending

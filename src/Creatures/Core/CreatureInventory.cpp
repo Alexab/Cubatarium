@@ -995,7 +995,10 @@ void UCreatureInventory::DeserializeFromJson(const nlohmann::json &data, size_t)
           ++i;
         }
       }
-    for (auto &q : quantities)
+    // Reserve every legacy hotbar position before Insert can fill empty
+    // slots with overflow or with resources that had no hotbar shortcut.
+    std::vector<InventoryEntryRef> unplaced;
+    for (const auto &q : quantities)
     {
       auto e =
           prototypes.count(q.first) ? prototypes[q.first] : InventoryEntryRef{};
@@ -1018,24 +1021,27 @@ void UCreatureInventory::DeserializeFromJson(const nlohmann::json &data, size_t)
         continue;
       }
       int left = q.second;
-      std::set<size_t> assigned;
       for (const auto &p : placements)
-        if (left > 0 && p.second.Id == q.first && assigned.empty())
+        if (left > 0 && p.second.Id == q.first)
         {
           e.count = std::min(StackLimit(e), left);
           Hotbars[p.first / 10].slots[p.first % 10] = {false, Prepare(e)};
           left -= e.count;
-          assigned.insert(p.first);
+          break;
         }
       if (left > 0)
       {
         e.count = left;
-        const auto r = Insert(e);
-        if (r.remainder)
-        {
-          e.count = r.remainder;
-          RecoveryForMode().push_back(Prepare(e));
-        }
+        unplaced.push_back(e);
+      }
+    }
+    for (auto &e : unplaced)
+    {
+      const auto r = Insert(e);
+      if (r.remainder)
+      {
+        e.count = r.remainder;
+        RecoveryForMode().push_back(Prepare(e));
       }
     }
     if (data.contains("equipped_armor") && data["equipped_armor"].is_array())

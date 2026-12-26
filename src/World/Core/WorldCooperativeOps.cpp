@@ -1,6 +1,7 @@
 #include "World/Core/WorldCooperativeOps.h"
 #include "World/Streaming/ColumnStreamingDriver.h"
 #include "World/Streaming/RequiredWorldDomain.h"
+#include "Core/FrameDeadline.h"
 #include "World/Streaming/MeshDeliveryBudget.h"
 #include "World/Streaming/CooperativeDirtyPatch.h"
 #include "App/Platform/Log.h"
@@ -648,8 +649,8 @@ void UWorldCooperativeSession::BeginMeshWarmupInner(UWorld &world)
       MeshWarmup.MeshWarmupStartedAt = std::chrono::steady_clock::now();
       MeshWarmup.MeshWarmupStartPending = std::max<size_t>(1, pending_now);
       MeshWarmup.MeshWarmupSeenTotal = MeshWarmup.MeshWarmupStartPending;
-      MeshWarmup.MeshWarmupCompletedTotal = 0;
-      MeshWarmup.MeshWarmupProcessedMax = 0;
+      MeshWarmup.MinimumPending = MeshWarmup.MeshWarmupStartPending;
+      MeshWarmup.TicksWithoutProgress = 0;
       std::cout << "[WorldLoad] MeshWarmup finalize: pending=" << pending_now
                 << std::endl;
     }
@@ -694,8 +695,7 @@ void UWorldCooperativeSession::BeginMeshWarmupInner(UWorld &world)
   }
   MeshWarmup.MeshWarmupTicks = 0;
   MeshWarmup.MeshWarmupStartedAt = {};
-  MeshWarmup.MeshWarmupProcessedMax = 0;
-  MeshWarmup.MeshWarmupCompletedTotal = 0;
+  MeshWarmup.TicksWithoutProgress = 0;
   MeshWarmup.MeshWarmupStartPending =
       world.MeshService->GetDirtyCount() +
       static_cast<size_t>(world.MeshService->GetAsyncInFlightCount());
@@ -704,6 +704,7 @@ void UWorldCooperativeSession::BeginMeshWarmupInner(UWorld &world)
     MeshWarmup.MeshWarmupStartPending = 1;
   }
   MeshWarmup.MeshWarmupSeenTotal = MeshWarmup.MeshWarmupStartPending;
+  MeshWarmup.MinimumPending = MeshWarmup.MeshWarmupStartPending;
   CurrentPhase = Phase::MeshWarmup;
 }
 
@@ -3149,6 +3150,9 @@ void UWorldCooperativeSession::HandlePhaseMeshWarmup(UWorld &world,
   // budget*4 chunks); a wall cap keeps each frame bounded on heavy chunks.
   const auto mesh_tick_start = std::chrono::steady_clock::now();
   constexpr double kMeshTickMaxWallMs = 100.0;
+  // A repeated entry can inherit the exhausted deadline of the previous
+  // world. Start once per cooperative tick, never once per drain pass.
+  const ScopedFrameDeadline mesh_deadline(kMeshTickMaxWallMs);
   for (int pass = 0; pass < pass_limit; ++pass)
   {
     if (!world.BlockRegistry)
@@ -3196,8 +3200,6 @@ void UWorldCooperativeSession::HandlePhaseMeshWarmup(UWorld &world,
               << " inflight=" << world.MeshService->GetAsyncInFlightCount()
               << " sync=" << (force_sync_mesh ? "yes" : "no") << std::endl;
   }
-  MeshWarmup.MeshWarmupCompletedTotal +=
-      static_cast<size_t>(tick_stats.Completed);
   ++MeshWarmup.MeshWarmupTicks;
   const bool mesh_done_raw = !world.MeshService->HasPendingDirty() &&
                              !world.MeshService->HasPendingAsyncMeshWork();
@@ -3216,10 +3218,8 @@ void UWorldCooperativeSession::HandlePhaseMeshWarmup(UWorld &world,
   const size_t pending_now =
       world.MeshService->GetDirtyCount() +
       static_cast<size_t>(world.MeshService->GetAsyncInFlightCount());
-  if (MeshWarmup.MeshWarmupCompletedTotal > MeshWarmup.MeshWarmupProcessedMax)
-  {
-    MeshWarmup.MeshWarmupProcessedMax = MeshWarmup.MeshWarmupCompletedTotal;
-  }
+  const bool pending_plateau = MeshWarmupBacklogStalled(
+      pending_now, MeshWarmup.MinimumPending, MeshWarmup.TicksWithoutProgress);
   // Frozen-total substage display: pending can grow mid-phase (re-dirty,
   // relight installs) - the shown total only grows, the fraction never
   // regresses (progress UX U1).
@@ -3269,8 +3269,14 @@ void UWorldCooperativeSession::HandlePhaseMeshWarmup(UWorld &world,
   // handoff to PrepareView as an idle stall. Visibility is still gated.
   const bool needs_light_input = Kind == WorldCoopKind::Load && Spatial.SpatialStreamingLoad &&
       light_capacity_refused && world.MeshService->GetCache().GetGeometryAwaitingLightCount() > 0;
+  // Retries also keep the async queue non-empty without a refusal (e.g.
+  // stale inputs during a persisted spatial reload). Count net progress
+  // across frames, not attempts. Hand the queue to the streaming stage,
+  // where input production resumes. The enter gate still checks readiness.
+  const bool busy_stall = Kind == WorldCoopKind::Load && Spatial.SpatialStreamingLoad &&
+      pending_plateau && world.MeshService->GetAsyncInFlightCount() > 0;
   const bool needs_streaming = !mesh_done &&
-      (needs_light_input || (world.MeshService->GetAsyncInFlightCount() == 0 &&
+      (busy_stall || needs_light_input || (world.MeshService->GetAsyncInFlightCount() == 0 &&
                              (stalled_create || stalled_load)));
   if (needs_streaming)
     CubatariumLogInfo("WorldLoad", "mesh warmup waiting for streaming inputs dirty=" +
@@ -3280,6 +3286,10 @@ void UWorldCooperativeSession::HandlePhaseMeshWarmup(UWorld &world,
         " awaiting_light=" +
         std::to_string(world.MeshService->GetCache().GetGeometryAwaitingLightCount()) +
         " capacity_refused=" + std::to_string(light_capacity_refused) +
+        " no_progress_ticks=" + std::to_string(MeshWarmup.TicksWithoutProgress) +
+        " minimum_pending=" + std::to_string(MeshWarmup.MinimumPending) +
+        " scheduled=" + std::to_string(tick_stats.Scheduled) +
+        " completed=" + std::to_string(tick_stats.Completed) +
         " inflight=" + std::to_string(world.MeshService->GetAsyncInFlightCount()));
   if (mesh_done || needs_streaming)
   {

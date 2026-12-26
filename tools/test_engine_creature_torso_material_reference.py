@@ -44,7 +44,7 @@ def outline_issue(ids, camera):
             "depth_func": 0x0201, "before_body": True, "line_width": 2, "uniforms_present": True,
             "program": 46, "vertex_array": 98, "element_buffer": 69, "submitted_mvp": mvp, "bound_mvp": mvp,
             "low": [c-OUTLINE_HALF for c in torch], "high": [c+OUTLINE_HALF for c in torch],
-            "submitted_color": [0, 0, 0, 1], "bound_color": [0, 0, 0, 1]}
+            "submitted_color": [0, 0, 0, .6], "bound_color": [0, 0, 0, .6]}
     return {**ids, "passes": 1, "break_target": True, "place_target": False, "issue_count": 1,
             "break_in_reach": True, "holding_block": False, "has_place_cell": True, "halo_draws": 2,
             "source_vertex_array": 98, "source_element_buffer": 69, "positions": OUTLINE_POINTS,
@@ -274,6 +274,12 @@ class TorsoMaterialTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "selection geometry disagrees"):
                     self.verify()
                 outline[key] = previous
+            for field in ("submitted_color", "bound_color"):
+                rgba = outline["issues"][0][field]
+                rgba[3] = 1
+                with self.assertRaisesRegex(ValueError, "selection line color"):
+                    self.verify()
+                rgba[3] = .6
             outline["issues"][0]["depth_write"] = False
             with self.assertRaisesRegex(ValueError, "actual selection line issue/state is unsupported"):
                 self.verify()

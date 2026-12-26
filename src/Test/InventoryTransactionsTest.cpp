@@ -136,6 +136,35 @@ int main()
   twice.SetItemDefinitions(&defs);
   twice.DeserializeFromJson(j);
   Expect(j == Snapshot(twice), "migration idempotent");
+  // The alphabetically earlier resource overflows into the next shortcut
+  // unless all legacy placements are reserved before splitting stacks.
+  for (const int dirt : {65, 39 * 64 + 1})
+  {
+    using Json = nlohmann::json;
+    const Json shortcuts = Json::array({{{"id", "dirt"}, {"kind", "block"}},
+                                        {{"id", "stone"}, {"kind", "block"}}});
+    Json saved = {{"storage", {{"dirt", dirt}, {"stone", 1}}},
+                  {"hotbars", Json::array({shortcuts})}};
+    for (int pass = 0; pass < 3; ++pass)
+    {
+      UCreatureInventory restored;
+      restored.DeserializeFromJson(saved);
+      Expect(restored.GetSlot(0).Id == "dirt" && restored.GetSlot(0).count == 64 &&
+                 restored.GetSlot(1).Id == "stone" &&
+                 restored.Count(InventoryEntryKind::Block, "stone") == 1,
+             "legacy migration preserves both shortcuts");
+      const int overflow = dirt > 39 * 64 ? 1 : 0;
+      const auto &recovery = restored.GetRecovery();
+      Expect(restored.Count(InventoryEntryKind::Block, "dirt") == dirt - overflow &&
+                 (overflow ? recovery.size() == 1 && recovery.front().Id == "dirt" &&
+                                 recovery.front().count == overflow
+                           : recovery.empty()),
+             "legacy overflow is retained in slots or recovery");
+      auto next = Snapshot(restored);
+      Expect(pass == 0 || next == saved, "migrated stacks survive repeated saves");
+      saved = std::move(next);
+    }
+  }
   migrated.SetCreative(true);
   migrated.InitCreativeDefaults();
   migrated.SetCreative(false);

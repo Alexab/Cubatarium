@@ -243,13 +243,14 @@ anatomy:
           - 0.4899999999999999
       blend:
         bone: spine
-        axis: y
+        space: box
+        axis: z
         range:
-        - 49.0
-        - 50.5
+        - -5
+        - 4
         weights:
-        - 0
         - 1
+        - 0
     - name: upper_arm_left_distal
       origin:
       - -10
@@ -281,13 +282,14 @@ anatomy:
           - 0.5399999999999998
       blend:
         bone: forearm_left
-        axis: y
+        space: box
+        axis: z
         range:
-        - 44.5
-        - 46.0
+        - -7
+        - 3
         weights:
-        - 1
         - 0
+        - 1
   - name: forearm_left
     parent: upper_arm_left
     pivot:
@@ -326,13 +328,14 @@ anatomy:
           - 0.35999999999999993
       blend:
         bone: hand_left
-        axis: y
+        space: box
+        axis: z
         range:
-        - 35.5
-        - 41.5
+        - -7
+        - 4
         weights:
-        - 1
         - 0
+        - 1
   - name: hand_left
     parent: forearm_left
     pivot:
@@ -572,13 +575,14 @@ anatomy:
           - 0.47857142857142854
       blend:
         bone: body
-        axis: y
+        space: box
+        axis: z
         range:
-        - 23.5
-        - 26.0
+        - -6
+        - 5
         weights:
-        - 0
         - 1
+        - 0
     - name: thigh_left_distal
       origin:
       - -9
@@ -610,13 +614,14 @@ anatomy:
           - 0.5142857142857142
       blend:
         bone: shin_left
-        axis: y
+        space: box
+        axis: z
         range:
-        - 17.0
-        - 19.5
+        - -8
+        - 4
         weights:
-        - 1
         - 0
+        - 1
   - name: shin_left
     parent: thigh_left
     pivot:
@@ -655,13 +660,14 @@ anatomy:
           - 0.4
       blend:
         bone: foot_left
-        axis: y
+        space: box
+        axis: z
         range:
-        - 5.5
-        - 13.0
+        - -8
+        - 4
         weights:
-        - 1
         - 0
+        - 1
   - name: foot_left
     parent: shin_left
     pivot:
@@ -801,13 +807,14 @@ anatomy:
           - 0.4899999999999999
       blend:
         bone: spine
-        axis: y
+        space: box
+        axis: z
         range:
-        - 49.0
-        - 50.5
+        - -5
+        - 4
         weights:
-        - 0
         - 1
+        - 0
     - name: upper_arm_right_distal
       origin:
       - 5
@@ -839,13 +846,14 @@ anatomy:
           - 0.5399999999999998
       blend:
         bone: forearm_right
-        axis: y
+        space: box
+        axis: z
         range:
-        - 44.5
-        - 46.0
+        - -7
+        - 3
         weights:
-        - 1
         - 0
+        - 1
   - name: forearm_right
     parent: upper_arm_right
     pivot:
@@ -884,13 +892,14 @@ anatomy:
           - 0.35999999999999993
       blend:
         bone: hand_right
-        axis: y
+        space: box
+        axis: z
         range:
-        - 35.5
-        - 41.5
+        - -7
+        - 4
         weights:
-        - 1
         - 0
+        - 1
   - name: hand_right
     parent: forearm_right
     pivot:
@@ -1130,13 +1139,14 @@ anatomy:
           - 0.47857142857142854
       blend:
         bone: body
-        axis: y
+        space: box
+        axis: z
         range:
-        - 23.5
-        - 26.0
+        - -6
+        - 5
         weights:
-        - 0
         - 1
+        - 0
     - name: thigh_right_distal
       origin:
       - 3
@@ -1168,13 +1178,14 @@ anatomy:
           - 0.5142857142857142
       blend:
         bone: shin_right
-        axis: y
+        space: box
+        axis: z
         range:
-        - 17.0
-        - 19.5
+        - -8
+        - 4
         weights:
-        - 1
         - 0
+        - 1
   - name: shin_right
     parent: thigh_right
     pivot:
@@ -1213,13 +1224,14 @@ anatomy:
           - 0.4
       blend:
         bone: foot_right
-        axis: y
+        space: box
+        axis: z
         range:
-        - 5.5
-        - 13.0
+        - -8
+        - 4
         weights:
-        - 1
         - 0
+        - 1
   - name: foot_right
     parent: shin_right
     pivot:
