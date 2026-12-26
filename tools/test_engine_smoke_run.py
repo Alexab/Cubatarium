@@ -658,6 +658,14 @@ class IsolatedFixtureTest(unittest.TestCase):
             engine_smoke_run.run("World_261", self.artifacts, extend_menu_cycles=True,
                                  normal_shutdown=True, startup_only=True)
 
+    def test_explicit_menu_count_is_bounded_and_exclusive(self):
+        for kwargs in (dict(menu_cycle_count=32),
+                       dict(menu_cycles=True, extend_menu_cycles=True, menu_cycle_count=8),
+                       *(dict(menu_cycles=True, menu_cycle_count=n) for n in (4, 101, 5.5, True))):
+            with self.subTest(kwargs=kwargs), self.assertRaisesRegex(ValueError, "menu-cycle-count"):
+                engine_smoke_run.run("World_261", self.artifacts, normal_shutdown=True,
+                                     startup_only=True, **kwargs)
+
     def test_menu_cycles_require_isolated_normal_startup(self):
         for kwargs in (dict(), dict(startup_only=True), dict(normal_shutdown=True),
                        dict(startup_only=True, normal_shutdown=True, route_frames=True),

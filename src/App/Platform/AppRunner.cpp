@@ -2945,6 +2945,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
       imageStats.erase("images");
       return nlohmann::json{{"pid", memory.processId},
           {"process", DescribeWindowsProcessCommit(memory.before)},
+          {"address_space", DescribeWindowsAddressSpace(memory.addressSpace)},
           {"process_heap", heap},
           {"gpu", DescribeWindowsGpuMemory(memory.driver)},
           {"buffers", DescribeSelectedGpuBuffers({&buffers})},

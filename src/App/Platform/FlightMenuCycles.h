@@ -7,6 +7,7 @@
 #include "Creatures/Player/PlayerCapsule.h"
 #include "Render/Camera/Camera.h"
 #include "World/Core/World.h"
+#include <charconv>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -56,8 +57,16 @@ public:
     if (const char *extend = std::getenv("CUBA_FLIGHT_QA_EXTEND_MENU_CYCLES");
         extend && std::string(extend) == "1")
       lastCycle += 3;
+    if (const char *value = std::getenv("CUBA_FLIGHT_QA_MENU_CYCLE_COUNT"); value && *value)
+    {
+      const auto end = value + std::char_traits<char>::length(value);
+      const auto parsed = std::from_chars(value, end, lastCycle);
+      if (parsed.ec != std::errc{} || parsed.ptr != end || lastCycle < 5 || lastCycle > 100)
+        throw std::runtime_error("expected 5 to 100 menu cycles after warmup");
+    }
     report.open(output);
-    Emit({{"schema", "flight-menu-cycles.v1"}, {"phase", "begin"}, {"world", name}});
+    Emit({{"schema", "flight-menu-cycles.v1"}, {"phase", "begin"}, {"world", name},
+          {"cycles_after_warmup", lastCycle}});
   }
 
   bool Done() const { return phase == Phase::Done; }
