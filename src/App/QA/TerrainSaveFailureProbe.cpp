@@ -36,6 +36,7 @@
 #include "Render/Lighting/SectionRenderLightBindings.h"
 #include "Render/Camera/Frustum.h"
 #include "Render/Backend/RenderBackendFactory.h"
+#include "Render/Backend/DesktopCompute.h"
 #include "Render/Mesh/GpuGreedyMesher.h"
 #include "Render/Mesh/GpuMeshPipeline.h"
 #include "Core/FrameDeadline.h"
@@ -3213,10 +3214,184 @@ void RunTerrainSaveFailureProbe(UCore &core)
           {"duplicate_settings_deduplicated",true},{"json_roots_observed",0},
           {"scope","Current supplied world settings and resolved feature member only. Settings include actual capacities/MSVC request alignment;inline world member shells separate. Joined catalog census remains known components,not exact heap/RSS/all-version/process cap. No live pre-parsed DOM in this native snapshot;isolated unit covers DOM. No collector owners retained."}};
     }
-    const char *variant=std::getenv("CUBA_FLIGHT_QA_TERRAIN_SAVE_VARIANT");
-    if(variant && std::string(variant)=="flat_publication")
+    // The Flat session deliberately forces CPU backends. Exercise packed
+    // retirement under the ordinary desktop policy, on a separate world.
+    // Neither test changes the live backend selection or drains its jobs.
+    const auto replacement_probe = [&](bool gpu)
     {
+      const auto &caps = GetActiveRenderBackendCaps();
+      const auto selected_mesher = URenderBackendFactory::Select(caps).Mesher;
+      auto &rows = report["mesh_world_replacement"];
+      rows.push_back({{"gpu", gpu}, {"status", "FAIL"},
+                      {"cpu_forced", caps.ForceCpuBackends},
+                      {"packed_allowed", CanUseDesktopPacked(caps)},
+                      {"renderer", caps.GlRenderer}, {"version", caps.GlVersion}});
+      auto &row = rows.back();
+      require(gpu ? CanUseDesktopPacked(caps) && selected_mesher == MesherBackendKind::GpuGreedy
+                  : caps.ForceCpuBackends && !CanUseDesktopPacked(caps) &&
+                        selected_mesher == MesherBackendKind::CpuGreedy,
+              "replacement probe requires the actual backend of the selected session");
 
+      UGpuGreedyMesher gpu_backend;
+      SectionRenderLightBindings bindings;
+      const auto definitions = std::make_shared<UBlockDefinitionStorage>();
+      BlockDefinition stone;
+      stone.Name = "stone";
+      stone.Physics = BlockPhysicsProfile::Solid();
+      definitions->ReplaceAll({{8, stone}}, {{"stone", 8}});
+      const glm::ivec3 coord(0, -3, 0);
+      auto owner = std::make_unique<UWorld>(nullptr, nullptr);
+      auto &world = *owner;
+      world.SetSpawnPoint({8, -40, 8});
+      world.ProceduralTemplate.MinHeight = -48;
+      world.ProceduralTemplate.MaxHeight = -33;
+      world.ProceduralTemplate.SeaLevel = -40;
+      world.BlockWorld.SetVerticalProfile({-48, -33, -40});
+      world.BlockRegistry = std::make_unique<UBlockRegistry>(nullptr, definitions);
+      RenderSettings settings;
+      settings.Lighting = gpu ? LightingMode::Full : LightingMode::Flat;
+      settings.LightingModeExplicit = true;
+      settings.AsyncMeshing = true;
+      settings.GpuPackedMeshing = gpu;
+      settings.FrustumCulling = false;
+      world.SetRenderSettings(settings);
+      require(world.GetLightingPipeline().GetMode() == settings.Lighting,
+              "replacement lighting mode must match the backend under test");
+      auto &service = world.GetMeshService();
+      auto &cache = service.GetCache();
+      if (gpu)
+      {
+        service.SetMesherBackend(&gpu_backend);
+        auto *pipeline = cache.GetGpuMeshPipeline();
+        require(pipeline && pipeline->IsReady(), "world replacement GPU pipeline initialization");
+        cache.SetPrepareRenderLightFn([&](uint64_t epoch,
+            const SectionGeometryRenderInputs &geometry, const SectionRenderLightSnapshot &light) {
+          return bindings.Prepare(epoch, geometry, light);
+        });
+      }
+      service.SetMeshRebuildFocus({0, 0, 0}, 1, 1);
+      service.SetMeshSnapshotBudgetMs(1000);
+      service.SetMeshEmergeTotalBudgetMs(1000);
+      MeshWorkAdmission admission;
+      admission.enforce_schedule_lanes = true;
+      admission.max_schedule = admission.first_mesh_schedule = admission.remesh_schedule = 1;
+      service.SetMeshWorkAdmission(admission);
+
+      const auto submit = [&](bool successor)
+      {
+        world.BlockWorld.SetFluidDefinitions(definitions.get());
+        world.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3) { return true; });
+        for (int x = 0; x < CHUNK_SIZE; ++x)
+          for (int z = 0; z < CHUNK_SIZE; ++z)
+            world.BlockWorld.SetBlock({x, -48, z}, 8);
+        world.BlockWorld.SetBlock(successor ? glm::ivec3(10, -40, 10) : glm::ivec3(8, -40, 8), 8);
+        const auto epoch = cache.GetCaptureStore().WorldEpoch();
+        if (gpu)
+        {
+          // A Full mesh needs the physical certificate and a real binding
+          // for this epoch. The Flat fill helper does no work in Full mode.
+          RelightJobSpec spec;
+          spec.min_world_y = -48;
+          spec.max_world_y = -33;
+          auto snapshot = UChunkRelightSnapshot::CaptureSections(world.BlockWorld, spec, {coord});
+          const auto catalog = world.BlockRegistry->GetDefinitionsCatalogSnapshot();
+          snapshot.SetInputCatalog(catalog);
+          const auto result = snapshot.Compute(*world.BlockRegistry);
+          require(result.inputs_complete && result.chunks.size() == 1 && result.chunks[0].coord == coord,
+                  "world replacement requires a complete section light calculation");
+          InstallComputedLight(world.BlockWorld, result.chunks[0], true, true);
+          require(world.BlockWorld.RecordLightCalculation(result, catalog) == 1,
+                  "world replacement must record the physical field");
+          const auto light = world.BlockWorld.CaptureRenderLightSnapshot(coord);
+          require(light && bindings.BeginWorld(epoch, light->GeometryInputs().world_geometry_identity,
+                                                16, 8u * SectionLightVolume::CellCount, 8),
+                  "world replacement light binding must belong to this world");
+        }
+        else
+          world.GetLightingPipeline().FillAllLoadedChunks(world.BlockWorld);
+        cache.MarkDirtyPriority(coord);
+        const auto *chunk = world.BlockWorld.GetChunkManager().GetChunk(coord);
+        require(chunk != nullptr, "world replacement source section absent");
+        cache.GetRenderDemandStore().NoteDemand(coord, cache.GetChunkMeshRevision(coord),
+            chunk->GetLightFieldRevision(), 0, 1.0, epoch, chunk->GetIncarnation());
+        world.NoteChunkSliceLightCalculationSettled(coord);
+        require(WaitForProbeMeshCapture(cache, world.BlockWorld, *world.BlockRegistry,
+                    coord, cache.GetChunkMeshRevision(coord)), "world replacement actual mesh capture");
+        const auto tick = cache.RebuildDirtyChunksWithStats(
+            world.BlockWorld, *world.BlockRegistry, 0, 1, false, 0, 1000, true);
+        require(tick.Scheduled == 1 && cache.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
+                "world replacement actual worker completes");
+        require(cache.GetMeshCompletedSize() == 1, "world replacement worker owns one completion");
+        if (gpu || successor)
+        {
+          // The worker has completed. Give this distinct main-thread drain
+          // its own frame budget, independent of GL setup and worker latency.
+          const ScopedFrameDeadline deadline(5000);
+          const auto drain = service.DrainAsyncMeshResults(world.BlockWorld, *world.BlockRegistry, 1);
+          require(!drain.deferred && drain.consumed == 1, "world replacement consumes the exact completion");
+        }
+      };
+      const ScopedFrameDeadline deadline(5000);
+      const auto baseline = UPipelineAdmission::Get().GpuPendingBytes();
+      submit(false);
+      const auto old_epoch = cache.GetCaptureStore().WorldEpoch();
+      const bool old_accepted = gpu
+          ? cache.GetPendingGpuAppliesCount() == 1 && cache.GetPendingGpuQueuedCount() == 1 &&
+                cache.IsPendingGpuApply(coord) && UPipelineAdmission::Get().GpuPendingBytes() > baseline
+          : cache.GetMeshCompletedSize() == 1 && cache.GetPendingGpuAppliesCount() == 0;
+      row["old_accepted"] = old_accepted;
+      row["completed"] = cache.GetMeshCompletedSize();
+      row["gpu_queued"] = cache.GetPendingGpuQueuedCount();
+      row["gpu_pending"] = cache.GetPendingGpuAppliesCount();
+      require(old_accepted, "world replacement retains actual old accepted work");
+      auto &fifo = *world.Persistence;
+      fifo.EnqueueBoundaryDependencyRelight(world, 0, 0, -48, -33);
+      fifo.NoteVisibleFirstMeshRelight({0, 0}, -48, -33);
+      fifo.DeferFarRelightColumn({3, 0}, -48, -33, true, "q08_world_retirement");
+      require(fifo.IsTerrainColumnRelightQueued({0, 0}) &&
+                  fifo.GetTerrainColumnRelightQueueInfo({48, 0}).deferred_far,
+              "world retirement has actual queued and deferred work");
+      require(world.TryAbandonTerrainForWorldReplace(), "retire idle relight world");
+      const auto old_queue = fifo.GetTerrainColumnRelightQueueInfo({0, 0});
+      const bool relight_retired = fifo.GetPendingTerrainColumnRelightCount() == 0 &&
+          !old_queue.boundary_dependency && !old_queue.y_band_defined &&
+          !fifo.GetTerrainColumnRelightQueueInfo({48, 0}).deferred_far;
+      report["relight_world_retirement"].push_back({{"gpu", gpu}, {"retired", relight_retired},
+          {"queued", fifo.GetPendingTerrainColumnRelightCount()}});
+      require(relight_retired, "actual world replacement retires persistence relight owners");
+      const bool retired = cache.GetCaptureStore().WorldEpoch() != old_epoch &&
+          cache.GetPendingGpuAppliesCount() == 0 && cache.GetMeshCompletedSize() == 0 &&
+          !cache.HasInflightMeshBuild(coord) && !cache.HasPendingDirty() &&
+          world.BlockWorld.CountNonAir() == 0 && UPipelineAdmission::Get().GpuPendingBytes() == baseline;
+      row["retired"] = retired;
+      require(retired, "actual UWorld teardown retires old accepted mesh and byte owner");
+      const ScopedFrameDeadline successor_deadline(5000);
+      service.DrainAsyncMeshResults(world.BlockWorld, *world.BlockRegistry, 8);
+      require(!cache.HasPendingDirty() && !cache.HasPublishedSectionDraw(coord),
+              "old world result cannot recreate debt or draw after teardown");
+      submit(true);
+      for (int pass = 0; pass < 16 && cache.GetPendingGpuAppliesCount(); ++pass)
+      {
+        cache.DrainPendingGpuMeshes(world.BlockWorld, *world.BlockRegistry, 8, 1000);
+        glFinish();
+      }
+      const auto *pipeline = static_cast<const UChunkMeshCache &>(cache).GetGpuMeshPipeline();
+      const bool packed = pipeline && pipeline->HasGpuMesh(coord);
+      const bool current = world.HasCurrentChunkSlicePublication(coord) &&
+          cache.IsPublishedMeshCurrentForInputs(coord, world.BlockWorld) && packed == gpu &&
+          !cache.IsChunkMeshDirty(coord) && cache.GetPendingGpuAppliesCount() == 0 &&
+          UPipelineAdmission::Get().GpuPendingBytes() == baseline;
+      row["current"] = current;
+      row["packed_successor"] = packed;
+      require(current, "new terrain after actual UWorld teardown publishes current mesh");
+      row["status"] = "PASS";
+    };
+    const char *variant=std::getenv("CUBA_FLIGHT_QA_TERRAIN_SAVE_VARIANT");
+    const bool flat_session = variant && std::string(variant) == "flat_publication";
+    if (!flat_session)
+      runIndependent(__LINE__, [&] { replacement_probe(true); });
+    if (flat_session)
+    {
       report["variant"]="flat_publication";
       const char *face_phase=std::getenv("CUBA_FLIGHT_QA_FACE_REPAIR_ONLY");
       const bool face_only=face_phase && std::string(face_phase)=="1";
@@ -3224,6 +3399,8 @@ void RunTerrainSaveFailureProbe(UCore &core)
       const bool flow_only=flow_phase && std::string(flow_phase)=="1";
       report["flow_only"]=flow_only;
       report["face_repair_only"]=face_only;
+      if (!face_only && !flow_only)
+        runIndependent(__LINE__, [&] { replacement_probe(false); });
       report["scope"]="Actual CPU/Flat UWorld section publication/input readiness; no Full solver or framebuffer acceptance";
       const auto &caps=GetActiveRenderBackendCaps();
       require(caps.ForceCpuBackends &&
@@ -3995,103 +4172,6 @@ void RunTerrainSaveFailureProbe(UCore &core)
         report["mesh_protected_cancel"]["outside_successor_published"]=outside_published;
         require(outside_published,"outside cancelled debt returns to actual current publication");
         }
-        }
-      }
-      {
-        struct ReplaceDeadlineRestore {
-          UFrameDeadline previous=UFrameDeadline::Get();
-          ~ReplaceDeadlineRestore() { UFrameDeadline::Get()=previous; }
-        } restore;
-        for (const bool gpu : {false,true}) {
-          UFrameDeadline::Get().BeginFrame(5000);
-          UGpuGreedyMesher gpu_backend;
-          auto replaced_fixture_owner=std::make_unique<UWorld>(nullptr,nullptr);
-          auto &replaced=*replaced_fixture_owner;
-          replaced.SetSpawnPoint({8,-40,8});
-          replaced.BlockWorld.SetVerticalProfile({-48,-33,-40});
-          replaced.BlockRegistry=std::make_unique<UBlockRegistry>(nullptr,definitions);
-          replaced.BlockWorld.SetFluidDefinitions(definitions.get());
-          replaced.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3){return true;});
-          auto replacement_settings=settings;
-          replacement_settings.AsyncMeshing=true;
-          replacement_settings.GpuPackedMeshing=gpu;
-          replaced.SetRenderSettings(replacement_settings);
-          auto &service=replaced.GetMeshService(); auto &rc=service.GetCache();
-          if(gpu) service.SetMesherBackend(&gpu_backend);
-          service.SetMeshRebuildFocus({0,0,0},1,1);
-          service.SetMeshSnapshotBudgetMs(1000); service.SetMeshEmergeTotalBudgetMs(1000);
-          MeshWorkAdmission admission;
-          admission.enforce_schedule_lanes=true; admission.max_schedule=1;
-          admission.first_mesh_schedule=1; admission.remesh_schedule=1;
-          service.SetMeshWorkAdmission(admission);
-          const auto populate=[&](bool successor) {
-            replaced.BlockWorld.SetFluidDefinitions(definitions.get());
-            replaced.BlockWorld.SetKnownOpenSkyAbsentQuery([](glm::ivec3){return true;});
-            for(int x=0;x<16;++x) for(int z=0;z<16;++z)
-              replaced.BlockWorld.SetBlock({x,-48,z},8);
-            replaced.BlockWorld.SetBlock(successor?glm::ivec3(10,-40,10):glm::ivec3(8,-40,8),8);
-            replaced.GetLightingPipeline().FillAllLoadedChunks(replaced.BlockWorld);
-          };
-          const auto submit=[&]() {
-            rc.MarkDirtyPriority(coord);
-            const auto *chunk=replaced.BlockWorld.GetChunkManager().GetChunk(coord);
-            auto &demand=rc.GetRenderDemandStore(); const auto epoch=rc.GetCaptureStore().WorldEpoch();
-            demand.NoteDemand(coord,rc.GetChunkMeshRevision(coord),chunk->GetLightFieldRevision(),
-                0,1.0,epoch,chunk->GetIncarnation());
-            demand.NoteLightCalculationSettled(coord,epoch,chunk->GetIncarnation(),
-                chunk->GetLightFieldRevision(),chunk->GetBlockIdRevision());
-            require(WaitForProbeMeshCapture(rc,replaced.BlockWorld,*replaced.BlockRegistry,
-                coord,rc.GetChunkMeshRevision(coord)),"world replacement actual mesh capture");
-            const auto tick=rc.RebuildDirtyChunksWithStats(replaced.BlockWorld,
-                *replaced.BlockRegistry,0,1,false,0,1000,true);
-            require(tick.Scheduled==1 && rc.WaitForAsyncMeshIdleFor(std::chrono::seconds(5)),
-                "world replacement actual worker completes");
-          };
-          const auto baseline=UPipelineAdmission::Get().GpuPendingBytes();
-          populate(false); submit();
-          if(gpu) service.DrainAsyncMeshResults(replaced.BlockWorld,*replaced.BlockRegistry,1);
-          const bool old_accepted=gpu?rc.GetPendingGpuAppliesCount()==1:
-              rc.GetMeshCompletedSize()==1;
-          require(old_accepted,"world replacement retains actual old accepted work");
-          const auto old_epoch=rc.GetCaptureStore().WorldEpoch();
-          auto &old_fifo=*replaced.Persistence;
-          old_fifo.EnqueueBoundaryDependencyRelight(replaced,0,0,-48,-33);
-          old_fifo.NoteVisibleFirstMeshRelight({0,0},-48,-33);
-          old_fifo.DeferFarRelightColumn({3,0},-48,-33,true,"q08_world_retirement");
-          require(old_fifo.IsTerrainColumnRelightQueued({0,0}) &&
-              old_fifo.GetTerrainColumnRelightQueueInfo({48,0}).deferred_far,
-              "world retirement has actual queued and deferred work");
-          require(replaced.TryAbandonTerrainForWorldReplace(), "retire idle relight world");
-          const auto old_queue=old_fifo.GetTerrainColumnRelightQueueInfo({0,0});
-          const bool relight_retired=old_fifo.GetPendingTerrainColumnRelightCount()==0 &&
-              !old_queue.boundary_dependency &&
-              !old_queue.y_band_defined && !old_fifo.GetTerrainColumnRelightQueueInfo({48,0}).deferred_far;
-          report["relight_world_retirement"].push_back({{"gpu",gpu},{"retired",relight_retired},
-              {"queued",old_fifo.GetPendingTerrainColumnRelightCount()}});
-          require(relight_retired,"actual world replacement retires persistence relight owners");
-          const bool retired=rc.GetCaptureStore().WorldEpoch()!=old_epoch &&
-              rc.GetPendingGpuAppliesCount()==0 && rc.GetMeshCompletedSize()==0 &&
-              !rc.HasInflightMeshBuild(coord) && !rc.HasPendingDirty() &&
-              replaced.BlockWorld.CountNonAir()==0 &&
-              UPipelineAdmission::Get().GpuPendingBytes()==baseline;
-          require(retired,"actual UWorld teardown retires old accepted mesh and byte owner");
-          service.DrainAsyncMeshResults(replaced.BlockWorld,*replaced.BlockRegistry,8);
-          require(!rc.HasPendingDirty() && !rc.HasPublishedSectionDraw(coord),
-              "old world result cannot recreate debt or draw after teardown");
-          populate(true); submit();
-          service.DrainAsyncMeshResults(replaced.BlockWorld,*replaced.BlockRegistry,8);
-          for(int n=0;n<16 && rc.GetPendingGpuAppliesCount();++n) {
-            rc.DrainPendingGpuMeshes(replaced.BlockWorld,*replaced.BlockRegistry,8,1000);
-            glFinish();
-          }
-          const bool current=replaced.HasCurrentChunkSlicePublication(coord) &&
-              rc.IsPublishedMeshCurrentForInputs(coord,replaced.BlockWorld) &&
-              (!gpu || (rc.GetGpuMeshPipeline() && rc.GetGpuMeshPipeline()->HasGpuMesh(coord))) &&
-              !rc.IsChunkMeshDirty(coord) && rc.GetPendingGpuAppliesCount()==0 &&
-              UPipelineAdmission::Get().GpuPendingBytes()==baseline;
-          report["mesh_world_replacement"].push_back({{"gpu",gpu},{"old_accepted",old_accepted},
-              {"retired",retired},{"current",current}});
-          require(current,"new terrain after actual UWorld teardown publishes current mesh");
         }
       }
       {

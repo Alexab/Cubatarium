@@ -126,7 +126,19 @@ def validate_saves(cases):
                 phase_end(fence, field, final)
 
 
+def validate_replacement(report, *, gpu):
+    rows = report.get("mesh_world_replacement")
+    relight = report.get("relight_world_retirement")
+    require(isinstance(rows, list) and len(rows) == 1, "expected one mesh world replacement")
+    require(isinstance(relight, list) and len(relight) == 1, "expected one relight world retirement")
+    exact(rows[0], status="PASS", gpu=gpu, cpu_forced=not gpu, packed_allowed=gpu,
+          old_accepted=True, completed=int(not gpu), gpu_pending=int(gpu), gpu_queued=int(gpu),
+          retired=True, current=True, packed_successor=gpu)
+    exact(relight[0], gpu=gpu, queued=0, retired=True)
+
+
 def validate_default(report, cases):
+    validate_replacement(report, gpu=True)
     exact(report, fluid_drying_policy_restored=True)
     for name, fields in DEFAULT_CASE_FLAGS.items():
         try:
@@ -152,6 +164,7 @@ def validate_default(report, cases):
 
 def validate_flat(report, case, kind):
     if kind == "flat_section_publication":
+        validate_replacement(report, gpu=False)
         true_flags(case, ("physical_certificate_absent", "actual_publication_recovers",
                           "geometry_mutation_rejected", "replacement_without_relight"))
         phases = ("unpublished", "published", "stale_geometry", "replacement")
