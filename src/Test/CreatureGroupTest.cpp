@@ -3,6 +3,7 @@
 #include "Activity/Groups/GroupMembership.h"
 #include "Activity/Groups/GroupSteering.h"
 #include "Activity/Helpers/CreatureActivitySteering.h"
+#include "Test/Support/CreatureActivityMocks.h"
 #include "Test/TestSupport.h"
 
 #include <cmath>
@@ -25,7 +26,8 @@ namespace
 {
 
 /// Flat open ground (or open water / air) with bodies that do as told.
-class UMeadow : public IUWorldPerception, public IUCreatureActivitySink
+class UMeadow : public cutum::test::UWorldPerceptionMockBase,
+                public cutum::test::UCreatureActivitySinkMockBase
 {
 public:
   struct Body
@@ -80,10 +82,6 @@ public:
     return sum / static_cast<float>(bodies.size());
   }
 
-  std::optional<ControlledCreatureInfo>
-  QueryControlledCreatureInfo() const override { return std::nullopt; }
-  std::vector<CreatureId> CreaturesInRadius(const glm::vec3 &,
-                                            float) const override { return {}; }
   std::vector<CreatureNeighborView>
   QueryCreatureNeighborsInRadius(const glm::vec3 &center, float radius,
                                  CreatureId skip) const override
@@ -110,14 +108,9 @@ public:
     return it != bodies.end() ? std::optional<glm::vec3>(it->second.pos)
                               : std::nullopt;
   }
-  bool CanCreatureOccupyAt(CreatureHabitat, const glm::vec3 &,
-                           const glm::vec3 &) const override { return true; }
-  bool HabitatAllowsAt(CreatureHabitat, const glm::vec3 &,
-                       const glm::vec3 &) const override { return true; }
   bool HabitatAllowsMovementAt(CreatureHabitat, const glm::vec3 &at,
                                const glm::vec3 &) const override
   { return !InWall(at); }
-  bool IsWithinActivityRange(const glm::vec3 &) const override { return true; }
   std::optional<CreatureSurfaceBelow>
   SurfaceBelow(const glm::vec3 &) const override
   { return CreatureSurfaceBelow{0.f, false}; }
@@ -147,7 +140,6 @@ public:
                                 intent.land});
     }
   }
-  const UWorld &GetWorld() const override { std::abort(); }
   UCreatureGroupRegistry *Groups() override
   { return groupsOn ? &groups : nullptr; }
   std::optional<glm::vec3> LeaderOrigin(CreatureId id) const override

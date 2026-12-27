@@ -62,7 +62,7 @@ cubatarium_add_test(NAME fluid_mesh_faces_test
         src/World/Physics/LiquidDebugTrace.cpp
         src/Test/FluidMeshFacesTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json cubatarium_test_log_stub)
 
 cubatarium_add_test(NAME fog_range_smoother_test
     SOURCES
@@ -88,7 +88,7 @@ cubatarium_add_test(NAME seam_absent_neighbor_test
         src/World/Physics/LiquidDebugTrace.cpp
         src/Test/SeamAbsentNeighborTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json cubatarium_test_log_stub)
 
 cubatarium_add_test(NAME greedy_cross_plant_ground_face_test
     SOURCES
@@ -103,7 +103,7 @@ cubatarium_add_test(NAME greedy_cross_plant_ground_face_test
         src/World/Physics/LiquidDebugTrace.cpp
         src/Test/GreedyCrossPlantGroundFaceTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json cubatarium_test_log_stub)
 
 cubatarium_add_test(NAME underwater_fog_column_test
     SOURCES

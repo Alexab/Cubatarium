@@ -2,6 +2,7 @@
 #define NOMINMAX
 #endif
 #include "Render/GlIncludes.h"
+#include "Test/Support/HeadlessGlContext.h"
 #include <GLFW/glfw3.h>
 #include "Render/Textures/TextureCube.h"
 #include "Render/Engine/RenderImageStorageReport.h"
@@ -727,8 +728,8 @@ void ObserveTextureUploaded(unsigned int name)noexcept
 }
 int main(int argc,char **argv)
 {
-  if(!glfwInit())return 77;glfwWindowHint(GLFW_VISIBLE,GLFW_FALSE);glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);
-  GLFWwindow *window=glfwCreateWindow(32,32,"Texture publication verification",nullptr,nullptr);if(!window){glfwTerminate();return 77;}glfwMakeContextCurrent(window);glewExperimental=GL_TRUE;if(glewInit()!=GLEW_OK){glfwDestroyWindow(window);glfwTerminate();return 77;}while(glGetError()!=GL_NO_ERROR){}
+  cutum::test::UScopedHeadlessGlContext gl;
+  if(!gl.Init({3,3,false,false,32,32,-1,-1,"Texture publication verification"}))return 77;
   glPixelStorei(GL_PACK_ALIGNMENT,1);glPixelStorei(GL_UNPACK_ALIGNMENT,1);int result=1;
   try{
     if(argc==3 && std::string(argv[1])=="--atlas-limits")
@@ -748,5 +749,5 @@ int main(int argc,char **argv)
     else
       result=texture_publication_fixture::Accepted(argc>1?argv[1]:nullptr);
   }catch(const std::exception &e){std::cerr<<e.what()<<std::endl;}
-  glfwDestroyWindow(window);glfwTerminate();return result;
+  return result;
 }

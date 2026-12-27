@@ -16,11 +16,6 @@
 #include <string>
 #include <unordered_map>
 
-namespace cutum
-{
-void CubatariumLogInfo(const char *, const std::string &) {}
-} // namespace cutum
-
 static constexpr cutum::test::FatalExpectations Expect{"seam_absent_neighbor_test"};
 
 static constexpr cutum::BlockId kStone = 8;

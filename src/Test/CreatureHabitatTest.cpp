@@ -1,6 +1,7 @@
 #include "Activity/Helpers/FlightPlanner.h"
 #include "Activity/Helpers/HabitatEscape.h"
 #include "Creatures/Stats/CreatureExposure.h"
+#include "Test/Support/CreatureActivityMocks.h"
 #include "Test/TestSupport.h"
 
 #include <cmath>
@@ -14,7 +15,7 @@ namespace
 {
 
 /// Ground at y=0 (water where `water` says so), solid where `solid` says so.
-class UWorldMock : public IUWorldPerception
+class UWorldMock : public cutum::test::UWorldPerceptionMockBase
 {
 public:
   std::function<bool(const glm::vec3 &)> solid = [](const glm::vec3 &)
@@ -24,24 +25,6 @@ public:
   CreatureSurroundings around;
   std::optional<glm::vec3> refuge;
 
-  std::optional<ControlledCreatureInfo>
-  QueryControlledCreatureInfo() const override { return std::nullopt; }
-  std::vector<CreatureId> CreaturesInRadius(const glm::vec3 &,
-                                            float) const override { return {}; }
-  std::vector<CreatureNeighborView>
-  QueryCreatureNeighborsInRadius(const glm::vec3 &, float,
-                                 CreatureId) const override { return {}; }
-  bool CreaturesClearAt(const glm::vec3 &, const glm::vec3 &,
-                        CreatureId) const override { return true; }
-  std::optional<glm::vec3> GetCreatureBodyOrigin(CreatureId) const override
-  { return std::nullopt; }
-  bool CanCreatureOccupyAt(CreatureHabitat, const glm::vec3 &,
-                           const glm::vec3 &) const override { return true; }
-  bool HabitatAllowsAt(CreatureHabitat, const glm::vec3 &,
-                       const glm::vec3 &) const override { return true; }
-  bool HabitatAllowsMovementAt(CreatureHabitat, const glm::vec3 &,
-                               const glm::vec3 &) const override { return true; }
-  bool IsWithinActivityRange(const glm::vec3 &) const override { return true; }
   bool BlocksClearAt(const glm::vec3 &p, const glm::vec3 &) const override
   { return p.y >= 0.f && !solid(p); }
   std::optional<CreatureSurfaceBelow>
@@ -57,18 +40,13 @@ public:
   { return refuge; }
 };
 
-class USinkMock : public IUCreatureActivitySink
+class USinkMock : public cutum::test::UCreatureActivitySinkMockBase
 {
 public:
   CreatureIntent last;
   int orders{0};
-  std::optional<CreatureActivityView> GetCreatureView(CreatureId) const override
-  { return std::nullopt; }
-  std::optional<CreatureBehaviorSnapshot>
-  GetBehaviorSnapshot(CreatureId) const override { return std::nullopt; }
   void SetIntent(CreatureId, const CreatureIntent &intent) override
   { last = intent; ++orders; }
-  const UWorld &GetWorld() const override { std::abort(); }
 };
 
 /// Seconds until a creature with a full reserve is dead; -1: it lives.

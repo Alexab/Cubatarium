@@ -1,5 +1,6 @@
 #include "Render/Lighting/BoundSectionLightProbe.h"
 #include "Test/FpToolDepthReadbackStateFixture.h"
+#include "Test/Support/HeadlessGlContext.h"
 #include <GLFW/glfw3.h>
 #include <chrono>
 #include <iostream>
@@ -246,32 +247,18 @@ int main(int argc, char **argv)
       return 1;
     }
   }
-  if (!glfwInit())
-    return 77;
-  glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-  glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+  cutum::test::UScopedHeadlessGlContext gl;
+  cutum::test::HeadlessGlOptions opts;
+  opts.Major = 3;
+  opts.Minor = 3;
+  opts.Title = "bound field probe";
   if (depthReadback)
   {
-    glfwWindowHint(GLFW_DEPTH_BITS, 24);
-    glfwWindowHint(GLFW_SAMPLES, 0);
+    opts.DepthBits = 24;
+    opts.Samples = 0;
   }
-  auto *window =
-      glfwCreateWindow(32, 32, "bound field probe", nullptr, nullptr);
-  if (!window)
-  {
-    glfwTerminate();
+  if (!gl.Init(opts))
     return 77;
-  }
-  glfwMakeContextCurrent(window);
-  glewExperimental = GL_TRUE;
-  if (glewInit() != GLEW_OK)
-  {
-    glfwDestroyWindow(window);
-    glfwTerminate();
-    return 77;
-  }
   int result = 0;
   try
   {
@@ -279,9 +266,6 @@ int main(int argc, char **argv)
       result = RunFpToolDepthReadbackStateFixture(depthOutput);
     else
     {
-      while (glGetError() != GL_NO_ERROR)
-      {
-      }
       Run();
       std::cout << "bound section-light GPU probe PASS\n";
     }
@@ -291,7 +275,5 @@ int main(int argc, char **argv)
     std::cerr << error.what() << '\n';
     result = 1;
   }
-  glfwDestroyWindow(window);
-  glfwTerminate();
   return result;
 }

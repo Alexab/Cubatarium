@@ -48,7 +48,7 @@ cubatarium_add_test(NAME gpu_extract_mesher_parity_test
         src/World/Physics/FluidBlockResolver.cpp
         src/World/Physics/LiquidDebugTrace.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF} CUBATARIUM_GPU_EMIT_SOURCE_PATH="${CMAKE_SOURCE_DIR}/src/Render/Mesh/GpuGreedyOpaqueEmit.cpp"
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES glm::glm nlohmann_json::nlohmann_json cubatarium_test_log_stub)
 
 cubatarium_add_test(NAME greedy_transparent_sort_test
     SOURCES

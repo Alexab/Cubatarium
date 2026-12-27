@@ -33,12 +33,6 @@
 #include <string>
 #include <vector>
 
-namespace cutum
-{
-void CubatariumLogInfo(const char *, const std::string &) {}
-void CubatariumLogError(const char *, const std::string &) {}
-} // namespace cutum
-
 namespace
 {
 namespace fs = std::filesystem;

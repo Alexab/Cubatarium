@@ -1,3 +1,4 @@
+#include "Test/Support/CreatureActivityMocks.h"
 #include "Test/TestSupport.h"
 #include "Activity/Helpers/CreatureActivitySteering.h"
 #include "Activity/IUWorldPerception.h"
@@ -14,7 +15,7 @@
 namespace
 {
 
-class UFeelerPerceptionMock : public cutum::IUWorldPerception
+class UFeelerPerceptionMock : public cutum::test::UWorldPerceptionMockBase
 {
 public:
   std::unordered_set<long long> BlockedCells;
@@ -43,31 +44,10 @@ public:
     return WaterCells.count(Key(x, z)) != 0;
   }
 
-  std::optional<cutum::ControlledCreatureInfo>
-  QueryControlledCreatureInfo() const override
-  {
-    return std::nullopt;
-  }
-  std::vector<cutum::CreatureId>
-  CreaturesInRadius(const glm::vec3 &, float) const override
-  {
-    return {};
-  }
-  std::vector<cutum::CreatureNeighborView>
-  QueryCreatureNeighborsInRadius(const glm::vec3 &, float,
-                                 cutum::CreatureId) const override
-  {
-    return {};
-  }
   bool CreaturesClearAt(const glm::vec3 &body_origin, const glm::vec3 &,
                         cutum::CreatureId) const override
   {
     return CellClear(body_origin);
-  }
-  std::optional<glm::vec3>
-  GetCreatureBodyOrigin(cutum::CreatureId) const override
-  {
-    return std::nullopt;
   }
   bool CanCreatureOccupyAt(cutum::CreatureHabitat, const glm::vec3 &body,
                            const glm::vec3 &) const override
@@ -88,7 +68,6 @@ public:
     }
     return CellClear(body);
   }
-  bool IsWithinActivityRange(const glm::vec3 &) const override { return true; }
 };
 
 } // namespace
