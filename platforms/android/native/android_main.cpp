@@ -73,9 +73,13 @@ bool WaitForGameAssets(android_app *app, const IUPlatformPaths &paths)
     }
     int events = 0;
     android_poll_source *source = nullptr;
-    while (ALooper_pollOnce(0, nullptr, &events,
+    // Block briefly on the first poll so asset extraction wait cannot spin at
+    // 100% CPU, then drain any additional queued events without extra delay.
+    int timeoutMs = 50;
+    while (ALooper_pollOnce(timeoutMs, nullptr, &events,
                             reinterpret_cast<void **>(&source)) >= 0)
     {
+      timeoutMs = 0;
       if (source)
       {
         source->process(app, source);

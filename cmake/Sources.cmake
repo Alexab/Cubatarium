@@ -40,7 +40,6 @@ set(SOURCES
     src/Items/ItemDefinitionStorage.cpp
     src/Items/ItemUseRegistry.cpp
     src/Items/ToolCapabilities.cpp
-    src/Items/ItemWieldRenderer.cpp
     src/Items/FpViewmodelRenderer.cpp
     src/Items/ItemGltfTextureCache.cpp
     src/Items/ItemRenderAsset.cpp
@@ -306,7 +305,6 @@ set(SOURCES
     src/WorldGen/Core/WorldGenStageMask.cpp
     src/WorldGen/Core/WorldGenBlockResolver.cpp
     src/WorldGen/Core/BlockWorldColumnWriter.cpp
-    src/WorldGen/Core/ColumnWriteContext.h
     src/WorldGen/Core/WorldGenRefs.cpp
     src/WorldGen/Core/WorldGenPack.cpp
     src/WorldGen/Core/WorldGenContentPin.cpp

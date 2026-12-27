@@ -11,54 +11,6 @@ cubatarium_add_test(NAME physics_profile_hash_test
         src/Test/PhysicsProfileHashTest.cpp
     LIBRARIES glm::glm)
 
-set(PHYSICS_UWORLD_TEST_SOURCES
-    ${PHYSICS_REGISTRY_TEST_SOURCES}
-    ${PHYSICS_BLOCKWORLD_TEST_SOURCES}
-    src/World/Collision/WorldCollision.cpp
-    src/World/Collision/VoxelDdaTraversal.cpp
-    src/World/Physics/MaterialReactionRules.cpp
-    src/World/Physics/MaterialReactionRulesRegistry.cpp
-    src/World/Physics/CollisionReadiness.cpp
-    src/World/Physics/PhysicsChunkDistance.cpp
-    src/World/Physics/PhysicsQueuePurge.cpp
-    src/World/Physics/PhysicsProfileFactory.cpp
-    src/World/Physics/PrimitivePhysicsProfile.cpp
-    src/World/Physics/StandardPhysicsProfile.cpp
-    src/World/Physics/AdvancedPhysicsProfile.cpp
-    src/World/Physics/WorldMovementPhysicsService.cpp
-    src/World/Physics/WorldBlockPhysicsService.cpp
-    src/World/Physics/WorldChunkDirtyService.cpp
-    src/World/Physics/BlockUpdateQueue.cpp
-    src/World/Physics/FluidUpdateSet.cpp
-    src/World/Physics/ChunkRebuildQueue.cpp
-    src/World/Physics/FallingBlockRules.cpp
-    src/World/Physics/FallingBlockRulesRegistry.cpp
-    src/World/Physics/FallingBlocksSystem.cpp
-    ${PHYSICS_FLUID_SIM_SOURCES}
-    src/World/Physics/ChunkPhysicsSeed.cpp
-    src/Render/Primitives/Cube.cpp
-    src/Creatures/Core/CreatureBounds.cpp
-    src/World/Raycast/BlockRaycast.cpp
-    src/World/Core/World.cpp
-    src/World/Core/WorldViewBinding.cpp
-    src/World/Diagnostics/CreatureTickTrace.cpp
-    src/World/Environment/WorldEnvironment.cpp
-    src/World/Mesh/WorldMeshService.cpp
-    src/World/Streaming/WorldStreaming.cpp
-    src/World/Streaming/DirectTerrainWorldSource.cpp
-    src/World/Streaming/MemoryBudgetController.cpp
-    src/World/Streaming/ChunkEmergeCoordinator.cpp
-    src/World/Streaming/ColumnFlowScheduler.cpp
-    src/World/Streaming/ColumnFlowExecutor.cpp
-    src/World/Streaming/ColumnRecordCoordinator.cpp
-    src/World/Streaming/EnterVisualGate.cpp
-    src/World/Lighting/CpuLightingSeedBackend.cpp
-    src/World/Lighting/GpuLightingSeedBackend.cpp
-    src/World/Lighting/LightingSeedBackendFactory.cpp
-    src/World/Persistence/WorldPersistence.cpp
-    src/World/Core/WorldCooperativeOps.cpp
-    src/World/Diagnostics/MovementDiagnosticsRecorder.cpp)
-
 cubatarium_add_test(NAME collision_broadphase_subchunk_test
     SOURCES
         ${PHYSICS_COLLISION_UNIT_SOURCES}

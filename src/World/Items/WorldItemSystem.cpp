@@ -30,7 +30,6 @@
 #include "World/Lighting/LightUtil.h"
 #include "World/Math/GridMath.h"
 #include "World/Physics/CollisionReadiness.h"
-#include <climits>
 #include <cmath>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>

@@ -1,6 +1,7 @@
-#include "Core/Memory/MemberCallbackStorage.h"
 #ifndef CHUNKEMERGECOORDINATOR_H
 #define CHUNKEMERGECOORDINATOR_H
+
+#include "Core/Memory/MemberCallbackStorage.h"
 
 #include "World/Chunks/ChunkManager.h"
 #include "World/Streaming/SoftDeferFramePolicy.h"

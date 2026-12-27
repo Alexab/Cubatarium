@@ -28,7 +28,6 @@
 #include "World/Chunks/KnownAirTerrainSlice.h"
 #include "World/Diagnostics/MeshAuditDiagnostics.h"
 #include <fstream>
-#include <string_view>
 #include <unordered_set>
 #if !defined(__ANDROID__)
 #include "App/Platform/HumanMotionQa.h"
@@ -100,7 +99,6 @@
 #include "World/Diagnostics/FramePerfMonitor.h"
 #include "World/Math/BlockTypes.h"
 #include "World/Mesh/WorldMeshService.h"
-#include "World/Objects/ObjectLibrary.h"
 #include "World/Raycast/BlockRaycast.h"
 #include "WorldGen/Core/ProceduralSettings.h"
 #include <algorithm>
@@ -110,7 +108,6 @@
 #include <cstdlib>
 #include <ctime>
 #include <filesystem>
-#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <limits>

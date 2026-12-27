@@ -1,6 +1,7 @@
-#include "Core/Memory/MemberCallbackStorage.h"
 #ifndef WORLDMESHSERVICE_H
 #define WORLDMESHSERVICE_H
+
+#include "Core/Memory/MemberCallbackStorage.h"
 
 #include "App/Settings/RenderSettings.h"
 #include "Render/Mesh/ChunkMeshCache.h"

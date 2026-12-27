@@ -1,7 +1,8 @@
-#include "Core/Memory/MemberCallbackStorage.h"
-#include "Core/Memory/RootStorageSource.h"
 #ifndef GEOMETRYENGINE_H
 #define GEOMETRYENGINE_H
+
+#include "Core/Memory/MemberCallbackStorage.h"
+#include "Core/Memory/RootStorageSource.h"
 
 #include "Creatures/Visual/CreaturePartMeshData.h"
 #include "Creatures/Visual/CreatureRenderStats.h"
