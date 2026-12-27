@@ -1,6 +1,7 @@
 #ifndef FLUIDUPDATESET_H
 #define FLUIDUPDATESET_H
 
+#include "World/Math/GridMath.h"
 #include "World/Physics/PhysicsProfile.h"
 #include <deque>
 #include <glm/glm.hpp>
@@ -44,17 +45,6 @@ public:
   size_t Size() const { return Keys.size(); }
 
 private:
-  struct IVec3Hash
-  {
-    size_t operator()(const glm::ivec3 &v) const
-    {
-      size_t hash = static_cast<size_t>(v.x * 73856093);
-      hash ^= static_cast<size_t>(v.y * 19349663);
-      hash ^= static_cast<size_t>(v.z * 83492791);
-      return hash;
-    }
-  };
-
   /// W6.3 (water audit E-2): cells dropped at the hard limit are remembered
   /// (bounded) and re-enqueued once the queue drains below half the limit —
   /// a large flood no longer stalls silently until an unrelated wake.

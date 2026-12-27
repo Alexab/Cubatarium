@@ -2173,14 +2173,7 @@ private:
     std::optional<uint64_t> last_finalize_epoch;
     std::list<glm::ivec2>::iterator repair_scan_entry;
   };
-  struct GroundColumnHash
-  {
-    std::size_t operator()(const glm::ivec2 &v) const noexcept
-    {
-      return std::hash<int64_t>{}((static_cast<int64_t>(v.x) << 32) ^
-                                  static_cast<uint32_t>(v.y));
-    }
-  };
+  using GroundColumnHash = IVec2Hash;
   std::unordered_set<glm::ivec2, GroundColumnHash> EnterLitDebtSnapshot;
   /// Era49b/Era50: frozen RD columns + FSM worklist (Gate is SoT for debt).
   std::unordered_set<glm::ivec2, GroundColumnHash> EnterVisualWorkSnapshot;

@@ -7,6 +7,7 @@
 #include "World/Chunks/TerrainResidencySource.h"
 #include "World/Chunks/TerrainCreationSource.h"
 #include "World/Math/BlockTypes.h"
+#include "World/Math/GridMath.h"
 #include "Core/Memory/SharedCountingAllocator.h"
 #include <deque>
 #include <functional>
@@ -19,17 +20,6 @@
 
 namespace cutum
 {
-
-struct IVec3Hash
-{
-  size_t operator()(const glm::ivec3 &v) const noexcept
-  {
-    const size_t h1 = std::hash<int>()(v.x);
-    const size_t h2 = std::hash<int>()(v.y);
-    const size_t h3 = std::hash<int>()(v.z);
-    return h1 ^ (h2 << 1) ^ (h3 << 2);
-  }
-};
 
 struct ChunkGenerationToken;
 struct RelightComputeResult;
@@ -54,6 +44,8 @@ public:
   void ClearFluidState(glm::ivec3 worldPos);
   void Clear();
   void ForEachBlock(const std::function<void(glm::ivec3, BlockId)> &fn) const;
+  size_t CountNonAir() const;
+  bool HasAnyNonAir() const;
 
   UChunk *GetChunk(glm::ivec3 chunk_coord);
   const UChunk *GetChunk(glm::ivec3 chunk_coord) const;

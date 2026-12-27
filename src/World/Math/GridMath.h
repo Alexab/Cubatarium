@@ -2,11 +2,45 @@
 #define GRIDMATH_H
 
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <limits>
 #include <glm/glm.hpp>
 
 namespace cutum
 {
+
+struct IVec2Hash
+{
+  std::size_t operator()(const glm::ivec2 &v) const noexcept
+  {
+    uint64_t h = (static_cast<uint64_t>(static_cast<uint32_t>(v.x)) << 32) |
+                 static_cast<uint64_t>(static_cast<uint32_t>(v.y));
+    h ^= h >> 33;
+    h *= 0xff51afd7ed558ccdULL;
+    h ^= h >> 33;
+    h *= 0xc4ceb9fe1a85ec53ULL;
+    h ^= h >> 33;
+    return static_cast<std::size_t>(h);
+  }
+};
+
+struct IVec3Hash
+{
+  std::size_t operator()(const glm::ivec3 &v) const noexcept
+  {
+    uint64_t h = static_cast<uint64_t>(static_cast<uint32_t>(v.x)) *
+                     0x9e3779b185ebca87ULL ^
+                 static_cast<uint64_t>(static_cast<uint32_t>(v.y)) *
+                     0xc2b2ae3d27d4eb4fULL ^
+                 static_cast<uint64_t>(static_cast<uint32_t>(v.z)) *
+                     0x165667b19e3779f9ULL;
+    h ^= h >> 33;
+    h *= 0xff51afd7ed558ccdULL;
+    h ^= h >> 33;
+    return static_cast<std::size_t>(h);
+  }
+};
 
 /// Sentinel for APIs that optionally target a vertical chunk slice. Valid
 /// chunk coordinates may be negative, so -1 cannot safely mean "unspecified".
