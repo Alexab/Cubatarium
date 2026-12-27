@@ -33,6 +33,7 @@ namespace cutum
 namespace
 {
 cutum::GuiRect gLastFilledRect{};
+cutum::GuiRect gLastCenteredRect{};
 glm::vec4 gLastFilledColor{};
 glm::vec3 gLastTextColor{};
 } // namespace
@@ -59,9 +60,12 @@ void UGuiRenderer::DrawText(const std::string &, int, int,
 {
   gLastTextColor = color;
 }
-void UGuiRenderer::DrawTextCenteredInRect(const GuiRect &, const std::string &,
-                                          const glm::vec3 &)
+void UGuiRenderer::DrawTextCenteredInRect(const GuiRect &rect,
+                                          const std::string &,
+                                          const glm::vec3 &color)
 {
+  gLastCenteredRect = rect;
+  gLastTextColor = color;
 }
 int UGuiRenderer::MeasureTextWidth(const std::string &text) const
 {
@@ -432,6 +436,17 @@ void TestInfoBadgeUsesSemiTransparentBackdropAndClampsBounds()
   coordsBadge.Draw(renderer);
   Expect(cutum::gLastFilledRect.X == 100 && cutum::gLastFilledRect.W == 80,
          "Right-aligned InfoBadge clamps backdrop inside Bounds when narrow");
+
+  cutum::UGuiLabel modeBadge(&theme, "Creative");
+  modeBadge.SetDrawBackground(true);
+  modeBadge.SetTextAlign(cutum::GuiTextAlign::Center);
+  modeBadge.SetBounds({1144, 8, 128, 24});
+  modeBadge.Draw(renderer);
+  Expect(cutum::gLastCenteredRect.X == 1144 &&
+             cutum::gLastCenteredRect.Y == 8 &&
+             cutum::gLastCenteredRect.W == 128 &&
+             cutum::gLastCenteredRect.H == 24,
+         "Single-line centered label aligns vertically inside its full Bounds");
 }
 
 } // namespace

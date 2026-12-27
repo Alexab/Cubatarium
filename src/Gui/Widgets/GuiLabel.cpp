@@ -59,9 +59,19 @@ void UGuiLabel::Draw(UGuiRenderer &renderer)
   }
   const glm::vec3 &color =
       UseSecondaryColor ? Theme->TextSecondary : Theme->TextPrimary;
+  int lineCount = 1;
+  for (char c : Text)
+  {
+    if (c == '\n')
+    {
+      ++lineCount;
+    }
+  }
   const int lineH = Theme->FontSizeBody + std::max(2, Theme->Padding / 2);
   const int startX = Bounds.X + Theme->Padding;
-  int y = Bounds.Y + Theme->Padding;
+  int y = TextAlign == GuiTextAlign::Center
+              ? Bounds.Y + (Bounds.H - lineCount * lineH) / 2
+              : Bounds.Y + Theme->Padding;
 
   size_t start = 0;
   while (start <= Text.size())
@@ -71,7 +81,8 @@ void UGuiLabel::Draw(UGuiRenderer &renderer)
         start, nl == std::string::npos ? std::string::npos : nl - start);
     if (TextAlign == GuiTextAlign::Center)
     {
-      GuiRect lineRect{Bounds.X, y, Bounds.W, lineH};
+      const GuiRect lineRect =
+          lineCount == 1 ? Bounds : GuiRect{Bounds.X, y, Bounds.W, lineH};
       renderer.DrawTextCenteredInRect(lineRect, line, color);
     }
     else
