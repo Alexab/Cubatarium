@@ -1076,6 +1076,15 @@ public:
       kGpuDrawStateTraceRingCapacity + kFluidDrawWitnessTraceRingCapacity;
 
   static void Note(const JobStageSpan &span);
+  /// Toggle general job-ring recording (default true; relaxed-atomic fast path).
+  static void SetJobTraceEnabled(bool enabled) noexcept;
+  static bool IsJobTraceEnabled() noexcept;
+  /// Toggle cull-decision ring recording (default follows VisualBlackTraceEnabled
+  /// until explicitly enabled by FramePerfMonitor or tests).
+  static void SetCullDecisionTraceEnabled(bool enabled) noexcept;
+  static bool IsCullDecisionTraceEnabled() noexcept;
+  /// Clear trace rings and reset overrides for isolated unit tests.
+  static void ResetForTest();
   /// Record the final retirement/cancellation reason and elapsed job age.
   static void NoteTerminal(JobStageSpan span, JobStage terminal_stage,
                            JobTerminalReason reason);

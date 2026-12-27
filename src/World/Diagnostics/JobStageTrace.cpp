@@ -23,6 +23,9 @@ std::atomic<uint64_t> LatestScreenRayTraceFrameEpoch{0};
 std::atomic<uint64_t> LatestVisualHoleEventFrameEpoch{0};
 std::atomic<uint64_t> LatestStalledVisualBlackFrameEpoch{0};
 std::atomic<uint64_t> LatestStreamingFrameEpoch{0};
+std::atomic<bool> JobTraceEnabled{true};
+// -1 = auto (VisualBlackTraceEnabled), 0 = disabled, 1 = enabled.
+std::atomic<int8_t> CullDecisionTraceMode{-1};
 
 struct Ring
 {
@@ -669,17 +672,121 @@ void DispatchCameraBandPeakFrameRecord(const VisualBlackTraceRecord &record,
 
 } // namespace
 
+void UJobStageTrace::SetJobTraceEnabled(bool enabled) noexcept
+{
+  if (JobTraceEnabled.load(std::memory_order_relaxed) != enabled)
+  {
+    JobTraceEnabled.store(enabled, std::memory_order_relaxed);
+  }
+}
+
+bool UJobStageTrace::IsJobTraceEnabled() noexcept
+{
+  return JobTraceEnabled.load(std::memory_order_relaxed);
+}
+
+void UJobStageTrace::SetCullDecisionTraceEnabled(bool enabled) noexcept
+{
+  const int8_t target = enabled ? 1 : 0;
+  if (CullDecisionTraceMode.load(std::memory_order_relaxed) != target)
+  {
+    CullDecisionTraceMode.store(target, std::memory_order_relaxed);
+  }
+}
+
+bool UJobStageTrace::IsCullDecisionTraceEnabled() noexcept
+{
+  const int8_t mode = CullDecisionTraceMode.load(std::memory_order_relaxed);
+  if (mode >= 0)
+  {
+    return mode != 0;
+  }
+  return VisualBlackTraceEnabled();
+}
+
+void UJobStageTrace::ResetForTest()
+{
+  JobTraceEnabled.store(true, std::memory_order_relaxed);
+  CullDecisionTraceMode.store(-1, std::memory_order_relaxed);
+  LatestCameraBandPeakFrameEpoch.store(0, std::memory_order_relaxed);
+  LatestScreenRayTraceFrameEpoch.store(0, std::memory_order_relaxed);
+  LatestVisualHoleEventFrameEpoch.store(0, std::memory_order_relaxed);
+  LatestStalledVisualBlackFrameEpoch.store(0, std::memory_order_relaxed);
+  LatestStreamingFrameEpoch.store(0, std::memory_order_relaxed);
+  {
+    auto &r = GetRing();
+    std::lock_guard<std::mutex> lock(r.mu);
+    r.write = 0;
+    r.count = 0;
+  }
+  {
+    auto &r = GetCullDecisionRing();
+    std::lock_guard<std::mutex> lock(r.mu);
+    r.write = 0;
+    r.count = 0;
+  }
+  {
+    auto &r = GetWatchedJobRing();
+    std::lock_guard<std::mutex> lock(r.mu);
+    r.write = 0;
+    r.count = 0;
+  }
+  {
+    auto &r = GetOpenSkyLifecycleRing();
+    std::lock_guard<std::mutex> lock(r.mu);
+    r.write = 0;
+    r.count = 0;
+  }
+  {
+    auto &r = GetDemandTransitionRing();
+    std::lock_guard<std::mutex> lock(r.mu);
+    r.write = 0;
+    r.count = 0;
+  }
+  {
+    auto &r = GetOpenSkyDemandTransitionRing();
+    std::lock_guard<std::mutex> lock(r.mu);
+    r.write = 0;
+    r.count = 0;
+  }
+  {
+    auto &w = GetVisualChunkWatches();
+    std::lock_guard<std::mutex> lock(w.mu);
+    w.chunks.clear();
+    w.order.clear();
+  }
+  {
+    auto &w = GetOpenSkyLifecycleWatches();
+    std::lock_guard<std::mutex> lock(w.mu);
+    w.chunks.clear();
+  }
+  {
+    auto &w = GetCameraBandPeakWatches();
+    std::lock_guard<std::mutex> lock(w.mu);
+    w.chunks.clear();
+  }
+  ResetVisibilityLatencySummary();
+}
+
 void UJobStageTrace::Note(const JobStageSpan &span)
 {
   NoteVisibilityJob(span);
+  const bool job_trace_enabled =
+      JobTraceEnabled.load(std::memory_order_relaxed);
+  const bool visual_trace_enabled = VisualBlackTraceEnabled();
+  if (!job_trace_enabled && !visual_trace_enabled)
+  {
+    return;
+  }
   JobStageSpan stamped_span = span;
   if (stamped_span.frame_epoch == 0)
   {
     stamped_span.frame_epoch =
         LatestStreamingFrameEpoch.load(std::memory_order_relaxed);
   }
-  auto &r = GetRing();
+  if (job_trace_enabled)
   {
+    auto &r = GetRing();
     std::lock_guard<std::mutex> lock(r.mu);
     r.slots[r.write % kRingCapacity] = stamped_span;
     ++r.write;
@@ -688,7 +795,7 @@ void UJobStageTrace::Note(const JobStageSpan &span)
       ++r.count;
     }
   }
-  if (!VisualBlackTraceEnabled() ||
+  if (!visual_trace_enabled ||
       !IsVisualChunkWatched(stamped_span.cx, stamped_span.cy,
                             stamped_span.cz))
   {
@@ -725,6 +832,11 @@ void UJobStageTrace::NoteTerminal(JobStageSpan span,
                                   JobStage terminal_stage,
                                   JobTerminalReason reason)
 {
+  if (!JobTraceEnabled.load(std::memory_order_relaxed) &&
+      !VisualBlackTraceEnabled() && !VisibilityLatencyEnabled())
+  {
+    return;
+  }
   span.stage = terminal_stage;
   span.terminal_reason = reason;
   span.stage_ms = 0.0;
@@ -862,6 +974,10 @@ void UJobStageTrace::NoteCullDecision(int32_t cx, int32_t cy, int32_t cz,
                                       uint64_t attempt_id,
                                       uint64_t published_rev)
 {
+  if (!IsCullDecisionTraceEnabled())
+  {
+    return;
+  }
   JobStageSpan span{};
   span.cx = cx;
   span.cy = cy;

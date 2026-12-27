@@ -24,6 +24,8 @@
 #endif
 #include "World/Core/RuntimeTuning.h"
 #include "World/Diagnostics/EnterLitDiagnostics.h"
+#include "World/Diagnostics/FramePerfMonitor.h"
+#include "World/Diagnostics/JobStageTrace.h"
 #include "World/Streaming/EnterVisualWarmupPolicy.h"
 #include <set>
 #include <thread>
@@ -3608,8 +3610,58 @@ void UApplication::RunInventoryIconsQa(const std::string &path)
 }
 void UApplication::UpdateNativeItemsQa(double dt)
 {
+  struct NativeItemsQaEnv
+  {
+    const char *ItemWorldVisualQa{nullptr};
+    const char *ItemPerfQa{nullptr};
+    const char *ItemPerfScene{nullptr};
+    const char *ItemPresentationQa{nullptr};
+    const char *ItemFieldConsumerQa{nullptr};
+    const char *ItemLabPreviewGpuQa{nullptr};
+    const char *ItemLabQa{nullptr};
+    const char *ItemLabDisplayQa{nullptr};
+    const char *PlayerWindowQa{nullptr};
+    const char *InventoryIconsQa{nullptr};
+    const char *ItemsInventoryQa{nullptr};
+    const char *ItemsCarryVisualQa{nullptr};
+    const char *OwnershipCatalogVisualQa{nullptr};
+    const char *PlayerAppearanceUiQa{nullptr};
+    bool AnyEnabled{false};
+  };
+  static const NativeItemsQaEnv qaEnv = []()
+  {
+    NativeItemsQaEnv e;
+    e.ItemWorldVisualQa = std::getenv("CUBA_ITEM_WORLD_VISUAL_QA");
+    e.ItemPerfQa = std::getenv("CUBA_ITEM_PERF_QA");
+    e.ItemPerfScene = std::getenv("CUBA_ITEM_PERF_SCENE");
+    e.ItemPresentationQa = std::getenv("CUBA_ITEM_PRESENTATION_QA");
+    e.ItemFieldConsumerQa = std::getenv("CUBA_ITEM_FIELD_CONSUMER_QA");
+    e.ItemLabPreviewGpuQa = std::getenv("CUBA_ITEM_LAB_PREVIEW_GPU_QA");
+    e.ItemLabQa = std::getenv("CUBA_ITEM_LAB_QA");
+    e.ItemLabDisplayQa = std::getenv("CUBA_ITEM_LAB_DISPLAY_QA");
+    e.PlayerWindowQa = std::getenv("CUBA_PLAYER_WINDOW_QA");
+    e.InventoryIconsQa = std::getenv("CUBA_INVENTORY_ICONS_QA");
+    e.ItemsInventoryQa = std::getenv("CUBA_ITEMS_INVENTORY_QA");
+    e.ItemsCarryVisualQa = std::getenv("CUBA_ITEMS_CARRY_VISUAL_QA");
+    e.OwnershipCatalogVisualQa = std::getenv("CUBA_OWNERSHIP_CATALOG_VISUAL_QA");
+    e.PlayerAppearanceUiQa = std::getenv("CUBA_PLAYER_APPEARANCE_UI_QA");
+    e.AnyEnabled =
+        e.ItemWorldVisualQa != nullptr || e.ItemPerfQa != nullptr ||
+        e.ItemPresentationQa != nullptr ||
+        (e.ItemFieldConsumerQa != nullptr && *e.ItemFieldConsumerQa) ||
+        (e.ItemLabPreviewGpuQa != nullptr && *e.ItemLabPreviewGpuQa) ||
+        e.ItemLabQa != nullptr ||
+        (e.PlayerWindowQa != nullptr && *e.PlayerWindowQa) ||
+        e.ItemsInventoryQa != nullptr || e.ItemsCarryVisualQa != nullptr ||
+        e.OwnershipCatalogVisualQa != nullptr ||
+        e.PlayerAppearanceUiQa != nullptr;
+    return e;
+  }();
+  if (!qaEnv.AnyEnabled)
+    return;
+
   if (World && World->GetControlledCreature())
-    if (const char *path = std::getenv("CUBA_ITEM_WORLD_VISUAL_QA"))
+    if (const char *path = qaEnv.ItemWorldVisualQa)
     {
       if (!ItemWorldVisualQa)
       {
@@ -3630,11 +3682,11 @@ void UApplication::UpdateNativeItemsQa(double dt)
     }
 
   if (World && World->GetControlledCreature() && IconSource)
-    if (const char *path = std::getenv("CUBA_ITEM_PERF_QA"))
+    if (const char *path = qaEnv.ItemPerfQa)
     {
       if (!ItemPerformanceQa)
       {
-        const char *scene = std::getenv("CUBA_ITEM_PERF_SCENE");
+        const char *scene = qaEnv.ItemPerfScene;
         ItemPerformanceQa = std::make_unique<UItemPerformanceQa>(
             *World, path, scene ? scene : "drops");
         glfwSetWindowSize(Window, 1920, 1080);
@@ -3668,7 +3720,7 @@ void UApplication::UpdateNativeItemsQa(double dt)
   static bool itemPresentationDone = false;
   if (!itemPresentationDone && World && World->GetControlledCreature() &&
       CreaturePreviewRenderer)
-    if (const char *path = std::getenv("CUBA_ITEM_PRESENTATION_QA"))
+    if (const char *path = qaEnv.ItemPresentationQa)
     {
       itemPresentationDone = true;
       nlohmann::json before, after;
@@ -3689,7 +3741,7 @@ void UApplication::UpdateNativeItemsQa(double dt)
   static bool itemFieldQaDone = false;
   if (!itemFieldQaDone && State == AppState::InGame && World &&
       World->GetControlledCreature() && CreaturePreviewRenderer)
-    if (const char *path = std::getenv("CUBA_ITEM_FIELD_CONSUMER_QA"); path && *path)
+    if (const char *path = qaEnv.ItemFieldConsumerQa; path && *path)
     {
       itemFieldQaDone = true;
       RunItemFieldConsumerQa(path, *World, Core->GetItemDefinitionStorage(),
@@ -3701,15 +3753,15 @@ void UApplication::UpdateNativeItemsQa(double dt)
   static bool itemLabQaDone = false;
   static bool itemLabPreviewGpuQaDone = false;
   if (!itemLabPreviewGpuQaDone && State == AppState::InGame && World && World->GetControlledCreature())
-    if (const char *path = std::getenv("CUBA_ITEM_LAB_PREVIEW_GPU_QA"); path && *path)
+    if (const char *path = qaEnv.ItemLabPreviewGpuQa; path && *path)
     {
       itemLabPreviewGpuQaDone = true;
       RunItemLabPreviewGpuQa(*this, path, FpViewmodelRenderer.get(), Core->GetItemDefinitionStorage().get());
     }
   if (!itemLabQaDone && World && World->GetControlledCreature())
-    if (const char *path = std::getenv("CUBA_ITEM_LAB_QA"))
+    if (const char *path = qaEnv.ItemLabQa)
     {
-      if (const char *display = std::getenv("CUBA_ITEM_LAB_DISPLAY_QA"))
+      if (const char *display = qaEnv.ItemLabDisplayQa)
       {
         static bool configured = false;
         static std::chrono::steady_clock::time_point ready;
@@ -3733,17 +3785,17 @@ void UApplication::UpdateNativeItemsQa(double dt)
     }
   static bool playerWindowQaDone = false;
   if (!playerWindowQaDone && PlayerWindowScreen && World && World->GetControlledCreature())
-    if (const char *path = std::getenv("CUBA_PLAYER_WINDOW_QA"); path && *path)
+    if (const char *path = qaEnv.PlayerWindowQa; path && *path)
     {
       playerWindowQaDone = true;
       RunPlayerWindowQa(path);
-      if (const char *iconsPath = std::getenv("CUBA_INVENTORY_ICONS_QA"); iconsPath && *iconsPath)
+      if (const char *iconsPath = qaEnv.InventoryIconsQa; iconsPath && *iconsPath)
         RunInventoryIconsQa(iconsPath);
       EnterInGameInputState();
     }
   static bool itemsQaDone = false;
   if (!itemsQaDone && World && World->GetControlledCreature())
-    if (const char *path = std::getenv("CUBA_ITEMS_INVENTORY_QA"))
+    if (const char *path = qaEnv.ItemsInventoryQa)
     {
       itemsQaDone = true;
       RunItemsInventoryQa(*World, path);
@@ -3762,7 +3814,7 @@ void UApplication::UpdateNativeItemsQa(double dt)
         SyncCursorVisibility();
       }
     }
-  if (itemsQaDone && World && std::getenv("CUBA_ITEMS_CARRY_VISUAL_QA"))
+  if (itemsQaDone && World && qaEnv.ItemsCarryVisualQa)
   {
     static float visualTime = 0;
     visualTime += float(dt);
@@ -3773,14 +3825,13 @@ void UApplication::UpdateNativeItemsQa(double dt)
     TickItemsCarryVisualQa(*World, visualTime);
   }
   else if (itemsQaDone && CharacterSheetScreen &&
-           !std::getenv("CUBA_OWNERSHIP_CATALOG_VISUAL_QA") &&
-           std::getenv("CUBA_ITEMS_INVENTORY_QA"))
+           !qaEnv.OwnershipCatalogVisualQa && qaEnv.ItemsInventoryQa)
   {
     static float qaTime = 0;
     qaTime += float(dt);
     CharacterSheetScreen->SetSection(std::min(3, int(qaTime / 6.f)));
   }
-  if (itemsQaDone && World && std::getenv("CUBA_OWNERSHIP_CATALOG_VISUAL_QA"))
+  if (itemsQaDone && World && qaEnv.OwnershipCatalogVisualQa)
   {
     static float clock = 0;
     static int last = -1;
@@ -3825,7 +3876,7 @@ void UApplication::UpdateNativeItemsQa(double dt)
   if (!appearanceUiQaDone && CharacterSheetScreen && World &&
       World->GetControlledCreature())
   {
-    if (const char *path = std::getenv("CUBA_PLAYER_APPEARANCE_UI_QA"))
+    if (const char *path = qaEnv.PlayerAppearanceUiQa)
     {
       appearanceUiQaDone = true;
       CharacterSheetOpen = true;
@@ -3850,6 +3901,13 @@ void UApplication::RecordItemPerformanceFrame(double wallMs, double swapMs)
 #endif
 void UApplication::Update(double dt)
 {
+  const bool keep_job_trace =
+      UFramePerfMonitor::IsEnabled() ||
+      UJobStageTrace::VisualBlackTraceEnabled() ||
+      !(State == AppState::InGame && World &&
+        World->IsFirstRenderedRequiredRingRecorded());
+  UJobStageTrace::SetJobTraceEnabled(keep_job_trace);
+
   // Audio listener: one tiny guarded copy per frame, no engine calls here.
   if (World)
   {
@@ -4560,15 +4618,25 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
   }
 
   const auto fp_viewmodel_begin = std::chrono::high_resolution_clock::now();
+  struct FpQaEnv
+  {
+    const char *FpSkin{nullptr};
+    const char *FpItem{nullptr};
+    const char *WorldUser{nullptr};
+    const char *CreatureQaModels{nullptr};
+  };
+  static const FpQaEnv fpQaEnv = {
+      std::getenv("CUBA_FLIGHT_QA_FP_SKIN"),
+      std::getenv("CUBA_FLIGHT_QA_FP_ITEM"),
+      std::getenv("CUBA_FLIGHT_QA_WORLD_USER"),
+      std::getenv("CUBA_CREATURE_QA_MODELS")};
   if (State == AppState::InGame && World &&
-      (!MinimalOverlayForBench || std::getenv("CUBA_FLIGHT_QA_FP_SKIN") ||
-       std::getenv("CUBA_FLIGHT_QA_FP_ITEM") ||
-       std::getenv("CUBA_FLIGHT_QA_WORLD_USER")) &&
+      (!MinimalOverlayForBench || fpQaEnv.FpSkin || fpQaEnv.FpItem ||
+       fpQaEnv.WorldUser) &&
       !PaletteOpen && FpViewmodelRenderer)
   {
     const WorldViewSettings &view = World->GetViewSettings();
-    if (const char *qaItem = std::getenv("CUBA_FLIGHT_QA_FP_ITEM");
-        qaItem && *qaItem)
+    if (const char *qaItem = fpQaEnv.FpItem; qaItem && *qaItem)
     {
       // Presentation-only probe: no inventory assignment, consumption or save.
       InventoryEntryRef main{InventoryEntryKind::Item, qaItem, 1, false};
@@ -4583,8 +4651,8 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
         params.Appearance = World->GetResolvedAppearanceShared(*creature);
       FpViewmodelRenderer->DrawWorldOverlay(params);
     }
-    else if (const char *qaSkin = std::getenv("CUBA_FLIGHT_QA_FP_SKIN");
-             qaSkin && std::getenv("CUBA_CREATURE_QA_MODELS"))
+    else if (const char *qaSkin = fpQaEnv.FpSkin;
+             qaSkin && fpQaEnv.CreatureQaModels)
     {
       // Explicit candidate-only visual probe. Does not equip or save items.
       InventoryEntryRef main{InventoryEntryKind::Item, "wood_sword", 1, false};
