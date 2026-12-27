@@ -1,5 +1,5 @@
 #pragma once
-#include "World/Streaming/DirtyResidentDomain.h"
+#include "World/Mesh/DirtyResidentDomain.h"
 #include "Test/Native/CoordinatorPipelineWriterCases.h"
 
 namespace cutum

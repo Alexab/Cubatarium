@@ -1,6 +1,8 @@
 #pragma once
 
+#include <cmath>
 #include <cstdint>
+#include <glm/glm.hpp>
 #include <optional>
 
 namespace cutum
@@ -39,4 +41,21 @@ struct SceneLightSample
 
   bool IsReady() const { return packed.has_value(); }
 };
+
+/// Block cell whose light a creature or world item takes: the cell holding the
+/// body centre (blocks are centred on integers, so floor(x + 0.5)), or the one
+/// above it when that cell is solid.
+template <typename IsSolid>
+glm::ivec3 CreatureLightSampleCell(const glm::vec3 &bodyCenter,
+                                   const IsSolid &isSolid)
+{
+  const glm::ivec3 cell(static_cast<int>(std::floor(bodyCenter.x + 0.5f)),
+                        static_cast<int>(std::floor(bodyCenter.y + 0.5f)),
+                        static_cast<int>(std::floor(bodyCenter.z + 0.5f)));
+  if (isSolid(cell))
+  {
+    return cell + glm::ivec3(0, 1, 0);
+  }
+  return cell;
+}
 } // namespace cutum

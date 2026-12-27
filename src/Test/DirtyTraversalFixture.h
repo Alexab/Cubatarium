@@ -1,5 +1,5 @@
 #pragma once
-#include "World/Streaming/DirtyStreamingReserve.h"
+#include "World/Mesh/DirtyStreamingReserve.h"
 
 namespace cutum
 {

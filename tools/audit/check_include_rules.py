@@ -40,7 +40,6 @@ FORBIDDEN_REVERSE_PREFIXES = (
 ALLOWLIST_H: set[tuple[str, str]] = {
     ("src/World/Core/BlockWorld.h", "Render/Mesh/ChunkMeshSnapshot.h"),
     ("src/World/Core/BlockWorld.h", "Render/Mesh/MeshCaptureToken.h"),
-    ("src/World/Lighting/LightingSeedBackendFactory.h", "Render/Backend/RenderBackendCaps.h"),
     ("src/World/View/WorldViewSettings.h", "Render/Camera/IsoViewPreset.h"),
 }
 
@@ -50,7 +49,6 @@ ALLOWLIST_H: set[tuple[str, str]] = {
 ALLOWLIST_CPP: set[tuple[str, str]] = {
     ("src/World/Collision/WorldCollision.cpp", "Render/Primitives/Cube.h"),
     ("src/World/Core/MarkRelitInstall.cpp", "Render/Mesh/MeshCaptureWorker.h"),
-    ("src/World/Core/World.cpp", "Render/Backend/RenderBackendCaps.h"),
     ("src/World/Core/World.cpp", "Render/Backend/RenderBackendFactory.h"),
     ("src/World/Core/World.cpp", "Render/Camera/Camera.h"),
     ("src/World/Diagnostics/BlockInspectDiagnostics.cpp", "Render/Camera/Camera.h"),
@@ -68,16 +66,11 @@ ALLOWLIST_CPP: set[tuple[str, str]] = {
     ("src/World/Environment/WorldEnvironment.cpp", "Render/Camera/Camera.h"),
     ("src/World/Environment/WorldEnvironment.cpp", "Render/Primitives/Cube.h"),
     ("src/World/Interaction/BlockPlacementService.cpp", "Render/Camera/Camera.h"),
-    ("src/World/Lighting/GpuBlocklightFlood.cpp", "Render/GlIncludes.h"),
-    ("src/World/Lighting/GpuSkylightColumnSeed.cpp", "Render/GlIncludes.h"),
-    ("src/World/Mesh/WorldMeshService.cpp", "Render/Camera/Camera.h"),
-    ("src/World/Mesh/WorldMeshService.cpp", "Render/Camera/Frustum.h"),
     ("src/World/Persistence/WorldPersistence.cpp", "Render/Camera/Camera.h"),
     ("src/World/Streaming/ChunkEmergeCoordinator.cpp", "Render/Camera/Camera.h"),
     ("src/World/Streaming/ChunkEmergeCoordinator.cpp", "Render/Mesh/GpuMeshPipeline.h"),
     ("src/World/Streaming/ChunkEmergeCoordinator.cpp", "Render/Mesh/MeshCaptureWorker.h"),
     ("src/World/Streaming/ColumnFlowExecutor.cpp", "Render/Camera/Camera.h"),
-    ("src/World/Streaming/WorldStreaming.cpp", "Render/Backend/RenderBackendCaps.h"),
     ("src/World/Streaming/WorldStreaming.cpp", "Render/Camera/Camera.h"),
     ("src/World/View/WorldViewSettings.cpp", "Render/Camera/IsoViewPreset.h"),
     ("src/World/Core/WorldViewBinding.cpp", "Render/Camera/Camera.h"),

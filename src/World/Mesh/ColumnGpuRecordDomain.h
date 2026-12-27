@@ -1,5 +1,5 @@
 #pragma once
-#include "World/Streaming/ColumnDeliveryRecordDomain.h"
+#include "World/Mesh/ColumnDeliveryRecordDomain.h"
 #include "Render/Mesh/MeshGpuPacketBudget.h"
 
 namespace cutum

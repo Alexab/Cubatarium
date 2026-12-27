@@ -1,5 +1,5 @@
 #pragma once
-#include "World/Streaming/DirtyTickDomain.h"
+#include "World/Mesh/DirtyTickDomain.h"
 #include "World/Streaming/StreamingPressure.h"
 #include "Test/Native/CoordinatorPipelineWriterCases.h"
 

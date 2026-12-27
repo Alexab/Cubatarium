@@ -11,7 +11,7 @@
 #include "Core/FrameStageWatchdog.h"
 #include "Core/Jobs/PipelineAdmission.h"
 #include "Creatures/Player/PlayerCapsule.h"
-#include "Render/Backend/RenderBackendCaps.h"
+#include "Gpu/RenderBackendCaps.h"
 #include "Render/Camera/Camera.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkManager.h"
