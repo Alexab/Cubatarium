@@ -701,7 +701,7 @@ auto UWorldStreaming::MakeStoredInitChunkScheduler0(UWorld &world)
               LightingSeedResult seed = backend->TrySeedColumnAtCommit(
                   ground, seed_decision.budget_ms);
               // A completed call can still lack current section proofs.
-              if (seed.applied && world.IsColumnLitReady(ground))
+              if (seed.Applied && world.IsColumnLitReady(ground))
               {
                 ++world.PhysicsTelemetryData.SeedAtCommitN;
                 world.SetColumnEmergeState(ground, ColumnEmergeState::LitReady);

@@ -1003,10 +1003,6 @@ public:
   size_t GetRenderInstanceCount() const;
   size_t GetCachedBlockCount() const { return CachedBlockCount; }
 
-  bool GetIsIntersectionExists() const;
-  size_t GetIntersectionObjectIndex() const;
-  size_t GetIntersectionCubeIndex() const;
-
   /// Raw break target along the view ray (unclamped; flight-sim bot and the
   /// block inspector read it). Player input and the outline must use
   /// IsBreakTargetInReach() as well.
@@ -1948,14 +1944,6 @@ private:
   void ResetColumnHistoryWindows();
   friend class UWorldPersistence;
   friend class UChunkEmergeCoordinator;
-  bool CheckRayIntersection(
-      const glm::vec3 &position, const glm::vec3 &front,
-      std::map<float, std::tuple<int, glm::vec3, glm::vec3, size_t, size_t>>
-          &distance_map) const;
-  bool CheckRayIntersection(const glm::vec3 &position, const glm::vec3 &front,
-                            glm::vec3 &intersecion, float &distance,
-                            size_t &cube_index, int &cube_side,
-                            size_t &object_index) const;
 
   bool CheckPositionFree(const glm::vec3 &position, float size = 1.0) const;
   std::optional<glm::vec3>
@@ -2266,12 +2254,6 @@ private:
   int MaxUnloadOpsPerFrame{2};
   std::unordered_set<glm::ivec3, IVec3Hash> ModifiedChunks;
   QuarantinedTerrainColumns QuarantinedTerrain;
-  bool IsIntersectionExists;
-  glm::vec3 Intersection;
-  float IntersectionDistance;
-  size_t IntersectionCubeIndex;
-  int IntersectionCubeSide;
-  size_t IntersectionObjectIndex;
 
   bool HasIntersectionBlock{false};
   bool BreakTargetInReach{false};

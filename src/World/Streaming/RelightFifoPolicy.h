@@ -704,15 +704,6 @@ inline bool ShouldStopRelightApplySlice(double elapsed_ms, int applied_n,
   return elapsed_ms >= slice_ms;
 }
 
-// Legacy name kept for FZ2.5-Perf2 mesh_schedule (superseded by FZ2.6 split).
-inline bool ShouldPrioritizeMeshScheduleForTicketedConsumeLegacy(
-    bool consume_mode, int visible_black_focus_n,
-    int visible_black_stalled_n, int vb_thresh = 40)
-{
-  return consume_mode && visible_black_focus_n > vb_thresh &&
-         visible_black_stalled_n > 0;
-}
-
 /// FZ2.7-P1: GPU-sky / packed noop must still MarkRelit when repair is owed.
 inline bool ShouldForceMarkRelitOnUnchangedLight(
     bool consume_mode, int visible_black_focus_n, bool has_repair_ticket,
@@ -1055,14 +1046,6 @@ inline bool ShouldKeepLiveGpuOpaqueDespiteFullyDark(
     return false;
   }
   return has_live_gpu_draw && horiz >= 0 && horiz <= keep_horiz;
-}
-
-/// FP-B4: nh≤2 keep-until-bind during pending relight repair.
-inline bool ShouldKeepLiveGpuOpaqueDuringPendingRelight(
-    bool has_live_gpu_draw, int64_t horiz, bool has_repair_progress)
-{
-  return has_live_gpu_draw && has_repair_progress && horiz >= 0 &&
-         horiz <= kVisualStageNearFovHoriz;
 }
 
 /// FZ2.7-P4: hide-until-lit must not toggle a live GPU slot in LitDrawable.

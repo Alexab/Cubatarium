@@ -1266,51 +1266,6 @@ UWorldCollision::FindNearestFreeCubePosition(const glm::vec3 &position,
   return BlockCenter(*resolved.place_block_pos);
 }
 
-bool UWorldCollision::CheckRayIntersection(
-    const glm::vec3 &position, const glm::vec3 &front,
-    std::map<float, std::tuple<int, glm::vec3, glm::vec3, size_t, size_t>>
-        &distance_map) const
-{
-  distance_map.clear();
-  if (!BlockRegistry)
-  {
-    return false;
-  }
-  const auto hit =
-      RaycastSolidBlocks(BlockWorld, *BlockRegistry, position, front, 128.0f,
-                         BlockRaycastTargetMode::Pointable);
-  if (!hit)
-  {
-    return false;
-  }
-  const glm::vec3 hitCenter = BlockCenter(hit->blockPos);
-  distance_map[hit->distance] =
-      std::tuple<int, glm::vec3, glm::vec3, size_t, size_t>(
-          0, glm::vec3(hit->faceNormal), hitCenter, 0, 0);
-  return true;
-}
-
-bool UWorldCollision::CheckRayIntersection(const glm::vec3 &position,
-                                           const glm::vec3 &front,
-                                           glm::vec3 &intersection,
-                                           float &distance, size_t &cube_index,
-                                           int &cube_side,
-                                           size_t &object_index) const
-{
-  std::map<float, std::tuple<int, glm::vec3, glm::vec3, size_t, size_t>>
-      distance_map;
-  const bool result = CheckRayIntersection(position, front, distance_map);
-  if (result)
-  {
-    cube_side = std::get<0>(distance_map.begin()->second);
-    intersection = std::get<2>(distance_map.begin()->second);
-    distance = distance_map.begin()->first;
-    cube_index = 0;
-    object_index = 0;
-  }
-  return result;
-}
-
 FluidColumnSurface UWorldCollision::FindFluidColumnSurfaceAt(int bx, int bz,
                                                              int hintY) const
 {

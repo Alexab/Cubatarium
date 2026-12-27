@@ -1,6 +1,7 @@
 #include "Render/Mesh/AndroidGpuGreedyMesher.h"
 #include "Render/Backend/RenderBackendCaps.h"
 #include "Render/Gl/ComputeProgram.h"
+#include "Render/Gl/ComputeScratchBuffers.h"
 #include "Render/GlIncludes.h"
 #include "Render/Mesh/FaceMaskComputeSource.h"
 #include "Render/Mesh/GpuGreedyFaceExtract.h"
@@ -22,7 +23,34 @@ struct AndroidMaskState
   UComputeProgram Program;
   GLuint OccSsbo{0};
   GLuint MaskSsbo{0};
+  const void *OwnerContext{nullptr};
   bool InitAttempted{false};
+
+  void Destroy()
+  {
+    const void *current = CurrentComputeContext();
+    if (OwnerContext && current == OwnerContext)
+    {
+      if (OccSsbo != 0)
+      {
+        glDeleteBuffers(1, &OccSsbo);
+      }
+      if (MaskSsbo != 0)
+      {
+        glDeleteBuffers(1, &MaskSsbo);
+      }
+      Program.Destroy();
+    }
+    else
+    {
+      // Context was already torn down; detach handles without issuing GL calls.
+      (void)Program.Release();
+    }
+    OccSsbo = 0;
+    MaskSsbo = 0;
+    OwnerContext = nullptr;
+    InitAttempted = false;
+  }
 };
 
 AndroidMaskState &MaskState()
@@ -34,11 +62,21 @@ AndroidMaskState &MaskState()
 bool EnsureAndroidMaskCompute()
 {
   auto &s = MaskState();
+  const void *current = CurrentComputeContext();
+  if (!current)
+  {
+    return false;
+  }
+  if (s.OwnerContext && s.OwnerContext != current)
+  {
+    s.Destroy();
+  }
   if (s.InitAttempted)
   {
     return s.Program.Valid();
   }
   s.InitAttempted = true;
+  s.OwnerContext = current;
   const RenderBackendCaps &caps = GetActiveRenderBackendCaps();
   if (!caps.HasCompute || !caps.HasSsbo)
   {
@@ -131,7 +169,9 @@ bool QuadsToBatches(const std::vector<GreedyQuad> &quads,
 } // namespace
 
 UAndroidGpuGreedyMesher::UAndroidGpuGreedyMesher() = default;
-UAndroidGpuGreedyMesher::~UAndroidGpuGreedyMesher() = default;
+UAndroidGpuGreedyMesher::~UAndroidGpuGreedyMesher() { MaskState().Destroy(); }
+
+void UAndroidGpuGreedyMesher::ResetGpuResources() { MaskState().Destroy(); }
 
 std::vector<GreedyQuad>
 UAndroidGpuGreedyMesher::BuildChunkMesh(const UBlockWorld &world,

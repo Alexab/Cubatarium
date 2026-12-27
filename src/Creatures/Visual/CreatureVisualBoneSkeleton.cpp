@@ -2,6 +2,7 @@
 #include "Core/Memory/VisualAssetCensus.h"
 
 #include "App/Platform/IUPlatformPaths.h"
+#include "App/Settings/RenderSettings.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureInventory.h"
 #include "Creatures/Definition/CreatureDefinition.h"
@@ -23,7 +24,6 @@
 #include "Pose/HumanBowPose.h"
 #include "Pose/HumanCarryPose.h"
 #include "Pose/HumanMotionController.h"
-#include "Render/Engine/GeometryEngine.h"
 #include <cmath>
 #include <glm/gtc/matrix_transform.hpp>
 #include <iostream>
