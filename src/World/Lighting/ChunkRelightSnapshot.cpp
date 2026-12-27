@@ -6,12 +6,14 @@
 #include "Blocks/BlockRegistry.h"
 #include "World/Core/BlockWorld.h"
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <exception>
 #include <limits>
 #include <stdexcept>
 #include <tuple>
+#include <unordered_map>
 
 namespace cutum
 {
@@ -89,6 +91,8 @@ bool InChunkLocal(glm::ivec3 p)
 
 // One immutable material view for the whole computation. Registry lookups
 // during a flood could otherwise observe different catalogs after a reload.
+// Fast table fits on the stack (4 KiB, 1 byte per BlockId < 4096) with zero
+// heap allocation; IDs >= 4096 spill lazily to OverflowEntries.
 class LightMaterials
 {
 public:
@@ -99,45 +103,110 @@ public:
     uint8_t emission{0};
     bool known{false};
   };
+
+  static constexpr size_t kFastTableSize = 4096;
+
   LightMaterials(std::shared_ptr<const BlockDefinitionCatalog> catalog,
                  const UBlockRegistry &fallback)
-      : Catalog(std::move(catalog)), Fallback(fallback),
-        Entries(static_cast<size_t>(std::numeric_limits<BlockId>::max()) + 1)
+      : Catalog(std::move(catalog)), Fallback(fallback)
   {
-    Entries[BLOCK_AIR] = {true, false, 0, true};
+    FastEntries.fill(0);
+    FastEntries[BLOCK_AIR] = Pack(true, false, 0, true);
     if (Catalog)
       for (const auto &entry : Catalog->ById)
       {
         if (entry.first == BLOCK_AIR)
           continue;
         const auto &d = entry.second;
-        Entries[entry.first] = {d.Physics.IsLiquid ||
-                                    d.Render.Style == BlockRenderStyle::Cross ||
-                                    !(d.Physics.Movement.Occupancy >= 1.0f),
-                                d.Physics.IsLiquid,
-                                static_cast<uint8_t>(std::clamp(
-                                    d.Lighting.Emission, 0, kMaxLightLevel)),
-                                true};
+        const uint8_t packed = Pack(
+            d.Physics.IsLiquid || d.Render.Style == BlockRenderStyle::Cross ||
+                !(d.Physics.Movement.Occupancy >= 1.0f),
+            d.Physics.IsLiquid,
+            static_cast<uint8_t>(
+                std::clamp(d.Lighting.Emission, 0, kMaxLightLevel)),
+            true);
+        if (entry.first < kFastTableSize)
+          FastEntries[entry.first] = packed;
+        else
+        {
+          if (!OverflowEntries)
+            OverflowEntries =
+                std::make_unique<std::unordered_map<BlockId, uint8_t>>();
+          (*OverflowEntries)[entry.first] = packed;
+        }
       }
   }
-  const Info &Get(BlockId id)
+  Info Get(BlockId id)
   {
-    auto &info = Entries[id];
-    if (!info.known && !Catalog)
-      info = {IsLightTransparent(Fallback, id), Fallback.IsLiquid(id),
-              static_cast<uint8_t>(
-                  std::clamp(Fallback.GetLightEmission(id), 0, kMaxLightLevel)),
-              true};
-    if (!info.known)
-      UnknownMaterialRead = true;
-    return info;
+    if (id < kFastTableSize)
+    {
+      uint8_t &packed = FastEntries[id];
+      if ((packed & kKnownBit) == 0 && !Catalog)
+      {
+        packed = Pack(
+            IsLightTransparent(Fallback, id), Fallback.IsLiquid(id),
+            static_cast<uint8_t>(
+                std::clamp(Fallback.GetLightEmission(id), 0, kMaxLightLevel)),
+            true);
+      }
+      if ((packed & kKnownBit) == 0)
+        UnknownMaterialRead = true;
+      return Unpack(packed);
+    }
+    if (OverflowEntries)
+    {
+      const auto it = OverflowEntries->find(id);
+      if (it != OverflowEntries->end())
+      {
+        if ((it->second & kKnownBit) == 0)
+          UnknownMaterialRead = true;
+        return Unpack(it->second);
+      }
+    }
+    if (!Catalog)
+    {
+      const uint8_t packed = Pack(
+          IsLightTransparent(Fallback, id), Fallback.IsLiquid(id),
+          static_cast<uint8_t>(
+              std::clamp(Fallback.GetLightEmission(id), 0, kMaxLightLevel)),
+          true);
+      if (!OverflowEntries)
+        OverflowEntries =
+            std::make_unique<std::unordered_map<BlockId, uint8_t>>();
+      (*OverflowEntries)[id] = packed;
+      return Unpack(packed);
+    }
+    UnknownMaterialRead = true;
+    return Info{};
   }
   bool Complete() const { return Catalog && !UnknownMaterialRead; }
 
 private:
+  static constexpr uint8_t kEmissionMask = 0x0Fu;
+  static constexpr uint8_t kTransparentBit = 0x10u;
+  static constexpr uint8_t kLiquidBit = 0x20u;
+  static constexpr uint8_t kKnownBit = 0x40u;
+
+  static constexpr uint8_t Pack(bool transparent, bool liquid, uint8_t emission,
+                                bool known) noexcept
+  {
+    return static_cast<uint8_t>((emission & kEmissionMask) |
+                                (transparent ? kTransparentBit : 0u) |
+                                (liquid ? kLiquidBit : 0u) |
+                                (known ? kKnownBit : 0u));
+  }
+
+  static constexpr Info Unpack(uint8_t packed) noexcept
+  {
+    return Info{(packed & kTransparentBit) != 0, (packed & kLiquidBit) != 0,
+                static_cast<uint8_t>(packed & kEmissionMask),
+                (packed & kKnownBit) != 0};
+  }
+
   std::shared_ptr<const BlockDefinitionCatalog> Catalog;
   const UBlockRegistry &Fallback;
-  std::vector<Info> Entries;
+  std::array<uint8_t, kFastTableSize> FastEntries;
+  std::unique_ptr<std::unordered_map<BlockId, uint8_t>> OverflowEntries;
   bool UnknownMaterialRead{false};
 };
 
@@ -195,9 +264,9 @@ UChunkRelightSnapshot::ComputeStorageLayout
 UChunkRelightSnapshot::GetComputeStorageLayout() noexcept
 {
   StlSourceStorage storage;
-  storage.Buffer(size_t(std::numeric_limits<BlockId>::max()) + 1,
-                 sizeof(LightMaterials::Info));
-  ComputeStorageLayout out{storage.bytes.requested, sizeof(Tile), 0, 0};
+  // LightMaterials fast table lives inline on the stack (0 heap bytes for all
+  // shipping block IDs < 4096).
+  ComputeStorageLayout out{0, sizeof(Tile), 0, 0};
 #if defined(_MSVC_STL_VERSION) && _ITERATOR_DEBUG_LEVEL == 0
   using ColumnNode = std::_List_node<ColumnBottoms::value_type, void *>;
   using IndexNode = std::_List_node<TileIndices::value_type, void *>;

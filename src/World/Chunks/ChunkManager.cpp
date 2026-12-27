@@ -192,6 +192,10 @@ void UChunkManager::ForEachBlock(
   {
     const glm::ivec3 chunkCoord = entry.first;
     const UChunk &chunk = *entry.second;
+    if (chunk.IsAirOnly())
+    {
+      continue;
+    }
     for (int z = 0; z < CHUNK_SIZE; ++z)
     {
       for (int y = 0; y < CHUNK_SIZE; ++y)
@@ -212,6 +216,31 @@ void UChunkManager::ForEachBlock(
       }
     }
   }
+}
+
+size_t UChunkManager::CountNonAir() const
+{
+  size_t count = 0;
+  for (const auto &entry : Chunks)
+  {
+    if (entry.second)
+    {
+      count += static_cast<size_t>(entry.second->GetNonAirCount());
+    }
+  }
+  return count;
+}
+
+bool UChunkManager::HasAnyNonAir() const
+{
+  for (const auto &entry : Chunks)
+  {
+    if (entry.second && !entry.second->IsAirOnly())
+    {
+      return true;
+    }
+  }
+  return false;
 }
 
 UChunk *UChunkManager::GetChunk(glm::ivec3 chunkCoord)

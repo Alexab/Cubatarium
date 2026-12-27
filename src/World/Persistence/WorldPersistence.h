@@ -6,6 +6,7 @@
 
 #include "Core/Memory/NameStorageSource.h"
 #include "World/Chunks/ChunkManager.h"
+#include "World/Math/GridMath.h"
 #include "World/IO/AsyncChunkIO.h"
 #include "World/IO/ChunkStorageService.h"
 #include "World/IO/ChunkStorageTypes.h"
@@ -41,15 +42,6 @@
 
 namespace cutum
 {
-
-struct IVec2Hash
-{
-  std::size_t operator()(const glm::ivec2 &v) const noexcept
-  {
-    return std::hash<uint64_t>{}((uint64_t{static_cast<uint32_t>(v.x)} << 32) |
-                                 static_cast<uint32_t>(v.y));
-  }
-};
 
 class UCore;
 class UBlockRegistry;

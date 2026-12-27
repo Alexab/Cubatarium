@@ -851,22 +851,12 @@ void UBlockWorld::Clear()
 
 size_t UBlockWorld::CountNonAir() const
 {
-  size_t count = 0;
-  ForEachBlock([&count](glm::ivec3, BlockId) { ++count; });
-  return count;
+  return Chunks.CountNonAir();
 }
 
 bool UBlockWorld::HasAnyNonAir() const
 {
-  bool found = false;
-  ForEachBlock([&found](glm::ivec3, BlockId id)
-               {
-                 if (id != BLOCK_AIR)
-                 {
-                   found = true;
-                 }
-               });
-  return found;
+  return Chunks.HasAnyNonAir();
 }
 
 void UBlockWorld::ForEachBlock(
