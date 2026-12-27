@@ -1,6 +1,6 @@
 #include "World/Lighting/GpuLightTransport.h"
-#include "Render/Gl/ComputeBufferBindings.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/ComputeBufferBindings.h"
+#include "Gpu/GlIncludes.h"
 #include <algorithm>
 #include <array>
 #include <atomic>

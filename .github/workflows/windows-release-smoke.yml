@@ -330,36 +330,12 @@ jobs:
             bin/item_world_visual/
             bin/item_lab_diagnostics/
 
-      - name: C++ unit test (chunk load priority)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/chunk_load_priority_test.exe
-
-      - name: C++ unit test (creature activity steering)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/creature_activity_steering_test.exe
-
-      - name: C++ unit test (wander interval)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/wander_interval_test.exe
-
-      - name: C++ unit test (creature skinned draw)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/creature_skinned_draw_test.exe
-
-      - name: C++ unit test (navigation pathfinder)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/navigation_pathfinder_test.exe
-
-      - name: C++ unit test (world mesh service)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/world_mesh_service_test.exe
-
-      # CPU streaming label only. PASS here does NOT claim GPU/GL acceptance —
-      # greedy_vertex_pool_lifetime_test is mock CPU; real driver is gpu label below.
-      - name: Streaming / mesh policy CTest suite
+      # Verify required non-GPU C++ unit/streaming/physics/fluid/worldgen tests
+      # are built and registered in CTest (already executed above by `ctest -LE '^gpu$'`).
+      - name: Verify required CTest registrations
         shell: pwsh
         run: |
-          $tests = @(
+          $required_streaming = @(
             "job_admission_lifetime_test",
             "chunk_input_stamp_test",
             "greedy_vertex_pool_production_test",
@@ -368,7 +344,6 @@ jobs:
             "streaming_render_ready_invariants_test",
             "miss_first_mesh_class_test",
             "mesh_gpu_store_mdi_test",
-            # CPU mock lifetime only — does NOT prove A01 GPU correctness (needs GL fixture).
             "greedy_vertex_pool_lifetime_test",
             "capture_token_validation_test",
             "decor_mesh_integration_test",
@@ -379,20 +354,71 @@ jobs:
             "frame_streaming_budget_test",
             "idle_recovery_policy_test"
           )
-          $registry = ctest --test-dir build/desktop-msvc -C Release -L streaming --show-only=json-v1
+          $required_non_gpu = @(
+            "chunk_load_priority_test",
+            "creature_activity_steering_test",
+            "wander_interval_test",
+            "creature_skinned_draw_test",
+            "navigation_pathfinder_test",
+            "world_mesh_service_test",
+            "commands_console_test",
+            "deterministic_replay_test",
+            "physics_budget_guard_test",
+            "liquid_queue_backpressure_test",
+            "collision_readiness_gate_test",
+            "movement_chunk_boundary_test",
+            "falling_blocks_stability_test",
+            "block_update_queue_order_test",
+            "voxel_dda_traversal_test",
+            "chunk_rebuild_queue_test",
+            "physics_profile_parse_test",
+            "block_update_queue_purge_test",
+            "liquid_queue_priority_test",
+            "physics_integration_test",
+            "physics_profile_hash_test",
+            "collision_broadphase_subchunk_test",
+            "material_reaction_rules_test",
+            "movement_integration_test",
+            "fluid_sim_mesh_integration_test",
+            "fluid_worldgen_seal_test",
+            "fluid_permeable_decor_test",
+            "fluid_permeable_block_flag_test",
+            "fluid_kind_preset_test",
+            "worldgen_vegetation_placement_test",
+            "worldgen_fluid_vegetation_pipeline_test",
+            "worldgen_hills_vegetation_gate_test",
+            "worldgen_scatter_test",
+            "fluid_surface_map_logic_test",
+            "underwater_waterline_test",
+            "fluid_tuning_defaults_test",
+            "fluid_block_resolver_test",
+            "fluid_flood_service_test",
+            "fluid_fill_policy_test",
+            "fluid_kind_resolver_test",
+            "object_placement_mode_test",
+            "worldgen_cave_depth_test"
+          )
+          $streaming_json = ctest --test-dir build/desktop-msvc -C Release -L streaming --show-only=json-v1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $registered = ($registry | ConvertFrom-Json).tests.name
+          $registered_streaming = ($streaming_json | ConvertFrom-Json).tests.name
+          $all_json = ctest --test-dir build/desktop-msvc -C Release -LE '^gpu$' --show-only=json-v1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $registered_all = ($all_json | ConvertFrom-Json).tests.name
           $missing = @()
-          foreach ($t in $tests) {
-            $exe = "./build/desktop-msvc/Release/$t.exe"
-            if (-not (Test-Path $exe) -or $t -notin $registered) { $missing += $t }
+          foreach ($t in $required_streaming) {
+            if (-not (Test-Path "./build/desktop-msvc/Release/$t.exe") -or $t -notin $registered_streaming) {
+              $missing += $t
+            }
+          }
+          foreach ($t in $required_non_gpu) {
+            if (-not (Test-Path "./build/desktop-msvc/Release/$t.exe") -or $t -notin $registered_all) {
+              $missing += $t
+            }
           }
           if ($missing.Count -gt 0) {
-            Write-Error "Expected streaming tests missing: $($missing -join ', ')"
+            Write-Error "Expected non-GPU tests missing: $($missing -join ', ')"
             exit 1
           }
-          ctest --test-dir build/desktop-msvc -C Release -L streaming --no-tests=error --output-on-failure
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # Hosted Windows runners need not expose GL 4.3. SKIP (exit 0) on the gpu
       # step below is not PASS — it explicitly declines GPU acceptance.
@@ -424,150 +450,6 @@ jobs:
       - name: Phase57 scorecard fail-closed unit test
         shell: pwsh
         run: python tools/test_AnalyzePhase57Scorecard.py
-
-      - name: C++ unit test (physics deterministic replay)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/deterministic_replay_test.exe
-
-      - name: C++ unit test (physics budget guard)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/physics_budget_guard_test.exe
-
-      - name: C++ unit test (liquid queue backpressure)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/liquid_queue_backpressure_test.exe
-
-      - name: C++ unit test (collision readiness gate)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/collision_readiness_gate_test.exe
-
-      - name: C++ unit test (movement chunk boundary)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/movement_chunk_boundary_test.exe
-
-      - name: C++ unit test (falling blocks stability)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/falling_blocks_stability_test.exe
-
-      - name: C++ unit test (block update queue order)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/block_update_queue_order_test.exe
-
-      - name: C++ unit test (voxel dda traversal)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/voxel_dda_traversal_test.exe
-
-      - name: C++ unit test (chunk rebuild queue)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/chunk_rebuild_queue_test.exe
-
-      - name: C++ unit test (physics profile parse)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/physics_profile_parse_test.exe
-
-      - name: C++ unit test (block update queue purge)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/block_update_queue_purge_test.exe
-
-      - name: C++ unit test (liquid queue priority)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/liquid_queue_priority_test.exe
-
-      - name: C++ unit test (physics integration)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/physics_integration_test.exe
-
-      - name: C++ unit test (physics profile hash)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/physics_profile_hash_test.exe
-
-      - name: C++ unit test (collision broadphase subchunk)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/collision_broadphase_subchunk_test.exe
-
-      - name: C++ unit test (material reaction rules)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/material_reaction_rules_test.exe
-
-      - name: C++ unit test (movement integration)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/movement_integration_test.exe
-
-      - name: C++ unit test (fluid sim mesh integration)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_sim_mesh_integration_test.exe
-
-      - name: C++ unit test (decor mesh integration)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/decor_mesh_integration_test.exe
-
-      - name: C++ unit test (fluid worldgen seal)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_worldgen_seal_test.exe
-
-      - name: C++ unit test (fluid permeable decor)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_permeable_decor_test.exe
-
-      - name: C++ unit test (fluid permeable block flag)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_permeable_block_flag_test.exe
-
-      - name: C++ unit test (fluid kind preset)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_kind_preset_test.exe
-
-      - name: C++ unit test (worldgen vegetation placement)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/worldgen_vegetation_placement_test.exe
-
-      - name: C++ unit test (worldgen fluid vegetation pipeline)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/worldgen_fluid_vegetation_pipeline_test.exe
-
-      - name: C++ unit test (worldgen hills vegetation gate)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/worldgen_hills_vegetation_gate_test.exe
-
-      - name: C++ unit test (worldgen scatter placement)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/worldgen_scatter_test.exe
-
-      - name: C++ unit test (fluid surface map logic)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_surface_map_logic_test.exe
-
-      - name: C++ unit test (underwater waterline)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/underwater_waterline_test.exe
-
-      - name: C++ unit test (fluid tuning defaults)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_tuning_defaults_test.exe
-
-      - name: C++ unit test (fluid block resolver)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_block_resolver_test.exe
-
-      - name: C++ unit test (fluid flood service)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_flood_service_test.exe
-
-      - name: C++ unit test (fluid fill policy)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_fill_policy_test.exe
-
-      - name: C++ unit test (fluid kind resolver)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/fluid_kind_resolver_test.exe
-
-      - name: C++ unit test (object placement mode)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/object_placement_mode_test.exe
-
-      - name: C++ unit test (worldgen cave depth)
-        shell: pwsh
-        run: ./build/desktop-msvc/Release/worldgen_cave_depth_test.exe
 
       - name: Worldgen integration test
         shell: pwsh

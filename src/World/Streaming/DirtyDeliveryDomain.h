@@ -2,8 +2,8 @@
 
 #include "World/Core/World.h"
 #include "World/Streaming/BoundarySpatialDomain.h"
-#include "World/Streaming/ColumnGpuRecordDomain.h"
-#include "World/Streaming/DirtyStreamingReserve.h"
+#include "World/Mesh/ColumnGpuRecordDomain.h"
+#include "World/Mesh/DirtyStreamingReserve.h"
 #include "World/Streaming/WorldStreaming.h"
 
 namespace cutum

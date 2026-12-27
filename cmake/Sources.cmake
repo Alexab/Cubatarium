@@ -143,7 +143,7 @@ set(SOURCES
     src/Render/Engine/ViewEngine.cpp
     src/World/Core/World.cpp
     src/World/Core/WorldOwnedStorage.cpp
-    src/World/Core/WorldMemberCallbackStorage.cpp
+    src/App/WorldMemberCallbackStorage.cpp
     src/Core/Memory/RootStorageSource.cpp
     src/World/Core/MarkRelitInstall.cpp
     src/World/Adapters/WorldRenderReadAdapter.cpp

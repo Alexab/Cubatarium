@@ -1,7 +1,7 @@
 #pragma once
 #include "World/Streaming/BoundaryProjection.h"
 #include "World/Streaming/ColumnRelightInstallDomain.h"
-#include "World/Streaming/DirtyStreamingReserve.h"
+#include "World/Mesh/DirtyStreamingReserve.h"
 
 namespace cutum
 {

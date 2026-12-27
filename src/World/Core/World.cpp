@@ -39,7 +39,7 @@
 #include "Game/ModePolicy.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ToolCapabilities.h"
-#include "Render/Backend/RenderBackendCaps.h"
+#include "Gpu/RenderBackendCaps.h"
 #include "Render/Backend/RenderBackendFactory.h"
 #include "Render/Camera/Camera.h"
 #include "ResourcePacks/BlockMergeRegistry.h"

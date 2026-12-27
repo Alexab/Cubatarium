@@ -1,6 +1,6 @@
 #pragma once
 #include "Render/Mesh/DirtySourceChain.h"
-#include "World/Streaming/DirtyRebuildDomain.h"
+#include "World/Mesh/DirtyRebuildDomain.h"
 #include "Render/Mesh/DirtyMotionDomain.h"
 
 namespace cutum

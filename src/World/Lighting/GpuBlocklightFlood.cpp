@@ -1,8 +1,8 @@
 #include "World/Lighting/GpuBlocklightFlood.h"
 
 #include "Blocks/BlockRegistry.h"
-#include "Render/Gl/ComputeBufferBindings.h"
-#include "Render/Gl/ComputeScratchBuffers.h"
+#include "Gpu/ComputeBufferBindings.h"
+#include "Gpu/ComputeScratchBuffers.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"

@@ -1,5 +1,5 @@
 #pragma once
-#include "World/Streaming/DirtyRebuildDomain.h"
+#include "World/Mesh/DirtyRebuildDomain.h"
 #include "Render/Mesh/DirtyHistoryDomain.h"
 #include "Render/Mesh/ChunkDirtyIngress.h"
 
