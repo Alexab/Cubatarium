@@ -524,7 +524,6 @@ UWorld::UWorld(std::shared_ptr<UTextureCubeStorage> texture_cube,
       },
       this);
   SubscribeChunkPopulationInvalidation();
-  IsIntersectionExists = false;
   HasIntersectionBlock = false;
   Environment.Initialize();
   ConfigurePhysicsServices();
@@ -16846,24 +16845,6 @@ bool UWorld::SetCurrentUserName(const std::string &Name)
   return true;
 }
 
-bool UWorld::CheckRayIntersection(
-    const glm::vec3 &position, const glm::vec3 &front,
-    std::map<float, std::tuple<int, glm::vec3, glm::vec3, size_t, size_t>>
-        &distance_map) const
-{
-  return Collision.CheckRayIntersection(position, front, distance_map);
-}
-
-bool UWorld::CheckRayIntersection(const glm::vec3 &position,
-                                  const glm::vec3 &front,
-                                  glm::vec3 &intersecion, float &distance,
-                                  size_t &cube_index, int &cube_side,
-                                  size_t &object_index) const
-{
-  return Collision.CheckRayIntersection(position, front, intersecion, distance,
-                                        cube_index, cube_side, object_index);
-}
-
 bool UWorld::CheckPositionFree(const glm::vec3 &position, float size) const
 {
   return Collision.CheckPositionFree(position, size);
@@ -17728,18 +17709,6 @@ size_t UWorld::GetRenderInstanceCount() const
     return MeshService->GetGreedyVertexCount();
   }
   return MeshService->GetInstanceCount();
-}
-
-bool UWorld::GetIsIntersectionExists() const { return IsIntersectionExists; }
-
-size_t UWorld::GetIntersectionObjectIndex() const
-{
-  return IntersectionObjectIndex;
-}
-
-size_t UWorld::GetIntersectionCubeIndex() const
-{
-  return IntersectionCubeIndex;
 }
 
 uint64_t UWorld::GetDurationDoMovementMks() const

@@ -4214,8 +4214,6 @@ void UApplication::Update(double dt)
   SyncCursorVisibility();
 }
 
-void UApplication::ProcessInput() { (void)0; }
-
 void UApplication::SetViewportInsets(int left, int top, int right, int bottom)
 {
   const int newLeft = std::max(0, left);

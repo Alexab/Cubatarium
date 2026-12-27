@@ -542,17 +542,14 @@ void UWorld::UpdateIntersection(const glm::vec3 &position,
 
   HasIntersectionBlock = resolved.break_hit.has_value();
   BreakTargetInReach = resolved.break_in_reach;
-  IsIntersectionExists = HasIntersectionBlock;
   PlaceTargetActive = resolved.place_block_pos.has_value();
   if (resolved.break_hit)
   {
     IntersectionBlockPos = resolved.break_hit->blockPos;
-    IntersectionDistance = resolved.break_hit->distance;
   }
   else
   {
     IntersectionBlockPos = glm::ivec3(0);
-    IntersectionDistance = 0.0f;
   }
   PlaceBlockPos = resolved.place_block_pos.value_or(glm::ivec3(0));
 

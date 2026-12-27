@@ -171,7 +171,6 @@ set(SOURCES
     src/World/Lighting/FlatLightingPipeline.cpp
     src/World/Lighting/LightingPipelineFactory.cpp
     src/World/Lighting/CpuLightingSeedBackend.cpp
-    src/World/Lighting/GpuLightingSeedBackend.cpp
     src/World/Lighting/LightingSeedBackendFactory.cpp
     src/World/Persistence/WorldPersistence.cpp
     src/World/Streaming/WorldStreaming.cpp

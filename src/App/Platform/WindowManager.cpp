@@ -2915,49 +2915,6 @@ void UWindowManager::Shutdown(DesktopShutdownCheckpoint *checkpoint)
   }
 }
 
-void UWindowManager::RenderUI()
-{
-  if (!TextRenderer)
-  {
-    return;
-  }
-
-  UGlStateScope glGuard(kGlMaskOverlay2D);
-  glDisable(GL_DEPTH_TEST);
-  glEnable(GL_BLEND);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-  // Display hints
-  RenderHelpText();
-}
-
-void UWindowManager::RenderHelpText()
-{
-  if (!TextRenderer)
-    return;
-
-  float y = WindowHeight - 30.0f; // Margin from top of screen
-  float scale = 1.0f;
-  glm::vec3 text_color(1.0f, 1.0f, 1.0f); // White color
-
-  // Main control hints in English
-  std::vector<std::string> help_lines = {
-      "WASD - Move, Space - Jump, dbl Space - Fly, F5 - Cycle view, "
-      "Q/E - Iso camera snap, RMB - Iso orbit, LMB - Place/break at cursor, "
-      "RMB hold - Look, ` - Console",
-      "Classic: mouse look, LMB break, RMB place; Cubatarium: RMB "
-      "look",
-      "Shift+F10 - Procedural world (from config), Shift+F12 - Heightmap, "
-      "Shift+F11 - Flat",
-      "Delete - Remove block, F8 weather, F9 HUD, F10 perf, F11 crosshair"};
-
-  for (const auto &line : help_lines)
-  {
-    TextRenderer->RenderText(line, 10.0f, y, scale, text_color);
-    y -= 25.0f; // Margin between lines
-  }
-}
-
 void UWindowManager::SetWindowSize(int width, int height)
 {
   if (Window)
