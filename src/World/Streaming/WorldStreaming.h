@@ -1,6 +1,7 @@
-#include "Core/Memory/MemberCallbackStorage.h"
 #ifndef WORLDSTREAMING_H
 #define WORLDSTREAMING_H
+
+#include "Core/Memory/MemberCallbackStorage.h"
 
 #include "Core/Memory/NameStorageSource.h"
 #include "World/Chunks/ChunkGenerationToken.h"

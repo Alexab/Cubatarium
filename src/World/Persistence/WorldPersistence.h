@@ -1,7 +1,8 @@
-#include <nlohmann/json_fwd.hpp>
-#include "Core/Memory/MemberCallbackStorage.h"
 #ifndef WORLDPERSISTENCE_H
 #define WORLDPERSISTENCE_H
+
+#include "Core/Memory/MemberCallbackStorage.h"
+#include <nlohmann/json_fwd.hpp>
 
 #include "Core/Memory/NameStorageSource.h"
 #include "World/Chunks/ChunkManager.h"

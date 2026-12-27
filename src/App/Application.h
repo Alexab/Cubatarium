@@ -1,6 +1,7 @@
-#include "Core/Memory/MemberCallbackStorage.h"
 #ifndef APPLICATION_H
 #define APPLICATION_H
+
+#include "Core/Memory/MemberCallbackStorage.h"
 
 #include "App/Input/InputRouter.h"
 #include "App/Navigation/ScreenNavigator.h"

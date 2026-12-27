@@ -1,6 +1,7 @@
-#include "Core/Memory/MemberCallbackStorage.h"
 #ifndef WORLD_H
 #define WORLD_H
+
+#include "Core/Memory/MemberCallbackStorage.h"
 #include <system_error>
 
 #include "Activity/IUWorldPerception.h"

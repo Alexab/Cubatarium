@@ -47,7 +47,6 @@
 #ifndef __ANDROID__
 #include "App/Platform/WindowManager.h"
 #endif
-#include "App/Platform/Log.h"
 #include "App/WorldOperationRunner.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Visual/CreatureVisual.h"
