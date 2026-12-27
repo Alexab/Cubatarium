@@ -25,6 +25,7 @@ public:
 
 private:
   struct Selection { ULoadWorldScreen *owner; void operator()(int index) const; };
+  struct Activate { ULoadWorldScreen *owner; void operator()(int index) const; };
   struct Load { ULoadWorldScreen *owner; void operator()() const { owner->OnLoad(); } };
   struct Cancel { ULoadWorldScreen *owner; void operator()() const; };
   void Relayout();

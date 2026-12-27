@@ -793,7 +793,8 @@ void UInGameHudScreen::LayoutDebugInfo()
   const int pad = Theme->Padding;
   const int ox = GetContentOffsetX();
   const int oy = GetContentOffsetY();
-  const int w = std::max(Theme->FontSizeBody * 24, 240);
+  const int w = std::min(std::max(Theme->FontSizeBody * 24, 360),
+                         std::max(1, ViewportW / 2 - pad));
   WorldNameInfo->SetBounds({ox + pad, oy + pad, w, line});
   VersionInfo->SetBounds({ox + pad, oy + ViewportH - pad - line, w, line});
 
@@ -802,7 +803,7 @@ void UInGameHudScreen::LayoutDebugInfo()
   if (Session->GetBarCount() > 1)
   {
     const int slotSize = Theme->HotbarSlotSize;
-    right = ViewportW - Theme->HotbarSecondaryMarginRight - slotSize - pad;
+    right = ox + ViewportW - Theme->HotbarSecondaryMarginRight - slotSize - pad;
   }
   const int coordinateWidth = std::min(w, std::max(1, ViewportW / 3 - pad));
   CoordsInfo->SetBounds({right - coordinateWidth, oy + ViewportH - pad - line,

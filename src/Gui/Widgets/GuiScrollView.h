@@ -44,7 +44,10 @@ public:
   {
     ScrollbarMode = draw ? GuiScrollbarMode::Auto : GuiScrollbarMode::Hidden;
   }
+  void SetDrawBackground(bool draw) { DrawBackground = draw; }
+  GuiRect ViewportRect() const;
 
+  void Update(double dt) override;
   void Draw(UGuiRenderer &renderer) override;
   UGuiWidget *HitTest(int x, int y) override;
   UGuiWidget *HitTestFocusable(int x, int y) override;
@@ -64,7 +67,6 @@ private:
   friend class UNewWorldScreen;
   friend class UWorldGenPaletteScreen;
   bool HandleKeyScroll(const GuiKeyEvent &event);
-  GuiRect ViewportRect() const;
   GuiRect ScrollbarTrackRect() const;
   GuiRect ScrollbarThumbRect() const;
   void ClampScroll();
@@ -81,6 +83,7 @@ private:
   int LayoutSpacing{6};
   int LayoutPadding{4};
   GuiScrollbarMode ScrollbarMode{GuiScrollbarMode::Auto};
+  bool DrawBackground{false};
   AfterScrollLayoutFn AfterScrollLayout;
   bool DeferredTouchActive{false};
   bool DeferredDragged{false};

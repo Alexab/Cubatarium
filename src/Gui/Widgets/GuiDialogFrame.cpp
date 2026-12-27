@@ -1,4 +1,5 @@
 #include "Gui/Widgets/GuiDialogFrame.h"
+#include "Gui/Core/GuiOwnerAction.h"
 #include "Gui/Core/GuiTheme.h"
 #include "Gui/Layout/GuiLayout.h"
 #include "Gui/Widgets/GuiButton.h"
@@ -19,17 +20,20 @@ UGuiDialogFrame::CreateTabBar(const std::vector<std::string> &labels,
   auto tabs = std::make_unique<UGuiTabBar>(Theme);
   TabBar = tabs.get();
   TabBar->SetTabs(labels);
-  TabBar->SetOnTabChanged(
-      [this, onTabChanged = std::move(onTabChanged)](int tab)
-      {
-        SetActivePage(tab);
-        if (onTabChanged)
-        {
-          onTabChanged(tab);
-        }
-      });
+  OnTabChangedCallback = std::move(onTabChanged);
+  TabBar->SetOnTabChanged(GuiOwnerAction{
+      this, +[](UGuiDialogFrame *self, int tab) { self->OnTabSelected(tab); }});
   AddChild(std::move(tabs));
   return TabBar;
+}
+
+void UGuiDialogFrame::OnTabSelected(int tab)
+{
+  SetActivePage(tab);
+  if (OnTabChangedCallback)
+  {
+    OnTabChangedCallback(tab);
+  }
 }
 
 UGuiPanel &UGuiDialogFrame::AddScrollPage()
@@ -39,8 +43,10 @@ UGuiPanel &UGuiDialogFrame::AddScrollPage()
     auto scroll = std::make_unique<UGuiScrollView>(Theme);
     Scroll = scroll.get();
     Scroll->SetScrollbarMode(ScrollbarMode);
-    Scroll->SetAfterScrollLayout([this](UGuiScrollView &)
-                                 { RelayoutVisiblePageContents(); });
+    Scroll->SetAfterScrollLayout(GuiOwnerAction{
+        this,
+        +[](UGuiDialogFrame *self, UGuiScrollView &)
+        { self->RelayoutVisiblePageContents(); }});
     AddChild(std::move(scroll));
   }
   auto page = std::make_unique<UGuiPanel>(Theme);
@@ -76,11 +82,28 @@ void UGuiDialogFrame::SetActivePage(int index)
     return;
   }
   ActivePage = std::clamp(index, 0, static_cast<int>(ScrollPages.size()) - 1);
+  if (TabBar)
+  {
+    TabBar->SetActiveTab(ActivePage);
+  }
   for (size_t i = 0; i < ScrollPages.size(); ++i)
   {
     ScrollPages[i]->SetVisible(static_cast<int>(i) == ActivePage);
   }
+  if (Scroll)
+  {
+    Scroll->SetScrollY(0);
+  }
   LayoutFrame();
+}
+
+void UGuiDialogFrame::RelayoutActivePage()
+{
+  if (!Scroll || ScrollPages.empty())
+  {
+    return;
+  }
+  LayoutScrollPages(Scroll->GetBounds());
 }
 
 void UGuiDialogFrame::SetScrollPageLayout(size_t pageIndex,
@@ -155,21 +178,7 @@ void UGuiDialogFrame::LayoutScrollPages(const GuiRect &bodyArea)
 
 void UGuiDialogFrame::RelayoutVisiblePageContents()
 {
-  if (Scroll)
-  {
-    const GuiRect contentBounds = Scroll->Content().GetBounds();
-    for (UGuiPanel *page : ScrollPages)
-    {
-      if (!page || !page->IsVisible())
-      {
-        continue;
-      }
-      const GuiRect pageBounds = page->GetBounds();
-      page->SetBounds(
-          {contentBounds.X, contentBounds.Y, pageBounds.W, pageBounds.H});
-    }
-  }
-
+  const int contentPad = Theme ? Theme->ContentPad : 8;
   for (UGuiPanel *page : ScrollPages)
   {
     if (!page || !page->IsVisible())
@@ -180,10 +189,36 @@ void UGuiDialogFrame::RelayoutVisiblePageContents()
     const size_t idx = it == ScrollPages.end()
                            ? 0
                            : static_cast<size_t>(it - ScrollPages.begin());
-    const GuiRect &pageBounds = page->GetBounds();
+    GuiRect pageBounds = page->GetBounds();
+    if (Scroll)
+    {
+      const GuiRect contentBounds = Scroll->Content().GetBounds();
+      const int availW = std::max(0, contentBounds.W - contentPad * 2);
+      int pageH = pageBounds.H;
+      if (idx < ScrollPageMeasureFns.size() && ScrollPageMeasureFns[idx])
+      {
+        pageH = std::max(
+            0, ScrollPageMeasureFns[idx]({0, 0, availW, contentBounds.H}));
+      }
+      else
+      {
+        std::vector<UGuiWidget *> inner;
+        for (const auto &child : page->GetChildren())
+        {
+          inner.push_back(child.get());
+        }
+        pageH = UGuiLayout::StackVerticalMeasure({0, 0, availW, 100000}, 6, 0,
+                                                 inner);
+      }
+      pageBounds = {contentBounds.X + contentPad, contentBounds.Y + contentPad,
+                    availW, pageH + contentPad};
+      page->SetBounds(pageBounds);
+    }
+    const GuiRect innerBounds{pageBounds.X, pageBounds.Y, pageBounds.W,
+                              std::max(0, pageBounds.H - contentPad)};
     if (idx < ScrollPageLayoutFns.size() && ScrollPageLayoutFns[idx])
     {
-      ScrollPageLayoutFns[idx](pageBounds);
+      ScrollPageLayoutFns[idx](innerBounds);
       continue;
     }
     std::vector<UGuiWidget *> inner;
@@ -191,7 +226,7 @@ void UGuiDialogFrame::RelayoutVisiblePageContents()
     {
       inner.push_back(child.get());
     }
-    UGuiLayout::StackVertical(pageBounds, 6, 0, inner);
+    UGuiLayout::StackVertical(innerBounds, 6, 0, inner);
   }
 }
 
@@ -227,8 +262,9 @@ void UGuiDialogFrame::LayoutFrame()
 
   if (!FooterButtons.empty())
   {
-    GuiRect footer{area.X + Theme->Padding, footerY + Theme->Padding / 2,
-                   area.W - Theme->Padding * 2, footer_h - Theme->Padding};
+    const int pad = Theme ? Theme->Padding : 8;
+    GuiRect footer{area.X + pad, footerY + pad / 2, area.W - pad * 2,
+                   std::max(0, footer_h - pad)};
     std::vector<UGuiWidget *> btns;
     for (UGuiButton *btn : FooterButtons)
     {
@@ -244,6 +280,10 @@ void UGuiDialogFrame::CollectFocusables(std::vector<UGuiWidget *> &out)
   {
     return;
   }
+  if (TabBar && TabBar->CanFocus())
+  {
+    out.push_back(TabBar);
+  }
   if (Scroll)
   {
     Scroll->CollectFocusables(out);
@@ -254,7 +294,7 @@ void UGuiDialogFrame::CollectFocusables(std::vector<UGuiWidget *> &out)
   }
   for (UGuiButton *btn : FooterButtons)
   {
-    if (btn && btn->CanFocus())
+    if (btn && btn->IsVisible() && btn->IsEnabled() && btn->CanFocus())
     {
       out.push_back(btn);
     }

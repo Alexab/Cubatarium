@@ -28,11 +28,13 @@ public:
   }
 
   int GetPreferredHeight() const override;
+  bool CanFocus() const override;
   void Draw(UGuiRenderer &renderer) override;
   bool ConsumesScrollDragAt(int x, int y) const override;
   bool OnMouseDown(const GuiMouseEvent &event) override;
   bool OnMouseUp(const GuiMouseEvent &event) override;
   bool OnMouseMove(const GuiMouseEvent &event) override;
+  bool OnKey(const GuiKeyEvent &event) override;
 
 private:
   friend class UNewWorldScreen;

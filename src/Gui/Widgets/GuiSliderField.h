@@ -20,7 +20,10 @@ class UGuiButton;
 class UGuiSliderField : public UGuiWidget
 {
 public:
-  explicit UGuiSliderField(const GuiTheme *theme);
+  explicit UGuiSliderField(const GuiTheme *theme,
+                           std::string resetLabel = "Reset");
+
+  void SetResetLabel(const std::string &label);
 
   /// `decimals` is the number of fractional digits shown (0 for integers).
   void Configure(float min, float max, float step, int decimals);

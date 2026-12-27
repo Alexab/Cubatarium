@@ -14,7 +14,8 @@
 namespace cutum
 {
 
-UGuiSliderField::UGuiSliderField(const GuiTheme *theme) : Theme(theme)
+UGuiSliderField::UGuiSliderField(const GuiTheme *theme, std::string resetLabel)
+    : Theme(theme)
 {
   auto slider = std::make_unique<UGuiSlider>(theme);
   Slider = slider.get();
@@ -26,12 +27,20 @@ UGuiSliderField::UGuiSliderField(const GuiTheme *theme) : Theme(theme)
   Input->SetOnEdited(GuiOwnerAction{this, +[](UGuiSliderField *self) { self->OnTextEdited(); }});
   AddChild(std::move(input));
 
-  auto reset = std::make_unique<UGuiButton>(theme, "Reset");
+  auto reset = std::make_unique<UGuiButton>(theme, std::move(resetLabel));
   Reset = reset.get();
   Reset->SetOnClick(GuiOwnerAction{this, +[](UGuiSliderField *self) { self->Apply(self->Default, true, true); }});
   AddChild(std::move(reset));
 
   Configure(0.f, 1.f, 0.01f, 2);
+}
+
+void UGuiSliderField::SetResetLabel(const std::string &label)
+{
+  if (Reset)
+  {
+    Reset->SetLabel(label);
+  }
 }
 
 void UGuiSliderField::Configure(float min, float max, float step, int decimals)
@@ -128,12 +137,14 @@ void UGuiSliderField::SetBounds(const GuiRect &bounds)
 {
   UGuiWidget::SetBounds(bounds);
   const int gap = Theme ? Theme->Padding : 8;
-  const int resetW = std::max(56, bounds.H * 2);
-  const int inputW = std::max(64, bounds.H * 2 + gap);
+  const int fontPx = Theme ? Theme->FontSizeBody : 16;
+  const int resetW = std::max(fontPx * 4, bounds.H * 2);
+  const int inputW = std::max(fontPx * 4 + gap, bounds.H * 2 + gap);
+  const int minSliderW = std::max(fontPx * 3, 24);
   int sliderW = bounds.W - resetW - inputW - gap * 2;
-  if (sliderW < 60)
+  if (sliderW < minSliderW)
   {
-    sliderW = std::max(20, bounds.W / 3);
+    sliderW = std::max(fontPx, bounds.W / 3);
   }
   const int remaining = std::max(0, bounds.W - sliderW - gap * 2);
   const int in_w = std::min(inputW, remaining * inputW / std::max(1, inputW + resetW));

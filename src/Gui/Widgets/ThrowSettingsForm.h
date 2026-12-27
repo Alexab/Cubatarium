@@ -1,10 +1,13 @@
 #pragma once
+#include "App/Settings/UiSettings.h"
 #include "Game/Physics/ThrowSettings.h"
 #include "Gui/Core/GuiTheme.h"
+#include "Gui/Core/UiText.h"
 #include "Gui/Widgets/GuiButton.h"
 #include "Gui/Widgets/GuiCheckbox.h"
 #include "Gui/Widgets/GuiPanel.h"
 #include <array>
+#include <functional>
 #include <memory>
 #include <string>
 namespace cutum
@@ -12,26 +15,45 @@ namespace cutum
 class UThrowSettingsForm
 {
   const GuiTheme *Theme;
+  UiLanguage Language{UiLanguage::English};
   ThrowSettings Settings;
   UGuiButton *Preset{nullptr};
   std::array<UGuiCheckbox *, 9> Boxes{};
-  void Refresh()
+  std::function<void()> OnLayoutChanged;
+
+  const char *Tr(const char *label) const
   {
+    return UiText::Translate(Language, label);
+  }
+
+  void Refresh(bool notifyLayout)
+  {
+    const bool showCustom = Settings.preset == ThrowPreset::Custom;
     if (Preset)
-      Preset->SetLabel(std::string("Item throwing: ") +
-                       (Settings.preset == ThrowPreset::Free ? "Free"
+      Preset->SetLabel(std::string(Tr("Item throwing: ")) +
+                       (Settings.preset == ThrowPreset::Free ? Tr("Free")
                         : Settings.preset == ThrowPreset::Restricted
-                            ? "Restricted"
-                            : "Custom"));
+                            ? Tr("Restricted")
+                            : Tr("Custom")));
     for (size_t i = 0; i < Boxes.size(); ++i)
       if (Boxes[i])
+      {
         Boxes[i]->SetChecked(Settings.Allows(static_cast<ThrowCategory>(i)));
+        Boxes[i]->SetVisible(showCustom);
+      }
+    if (notifyLayout && OnLayoutChanged)
+      OnLayoutChanged();
   }
 
 public:
-  UThrowSettingsForm(const GuiTheme *theme, ThrowSettings settings)
-      : Theme(theme), Settings(settings)
+  UThrowSettingsForm(const GuiTheme *theme, ThrowSettings settings,
+                     UiLanguage language = UiLanguage::English)
+      : Theme(theme), Language(language), Settings(settings)
   {
+  }
+  void SetOnLayoutChanged(std::function<void()> handler)
+  {
+    OnLayoutChanged = std::move(handler);
   }
   ThrowSettings ReadSettings() const { return Settings; }
   void BuildInto(UGuiPanel &panel)
@@ -43,7 +65,7 @@ public:
         {
           Settings.preset = static_cast<ThrowPreset>(
               (static_cast<int>(Settings.preset) + 1) % 3);
-          Refresh();
+          Refresh(true);
         });
     panel.AddChild(std::move(button));
     const char *labels[] = {
@@ -52,7 +74,7 @@ public:
         "Throw equipment", "Throw utilities", "Throw uncategorized items"};
     for (size_t i = 0; i < Boxes.size(); ++i)
     {
-      auto box = std::make_unique<UGuiCheckbox>(Theme, labels[i]);
+      auto box = std::make_unique<UGuiCheckbox>(Theme, Tr(labels[i]));
       Boxes[i] = box.get();
       box->SetOnChanged(
           [this, i](bool value)
@@ -63,21 +85,28 @@ public:
                 mask |= 1u << n;
             Settings.preset = ThrowPreset::Custom;
             Settings.allowed = value ? mask | (1u << i) : mask & ~(1u << i);
-            Refresh();
+            Refresh(true);
           });
       panel.AddChild(std::move(box));
     }
-    Refresh();
+    Refresh(false);
+  }
+  int RowHeight() const
+  {
+    return Theme ? Theme->FontSizeBody + Theme->Padding * 2 : 32;
   }
   int MeasureHeight() const
   {
-    return (Theme->FontSizeBody + Theme->Padding * 2) * 10;
+    const int rows = Settings.preset == ThrowPreset::Custom ? 10 : 1;
+    return RowHeight() * rows;
   }
   void Layout(const GuiRect &area) const
   {
-    const int row = MeasureHeight() / 10;
+    const int row = RowHeight();
     if (Preset)
       Preset->SetBounds({area.X, area.Y, area.W, row});
+    if (Settings.preset != ThrowPreset::Custom)
+      return;
     for (size_t i = 0; i < Boxes.size(); ++i)
       if (Boxes[i])
         Boxes[i]->SetBounds({area.X, area.Y + row * int(i + 1), area.W, row});

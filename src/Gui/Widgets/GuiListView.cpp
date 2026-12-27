@@ -12,12 +12,20 @@
 namespace cutum
 {
 
+namespace
+{
+
+int ComputeListRowHeight(const GuiTheme *theme)
+{
+  return theme ? theme->FontSizeBody + std::max(4, theme->Padding / 2) : 20;
+}
+
+} // namespace
+
 UGuiListView::UGuiListView(const GuiTheme *theme) : Theme(theme)
 {
-  if (Theme)
-  {
-    RowHeight = Theme->FontSizeBody + 4;
-  }
+  RowHeight = ComputeListRowHeight(Theme);
+  ApplyMinimumBounds();
 }
 
 int UGuiListView::ScrollbarWidthPx() const
@@ -38,7 +46,8 @@ void UGuiListView::SetVisibleRowCount(int rows)
 
 int UGuiListView::MinHeight() const
 {
-  return std::max(RowHeight, VisibleRowCount * RowHeight);
+  const int rowH = ComputeListRowHeight(Theme);
+  return std::max(rowH, VisibleRowCount * rowH);
 }
 
 void UGuiListView::ApplyMinimumBounds()
@@ -62,8 +71,7 @@ void UGuiListView::ApplyMinimumBounds()
 
 void UGuiListView::SetBounds(const GuiRect &bounds)
 {
-  RowHeight =
-      Theme ? Theme->FontSizeBody + std::max(4, Theme->Padding / 2) : 20;
+  RowHeight = ComputeListRowHeight(Theme);
   GuiRect b = bounds;
   const int minH = MinHeight();
   if (b.H < minH)
@@ -129,9 +137,29 @@ void UGuiListView::SetOnSelectionChanged(std::function<void(int)> handler)
   OnSelectionChanged = std::move(handler);
 }
 
+void UGuiListView::SetOnItemActivated(std::function<void(int)> handler)
+{
+  OnItemActivated = std::move(handler);
+}
+
 bool UGuiListView::CanFocus() const
 {
   return Enabled && Visible && !CurrentItems().empty();
+}
+
+bool UGuiListView::Activate()
+{
+  if (!CanFocus() || SelectedIndex < 0 ||
+      SelectedIndex >= static_cast<int>(CurrentItems().size()))
+  {
+    return false;
+  }
+  if (OnItemActivated)
+  {
+    OnItemActivated(SelectedIndex);
+    return true;
+  }
+  return false;
 }
 
 void UGuiListView::RevealFocused()
@@ -257,11 +285,15 @@ void UGuiListView::Draw(UGuiRenderer &renderer)
   {
     return;
   }
-  ApplyMinimumBounds();
-  renderer.DrawFilledRect(Bounds, Theme->ButtonNormal);
+  renderer.DrawFilledRect(Bounds, Enabled ? Theme->ButtonNormal
+                                          : Theme->ButtonDisabled);
   const GuiRect listArea = ListAreaRect();
   renderer.PushClipRect(listArea);
   const auto &items = CurrentItems();
+  const int textH = renderer.MeasureTextHeight();
+  const int textOffsetY = std::max(0, (RowHeight - textH) / 2);
+  const glm::vec3 textColor =
+      Enabled ? Theme->TextPrimary : Theme->TextSecondary;
   int y = Bounds.Y - ScrollOffsetPx;
   for (size_t i = 0; i < items.size(); ++i)
   {
@@ -270,8 +302,13 @@ void UGuiListView::Draw(UGuiRenderer &renderer)
     {
       renderer.DrawFilledRect(row, Theme->ButtonHover);
     }
-    renderer.DrawText(items[i], row.X + Theme->Padding, row.Y + 2,
-                      Theme->TextPrimary);
+    else if (static_cast<int>(i) == HoverIndex && Enabled)
+    {
+      renderer.DrawFilledRect(
+          row, glm::mix(Theme->ButtonNormal, Theme->ButtonHover, 0.45f));
+    }
+    renderer.DrawText(items[i], row.X + Theme->Padding, row.Y + textOffsetY,
+                      textColor);
     y += RowHeight;
   }
   renderer.PopClipRect();
@@ -285,7 +322,7 @@ void UGuiListView::Draw(UGuiRenderer &renderer)
 
 bool UGuiListView::OnMouseDown(const GuiMouseEvent &event)
 {
-  if (!Visible)
+  if (!Visible || !Enabled || event.Button != GuiMouseButton::Left)
   {
     return false;
   }
@@ -321,6 +358,7 @@ bool UGuiListView::OnMouseDown(const GuiMouseEvent &event)
   {
     PendingSelectIndex = -1;
   }
+  PendingDoubleClick = event.ClickCount >= 2 && PendingSelectIndex >= 0;
   return true;
 }
 
@@ -333,9 +371,20 @@ bool UGuiListView::OnMouseMove(const GuiMouseEvent &event)
     ClampScroll();
     return true;
   }
+  if (ListAreaRect().Contains(event.X, event.Y))
+  {
+    const int localY = event.Y - Bounds.Y + ScrollOffsetPx;
+    const int idx = localY / RowHeight;
+    HoverIndex =
+        (idx >= 0 && idx < static_cast<int>(CurrentItems().size())) ? idx : -1;
+  }
+  else
+  {
+    HoverIndex = -1;
+  }
   if (!DragActive)
   {
-    return false;
+    return HoverIndex >= 0;
   }
   const int dy = event.Y - DragStartY;
   if (!DragMoved && std::abs(dy) > TouchSlopPx())
@@ -351,6 +400,11 @@ bool UGuiListView::OnMouseMove(const GuiMouseEvent &event)
   return ListAreaRect().Contains(event.X, event.Y);
 }
 
+void UGuiListView::OnMouseLeave()
+{
+  HoverIndex = -1;
+}
+
 bool UGuiListView::OnMouseUp(const GuiMouseEvent &event)
 {
   if (ScrollbarController.IsDragging())
@@ -363,11 +417,18 @@ bool UGuiListView::OnMouseUp(const GuiMouseEvent &event)
     return false;
   }
   DragActive = false;
-  if (!DragMoved && PendingSelectIndex >= 0)
-  {
-    SelectIndex(PendingSelectIndex);
-  }
+  const bool doubleClick = PendingDoubleClick;
+  const int pending = PendingSelectIndex;
   PendingSelectIndex = -1;
+  PendingDoubleClick = false;
+  if (!DragMoved && pending >= 0)
+  {
+    SelectIndex(pending);
+    if (doubleClick && OnItemActivated)
+    {
+      OnItemActivated(pending);
+    }
+  }
   return ListAreaRect().Contains(event.X, event.Y) || DragMoved;
 }
 

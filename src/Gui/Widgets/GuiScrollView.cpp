@@ -178,6 +178,12 @@ void UGuiScrollView::EnsureWidgetVisible(const UGuiWidget &widget)
   LayoutContent(LayoutSpacing, LayoutPadding);
 }
 
+void UGuiScrollView::Update(double dt)
+{
+  ContentPanel.Update(dt);
+  UGuiWidget::Update(dt);
+}
+
 void UGuiScrollView::LayoutContent(int spacing, int Padding)
 {
   LayoutSpacing = spacing;
@@ -197,8 +203,17 @@ void UGuiScrollView::LayoutContent(int spacing, int Padding)
     ScrollContentHeight =
         std::max(vp.H, MeasureVisibleContentExtent(ContentPanel, contentTop));
     ClampScroll();
-    ContentPanel.SetBounds({vp.X, vp.Y - ScrollY, vpW, ScrollContentHeight});
+    const GuiRect finalVp = ViewportRect();
+    const int finalVpW = std::max(1, finalVp.W);
+    ContentPanel.SetBounds(
+        {finalVp.X, finalVp.Y - ScrollY, finalVpW, ScrollContentHeight});
     AfterScrollLayout(*this);
+    const int finalTop = finalVp.Y - ScrollY;
+    ScrollContentHeight =
+        std::max(finalVp.H, MeasureVisibleContentExtent(ContentPanel, finalTop));
+    ClampScroll();
+    ContentPanel.SetBounds(
+        {finalVp.X, finalVp.Y - ScrollY, finalVpW, ScrollContentHeight});
     return;
   }
 
@@ -206,9 +221,13 @@ void UGuiScrollView::LayoutContent(int spacing, int Padding)
   ScrollContentHeight = UGuiLayout::StackVerticalMeasure(spacing, Padding, kids);
   ClampScroll();
 
-  ContentPanel.SetBounds({vp.X, vp.Y - ScrollY, vpW, ScrollContentHeight});
-  UGuiLayout::StackVertical({vp.X, vp.Y - ScrollY, vpW, ScrollContentHeight}, spacing,
-                            Padding, kids);
+  const GuiRect finalVp = ViewportRect();
+  const int finalVpW = std::max(1, finalVp.W);
+  ContentPanel.SetBounds(
+      {finalVp.X, finalVp.Y - ScrollY, finalVpW, ScrollContentHeight});
+  UGuiLayout::StackVertical(
+      {finalVp.X, finalVp.Y - ScrollY, finalVpW, ScrollContentHeight}, spacing,
+      Padding, kids);
 }
 
 void UGuiScrollView::DrawScrollbar(UGuiRenderer &renderer)
@@ -241,7 +260,10 @@ void UGuiScrollView::Draw(UGuiRenderer &renderer)
     return;
   }
   const GuiRect vp = ViewportRect();
-  renderer.DrawFilledRect(Bounds, Theme->ButtonNormal);
+  if (DrawBackground)
+  {
+    renderer.DrawFilledRect(Bounds, Theme->PanelBackground);
+  }
   renderer.PushClipRect(vp);
   ContentPanel.Draw(renderer);
   renderer.PopClipRect();
@@ -269,17 +291,17 @@ UGuiWidget *UGuiScrollView::HitTest(int x, int y)
   {
     return nullptr;
   }
-  const GuiRect vp = ViewportRect();
-  if (UGuiWidget *hit = ContentPanel.HitTest(x, y))
+  if (ScrollbarTrackRect().Contains(x, y))
   {
-    if (vp.Contains(x, y))
+    return this;
+  }
+  const GuiRect vp = ViewportRect();
+  if (vp.Contains(x, y))
+  {
+    if (UGuiWidget *hit = ContentPanel.HitTest(x, y))
     {
       return hit;
     }
-    return nullptr;
-  }
-  if (ViewportRect().Contains(x, y) || ScrollbarTrackRect().Contains(x, y))
-  {
     return this;
   }
   return nullptr;
@@ -343,12 +365,10 @@ bool UGuiScrollView::OnDeferredUp(const GuiMouseEvent &event)
 
 bool UGuiScrollView::OnMouseDown(const GuiMouseEvent &event)
 {
-  if (ContentPanel.HitTest(event.X, event.Y) &&
-      ContentPanel.OnMouseDown(event))
+  if (!Visible || !Enabled)
   {
-    return true;
+    return false;
   }
-
   const GuiScrollbarMetrics metrics = BuildScrollbarMetrics();
   const GuiScrollbarHit hit =
       ScrollbarController.HitTest(metrics, event.X, event.Y);
@@ -365,11 +385,18 @@ bool UGuiScrollView::OnMouseDown(const GuiMouseEvent &event)
     return true;
   }
 
+  if (ViewportRect().Contains(event.X, event.Y) &&
+      ContentPanel.HitTest(event.X, event.Y) &&
+      ContentPanel.OnMouseDown(event))
+  {
+    return true;
+  }
+
   if (BeginDeferredTouch(event))
   {
     return true;
   }
-  return ContentPanel.OnMouseDown(event);
+  return false;
 }
 
 bool UGuiScrollView::OnMouseUp(const GuiMouseEvent &event)
@@ -453,7 +480,7 @@ bool UGuiScrollView::HandleKeyScroll(const GuiKeyEvent &event)
     return false;
   }
   ClampScroll();
-  LayoutContent();
+  LayoutContent(LayoutSpacing, LayoutPadding);
   return true;
 }
 
@@ -469,7 +496,7 @@ bool UGuiScrollView::OnScroll(const GuiScrollEvent &event)
   ClampScroll();
   if (ScrollY != before)
   {
-    LayoutContent();
+    LayoutContent(LayoutSpacing, LayoutPadding);
     return true;
   }
   return false;

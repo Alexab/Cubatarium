@@ -37,6 +37,7 @@ public:
   void Draw(UGuiRenderer &renderer) override;
   bool OnMouseDown(const GuiMouseEvent &event) override;
   bool OnMouseMove(const GuiMouseEvent &event) override;
+  void OnMouseLeave() override;
 
   int GetPreferredHeight() const override;
 

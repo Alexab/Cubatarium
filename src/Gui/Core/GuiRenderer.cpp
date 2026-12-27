@@ -106,12 +106,14 @@ void UGuiRenderer::ApplyClipStack()
 
 void UGuiRenderer::PushClipRect(const GuiRect &rect)
 {
+  QuadBatch.Flush();
   ClipStack.push_back(rect);
   ApplyClipStack();
 }
 
 void UGuiRenderer::PopClipRect()
 {
+  QuadBatch.Flush();
   if (!ClipStack.empty())
   {
     ClipStack.pop_back();

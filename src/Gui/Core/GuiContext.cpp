@@ -5,6 +5,8 @@
 #include "Gui/Core/GuiScale.h"
 #include "Gui/Core/UiText.h"
 #include "Gui/Core/GuiScreenBase.h"
+#include "Gui/Widgets/GuiScrollView.h"
+#include "Gui/Widgets/GuiTextInput.h"
 #include "Gui/Widgets/GuiWidget.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Engine/TextRenderer.h"
@@ -64,8 +66,40 @@ void UGuiContext::UnbindScreenInput()
   }
 }
 
+namespace
+{
+
+void BindClipboardRecursive(UGuiWidget *node, IUGuiClipboard *clipboard)
+{
+  if (!node || !clipboard)
+  {
+    return;
+  }
+  if (auto *input = dynamic_cast<UGuiTextInput *>(node))
+  {
+    if (!input->GetClipboard())
+    {
+      input->SetClipboard(clipboard);
+    }
+  }
+  if (auto *scroll = dynamic_cast<UGuiScrollView *>(node))
+  {
+    BindClipboardRecursive(&scroll->Content(), clipboard);
+  }
+  for (const auto &child : node->GetChildren())
+  {
+    BindClipboardRecursive(child.get(), clipboard);
+  }
+}
+
+} // namespace
+
 void UGuiContext::BindScreenInput()
 {
+  if (ActiveScreen && ActiveScreen->GetRoot() && Clipboard)
+  {
+    BindClipboardRecursive(ActiveScreen->GetRoot(), Clipboard);
+  }
   if (InputRouter && ActiveScreen)
   {
     InputRouter->SetRoot(ActiveScreen->GetRoot());
@@ -82,6 +116,7 @@ void UGuiContext::SetScreen(std::unique_ptr<UGuiScreenBase> screen)
     ActiveScreen->OnDetach();
   }
   ActiveScreen = std::move(screen);
+  HasViewportNotification = false;
   if (ActiveScreen)
   {
     try
@@ -165,10 +200,50 @@ void UGuiContext::NotifyViewport(int WindowWidth, int WindowHeight,
 {
   if (ActiveScreen)
   {
+    const bool changed = !HasViewportNotification ||
+                         WindowWidth != LastViewportW ||
+                         WindowHeight != LastViewportH ||
+                         insetLeft != LastInsetLeft ||
+                         insetTop != LastInsetTop ||
+                         insetRight != LastInsetRight ||
+                         insetBottom != LastInsetBottom;
+    if (!changed)
+    {
+      return;
+    }
+    LastViewportW = WindowWidth;
+    LastViewportH = WindowHeight;
+    LastInsetLeft = insetLeft;
+    LastInsetTop = insetTop;
+    LastInsetRight = insetRight;
+    LastInsetBottom = insetBottom;
+    HasViewportNotification = true;
     ActiveScreen->SetViewportInsets(insetLeft, insetTop, insetRight,
                                     insetBottom);
     ActiveScreen->OnViewportChanged(WindowWidth, WindowHeight);
   }
+}
+
+void UGuiContext::RenderWidgetTree(UGuiWidget &root, int WindowWidth,
+                                   int WindowHeight, bool expandRootToViewport)
+{
+  if (!Renderer)
+  {
+    return;
+  }
+  Renderer->BeginFrame(WindowWidth, WindowHeight);
+  if (expandRootToViewport)
+  {
+    const GuiRect full{0, 0, WindowWidth, WindowHeight};
+    root.SetBounds(full);
+    root.UpdateLayout(full);
+  }
+  else
+  {
+    root.UpdateLayout(root.GetBounds());
+  }
+  root.Draw(*Renderer);
+  Renderer->EndFrame();
 }
 
 void UGuiContext::Render(int WindowWidth, int WindowHeight, int insetLeft,
@@ -180,7 +255,7 @@ void UGuiContext::Render(int WindowWidth, int WindowHeight, int insetLeft,
   }
   NotifyViewport(WindowWidth, WindowHeight, insetLeft, insetTop, insetRight,
                  insetBottom);
-  RenderOverlay(*ActiveScreen->GetRoot(), WindowWidth, WindowHeight);
+  RenderWidgetTree(*ActiveScreen->GetRoot(), WindowWidth, WindowHeight, true);
 }
 
 void UGuiContext::RenderOverlay(UGuiWidget &root, int WindowWidth,
@@ -190,20 +265,19 @@ void UGuiContext::RenderOverlay(UGuiWidget &root, int WindowWidth,
   {
     return;
   }
-  Renderer->BeginFrame(WindowWidth, WindowHeight);
   if (expandRootToViewport)
   {
     NotifyViewport(WindowWidth, WindowHeight);
-    const GuiRect full{0, 0, WindowWidth, WindowHeight};
-    root.SetBounds(full);
-    root.UpdateLayout(full);
   }
-  else
+  RenderWidgetTree(root, WindowWidth, WindowHeight, expandRootToViewport);
+}
+
+void UGuiContext::ClearFocusIfHidden()
+{
+  if (InputRouter)
   {
-    root.UpdateLayout(root.GetBounds());
+    InputRouter->ClearFocusIfHidden();
   }
-  root.Draw(*Renderer);
-  Renderer->EndFrame();
 }
 
 bool UGuiContext::RouteKey(const GuiKeyEvent &event)

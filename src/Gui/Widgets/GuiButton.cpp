@@ -103,7 +103,8 @@ bool UGuiButton::OnMouseUp(const GuiMouseEvent &event)
   }
   const bool inside = Bounds.Contains(event.X, event.Y);
   const bool wasPressed = PressedInside;
-  const bool activate = wasPressed && event.Button == GuiMouseButton::Left && OnClick && !Dragged;
+  const bool activate =
+      wasPressed && inside && event.Button == GuiMouseButton::Left && OnClick && !Dragged;
   PressedInside = false;
   Dragged = false;
   State = inside ? GuiButtonState::Hovered : GuiButtonState::Normal;
@@ -111,6 +112,19 @@ bool UGuiButton::OnMouseUp(const GuiMouseEvent &event)
   if (activate)
     OnClick();
   return wasPressed || inside;
+}
+
+void UGuiButton::OnMouseLeave()
+{
+  if (!Enabled)
+  {
+    State = GuiButtonState::Disabled;
+    return;
+  }
+  if (State != GuiButtonState::Pressed)
+  {
+    State = GuiButtonState::Normal;
+  }
 }
 
 bool UGuiButton::OnMouseMove(const GuiMouseEvent &event)
@@ -133,9 +147,8 @@ bool UGuiButton::OnMouseMove(const GuiMouseEvent &event)
   {
     const int dx = event.X - DownX;
     const int dy = event.Y - DownY;
-    if (dx * dx + dy * dy >
-        static_cast<int>(Theme->TouchDragSlopPx) *
-            static_cast<int>(Theme->TouchDragSlopPx))
+    const int slop = Theme ? Theme->TouchDragSlopPx : kGuiTouchDragSlopPx;
+    if (dx * dx + dy * dy > slop * slop)
     {
       Dragged = true;
     }

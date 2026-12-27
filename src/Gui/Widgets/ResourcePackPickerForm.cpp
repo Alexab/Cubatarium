@@ -1,9 +1,10 @@
 #include "Gui/Widgets/ResourcePackPickerForm.h"
 #include "Gui/Core/GuiOwnerAction.h"
+#include "Gui/Core/GuiTheme.h"
+#include "Gui/Core/UiText.h"
 #include "Gui/Widgets/GuiCheckList.h"
 #include "Gui/Widgets/GuiLabel.h"
 #include "Gui/Widgets/GuiPanel.h"
-#include "Gui/Core/GuiTheme.h"
 #include <algorithm>
 #include <sstream>
 
@@ -13,29 +14,51 @@ namespace cutum
 namespace
 {
 
-constexpr int kHintH = 22;
-constexpr int kHintListGap = 4;
-constexpr int kWarnH = 36;
-constexpr int kPad = 6;
 constexpr int kVisibleRows = 5;
-constexpr int kColumnGap = 12;
-constexpr int kStackBreakpointW = 640;
 
-bool UseHorizontalColumns(int areaW)
+int HintHeight(const GuiTheme *theme)
 {
-  return areaW >= kStackBreakpointW;
+  return theme ? theme->FontSizeBody + std::max(6, theme->Padding) : 22;
+}
+
+int HintListGap(const GuiTheme *theme)
+{
+  return theme ? std::max(4, theme->Padding / 2) : 4;
+}
+
+int WarnHeight(const GuiTheme *theme)
+{
+  return theme ? theme->FontSizeBody * 2 + theme->Padding : 36;
+}
+
+int PadPx(const GuiTheme *theme)
+{
+  return theme ? std::max(6, theme->Padding) : 6;
+}
+
+int ColumnGapPx(const GuiTheme *theme)
+{
+  return theme ? std::max(10, theme->Padding * 3 / 2) : 12;
+}
+
+bool UseHorizontalColumns(const GuiTheme *theme, int areaW)
+{
+  const int breakpoint = theme ? std::max(480, theme->FontSizeBody * 38) : 640;
+  return areaW >= breakpoint;
 }
 
 } // namespace
 
-UResourcePackPickerForm::UResourcePackPickerForm(const GuiTheme *theme)
-    : Theme(theme)
+UResourcePackPickerForm::UResourcePackPickerForm(const GuiTheme *theme,
+                                                 UiLanguage language)
+    : Theme(theme), Language(language)
 {
 }
 
 int UResourcePackPickerForm::VisibleListHeight(const GuiTheme *theme)
 {
-  const int rowH = theme ? theme->FontSizeBody + 4 : 20;
+  const int rowH =
+      theme ? theme->FontSizeBody + std::max(4, theme->Padding / 2) : 20;
   return kVisibleRows * rowH;
 }
 
@@ -209,25 +232,27 @@ void UResourcePackPickerForm::SyncListItems()
     Layout(LastLayoutArea);
   }
 
+  const auto tr = [this](const char *label)
+  { return UiText::Translate(Language, label); };
+
   if (PrimaryHintLabel)
   {
     std::ostringstream hint;
-    hint << "Primary packs (required, " << primaryPacks.size()
-         << " available) — worldgen blocks";
+    hint << tr("Primary packs (required, ") << primaryPacks.size()
+         << tr(" available) — worldgen blocks");
     PrimaryHintLabel->SetText(hint.str());
   }
   if (SecondaryHintLabel)
   {
     std::ostringstream hint;
-    hint << "Secondary packs (optional, " << secondaryPacks.size()
-         << " available) — extra blocks only";
+    hint << tr("Secondary packs (optional, ") << secondaryPacks.size()
+         << tr(" available) — extra blocks only");
     SecondaryHintLabel->SetText(hint.str());
   }
   if (PriorityHintLabel)
   {
     PriorityHintLabel->SetText(
-        "Higher in the list = higher priority. "
-        "Drag rows or Ctrl+Up/Down to reorder.");
+        tr("Higher in the list = higher priority. Drag rows or Ctrl+Up/Down to reorder."));
   }
 }
 
@@ -237,6 +262,8 @@ void UResourcePackPickerForm::UpdateWarnings()
   {
     return;
   }
+  const auto tr = [this](const char *label)
+  { return UiText::Translate(Language, label); };
   const ResourcePackSelection current = ReadSelection();
   std::vector<std::string> enabled = current.Primary;
   enabled.insert(enabled.end(), current.Secondary.begin(),
@@ -256,7 +283,7 @@ void UResourcePackPickerForm::UpdateWarnings()
   std::vector<std::string> warnings;
   if (current.Primary.empty())
   {
-    warnings.push_back("select at least one primary pack");
+    warnings.push_back(tr("select at least one primary pack"));
   }
   for (const std::string &id : enabled)
   {
@@ -269,14 +296,14 @@ void UResourcePackPickerForm::UpdateWarnings()
     {
       if (std::find(enabled.begin(), enabled.end(), dep) == enabled.end())
       {
-        warnings.push_back(pack->Id + " requires " + dep);
+        warnings.push_back(pack->Id + tr(" requires ") + dep);
       }
     }
     for (const std::string &conflict : pack->Conflicts)
     {
       if (std::find(enabled.begin(), enabled.end(), conflict) != enabled.end())
       {
-        warnings.push_back(pack->Id + " conflicts with " + conflict);
+        warnings.push_back(pack->Id + tr(" conflicts with ") + conflict);
       }
     }
   }
@@ -289,7 +316,7 @@ void UResourcePackPickerForm::UpdateWarnings()
   else
   {
     std::ostringstream oss;
-    oss << "WARN: ";
+    oss << tr("WARN: ");
     for (size_t i = 0; i < warnings.size(); ++i)
     {
       if (i > 0)
@@ -320,12 +347,16 @@ void UResourcePackPickerForm::BuildInto(UGuiPanel &panel)
     ContainerPanel = container.get();
     UGuiPanel &root = *ContainerPanel;
 
-    auto priorityHint =
-        std::make_unique<UGuiLabel>(Theme, "Higher in the list = higher priority.");
+    const auto tr = [this](const char *label)
+    { return UiText::Translate(Language, label); };
+
+    auto priorityHint = std::make_unique<UGuiLabel>(
+        Theme, tr("Higher in the list = higher priority. Drag rows or Ctrl+Up/Down to reorder."));
+    priorityHint->SetUseSecondaryColor(true);
     PriorityHintLabel = priorityHint.get();
     root.AddChild(std::move(priorityHint));
 
-    auto primaryHint = std::make_unique<UGuiLabel>(Theme, "Primary packs");
+    auto primaryHint = std::make_unique<UGuiLabel>(Theme, tr("Primary packs"));
     PrimaryHintLabel = primaryHint.get();
     root.AddChild(std::move(primaryHint));
 
@@ -334,7 +365,8 @@ void UResourcePackPickerForm::BuildInto(UGuiPanel &panel)
     PrimaryList = primaryList.get();
     root.AddChild(std::move(primaryList));
 
-    auto secondaryHint = std::make_unique<UGuiLabel>(Theme, "Secondary packs");
+    auto secondaryHint =
+        std::make_unique<UGuiLabel>(Theme, tr("Secondary packs"));
     SecondaryHintLabel = secondaryHint.get();
     root.AddChild(std::move(secondaryHint));
 
@@ -366,15 +398,19 @@ void UResourcePackPickerForm::BuildInto(UGuiPanel &panel)
 
 int UResourcePackPickerForm::MeasureHeight(const GuiRect &area) const
 {
+  const int hintH = HintHeight(Theme);
+  const int hintGap = HintListGap(Theme);
+  const int warnH = WarnHeight(Theme);
+  const int pad = PadPx(Theme);
   const int warnExtra =
-      (WarningLabel && WarningLabel->IsVisible()) ? kWarnH : 0;
+      (WarningLabel && WarningLabel->IsVisible()) ? warnH : 0;
   const int listH = VisibleListHeight(Theme);
-  const int columnBlockH = kHintH + kHintListGap + listH;
-  if (UseHorizontalColumns(area.W))
+  const int columnBlockH = hintH + hintGap + listH;
+  if (UseHorizontalColumns(Theme, area.W))
   {
-    return kHintH + columnBlockH + warnExtra + kPad * 2;
+    return hintH + columnBlockH + warnExtra + pad * 2;
   }
-  return kHintH + columnBlockH + columnBlockH + warnExtra + kPad * 2;
+  return hintH + columnBlockH + columnBlockH + warnExtra + pad * 2;
 }
 
 void UResourcePackPickerForm::Layout(const GuiRect &area) const
@@ -386,28 +422,33 @@ void UResourcePackPickerForm::Layout(const GuiRect &area) const
     ContainerPanel->SetBounds(area);
   }
 
+  const int hintH = HintHeight(Theme);
+  const int hintGap = HintListGap(Theme);
+  const int warnH = WarnHeight(Theme);
+  const int pad = PadPx(Theme);
+  const int colGap = ColumnGapPx(Theme);
   const int listH = VisibleListHeight(Theme);
   int y = area.Y;
   if (PriorityHintLabel)
   {
-    PriorityHintLabel->SetBounds({area.X, y, area.W, kHintH});
-    y += kHintH;
+    PriorityHintLabel->SetBounds({area.X, y, area.W, hintH});
+    y += hintH;
   }
 
-  if (UseHorizontalColumns(area.W))
+  if (UseHorizontalColumns(Theme, area.W))
   {
-    const int colW = std::max(1, (area.W - kColumnGap) / 2);
+    const int colW = std::max(1, (area.W - colGap) / 2);
     const int leftX = area.X;
-    const int rightX = area.X + colW + kColumnGap;
+    const int rightX = area.X + colW + colGap;
     if (PrimaryHintLabel)
     {
-      PrimaryHintLabel->SetBounds({leftX, y, colW, kHintH});
+      PrimaryHintLabel->SetBounds({leftX, y, colW, hintH});
     }
     if (SecondaryHintLabel)
     {
-      SecondaryHintLabel->SetBounds({rightX, y, colW, kHintH});
+      SecondaryHintLabel->SetBounds({rightX, y, colW, hintH});
     }
-    y += kHintH + kHintListGap;
+    y += hintH + hintGap;
     if (PrimaryList)
     {
       PrimaryList->SetBounds({leftX, y, colW, listH});
@@ -416,35 +457,35 @@ void UResourcePackPickerForm::Layout(const GuiRect &area) const
     {
       SecondaryList->SetBounds({rightX, y, colW, listH});
     }
-    y += listH + kPad;
+    y += listH + pad;
   }
   else
   {
     if (PrimaryHintLabel)
     {
-      PrimaryHintLabel->SetBounds({area.X, y, area.W, kHintH});
-      y += kHintH + kHintListGap;
+      PrimaryHintLabel->SetBounds({area.X, y, area.W, hintH});
+      y += hintH + hintGap;
     }
     if (PrimaryList)
     {
       PrimaryList->SetBounds({area.X, y, area.W, listH});
-      y += listH + kPad;
+      y += listH + pad;
     }
     if (SecondaryHintLabel)
     {
-      SecondaryHintLabel->SetBounds({area.X, y, area.W, kHintH});
-      y += kHintH + kHintListGap;
+      SecondaryHintLabel->SetBounds({area.X, y, area.W, hintH});
+      y += hintH + hintGap;
     }
     if (SecondaryList)
     {
       SecondaryList->SetBounds({area.X, y, area.W, listH});
-      y += listH + kPad;
+      y += listH + pad;
     }
   }
 
   if (WarningLabel && WarningLabel->IsVisible())
   {
-    WarningLabel->SetBounds({area.X, y, area.W, kWarnH});
+    WarningLabel->SetBounds({area.X, y, area.W, warnH});
   }
 }
 

@@ -583,7 +583,7 @@ int main(int argc,char **argv){
       Json receipt=Json::array();
       const auto attach=[&](IUGuiMenuHost *host) {
         gui.SetScreen(std::make_unique<ULoadWorldScreen>(host));
-        return gui.GetScreen()->GetRoot()->GetChildren().at(0)->GetChildren().at(1).get();
+        return gui.GetScreen()->GetRoot()->GetChildren().at(0)->GetChildren().at(0).get();
       };
       const auto list=[](UGuiWidget *frame) -> UGuiListView & {
         return dynamic_cast<UGuiListView&>(*frame->GetChildren().at(0)->GetChildren().at(0));
@@ -595,7 +595,7 @@ int main(int argc,char **argv){
       const auto checkAttached=[&] {
         const auto peeks=app.peeks;
         const auto row=inspect();
-        require(row.supported && row.attached && row.menuActions==3 &&
+        require(row.supported && row.attached && row.menuActions==4 &&
                 row.present==(1u<<ApplicationWidgetCallbacks::Menu) &&
                 row.total==row.bytes[ApplicationWidgetCallbacks::Menu] &&
                 app.peeks==peeks && !app.calls && !app.cancels,"passive load dialog callbacks");
@@ -632,7 +632,7 @@ int main(int argc,char **argv){
         return gui.GetScreen()->GetRoot()->GetChildren().at(0)->GetChildren().at(0).get();
       };
       const auto body=[](UGuiWidget *dialog) {
-        return dynamic_cast<UGuiScrollView&>(*dialog->GetChildren().at(0)).Content().GetChildren().at(0).get();
+        return &dynamic_cast<UGuiScrollView&>(*dialog->GetChildren().at(1)).Content();
       };
       const auto findControl=[](auto &self,UGuiWidget *node,auto *example)->decltype(example) {
         if (auto *match=dynamic_cast<decltype(example)>(node)) return match;
@@ -642,24 +642,24 @@ int main(int argc,char **argv){
       };
       frame=attachCreate(&app);
       const auto basic=inspect();
-      require(basic.supported && basic.attached && basic.menuActions==99 &&
+      require(basic.supported && basic.attached && basic.menuActions==108 &&
               basic.present==(1u<<ApplicationWidgetCallbacks::Menu) && basic.total==0,
               "all creation form and slider captures inline");
-      auto *tabs=findControl(findControl,body(frame),static_cast<UGuiTabBar*>(nullptr));
+      auto *tabs=dynamic_cast<UGuiTabBar*>(frame->GetChildren().at(0).get());
       require(tabs && tabs->GetActiveTab()==0,"basic tab");
       const auto bounds=tabs->GetBounds();
-      require(tabs->OnMouseDown({bounds.X+bounds.W*3/4,bounds.Y+1}) && tabs->GetActiveTab()==1 &&
-              inspect().supported && inspect().menuActions==basic.menuActions,"advanced tab");
-      require(footer(frame,2).Activate() && app.cancels==2 && !app.calls,"cancel create");
+      require(tabs->OnMouseDown({bounds.X+bounds.W/2,bounds.Y+1}) && tabs->GetActiveTab()==1 &&
+              inspect().supported && inspect().menuActions==basic.menuActions,"worldgen tab");
+      require(footer(frame,3).Activate() && app.cancels==2 && !app.calls,"cancel create");
       auto *field=findControl(findControl,body(attachCreate(&app)),static_cast<UGuiSliderField*>(nullptr));
-      require(field && !field->IsVisible(),"hidden advanced field");
+      require(field && !field->IsVisible(),"hidden flat field on basic tab");
       footer(field,2).SetOnClick([&]{invoked=true;});
       require(!inspect().supported,"hidden reset handler rejected");
       auto *pack=findControl(findControl,body(attachCreate(&app)),static_cast<UGuiCheckList*>(nullptr));
       require(pack,"pack control");
       pack->SetOnChanged([&]{invoked=true;});
       require(!inspect().supported,"unknown pack handler rejected");
-      body(attachCreate(&app))->AddChild(std::make_unique<UGuiButton>(&gui.GetTheme(),"extra"));
+      body(attachCreate(&app))->GetChildren().at(0)->AddChild(std::make_unique<UGuiButton>(&gui.GetTheme(),"extra"));
       require(!inspect().supported && !invoked,"unmodeled creation button rejected");
       attachCreate(&other);
       require(!inspect().supported,"wrong creation host");
@@ -669,7 +669,7 @@ int main(int argc,char **argv){
       {
         if (create) gui.SetScreen(std::make_unique<UNewWorldScreen>(&app));
         else gui.SetScreen(std::make_unique<ULoadWorldScreen>(&app));
-        require(inspect().supported && inspect().menuActions==(create?99:3),"recognized dialog");
+        require(inspect().supported && inspect().menuActions==(create?108:4),"recognized dialog");
         const auto find=[&](auto &self,UGuiWidget *widget)->UGuiButton* {
           auto *button=dynamic_cast<UGuiButton*>(widget);
           if (button && button->GetLabel()==(create?"Create":"Load")) return button;

@@ -334,22 +334,30 @@ void UMainMenuScreen::RelayoutQuitDialog()
   {
     return;
   }
-  QuitBackdrop->SetBounds({0, 0, ViewportW, ViewportH});
+  const int ox = GetContentOffsetX();
+  const int oy = GetContentOffsetY();
+  QuitBackdrop->SetBounds(
+      {0, 0, LastFrameWidth > 0 ? LastFrameWidth : ox + ViewportW,
+       LastFrameHeight > 0 ? LastFrameHeight : oy + ViewportH});
 
-  const int dialogW = Scaled(360);
-  const int dialogH = Scaled(160);
-  const int dialogX = (ViewportW - dialogW) / 2;
-  const int dialogY = (ViewportH - dialogH) / 2;
+  const int margin = theme->DialogMargin;
+  const int dialogW = std::min(Scaled(380), std::max(1, ViewportW - margin));
+  const int pad = theme->Padding * 2;
+  const int msgH = std::max(Scaled(36), QuitMessage->GetPreferredHeight());
+  const int btnW = std::min(Scaled(120), std::max(1, (dialogW - pad * 2 - Scaled(16)) / 2));
+  const int btnH = std::max(Scaled(36), QuitYesButton->GetPreferredHeight());
+  const int btnGap = Scaled(16);
+  const int contentH = pad + msgH + Scaled(20) + btnH + pad;
+  const int dialogH =
+      std::min(std::max(Scaled(150), contentH), std::max(1, ViewportH - margin));
+  const int dialogX = ox + (ViewportW - dialogW) / 2;
+  const int dialogY = oy + (ViewportH - dialogH) / 2;
   QuitDialog->SetBounds({dialogX, dialogY, dialogW, dialogH});
 
-  QuitMessage->SetBounds(
-      {dialogX + theme->Padding * 2, dialogY + theme->Padding * 2,
-       dialogW - theme->Padding * 4, Scaled(40)});
+  QuitMessage->SetBounds({dialogX + pad, dialogY + pad,
+                          std::max(1, dialogW - pad * 2), msgH});
 
-  const int btnW = Scaled(120);
-  const int btnH = Scaled(40);
-  const int btnGap = Scaled(16);
-  const int btnY = dialogY + dialogH - btnH - Scaled(20);
+  const int btnY = dialogY + dialogH - btnH - pad;
   const int totalBtnW = btnW * 2 + btnGap;
   const int btnStartX = dialogX + (dialogW - totalBtnW) / 2;
   QuitYesButton->SetBounds({btnStartX, btnY, btnW, btnH});
@@ -367,21 +375,28 @@ void UMainMenuScreen::Relayout()
   {
     return;
   }
-  const GuiRect full{0, 0, ViewportW, ViewportH};
-  Root->SetBounds(full);
+  const int ox = GetContentOffsetX();
+  const int oy = GetContentOffsetY();
+  const GuiRect full{ox, oy, ViewportW, ViewportH};
+  Root->SetBounds({0, 0, LastFrameWidth > 0 ? LastFrameWidth : ox + ViewportW,
+                   LastFrameHeight > 0 ? LastFrameHeight : oy + ViewportH});
 
   if (Title)
   {
-    UGuiLayout::AnchorChild(full, GuiAnchorKind::TopCenter, Scaled(20), Title);
+    const int titleW =
+        std::min(Scaled(420), std::max(1, ViewportW - theme->DialogMargin));
+    const int titleH = std::max(Scaled(48), Title->GetPreferredHeight());
+    Title->SetBounds({0, 0, titleW, titleH});
+    UGuiLayout::AnchorChild(full, GuiAnchorKind::TopCenter, Scaled(24), Title);
   }
 
   if (VersionLabel)
   {
     const int margin = theme->Padding;
     const int labelH = theme->FontSizeBody + theme->Padding;
-    const int labelW = Scaled(360);
+    const int labelW = std::max(1, ViewportW - margin * 2);
     VersionLabel->SetBounds(
-        {margin, ViewportH - labelH - margin, labelW, labelH});
+        {ox + margin, oy + ViewportH - labelH - margin, labelW, labelH});
   }
 
   if (!Buttons.empty())
@@ -397,8 +412,8 @@ void UMainMenuScreen::Relayout()
       }
     }
     stackH += static_cast<int>(Buttons.size() - 1) * spacing;
-    GuiRect stackArea{(ViewportW - btnW) / 2, (ViewportH - stackH) / 2, btnW,
-                      stackH};
+    GuiRect stackArea{ox + (ViewportW - btnW) / 2, oy + (ViewportH - stackH) / 2,
+                      btnW, stackH};
     std::vector<UGuiWidget *> children;
     for (UGuiButton *btn : Buttons)
     {

@@ -43,6 +43,7 @@ public:
   bool OnMouseDown(const GuiMouseEvent &event) override;
   bool OnMouseUp(const GuiMouseEvent &event) override;
   bool OnMouseMove(const GuiMouseEvent &event) override;
+  void OnMouseLeave() override;
   bool OnKey(const GuiKeyEvent &event) override;
   bool OnScroll(const GuiScrollEvent &event) override;
   bool ScrollAtPoint(int x, int y, const GuiScrollEvent &event) override;
@@ -71,6 +72,7 @@ private:
   const GuiTheme *Theme;
   std::vector<GuiCheckListItem> Items;
   int FocusedIndex{-1};
+  int HoverIndex{-1};
   int ScrollOffsetPx{0};
   int RowHeight{20};
   int VisibleRowCount{5};
@@ -78,6 +80,7 @@ private:
   bool DragActive{false};
   bool DragMoved{false};
   bool ReorderDrag{false};
+  bool DragStartedInReorderZone{false};
   int DragStartY{0};
   int DragStartScroll{0};
   int PendingToggleIndex{-1};

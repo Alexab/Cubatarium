@@ -4329,10 +4329,6 @@ void UApplication::NotifyAllScreensMetricsChanged(const GuiMetrics &metrics)
   {
     PaletteScreen->OnMetricsChanged(metrics);
   }
-  if (GuiContext && GuiContext->GetScreen())
-  {
-    GuiContext->GetScreen()->OnMetricsChanged(metrics);
-  }
 }
 
 void UApplication::DrawPlayerFpViewmodel(int width, int height)

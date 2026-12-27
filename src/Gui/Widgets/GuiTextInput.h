@@ -24,7 +24,11 @@ public:
   bool IsFocused() const { return Focused; }
 
   void SetClipboard(IUGuiClipboard *clipboard) { Clipboard = clipboard; }
+  IUGuiClipboard *GetClipboard() const { return Clipboard; }
+  void SetPlaceholder(std::string text) { Placeholder = std::move(text); }
+  const std::string &GetPlaceholder() const { return Placeholder; }
   void SetOnEdited(std::function<void()> fn) { OnEdited = std::move(fn); }
+  void SetOnSubmit(std::function<void()> fn) { OnSubmit = std::move(fn); }
 
   void ClearSelection();
   bool HasSelection() const;
@@ -67,14 +71,15 @@ private:
   const GuiTheme *Theme;
   IUGuiClipboard *Clipboard{nullptr};
   std::function<void()> OnEdited;
+  std::function<void()> OnSubmit;
   std::string Buffer;
+  std::string Placeholder;
   size_t CaretPos{0};
   size_t SelAnchor{0};
   size_t SelEnd{0};
   bool Focused{false};
   bool DraggingSelection{false};
   bool ProgrammaticChange{false};
-  unsigned int SuppressCharCodepoint{0};
   int ScrollX{0};
 };
 

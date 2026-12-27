@@ -20,14 +20,17 @@ bool ContainsId(const std::vector<std::string> &ids, const std::string &id)
   return std::find(ids.begin(), ids.end(), id) != ids.end();
 }
 
+int ComputeCheckListRowHeight(const GuiTheme *theme)
+{
+  return theme ? theme->FontSizeBody + std::max(4, theme->Padding / 2) : 20;
+}
+
 } // namespace
 
 UGuiCheckList::UGuiCheckList(const GuiTheme *theme) : Theme(theme)
 {
-  if (Theme)
-  {
-    RowHeight = Theme->FontSizeBody + 4;
-  }
+  RowHeight = ComputeCheckListRowHeight(Theme);
+  ApplyMinimumBounds();
 }
 
 int UGuiCheckList::ScrollbarWidthPx() const
@@ -48,7 +51,8 @@ void UGuiCheckList::SetVisibleRowCount(int rows)
 
 int UGuiCheckList::MinHeight() const
 {
-  return std::max(RowHeight, VisibleRowCount * RowHeight);
+  const int rowH = ComputeCheckListRowHeight(Theme);
+  return std::max(rowH, VisibleRowCount * rowH);
 }
 
 void UGuiCheckList::ApplyMinimumBounds()
@@ -72,6 +76,7 @@ void UGuiCheckList::ApplyMinimumBounds()
 
 void UGuiCheckList::SetBounds(const GuiRect &bounds)
 {
+  RowHeight = ComputeCheckListRowHeight(Theme);
   GuiRect b = bounds;
   const int minH = MinHeight();
   if (b.H < minH)
@@ -313,10 +318,14 @@ void UGuiCheckList::Draw(UGuiRenderer &renderer)
   {
     return;
   }
-  ApplyMinimumBounds();
-  renderer.DrawFilledRect(Bounds, Theme->ButtonNormal);
+  renderer.DrawFilledRect(Bounds, Enabled ? Theme->ButtonNormal
+                                          : Theme->ButtonDisabled);
   const GuiRect listArea = ListAreaRect();
   const int box = Theme->FontSizeBody;
+  const int textH = renderer.MeasureTextHeight();
+  const int textOffsetY = std::max(0, (RowHeight - textH) / 2);
+  const glm::vec3 textColor =
+      Enabled ? Theme->TextPrimary : Theme->TextSecondary;
   renderer.PushClipRect(listArea);
   int y = Bounds.Y - ScrollOffsetPx;
   for (size_t i = 0; i < Items.size(); ++i)
@@ -326,6 +335,11 @@ void UGuiCheckList::Draw(UGuiRenderer &renderer)
     {
       renderer.DrawFilledRect(row, Theme->ButtonHover);
     }
+    else if (static_cast<int>(i) == HoverIndex && Enabled)
+    {
+      renderer.DrawFilledRect(
+          row, glm::mix(Theme->ButtonNormal, Theme->ButtonHover, 0.45f));
+    }
     const int boxY = row.Y + (row.H - box) / 2;
     GuiRect boxRect{row.X + Theme->Padding, boxY, box, box};
     renderer.DrawFilledRect(boxRect, Items[i].Checked ? Theme->ButtonHover
@@ -334,10 +348,10 @@ void UGuiCheckList::Draw(UGuiRenderer &renderer)
                             Theme->BorderThickness);
     if (Items[i].Checked)
     {
-      renderer.DrawTextCenteredInRect(boxRect, "x", Theme->TextPrimary);
+      renderer.DrawTextCenteredInRect(boxRect, "x", textColor);
     }
     const int textX = boxRect.X + box + Theme->Padding;
-    renderer.DrawText(Items[i].Label, textX, row.Y + 2, Theme->TextPrimary);
+    renderer.DrawText(Items[i].Label, textX, row.Y + textOffsetY, textColor);
     y += RowHeight;
   }
   renderer.PopClipRect();
@@ -383,6 +397,10 @@ bool UGuiCheckList::OnMouseDown(const GuiMouseEvent &event)
   DragActive = true;
   DragMoved = false;
   ReorderDrag = false;
+  const int reorderZoneW =
+      Theme ? Theme->Padding * 2 + Theme->FontSizeBody + Theme->Padding : 40;
+  DragStartedInReorderZone =
+      MaxScrollY() <= 0 || (event.X - Bounds.X) <= reorderZoneW;
   DragStartY = event.Y;
   DragStartScroll = ScrollOffsetPx;
   const int localY = event.Y - Bounds.Y + ScrollOffsetPx;
@@ -404,20 +422,31 @@ bool UGuiCheckList::OnMouseMove(const GuiMouseEvent &event)
     ClampScroll();
     return true;
   }
+  if (ListAreaRect().Contains(event.X, event.Y))
+  {
+    const int localY = event.Y - Bounds.Y + ScrollOffsetPx;
+    const int idx = localY / RowHeight;
+    HoverIndex =
+        (idx >= 0 && idx < static_cast<int>(Items.size())) ? idx : -1;
+  }
+  else
+  {
+    HoverIndex = -1;
+  }
   if (!DragActive)
   {
-    return false;
+    return HoverIndex >= 0;
   }
   const int dy = event.Y - DragStartY;
   if (!DragMoved && std::abs(dy) > TouchSlopPx())
   {
     DragMoved = true;
-    if (PendingToggleIndex >= 0)
+    if (PendingToggleIndex >= 0 && DragStartedInReorderZone)
     {
       ReorderDrag = true;
     }
   }
-  if (DragMoved && ReorderDrag && PendingToggleIndex >= 0)
+  if (DragMoved && ReorderDrag && PendingToggleIndex >= 0 && !Items.empty())
   {
     const int localY = event.Y - Bounds.Y + ScrollOffsetPx;
     int targetIndex = localY / RowHeight;
@@ -441,6 +470,11 @@ bool UGuiCheckList::OnMouseMove(const GuiMouseEvent &event)
     return true;
   }
   return ListAreaRect().Contains(event.X, event.Y);
+}
+
+void UGuiCheckList::OnMouseLeave()
+{
+  HoverIndex = -1;
 }
 
 bool UGuiCheckList::OnMouseUp(const GuiMouseEvent &event)

@@ -2,6 +2,7 @@
 #include "Gui/Widgets/WorldViewSettingsForm.h"
 
 #include "Gui/Core/GuiTheme.h"
+#include "Gui/Core/UiText.h"
 #include "Gui/Widgets/GuiCheckbox.h"
 #include "Gui/Widgets/GuiLabel.h"
 #include "Gui/Widgets/GuiListView.h"
@@ -33,8 +34,9 @@ float ParseFloatOr(const std::string &text, float fallback)
 
 } // namespace
 
-UWorldViewSettingsForm::UWorldViewSettingsForm(const GuiTheme *theme)
-    : Theme(theme)
+UWorldViewSettingsForm::UWorldViewSettingsForm(const GuiTheme *theme,
+                                               UiLanguage language)
+    : Theme(theme), Language(language)
 {
 }
 
@@ -116,18 +118,22 @@ void UWorldViewSettingsForm::BuildInto(UGuiPanel &panel)
     return;
   }
 
-  auto section = std::make_unique<UGuiLabel>(Theme, "View / Projection");
+  const auto tr = [this](const char *label)
+  { return UiText::Translate(Language, label); };
+
+  auto section = std::make_unique<UGuiLabel>(Theme, tr("View / Projection"));
   SectionLabel = section.get();
   panel.AddChild(std::move(section));
 
   auto projCaption = std::make_unique<UGuiLabel>(
-      Theme, "Perspective (FPS) or Isometric");
+      Theme, tr("Perspective (FPS) or Isometric"));
+  projCaption->SetUseSecondaryColor(true);
   ProjectionLabel = projCaption.get();
   panel.AddChild(std::move(projCaption));
 
   auto list = std::make_unique<UGuiListView>(Theme);
   ProjectionList = list.get();
-  ProjectionList->SetItems({"Perspective (FPS)", "Isometric"});
+  ProjectionList->SetItems({tr("Perspective (FPS)"), tr("Isometric")});
   ProjectionList->SetVisibleRowCount(2);
   ProjectionList->SetSelectedIndex(
       FormSettings.Projection == WorldProjectionMode::OrthographicIsometric ? 1
@@ -135,7 +141,7 @@ void UWorldViewSettingsForm::BuildInto(UGuiPanel &panel)
   ProjectionList->SetOnSelectionChanged(GuiOwnerAction{this, +[](UWorldViewSettingsForm *self, int) { self->UpdateFieldVisibility(); }});
   panel.AddChild(std::move(list));
 
-  auto orthoLabel = std::make_unique<UGuiLabel>(Theme, "Ortho size (blocks)");
+  auto orthoLabel = std::make_unique<UGuiLabel>(Theme, tr("Ortho size (blocks)"));
   OrthoSizeLabel = orthoLabel.get();
   panel.AddChild(std::move(orthoLabel));
 
@@ -146,7 +152,7 @@ void UWorldViewSettingsForm::BuildInto(UGuiPanel &panel)
   panel.AddChild(std::move(orthoInput));
 
   auto fpWield = std::make_unique<UGuiCheckbox>(
-      Theme, "Show first-person hands / tool");
+      Theme, tr("Show first-person hands / tool"));
   ShowFpWieldCheckbox = fpWield.get();
   ShowFpWieldCheckbox->SetChecked(FormSettings.ShowFpWield);
   ShowFpWieldCheckbox->SetDescription(

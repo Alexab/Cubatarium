@@ -43,7 +43,7 @@ ApplicationWidgetCallbacks UApplication::InspectWidgetCallbacks(const AllocatorS
     size_t bytes{};
     const bool known=load->InspectCallbacks(*GuiContext,this,bytes);
     add(Rows::Menu,true,known,bytes);
-    out.menuActions=known ? 3 : 0;
+    out.menuActions=known ? 4 : 0;
   }
   else
   {

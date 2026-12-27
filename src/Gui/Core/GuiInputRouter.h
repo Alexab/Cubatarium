@@ -32,6 +32,7 @@ public:
   /// Сброс фокуса/захвата (обязательно при смене экрана — виджеты
   /// уничтожаются).
   void ClearInteractionState();
+  void ClearFocusIfHidden();
   /// Только обнулить указатели (после уничтожения виджетов при shutdown).
   void ReleaseFocusWithoutNotify();
 

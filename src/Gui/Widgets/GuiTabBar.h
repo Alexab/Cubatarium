@@ -26,8 +26,12 @@ public:
   void SetActiveTab(int tab);
   void SetOnTabChanged(std::function<void(int)> handler);
 
+  bool CanFocus() const override;
   void Draw(UGuiRenderer &renderer) override;
   bool OnMouseDown(const GuiMouseEvent &event) override;
+  bool OnMouseMove(const GuiMouseEvent &event) override;
+  void OnMouseLeave() override;
+  bool OnKey(const GuiKeyEvent &event) override;
 
   int GetPreferredHeight() const override;
 
@@ -35,10 +39,15 @@ private:
   friend class UNewWorldScreen;
   friend class UPlayerWindowScreen;
   friend class UWorldGenPaletteScreen;
+  GuiRect TabRect(size_t index) const;
+  int TabIndexAt(int x, int y) const;
+  bool SelectTab(int index);
+
   const GuiTheme *Theme;
   std::vector<std::string> Labels;
   std::vector<bool> Enabled;
   int ActiveTab{0};
+  int HoverTab{-1};
   std::function<void(int)> OnTabChanged;
 };
 

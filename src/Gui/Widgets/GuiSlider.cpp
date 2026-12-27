@@ -1,5 +1,7 @@
 #include "Gui/Widgets/GuiSlider.h"
 
+#include "Gui/Core/GuiFocus.h"
+#include "Gui/Core/GuiKeyCodes.h"
 #include "Gui/Core/GuiRenderer.h"
 #include "Gui/Core/GuiTheme.h"
 #include "Gui/Core/GuiTypes.h"
@@ -25,6 +27,8 @@ int UGuiSlider::GetPreferredHeight() const
 {
   return Theme ? Theme->ProgressBarHeight + Theme->Padding : 24;
 }
+
+bool UGuiSlider::CanFocus() const { return Enabled && Visible; }
 
 GuiRect UGuiSlider::TrackRect() const
 {
@@ -80,7 +84,8 @@ void UGuiSlider::Draw(UGuiRenderer &renderer)
   }
 
   const GuiRect track = TrackRect();
-  renderer.DrawFilledRect(track, Theme->ProgressTrack);
+  renderer.DrawFilledRect(track, Enabled ? Theme->ProgressTrack
+                                         : Theme->ButtonDisabled);
   renderer.DrawBorderRect(track, Theme->PanelBorder, Theme->BorderThickness);
 
   const float t = (Max > Min) ? (Value - Min) / (Max - Min) : 0.f;
@@ -88,12 +93,20 @@ void UGuiSlider::Draw(UGuiRenderer &renderer)
   if (fillW > 0)
   {
     renderer.DrawFilledRect({track.X, track.Y, fillW, track.H},
-                            Theme->ProgressFill);
+                            Enabled ? Theme->ProgressFill
+                                    : Theme->ButtonDisabled);
   }
 
   const GuiRect thumb = ThumbRect();
-  renderer.DrawFilledRect(thumb, Dragging ? Theme->ButtonPressed : Theme->ButtonHover);
+  const glm::vec4 thumbColor = !Enabled ? Theme->ButtonDisabled
+                               : Dragging ? Theme->ButtonPressed
+                                          : Theme->ButtonHover;
+  renderer.DrawFilledRect(thumb, thumbColor);
   renderer.DrawBorderRect(thumb, Theme->PanelBorder, Theme->BorderThickness);
+  if (HasFocusHighlight())
+  {
+    DrawWidgetFocusRing(renderer, *Theme, Bounds);
+  }
 }
 
 bool UGuiSlider::ConsumesScrollDragAt(int x, int y) const
@@ -139,6 +152,46 @@ bool UGuiSlider::OnMouseMove(const GuiMouseEvent &event)
     return false;
   }
   ApplyValue(ValueFromX(event.X), true);
+  return true;
+}
+
+bool UGuiSlider::OnKey(const GuiKeyEvent &event)
+{
+  if (!Enabled || !Visible)
+  {
+    return false;
+  }
+  if (event.Action != GuiKeyAction::Press &&
+      event.Action != GuiKeyAction::Repeat)
+  {
+    return false;
+  }
+  const float delta = Step > 0.f ? Step : (Max - Min) * 0.05f;
+  float next = Value;
+  switch (event.KeyCode)
+  {
+  case GuiKey::Left:
+  case GuiKey::Down:
+    next = Value - delta;
+    break;
+  case GuiKey::Right:
+  case GuiKey::Up:
+    next = Value + delta;
+    break;
+  case GuiKey::Home:
+    next = Min;
+    break;
+  case GuiKey::End:
+    next = Max;
+    break;
+  default:
+    return false;
+  }
+  ApplyValue(next, true);
+  if (OnCommit)
+  {
+    OnCommit(Value);
+  }
   return true;
 }
 

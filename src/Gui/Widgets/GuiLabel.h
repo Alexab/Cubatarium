@@ -25,8 +25,8 @@ public:
   void SetTextAlign(GuiTextAlign align) { TextAlign = align; }
   void SetDrawBackground(bool draw) { DrawBackground = draw; }
   void SetUseSecondaryColor(bool use) { UseSecondaryColor = use; }
-  /// Debug info badge: black text on a white box hugging the text; the box is
-  /// pinned to the left or right edge of Bounds.
+  /// Info badge: primary text on a semi-transparent backdrop hugging the text;
+  /// the box is pinned to the left or right edge of Bounds.
   void SetInfoBadgeStyle(bool enable, bool alignRight = false)
   {
     InfoBadge = enable;

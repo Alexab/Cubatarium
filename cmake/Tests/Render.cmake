@@ -90,6 +90,30 @@ cubatarium_add_test(NAME gui_scrollbar_controller_test
         src/Test/GuiScrollbarControllerTest.cpp
         src/Gui/Core/GuiScrollbarController.cpp)
 
+cubatarium_add_test(NAME gui_widgets_behavior_test
+    SOURCES
+        src/Test/GuiWidgetsBehaviorTest.cpp
+        src/Gui/Core/GuiFocus.cpp
+        src/Gui/Core/GuiInputRouter.cpp
+        src/Gui/Core/GuiScrollbarController.cpp
+        src/Gui/Core/GuiTheme.cpp
+        src/Gui/Layout/GuiLayout.cpp
+        src/Gui/Widgets/GuiButton.cpp
+        src/Gui/Widgets/GuiCheckList.cpp
+        src/Gui/Widgets/GuiCheckbox.cpp
+        src/Gui/Widgets/GuiDialogFrame.cpp
+        src/Gui/Widgets/GuiLabel.cpp
+        src/Gui/Widgets/GuiListView.cpp
+        src/Gui/Widgets/GuiPanel.cpp
+        src/Gui/Widgets/GuiProgressBar.cpp
+        src/Gui/Widgets/GuiScrollView.cpp
+        src/Gui/Widgets/GuiSlider.cpp
+        src/Gui/Widgets/GuiSliderField.cpp
+        src/Gui/Widgets/GuiTabBar.cpp
+        src/Gui/Widgets/GuiTextInput.cpp
+        src/Gui/Widgets/GuiWidget.cpp
+    LIBRARIES glm::glm glfw GLEW::GLEW)
+
 cubatarium_add_test(NAME touch_input_bridge_lifecycle_test
     SOURCES
         src/App/Platform/TouchInputBridge.cpp

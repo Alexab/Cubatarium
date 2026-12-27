@@ -1043,6 +1043,7 @@ void UCore::SetProceduralTemplate(const ProceduralSettings &settings)
   ProceduralTemplate.Seed = settings.Seed;
   WorldSeed = settings.Seed;
   ResetToGeneratorDefaults(ProceduralTemplate);
+  ProceduralTemplate.AsyncRelight = settings.AsyncRelight;
   TerrainType = ProceduralGeneratorToString(ProceduralTemplate.Generator);
 }
 

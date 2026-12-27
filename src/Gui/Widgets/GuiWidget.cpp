@@ -30,11 +30,11 @@ void UGuiWidget::UpdateLayout(const GuiRect &parentClientArea)
   }
 }
 
-void UGuiWidget::Update(double /*dt*/)
+void UGuiWidget::Update(double dt)
 {
   for (auto &child : Children)
   {
-    child->Update(0.0);
+    child->Update(dt);
   }
 }
 
@@ -44,23 +44,42 @@ void UGuiWidget::Draw(UGuiRenderer &renderer)
   {
     return;
   }
-  std::vector<UGuiWidget *> sorted;
-  sorted.reserve(Children.size());
-  for (auto &child : Children)
-  {
-    sorted.push_back(child.get());
-  }
-  std::sort(sorted.begin(), sorted.end(),
-            [](const UGuiWidget *a, const UGuiWidget *b)
-            { return a->GetZOrder() < b->GetZOrder(); });
   const bool clip = ClipChildren && Bounds.W > 0 && Bounds.H > 0;
   if (clip)
   {
     renderer.PushClipRect(Bounds);
   }
-  for (UGuiWidget *child : sorted)
+  bool hasNonZeroZ = false;
+  for (const auto &child : Children)
   {
-    child->Draw(renderer);
+    if (child->GetZOrder() != 0)
+    {
+      hasNonZeroZ = true;
+      break;
+    }
+  }
+  if (!hasNonZeroZ)
+  {
+    for (auto &child : Children)
+    {
+      child->Draw(renderer);
+    }
+  }
+  else
+  {
+    std::vector<UGuiWidget *> sorted;
+    sorted.reserve(Children.size());
+    for (auto &child : Children)
+    {
+      sorted.push_back(child.get());
+    }
+    std::stable_sort(sorted.begin(), sorted.end(),
+                     [](const UGuiWidget *a, const UGuiWidget *b)
+                     { return a->GetZOrder() < b->GetZOrder(); });
+    for (UGuiWidget *child : sorted)
+    {
+      child->Draw(renderer);
+    }
   }
   if (clip)
   {
@@ -70,7 +89,6 @@ void UGuiWidget::Draw(UGuiRenderer &renderer)
 
 UGuiWidget *UGuiWidget::AddChild(std::unique_ptr<UGuiWidget> child)
 {
-  child->UpdateLayout(Bounds);
   Children.push_back(std::move(child));
   return Children.back().get();
 }
@@ -102,17 +120,38 @@ UGuiWidget *UGuiWidget::HitTest(int x, int y)
   {
     return nullptr;
   }
+  bool hasNonZeroZ = false;
+  for (const auto &child : Children)
+  {
+    if (child->GetZOrder() != 0)
+    {
+      hasNonZeroZ = true;
+      break;
+    }
+  }
+  if (!hasNonZeroZ)
+  {
+    for (auto it = Children.rbegin(); it != Children.rend(); ++it)
+    {
+      if (UGuiWidget *hit = (*it)->HitTest(x, y))
+      {
+        return hit;
+      }
+    }
+    return this;
+  }
   std::vector<UGuiWidget *> sorted;
+  sorted.reserve(Children.size());
   for (auto &child : Children)
   {
     sorted.push_back(child.get());
   }
-  std::sort(sorted.begin(), sorted.end(),
-            [](const UGuiWidget *a, const UGuiWidget *b)
-            { return a->GetZOrder() > b->GetZOrder(); });
-  for (UGuiWidget *child : sorted)
+  std::stable_sort(sorted.begin(), sorted.end(),
+                   [](const UGuiWidget *a, const UGuiWidget *b)
+                   { return a->GetZOrder() < b->GetZOrder(); });
+  for (auto it = sorted.rbegin(); it != sorted.rend(); ++it)
   {
-    if (UGuiWidget *hit = child->HitTest(x, y))
+    if (UGuiWidget *hit = (*it)->HitTest(x, y))
     {
       return hit;
     }
@@ -126,17 +165,38 @@ UGuiWidget *UGuiWidget::HitTestFocusable(int x, int y)
   {
     return nullptr;
   }
+  bool hasNonZeroZ = false;
+  for (const auto &child : Children)
+  {
+    if (child->GetZOrder() != 0)
+    {
+      hasNonZeroZ = true;
+      break;
+    }
+  }
+  if (!hasNonZeroZ)
+  {
+    for (auto it = Children.rbegin(); it != Children.rend(); ++it)
+    {
+      if (UGuiWidget *hit = (*it)->HitTestFocusable(x, y))
+      {
+        return hit;
+      }
+    }
+    return CanFocus() ? this : nullptr;
+  }
   std::vector<UGuiWidget *> sorted;
+  sorted.reserve(Children.size());
   for (auto &child : Children)
   {
     sorted.push_back(child.get());
   }
-  std::sort(sorted.begin(), sorted.end(),
-            [](const UGuiWidget *a, const UGuiWidget *b)
-            { return a->GetZOrder() > b->GetZOrder(); });
-  for (UGuiWidget *child : sorted)
+  std::stable_sort(sorted.begin(), sorted.end(),
+                   [](const UGuiWidget *a, const UGuiWidget *b)
+                   { return a->GetZOrder() < b->GetZOrder(); });
+  for (auto it = sorted.rbegin(); it != sorted.rend(); ++it)
   {
-    if (UGuiWidget *hit = child->HitTestFocusable(x, y))
+    if (UGuiWidget *hit = (*it)->HitTestFocusable(x, y))
     {
       return hit;
     }

@@ -57,6 +57,7 @@ public:
               int insetTop = 0, int insetRight = 0, int insetBottom = 0);
   void RenderOverlay(UGuiWidget &root, int WindowWidth, int WindowHeight,
                      bool expandRootToViewport = true);
+  void ClearFocusIfHidden();
 
   bool RouteKey(const GuiKeyEvent &event);
   bool RouteChar(const GuiCharEvent &event);
@@ -91,6 +92,8 @@ private:
   void NotifyMetricsChanged();
   void UnbindScreenInput();
   void BindScreenInput();
+  void RenderWidgetTree(UGuiWidget &root, int WindowWidth, int WindowHeight,
+                        bool expandRootToViewport);
 
   GuiTheme BaseTheme;
   float UiScale{1.f};
@@ -102,6 +105,13 @@ private:
   std::unique_ptr<UGuiInputRouter> InputRouter;
   std::unique_ptr<UGuiScreenBase> ActiveScreen;
   std::vector<MetricsChangedFn> MetricsListeners;
+  int LastViewportW{0};
+  int LastViewportH{0};
+  int LastInsetLeft{0};
+  int LastInsetTop{0};
+  int LastInsetRight{0};
+  int LastInsetBottom{0};
+  bool HasViewportNotification{false};
 };
 
 } // namespace cutum

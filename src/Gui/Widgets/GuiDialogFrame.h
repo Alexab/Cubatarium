@@ -35,6 +35,8 @@ public:
   UGuiButton &AddFooterButton(std::unique_ptr<UGuiButton> Button);
 
   void SetActivePage(int index);
+  int GetActivePage() const { return ActivePage; }
+  void RelayoutActivePage();
   void SetScrollPageLayout(size_t pageIndex, PageMeasureFn measureFn,
                            PageLayoutFn layoutFn);
   void SetScrollbarMode(GuiScrollbarMode mode);
@@ -50,11 +52,13 @@ private:
   friend class ULoadWorldScreen;
   void LayoutScrollPages(const GuiRect &bodyArea);
   void RelayoutVisiblePageContents();
+  void OnTabSelected(int tab);
 
   const GuiTheme *Theme;
   UGuiTabBar *TabBar{nullptr};
   UGuiScrollView *Scroll{nullptr};
   UGuiWidget *FixedBody{nullptr};
+  std::function<void(int)> OnTabChangedCallback;
   std::vector<UGuiPanel *> ScrollPages;
   std::vector<PageMeasureFn> ScrollPageMeasureFns;
   std::vector<PageLayoutFn> ScrollPageLayoutFns;

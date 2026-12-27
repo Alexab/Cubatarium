@@ -487,6 +487,13 @@ bool UInputRouter::RouteKey(UApplication &app, int key, int action, int mods)
     }
     if (app.MenuSubview != MenuSubview::Main)
     {
+      if (auto *screen = app.GuiContext ? app.GuiContext->GetScreen() : nullptr)
+      {
+        if (screen->OnCancelRequested())
+        {
+          return true;
+        }
+      }
       app.ScreenNav.ShowMainMenu();
       return true;
     }

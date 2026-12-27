@@ -39,13 +39,17 @@ void UGuiLabel::Draw(UGuiRenderer &renderer)
   if (InfoBadge)
   {
     renderer.PushClipRect(Bounds);
-    const int pad = std::max(2, Theme->Padding / 2);
-    const int w = renderer.MeasureTextWidth(Text) + pad * 2;
+    const int pad = std::max(4, (Theme->Padding * 3) / 4);
+    const int textW = renderer.MeasureTextWidth(Text);
+    const int w = std::max(0, std::min(Bounds.W, textW + pad * 2));
     const int x = InfoBadgeAlignRight ? Bounds.X + Bounds.W - w : Bounds.X;
     const GuiRect box{x, Bounds.Y, w, Bounds.H};
-    renderer.DrawFilledRect(box, glm::vec4(1.0f, 1.0f, 1.0f, 1.0f));
+    const glm::vec4 backdrop(Theme->TooltipBackground.r,
+                             Theme->TooltipBackground.g,
+                             Theme->TooltipBackground.b, 0.50f);
+    renderer.DrawFilledRect(box, backdrop);
     const int textY = Bounds.Y + (Bounds.H - renderer.MeasureTextHeight()) / 2;
-    renderer.DrawText(Text, x + pad, textY, glm::vec3(0.0f));
+    renderer.DrawText(Text, x + pad, textY, Theme->TextPrimary);
     renderer.PopClipRect();
     return;
   }

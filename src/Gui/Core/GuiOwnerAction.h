@@ -14,4 +14,15 @@ struct GuiOwnerAction
 
 template<class Owner, class... Args>
 GuiOwnerAction(Owner *, void (*)(Owner *, Args...)) -> GuiOwnerAction<Owner, Args...>;
+
+template<class Owner, class Result, class... Args>
+struct GuiOwnerQuery
+{
+  Owner *owner;
+  Result (*invoke)(Owner *, Args...);
+  Result operator()(Args... args) const { return invoke(owner, args...); }
+};
+
+template<class Owner, class Result, class... Args>
+GuiOwnerQuery(Owner *, Result (*)(Owner *, Args...)) -> GuiOwnerQuery<Owner, Result, Args...>;
 }

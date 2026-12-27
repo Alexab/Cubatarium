@@ -1,5 +1,6 @@
 #pragma once
 
+#include "App/Settings/UiSettings.h"
 #include "Gui/Core/GuiTypes.h"
 #include "Gui/Widgets/GuiCheckList.h"
 #include "ResourcePacks/ResourcePackResolver.h"
@@ -18,7 +19,10 @@ class UGuiLabel;
 class UResourcePackPickerForm
 {
 public:
-  explicit UResourcePackPickerForm(const GuiTheme *theme);
+  explicit UResourcePackPickerForm(const GuiTheme *theme,
+                                   UiLanguage language = UiLanguage::English);
+
+  void SetLanguage(UiLanguage language) { Language = language; }
 
   void SetPacks(const std::vector<InstalledPackInfo> &packs);
   void SetSelection(const ResourcePackSelection &selection);
@@ -43,6 +47,7 @@ private:
   FilterByRole(const std::vector<InstalledPackInfo> &packs, WorldgenRole role);
 
   const GuiTheme *Theme;
+  UiLanguage Language{UiLanguage::English};
   std::vector<InstalledPackInfo> InstalledPacks;
   ResourcePackSelection Selection;
   bool Built{false};

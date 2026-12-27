@@ -21,6 +21,7 @@ public:
   virtual void Update(double dt);
   virtual void OnViewportChanged(int width, int height);
   virtual void OnMetricsChanged(const GuiMetrics &metrics);
+  virtual bool OnCancelRequested() { return false; }
   void SetViewportInsets(int insetLeft, int insetTop, int insetRight,
                          int insetBottom);
   virtual bool BlocksGameInput() const { return false; }
@@ -40,7 +41,7 @@ protected:
   // are passed to widgets unchanged.
   const char *Tr(const char *label) const;
   int Scaled(int design_px) const;
-  void RelayoutOnMetricsChange();
+  virtual void RelayoutOnMetricsChange();
 
   std::unique_ptr<UGuiWidget> Root;
   UGuiContext *Context{nullptr};

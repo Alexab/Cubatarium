@@ -73,6 +73,7 @@ public:
   virtual bool OnMouseDown(const GuiMouseEvent &event);
   virtual bool OnMouseUp(const GuiMouseEvent &event);
   virtual bool OnMouseMove(const GuiMouseEvent &event);
+  virtual void OnMouseLeave() {}
   virtual bool OnKey(const GuiKeyEvent &event);
   virtual bool OnChar(const GuiCharEvent &event);
   virtual bool OnScroll(const GuiScrollEvent &event);

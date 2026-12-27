@@ -26,6 +26,7 @@ public:
   int GetSelectedIndex() const { return SelectedIndex; }
   int GetRowHeight() const { return RowHeight; }
   void SetOnSelectionChanged(std::function<void(int)> handler);
+  void SetOnItemActivated(std::function<void(int)> handler);
   void SetAcceptKeyNavigation(bool enabled) { AcceptKeyNavigation = enabled; }
   void SetVisibleRowCount(int rows);
   void ScrollToEnd();
@@ -36,12 +37,14 @@ public:
   bool ConsumesScrollDragAt(int x, int y) const override;
 
   bool CanFocus() const override;
+  bool Activate() override;
   void RevealFocused();
 
   void Draw(UGuiRenderer &renderer) override;
   bool OnMouseDown(const GuiMouseEvent &event) override;
   bool OnMouseUp(const GuiMouseEvent &event) override;
   bool OnMouseMove(const GuiMouseEvent &event) override;
+  void OnMouseLeave() override;
   bool OnKey(const GuiKeyEvent &event) override;
   bool OnScroll(const GuiScrollEvent &event) override;
   bool ScrollAtPoint(int x, int y, const GuiScrollEvent &event) override;
@@ -73,16 +76,19 @@ private:
   std::vector<std::string> Items;
   const std::vector<std::string> *BorrowedItems{nullptr};
   int SelectedIndex{-1};
+  int HoverIndex{-1};
   int ScrollOffsetPx{0};
   int RowHeight{20};
   int VisibleRowCount{5};
   std::function<void(int)> OnSelectionChanged;
+  std::function<void(int)> OnItemActivated;
   bool AcceptKeyNavigation{true};
   bool DragActive{false};
   bool DragMoved{false};
   int DragStartY{0};
   int DragStartScroll{0};
   int PendingSelectIndex{-1};
+  bool PendingDoubleClick{false};
   bool HasLayoutBounds{false};
   GuiRect LayoutBounds{};
   UGuiScrollbarController ScrollbarController;

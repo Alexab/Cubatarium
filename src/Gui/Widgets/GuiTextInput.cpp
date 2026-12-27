@@ -1,5 +1,4 @@
 #include "Gui/Widgets/GuiTextInput.h"
-#include "Console/ConsoleInputSanitize.h"
 #include "Gui/Core/GuiFocus.h"
 #include "Gui/Core/GuiRenderer.h"
 #include "Gui/Core/GuiTheme.h"
@@ -9,11 +8,146 @@
 
 #include "Gui/Core/GuiKeyCodes.h"
 #include <algorithm>
-#include <cctype>
 #include <glm/glm.hpp>
 
 namespace cutum
 {
+
+namespace
+{
+
+bool IsUtf8Continuation(unsigned char byte)
+{
+  return (byte & 0xc0u) == 0x80u;
+}
+
+size_t PrevUtf8Boundary(const std::string &s, size_t pos)
+{
+  if (pos == 0)
+  {
+    return 0;
+  }
+  size_t i = std::min(pos, s.size()) - 1;
+  while (i > 0 && IsUtf8Continuation(static_cast<unsigned char>(s[i])))
+  {
+    --i;
+  }
+  return i;
+}
+
+size_t NextUtf8Boundary(const std::string &s, size_t pos)
+{
+  if (pos >= s.size())
+  {
+    return s.size();
+  }
+  size_t i = pos + 1;
+  while (i < s.size() && IsUtf8Continuation(static_cast<unsigned char>(s[i])))
+  {
+    ++i;
+  }
+  return i;
+}
+
+std::string EncodeUtf8Codepoint(unsigned int cp)
+{
+  std::string out;
+  if (cp < 0x80u)
+  {
+    out.push_back(static_cast<char>(cp));
+  }
+  else if (cp < 0x800u)
+  {
+    out.push_back(static_cast<char>(0xc0u | (cp >> 6)));
+    out.push_back(static_cast<char>(0x80u | (cp & 0x3fu)));
+  }
+  else if (cp < 0x10000u)
+  {
+    out.push_back(static_cast<char>(0xe0u | (cp >> 12)));
+    out.push_back(static_cast<char>(0x80u | ((cp >> 6) & 0x3fu)));
+    out.push_back(static_cast<char>(0x80u | (cp & 0x3fu)));
+  }
+  else if (cp <= 0x10ffffu)
+  {
+    out.push_back(static_cast<char>(0xf0u | (cp >> 18)));
+    out.push_back(static_cast<char>(0x80u | ((cp >> 12) & 0x3fu)));
+    out.push_back(static_cast<char>(0x80u | ((cp >> 6) & 0x3fu)));
+    out.push_back(static_cast<char>(0x80u | (cp & 0x3fu)));
+  }
+  return out;
+}
+
+std::string SanitizeUtf8Input(std::string_view input, size_t maxBytes)
+{
+  std::string out;
+  out.reserve(std::min(input.size(), maxBytes));
+  size_t i = 0;
+  while (i < input.size() && out.size() < maxBytes)
+  {
+    const unsigned char b0 = static_cast<unsigned char>(input[i]);
+    if (b0 >= 32 && b0 < 127)
+    {
+      out.push_back(static_cast<char>(b0));
+      ++i;
+      continue;
+    }
+    if (b0 == '\t')
+    {
+      if (!out.empty() && out.back() != ' ')
+      {
+        out.push_back(' ');
+      }
+      ++i;
+      continue;
+    }
+    if (b0 < 0x80u)
+    {
+      ++i;
+      continue;
+    }
+    size_t seqLen = 0;
+    if ((b0 & 0xe0u) == 0xc0u)
+    {
+      seqLen = 2;
+    }
+    else if ((b0 & 0xf0u) == 0xe0u)
+    {
+      seqLen = 3;
+    }
+    else if ((b0 & 0xf8u) == 0xf0u)
+    {
+      seqLen = 4;
+    }
+    if (seqLen == 0 || i + seqLen > input.size())
+    {
+      ++i;
+      continue;
+    }
+    bool valid = true;
+    for (size_t k = 1; k < seqLen; ++k)
+    {
+      if (!IsUtf8Continuation(static_cast<unsigned char>(input[i + k])))
+      {
+        valid = false;
+        break;
+      }
+    }
+    if (!valid)
+    {
+      ++i;
+      continue;
+    }
+    if (out.size() + seqLen > maxBytes)
+    {
+      break;
+    }
+    out.append(input.data() + i, seqLen);
+    i += seqLen;
+  }
+  return out;
+}
+
+} // namespace
 
 UGuiTextInput::UGuiTextInput(const GuiTheme *theme) : Theme(theme) {}
 
@@ -67,13 +201,9 @@ void UGuiTextInput::NotifyEdited()
 
 void UGuiTextInput::SetText(const std::string &text)
 {
-  auto sanitized = SanitizeConsoleLine(text);
+  auto sanitized = SanitizeUtf8Input(text, kMaxLength);
   ProgrammaticChange = true;
   Buffer = std::move(sanitized);
-  if (Buffer.size() > kMaxLength)
-  {
-    Buffer.resize(kMaxLength);
-  }
   CaretPos = Buffer.size();
   ClearSelection();
   ScrollX = 0;
@@ -102,9 +232,18 @@ void UGuiTextInput::InsertText(const std::string &text)
   DeleteSelection();
   const size_t room =
       kMaxLength > Buffer.size() ? kMaxLength - Buffer.size() : 0;
-  std::string chunk = text.substr(0, room);
+  if (room == 0)
+  {
+    return;
+  }
+  const std::string chunk = SanitizeUtf8Input(text, room);
+  if (chunk.empty())
+  {
+    return;
+  }
   Buffer.insert(CaretPos, chunk);
   CaretPos += chunk.size();
+  ClearSelection();
   NotifyEdited();
 }
 
@@ -116,21 +255,20 @@ size_t UGuiTextInput::CaretIndexFromX(int mouseX, UGuiRenderer &renderer) const
   {
     return 0;
   }
-  size_t lo = 0;
-  size_t hi = Buffer.size();
-  while (lo < hi)
+  size_t pos = 0;
+  int prevW = 0;
+  while (pos < Buffer.size())
   {
-    const size_t mid = lo + (hi - lo) / 2;
-    if (renderer.MeasureTextWidth(Buffer.substr(0, mid)) < relX)
+    const size_t next = NextUtf8Boundary(Buffer, pos);
+    const int nextW = renderer.MeasureTextWidth(Buffer.substr(0, next));
+    if (relX < (prevW + nextW) / 2)
     {
-      lo = mid + 1;
+      return pos;
     }
-    else
-    {
-      hi = mid;
-    }
+    prevW = nextW;
+    pos = next;
   }
-  return std::min(lo, Buffer.size());
+  return Buffer.size();
 }
 
 void UGuiTextInput::EnsureCaretVisible(UGuiRenderer &renderer)
@@ -215,8 +353,10 @@ void UGuiTextInput::PasteFromClipboard()
   {
     return;
   }
-  InsertText(
-      SanitizeConsolePaste(Clipboard->GetString(), Buffer.size(), kMaxLength));
+  const size_t afterDelete =
+      HasSelection() ? Buffer.size() - (SelMax() - SelMin()) : Buffer.size();
+  const size_t room = kMaxLength > afterDelete ? kMaxLength - afterDelete : 0;
+  InsertText(SanitizeUtf8Input(Clipboard->GetString(), room));
 }
 
 bool UGuiTextInput::HandleEditShortcut(const GuiKeyEvent &event)
@@ -264,7 +404,8 @@ void UGuiTextInput::Draw(UGuiRenderer &renderer)
     return;
   }
   EnsureCaretVisible(renderer);
-  renderer.DrawFilledRect(Bounds, Theme->ButtonNormal);
+  renderer.DrawFilledRect(Bounds, Enabled ? Theme->ButtonNormal
+                                          : Theme->ButtonDisabled);
   const GuiRect clip = TextClipRect();
   const int top = TextTopY(renderer);
   const int lineH = TextLineHeight(renderer);
@@ -277,8 +418,16 @@ void UGuiTextInput::Draw(UGuiRenderer &renderer)
     renderer.DrawFilledRect({x0, top, std::max(1, x1 - x0), lineH},
                             Theme->SlotSelectedFill);
   }
-  renderer.DrawText(Buffer, textX, top, Theme->TextPrimary);
-  if (Focused && !HasSelection())
+  if (Buffer.empty() && !Placeholder.empty())
+  {
+    renderer.DrawText(Placeholder, TextLeft(), top, Theme->TextSecondary);
+  }
+  else
+  {
+    renderer.DrawText(Buffer, textX, top,
+                      Enabled ? Theme->TextPrimary : Theme->TextSecondary);
+  }
+  if (Focused && Enabled && !HasSelection())
   {
     const int cx = textX + renderer.MeasureTextWidth(Buffer.substr(0, CaretPos));
     const glm::vec4 caretColor(Theme->TextPrimary, 1.0f);
@@ -297,7 +446,7 @@ void UGuiTextInput::Draw(UGuiRenderer &renderer)
 bool UGuiTextInput::PointerDown(const GuiMouseEvent &event,
                                 UGuiRenderer &renderer)
 {
-  if (!Visible || event.Button != GuiMouseButton::Left ||
+  if (!Visible || !Enabled || event.Button != GuiMouseButton::Left ||
       !Bounds.Contains(event.X, event.Y))
   {
     return false;
@@ -328,13 +477,9 @@ bool UGuiTextInput::PointerMove(const GuiMouseEvent &event,
 
 bool UGuiTextInput::OnMouseDown(const GuiMouseEvent &event)
 {
-  if (!Visible)
+  if (!Visible || !Enabled)
   {
     return false;
-  }
-  if (event.Button == GuiMouseButton::Right)
-  {
-    return Bounds.Contains(event.X, event.Y);
   }
   return Bounds.Contains(event.X, event.Y);
 }
@@ -358,20 +503,24 @@ bool UGuiTextInput::OnChar(const GuiCharEvent &event)
   {
     return false;
   }
-  if (SuppressCharCodepoint != 0 && event.Codepoint == SuppressCharCodepoint)
+  if (event.Codepoint >= 32 && event.Codepoint != 127 &&
+      event.Codepoint <= 0x10ffffu)
   {
-    SuppressCharCodepoint = 0;
-    return true;
-  }
-  if (event.Codepoint >= 32 && event.Codepoint < 127)
-  {
-    if (Buffer.size() >= kMaxLength)
+    const std::string encoded = EncodeUtf8Codepoint(event.Codepoint);
+    if (encoded.empty())
+    {
+      return false;
+    }
+    const size_t afterDelete =
+        HasSelection() ? Buffer.size() - (SelMax() - SelMin()) : Buffer.size();
+    if (afterDelete + encoded.size() > kMaxLength)
     {
       return true;
     }
     DeleteSelection();
-    Buffer.insert(CaretPos, 1, static_cast<char>(event.Codepoint));
-    ++CaretPos;
+    Buffer.insert(CaretPos, encoded);
+    CaretPos += encoded.size();
+    ClearSelection();
     NotifyEdited();
     return true;
   }
@@ -395,6 +544,15 @@ bool UGuiTextInput::OnKey(const GuiKeyEvent &event)
   }
   const bool shift = (event.Mods & GuiKey::ModShift) != 0;
 
+  if (event.KeyCode == GuiKey::Enter || event.KeyCode == GuiKey::KpEnter)
+  {
+    if (OnSubmit)
+    {
+      OnSubmit();
+      return true;
+    }
+    return false;
+  }
   if (event.KeyCode == GuiKey::Delete)
   {
     if (HasSelection())
@@ -403,7 +561,8 @@ bool UGuiTextInput::OnKey(const GuiKeyEvent &event)
     }
     else if (CaretPos < Buffer.size())
     {
-      Buffer.erase(CaretPos, 1);
+      const size_t next = NextUtf8Boundary(Buffer, CaretPos);
+      Buffer.erase(CaretPos, next - CaretPos);
     }
     NotifyEdited();
     return true;
@@ -416,8 +575,10 @@ bool UGuiTextInput::OnKey(const GuiKeyEvent &event)
     }
     else if (CaretPos > 0)
     {
-      Buffer.erase(CaretPos - 1, 1);
-      --CaretPos;
+      const size_t prev = PrevUtf8Boundary(Buffer, CaretPos);
+      Buffer.erase(prev, CaretPos - prev);
+      CaretPos = prev;
+      ClearSelection();
     }
     NotifyEdited();
     return true;
@@ -426,7 +587,7 @@ bool UGuiTextInput::OnKey(const GuiKeyEvent &event)
   {
     if (CaretPos > 0)
     {
-      --CaretPos;
+      CaretPos = PrevUtf8Boundary(Buffer, CaretPos);
     }
     if (shift)
     {
@@ -442,7 +603,7 @@ bool UGuiTextInput::OnKey(const GuiKeyEvent &event)
   {
     if (CaretPos < Buffer.size())
     {
-      ++CaretPos;
+      CaretPos = NextUtf8Boundary(Buffer, CaretPos);
     }
     if (shift)
     {
@@ -478,30 +639,6 @@ bool UGuiTextInput::OnKey(const GuiKeyEvent &event)
     {
       ClearSelection();
     }
-    return true;
-  }
-  if (event.KeyCode >= GuiKey::A && event.KeyCode <= GuiKey::Z)
-  {
-    char c = static_cast<char>('a' + (event.KeyCode - GuiKey::A));
-    if ((event.Mods & GuiKey::ModShift) != 0)
-    {
-      c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
-    }
-    SuppressCharCodepoint = static_cast<unsigned int>(c);
-    InsertText(std::string(1, c));
-    return true;
-  }
-  if (event.KeyCode >= GuiKey::Digit0 && event.KeyCode <= GuiKey::Digit9)
-  {
-    const char c = static_cast<char>('0' + (event.KeyCode - GuiKey::Digit0));
-    SuppressCharCodepoint = static_cast<unsigned int>(c);
-    InsertText(std::string(1, c));
-    return true;
-  }
-  if (event.KeyCode == GuiKey::Space)
-  {
-    SuppressCharCodepoint = static_cast<unsigned int>(' ');
-    InsertText(" ");
     return true;
   }
   return false;
