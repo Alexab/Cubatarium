@@ -9,7 +9,6 @@
 #include "WorldGen/Features/ObjectFeaturePlacer.h"
 #include "WorldGen/Features/RavineCarver.h"
 #include "WorldGen/Features/ValleyCarver.h"
-#include "WorldGen/Core/WorldGenPack.h"
 #include "WorldGen/Stages/WorldGenStages.h"
 #include "WorldGen/Sampling/DensityFieldSampler.h"
 #include <chrono>

@@ -1,6 +1,7 @@
-#include "Core/Memory/MemberCallbackStorage.h"
 #ifndef APPLICATION_H
 #define APPLICATION_H
+
+#include "Core/Memory/MemberCallbackStorage.h"
 
 #include "App/Input/InputRouter.h"
 #include "App/Navigation/ScreenNavigator.h"
@@ -159,7 +160,6 @@ public:
   void RunItemLabQa(const std::string &path);
   void ShowInteractionMessage(const std::string &message, float seconds = 2.f);
 
-  void ProcessInput();
   void DrawPlayerFpViewmodel(int width, int height);
   void RenderFrame(int width, int height, double viewDuration);
   void NotifyFpSwing(FpSwingKind kind);

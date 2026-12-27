@@ -11,8 +11,10 @@ namespace cutum
 {
 
 UCpuLightingSeedBackend::UCpuLightingSeedBackend(UWorld &world, int relight_min,
-                                                 int relight_max)
-    : World(world), RelightMin(relight_min), RelightMax(relight_max)
+                                                 int relight_max,
+                                                 bool cheap_seed_only)
+    : World(world), RelightMin(relight_min), RelightMax(relight_max),
+      CheapSeedOnly(cheap_seed_only)
 {
 }
 
@@ -26,10 +28,10 @@ UCpuLightingSeedBackend::TrySeedColumnAtCommit(glm::ivec3 ground,
   }
   const auto t0 = std::chrono::high_resolution_clock::now();
 
-  // Cheap path (cruise / tight budget): column skylight seed only — same algo
-  // as GpuLightingSeedBackend. Full RelightTerrainColumn is reserved for idle
+  // Cheap path (cruise / tight budget, or GPU-preferred commit mode): column
+  // skylight seed only. Full RelightTerrainColumn is reserved for idle
   // underfeet budgets (>2.5ms) to avoid 1–7s commit hitches.
-  if (budget_ms <= 2.5)
+  if (CheapSeedOnly || budget_ms <= 2.5)
   {
     UBlockRegistry &registry = World.GetBlockRegistry();
     const int cy0 = FloorDiv(RelightMin, CHUNK_SIZE);

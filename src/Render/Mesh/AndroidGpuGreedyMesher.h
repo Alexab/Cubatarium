@@ -15,6 +15,7 @@ class UAndroidGpuGreedyMesher final : public IUChunkMesher
 public:
   UAndroidGpuGreedyMesher();
   ~UAndroidGpuGreedyMesher() override;
+  static void ResetGpuResources();
 
   const char *BackendName() const override { return "android_gpu_hybrid"; }
 

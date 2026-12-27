@@ -1,6 +1,7 @@
-#include "Core/Memory/MemberCallbackStorage.h"
 #ifndef WORLD_H
 #define WORLD_H
+
+#include "Core/Memory/MemberCallbackStorage.h"
 #include <system_error>
 
 #include "Activity/IUWorldPerception.h"
@@ -594,6 +595,10 @@ public:
           RequiredPresentationProbeMode::FullCensus) const;
   bool ValidateRequiredEnterPresentation(double elapsed_ms);
   void RecordFirstRenderedRequiredRing();
+  bool IsFirstRenderedRequiredRingRecorded() const
+  {
+    return FirstRenderedRequiredRingRecorded;
+  }
 
   bool IsEnterStreamingWarmupSettled() const;
   void TickEnterStreamingWarmup(int iteration_budget);
@@ -1001,10 +1006,6 @@ public:
   void UpdateStreaming();
   size_t GetRenderInstanceCount() const;
   size_t GetCachedBlockCount() const { return CachedBlockCount; }
-
-  bool GetIsIntersectionExists() const;
-  size_t GetIntersectionObjectIndex() const;
-  size_t GetIntersectionCubeIndex() const;
 
   /// Raw break target along the view ray (unclamped; flight-sim bot and the
   /// block inspector read it). Player input and the outline must use
@@ -1947,14 +1948,6 @@ private:
   void ResetColumnHistoryWindows();
   friend class UWorldPersistence;
   friend class UChunkEmergeCoordinator;
-  bool CheckRayIntersection(
-      const glm::vec3 &position, const glm::vec3 &front,
-      std::map<float, std::tuple<int, glm::vec3, glm::vec3, size_t, size_t>>
-          &distance_map) const;
-  bool CheckRayIntersection(const glm::vec3 &position, const glm::vec3 &front,
-                            glm::vec3 &intersecion, float &distance,
-                            size_t &cube_index, int &cube_side,
-                            size_t &object_index) const;
 
   bool CheckPositionFree(const glm::vec3 &position, float size = 1.0) const;
   std::optional<glm::vec3>
@@ -2180,14 +2173,7 @@ private:
     std::optional<uint64_t> last_finalize_epoch;
     std::list<glm::ivec2>::iterator repair_scan_entry;
   };
-  struct GroundColumnHash
-  {
-    std::size_t operator()(const glm::ivec2 &v) const noexcept
-    {
-      return std::hash<int64_t>{}((static_cast<int64_t>(v.x) << 32) ^
-                                  static_cast<uint32_t>(v.y));
-    }
-  };
+  using GroundColumnHash = IVec2Hash;
   std::unordered_set<glm::ivec2, GroundColumnHash> EnterLitDebtSnapshot;
   /// Era49b/Era50: frozen RD columns + FSM worklist (Gate is SoT for debt).
   std::unordered_set<glm::ivec2, GroundColumnHash> EnterVisualWorkSnapshot;
@@ -2265,12 +2251,6 @@ private:
   int MaxUnloadOpsPerFrame{2};
   std::unordered_set<glm::ivec3, IVec3Hash> ModifiedChunks;
   QuarantinedTerrainColumns QuarantinedTerrain;
-  bool IsIntersectionExists;
-  glm::vec3 Intersection;
-  float IntersectionDistance;
-  size_t IntersectionCubeIndex;
-  int IntersectionCubeSide;
-  size_t IntersectionObjectIndex;
 
   bool HasIntersectionBlock{false};
   bool BreakTargetInReach{false};
@@ -2279,6 +2259,9 @@ private:
   glm::ivec3 PlaceBlockPos{0};
 
   mutable std::unique_ptr<UBlockBreakService> BreakService;
+  struct WorldDiagnosticState;
+  WorldDiagnosticState &GetDiagnosticState() const;
+  mutable std::unique_ptr<WorldDiagnosticState> DiagnosticState;
   bool FlightSimBreakRequested{false};
 
   uint64_t DurationDoMovementMks;

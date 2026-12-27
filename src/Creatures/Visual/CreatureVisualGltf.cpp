@@ -18,7 +18,6 @@
 #include "Creatures/Visual/Gltf/GltfTransitionGroundClearance.h"
 #include "Creatures/Visual/Gltf/GltfDistancePlayback.h"
 #include "Creatures/Diagnostics/CreatureQaFootProbe.h"
-#include "Render/Engine/GeometryEngine.h"
 #include <algorithm>
 #include <glm/gtc/matrix_transform.hpp>
 #include <iostream>

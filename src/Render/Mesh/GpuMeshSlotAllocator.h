@@ -4,6 +4,7 @@
 #include "Render/Mesh/GpuStagingSlotKey.h"
 #include "Render/Mesh/PackedQuad.h"
 #include <cstdint>
+#include "World/Math/GridMath.h"
 #include <glm/glm.hpp>
 #include <unordered_map>
 #include <vector>
@@ -125,14 +126,6 @@ private:
   uint32_t MaxSlots{0};
   std::vector<int> FreeList;
   std::vector<GpuMeshSlot> Slots;
-  struct IVec3Hash
-  {
-    size_t operator()(const glm::ivec3 &v) const
-    {
-      return std::hash<int>()(v.x) ^ (std::hash<int>()(v.y) << 11) ^
-             (std::hash<int>()(v.z) << 22);
-    }
-  };
   std::unordered_map<glm::ivec3, int, IVec3Hash> ChunkToSlot;
   std::vector<DrawIndirectCmd> OpaqueCommands;
   std::vector<DrawIndirectCmd> TransparentCommands;

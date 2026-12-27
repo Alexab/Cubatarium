@@ -131,7 +131,6 @@ cubatarium_add_test(NAME density_refine_parity_test
         src/WorldGen/Sampling/CoarseHeightCache.cpp
         src/WorldGen/Features/CaveDepthBand.cpp
         src/WorldGen/Features/ObjectFeatureConfig.cpp
-        src/ThirdParty/stb_image.cpp
         src/Test/DensityRefineParityTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES glm::glm nlohmann_json::nlohmann_json)
@@ -363,7 +362,6 @@ cubatarium_add_test(NAME worldgen_scatter_block_resolve_test
         src/WorldGen/Core/WorldGenPack.cpp
         src/WorldGen/Core/WorldGenStageMask.cpp
         src/WorldGen/Sampling/BiomeRegistry.cpp
-        src/ThirdParty/stb_image.cpp
         src/WorldGen/Core/WorldGenContentPin.cpp
         src/WorldGen/Core/WorldGenContentPinTls.cpp
         src/WorldGen/Features/ObjectFeatureConfig.cpp

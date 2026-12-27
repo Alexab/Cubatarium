@@ -127,9 +127,6 @@ private:
   void HandleMouseMoveEvent(glm::vec2 pos, glm::vec2 delta);
   void HandleWindowResizeEvent(int width, int height);
 
-  void RenderUI();
-  void RenderHelpText();
-
 private: // Instances of core systems
   std::shared_ptr<UCore> Core;
   std::shared_ptr<UGeometryEngine> Geometries;

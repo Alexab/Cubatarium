@@ -303,6 +303,7 @@ void OpenSessionLocked(Session &s)
   s.Opened = s.Jsonl.is_open();
   if (s.Opened)
   {
+    UJobStageTrace::SetCullDecisionTraceEnabled(true);
     // A21 P0.2: versioned schema — frame timings vs period aggregates are
     // distinct kinds. Do not compute P99 from period means.
     s.Jsonl << "{\"kind\":\"schema\",\"schema\":\"perf_jsonl.v2\","
@@ -4474,6 +4475,11 @@ void UFramePerfMonitor::EnsureSession()
   Session &s = GetSession();
   std::lock_guard<std::mutex> lock(s.Mutex);
   OpenSessionLocked(s);
+}
+
+bool UFramePerfMonitor::IsEnabled() noexcept
+{
+  return IsPerfLogEnabled();
 }
 
 void UFramePerfMonitor::OnInGameFrame(UWorld &world, double swap_wait_ms,

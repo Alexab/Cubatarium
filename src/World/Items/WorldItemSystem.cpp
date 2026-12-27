@@ -22,7 +22,7 @@
 #include "Items/LegacyLooseItemDrawAudit.h"
 #include "Items/LegacyPhysicalCargoDrawAudit.h"
 #include "Items/ToolCapabilities.h"
-#include "Render/Engine/CreatureLightCache.h"
+#include "World/Lighting/SceneLightSample.h"
 #include "World/Core/World.h"
 #include "World/Interaction/InteractionReach.h"
 #include "World/Diagnostics/JobStageTrace.h"
@@ -30,7 +30,6 @@
 #include "World/Lighting/LightUtil.h"
 #include "World/Math/GridMath.h"
 #include "World/Physics/CollisionReadiness.h"
-#include <climits>
 #include <cmath>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>

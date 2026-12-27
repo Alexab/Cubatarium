@@ -40,7 +40,6 @@ set(SOURCES
     src/Items/ItemDefinitionStorage.cpp
     src/Items/ItemUseRegistry.cpp
     src/Items/ToolCapabilities.cpp
-    src/Items/ItemWieldRenderer.cpp
     src/Items/FpViewmodelRenderer.cpp
     src/Items/ItemGltfTextureCache.cpp
     src/Items/ItemRenderAsset.cpp
@@ -144,7 +143,7 @@ set(SOURCES
     src/Render/Engine/ViewEngine.cpp
     src/World/Core/World.cpp
     src/World/Core/WorldOwnedStorage.cpp
-    src/World/Core/WorldMemberCallbackStorage.cpp
+    src/App/WorldMemberCallbackStorage.cpp
     src/Core/Memory/RootStorageSource.cpp
     src/World/Core/MarkRelitInstall.cpp
     src/World/Adapters/WorldRenderReadAdapter.cpp
@@ -172,7 +171,6 @@ set(SOURCES
     src/World/Lighting/FlatLightingPipeline.cpp
     src/World/Lighting/LightingPipelineFactory.cpp
     src/World/Lighting/CpuLightingSeedBackend.cpp
-    src/World/Lighting/GpuLightingSeedBackend.cpp
     src/World/Lighting/LightingSeedBackendFactory.cpp
     src/World/Persistence/WorldPersistence.cpp
     src/World/Streaming/WorldStreaming.cpp
@@ -306,7 +304,6 @@ set(SOURCES
     src/WorldGen/Core/WorldGenStageMask.cpp
     src/WorldGen/Core/WorldGenBlockResolver.cpp
     src/WorldGen/Core/BlockWorldColumnWriter.cpp
-    src/WorldGen/Core/ColumnWriteContext.h
     src/WorldGen/Core/WorldGenRefs.cpp
     src/WorldGen/Core/WorldGenPack.cpp
     src/WorldGen/Core/WorldGenContentPin.cpp

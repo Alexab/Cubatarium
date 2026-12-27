@@ -1,4 +1,5 @@
 #include "Commands/WorldCommands.h"
+#include "Commands/WorldGenCommandParse.h"
 
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureBounds.h"
@@ -132,12 +133,13 @@ void RegisterWorldCommands(UGameSession &session, UCommandRegistry &registry)
       "worldgen",
       [&session](const std::vector<std::string> &args)
       {
-        if (args.empty())
+        const WorldGenCommandAction action = ParseWorldGenCommand(args);
+        if (action.Kind == WorldGenCommandKind::Usage)
         {
           return CommandResult{
               false, "Usage: worldgen reload | worldgen debug [on|off]"};
         }
-        if (args[0] == "reload")
+        if (action.Kind == WorldGenCommandKind::Reload)
         {
           if (!ReloadWorldGenContent())
           {
@@ -146,23 +148,19 @@ void RegisterWorldCommands(UGameSession &session, UCommandRegistry &registry)
           return CommandResult{
               true, "Worldgen content reloaded (affects new chunks)"};
         }
-        if (args[0] == "debug")
+        if (action.Kind == WorldGenCommandKind::Debug)
         {
-          bool enable = true;
-          if (args.size() >= 2)
-          {
-            enable = args[1] == "on" || args[1] == "1" || args[1] == "true";
-          }
           const std::shared_ptr<UWorld> active = session.GetWorld();
           if (!active)
           {
             return CommandResult{false, "No active world"};
           }
           ProceduralSettings settings = active->GetProceduralSettings();
-          settings.DebugWorldGenOverlay = enable;
+          settings.DebugWorldGenOverlay = action.EnableDebug;
           active->SetProceduralSettings(settings);
-          return CommandResult{true, std::string("Worldgen debug overlay ") +
-                                         (enable ? "enabled" : "disabled")};
+          return CommandResult{
+              true, std::string("Worldgen debug overlay ") +
+                        (action.EnableDebug ? "enabled" : "disabled")};
         }
         return CommandResult{false, "Unknown worldgen subcommand"};
       });

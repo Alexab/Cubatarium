@@ -1,5 +1,5 @@
 #pragma once
-#include "World/Streaming/ColumnGpuRecordDomain.h"
+#include "World/Mesh/ColumnGpuRecordDomain.h"
 #include "World/Streaming/ColumnWorldRecordDomain.h"
 #include "World/Streaming/ColumnRelightInstallDomain.h"
 

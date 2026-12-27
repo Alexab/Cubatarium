@@ -41,10 +41,7 @@ int SkyLightAtWorld(const UBlockWorld &block_world, glm::ivec3 world_pos)
 
 size_t CountLoadedChunks(const UBlockWorld &block_world)
 {
-  size_t count = 0;
-  block_world.GetChunkManager().ForEachChunk(
-      [&](const UChunk &) { ++count; });
-  return count;
+  return block_world.GetChunkManager().GetResidentChunkCount();
 }
 
 std::string FormatWorldLoadDiagLine(const std::string &phase, const UWorld &world,

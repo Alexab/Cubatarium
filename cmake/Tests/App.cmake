@@ -130,3 +130,19 @@ cubatarium_add_test(NAME audio_ambience_test
         src/Audio/MaterialSoundMap.cpp
         src/Test/AmbienceMixTest.cpp
     LIBRARIES nlohmann_json::nlohmann_json)
+
+cubatarium_add_test(NAME commands_console_test
+    SOURCES
+        src/Commands/CommandRegistry.cpp
+        src/Console/ConsoleCommandHistory.cpp
+        src/Console/ConsoleInputSanitize.cpp
+        src/Test/CommandsConsoleTest.cpp)
+add_test(NAME commands_console_test COMMAND $<TARGET_FILE:commands_console_test>)
+set_tests_properties(commands_console_test PROPERTIES LABELS "unit;commands")
+
+cubatarium_add_test(NAME job_stage_trace_test
+    SOURCES
+        src/World/Diagnostics/JobStageTrace.cpp
+        src/Test/JobStageTraceTest.cpp)
+add_test(NAME job_stage_trace_test COMMAND $<TARGET_FILE:job_stage_trace_test>)
+set_tests_properties(job_stage_trace_test PROPERTIES LABELS "unit;diagnostics")

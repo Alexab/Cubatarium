@@ -9526,83 +9526,6 @@ void UGeometryEngine::DestroyGreedyMeshBuffers()
   }
 }
 
-void UGeometryEngine::DrawCube(std::shared_ptr<UCube> icube, GLuint texture)
-{
-  auto cube = std::dynamic_pointer_cast<UCubeGL>(icube);
-  if (!cube)
-  {
-    std::cout << "DrawCube: Failed to cast to UCubeGL" << std::endl;
-    return;
-  }
-
-  // debug removed
-
-  glBindTexture(GL_TEXTURE_2D, texture);
-  defaultShader->Use();
-  defaultShader->SetInt("texture0", 0);
-
-  // Tell OpenGL which VBOs to use
-  if (cubeDrawVAO == 0)
-  {
-    glGenVertexArrays(1, &cubeDrawVAO);
-  }
-  glBindVertexArray(cubeDrawVAO);
-  glBindBuffer(GL_ARRAY_BUFFER, cube->GetArrayBuf());
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, cube->GetIndexBuf());
-
-  // Offset for position
-  size_t offset = 0;
-
-  // Tell OpenGL programmable pipeline how to locate vertex position data
-  int vertexLocation =
-      glGetAttribLocation(defaultShader->GetProgramID(), "aPos");
-  if (vertexLocation >= 0)
-  {
-    glEnableVertexAttribArray(vertexLocation);
-    glVertexAttribPointer(vertexLocation, 3, GL_FLOAT, GL_FALSE,
-                          sizeof(VertexData), (void *)offset);
-  }
-  else
-  {
-    defaultShader->Unuse();
-    glBindVertexArray(0);
-    return;
-  }
-
-  // Offset for texture coordinate
-  offset += sizeof(glm::vec3);
-
-  // Tell OpenGL programmable pipeline how to locate vertex texture coordinate
-  // data
-  int texcoordLocation =
-      glGetAttribLocation(defaultShader->GetProgramID(), "aTexCoord");
-  if (texcoordLocation >= 0)
-  {
-    glEnableVertexAttribArray(texcoordLocation);
-    glVertexAttribPointer(texcoordLocation, 2, GL_FLOAT, GL_FALSE,
-                          sizeof(VertexData), (void *)offset);
-  }
-  else
-  {
-    // still draw without UVs would be pointless; abort safe
-    defaultShader->Unuse();
-    glBindVertexArray(0);
-    return;
-  }
-
-  // Draw cube geometry using indices from VBO 1
-  glDrawElements(
-      GL_TRIANGLE_STRIP,
-      int(std::dynamic_pointer_cast<UCubeGL>(cube)->GetIndices().size()),
-      GL_UNSIGNED_SHORT, nullptr);
-
-  glBindBuffer(GL_ARRAY_BUFFER, 0);
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-  glBindVertexArray(0);
-
-  defaultShader->Unuse();
-}
-
 void UGeometryEngine::DrawSkyGradient()
 {
   if (!WorldInstance)
@@ -9648,8 +9571,6 @@ void UGeometryEngine::DrawSkyGradient()
                         camera_pos, inv_projection, horizon_boost);
   DurationSkyGradientMks = SkyGradientPass_.GetLastDrawMs();
 }
-
-void UGeometryEngine::DrawSkyGradientSimple() { DrawSkyGradient(); }
 
 void UGeometryEngine::RenderFluidOverlay(int width, int height)
 {
@@ -10686,11 +10607,6 @@ void UGeometryEngine::DestroyCubeBuffers()
   {
     glDeleteVertexArrays(1, &cubeVAO);
     cubeVAO = 0;
-  }
-  if (cubeDrawVAO)
-  {
-    glDeleteVertexArrays(1, &cubeDrawVAO);
-    cubeDrawVAO = 0;
   }
 }
 

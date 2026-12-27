@@ -1,7 +1,8 @@
-#include "Core/Memory/MemberCallbackStorage.h"
-#include "Core/Memory/RootStorageSource.h"
 #ifndef GEOMETRYENGINE_H
 #define GEOMETRYENGINE_H
+
+#include "Core/Memory/MemberCallbackStorage.h"
+#include "Core/Memory/RootStorageSource.h"
 
 #include "Creatures/Visual/CreaturePartMeshData.h"
 #include "Creatures/Visual/CreatureRenderStats.h"
@@ -265,7 +266,6 @@ private:
   GLuint instanceVBO = 0;      // instance buffer for per-instance MVP (cubes)
   GLuint instanceBlockVBO = 0; // interleaved model + faceIndex (blocks)
   size_t CubeStoreCount{}, FaceStoreCount{};
-  GLuint cubeDrawVAO = 0;      // VAO used for DrawCube path (UCubeGL VBO/EBO)
   GLuint previewVAO = 0, previewVBO = 0, previewEBO = 0; // Preview cube buffers
   GLuint previewTexture = 0;                             // Preview texture
   GLuint outlineVAO = 0, outlineVBO = 0, outlineEBO = 0;
@@ -277,7 +277,6 @@ private:
   GLuint chargeBarVAO = 0, chargeBarVBO = 0;
   /// Effective GUI scale for screen-space overlays (crosshair, charge bar).
   float OverlayUiScale{1.f};
-  bool EnsureCubeDrawVAO();
   bool InitOutlineHaloBuffers();
   void DestroyOutlineHaloBuffers();
   void DrawOutlineHalo(const glm::mat4 &viewProj, const glm::ivec3 &cell,
@@ -289,9 +288,6 @@ private:
   void RenderBiomeDebugOverlay();
 
   void DrawCubeGeometry();
-  void DrawCube(std::shared_ptr<UCube> icube,
-                GLuint texture); // Replace QOpenGLTexture with GLuint
-  void DrawSkyGradientSimple();  // Simple version without VBO
 
   // New optimized methods
   bool PrepareRenderBatchesFromBlocks(
@@ -315,10 +311,6 @@ private:
   void RenderSimpleText(int width_size, int height_size);
 
 private:
-  // OpenGL uniform locations and values
-  GLint alphaUniformLocation;
-  GLfloat alpha;
-
   // UI helpers
   void RenderActiveObjectPreview(int width_size, int height_size);
   void RenderHotbarLabels(int width_size, int height_size);

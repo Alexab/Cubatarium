@@ -1,7 +1,7 @@
 #pragma once
 #include "World/Core/World.h"
 #include "World/Mesh/WorldMeshService.h"
-#include "World/Streaming/DirtyStreamingReserve.h"
+#include "World/Mesh/DirtyStreamingReserve.h"
 #include "World/Streaming/CooperativeDirtyPatch.h"
 #include <nlohmann/json.hpp>
 #include <filesystem>

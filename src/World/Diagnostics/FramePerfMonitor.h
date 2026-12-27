@@ -17,6 +17,9 @@ public:
   /// Call once after logging is initialized (optional; opens on first frame).
   static void EnsureSession();
 
+  /// True when CUBATARIUM_PERF_LOG is enabled for this process.
+  static bool IsEnabled() noexcept;
+
   /// Record one InGame frame. `swap_wait_ms` is wall time spent in SwapBuffers.
   /// `frame_wall_ms` is same-frame wall (begin→after swap); does not mutate
   /// World wall delta used for gameplay timing.

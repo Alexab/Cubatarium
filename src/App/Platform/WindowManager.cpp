@@ -60,6 +60,7 @@
 #include "WorldGen/Core/ProceduralSettings.h"
 #include <algorithm>
 #include <array>
+#include <optional>
 #include <cmath>
 #include <condition_variable>
 #include <cstdlib>
@@ -2148,21 +2149,31 @@ void UWindowManager::Update()
     // the ground after AppRunner selects the break target. Restore only the
     // diagnostic render eye after simulation so the centre ray and the broken
     // boundary block remain coincident. Ordinary runs never enter this branch.
-    if (const char *eye_spec = std::getenv("CUBA_FLIGHT_BREAK_EYE"))
+    if (const auto &eye = []() -> const std::optional<std::array<float, 5>> & {
+          static const std::optional<std::array<float, 5>> cached = []()
+              -> std::optional<std::array<float, 5>>
+          {
+            const char *eye_spec = std::getenv("CUBA_FLIGHT_BREAK_EYE");
+            if (!eye_spec)
+            {
+              return std::nullopt;
+            }
+            std::array<float, 5> values{};
+            std::istringstream eye_stream(eye_spec);
+            if (eye_stream >> values[0] >> values[1] >> values[2] >>
+                values[3] >> values[4])
+            {
+              return values;
+            }
+            return std::nullopt;
+          }();
+          return cached;
+        }())
     {
-      float x = 0.0f;
-      float y = 0.0f;
-      float z = 0.0f;
-      float yaw = 0.0f;
-      float pitch = 0.0f;
-      std::istringstream eye_stream(eye_spec);
-      if ((eye_stream >> x >> y >> z >> yaw >> pitch))
+      if (auto camera = World->GetCurrentUserCamera())
       {
-        if (auto camera = World->GetCurrentUserCamera())
-        {
-          camera->SetPosition(glm::vec3(x, y, z));
-          camera->SetOrientation(yaw, pitch);
-        }
+        camera->SetPosition(glm::vec3((*eye)[0], (*eye)[1], (*eye)[2]));
+        camera->SetOrientation((*eye)[3], (*eye)[4]);
       }
     }
     if (BlockInput)
@@ -2912,49 +2923,6 @@ void UWindowManager::Shutdown(DesktopShutdownCheckpoint *checkpoint)
     checkpoint->contextReleased = checkpoint->contextReleased && !wglGetCurrentContext();
 #endif
     checkpoint->afterContext = ReadWindowsMemoryCheckpoint(WindowsMemoryDetail::ModuleImages, &checkpoint->tlsHistory);
-  }
-}
-
-void UWindowManager::RenderUI()
-{
-  if (!TextRenderer)
-  {
-    return;
-  }
-
-  UGlStateScope glGuard(kGlMaskOverlay2D);
-  glDisable(GL_DEPTH_TEST);
-  glEnable(GL_BLEND);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-  // Display hints
-  RenderHelpText();
-}
-
-void UWindowManager::RenderHelpText()
-{
-  if (!TextRenderer)
-    return;
-
-  float y = WindowHeight - 30.0f; // Margin from top of screen
-  float scale = 1.0f;
-  glm::vec3 text_color(1.0f, 1.0f, 1.0f); // White color
-
-  // Main control hints in English
-  std::vector<std::string> help_lines = {
-      "WASD - Move, Space - Jump, dbl Space - Fly, F5 - Cycle view, "
-      "Q/E - Iso camera snap, RMB - Iso orbit, LMB - Place/break at cursor, "
-      "RMB hold - Look, ` - Console",
-      "Classic: mouse look, LMB break, RMB place; Cubatarium: RMB "
-      "look",
-      "Shift+F10 - Procedural world (from config), Shift+F12 - Heightmap, "
-      "Shift+F11 - Flat",
-      "Delete - Remove block, F8 weather, F9 HUD, F10 perf, F11 crosshair"};
-
-  for (const auto &line : help_lines)
-  {
-    TextRenderer->RenderText(line, 10.0f, y, scale, text_color);
-    y -= 25.0f; // Margin between lines
   }
 }
 

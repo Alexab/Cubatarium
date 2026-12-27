@@ -1373,18 +1373,6 @@ inline bool EnterWarmupStatusPrefersMeshOverFifo(const EnterLitSample &sample,
          status.rfind("Finishing terrain", 0) == 0;
 }
 
-/// When enter gate is off, treat spawn ring as ready without querying
-/// IsSpawnMeshRingReady() (schedule short-circuit).
-inline bool SpawnRingReadyForSeamSuppress(bool enter_lit_gate_active,
-                                          bool spawn_ring_ready_if_queried)
-{
-  if (!enter_lit_gate_active)
-  {
-    return true;
-  }
-  return spawn_ring_ready_if_queried;
-}
-
 /// Era45 B5: allow seam MarkDirty on enter until spawn ring ready.
 inline bool ShouldSuppressRelightSeamDirtyForEnterGate(
     bool enter_lit_gate_active, bool spawn_mesh_ring_ready, bool base_suppress)
@@ -1457,20 +1445,6 @@ inline RemeshAfterLitApplyDecision ClassifyRemeshAfterLitApply(
     return RemeshAfterLitApplyDecision::Schedule;
   }
   return RemeshAfterLitApplyDecision::Schedule;
-}
-
-inline bool ShouldScheduleRemeshAfterLitApply(bool is_dirty, bool raa_pending,
-                                              bool gpu_pending, bool inflight,
-                                              bool enter_lit_quiesce = false,
-                                              bool fully_dark_drawable = false,
-                                              bool column_visual_ready = false,
-                                              bool light_or_voxel_delta = false)
-{
-  return ClassifyRemeshAfterLitApply(is_dirty, raa_pending, gpu_pending,
-                                     inflight, enter_lit_quiesce,
-                                     fully_dark_drawable, column_visual_ready,
-                                     light_or_voxel_delta) ==
-         RemeshAfterLitApplyDecision::Schedule;
 }
 
 /// When Dirty/GPU/Inflight already owns the chunk, do not latch a second

@@ -513,11 +513,6 @@ if(WIN32)
     )
 endif()
 
-add_custom_target(m4_ownership_lint
-    COMMAND python "${CMAKE_SOURCE_DIR}/bin/research_mesh_arch_20260901/scripts/m4_ownership_lint.py"
-    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
-    COMMENT "M4 mesh ownership lint")
-
 include(cmake/Tests/Policies.cmake)
 include(cmake/Tests/Registry.cmake)
 

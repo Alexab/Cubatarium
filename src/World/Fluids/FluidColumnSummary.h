@@ -7,6 +7,7 @@
 #include <atomic>
 #include <condition_variable>
 #include <cstdint>
+#include <deque>
 #include <mutex>
 #include <thread>
 #include <vector>
@@ -190,7 +191,7 @@ struct FluidSummaryQueues
 {
   std::mutex mu;
   std::condition_variable cv;
-  std::vector<FluidSummaryWorkerJob> pending;
+  std::deque<FluidSummaryWorkerJob> pending;
   std::vector<FluidSummaryCompletion> completed;
   std::atomic<bool> stop{false};
   std::atomic<bool> started{false};
@@ -215,7 +216,7 @@ inline FluidSummaryQueues &FluidSummaryQueuesState()
   return q;
 }
 
-inline std::vector<FluidSummaryWorkerJob> &FluidSummaryWorkerQueue()
+inline std::deque<FluidSummaryWorkerJob> &FluidSummaryWorkerQueue()
 {
   return FluidSummaryQueuesState().pending;
 }
@@ -251,7 +252,7 @@ inline void FluidSummaryWorkerLoop()
         return;
       }
       job = std::move(qs.pending.front());
-      qs.pending.erase(qs.pending.begin());
+      qs.pending.pop_front();
     }
     FluidSummaryCompletion done{};
     done.req = job.req;
@@ -404,7 +405,7 @@ inline bool DrainOneFluidSummaryWorker(FluidColumnSummary &out)
       return false;
     }
     job = std::move(qs.pending.front());
-    qs.pending.erase(qs.pending.begin());
+    qs.pending.pop_front();
   }
   if (!job.flags.empty())
   {
