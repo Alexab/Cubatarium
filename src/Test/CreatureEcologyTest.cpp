@@ -7,6 +7,7 @@
 #include "Creatures/Bonds/CreatureBondJson.h"
 #include "Creatures/Ecology/ForageService.h"
 #include "Creatures/Ecology/SpawnEcology.h"
+#include "Test/Support/CreatureActivityMocks.h"
 #include "Test/TestSupport.h"
 
 #include <cmath>
@@ -242,7 +243,8 @@ void TestSpawnEcology()
 }
 
 /// Open ground with a few animals and plants.
-class UPasture : public IUWorldPerception, public IUCreatureActivitySink
+class UPasture : public cutum::test::UWorldPerceptionMockBase,
+                 public cutum::test::UCreatureActivitySinkMockBase
 {
 public:
   struct Body
@@ -292,8 +294,6 @@ public:
     info.gait = gait;
     return info;
   }
-  std::vector<CreatureId> CreaturesInRadius(const glm::vec3 &,
-                                            float) const override { return {}; }
   std::vector<CreatureNeighborView>
   QueryCreatureNeighborsInRadius(const glm::vec3 &center, float radius,
                                  CreatureId skip) const override
@@ -307,22 +307,15 @@ public:
     }
     return out;
   }
-  bool CreaturesClearAt(const glm::vec3 &, const glm::vec3 &,
-                        CreatureId) const override { return true; }
   std::optional<glm::vec3> GetCreatureBodyOrigin(CreatureId id) const override
   {
     const auto it = bodies.find(id);
     return it != bodies.end() ? std::optional<glm::vec3>(it->second.pos)
                               : std::nullopt;
   }
-  bool CanCreatureOccupyAt(CreatureHabitat, const glm::vec3 &,
-                           const glm::vec3 &) const override { return true; }
-  bool HabitatAllowsAt(CreatureHabitat, const glm::vec3 &,
-                       const glm::vec3 &) const override { return true; }
   bool HabitatAllowsMovementAt(CreatureHabitat, const glm::vec3 &at,
                                const glm::vec3 &) const override
   { return at.x < wallX; }
-  bool IsWithinActivityRange(const glm::vec3 &) const override { return true; }
   CreatureSurroundings SampleSurroundings(const glm::vec3 &,
                                           const glm::vec3 &) const override
   {
@@ -362,7 +355,6 @@ public:
   GetBehaviorSnapshot(CreatureId) const override { return species; }
   void SetIntent(CreatureId id, const CreatureIntent &intent) override
   { bodies[id].intent = intent; }
-  const UWorld &GetWorld() const override { std::abort(); }
   UCreatureGroupRegistry *Groups() override { return &groups; }
   bool EcologyEnabled() const override { return true; }
   bool BondsEnabled() const override { return true; }

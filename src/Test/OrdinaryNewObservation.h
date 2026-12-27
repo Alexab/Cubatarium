@@ -22,6 +22,10 @@ inline std::mutex StateMutex;
 inline Counts Snapshot() { std::lock_guard lock(StateMutex); return State; }
 struct alignas(std::max_align_t) Header {size_t bytes,epoch;};
 constexpr size_t Prefix=(sizeof(Header)+15)/16*16;
+#if defined(CUTUM_ORDINARY_NEW_OBSERVATION_DECL_ONLY)
+void *Allocate(size_t bytes);
+void Free(void *pointer) noexcept;
+#else
 void *Allocate(size_t bytes) {
   ++ThreadAttempts;
   if(bytes>SIZE_MAX-Prefix) throw std::bad_alloc{};
@@ -53,6 +57,7 @@ void Free(void *pointer) noexcept {
     if(h.epoch==State.epoch) {State.live-=h.bytes;--State.blocks;}
   }
 }
+#endif
 struct Scope {
   Scope(size_t failure=SIZE_MAX,size_t maxSingle=SIZE_MAX) {
     std::lock_guard lock(StateMutex);
@@ -63,6 +68,7 @@ struct Scope {
   ~Scope(){std::lock_guard lock(StateMutex);State.active=false;}
 };
 }
+#if !defined(CUTUM_ORDINARY_NEW_OBSERVATION_DECL_ONLY)
 void *operator new(size_t n){return observation::Allocate(n);}
 void *operator new[](size_t n){return observation::Allocate(n);}
 void operator delete(void *p) noexcept {observation::Free(p);}
@@ -73,3 +79,4 @@ void *operator new(size_t n,const std::nothrow_t &) noexcept {try{return observa
 void *operator new[](size_t n,const std::nothrow_t &) noexcept {try{return observation::Allocate(n);}catch(...){return nullptr;}}
 void operator delete(void *p,const std::nothrow_t &) noexcept {observation::Free(p);}
 void operator delete[](void *p,const std::nothrow_t &) noexcept {observation::Free(p);}
+#endif

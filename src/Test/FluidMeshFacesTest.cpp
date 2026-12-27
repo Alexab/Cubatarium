@@ -17,11 +17,6 @@
 #include <memory>
 #include <unordered_map>
 
-namespace cutum
-{
-void CubatariumLogInfo(const char *, const std::string &) {}
-} // namespace cutum
-
 static constexpr cutum::test::FatalExpectations Expect{"fluid_mesh_faces_test"};
 
 static std::shared_ptr<cutum::UBlockDefinitionStorage> MakeDefinitions()

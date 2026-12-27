@@ -15,11 +15,6 @@
 #include <iostream>
 #include <string>
 
-namespace cutum
-{
-void CubatariumLogInfo(const char *, const std::string &) {}
-} // namespace cutum
-
 static void Expect(bool value, const char *message)
 {
   if (!value)

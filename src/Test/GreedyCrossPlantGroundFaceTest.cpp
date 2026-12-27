@@ -14,11 +14,6 @@
 #include <memory>
 #include <unordered_map>
 
-namespace cutum
-{
-void CubatariumLogInfo(const char *, const std::string &) {}
-} // namespace cutum
-
 static constexpr cutum::test::FatalExpectations Expect{"greedy_cross_plant_ground_face_test"};
 
 int main()

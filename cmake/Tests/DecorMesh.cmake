@@ -53,7 +53,17 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/World/Physics/FluidBlockResolver.cpp
         src/World/Physics/LiquidDebugTrace.cpp
         src/App/Platform/Log.cpp
-        src/Test/DecorMeshIntegrationTest.cpp
+        src/Test/DecorMesh/DecorMeshTestCommon.cpp
+        src/Test/DecorMesh/DecorFluidMeshTests.cpp
+        src/Test/DecorMesh/MeshCaptureAdmissionTests.cpp
+        src/Test/DecorMesh/MeshDirtyHandoffTests.cpp
+        src/Test/DecorMesh/PublishedLightRefusalTests.cpp
+        src/Test/DecorMesh/MeshSyncRefusalTests.cpp
+        src/Test/DecorMesh/GpuBatchStorageDriverTests.cpp
+        src/Test/DecorMesh/GpuPackedDriverTests.cpp
+        src/Test/DecorMesh/SectionLightBindingDriverTests.cpp
+        src/Test/DecorMesh/CatalogMeshOwnersTests.cpp
+        src/Test/DecorMesh/DecorMeshIntegrationMain.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog OpenGL::GL GLEW::GLEW)
 if(WIN32)

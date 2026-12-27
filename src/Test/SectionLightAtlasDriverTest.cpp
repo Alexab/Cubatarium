@@ -4,6 +4,7 @@
 #include "Render/Engine/TerrainGpuBufferReport.h"
 #include "Render/Lighting/SectionLightAtlas.h"
 #include "Render/Lighting/SectionLightBindingTable.h"
+#include "Test/Support/HeadlessGlContext.h"
 #include <GLFW/glfw3.h>
 #include <array>
 #include <fstream>
@@ -926,33 +927,10 @@ void RunAssetMipStorage(const char *path)
 int main(int argc, char **argv)
 {
   GlesContext = argc == 2 && std::string(argv[1]) == "--gles";
-  if (!glfwInit())
+  cutum::test::UScopedHeadlessGlContext gl;
+  if (!gl.Init({3, GlesContext ? 0 : 3, GlesContext, false, 32, 32, -1, -1,
+                "Section light atlas test"}))
     return 77;
-  glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-  glfwWindowHint(GLFW_CLIENT_API,
-                 GlesContext ? GLFW_OPENGL_ES_API : GLFW_OPENGL_API);
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, GlesContext ? 0 : 3);
-  glfwWindowHint(GLFW_OPENGL_PROFILE, GlesContext ? GLFW_OPENGL_ANY_PROFILE
-                                                  : GLFW_OPENGL_CORE_PROFILE);
-  auto *window =
-      glfwCreateWindow(32, 32, "Section light atlas test", nullptr, nullptr);
-  if (!window)
-  {
-    glfwTerminate();
-    return 77;
-  }
-  glfwMakeContextCurrent(window);
-  glewExperimental = GL_TRUE;
-  if (glewInit() != GLEW_OK)
-  {
-    glfwDestroyWindow(window);
-    glfwTerminate();
-    return 77;
-  }
-  while (glGetError() != GL_NO_ERROR)
-  {
-  }
   std::cout << "GPU: " << glGetString(GL_RENDERER)
             << " GL: " << glGetString(GL_VERSION) << '\n';
   int exit_code = 0;
@@ -974,8 +952,7 @@ int main(int argc, char **argv)
     std::cerr << "section_light_atlas_driver_test: " << error.what() << '\n';
     exit_code = 1;
   }
-  glfwDestroyWindow(window);
-  glfwTerminate();
+  gl.Reset();
   if (!exit_code)
     std::cout << "section_light_atlas_driver_test: PASS (8000 cells per page; "
                  "storage/sampler/lifetime only)\n";

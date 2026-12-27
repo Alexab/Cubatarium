@@ -1,5 +1,6 @@
 #include "World/Lighting/GpuLightTransport.h"
 #include "Render/GlIncludes.h"
+#include "Test/Support/HeadlessGlContext.h"
 #include <GLFW/glfw3.h>
 #include <array>
 #include <deque>
@@ -101,16 +102,9 @@ int main()
   if (cutum::TryGpuTransportLight(in,result,work,reason) ||
       result!=std::vector<uint8_t>({0xab,0xcd}) || work.dispatches)
     return 1;
-  if (!glfwInit()) return 77;
-  glfwWindowHint(GLFW_VISIBLE,GLFW_FALSE);
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,4);
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3);
-  glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);
-  auto *window=glfwCreateWindow(32,32,"GPU light transport",nullptr,nullptr);
-  if (!window) { glfwTerminate(); return 77; }
-  glfwMakeContextCurrent(window); glewExperimental=GL_TRUE;
-  if (glewInit()!=GLEW_OK) { glfwDestroyWindow(window); glfwTerminate(); return 77; }
-  while(glGetError()!=GL_NO_ERROR) {}
+  cutum::test::UScopedHeadlessGlContext gl;
+  if (!gl.Init({4, 3, false, false, 32, 32, -1, -1, "GPU light transport"}))
+    return 77;
   std::cout<<"GPU: "<<glGetString(GL_RENDERER)<<" GL: "<<glGetString(GL_VERSION)<<'\n';
   int status=0;
   try
@@ -158,6 +152,5 @@ int main()
     Require(glGetError()==GL_NO_ERROR,"GPU transport leaves no GL errors");
   }
   catch(const std::exception &e) { std::cerr<<e.what()<<'\n'; status=1; }
-  glfwDestroyWindow(window); glfwTerminate();
   return status;
 }

@@ -316,6 +316,10 @@ if(MSVC)
     target_compile_options(${PROJECT_NAME} PRIVATE /MP)
 endif()
 
+add_library(cubatarium_test_log_stub STATIC
+    src/Test/Support/TestLogStub.cpp)
+target_include_directories(cubatarium_test_log_stub PRIVATE ${CMAKE_SOURCE_DIR}/src)
+
 include(cmake/Tests/App.cmake)
 include(cmake/Tests/TerrainStorage.cmake)
 include(cmake/Tests/Creatures.cmake)
