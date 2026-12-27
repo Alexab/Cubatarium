@@ -595,6 +595,10 @@ public:
           RequiredPresentationProbeMode::FullCensus) const;
   bool ValidateRequiredEnterPresentation(double elapsed_ms);
   void RecordFirstRenderedRequiredRing();
+  bool IsFirstRenderedRequiredRingRecorded() const
+  {
+    return FirstRenderedRequiredRingRecorded;
+  }
 
   bool IsEnterStreamingWarmupSettled() const;
   void TickEnterStreamingWarmup(int iteration_budget);
@@ -2262,6 +2266,9 @@ private:
   glm::ivec3 PlaceBlockPos{0};
 
   mutable std::unique_ptr<UBlockBreakService> BreakService;
+  struct WorldDiagnosticState;
+  WorldDiagnosticState &GetDiagnosticState() const;
+  mutable std::unique_ptr<WorldDiagnosticState> DiagnosticState;
   bool FlightSimBreakRequested{false};
 
   uint64_t DurationDoMovementMks;

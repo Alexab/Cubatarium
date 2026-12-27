@@ -659,7 +659,7 @@ UPipelineChunkPopulator::Populate(const ChunkPopulateRequest &request)
   ChunkPopulateTiming timing{};
   CoarseHeightCacheStats coarse_cache_stats{};
   UDensityFieldSampler::SamplingCacheStats sampling_cache_stats{};
-  const bool audit_seal =
+  static const bool audit_seal =
       std::getenv("CUBATARIUM_WORLDGEN_SEAL_AUDIT") != nullptr;
   timing.detailEnabled = audit_seal;
 

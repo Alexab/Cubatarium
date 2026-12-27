@@ -20,6 +20,6 @@ inline constexpr std::size_t CooperativeSession = 1960 + 32; // unreadable colum
 inline constexpr std::size_t World =
     WorldAtAa089892e + 32 + // telemetry before fb6bffde5
     (BlockWorld - 1616) + 16 + // embedded block world and returned relight result
-    776 + 32 - 8; // quarantine, telemetry since fb6bffde5, removed scheduler
+    776 + 32 - 8 - 48 + 8; // quarantine, telemetry, removed scheduler & legacy intersection fields, diagnostic state ptr
 inline constexpr std::size_t CoallocatedWorld = World + 16; // shared control block
 } // namespace cutum::test::world_layout

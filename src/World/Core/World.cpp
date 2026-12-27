@@ -487,6 +487,60 @@ void WorldPopulationInvalidationCallback::operator()(glm::ivec3 coord)const {own
 RuntimeTextInputSourceSnapshot ReadRuntimeTextInputSource(const UWorld &world) noexcept
 {return ReadRuntimeTextInputSource(world.GetProceduralSettings(),&world.GetWorldgenOwnerPackId());}
 
+struct FirstMeshAdmissionSignature
+{
+  uint8_t Outcome{0};
+  int32_t TargetChunkY{0};
+  bool QueuedAfter{false};
+  bool AsyncAfter{false};
+  bool DeferredVisible{false};
+  bool Priority{false};
+  bool YBandDefined{false};
+  int32_t MinWorldY{0};
+  int32_t MaxWorldY{0};
+  bool FlowTicket{false};
+  uint64_t Incarnation{0};
+
+  bool operator==(const FirstMeshAdmissionSignature &other) const
+  {
+    return Outcome == other.Outcome && TargetChunkY == other.TargetChunkY &&
+           QueuedAfter == other.QueuedAfter && AsyncAfter == other.AsyncAfter &&
+           DeferredVisible == other.DeferredVisible &&
+           Priority == other.Priority && YBandDefined == other.YBandDefined &&
+           MinWorldY == other.MinWorldY && MaxWorldY == other.MaxWorldY &&
+           FlowTicket == other.FlowTicket && Incarnation == other.Incarnation;
+  }
+  bool operator!=(const FirstMeshAdmissionSignature &other) const
+  {
+    return !(*this == other);
+  }
+};
+
+struct DemandReclaimState
+{
+  double LastMs{-1e9};
+  int Fruitless{0};
+};
+
+struct UWorld::WorldDiagnosticState
+{
+  std::unordered_map<glm::ivec2, FirstMeshAdmissionSignature,
+                     UWorld::GroundColumnHash>
+      LastFirstMeshAdmissionSignatures;
+  std::unordered_map<glm::ivec2, DemandReclaimState, UWorld::GroundColumnHash>
+      DemandReclaimStates;
+  std::unordered_map<uint64_t, uint64_t> TerrainIncompleteFirstFrames;
+};
+
+UWorld::WorldDiagnosticState &UWorld::GetDiagnosticState() const
+{
+  if (!DiagnosticState)
+  {
+    DiagnosticState = std::make_unique<WorldDiagnosticState>();
+  }
+  return *DiagnosticState;
+}
+
 UWorld::UWorld(std::shared_ptr<UTextureCubeStorage> texture_cube,
                std::shared_ptr<UViewEngine> views)
     : TextureCubeInstance(texture_cube),
@@ -2133,20 +2187,20 @@ int UWorld::RecoverUnlitFocusMeshes(int max_columns,
                 GetRenderDemandStore().Find(*first_visible_missing_mesh.Coord);
             const bool flow_ticket =
                 GetColumnFlowExecutor().HasRepairTicket(key);
-            const std::string signature =
-                std::to_string(visible_admission_outcome) + ":" +
-                std::to_string(first_visible_missing_mesh.Coord->y) + ":" +
-                std::to_string(queued_after) + ":" +
-                std::to_string(async_after) + ":" +
-                std::to_string(queue_info.deferred_visible) + ":" +
-                std::to_string(queue_info.priority) + ":" +
-                std::to_string(queue_info.y_band_defined) + ":" +
-                std::to_string(queue_info.min_world_y) + ":" +
-                std::to_string(queue_info.max_world_y) + ":" +
-                std::to_string(flow_ticket) + ":" +
-                std::to_string(first_visible_missing_mesh_incarnation);
-            static std::unordered_map<glm::ivec2, std::string, IVec2Hash>
-                last_first_mesh_admission_signature;
+            const FirstMeshAdmissionSignature signature{
+                visible_admission_outcome,
+                first_visible_missing_mesh.Coord->y,
+                queued_after,
+                async_after,
+                queue_info.deferred_visible,
+                queue_info.priority,
+                queue_info.y_band_defined,
+                queue_info.min_world_y,
+                queue_info.max_world_y,
+                flow_ticket,
+                first_visible_missing_mesh_incarnation};
+            auto &last_first_mesh_admission_signature =
+                GetDiagnosticState().LastFirstMeshAdmissionSignatures;
             const auto last = last_first_mesh_admission_signature.find(key);
             if (last == last_first_mesh_admission_signature.end() ||
                 last->second != signature)
@@ -3334,22 +3388,16 @@ void UWorld::MaintainChunkRenderDemandStore(double now_ms)
   // turn the reclaim into an orphan-cancel dirty loop (stop dirty churn).
   if (MeshService && !maintenance.reclaim_coords.empty())
   {
-    struct ReclaimState
+    auto &reclaim_state = GetDiagnosticState().DemandReclaimStates;
+    if (reclaim_state.size() > 256)
     {
-      double last_ms{-1e9};
-      int fruitless{0};
-    };
-    static std::unordered_map<glm::ivec2, ReclaimState, GroundColumnHash>
-        s_reclaim_state;
-    if (s_reclaim_state.size() > 256)
-    {
-      s_reclaim_state.clear();
+      reclaim_state.clear();
     }
     for (const glm::ivec3 &coord : maintenance.reclaim_coords)
     {
       const glm::ivec2 col(coord.x, coord.z);
-      ReclaimState &state = s_reclaim_state[col];
-      if (now_ms - state.last_ms < 2000.0)
+      DemandReclaimState &state = reclaim_state[col];
+      if (now_ms - state.LastMs < 2000.0)
       {
         continue;
       }
@@ -3374,12 +3422,12 @@ void UWorld::MaintainChunkRenderDemandStore(double now_ms)
         if (rec->published_geom_rev >= rec->desired_geom_rev &&
             rec->published_light_rev >= rec->desired_light_rev)
         {
-          state.fruitless = 0;
+          state.Fruitless = 0;
         }
       }
-      if (state.fruitless >= 2)
+      if (state.Fruitless >= 2)
       {
-        state.last_ms = now_ms;
+        state.LastMs = now_ms;
         // Break the cycle honestly: the desire target climbed only through
         // queue-operation bumps with no build and no content change. Rebase
         // it to the published truth; the stale-light/halo scans re-raise a
@@ -3387,7 +3435,7 @@ void UWorld::MaintainChunkRenderDemandStore(double now_ms)
         GetRenderDemandStore().RebaseDesiredToPublished(coord);
         continue;
       }
-      state.last_ms = now_ms;
+      state.LastMs = now_ms;
       const bool published_before = [this, &coord]()
       {
         const ChunkRenderDemandRecord *rec = GetRenderDemandStore().Find(coord);
@@ -3408,7 +3456,7 @@ void UWorld::MaintainChunkRenderDemandStore(double now_ms)
       }
       if (!published_before)
       {
-        ++state.fruitless;
+        ++state.Fruitless;
       }
       ++PhysicsTelemetryData.ChunkDemandReclaimDirtyN;
     }
@@ -5256,10 +5304,7 @@ int UWorld::CountUnfinishedVisualNear(glm::ivec3 focus_ground_chunk,
                                   std::abs(b.y - focus_ground_chunk.z));
           return da != db ? da < db : (a.x != b.x ? a.x < b.x : a.y < b.y);
         });
-    static std::unordered_map<const UWorld *,
-                              std::unordered_map<uint64_t, uint64_t>>
-        first_frame_by_world;
-    auto &first_frame = first_frame_by_world[this];
+    auto &first_frame = GetDiagnosticState().TerrainIncompleteFirstFrames;
     std::unordered_set<uint64_t> active_terrain_incomplete;
     active_terrain_incomplete.reserve(terrain_incomplete_columns.size());
     for (const glm::ivec2 col : terrain_incomplete_columns)

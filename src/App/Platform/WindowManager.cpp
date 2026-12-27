@@ -60,6 +60,7 @@
 #include "WorldGen/Core/ProceduralSettings.h"
 #include <algorithm>
 #include <array>
+#include <optional>
 #include <cmath>
 #include <condition_variable>
 #include <cstdlib>
@@ -2148,21 +2149,31 @@ void UWindowManager::Update()
     // the ground after AppRunner selects the break target. Restore only the
     // diagnostic render eye after simulation so the centre ray and the broken
     // boundary block remain coincident. Ordinary runs never enter this branch.
-    if (const char *eye_spec = std::getenv("CUBA_FLIGHT_BREAK_EYE"))
+    if (const auto &eye = []() -> const std::optional<std::array<float, 5>> & {
+          static const std::optional<std::array<float, 5>> cached = []()
+              -> std::optional<std::array<float, 5>>
+          {
+            const char *eye_spec = std::getenv("CUBA_FLIGHT_BREAK_EYE");
+            if (!eye_spec)
+            {
+              return std::nullopt;
+            }
+            std::array<float, 5> values{};
+            std::istringstream eye_stream(eye_spec);
+            if (eye_stream >> values[0] >> values[1] >> values[2] >>
+                values[3] >> values[4])
+            {
+              return values;
+            }
+            return std::nullopt;
+          }();
+          return cached;
+        }())
     {
-      float x = 0.0f;
-      float y = 0.0f;
-      float z = 0.0f;
-      float yaw = 0.0f;
-      float pitch = 0.0f;
-      std::istringstream eye_stream(eye_spec);
-      if ((eye_stream >> x >> y >> z >> yaw >> pitch))
+      if (auto camera = World->GetCurrentUserCamera())
       {
-        if (auto camera = World->GetCurrentUserCamera())
-        {
-          camera->SetPosition(glm::vec3(x, y, z));
-          camera->SetOrientation(yaw, pitch);
-        }
+        camera->SetPosition(glm::vec3((*eye)[0], (*eye)[1], (*eye)[2]));
+        camera->SetOrientation((*eye)[3], (*eye)[4]);
       }
     }
     if (BlockInput)
