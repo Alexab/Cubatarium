@@ -13,6 +13,7 @@
 #include <GLFW/glfw3.h>
 
 #include "App/Core.h"
+#include "App/EngineBootstrap.h"
 #include "Blocks/BlockDefinition.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Items/ItemDefinitionStorage.h"
@@ -91,21 +92,10 @@ int RunValidateLoad()
     return 1;
   }
 
-  auto texture_base_instance = std::make_shared<UTextureBaseStorage>();
-  auto texture_cube_instance =
-      std::make_shared<UTextureCubeStorage>(texture_base_instance);
-  auto block_definitions = std::make_shared<UBlockDefinitionStorage>();
-  auto object_library = std::make_shared<UObjectLibrary>();
-  auto item_definitions = std::make_shared<UItemDefinitionStorage>();
-  auto view_engine = std::make_shared<UViewEngine>();
-  auto world = std::make_shared<UWorld>(texture_cube_instance, view_engine);
-  auto core = std::make_shared<UCore>(
-      texture_base_instance, texture_cube_instance, object_library,
-      item_definitions, world, nullptr, view_engine);
-
-  block_definitions->Load("models/blocks");
-  texture_cube_instance->SetBlockDefinitions(block_definitions);
-  world->SetBlockDefinitionStorage(block_definitions);
+  EngineInstanceGraph graph = UEngineBootstrap::CreateHeadlessCore(true);
+  auto &object_library = graph.ObjectLibrary;
+  auto &world = graph.World;
+  auto &core = graph.Core;
   core->LoadConfig("config.json");
 
   if (!TierABlocksResolved(world->GetBlockRegistry()))
@@ -182,28 +172,17 @@ namespace
 
 struct HeadlessCoreSetup
 {
+  EngineInstanceGraph Graph;
   std::shared_ptr<UCore> Core;
   std::shared_ptr<UWorld> World;
 };
 
 HeadlessCoreSetup MakeHeadlessCore()
 {
-  auto texture_base_instance = std::make_shared<UTextureBaseStorage>();
-  auto texture_cube_instance =
-      std::make_shared<UTextureCubeStorage>(texture_base_instance);
-  auto block_definitions = std::make_shared<UBlockDefinitionStorage>();
-  auto object_library = std::make_shared<UObjectLibrary>();
-  auto item_definitions = std::make_shared<UItemDefinitionStorage>();
-  auto view_engine = std::make_shared<UViewEngine>();
-  auto world = std::make_shared<UWorld>(texture_cube_instance, view_engine);
-  auto core = std::make_shared<UCore>(
-      texture_base_instance, texture_cube_instance, object_library,
-      item_definitions, world, nullptr, view_engine);
-
-  block_definitions->Load("models/blocks");
-  texture_cube_instance->SetBlockDefinitions(block_definitions);
-  world->SetBlockDefinitionStorage(block_definitions);
-  return {core, world};
+  EngineInstanceGraph graph = UEngineBootstrap::CreateHeadlessCore(true);
+  auto core = graph.Core;
+  auto world = graph.World;
+  return {std::move(graph), std::move(core), std::move(world)};
 }
 
 } // namespace

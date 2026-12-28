@@ -1,3 +1,4 @@
+#include "App/EngineBootstrap.h"
 #include "App/Platform/AppRunner.h"
 #include "App/Application.h"
 #include "App/CatalogApplyEntry.h"
@@ -353,56 +354,35 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
   int result = 1;
   try
   {
-    IUPlatformPaths::SetGlobal(
-        std::shared_ptr<IUPlatformPaths>(&paths, [](IUPlatformPaths *) {}));
-
-    auto texture_base_instance = std::make_shared<UTextureBaseStorage>();
-    auto texture_cube_instance =
-        std::make_shared<UTextureCubeStorage>(texture_base_instance);
-    auto block_definitions = std::make_shared<UBlockDefinitionStorage>();
-    auto object_library = std::make_shared<UObjectLibrary>();
-    auto item_definitions = std::make_shared<UItemDefinitionStorage>();
-    auto view_engine = std::make_shared<UViewEngine>();
-    auto world = std::make_shared<UWorld>(texture_cube_instance, view_engine);
-    auto text_renderer = std::make_shared<UTextRenderer>();
-    if (!text_renderer->Initialize(16))
+    EngineBootstrapOptions bootOptions;
+    bootOptions.WindowWidth = flightWidth;
+    bootOptions.WindowHeight = flightHeight;
+    bootOptions.CatalogDomainName = "flight";
+    if (const auto *flag = std::getenv("CUBA_STARTUP_PROGRESS");
+        flag && std::string_view(flag) == "1")
     {
-      std::cerr << "flight-sim: text renderer init failed" << std::endl;
-      return 1;
+      bootOptions.ProgressPolicy = StartupProgressPolicy::DuringStartupOnly;
     }
-    text_renderer->SetWindowSize(flightWidth, flightHeight);
 
-    auto geometry_engine = std::make_shared<UGeometryEngine>(
-        world, texture_base_instance, texture_cube_instance, text_renderer);
-    if (!geometry_engine->InitEngine())
+    EngineInstanceGraph graph;
+    std::string failedStage;
+    if (!UEngineBootstrap::BuildAndStartupInteractive(
+            window, paths, bootOptions, graph, nullptr, &failedStage))
     {
-      std::cerr << "flight-sim: geometry engine init failed" << std::endl;
+      std::cerr << "flight-sim: "
+                << (failedStage == "text_renderer" ? "text renderer"
+                                                   : "geometry engine")
+                << " init failed" << std::endl;
       return 1;
     }
 
-    auto core = std::make_shared<UCore>(
-        texture_base_instance, texture_cube_instance, object_library,
-        item_definitions, world, geometry_engine, view_engine);
-    geometry_engine->SetGameContent(core.get());
-    texture_cube_instance->SetBlockDefinitions(block_definitions);
-    world->SetBlockDefinitionStorage(block_definitions);
-
-    window.SetInstances(core, world, geometry_engine, view_engine);
-    window.SetTextRenderer(text_renderer);
-
-    auto application = std::make_shared<UApplication>(
-        core, world, geometry_engine, view_engine, text_renderer,
-        geometry_engine->GetShaderManager(), block_definitions);
-    window.SetApplication(application);
-
-    const CatalogLauncherRootsView launcherRoots{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window};
-    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog,LauncherResourcesCurrent);
-    std::optional<StartupProgress> progress;
-    if (const auto *flag=std::getenv("CUBA_STARTUP_PROGRESS"); flag && std::string_view(flag)=="1")
-      progress.emplace(window,*text_renderer);
-    application->Startup(paths.ResolveWritable("config.json").string());
-    progress.reset();
-    WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"flight","menu");
+    auto &texture_cube_instance = graph.TextureCube;
+    auto &geometry_engine = graph.GeometryEngine;
+    auto &core = graph.Core;
+    auto &world = graph.World;
+    auto &application = graph.Application;
+    const CatalogLauncherRootsView launcherRoots =
+        graph.MakeCatalogRootsView(&window);
     // Opt-in diagnostics only. A first-frame sample misses lazily loaded models.
     const auto *visualPhases = std::getenv("CUBA_CATALOG_VISUAL_PHASES");
     const auto *domainDir = std::getenv("CUBA_CATALOG_RUNTIME_DOMAIN");

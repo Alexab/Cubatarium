@@ -22,7 +22,7 @@ READERS = {"getenv", "_wgetenv", "_dupenv_s", "_wdupenv_s", "getenv_s", "_wgeten
            "secure_getenv", "SDL_getenv"}
 # Existing wrappers and test-only lookups with a non-literal argument.
 INDIRECT = {
-    ('src/App/Platform/WindowManager.cpp', 'getenv', 'name'): 2,
+    ('src/App/Platform/WindowFlightDiagnostics.cpp', 'getenv', 'name'): 2,
     ('src/Core/Environment.h', 'getenv', 'name'): 1,
     ('src/Core/FrameStageWatchdog.h', 'getenv', 'name'): 1,
     ('src/Core/Memory/WindowsFileObjectObservation.h', 'GetEnvironmentVariableW', 'name'): 1,

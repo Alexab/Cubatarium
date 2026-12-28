@@ -107,6 +107,9 @@ set(SOURCES
     src/Pose/BoneSkeleton/SkeletalAnimationProfiles.cpp
     src/Pose/BoneSkeleton/BoneSkeletonPoseEngine.cpp
     src/App/Core.cpp
+    src/App/AutosaveController.cpp
+    src/App/EngineBootstrap.cpp
+    src/App/FrameLoopCoordinator.cpp
     src/App/RuntimeTuningConfig.cpp
     src/App/WorldLifecycleFacade.cpp
     src/App/ResourcePackBootstrap.cpp
@@ -403,6 +406,7 @@ set(SOURCES
 if(NOT ANDROID)
     list(APPEND SOURCES
         src/App/Diagnostics/FlightCaptureService.cpp
+        src/App/Platform/WindowFlightDiagnostics.cpp
         src/App/FlightSim/FlightSimProbes.cpp
         src/App/FlightSim/FlightSimReport.cpp
         src/App/FlightSim/FlightSimRunner.cpp

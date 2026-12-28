@@ -59,10 +59,6 @@ bool UDesktopPlatformWindow::ShouldClose() const
   return WindowManager.ShouldClose();
 }
 
-void UDesktopPlatformWindow::RequestClose() {}
-
-double UDesktopPlatformWindow::DeltaTime() const { return 0.0; }
-
 void UDesktopPlatformWindow::SetInstances(
     std::shared_ptr<UCore> core, std::shared_ptr<UWorld> world,
     std::shared_ptr<UGeometryEngine> geometries,
@@ -81,11 +77,6 @@ void UDesktopPlatformWindow::SetTextRenderer(
     std::shared_ptr<UTextRenderer> text_renderer)
 {
   WindowManager.SetTextRenderer(text_renderer);
-}
-
-void UDesktopPlatformWindow::SetCharCallback(CharCallbackFn callback)
-{
-  (void)callback;
 }
 
 } // namespace cutum
