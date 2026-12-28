@@ -29,7 +29,6 @@
 #include "Game/WorldGameMode.h"
 #include "Pose/CreaturePosePresenterRegistry.h"
 #include "Render/Camera/Camera.h"
-#include "Render/Primitives/Cube.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/World.h"
 #include "World/Diagnostics/CreatureTickTrace.h"
@@ -262,7 +261,7 @@ UWorldEnvironment::QueryCreatureNeighborsOverlappingVolume(
       continue;
     }
     const CollisionVolume other = entry.second->GetCollisionVolume();
-    if (UCube::CheckAabbCollision(vol.center, vol.halfExtents, other.center,
+    if (AabbOverlap(vol.center, vol.halfExtents, other.center,
                                   other.halfExtents))
     {
       CreatureNeighborView view;
@@ -2053,7 +2052,7 @@ bool UWorldEnvironment::CheckCreatureCollisionVolume(
       continue;
     }
     const CollisionVolume other = entry.second->GetCollisionVolume();
-    if (UCube::CheckAabbCollision(vol.center, vol.halfExtents, other.center,
+    if (AabbOverlap(vol.center, vol.halfExtents, other.center,
                                   other.halfExtents))
     {
       return true;

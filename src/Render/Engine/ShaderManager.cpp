@@ -2,7 +2,7 @@
 #include "Render/Pipeline/RenderTextureUnits.h"
 #include "App/Platform/IUPlatformPaths.h"
 #include "App/Platform/Log.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Lighting/SectionLightBindingTable.h"
 #include <fstream>
 #include <cstdlib>

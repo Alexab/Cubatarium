@@ -2,7 +2,6 @@
 #include "Blocks/BlockRegistry.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureBounds.h"
-#include "Render/Primitives/Cube.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Collision/VoxelDdaTraversal.h"
 #include "World/Core/BlockWorld.h"
@@ -10,6 +9,7 @@
 #include "World/Environment/WorldEnvironment.h"
 #include "World/Interaction/InteractionReach.h"
 #include "World/Math/BlockOverlapRange.h"
+#include "World/Math/CollisionVolume.h"
 #include "World/Math/FluidCellState.h"
 #include "World/Math/GridMath.h"
 #include "World/Physics/PhysicsTelemetry.h"
@@ -37,8 +37,7 @@ bool CheckAabbCollisionWithTouchingTolerance(const glm::vec3 &center,
   // margin so standing on a block does not count as penetrating it.
   const glm::vec3 tolerant_half = glm::max(
       half_extents - glm::vec3(kAabbTouchingTolerance), glm::vec3(0.0f));
-  return UCube::CheckAabbCollision(center, tolerant_half, other_center,
-                                   other_half_extents);
+  return AabbOverlap(center, tolerant_half, other_center, other_half_extents);
 }
 
 int SubchunkBitIndex(glm::ivec3 local)
@@ -855,7 +854,7 @@ bool UWorldCollision::DepenetrateCreatureBodyXZ(glm::vec3 &bodyOrigin,
       continue;
     }
     const CollisionVolume other_vol = other->GetCollisionVolume();
-    if (!UCube::CheckAabbCollision(self.center, self.halfExtents,
+    if (!AabbOverlap(self.center, self.halfExtents,
                                    other_vol.center, other_vol.halfExtents))
     {
       continue;
@@ -1161,7 +1160,7 @@ bool UWorldCollision::CanPlaceClassic(glm::ivec3 place_pos,
     const CollisionVolume vol = CollisionVolumeFromEye(eye, cap);
     const glm::vec3 blockCenter = BlockCenter(place_pos);
     const glm::vec3 blockHalf(0.5f);
-    if (UCube::CheckAabbCollision(vol.center, vol.halfExtents, blockCenter,
+    if (AabbOverlap(vol.center, vol.halfExtents, blockCenter,
                                   blockHalf))
     {
       return false;

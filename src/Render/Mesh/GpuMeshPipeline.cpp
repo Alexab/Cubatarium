@@ -2,15 +2,15 @@
 #include "Render/Mesh/GeometryWorkObservation.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
-#include "Render/Gl/ComputeBufferBindings.h"
+#include "Gpu/ComputeBufferBindings.h"
 #endif
 #include "Render/Mesh/PackedQuad.h"
 #include "Render/Mesh/GpuGreedyFaceExtract.h"
 #include "Render/Mesh/GpuGreedyOpaqueEmit.h"
 #include "Render/Mesh/GpuPackedKickStorage.h"
-#include "Render/Backend/RenderBackendCaps.h"
-#include "Render/Backend/DesktopCompute.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/RenderBackendCaps.h"
+#include "Gpu/DesktopCompute.h"
+#include "Gpu/GlIncludes.h"
 #include "glog/logging.h"
 #include <array>
 #include <chrono>

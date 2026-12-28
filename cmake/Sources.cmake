@@ -223,11 +223,8 @@ set(SOURCES
     src/Render/Engine/CrossGpuBackend.cpp
     src/Render/Backend/RenderBackendFactory.cpp
     src/Render/Backend/RenderBackendSelect.cpp
-    src/Render/Backend/RenderBackendCaps.cpp
-    src/Render/Backend/RenderBackendCapsProbe.cpp
     src/Render/Backend/AndroidGpuPolicy.cpp
     src/Render/Backend/GpuHotPathFallback.cpp
-    src/Render/Gl/ComputeProgram.cpp
     src/Render/Mesh/CpuFrustumCull.cpp
     src/Render/Mesh/GpuFrustumCull.cpp
     src/Render/Mesh/GpuGreedyMesher.cpp
@@ -309,7 +306,7 @@ set(SOURCES
     src/World/Chunks/ChunkLoadScheduler.cpp
     src/World/IO/AsyncChunkIO.cpp
     src/World/IO/ChunkStorageService.cpp
-    src/Render/Mesh/ChunkMeshSnapshot.cpp
+    src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
     src/Render/Mesh/MeshCaptureStore.cpp
     src/Render/Mesh/MeshCaptureWorker.cpp
     src/Render/Mesh/AsyncMeshBuilder.cpp

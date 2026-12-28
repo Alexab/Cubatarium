@@ -3,7 +3,7 @@
 #include "World/Streaming/SeaSeamRemeshPolicy.h"
 #include "World/Mesh/Contracts/MeshNeighborPolicy.h"
 #include <algorithm>
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 
 namespace cutum
 {

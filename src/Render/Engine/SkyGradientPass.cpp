@@ -5,7 +5,7 @@
 #include "Render/Engine/RenderImageStorage.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Engine/UnderwaterFogPass.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/RenderTextureUnits.h"
 
 #include <algorithm>

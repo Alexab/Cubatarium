@@ -1,7 +1,7 @@
 #include "Render/Mesh/GpuFluidColumnScan.h"
-#include "Render/Backend/RenderBackendCaps.h"
-#include "Render/Gl/ComputeBufferBindings.h"
-#include "Render/Gl/ComputeScratchBuffers.h"
+#include "Gpu/RenderBackendCaps.h"
+#include "Gpu/ComputeBufferBindings.h"
+#include "Gpu/ComputeScratchBuffers.h"
 #include <cstring>
 #include <limits>
 #include <vector>

@@ -17,7 +17,7 @@
 #include "Items/ItemSurfaceRenderer.h"
 #include "Items/ItemVisualDefaults.h"
 #include "Render/Engine/ShaderManager.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include "Test/Native/ItemBowTpQa.h"
 #include "Test/Native/ItemConsumeTpQa.h"

@@ -15,7 +15,7 @@
 #include "Creatures/Visual/Gltf/CreatureGltfTypes.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Render/Engine/ShaderManager.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/GlStateMask.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include "Render/Textures/GlTextureOwner.h"

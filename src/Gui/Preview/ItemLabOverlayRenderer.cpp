@@ -2,7 +2,7 @@
 #include "Items/ItemGltfTextureCache.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include <cmath>
 #include <cstddef>

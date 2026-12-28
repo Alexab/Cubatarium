@@ -17,7 +17,7 @@
 #include "Items/ItemGltfTextureCache.h"
 #include "Items/ItemLabAssets.h"
 #include "Items/ItemRenderAsset.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Textures/GlTextureOwner.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include "ThirdParty/stb_image.h"

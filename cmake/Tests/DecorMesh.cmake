@@ -20,14 +20,13 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/World/Lighting/FlatLightingPipeline.cpp
         src/Render/Engine/DistanceFog.cpp
         src/Render/Engine/HorizonFogColor.cpp
-        src/Render/Gl/ComputeProgram.cpp
         src/Render/Mesh/AsyncMeshBuilder.cpp
         src/Render/Mesh/ChunkDirtySet.cpp
         src/Render/Mesh/ChunkMeshCache.cpp
     src/Render/Diagnostics/ChunkMeshDirtyForensicTrace.cpp
         src/World/Streaming/ChunkRenderDemand.cpp
         src/Render/Mesh/ChunkMeshRevisionRegistry.cpp
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
         src/Render/Mesh/MeshCaptureStore.cpp
         src/Render/Mesh/MeshCaptureWorker.cpp
         src/Render/Mesh/FluidSurfaceColumnSlice.cpp
@@ -35,7 +34,6 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/Render/Mesh/GpuGreedyMesher.cpp
         src/Render/Mesh/GpuMeshPipeline.cpp
         src/Render/Mesh/GpuMeshSlotAllocator.cpp
-        src/Render/Backend/RenderBackendCaps.cpp
         src/Test/GpuFluidColumnScanPreferStub.cpp
         src/Render/Mesh/GreedyMesher.cpp
         src/World/Core/FluidColumnSurfaceQuery.cpp
@@ -53,7 +51,7 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/Test/DecorMesh/CatalogMeshOwnersTests.cpp
         src/Test/DecorMesh/DecorMeshIntegrationMain.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog OpenGL::GL GLEW::GLEW)
+    LIBRARIES cubatarium_world_data cubatarium_gpu glm::glm nlohmann_json::nlohmann_json glog::glog OpenGL::GL GLEW::GLEW)
 if(WIN32)
     target_link_libraries(decor_mesh_integration_test dbghelp)
     target_include_directories(decor_mesh_integration_test PRIVATE ${CUBATARIUM_GENERATED_DIR})

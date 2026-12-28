@@ -12,7 +12,7 @@
 #include "Items/ItemGltfTextureCache.h"
 #include "App/Platform/IUPlatformPaths.h"
 #include "Pose/BoneSkeleton/BoneSkeletonPoseEngine.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include "ThirdParty/stb_image_write.h"
 #include <nlohmann/json.hpp>

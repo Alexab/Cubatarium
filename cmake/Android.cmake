@@ -56,6 +56,11 @@ set(WITH_GTEST OFF CACHE BOOL "" FORCE)
 set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(glm json freetype glog)
 
+find_library(android-lib android)
+find_library(log-lib log)
+find_library(egl-lib EGL)
+find_library(glesv3-lib GLESv3)
+
 include(cmake/StaticLibs.cmake)
 
 add_library(cubatarium SHARED
@@ -80,11 +85,6 @@ find_package(game-activity REQUIRED CONFIG)
 # Keep GameActivity JNI entry points when linking the static prefab.
 set(CMAKE_SHARED_LINKER_FLAGS
     "${CMAKE_SHARED_LINKER_FLAGS} -u Java_com_google_androidgamesdk_GameActivity_initializeNativeCode")
-
-find_library(android-lib android)
-find_library(log-lib log)
-find_library(egl-lib EGL)
-find_library(glesv3-lib GLESv3)
 
 target_link_libraries(cubatarium
     ${CUBATARIUM_STATIC_LIBS}

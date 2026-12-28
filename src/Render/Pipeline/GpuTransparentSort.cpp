@@ -1,7 +1,7 @@
 #include "Render/Pipeline/GpuTransparentSort.h"
 #include "Render/Pipeline/GreedyTransparentSort.h"
-#include "Render/Gl/ComputeBufferBindings.h"
-#include "Render/Gl/ComputeScratchBuffers.h"
+#include "Gpu/ComputeBufferBindings.h"
+#include "Gpu/ComputeScratchBuffers.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>

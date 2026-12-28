@@ -40,7 +40,7 @@
 #include "Items/ItemSurfaceRenderer.h"
 #include "App/QA/WindowManagerNativeQa.h"
 #include "World/Lighting/LightPublicationObservation.h"
-#include "Render/Backend/RenderBackendCaps.h"
+#include "Gpu/RenderBackendCaps.h"
 #include "Render/Engine/GeometryEngine.h"
 #include "Render/Diagnostics/WestTransparentContextGuard.h"
 #include "Render/Engine/ViewEngine.h"

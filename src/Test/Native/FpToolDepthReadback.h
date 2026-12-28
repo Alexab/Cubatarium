@@ -2,7 +2,7 @@
 
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <array>
 #include <cstddef>
 #include <cstdio>

@@ -7,7 +7,7 @@
 #include "Items/ItemGltfTextureCache.h"
 #include "Items/ItemRenderAsset.h"
 #include "Render/Camera/Camera.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "World/Core/World.h"
 #include "World/Items/WorldItemSystem.h"
 #include "World/Math/GridMath.h"

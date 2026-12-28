@@ -4,7 +4,7 @@
 #include "Test/RootSourceGlContext.h"
 #include "Test/OrdinaryNewObservation.h"
 #include "Test/MemberCallbackStorageFixture.h"
-#include "Render/Backend/RenderBackendCaps.h"
+#include "Gpu/RenderBackendCaps.h"
 #include "App/Application.h"
 #include <fstream>
 #include <iostream>

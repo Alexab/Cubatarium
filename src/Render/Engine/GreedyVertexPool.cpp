@@ -1,6 +1,6 @@
 #include "Render/Engine/GreedyVertexPool.h"
 #include "Render/Mesh/GeometryWorkObservation.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "glog/logging.h"
 #include <algorithm>
 #include <chrono>

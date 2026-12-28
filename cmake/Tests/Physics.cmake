@@ -3,7 +3,7 @@ set(PHYSICS_BLOCKWORLD_TEST_SOURCES)
 cubatarium_add_test(NAME capture_worker_integration_test
     SOURCES
         ${PHYSICS_BLOCKWORLD_TEST_SOURCES}
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
         src/Render/Mesh/MeshCaptureWorker.cpp
         src/Test/CaptureWorkerIntegrationTest.cpp
     DEFINITIONS CUBATARIUM_CAPTURE_WORKER_FIXTURE=1
@@ -12,7 +12,7 @@ cubatarium_add_test(NAME capture_worker_integration_test
 cubatarium_add_test(NAME capture_incremental_test
     SOURCES
         ${PHYSICS_BLOCKWORLD_TEST_SOURCES}
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
         src/Render/Mesh/MeshCaptureStore.cpp
         src/Test/CaptureIncrementalTest.cpp
     LIBRARIES cubatarium_world_data glm::glm)
@@ -20,7 +20,7 @@ cubatarium_add_test(NAME capture_incremental_test
 cubatarium_add_test(NAME capture_token_validation_test
     SOURCES
         ${PHYSICS_BLOCKWORLD_TEST_SOURCES}
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
         src/Render/Mesh/MeshCaptureStore.cpp
         src/Render/Mesh/MeshCaptureWorker.cpp
         src/Test/CaptureTokenValidationTest.cpp

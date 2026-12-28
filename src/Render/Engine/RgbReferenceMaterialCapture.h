@@ -3,7 +3,7 @@
 #include "App/Platform/Log.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Textures/TextureCube.h"
 #include "World/Core/World.h"
 #include <algorithm>

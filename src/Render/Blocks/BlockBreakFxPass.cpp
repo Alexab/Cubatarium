@@ -3,7 +3,7 @@
 #include "Render/Pipeline/GlVertexBufferScope.h"
 
 #include "Render/Engine/ShaderManager.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include "World/Core/World.h"
 #include "World/Math/GridMath.h"

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Render/Mesh/ChunkMeshSnapshot.h"
+#include "World/Mesh/Contracts/ChunkMeshSnapshot.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Streaming/WorkToken.h"
 #include "Core/Jobs/PipelineAdmission.h"

@@ -3,7 +3,7 @@
 #include "Render/Backend/RenderBackendFactory.h"
 #include "Render/Mesh/IUChunkMesher.h"
 #include "Render/Mesh/GpuMeshPipeline.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <chrono>
 #include <thread>
 

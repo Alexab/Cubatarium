@@ -1,7 +1,7 @@
 cubatarium_add_test(NAME mesh_schedule_retry_test
     SOURCES
         ${PHYSICS_BLOCKWORLD_TEST_SOURCES}
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
         src/Render/Mesh/MeshCaptureWorker.cpp
         src/Test/MeshScheduleRetryTest.cpp
     DEFINITIONS CUBATARIUM_CAPTURE_WORKER_FIXTURE=1

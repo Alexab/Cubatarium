@@ -2,7 +2,7 @@
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/Pipeline/GlVertexBufferScope.h"
 #include "Render/Effects/InfluenceFxSystem.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Engine/ShaderManager.h"
 #include <algorithm>
 #include <iostream>

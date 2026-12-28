@@ -1,5 +1,5 @@
 #include "Render/Primitives/CubeGL.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 
 namespace cutum
 {

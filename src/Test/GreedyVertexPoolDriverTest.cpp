@@ -1,5 +1,5 @@
 #include "Render/Engine/GreedyVertexPool.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Test/Support/HeadlessGlContext.h"
 #include <iostream>
 

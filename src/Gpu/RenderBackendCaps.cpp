@@ -1,5 +1,5 @@
-#include "Render/Backend/RenderBackendCaps.h"
-#include "Render/Backend/ForceCpuBackends.h"
+#include "Gpu/RenderBackendCaps.h"
+#include "Gpu/ForceCpuBackends.h"
 
 namespace cutum
 {

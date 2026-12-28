@@ -37,17 +37,12 @@ FORBIDDEN_REVERSE_PREFIXES = (
 )
 
 # Legacy .h violations; remove as refactor PRs land.
-ALLOWLIST_H: set[tuple[str, str]] = {
-    ("src/World/Core/BlockWorld.h", "Render/Mesh/ChunkMeshSnapshot.h"),
-    ("src/World/Core/BlockWorld.h", "Render/Mesh/MeshCaptureToken.h"),
-    ("src/World/View/WorldViewSettings.h", "Render/Camera/IsoViewPreset.h"),
-}
+ALLOWLIST_H: set[tuple[str, str]] = set()
 
 # Legacy .cpp violations; remove as adapter/facade PRs land.
 # Q10 burn-down: prefer deleting an entry over adding; Render must not include
 # World headers that mutate streaming/lighting state (reverse rule).
 ALLOWLIST_CPP: set[tuple[str, str]] = {
-    ("src/World/Collision/WorldCollision.cpp", "Render/Primitives/Cube.h"),
     ("src/World/Core/MarkRelitInstall.cpp", "Render/Mesh/MeshCaptureWorker.h"),
     ("src/World/Core/World.cpp", "Render/Backend/RenderBackendFactory.h"),
     ("src/World/Core/World.cpp", "Render/Camera/Camera.h"),
@@ -57,7 +52,6 @@ ALLOWLIST_CPP: set[tuple[str, str]] = {
     ("src/World/Diagnostics/MovementDiagnosticsRecorder.cpp", "Render/Camera/Camera.h"),
     ("src/World/Diagnostics/MovementDiagnosticsRecorder.cpp", "Render/Engine/ViewEngine.h"),
     ("src/World/Environment/WorldEnvironment.cpp", "Render/Camera/Camera.h"),
-    ("src/World/Environment/WorldEnvironment.cpp", "Render/Primitives/Cube.h"),
     ("src/World/Interaction/BlockPlacementService.cpp", "Render/Camera/Camera.h"),
     ("src/World/Persistence/WorldPersistence.cpp", "Render/Camera/Camera.h"),
     ("src/World/Streaming/ChunkEmergeCoordinator.cpp", "Render/Camera/Camera.h"),
@@ -65,7 +59,6 @@ ALLOWLIST_CPP: set[tuple[str, str]] = {
     ("src/World/Streaming/ChunkEmergeCoordinator.cpp", "Render/Mesh/MeshCaptureWorker.h"),
     ("src/World/Streaming/ColumnFlowExecutor.cpp", "Render/Camera/Camera.h"),
     ("src/World/Streaming/WorldStreaming.cpp", "Render/Camera/Camera.h"),
-    ("src/World/View/WorldViewSettings.cpp", "Render/Camera/IsoViewPreset.h"),
     ("src/World/Core/WorldViewBinding.cpp", "Render/Camera/Camera.h"),
     ("src/World/Core/WorldViewBinding.cpp", "Render/Engine/ViewEngine.h"),
 }

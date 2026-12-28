@@ -3,7 +3,7 @@
 
 #include "Render/Pipeline/GreedyShaderMode.h"
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <array>
 
 namespace cutum

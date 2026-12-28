@@ -3,7 +3,7 @@
 
 #include "Render/Engine/RenderFogSettings.h"
 #include "Render/Engine/FluidMediumVolume.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "World/Chunks/ChunkManager.h"
 #include <climits>
 #include <cstdint>

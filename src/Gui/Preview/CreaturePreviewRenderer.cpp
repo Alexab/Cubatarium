@@ -44,7 +44,7 @@
 #include "Render/Pipeline/GlStateScope.h"
 #include "Render/Textures/GlTextureOwner.h"
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Core/Jobs/PipelineAdmission.h"
-#include "Render/Gl/ComputeBufferBindings.h"
+#include "Gpu/ComputeBufferBindings.h"
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Render/Mesh/GpuGreedyMesher.h"
 #include "Test/GpuPackedSyncFinishFixture.h"

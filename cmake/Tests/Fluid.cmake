@@ -81,7 +81,7 @@ cubatarium_add_test(NAME fluid_permeable_block_flag_test
 cubatarium_add_test(NAME fluid_gameplay_fixes_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
         src/Render/Mesh/GreedyMesher.cpp
         src/World/Physics/FluidSpreadSystem.cpp
         src/Test/FluidGameplayFixesTest.cpp
@@ -100,7 +100,7 @@ set_tests_properties(leaf_break_cascade_test PROPERTIES LABELS "unit;blocks")
 
 set(WORLDGEN_FLUID_CHUNK_TEST_SOURCES
     ${PHYSICS_MATERIAL_UNIT_SOURCES}
-    src/Render/Mesh/ChunkMeshSnapshot.cpp
+    src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
     src/Render/Mesh/GreedyMesher.cpp
     src/Render/Textures/TextureBase.cpp
     src/ResourcePacks/ResourcePack.cpp

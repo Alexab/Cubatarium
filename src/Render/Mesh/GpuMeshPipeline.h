@@ -1,13 +1,13 @@
 #pragma once
 
 #include "Core/Memory/NameStorageSource.h"
-#include "Render/Mesh/ChunkMeshSnapshot.h"
+#include "World/Mesh/Contracts/ChunkMeshSnapshot.h"
 #include "Render/Mesh/GpuGreedyOpaqueEmit.h"
 #include "Render/Mesh/GpuMeshSlotAllocator.h"
 #include "Render/Mesh/GpuPackedMeshTypes.h"
 #include "Render/Mesh/GpuPackedHostPhase.h"
 #include "Render/Mesh/PackedQuad.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Blocks/BlockRegistry.h"
 #include <array>
 #include <glm/glm.hpp>
