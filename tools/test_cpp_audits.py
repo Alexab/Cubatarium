@@ -58,4 +58,29 @@ class CppAuditTests(unittest.TestCase):
         self.assertIn('"Render/Test.h"',masked)
         self.assertNotIn('Fake',masked)
 
+    def test_dag_and_reverse_rules_reject_new_layer_violations(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            (root/'src/Core').mkdir(parents=True)
+            (root/'src/Gpu').mkdir(parents=True)
+            (root/'src/Render').mkdir(parents=True)
+            (root/'src/WorldGen').mkdir(parents=True)
+            (root/'src/Gui').mkdir(parents=True)
+            (root/'src/Core/Bad.cpp').write_text('#include "App/Platform/Log.h"\n',encoding='utf-8')
+            (root/'src/Gpu/Bad.h').write_text('#include "Render/Camera/Camera.h"\n',encoding='utf-8')
+            (root/'src/Render/Bad.cpp').write_text('#include "World/Core/World.h"\n#include "World/Streaming/NewEdge.h"\n',encoding='utf-8')
+            (root/'src/WorldGen/Bad.cpp').write_text('#include "App/Core.h"\n',encoding='utf-8')
+            (root/'src/Gui/Bad.cpp').write_text('#include "World/Core/World.h"\n// #include "App/Application.h"\n',encoding='utf-8')
+            with patch.object(check_include_rules,'REPO_ROOT',root),patch.object(check_include_rules,'RENDER_SRC',root/'src/Render'):
+                rev=check_include_rules.scan_render_world_reverse()
+                self.assertEqual(len(rev),2)
+                dag=check_include_rules.scan_dag_layer_rules()
+                self.assertEqual({(d['file'],d['include']) for d in dag},{
+                    ('src/Core/Bad.cpp','App/Platform/Log.h'),
+                    ('src/Gpu/Bad.h','Render/Camera/Camera.h'),
+                    ('src/Render/Bad.cpp','World/Core/World.h'),
+                    ('src/WorldGen/Bad.cpp','App/Core.h'),
+                    ('src/Gui/Bad.cpp','World/Core/World.h'),
+                })
+
 if __name__=='__main__':unittest.main()
