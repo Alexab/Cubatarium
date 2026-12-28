@@ -1,4 +1,5 @@
 #include "App/Platform/Log.h"
+#include "Core/Jobs/JobThreadPool.h"
 #include "Core/Memory/RuntimeInlineSource.h"
 
 namespace cutum
@@ -7,7 +8,17 @@ namespace cutum
 namespace
 {
 thread_local const char *gWorkerJobKind = "Main";
-}
+
+struct WorkerJobKindRegistrarInit
+{
+  WorkerJobKindRegistrarInit() noexcept
+  {
+    UJobThreadPool::SetWorkerJobKindRegistrar(&CubatariumSetWorkerJobKind);
+  }
+};
+
+const WorkerJobKindRegistrarInit gWorkerJobKindRegistrarInit;
+} // namespace
 
 void CubatariumSetWorkerJobKind(const char *kind)
 {

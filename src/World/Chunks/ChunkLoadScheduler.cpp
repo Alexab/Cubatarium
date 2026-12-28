@@ -1,4 +1,4 @@
-#include "WorldGen/Core/SettingsTextBudget.h"
+#include "Diagnostics/MemoryAccounting/SettingsTextBudget.h"
 #include "World/Chunks/ChunkLoadScheduler.h"
 #include "World/Chunks/TerrainIngressSource.h"
 #include "World/Chunks/ChunkManager.h"
@@ -11,10 +11,10 @@
 #include "World/Streaming/WorldColumnRequestId.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include <typeinfo>
-#include "WorldGen/Core/CatalogThreadReads.h"
+#include "Diagnostics/MemoryAccounting/CatalogThreadReads.h"
 #include "WorldGen/Core/IUWorldGenPipeline.h"
-#include "WorldGen/Core/PopulationAllocatorObserver.h"
-#include "WorldGen/Core/PopulationScratchBudget.h"
+#include "Diagnostics/MemoryAccounting/PopulationAllocatorObserver.h"
+#include "Diagnostics/MemoryAccounting/PopulationScratchBudget.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>

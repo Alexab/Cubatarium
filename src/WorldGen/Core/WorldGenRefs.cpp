@@ -1,9 +1,9 @@
-#include "WorldGen/Core/CatalogJsonSource.h"
-#include "WorldGen/Core/WorldGenBuildLifetime.h"
+#include "Diagnostics/MemoryAccounting/CatalogJsonSource.h"
+#include "Diagnostics/MemoryAccounting/WorldGenBuildLifetime.h"
 #include "WorldGen/Core/WorldGenRefs.h"
-#include "WorldGen/Core/FeaturesRefsRetainedSource.h"
+#include "Diagnostics/MemoryAccounting/FeaturesRefsRetainedSource.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
-#include "WorldGen/Core/WorldGenPublicationHistory.h"
+#include "Diagnostics/MemoryAccounting/WorldGenPublicationHistory.h"
 #include "WorldGen/Core/WorldGenContentPinTls.h"
 #include <atomic>
 #include <fstream>

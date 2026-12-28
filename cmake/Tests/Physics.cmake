@@ -97,8 +97,8 @@ cubatarium_add_test(NAME physics_profile_parse_test
 cubatarium_add_test(NAME inventory_icon_fingerprint_test
     SOURCES
         src/App/Platform/IUPlatformPaths.cpp
-        src/ThirdParty/stb_image.cpp
-        src/ThirdParty/stb_image_write.cpp
+        src/Core/Memory/StbiImageCodec.cpp
+        src/Core/Memory/StbiPngEncoder.cpp
         src/Gui/Cache/InventoryIconService.cpp
         src/Test/InventoryIconFingerprintTest.cpp
     LIBRARIES OpenGL::GL GLEW::GLEW nlohmann_json::nlohmann_json glm::glm)

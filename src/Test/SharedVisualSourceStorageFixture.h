@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Core/Memory/VisualAssetStorage.h"
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 #include "Core/Memory/VisualCacheKeys.h"
 #include "Creatures/Influence/StatusEffectCatalog.h"
 #include "Creatures/Visual/BoneSkeleton/CreatureBoneSkeletonCache.h"
@@ -10,7 +10,7 @@
 #include "Creatures/Visual/Gltf/CreatureGltfCache.h"
 #include "Items/ItemRenderAsset.h"
 #include "Test/CreatureItemIconStorageFixture.h"
-#include "WorldGen/Core/CatalogJsonSource.h"
+#include "Diagnostics/MemoryAccounting/CatalogJsonSource.h"
 #include <chrono>
 #include <cstring>
 #include <thread>

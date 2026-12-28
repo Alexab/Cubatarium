@@ -1,5 +1,5 @@
 #include "Gui/Preview/ItemLabSceneRenderer.h"
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 #include "Creatures/Core/HumanAppearance.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Creatures/Visual/CreatureAppearance.h"

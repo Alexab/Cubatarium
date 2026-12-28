@@ -1,9 +1,9 @@
-#include "WorldGen/Core/CatalogJsonSource.h"
+#include "Diagnostics/MemoryAccounting/CatalogJsonSource.h"
 #include "ResourcePacks/ResourcePack.h"
 #include "ResourcePacks/ResourceBlockSource.h"
-#include "WorldGen/Core/CatalogCandidateSourceEnvelope.h"
-#include "WorldGen/Core/ResourceBlockAppendSourceEnvelope.h"
-#include "WorldGen/Core/ResourceBlockLoadOperationSource.h"
+#include "Diagnostics/MemoryAccounting/CatalogCandidateSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/ResourceBlockAppendSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/ResourceBlockLoadOperationSource.h"
 #include "ResourcePacks/TextureOverrides.h"
 #include "Render/Textures/TextureBase.h"
 #include <fstream>

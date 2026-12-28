@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/AllocatorOwnerCensus.h"
+#include "Diagnostics/MemoryAccounting/AllocatorOwnerCensus.h"
 
 namespace allocator_census_test {
 inline nlohmann::json Run(){

@@ -1,10 +1,10 @@
 #include "Core/Memory/VisualCacheKeys.h"
 #include "Creatures/Visual/CreatureRigidModelLoader.h"
 #include "Core/Json/JsonVec.h"
-#include "Core/Memory/VisualAssetCensus.h"
-#include "Core/Memory/VisualFilesystemSource.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualFilesystemSource.h"
 #include "Core/Memory/VisualDecodePermit.h"
-#include "Core/Memory/VisualLoaderSource.h"
+#include "Diagnostics/MemoryAccounting/VisualLoaderSource.h"
 
 #include <filesystem>
 #include <iostream>

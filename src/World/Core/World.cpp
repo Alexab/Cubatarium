@@ -53,7 +53,7 @@
 #include "World/Core/FluidColumnSurfaceQuery.h"
 #include "World/Core/RuntimeTuning.h"
 #include "World/Core/World.h"
-#include "WorldGen/Core/RuntimeTextInputSource.h"
+#include "Diagnostics/MemoryAccounting/RuntimeTextInputSource.h"
 #include "World/Core/WorldThreadState.h"
 #include "World/Core/WorldOwnedCallbacks.h"
 #include "World/Core/WorldFluidFacade.h"

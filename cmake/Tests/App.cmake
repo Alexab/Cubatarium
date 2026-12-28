@@ -146,7 +146,7 @@ cubatarium_add_test(NAME content_type_registry_test
         src/World/Objects/ObjectLibrary.cpp
         src/ResourcePacks/ResourcePack.cpp
         src/Render/Textures/TextureBase.cpp
-        src/ThirdParty/stb_image.cpp
+        src/Core/Memory/StbiImageCodec.cpp
         src/Test/ContentTypeRegistryTest.cpp
     DEFINITIONS CUBATARIUM_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
     LIBRARIES cubatarium_world_data cubatarium_test_log_stub)
@@ -160,7 +160,7 @@ cubatarium_add_test(NAME resource_pack_resolver_test
         src/ResourcePacks/ResourcePackResolver.cpp
         src/ResourcePacks/ResourcePack.cpp
         src/Render/Textures/TextureBase.cpp
-        src/ThirdParty/stb_image.cpp
+        src/Core/Memory/StbiImageCodec.cpp
         src/App/LegacyConfigAdapter.cpp
         src/App/Settings/UiSettings.cpp
         src/WorldGen/Core/ProceduralSettings.cpp

@@ -3,10 +3,10 @@
 #include "Game/Physics/ThrowTuningIo.h"
 #include "App/PackRebuildCaller.h"
 #include "App/CatalogRebuildProfile.h"
-#include "WorldGen/Core/CatalogLoaderCalls.h"
+#include "Diagnostics/MemoryAccounting/CatalogLoaderCalls.h"
 #include "App/CatalogApplyEntry.h"
 #include <fstream>
-#include "WorldGen/Core/WorldGenBuildLifetime.h"
+#include "Diagnostics/MemoryAccounting/WorldGenBuildLifetime.h"
 #include "Core/UiPump.h"
 
 #include <algorithm>

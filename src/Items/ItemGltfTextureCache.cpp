@@ -1,10 +1,10 @@
 #include "Items/ItemGltfTextureCache.h"
 
 #include "Core/Memory/StlSourceStorage.h"
-#include "Core/Memory/VisualFilesystemSource.h"
+#include "Diagnostics/MemoryAccounting/VisualFilesystemSource.h"
 #include "Render/Textures/VisualTextureUpload.h"
 #include "Render/Engine/RenderImageStorage.h"
-#include "WorldGen/Core/CatalogJsonSource.h"
+#include "Diagnostics/MemoryAccounting/CatalogJsonSource.h"
 #include <atomic>
 #include <fstream>
 

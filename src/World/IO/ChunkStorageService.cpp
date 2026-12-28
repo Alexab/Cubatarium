@@ -1,7 +1,7 @@
 #include "World/IO/ChunkStorageService.h"
 #include "World/IO/AsyncChunkIO.h"
 #include "Core/Memory/StlSourceStorage.h"
-#include "WorldGen/Core/CatalogFilesystemSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/CatalogFilesystemSourceEnvelope.h"
 #include "Blocks/BlockRegistry.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/TerrainColumnUtil.h"

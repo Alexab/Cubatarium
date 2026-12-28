@@ -1,8 +1,8 @@
 #pragma once
 #include "World/Core/WorldCooperativeOps.h"
 #include "Core/Progress/IUProgressSink.h"
-#include "WorldGen/Core/SourceInputStorageCensus.h"
-#include "WorldGen/Core/CatalogInputFamilySource.h"
+#include "Diagnostics/MemoryAccounting/SourceInputStorageCensus.h"
+#include "Diagnostics/MemoryAccounting/CatalogInputFamilySource.h"
 #include <fstream>
 
 namespace cutum

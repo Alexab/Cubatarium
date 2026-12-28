@@ -2,7 +2,7 @@
 #include "Test/OrdinaryNewObservation.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "ResourcePacks/CatalogFingerprint.h"
-#include "WorldGen/Core/FingerprintSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/FingerprintSourceEnvelope.h"
 #include <cstdio>
 #include <exception>
 #include <fstream>

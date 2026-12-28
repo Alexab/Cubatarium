@@ -18,7 +18,7 @@ cubatarium_add_test(NAME fluid_worldgen_seal_test
         src/WorldGen/Stages/WorldGenStages.cpp
         src/WorldGen/Sampling/AquiferSampler.cpp
         src/WorldGen/Core/WorldGenContext.cpp
-        src/ThirdParty/stb_image.cpp
+        src/Core/Memory/StbiImageCodec.cpp
         src/Test/ChunkLightingTestStubs.cpp
         src/Test/FluidWorldGenSealTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
@@ -28,7 +28,7 @@ cubatarium_add_test(NAME ravine_carver_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
         src/WorldGen/Core/WorldGenContext.cpp
-        src/ThirdParty/stb_image.cpp
+        src/Core/Memory/StbiImageCodec.cpp
         src/WorldGen/Features/RavineCarver.cpp
         src/Test/RavineCarverTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
@@ -42,7 +42,7 @@ cubatarium_add_test(NAME valley_carver_test
         src/WorldGen/Sampling/TerrainClimateMapper.cpp
         src/WorldGen/Features/ValleyCarver.cpp
         src/WorldGen/Features/LakeCarver.cpp
-        src/ThirdParty/stb_image.cpp
+        src/Core/Memory/StbiImageCodec.cpp
         src/Test/ValleyCarverTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
@@ -51,7 +51,7 @@ cubatarium_add_test(NAME mudflow_erosion_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
         src/WorldGen/Core/WorldGenContext.cpp
-        src/ThirdParty/stb_image.cpp
+        src/Core/Memory/StbiImageCodec.cpp
         src/WorldGen/Stages/MudflowErosion.cpp
         src/Test/MudflowErosionTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
@@ -60,7 +60,7 @@ cubatarium_add_test(NAME mudflow_erosion_test
 cubatarium_add_test(NAME density_refine_parity_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
-        src/ThirdParty/stb_image.cpp
+        src/Core/Memory/StbiImageCodec.cpp
         src/WorldGen/Sampling/BiomeSampler.cpp
         src/WorldGen/Sampling/ClimateSampler.cpp
         src/WorldGen/Sampling/TerrainClimateMapper.cpp
@@ -78,7 +78,7 @@ cubatarium_add_test(NAME density_refine_parity_test
 cubatarium_add_test(NAME worldgen_surface_perf_probe
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
-        src/ThirdParty/stb_image.cpp
+        src/Core/Memory/StbiImageCodec.cpp
         src/WorldGen/Sampling/DensityRouter.cpp
         src/WorldGen/Sampling/DensityFieldSampler.cpp
         src/WorldGen/Sampling/ClimateSampler.cpp
@@ -120,7 +120,7 @@ cubatarium_add_test(NAME worldgen_smoothness_test
         src/WorldGen/Sampling/ColumnSample.cpp
         src/WorldGen/Sampling/CoarseHeightCache.cpp
         src/WorldGen/Features/CaveDepthBand.cpp
-        src/ThirdParty/stb_image.cpp
+        src/Core/Memory/StbiImageCodec.cpp
         src/Test/WorldGenSmoothnessTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
@@ -132,7 +132,7 @@ cubatarium_add_test(NAME worldgen_vegetation_placement_test
         src/WorldGen/Stages/WorldGenStages.cpp
         src/WorldGen/Sampling/AquiferSampler.cpp
         src/WorldGen/Core/WorldGenContext.cpp
-        src/ThirdParty/stb_image.cpp
+        src/Core/Memory/StbiImageCodec.cpp
         src/WorldGen/Features/ObjectPlacementConstraints.cpp
         src/App/Platform/Log.cpp
         src/Test/WorldGenVegetationPlacementTest.cpp
@@ -157,7 +157,7 @@ set(WORLDGEN_PIPELINE_TEST_SOURCES
     src/WorldGen/Stages/WorldGenStages.cpp
     src/WorldGen/Sampling/AquiferSampler.cpp
     src/WorldGen/Core/WorldGenContext.cpp
-    src/ThirdParty/stb_image.cpp)
+    src/Core/Memory/StbiImageCodec.cpp)
 
 cubatarium_add_test(NAME worldgen_fluid_vegetation_pipeline_test
     SOURCES
@@ -178,7 +178,7 @@ cubatarium_add_test(NAME chunk_generation_registry_test
     LIBRARIES cubatarium_world_data glm::glm)
 
 cubatarium_add_test(NAME stbi_source_envelope_test
-    SOURCES src/Test/StbiSourceEnvelopeTest.cpp src/ThirdParty/stb_image.cpp src/ThirdParty/stb_image_write.cpp
+    SOURCES src/Test/StbiSourceEnvelopeTest.cpp src/Core/Memory/StbiImageCodec.cpp src/Core/Memory/StbiPngEncoder.cpp
     DEFINITIONS CUBA_STBI_SOURCE_ENVELOPE_TEST
     LIBRARIES nlohmann_json::nlohmann_json)
 
@@ -188,7 +188,7 @@ cubatarium_add_test(NAME catalog_json_source_envelope_test
 
 cubatarium_add_test(NAME worldgen_biome_features_test
     SOURCES
-        src/ThirdParty/stb_image.cpp
+        src/Core/Memory/StbiImageCodec.cpp
         src/Test/WorldGenBiomeFeaturesTest.cpp
     LIBRARIES cubatarium_content glm::glm nlohmann_json::nlohmann_json)
 
@@ -221,7 +221,7 @@ cubatarium_add_test(NAME worldgen_scatter_block_resolve_test
         src/Render/Textures/TextureBase.cpp
         src/Render/Textures/TextureCube.cpp
         src/World/Physics/MaterialReactionRulesRegistry.cpp
-        src/ThirdParty/stb_image.cpp
+        src/Core/Memory/StbiImageCodec.cpp
         src/WorldGen/Core/WorldGenSets.cpp
         src/Test/WorldGenScatterBlockResolveTest.cpp
     LIBRARIES cubatarium_content glm::glm nlohmann_json::nlohmann_json OpenGL::GL GLEW::GLEW glog::glog)

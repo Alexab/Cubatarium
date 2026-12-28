@@ -8,7 +8,7 @@
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/Textures/GlTextureOwner.h"
 #include "ThirdParty/stb_image.h"
-#include "WorldGen/Core/CatalogJsonSource.h"
+#include "Diagnostics/MemoryAccounting/CatalogJsonSource.h"
 #include "World/IO/AtomicWorldFile.h"
 #include <array>
 #include <cstdio>

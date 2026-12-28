@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/CatalogOwnerProfileBinding.h"
+#include "Diagnostics/MemoryAccounting/CatalogOwnerProfileBinding.h"
 #include "Test/CatalogOwnerCompositionControls.h"
 
 namespace catalog_bound_profile_fixture

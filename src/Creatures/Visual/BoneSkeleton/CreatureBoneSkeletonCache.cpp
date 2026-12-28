@@ -1,7 +1,7 @@
 #include "Creatures/Visual/BoneSkeleton/CreatureBoneSkeletonCache.h"
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 #include "Core/Memory/VisualCacheKeys.h"
-#include "Core/Memory/CreaturePoseStorage.h"
+#include "Diagnostics/MemoryAccounting/CreaturePoseStorage.h"
 
 #include "Creatures/Visual/BoneSkeleton/BoneSkeletonCubeMeshBuilder.h"
 #include "Creatures/Visual/BoneSkeleton/CreatureBoneSkeletonLoader.h"

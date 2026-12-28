@@ -1,8 +1,8 @@
 #pragma once
 #include "Test/CooperativeTerrainDirectSourceFixture.h"
 #include "World/Core/CooperativeParallelGenState.h"
-#include "WorldGen/Core/AllocatorOwnerCensus.h"
-#include "WorldGen/Core/PopulationScratchBudget.h"
+#include "Diagnostics/MemoryAccounting/AllocatorOwnerCensus.h"
+#include "Diagnostics/MemoryAccounting/PopulationScratchBudget.h"
 #include <condition_variable>
 #include <cstdio>
 

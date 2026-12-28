@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/SettingsTextBudget.h"
+#include "Diagnostics/MemoryAccounting/SettingsTextBudget.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "World/Chunks/TerrainColumnUtil.h"
 #include "World/Objects/ObjectLibrary.h"

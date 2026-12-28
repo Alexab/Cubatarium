@@ -1,7 +1,7 @@
 #include "Creatures/Visual/Gltf/CreatureGltfLoader.h"
 #include "Creatures/Visual/Gltf/GltfConservativeRenderRadius.h"
 #include "Core/Memory/VisualDecodePermit.h"
-#include "Core/Memory/VisualLoaderSource.h"
+#include "Diagnostics/MemoryAccounting/VisualLoaderSource.h"
 
 #include "Creatures/Visual/CreatureMeshGpuHash.h"
 

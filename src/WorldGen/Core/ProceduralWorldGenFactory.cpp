@@ -3,7 +3,7 @@
 #include "WorldGen/Core/WorldGenPack.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include "WorldGen/Core/ProceduralSettings.h"
-#include "WorldGen/Core/SettingsTextBudget.h"
+#include "Diagnostics/MemoryAccounting/SettingsTextBudget.h"
 #include <iostream>
 #include <memory>
 

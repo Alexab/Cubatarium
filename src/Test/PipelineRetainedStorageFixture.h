@@ -3,7 +3,7 @@
 #include "WorldGen/Core/WorldGeneratorDescriptor.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include "WorldGen/Pipelines/ComposableWorldGenerator.h"
-#include "WorldGen/Core/RuntimeSettingsText.h"
+#include "Diagnostics/MemoryAccounting/RuntimeSettingsText.h"
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <thread>

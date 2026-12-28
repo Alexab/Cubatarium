@@ -3,7 +3,7 @@
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
-#include "WorldGen/Core/MergePublicationEnvelope.h"
+#include "Diagnostics/MemoryAccounting/MergePublicationEnvelope.h"
 #include <nlohmann/json.hpp>
 #include <cmath>
 #include <fstream>

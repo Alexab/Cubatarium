@@ -1,9 +1,9 @@
 #include "Items/ItemRenderAsset.h"
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 #include "Core/Memory/VisualCacheKeys.h"
-#include "Core/Memory/VisualFilesystemSource.h"
+#include "Diagnostics/MemoryAccounting/VisualFilesystemSource.h"
 #include "Core/Memory/VisualDecodePermit.h"
-#include "Core/Memory/VisualLoaderSource.h"
+#include "Diagnostics/MemoryAccounting/VisualLoaderSource.h"
 #include "Items/ItemSceneCursor.h"
 
 #include <algorithm>

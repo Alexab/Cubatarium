@@ -2,7 +2,7 @@
 #define BLOCKREGISTRY_H
 
 #include "Blocks/BlockDefinition.h"
-#include "WorldGen/Core/RuntimeTextInputSource.h"
+#include "Diagnostics/MemoryAccounting/RuntimeTextInputSource.h"
 #include "World/Math/BlockTypes.h"
 #include <memory>
 #include <shared_mutex>

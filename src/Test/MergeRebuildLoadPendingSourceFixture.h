@@ -2,9 +2,9 @@
 #include "Core/UiPump.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "Test/OrdinaryNewObservation.h"
-#include "WorldGen/Core/MergeRebuildOperationSource.h"
-#include "WorldGen/Core/MergePendingBlockSource.h"
-#include "WorldGen/Core/ResourceBlockLoadOperationSource.h"
+#include "Diagnostics/MemoryAccounting/MergeRebuildOperationSource.h"
+#include "Diagnostics/MemoryAccounting/MergePendingBlockSource.h"
+#include "Diagnostics/MemoryAccounting/ResourceBlockLoadOperationSource.h"
 #include <array>
 #include <filesystem>
 #include <fstream>

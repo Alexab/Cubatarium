@@ -5,7 +5,7 @@
 #include "WorldGen/Sampling/AquiferSampler.h"
 #include "WorldGen/Sampling/BiomeDefinitionRegistry.h"
 #include "WorldGen/Sampling/BiomeSampler.h"
-#include "WorldGen/Core/ImmutableCatalogInputSource.h"
+#include "Diagnostics/MemoryAccounting/ImmutableCatalogInputSource.h"
 #include <mutex>
 #include <memory>
 #include <limits>

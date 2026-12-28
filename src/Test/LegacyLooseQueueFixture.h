@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Blocks/BlockDefinitionStorage.h"
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 #include "Items/FpViewmodelRenderer.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Visual/CreatureMeshGpuCache.h"

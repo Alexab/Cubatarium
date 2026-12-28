@@ -1,5 +1,5 @@
 #include "Creatures/Visual/CreatureVisualBoneSkeleton.h"
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 
 #include "App/Platform/IUPlatformPaths.h"
 #include "App/Settings/RenderSettings.h"

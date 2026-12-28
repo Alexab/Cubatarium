@@ -1,7 +1,7 @@
 #pragma once
-#include "WorldGen/Core/CatalogConstructionComposition.h"
+#include "Diagnostics/MemoryAccounting/CatalogConstructionComposition.h"
 #include "Test/StbiAllocationFixture.h"
-#include "WorldGen/Core/CatalogRuntimeDomain.h"
+#include "Diagnostics/MemoryAccounting/CatalogRuntimeDomain.h"
 #include "Test/CatalogOwnerCompositionControls.h"
 #include "Test/CatalogBoundProfileFixture.h"
 

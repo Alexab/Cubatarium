@@ -1,7 +1,7 @@
-#include "WorldGen/Core/WorldGenBuildLifetime.h"
-#include "WorldGen/Core/CatalogJsonSource.h"
-#include "WorldGen/Core/MergePublicationEnvelope.h"
-#include "WorldGen/Core/HeadlessDefinitionSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/WorldGenBuildLifetime.h"
+#include "Diagnostics/MemoryAccounting/CatalogJsonSource.h"
+#include "Diagnostics/MemoryAccounting/MergePublicationEnvelope.h"
+#include "Diagnostics/MemoryAccounting/HeadlessDefinitionSourceEnvelope.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include <cstdlib>
 #include <atomic>

@@ -1,7 +1,7 @@
 #pragma once
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "Core/Memory/StlSourceStorage.h"
-#include "WorldGen/Core/CatalogRuntimeDomain.h"
+#include "Diagnostics/MemoryAccounting/CatalogRuntimeDomain.h"
 #include "Test/OrdinaryNewObservation.h"
 #include <array>
 #include <filesystem>

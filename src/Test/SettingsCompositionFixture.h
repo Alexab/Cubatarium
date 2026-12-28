@@ -1,9 +1,9 @@
 #pragma once
 #include "Test/CatalogBoundProfileFixture.h"
 #include <sstream>
-#include "WorldGen/Core/CatalogConstructionComposition.h"
-#include "WorldGen/Core/WorldGenSetsSourceEnvelope.h"
-#include "WorldGen/Core/SourceInputStorageCensus.h"
+#include "Diagnostics/MemoryAccounting/CatalogConstructionComposition.h"
+#include "Diagnostics/MemoryAccounting/WorldGenSetsSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/SourceInputStorageCensus.h"
 
 namespace settings_composition_fixture
 {

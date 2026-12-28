@@ -1,6 +1,6 @@
 #pragma once
-#include "WorldGen/Core/CatalogInputHistory.h"
-#include "WorldGen/Core/PackPublicationHistory.h"
+#include "Diagnostics/MemoryAccounting/CatalogInputHistory.h"
+#include "Diagnostics/MemoryAccounting/PackPublicationHistory.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include <thread>
 #include <functional>

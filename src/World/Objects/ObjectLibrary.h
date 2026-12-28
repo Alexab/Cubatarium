@@ -3,8 +3,8 @@
 
 #include "ResourcePacks/ResourcePack.h"
 #include "World/Math/BlockTypes.h"
-#include "WorldGen/Core/ImmutableCatalogInputSource.h"
-#include "WorldGen/Core/PrefabRetainedSource.h"
+#include "Diagnostics/MemoryAccounting/ImmutableCatalogInputSource.h"
+#include "Diagnostics/MemoryAccounting/PrefabRetainedSource.h"
 #include <filesystem>
 #include <glm/glm.hpp>
 #include <memory>

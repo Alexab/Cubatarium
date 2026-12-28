@@ -24,6 +24,7 @@ using PngConsumer = bool (*)(void *, const unsigned char *, std::size_t, std::si
 std::size_t RgbaPngInputBytes(int width, int height) noexcept;
 // Includes allocation prefixes and simultaneous old and pending requests.
 std::size_t RgbaPngRequestUpper(int width, int height) noexcept;
+bool IsRgbaPngFlipVerticallyOnWrite() noexcept;
 // The encoded bytes remain owned by this call through the consumer's return.
 bool EncodeRgbaPng(RgbaPngView input, void *context, PngConsumer consume,
                    PngAllocationObserver observer = {});

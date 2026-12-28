@@ -1,8 +1,8 @@
 #pragma once
 #include "Test/PackRegistryInputSourceFixture.h"
 #include "Test/PrefabCompositionFixture.h"
-#include "WorldGen/Core/PrefabPublicationHistory.h"
-#include "WorldGen/Core/LiveCatalogCharge.h"
+#include "Diagnostics/MemoryAccounting/PrefabPublicationHistory.h"
+#include "Diagnostics/MemoryAccounting/LiveCatalogCharge.h"
 namespace cutum::prefab_library_input_source_fixture
 {
 using Json=nlohmann::json;namespace fs=std::filesystem;namespace pf=prefab_composition_fixture;namespace prior=catalog_input_family_source_fixture;

@@ -8,7 +8,7 @@
 #include "Core/Memory/StbiAllocation.h"
 #include "ThirdParty/stb_image.h"
 #include "Test/StbiAllocationFixture.h"
-#include "WorldGen/Core/CatalogJsonSource.h"
+#include "Diagnostics/MemoryAccounting/CatalogJsonSource.h"
 #include <sstream>
 
 #include <chrono>

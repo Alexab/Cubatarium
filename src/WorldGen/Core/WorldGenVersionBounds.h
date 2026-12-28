@@ -1,7 +1,7 @@
 #pragma once
-#include "WorldGen/Core/WorldGenPublicationHistory.h"
-#include "WorldGen/Core/WorldGenBuildLifetime.h"
-#include "WorldGen/Core/CatalogInputFamilySource.h"
+#include "Diagnostics/MemoryAccounting/WorldGenPublicationHistory.h"
+#include "Diagnostics/MemoryAccounting/WorldGenBuildLifetime.h"
+#include "Diagnostics/MemoryAccounting/CatalogInputFamilySource.h"
 #include <algorithm>
 #include <optional>
 

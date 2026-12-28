@@ -5,8 +5,8 @@
 #include "ResourcePacks/PlaceholderTextureCache.h"
 #include "Test/OrdinaryNewObservation.h"
 #include "Core/Memory/StlSourceStorage.h"
-#include "WorldGen/Core/CatalogConstructionComposition.h"
-#include "WorldGen/Core/MergePublicationEnvelope.h"
+#include "Diagnostics/MemoryAccounting/CatalogConstructionComposition.h"
+#include "Diagnostics/MemoryAccounting/MergePublicationEnvelope.h"
 #include <cstdio>
 #include <optional>
 #include <nlohmann/json.hpp>

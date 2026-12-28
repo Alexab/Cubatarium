@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/RuntimeTextInputSource.h"
+#include "Diagnostics/MemoryAccounting/RuntimeTextInputSource.h"
 
 namespace cutum
 {

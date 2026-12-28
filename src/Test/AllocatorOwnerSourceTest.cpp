@@ -2,7 +2,7 @@
 #define NOMINMAX
 #endif
 #include "Test/OrdinaryNewObservation.h"
-#include "Core/Memory/AllocatorOwnerSource.h"
+#include "Diagnostics/MemoryAccounting/AllocatorOwnerSource.h"
 #include <nlohmann/json.hpp>
 #include <fstream>
 #include <iostream>

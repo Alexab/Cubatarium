@@ -12,7 +12,7 @@
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "World/Lighting/PersistedSectionLight.h"
 #include "World/Lighting/SectionLightRestoreQueue.h"
-#include "WorldGen/Core/MergeSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/MergeSourceEnvelope.h"
 #include <fstream>
 #include <limits>
 #include <nlohmann/json.hpp>

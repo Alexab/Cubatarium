@@ -1,8 +1,8 @@
 #pragma once
 #include "Test/CatalogBoundProfileFixture.h"
 #include "Test/OrdinaryNewObservation.h"
-#include "WorldGen/Core/CatalogConstructionComposition.h"
-#include "WorldGen/Core/TextureConstructionComposition.h"
+#include "Diagnostics/MemoryAccounting/CatalogConstructionComposition.h"
+#include "Diagnostics/MemoryAccounting/TextureConstructionComposition.h"
 #include "Test/StbiAllocationFixture.h"
 #include <nlohmann/json.hpp>
 #include <filesystem>

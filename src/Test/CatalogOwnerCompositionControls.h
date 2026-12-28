@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/CatalogOwnerComposition.h"
+#include "Diagnostics/MemoryAccounting/CatalogOwnerComposition.h"
 
 namespace catalog_composition_fixture
 {

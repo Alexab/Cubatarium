@@ -3,9 +3,9 @@
 #include "Core/UiPump.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "Test/OrdinaryNewObservation.h"
-#include "WorldGen/Core/MergePendingBlockSource.h"
-#include "WorldGen/Core/MergeOverrideApplySource.h"
-#include "WorldGen/Core/TextureOverrideSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/MergePendingBlockSource.h"
+#include "Diagnostics/MemoryAccounting/MergeOverrideApplySource.h"
+#include "Diagnostics/MemoryAccounting/TextureOverrideSourceEnvelope.h"
 #include <array>
 #include <filesystem>
 #include <fstream>

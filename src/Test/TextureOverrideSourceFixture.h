@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/TextureOverrideSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/TextureOverrideSourceEnvelope.h"
 #include <sstream>
 static int RunTextureOverrideSourceFixture(const char *reportPath)
 {

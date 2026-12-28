@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/CatalogRootSources.h"
+#include "Diagnostics/MemoryAccounting/CatalogRootSources.h"
 #include "Test/OrdinaryNewObservation.h"
 #include <filesystem>
 #include <fstream>

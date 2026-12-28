@@ -3,8 +3,8 @@
 #include "Test/Native/PreviewStorageWindow.h"
 
 #include "App/Application.h"
-#include "Core/Memory/VisualAssetCensus.h"
-#include "Core/Memory/VisualLoaderSource.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualLoaderSource.h"
 #include "Creatures/Visual/WornEquipmentDrawer.h"
 #include "Gui/Cache/InventoryIconService.h"
 #include "Game/Inventory/InventoryTypes.h"

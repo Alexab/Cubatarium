@@ -12,11 +12,11 @@
 #include "Render/Engine/GeometryEngine.h"
 #include "World/Core/World.h"
 #include "World/Lighting/LightFieldOwnerSource.h"
-#include "WorldGen/Core/CatalogMemberProjection.h"
-#include "WorldGen/Core/CatalogResourceProjection.h"
-#include "WorldGen/Core/CatalogRootSources.h"
-#include "WorldGen/Core/CatalogWorkerSources.h"
-#include "WorldGen/Core/WorldGenPublicationHistory.h"
+#include "Diagnostics/MemoryAccounting/CatalogMemberProjection.h"
+#include "Diagnostics/MemoryAccounting/CatalogResourceProjection.h"
+#include "Diagnostics/MemoryAccounting/CatalogRootSources.h"
+#include "Diagnostics/MemoryAccounting/CatalogWorkerSources.h"
+#include "Diagnostics/MemoryAccounting/WorldGenPublicationHistory.h"
 #include <array>
 
 namespace cutum

@@ -7,7 +7,7 @@
 #include "World/Math/FluidCellState.h"
 #include "World/Physics/FluidKindPresetUtil.h"
 #include "World/Physics/FluidPermeabilityUtil.h"
-#include "WorldGen/Core/RuntimeSettingsText.h"
+#include "Diagnostics/MemoryAccounting/RuntimeSettingsText.h"
 #include <algorithm>
 #include <unordered_set>
 

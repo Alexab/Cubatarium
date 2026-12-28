@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/WorldGenSetsRetainedSource.h"
+#include "Diagnostics/MemoryAccounting/WorldGenSetsRetainedSource.h"
 
 namespace cutum
 {

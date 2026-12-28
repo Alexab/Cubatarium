@@ -1,4 +1,4 @@
-#include "WorldGen/Core/WorldGenBuildLifetime.h"
+#include "Diagnostics/MemoryAccounting/WorldGenBuildLifetime.h"
 #include "Render/Textures/TextureBase.h"
 #include <filesystem>
 #include <iostream>
