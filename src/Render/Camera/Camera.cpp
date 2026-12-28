@@ -8,7 +8,7 @@
 #include "Render/Engine/ViewEngine.h"
 #include "Creatures/Locomotion/CreatureMotor.h"
 #include "World/View/ViewRayMath.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "World/Core/World.h"
 #include "World/Streaming/PhysicsStepPolicy.h"
 #include <algorithm>

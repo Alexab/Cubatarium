@@ -287,4 +287,4 @@ cubatarium_add_test(NAME render_backend_factory_test
     SOURCES
         src/Test/RenderBackendFactoryTest.cpp
         src/Render/Backend/RenderBackendSelect.cpp
-        src/Render/Backend/RenderBackendCaps.cpp)
+        src/Gpu/RenderBackendCaps.cpp)

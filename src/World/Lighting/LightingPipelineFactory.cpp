@@ -1,5 +1,5 @@
 #include "World/Lighting/LightingPipelineFactory.h"
-#include "Core/ForceCpuBackends.h"
+#include "Gpu/ForceCpuBackends.h"
 #include "World/Lighting/FlatLightingPipeline.h"
 #include "World/Lighting/FullLightingPipeline.h"
 #include "World/Lighting/GpuFullLightingPipeline.h"

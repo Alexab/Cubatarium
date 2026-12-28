@@ -7,7 +7,7 @@
 #include "Render/Diagnostics/WestWetProgress.h"
 #include "World/Core/FluidColumnSurfaceQuery.h"
 #include "Render/Camera/Camera.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Render/Mesh/GreedyMeshVertex.h"
 #include "World/Core/World.h"

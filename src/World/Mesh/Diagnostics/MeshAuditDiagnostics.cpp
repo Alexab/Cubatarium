@@ -3,7 +3,7 @@
 #include "App/Core.h"
 #include "Blocks/BlockRegistry.h"
 #include "Render/Camera/Camera.h"
-#include "Render/Mesh/ChunkMeshSnapshot.h"
+#include "World/Mesh/Contracts/ChunkMeshSnapshot.h"
 #include "Render/Mesh/GreedyMesher.h"
 #include "World/Chunks/ChunkLoadScheduler.h"
 #include "World/Chunks/ChunkManager.h"

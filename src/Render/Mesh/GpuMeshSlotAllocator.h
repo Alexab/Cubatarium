@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Mesh/GpuStagingSlotKey.h"
 #include "Render/Mesh/PackedQuad.h"
 #include <cstdint>

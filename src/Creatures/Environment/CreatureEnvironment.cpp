@@ -9,7 +9,6 @@
 #include "Navigation/NavigationTypes.h"
 #include "Navigation/WorldNavigationQueries.h"
 #include "Render/Camera/Camera.h"
-#include "Render/Primitives/Cube.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/World.h"
 #include "World/Math/CollisionVolume.h"
@@ -177,7 +176,7 @@ void SampleHabitatFluidsInVolume(const UWorld &world, const CollisionVolume &vol
           continue;
         }
         const glm::vec3 blockCenter = BlockCenter(blockPos);
-        if (!UCube::CheckAabbCollision(center, half, blockCenter, blockHalf))
+        if (!AabbOverlap(center, half, blockCenter, blockHalf))
         {
           continue;
         }

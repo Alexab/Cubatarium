@@ -1,7 +1,7 @@
 #ifndef OPAQUE_DEPTH_CAPTURE_H
 #define OPAQUE_DEPTH_CAPTURE_H
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/RenderTextureUnits.h"
 
 #include <glm/glm.hpp>

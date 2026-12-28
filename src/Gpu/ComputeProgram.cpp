@@ -1,5 +1,5 @@
-#include "Render/Gl/ComputeProgram.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/ComputeProgram.h"
+#include "Gpu/GlIncludes.h"
 #include "glog/logging.h"
 
 #include <fstream>

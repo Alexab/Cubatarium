@@ -5,7 +5,7 @@
 #include "Core/Memory/AllocationCountingResource.h"
 #include "Core/Memory/NameStorageSource.h"
 #include "Core/Memory/SharedCountingAllocator.h"
-#include "Render/Mesh/ChunkMeshSnapshot.h"
+#include "World/Mesh/Contracts/ChunkMeshSnapshot.h"
 #include "Render/Mesh/CrossInstanceBatch.h"
 #include "Render/Mesh/GreedyMeshBatch.h"
 #include "World/Diagnostics/JobStageTrace.h"

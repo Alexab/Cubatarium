@@ -4,7 +4,7 @@
 #include "Core/Memory/StlSourceStorage.h"
 #include "Core/Memory/StbiAllocation.h"
 #include "Gui/Cache/InventoryIconPng.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/Textures/GlTextureOwner.h"
 #include "ThirdParty/stb_image.h"

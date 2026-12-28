@@ -25,7 +25,7 @@
 #include <optional>
 #include <vector>
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "glog/logging.h"
 
 namespace cutum

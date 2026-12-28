@@ -1,6 +1,6 @@
 #include "Render/Lighting/SectionLightDrawTable.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 
 namespace cutum
 {

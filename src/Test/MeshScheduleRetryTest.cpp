@@ -1,4 +1,4 @@
-#include "Render/Mesh/MeshCaptureToken.h"
+#include "World/Mesh/Contracts/MeshCaptureToken.h"
 #include "Render/Mesh/MeshCaptureWorker.h"
 #include "World/Core/BlockWorld.h"
 

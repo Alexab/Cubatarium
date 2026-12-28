@@ -5,7 +5,7 @@
 #include "App/Platform/InputManager.h"
 #include "App/Platform/FlightCaptureReceipt.h"
 #include "Render/Engine/TextRenderer.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <GLFW/glfw3.h>
 #include <chrono>
 #include <functional>

@@ -1,7 +1,7 @@
 #pragma once
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Widgets/GuiWidget.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include "ThirdParty/stb_image_write.h"
 #include <algorithm>

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <cstddef>

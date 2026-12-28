@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Render/Backend/RenderBackendCaps.h"
+#include "Gpu/RenderBackendCaps.h"
 #include <memory>
 
 namespace cutum

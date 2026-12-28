@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <algorithm>
 #include <array>
 #include <cstdint>

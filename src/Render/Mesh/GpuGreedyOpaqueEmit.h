@@ -1,10 +1,10 @@
 #pragma once
 
 #include "Core/Memory/NameStorageSource.h"
-#include "Render/Mesh/ChunkMeshSnapshot.h"
+#include "World/Mesh/Contracts/ChunkMeshSnapshot.h"
 #include "Render/Mesh/GreedyMeshBatch.h"
 #include "Blocks/BlockRegistry.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <cstdint>
 #include <glm/glm.hpp>
 #include <vector>

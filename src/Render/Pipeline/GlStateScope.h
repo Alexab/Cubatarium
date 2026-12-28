@@ -3,7 +3,7 @@
 
 #include "Render/Pipeline/GlStateMask.h"
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 
 namespace cutum
 {

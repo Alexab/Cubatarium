@@ -48,7 +48,7 @@ cubatarium_add_test(NAME fluid_spread_level_test
 cubatarium_add_test(NAME fluid_mesh_faces_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
         src/Render/Mesh/GreedyMesher.cpp
         src/World/Physics/FluidSpreadSystem.cpp
         src/Test/FluidMeshFacesTest.cpp
@@ -69,7 +69,7 @@ cubatarium_add_test(NAME cave_fog_test
 cubatarium_add_test(NAME seam_absent_neighbor_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
         src/Render/Mesh/GreedyMesher.cpp
         src/World/Physics/FluidSpreadSystem.cpp
         src/Test/SeamAbsentNeighborTest.cpp
@@ -79,7 +79,7 @@ cubatarium_add_test(NAME seam_absent_neighbor_test
 cubatarium_add_test(NAME greedy_cross_plant_ground_face_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
         src/Render/Mesh/GreedyMesher.cpp
         src/World/Physics/FluidSpreadSystem.cpp
         src/Test/GreedyCrossPlantGroundFaceTest.cpp

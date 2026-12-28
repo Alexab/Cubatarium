@@ -1,5 +1,5 @@
 #pragma once
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Textures/TextureCube.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "Core/Memory/StbiAllocation.h"

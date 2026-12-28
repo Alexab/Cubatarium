@@ -1,5 +1,5 @@
 #include "Test/TestSupport.h"
-#include "Render/Mesh/ChunkMeshSnapshot.h"
+#include "World/Mesh/Contracts/ChunkMeshSnapshot.h"
 #include "World/Chunks/ChunkInputStamp.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Lighting/LightUtil.h"

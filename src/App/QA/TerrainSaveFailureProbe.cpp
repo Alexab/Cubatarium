@@ -36,7 +36,7 @@
 #include "Render/Lighting/SectionRenderLightBindings.h"
 #include "Render/Camera/Frustum.h"
 #include "Render/Backend/RenderBackendFactory.h"
-#include "Render/Backend/DesktopCompute.h"
+#include "Gpu/DesktopCompute.h"
 #include "Render/Mesh/GpuGreedyMesher.h"
 #include "Render/Mesh/GpuMeshPipeline.h"
 #include "Core/FrameDeadline.h"

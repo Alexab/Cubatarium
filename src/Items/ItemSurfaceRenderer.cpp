@@ -8,7 +8,7 @@
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Render/Engine/ShaderManager.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <glm/gtc/type_ptr.hpp>
 #include <limits>
 #include <stdexcept>

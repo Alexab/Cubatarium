@@ -1,6 +1,6 @@
-#include "Render/Backend/RenderBackendCaps.h"
-#include "Render/Backend/DesktopCompute.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/RenderBackendCaps.h"
+#include "Gpu/DesktopCompute.h"
+#include "Gpu/GlIncludes.h"
 #include "glog/logging.h"
 
 #include <cctype>

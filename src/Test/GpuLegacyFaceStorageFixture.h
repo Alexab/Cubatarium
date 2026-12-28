@@ -1,10 +1,10 @@
 #pragma once
 
 #include "Blocks/BlockDefinitionStorage.h"
-#include "Render/Backend/RenderBackendCaps.h"
+#include "Gpu/RenderBackendCaps.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
-#include "Render/Gl/ComputeBufferBindings.h"
-#include "Render/Gl/ComputeProgram.h"
+#include "Gpu/ComputeBufferBindings.h"
+#include "Gpu/ComputeProgram.h"
 #include "Render/Mesh/FaceMaskComputeSource.h"
 #include "Render/Mesh/GpuGreedyFaceStorage.h"
 #include "Render/Mesh/GpuGreedyMesher.h"

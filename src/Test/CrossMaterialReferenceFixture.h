@@ -5,7 +5,7 @@
 #include "Blocks/BlockRegistry.h"
 #include "Render/Engine/CrossGpuBackend.h"
 #include "Render/Engine/ShaderManager.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Lighting/SectionRenderLightBindings.h"
 #include "Test/CrossGlesDepthReadback.h"
 #include "World/Core/BlockWorld.h"

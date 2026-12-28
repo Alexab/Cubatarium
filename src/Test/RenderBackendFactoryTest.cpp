@@ -1,6 +1,6 @@
 #include "Test/TestSupport.h"
-#include "Render/Backend/RenderBackendCaps.h"
-#include "Render/Backend/DesktopCompute.h"
+#include "Gpu/RenderBackendCaps.h"
+#include "Gpu/DesktopCompute.h"
 #include "Render/Backend/RenderBackendFactory.h"
 
 #include <cstdlib>

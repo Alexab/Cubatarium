@@ -5,7 +5,7 @@
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 
-#include "Render/Mesh/ChunkMeshSnapshot.h"
+#include "World/Mesh/Contracts/ChunkMeshSnapshot.h"
 #include "World/Mesh/Contracts/CubeFaceVisibility.h"
 #include "World/Mesh/Contracts/MeshNeighborPolicy.h"
 

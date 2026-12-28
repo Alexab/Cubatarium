@@ -1,5 +1,5 @@
 #include "Render/Mesh/GpuMeshSlotAllocator.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "World/Mesh/Contracts/MeshPublishContract.h"
 #include "glog/logging.h"
 

@@ -7,7 +7,7 @@
 #include "Render/Camera/Camera.h"
 #include "Render/Engine/FluidUnderwaterFogLogic.h"
 #include "Render/Engine/HorizonFogColor.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Weather/WeatherExposure.h"
 #include "World/Core/World.h"
 #include "World/Environment/WeatherField.h"

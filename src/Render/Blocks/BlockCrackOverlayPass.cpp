@@ -6,7 +6,7 @@
 #include "App/Platform/IUPlatformPaths.h"
 #include "Blocks/BlockDigRules.h"
 #include "Render/Engine/ShaderManager.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include "ThirdParty/stb_image.h"
 #include "World/Math/GridMath.h"

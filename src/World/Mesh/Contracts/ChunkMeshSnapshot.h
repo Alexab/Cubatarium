@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Render/Mesh/BoundaryOverlay.h"
+#include "World/Mesh/Contracts/BoundaryOverlay.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkInputStamp.h"
 #include "World/Chunks/ChunkManager.h"

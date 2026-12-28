@@ -2,7 +2,7 @@
 
 #include "Render/Engine/FluidSurfaceMap.h"
 #include "Render/Mesh/GpuFluidColumnScan.h"
-#include "Render/Backend/RenderBackendCaps.h"
+#include "Gpu/RenderBackendCaps.h"
 #include <memory>
 
 namespace cutum

@@ -1,7 +1,7 @@
 #ifndef WEATHER_DEPTH_CAPTURE_H
 #define WEATHER_DEPTH_CAPTURE_H
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/RenderTextureUnits.h"
 
 #include <memory>

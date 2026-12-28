@@ -1,4 +1,5 @@
 #include "Render/Primitives/Cube.h"
+#include "World/Math/CollisionVolume.h"
 #include <cmath>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -138,9 +139,7 @@ bool UCube::CheckCollision(const glm::vec3 &position1, float size1,
 bool UCube::CheckAabbCollision(const glm::vec3 &c1, const glm::vec3 &h1,
                                const glm::vec3 &c2, const glm::vec3 &h2)
 {
-  return std::abs(c1.x - c2.x) < h1.x + h2.x &&
-         std::abs(c1.y - c2.y) < h1.y + h2.y &&
-         std::abs(c1.z - c2.z) < h1.z + h2.z;
+  return AabbOverlap(c1, h1, c2, h2);
 }
 
 bool UCube::IsIntersectionCube(

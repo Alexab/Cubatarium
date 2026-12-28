@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Render/Engine/ShaderManager.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <array>
 #include <cstdint>
 #include <cstring>

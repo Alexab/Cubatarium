@@ -1,7 +1,7 @@
 #include "Render/Mesh/MeshCaptureStore.h"
 #include "Core/Jobs/PipelineAdmission.h"
 #include "Core/Memory/StlSourceStorage.h"
-#include "Render/Mesh/BoundaryOverlay.h"
+#include "World/Mesh/Contracts/BoundaryOverlay.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Math/FluidCellState.h"

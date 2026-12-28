@@ -3,7 +3,7 @@
 
 #include "Blocks/BlockCatalogQueries.h"
 #include "Blocks/BlockRegistry.h"
-#include "Render/Mesh/ChunkMeshSnapshot.h"
+#include "World/Mesh/Contracts/ChunkMeshSnapshot.h"
 #include "Render/Mesh/CrossInstanceBatch.h"
 #include "Render/Mesh/MeshLightSampling.h"
 #include "World/Chunks/Chunk.h"

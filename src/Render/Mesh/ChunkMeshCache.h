@@ -5,7 +5,7 @@
 #include "Render/Camera/CullInputKey.h"
 #include "Render/Lighting/SectionRenderLightBinding.h"
 #include "Render/Mesh/AsyncMeshBuilder.h"
-#include "Render/Mesh/BoundaryOverlay.h"
+#include "World/Mesh/Contracts/BoundaryOverlay.h"
 #include "Render/Mesh/ChunkDirtySet.h"
 #include "Render/Mesh/DeferredRemeshRing.h"
 #include "Render/Mesh/MeshReconcileSnapshot.h"
