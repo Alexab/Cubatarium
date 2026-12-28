@@ -51,7 +51,7 @@ GRANDFATHERED_LONG_FUNCTIONS = {
     "src/Render/Mesh/ChunkMeshCache.cpp::UChunkMeshCache::ApplyMeshResult": 1030,
     "src/Commands/WorldCommands.cpp::RegisterWorldCommands": 996,
     "src/World/Streaming/ChunkEmergeCoordinator.cpp::UChunkEmergeCoordinator::InstallSoftDeferCallbacks": 951,
-    "src/World/Mesh/Diagnostics/MeshAuditDiagnostics.cpp::UMeshAuditDiagnostics::Run": 930,
+    "src/Diagnostics/MeshAuditDiagnostics.cpp::UMeshAuditDiagnostics::Run": 873,
     "src/World/Core/World.cpp::UWorld::CountUnfinishedVisualNear": 907,
     "src/Render/Engine/GreedyGpuPublication.cpp::UGreedyGpuBackend::ApplyPublicationDelta": 726,
     "src/World/Core/WorldViewBinding.cpp::UWorld::TickWorldStreamingPhase": 636,
