@@ -251,6 +251,32 @@ if(TARGET CubatariumObjects_world_core)
   if(MSVC)
     target_compile_options(ownership_round_trip_test PRIVATE /bigobj)
   endif()
+
+  cubatarium_add_test(NAME engine_characterization_test
+      SOURCES src/Test/EngineCharacterizationTest.cpp
+      LIBRARIES CubatariumCompileConfig ${CUBATARIUM_STATIC_LIBS}
+      WIN32_LIBRARIES dbghelp)
+  foreach(_source_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
+    if(NOT _source_group STREQUAL "src")
+      target_sources(engine_characterization_test PRIVATE $<TARGET_OBJECTS:CubatariumObjects_${_source_group}>)
+    endif()
+  endforeach()
+  foreach(_char_case IN ITEMS
+      block_input_controller
+      game_session
+      world_operation_runner
+      autosave_controller
+      world_atmosphere
+      world_environment_creatures
+      world_item_system
+      block_interaction_services)
+    add_test(NAME ${_char_case}_test
+        COMMAND $<TARGET_FILE:engine_characterization_test> --case=${_char_case})
+    set_tests_properties(${_char_case}_test PROPERTIES
+        LABELS "unit;characterization"
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+        TIMEOUT 60)
+  endforeach()
 endif()
 
 cubatarium_add_test(NAME generation_column_source_test
