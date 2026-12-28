@@ -3,7 +3,7 @@
 #include "World/Diagnostics/FlightFrameTiming.h"
 #include "World/Physics/FluidEditLightBatch.h"
 #include "World/Physics/WorldBlockPhysicsService.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Core/Environment.h"
 #include "World/Core/World.h"
 #include "World/Math/GridMath.h"

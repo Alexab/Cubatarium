@@ -1,6 +1,6 @@
 #include "Gui/Screens/ItemLabScreen.h"
 
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiRenderer.h"
 #include "Gui/Core/GuiTheme.h"

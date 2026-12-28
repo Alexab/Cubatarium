@@ -1,8 +1,8 @@
 #include "Render/Engine/TextRenderer.h"
 
-#include "App/Platform/GameAssets.h"
-#include "App/Platform/IUPlatformPaths.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/GameAssets.h"
+#include "Core/Platform/IUPlatformPaths.h"
+#include "Core/Platform/Log.h"
 #include "Render/Engine/RenderImageStorage.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/Textures/GlTextureOwner.h"

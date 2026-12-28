@@ -10,7 +10,7 @@
 #include "Creatures/Visual/WornEquipmentDrawer.h"
 #include "App/Core.h"
 #include "App/Application.h"
-#include "App/Platform/WindowsMemoryCheckpoint.h"
+#include "Core/Platform/WindowsMemoryCheckpoint.h"
 #include "Render/Engine/GeometryEngine.h"
 #include "Render/Engine/RenderImageStorageReport.h"
 #include "Render/Engine/TerrainGpuBufferReport.h"

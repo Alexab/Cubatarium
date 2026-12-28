@@ -1,7 +1,7 @@
 #include "Creatures/Visual/CreatureVisualGltf.h"
 #include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Definition/CreatureDefinition.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"

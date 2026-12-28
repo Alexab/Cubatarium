@@ -4,7 +4,7 @@
 #include "Core/FrameDeadline.h"
 #include "World/Streaming/MeshDeliveryBudget.h"
 #include "World/Streaming/CooperativeDirtyPatch.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Jobs/JobThreadBudget.h"
 #include "Core/Jobs/JobThreadPool.h"

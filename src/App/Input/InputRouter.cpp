@@ -24,7 +24,7 @@
 #include "App/Platform/WindowManager.h"
 #include <GLFW/glfw3.h>
 #else
-#include "App/Platform/GlfwKeyCompat.h"
+#include "Core/Platform/GlfwKeyCompat.h"
 #endif
 #include <cctype>
 

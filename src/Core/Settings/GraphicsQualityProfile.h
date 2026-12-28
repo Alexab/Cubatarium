@@ -1,7 +1,7 @@
 #ifndef GRAPHICSQUALITYPROFILE_H
 #define GRAPHICSQUALITYPROFILE_H
 
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include <string>
 
 namespace cutum

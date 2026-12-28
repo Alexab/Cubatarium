@@ -5,7 +5,7 @@
 #include "App/Platform/DesktopPlatformWindow.h"
 #include "App/Platform/FlightCaptureGpuCheckpoint.h"
 #include "App/Platform/FlightCaptureStorageReport.h"
-#include "App/Platform/WindowsMemoryCheckpoint.h"
+#include "Core/Platform/WindowsMemoryCheckpoint.h"
 #include "Creatures/Visual/CreatureBonePaletteGpu.h"
 #include "Creatures/Visual/CreatureMeshGpuCache.h"
 #include "Creatures/Visual/CreatureTextureStorage.h"

@@ -1,4 +1,4 @@
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 
 #include <stdexcept>
 

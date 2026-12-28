@@ -2,7 +2,7 @@
 #define CONTENT_TYPE_REGISTRY_H
 
 #include "Content/ContentType.h"
-#include "Gui/Interfaces/IUContentCatalog.h"
+#include "Content/IUContentCatalog.h"
 #include <unordered_map>
 #include <vector>
 

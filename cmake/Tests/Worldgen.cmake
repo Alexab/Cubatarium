@@ -134,7 +134,7 @@ cubatarium_add_test(NAME worldgen_vegetation_placement_test
         src/WorldGen/Core/WorldGenContext.cpp
         src/Core/Memory/StbiImageCodec.cpp
         src/WorldGen/Features/ObjectPlacementConstraints.cpp
-        src/App/Platform/Log.cpp
+        src/Core/Platform/Log.cpp
         src/Test/WorldGenVegetationPlacementTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog)
@@ -196,7 +196,7 @@ cubatarium_add_test(NAME worldgen_structure_slope_gate_test
     SOURCES
         ${WORLDGEN_PIPELINE_TEST_SOURCES}
         src/WorldGen/Features/ObjectPlacementConstraints.cpp
-        src/App/Platform/Log.cpp
+        src/Core/Platform/Log.cpp
         src/Test/WorldGenStructureSlopeGateTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
@@ -212,7 +212,7 @@ cubatarium_add_test(NAME worldgen_scatter_test
 
 cubatarium_add_test(NAME worldgen_scatter_block_resolve_test
     SOURCES
-        src/App/Platform/Log.cpp
+        src/Core/Platform/Log.cpp
         src/World/Objects/ObjectLibrary.cpp
         src/Blocks/BlockRegistry.cpp
         src/ResourcePacks/BlockMergeRegistry.cpp

@@ -1,6 +1,6 @@
 #include "Test/WestTransparentStateDriverFixture.h"
 #include "App/Platform/DesktopPlatformPaths.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Creatures/Visual/Gltf/CreatureGltfLoader.h"
 #include "Creatures/Visual/CreatureDrawQueue.h"
 #include "Game/Inventory/InventoryTypes.h"

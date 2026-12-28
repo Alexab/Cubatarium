@@ -1,6 +1,6 @@
-#include "Blocks/Input/BlockInputController.h"
+#include "Game/Interaction/BlockInputController.h"
 #include "App/Application.h"
-#include "Blocks/Input/PlayerInteractionRouter.h"
+#include "Game/Interaction/PlayerInteractionRouter.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureInventory.h"
 #include "Game/Inventory/InventoryTypes.h"

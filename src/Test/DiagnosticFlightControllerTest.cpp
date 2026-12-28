@@ -1,5 +1,5 @@
 #include "App/Diagnostics/AutoloadResult.h"
-#include "App/Diagnostics/DiagnosticCameraStep.h"
+#include "Core/Diagnostics/DiagnosticCameraStep.h"
 #include "App/Diagnostics/DiagnosticFlightController.h"
 
 #include <cmath>

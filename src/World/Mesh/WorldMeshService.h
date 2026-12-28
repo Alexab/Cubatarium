@@ -3,7 +3,7 @@
 
 #include "Core/Memory/MemberCallbackStorage.h"
 
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Render/Mesh/CrossInstanceBatch.h"
 #include "Render/Mesh/GreedyMeshBatch.h"

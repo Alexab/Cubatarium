@@ -4,7 +4,7 @@
 #include "Game/Inventory/SlotInteraction.h"
 #include "Gui/Core/GuiScreenBase.h"
 #include "Gui/Core/GuiTypes.h"
-#include "Gui/Interfaces/IUContentCatalog.h"
+#include "Content/IUContentCatalog.h"
 #include "Gui/Interfaces/IUInventoryViewModel.h"
 #include <array>
 #include <memory>

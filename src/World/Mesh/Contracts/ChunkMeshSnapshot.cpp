@@ -1,6 +1,6 @@
 #include "World/Mesh/Contracts/ChunkMeshSnapshot.h"
-#include "App/Platform/Log.h"
-#include "App/Settings/RenderSettings.h"
+#include "Core/Platform/Log.h"
+#include "Core/Settings/RenderSettings.h"
 #include "World/Mesh/Contracts/BoundaryOverlay.h"
 #include "World/Mesh/Contracts/MeshCaptureToken.h"
 #include "World/Chunks/ChunkManager.h"

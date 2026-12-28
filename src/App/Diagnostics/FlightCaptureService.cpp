@@ -1,7 +1,7 @@
 #include "App/Diagnostics/FlightCaptureService.h"
 
 #define GLFW_INCLUDE_NONE
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Core/Memory/NativeThreadStack.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Gpu/TerrainGpuBuffers.h"

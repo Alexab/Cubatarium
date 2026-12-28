@@ -1,5 +1,5 @@
-#include "App/Settings/RenderSettings.h"
-#include "App/Settings/GraphicsQualityProfile.h"
+#include "Core/Settings/RenderSettings.h"
+#include "Core/Settings/GraphicsQualityProfile.h"
 
 namespace cutum
 {

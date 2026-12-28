@@ -1,6 +1,6 @@
 #include "World/Diagnostics/BlockInspectDiagnostics.h"
 
-#include "App/Core.h"
+#include "Core/Platform/GameDataRoot.h"
 #include "Blocks/BlockDefinition.h"
 #include "Blocks/BlockRegistry.h"
 #include "Render/Camera/Camera.h"

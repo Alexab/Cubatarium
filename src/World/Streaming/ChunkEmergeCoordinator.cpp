@@ -6,7 +6,7 @@
 #include "World/Streaming/MeshDeliveryBudget.h"
 #include "World/Mesh/ColumnGpuRecordDomain.h"
 #include "World/Streaming/WorldStreaming.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Core/Environment.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/FrameDeadline.h"

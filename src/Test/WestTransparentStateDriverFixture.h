@@ -1,7 +1,7 @@
 #pragma once
 // Test-only GL instantiation of the exact production R8 headers. No fake query results.
 #include "Render/Diagnostics/WestWetPacketObservation.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include <GLFW/glfw3.h>
 #include <filesystem>
 #include <stdexcept>

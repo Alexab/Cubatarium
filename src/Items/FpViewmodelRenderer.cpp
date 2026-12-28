@@ -2,7 +2,7 @@
 #include "Render/Diagnostics/FpViewmodelMaterialAudit.h"
 #include "Core/Json/JsonVec.h"
 
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Creatures/Definition/CreatureDefinition.h"
 #include "Creatures/Visual/BoneSkeleton/BoneSkeletonHierarchy.h"

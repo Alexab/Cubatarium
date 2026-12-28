@@ -1,6 +1,6 @@
 #pragma once
 
-#include "App/Platform/WindowsGpuMemoryReport.h"
+#include "Core/Platform/WindowsGpuMemoryReport.h"
 #include "Core/Memory/WindowsPlatformResources.h"
 #include "Core/Memory/WindowsSlotStorage.h"
 #include "Core/Memory/WindowsTlsVectorHistory.h"

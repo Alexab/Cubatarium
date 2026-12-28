@@ -1,7 +1,7 @@
 #include "World/Diagnostics/EnterLitDiagnostics.h"
 
-#include "App/Core.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/GameDataRoot.h"
+#include "Core/Platform/Log.h"
 #include "Core/Environment.h"
 #include "Render/Camera/Camera.h"
 #include "World/Chunks/ChunkManager.h"

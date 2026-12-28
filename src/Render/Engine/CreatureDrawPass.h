@@ -1,7 +1,7 @@
 #ifndef CREATUREDRAWPASS_H
 #define CREATUREDRAWPASS_H
 
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Creatures/Diagnostics/CreaturePassTimingProbe.h"
 #include "Creatures/Visual/CreatureDrawContext.h"
 #include "Creatures/Visual/CreatureDrawQueue.h"

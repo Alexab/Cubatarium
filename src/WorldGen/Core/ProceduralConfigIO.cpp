@@ -1,6 +1,4 @@
 #include "WorldGen/Core/ProceduralConfigIO.h"
-#include "App/LegacyConfigAdapter.h"
-#include "App/Settings/UiSettings.h"
 #include "WorldGen/Core/ProceduralSettings.h"
 #include "WorldGen/Core/WorldGeneratorDescriptor.h"
 #include "WorldGen/Core/WorldSeedParser.h"
@@ -327,6 +325,38 @@ void WriteTuning(const WorldGenTuning &tuning, nlohmann::json &out)
   out["use_density_refine_parity"] = tuning.useDensityRefineParity;
 }
 
+ProceduralGenerator ReadLegacyTerrainField(const nlohmann::json &root)
+{
+  if (!root.contains("terrain") || !root["terrain"].is_string())
+  {
+    return ProceduralGenerator::Heightmap;
+  }
+  const std::string terrain = root["terrain"].get<std::string>();
+  if (terrain == "flat")
+  {
+    return ProceduralGenerator::Flat;
+  }
+  return ProceduralGeneratorFromString(terrain);
+}
+
+void WarnIfLegacyTerrainFieldOverridden(const nlohmann::json &root,
+                                        const ProceduralSettings &settings,
+                                        bool hasProcedural)
+{
+  if (!hasProcedural || !root.contains("terrain") ||
+      !root["terrain"].is_string())
+  {
+    return;
+  }
+  const std::string legacy = root["terrain"].get<std::string>();
+  const std::string fromProc = ProceduralGeneratorToString(settings.Generator);
+  if (legacy != fromProc)
+  {
+    std::cerr << "WARN: procedural.Generator (" << fromProc
+              << ") overrides legacy terrain (" << legacy << ")" << std::endl;
+  }
+}
+
 } // namespace
 
 ProceduralSettings ParseProceduralSettings(const nlohmann::json &root)
@@ -596,12 +626,12 @@ ProceduralSettings ParseProceduralSettings(const nlohmann::json &root)
   }
   else if (root.contains("terrain") && root["terrain"].is_string())
   {
-    settings.Generator = ReadLegacyTerrainGenerator(root);
+    settings.Generator = ReadLegacyTerrainField(root);
   }
 
   if (hasProcedural)
   {
-    WarnIfLegacyTerrainOverridden(root, settings, hasProcedural);
+    WarnIfLegacyTerrainFieldOverridden(root, settings, hasProcedural);
   }
 
   ResolveProceduralDefaults(settings);
@@ -713,13 +743,6 @@ void WriteProceduralTemplateConfig(nlohmann::json &root,
     root["world_seed_text"] = settings.SeedText;
     root["world_seed_kind"] = WorldSeedKindToString(settings.SeedKind);
   }
-}
-
-void WriteUiSettings(nlohmann::json &root, const UiSettings &settings)
-{
-  nlohmann::json ui;
-  WriteLegacyUiSettings(ui, settings);
-  root["ui"] = ui;
 }
 
 } // namespace cutum

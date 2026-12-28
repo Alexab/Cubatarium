@@ -1,6 +1,6 @@
 #pragma once
 
-#include "App/Settings/AudioSettings.h"
+#include "Core/Settings/AudioSettings.h"
 #include "Audio/AudioEvent.h"
 
 #include <mutex>

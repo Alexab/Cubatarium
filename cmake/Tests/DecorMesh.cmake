@@ -4,7 +4,7 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/World/Mesh/EditMeshRemeshPolicy.cpp
         src/Test/WorldMeshServiceCameraStub.cpp
         src/Render/Engine/ShaderManager.cpp
-        src/App/Platform/IUPlatformPaths.cpp
+        src/Core/Platform/IUPlatformPaths.cpp
         src/Render/Engine/CrossGpuBackend.cpp
         src/Render/Engine/GreedyGpuBackend.cpp
         src/Render/Engine/GreedyGpuPublication.cpp
@@ -38,7 +38,7 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/Render/Mesh/GreedyMesher.cpp
         src/World/Core/FluidColumnSurfaceQuery.cpp
         src/World/Physics/FluidSpreadSystem.cpp
-        src/App/Platform/Log.cpp
+        src/Core/Platform/Log.cpp
         src/Test/DecorMesh/DecorMeshTestCommon.cpp
         src/Test/DecorMesh/DecorFluidMeshTests.cpp
         src/Test/DecorMesh/MeshCaptureAdmissionTests.cpp

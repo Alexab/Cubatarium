@@ -10,7 +10,7 @@
 #include "Creatures/Visual/Gltf/CreatureGltfCache.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Pose/CreaturePoseParams.h"
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Creatures/Visual/CreatureMeshGpuCache.h"
 #include "Render/Engine/DynamicMeshStorage.h"
 #include "Creatures/Visual/WornEquipmentDrawer.h"

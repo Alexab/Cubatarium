@@ -2,7 +2,7 @@
 #include "App/ApplicationActionLifetime.h"
 #include "World/Core/WorldOwnedCallbacks.h"
 #include "App/Application.h"
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "Core/StallTimer.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Creatures/Visual/CreatureAppearance.h"
@@ -22,8 +22,8 @@
 #include "App/Core.h"
 #include "App/Platform/CursorCapture.h"
 #include "App/Platform/SaveFolderChooser.h"
-#include "App/SaveFailurePolicy.h"
-#include "App/Platform/Log.h"
+#include "World/Persistence/SaveFailurePolicy.h"
+#include "Core/Platform/Log.h"
 #include "Audio/AudioApi.h"
 #include "Render/Weather/WeatherExposure.h"
 #include "WorldGen/Sampling/BiomeSampler.h"
@@ -107,7 +107,7 @@
 #ifndef __ANDROID__
 #include <GLFW/glfw3.h>
 #else
-#include "App/Platform/GlfwKeyCompat.h"
+#include "Core/Platform/GlfwKeyCompat.h"
 #endif
 #include <algorithm>
 #include <cctype>

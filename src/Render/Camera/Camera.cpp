@@ -1,4 +1,4 @@
-#include "App/Diagnostics/DiagnosticCameraStep.h"
+#include "Core/Diagnostics/DiagnosticCameraStep.h"
 #include "Render/Camera/Camera.h"
 #include "Render/Camera/CameraLookSettings.h"
 #include "Render/Camera/WorldCameraSweep.h"
@@ -14,7 +14,7 @@
 #include <algorithm>
 #include <cmath>
 #if defined(__ANDROID__)
-#include "App/Platform/GlfwKeyCompat.h"
+#include "Core/Platform/GlfwKeyCompat.h"
 #else
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>

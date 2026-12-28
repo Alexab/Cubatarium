@@ -2,7 +2,7 @@
 #include "Test/TerrainReadAdmissionSourceFixture.h"
 #include "Diagnostics/MemoryAccounting/CatalogWorkerSources.h"
 #include "Core/Progress/IUProgressSink.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 
 namespace cutum
 {

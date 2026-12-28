@@ -7,7 +7,7 @@
 #include "Game/ModePolicy.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiRenderer.h"
-#include "Gui/Interfaces/IUContentCatalog.h"
+#include "Content/IUContentCatalog.h"
 #include "Gui/Interfaces/IUGuiIconSource.h"
 #include "Gui/Layout/DockedOverlayLayout.h"
 #include "Gui/Layout/GuiLayout.h"

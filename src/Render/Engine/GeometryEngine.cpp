@@ -1,4 +1,4 @@
-#include "App/Diagnostics/DiagnosticCameraStep.h"
+#include "Core/Diagnostics/DiagnosticCameraStep.h"
 #include "Render/Engine/RenderStoredCallbacks.h"
 #include "Core/Memory/RootStorageSource.h"
 #include "Render/Engine/GeometryEngine.h"
@@ -10,8 +10,8 @@
 #include <map>
 #include <tuple>
 #include <fstream>
-#include "App/Platform/Log.h"
-#include "App/Settings/GraphicsQualityProfile.h"
+#include "Core/Platform/Log.h"
+#include "Core/Settings/GraphicsQualityProfile.h"
 #include "Blocks/BlockCatalogQueries.h"
 #include "World/Physics/FluidKindPresetUtil.h"
 #include "Blocks/BlockRegistry.h"

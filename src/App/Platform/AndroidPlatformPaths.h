@@ -1,7 +1,7 @@
 #ifndef ANDROID_PLATFORM_PATHS_H
 #define ANDROID_PLATFORM_PATHS_H
 
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 
 struct AAssetManager;
 

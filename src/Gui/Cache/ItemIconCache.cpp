@@ -1,5 +1,5 @@
 #include "Gui/Cache/ItemIconCache.h"
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "Gui/Cache/ItemIconFingerprint.h"
 #include "Gui/Preview/ItemPreviewRenderer.h"
 #include "Items/ItemRenderAsset.h"

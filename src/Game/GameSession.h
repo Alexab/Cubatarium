@@ -8,7 +8,7 @@
 #include "Game/WorldDifficulty.h"
 #include "Game/WorldGameMode.h"
 #include "Gui/Interfaces/IUCharacterStatsViewModel.h"
-#include "Gui/Interfaces/IUContentCatalog.h"
+#include "Content/IUContentCatalog.h"
 #include "Gui/Interfaces/IUGameCommandContext.h"
 #include "Gui/Interfaces/IUGuiGameActions.h"
 #include "Gui/Interfaces/IUHotbarViewModel.h"

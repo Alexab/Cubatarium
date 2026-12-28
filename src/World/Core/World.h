@@ -5,7 +5,7 @@
 #include <system_error>
 
 #include "Activity/IUWorldPerception.h"
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Blocks/BlockDefinition.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"

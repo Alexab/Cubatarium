@@ -3,7 +3,7 @@
 #include "App/Application.h"
 #include "App/Core.h"
 #include "App/Platform/InputManager.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "App/Settings/AppState.h"
 #include "App/Settings/UiSettings.h"
 #include "Creatures/Player/User.h"

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "World/Core/World.h"
 #include <glm/glm.hpp>
 #include "Render/Engine/SkyCoverageField.h"

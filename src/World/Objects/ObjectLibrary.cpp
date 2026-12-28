@@ -3,7 +3,7 @@
 #include "Diagnostics/MemoryAccounting/PrefabPublicationHistory.h"
 #include "Diagnostics/MemoryAccounting/WorldGenBuildLifetime.h"
 #include "Diagnostics/MemoryAccounting/GenerationQueuedInputSource.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "ResourcePacks/BlockNameUtil.h"
 #include "ResourcePacks/ResourcePack.h"

@@ -3,7 +3,7 @@
 #include "World/Chunks/TerrainIngressSource.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Core/Jobs/JobThreadBudget.h"
 #include "Core/Jobs/PipelineAdmission.h"
 #include "Core/Memory/StlSourceStorage.h"

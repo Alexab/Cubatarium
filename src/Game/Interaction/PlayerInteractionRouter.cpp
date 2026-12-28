@@ -1,4 +1,4 @@
-#include "Blocks/Input/PlayerInteractionRouter.h"
+#include "Game/Interaction/PlayerInteractionRouter.h"
 #include "Creatures/Influence/InfluenceCapability.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Game/WorldGameMode.h"

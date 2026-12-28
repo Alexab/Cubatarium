@@ -1,6 +1,6 @@
 #include "Gui/Screens/SettingsScreen.h"
 #include "App/Settings/AppSettingsSnapshot.h"
-#include "App/Settings/GraphicsQualityProfile.h"
+#include "Core/Settings/GraphicsQualityProfile.h"
 #include "App/Settings/UiSettings.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiRenderer.h"

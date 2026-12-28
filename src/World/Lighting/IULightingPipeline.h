@@ -1,6 +1,6 @@
 #pragma once
 
-#include "App/Settings/GraphicsQualityProfile.h"
+#include "Core/Settings/GraphicsQualityProfile.h"
 #include "World/Lighting/ChunkLighting.h"
 #include <glm/glm.hpp>
 #include <vector>

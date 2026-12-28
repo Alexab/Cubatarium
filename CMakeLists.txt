@@ -254,8 +254,7 @@ if(MSVC AND CMAKE_GENERATOR MATCHES "^Visual Studio")
     foreach(_source IN LISTS SOURCES)
         # Keep the existing paths used by offline diagnostic readers.
         if(_source STREQUAL "src/App/Platform/StreamingSchedulerReinitProbe.cpp" OR
-           _source STREQUAL "src/App/Platform/AsyncIoStorageFixture.cpp" OR
-           _source STREQUAL "src/ResourcePacks/ResourcePackSmoke.cpp")
+           _source STREQUAL "src/App/Platform/AsyncIoStorageFixture.cpp")
             set(_group "app_qa")
         elseif(_source MATCHES "^src/([^/]+/[^/]+)/")
             set(_group "${CMAKE_MATCH_1}")

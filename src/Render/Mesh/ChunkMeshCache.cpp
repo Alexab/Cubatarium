@@ -8,7 +8,7 @@
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Render/Diagnostics/WestWetProgress.h"
 #include "Render/Mesh/GpuFluidColumnScan.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Environment.h"
 #include "Core/FrameDeadline.h"

@@ -1,7 +1,7 @@
 #include "World/Core/World.h"
 #include "World/Math/ChunkRepairEnvelope.h"
 
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Core/Environment.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Diagnostics/JobStageTrace.h"
