@@ -32,11 +32,6 @@
 #include <windows.h>
 #endif
 
-namespace cutum
-{
-void CubatariumLogInfo(const char *, const std::string &) {}
-} // namespace cutum
-
 namespace
 {
 

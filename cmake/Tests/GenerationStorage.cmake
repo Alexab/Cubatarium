@@ -2,7 +2,7 @@ if(CUBATARIUM_MSVC_DESKTOP)
 cubatarium_add_test(NAME pipeline_retained_storage_test
     SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES} src/Test/PipelineRetainedStorageTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
     WIN32_LIBRARIES dbghelp)
 add_test(NAME pipeline_retained_storage_test COMMAND $<TARGET_FILE:pipeline_retained_storage_test>
     ${CMAKE_CURRENT_BINARY_DIR}/pipeline-retained-storage.json)
@@ -13,7 +13,7 @@ cubatarium_add_test(NAME runtime_name_storage_test
         src/ResourcePacks/PlaceholderTextureCache.cpp
         src/Test/RuntimeNameStorageTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
     WIN32_LIBRARIES dbghelp)
 add_test(NAME runtime_name_storage_test COMMAND $<TARGET_FILE:runtime_name_storage_test>
     ${CMAKE_CURRENT_BINARY_DIR}/runtime-name-storage.json)
@@ -46,7 +46,7 @@ if(TARGET CubatariumCompileConfig)
     list(GET _storage_fields 2 _storage_report)
     cubatarium_add_test(NAME ${_storage_target}
       SOURCES src/Test/${_storage_source}.cpp
-      LIBRARIES CubatariumCompileConfig
+      LIBRARIES CubatariumCompileConfig ${CUBATARIUM_STATIC_LIBS}
       WIN32_LIBRARIES dbghelp)
   foreach(_world_source_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
     if(_world_source_group STREQUAL "src")
@@ -61,6 +61,9 @@ if(TARGET CubatariumCompileConfig)
       ${CMAKE_CURRENT_BINARY_DIR}/${_storage_report}.json)
     set_tests_properties(${_storage_target} PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 120)
   endforeach()
+  if(NOT CUBATARIUM_ENABLE_NATIVE_QA)
+    target_sources(async_io_storage_test PRIVATE src/App/Platform/AsyncIoStorageFixture.cpp)
+  endif()
   if(MSVC)
     # The source/ownership fixture instantiates enough test-only templates to
     # exceed the standard COFF section count;engine compile options stay shared.
@@ -74,7 +77,7 @@ if(TARGET CubatariumCompileConfig)
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
   cubatarium_add_test(NAME legacy_fp_item_field_driver_test
     SOURCES src/Test/LegacyFpItemFieldDriverTest.cpp
-    LIBRARIES CubatariumCompileConfig
+    LIBRARIES CubatariumCompileConfig ${CUBATARIUM_STATIC_LIBS}
     WIN32_LIBRARIES dbghelp)
   foreach(_legacy_fp_source_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
     if(_legacy_fp_source_group STREQUAL "src")
@@ -154,7 +157,7 @@ cubatarium_add_test(NAME worldgen_populate_parity_probe
         ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES}
         src/Test/WorldGenPopulateParityProbe.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog)
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog)
 if(WIN32)
   target_link_libraries(worldgen_populate_parity_probe dbghelp)
 endif()
@@ -162,7 +165,7 @@ endif()
 cubatarium_add_test(NAME worldgen_sets_source_envelope_test
     SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES} src/Test/WorldGenSetsSourceEnvelopeTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
     WIN32_LIBRARIES dbghelp)
 
 if(CUBATARIUM_MSVC_DESKTOP)
@@ -178,7 +181,7 @@ if(CUBATARIUM_MSVC_DESKTOP)
   cubatarium_add_test(NAME runtime_inline_source_test
       SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES} src/Test/RuntimeInlineSourceTest.cpp
       DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-      LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog
+      LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
       WIN32_LIBRARIES dbghelp)
   add_test(NAME runtime_inline_source_test COMMAND $<TARGET_FILE:runtime_inline_source_test>
       ${CMAKE_CURRENT_BINARY_DIR}/runtime-inline-source.json)
@@ -189,13 +192,10 @@ cubatarium_add_test(NAME catalog_worker_retirement_test
     SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES}
         src/ResourcePacks/BlockMergeRegistry.cpp
         src/ResourcePacks/PlaceholderTextureCache.cpp
-        src/Core/Jobs/JobThreadPool.cpp
-        src/Core/Jobs/JobThreadBudget.cpp
-        src/Core/Jobs/PipelineAdmission.cpp
         src/World/Chunks/ChunkLoadScheduler.cpp
         src/Test/CatalogWorkerRetirementTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
     WIN32_LIBRARIES dbghelp)
 add_test(NAME catalog_runtime_domain_test
     COMMAND $<TARGET_FILE:catalog_worker_retirement_test> --runtime-domain
@@ -238,7 +238,7 @@ set_tests_properties(catalog_cooperative_owners_test PROPERTIES LABELS "integrat
 if(TARGET CubatariumObjects_world_core)
   cubatarium_add_test(NAME ownership_round_trip_test
       SOURCES src/Test/OwnershipRoundTripTest.cpp
-      LIBRARIES CubatariumCompileConfig
+      LIBRARIES CubatariumCompileConfig ${CUBATARIUM_STATIC_LIBS}
       WIN32_LIBRARIES dbghelp)
   foreach(_source_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
     if(NOT _source_group STREQUAL "src")
@@ -251,12 +251,38 @@ if(TARGET CubatariumObjects_world_core)
   if(MSVC)
     target_compile_options(ownership_round_trip_test PRIVATE /bigobj)
   endif()
+
+  cubatarium_add_test(NAME engine_characterization_test
+      SOURCES src/Test/EngineCharacterizationTest.cpp
+      LIBRARIES CubatariumCompileConfig ${CUBATARIUM_STATIC_LIBS}
+      WIN32_LIBRARIES dbghelp)
+  foreach(_source_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
+    if(NOT _source_group STREQUAL "src")
+      target_sources(engine_characterization_test PRIVATE $<TARGET_OBJECTS:CubatariumObjects_${_source_group}>)
+    endif()
+  endforeach()
+  foreach(_char_case IN ITEMS
+      block_input_controller
+      game_session
+      world_operation_runner
+      autosave_controller
+      world_atmosphere
+      world_environment_creatures
+      world_item_system
+      block_interaction_services)
+    add_test(NAME ${_char_case}_test
+        COMMAND $<TARGET_FILE:engine_characterization_test> --case=${_char_case})
+    set_tests_properties(${_char_case}_test PROPERTIES
+        LABELS "unit;characterization"
+        WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+        TIMEOUT 60)
+  endforeach()
 endif()
 
 cubatarium_add_test(NAME generation_column_source_test
     SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES} src/Test/GenerationColumnSourceTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
     WIN32_LIBRARIES dbghelp)
 
 # Both programs accept a report path. Keep their fixtures and receipts out
@@ -275,7 +301,7 @@ cubatarium_add_test(NAME worldgen_vegetation_placement_integration_test
         ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES}
         src/Test/WorldGenVegetationPlacementIntegrationTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog)
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog)
 if(WIN32)
   target_link_libraries(worldgen_vegetation_placement_integration_test dbghelp)
 endif()

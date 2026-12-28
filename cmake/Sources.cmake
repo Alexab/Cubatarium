@@ -1,18 +1,8 @@
 set(SOURCES
     src/ThirdParty/stb_image.cpp
     src/ThirdParty/stb_image_write.cpp
-    src/ThirdParty/miniaudio.cpp
     src/main.cpp
-    src/Audio/AudioApi.cpp
-    src/Audio/AudioDirector.cpp
-    src/Audio/AudioEngine.cpp
-    src/Audio/AudioEventQueue.cpp
-    src/Audio/MaterialSoundMap.cpp
-    src/Audio/MusicManifest.cpp
-    src/Audio/SoundBank.cpp
-    src/Audio/SoundManifest.cpp
     src/App/Utils.cpp
-    src/App/Settings/AudioSettings.cpp
     src/App/CreateWorldCli.cpp
     src/Render/Camera/Camera.cpp
     src/Render/Camera/CameraLens.cpp
@@ -20,7 +10,6 @@ set(SOURCES
     src/Render/Camera/Control/IsoGameplayViewController.cpp
     src/Render/Camera/Control/GameplayViewControllerSelect.cpp
     src/Creatures/Core/CreatureBounds.cpp
-    src/Creatures/Core/CreatureCatalogTypes.cpp
     src/Creatures/Locomotion/CreatureLocomotionController.cpp
     src/Creatures/Locomotion/CreatureMotor.cpp
     src/Creatures/Locomotion/CreatureLocomotionFacts.cpp
@@ -28,8 +17,6 @@ set(SOURCES
     src/Creatures/Core/UCreatureFactory.cpp
     src/Creatures/Spawning/UCreatureSpawnPlanner.cpp
     src/Creatures/Core/CreatureInventory.cpp
-    src/Creatures/Stats/CreatureStatsDefaults.cpp
-    src/Creatures/Stats/CreatureStatsJson.cpp
     src/Creatures/Stats/CreatureExposureSystem.cpp
     src/Creatures/Bonds/CreatureBonds.cpp
     src/Creatures/Ecology/CreatureEcology.cpp
@@ -37,9 +24,7 @@ set(SOURCES
     src/Creatures/Ecology/PlantFood.cpp
     src/Creatures/Stats/CreatureVitalsSystem.cpp
     src/Creatures/Combat/CreatureCombat.cpp
-    src/Items/ItemDefinitionStorage.cpp
     src/Items/ItemUseRegistry.cpp
-    src/Items/ToolCapabilities.cpp
     src/Items/FpViewmodelRenderer.cpp
     src/Items/ItemGltfTextureCache.cpp
     src/Items/ItemRenderAsset.cpp
@@ -49,7 +34,6 @@ set(SOURCES
     src/Game/Survival/SurvivalSystems.cpp
     src/World/Items/WorldItemSystem.cpp
     src/Items/ItemToolInfluenceProvider.cpp
-    src/Items/ItemVisualPresetLibrary.cpp
     src/Creatures/Influence/InfluenceHitMath.cpp
     src/Creatures/Influence/BareHandToolInfluenceProvider.cpp
     src/Creatures/Influence/InfluenceEvent.cpp
@@ -88,9 +72,7 @@ set(SOURCES
     src/Creatures/Core/WorldCreatures.cpp
     src/Creatures/Environment/CreatureEnvironment.cpp
     src/Creatures/Environment/CreatureTraverseQueries.cpp
-    src/Creatures/Definition/CreatureDefinitionStorage.cpp
     src/Creatures/Visual/CreatureTextureStorage.cpp
-    src/Creatures/Definition/SkinDefinitionStorage.cpp
     src/Creatures/Visual/CreatureAppearance.cpp
     src/Creatures/Visual/CreatureTextureResolver.cpp
     src/Creatures/Visual/CreatureRootTransform.cpp
@@ -149,7 +131,6 @@ set(SOURCES
     src/World/Adapters/WorldRenderReadAdapter.cpp
     src/World/Core/WorldViewBinding.cpp
     src/World/Diagnostics/CreatureTickTrace.cpp
-    src/World/Core/RuntimeTuning.cpp
     src/World/Core/WorldFluidFacade.cpp
     src/World/Core/FluidColumnSurfaceQuery.cpp
     src/World/Collision/WorldCollision.cpp
@@ -163,7 +144,6 @@ set(SOURCES
     src/World/Environment/WeatherBiomeUtil.cpp
     src/World/Environment/WeatherAutoController.cpp
     src/World/Environment/WeatherField.cpp
-    src/World/Lighting/LightUtil.cpp
     src/World/Lighting/ChunkLighting.cpp
     src/World/Lighting/ChunkRelightSnapshot.cpp
     src/World/Lighting/AsyncRelightBuilder.cpp
@@ -189,17 +169,11 @@ set(SOURCES
     src/World/Physics/ChunkRebuildQueue.cpp
     src/World/Physics/IUChunkDirtyService.cpp
     src/World/Physics/BlockUpdateQueue.cpp
-    src/World/Physics/FluidUpdateSet.cpp
     src/World/Physics/FallingBlockRules.cpp
     src/World/Physics/FallingBlockRulesRegistry.cpp
     src/World/Physics/FallingBlocksSystem.cpp
     src/World/Physics/FluidSpreadSystem.cpp
-    src/World/Physics/FluidFloodService.cpp
-    src/World/Physics/FluidFillPolicy.cpp
-    src/World/Physics/FluidTransformSim.cpp
-    src/World/Physics/FluidBlockResolver.cpp
     src/World/Physics/FluidReflowScan.cpp
-    src/World/Math/FluidCellState.cpp
     src/World/Physics/PrimitivePhysicsProfile.cpp
     src/World/Physics/StandardPhysicsProfile.cpp
     src/World/Physics/AdvancedPhysicsProfile.cpp
@@ -207,14 +181,14 @@ set(SOURCES
     src/World/Physics/CollisionReadiness.cpp
     src/World/Physics/PhysicsChunkDistance.cpp
     src/World/Physics/PhysicsQueuePurge.cpp
-    src/World/Physics/LiquidDebugTrace.cpp
     src/World/Physics/ChunkPhysicsSeed.cpp
     src/World/Physics/MaterialReactionRules.cpp
     src/World/Physics/MaterialReactionRulesRegistry.cpp
     src/World/Physics/Replay/ReplayWorldFixture.cpp
     src/World/Diagnostics/MovementDiagnosticsRecorder.cpp
-    src/World/Diagnostics/FramePerfMonitor.cpp
-    src/World/Diagnostics/JobStageTrace.cpp
+    src/App/Diagnostics/FrameMetricsCollector.cpp
+    src/App/Diagnostics/PerfJsonlWriter.cpp
+    src/App/Diagnostics/JobTraceShutdownDumper.cpp
     src/World/Streaming/ChunkRenderDemand.cpp
     src/World/Diagnostics/EnterLitDiagnostics.cpp
     src/World/Diagnostics/BlockInspectDiagnostics.cpp
@@ -226,6 +200,12 @@ set(SOURCES
     src/App/Platform/WindowManager.cpp
     src/App/Platform/SampleProfiler.cpp
     src/Render/Engine/GeometryEngine.cpp
+    src/Render/Diagnostics/ChunkMeshDirtyForensicTrace.cpp
+    src/Render/Diagnostics/CreatureDrawAudit.cpp
+    src/Render/Diagnostics/FpViewmodelMaterialAudit.cpp
+    src/Render/Diagnostics/GeometryDrawWitnessProbes.cpp
+    src/Render/Diagnostics/GeometryPixelProbes.cpp
+    src/Render/Diagnostics/GeometryTransparentAndFrustumProbes.cpp
     src/Render/Engine/FluidSurfaceMap.cpp
     src/Render/Engine/UnderwaterFogPass.cpp
     src/Render/Engine/SkyGradientPass.cpp
@@ -277,37 +257,21 @@ set(SOURCES
     src/Render/Blocks/BlockCrackOverlayPass.cpp
     src/Render/Blocks/BlockBreakParticleSystem.cpp
     src/Render/Blocks/BlockBreakFxPass.cpp
-    src/World/Math/GridMath.cpp
     src/Blocks/BlockRegistry.cpp
-    src/Blocks/BlockDefinition.cpp
-    src/Blocks/BlockDefinitionStorage.cpp
     src/ResourcePacks/ResourcePack.cpp
     src/ResourcePacks/ResourcePackResolver.cpp
     src/ResourcePacks/BlockMergeRegistry.cpp
-    src/ResourcePacks/BlockNameUtil.cpp
-    src/ResourcePacks/TextureOverrides.cpp
-    src/ResourcePacks/ResourcePackSmoke.cpp
     src/ResourcePacks/PlaceholderTextureCache.cpp
     src/ResourcePacks/CreaturePackMerge.cpp
     src/Render/Engine/AnimationClock.cpp
-    src/World/Core/BlockWorld.cpp
-    src/World/Core/BlockCountTracker.cpp
-    src/WorldGen/Core/Noise.cpp
     src/WorldGen/Core/ProceduralSettings.cpp
     src/WorldGen/Core/ProceduralConfigIO.cpp
     src/WorldGen/Core/WorldSeedParser.cpp
     src/WorldGen/Core/WorldGeneratorRegistry.cpp
     src/WorldGen/Core/WorldGenSets.cpp
     src/WorldGen/Core/WorldGenContentReload.cpp
-    src/World/Objects/ObjectUtil.cpp
     src/WorldGen/Core/WorldGenContext.cpp
-    src/WorldGen/Core/WorldGenStageMask.cpp
-    src/WorldGen/Core/WorldGenBlockResolver.cpp
     src/WorldGen/Core/BlockWorldColumnWriter.cpp
-    src/WorldGen/Core/WorldGenRefs.cpp
-    src/WorldGen/Core/WorldGenPack.cpp
-    src/WorldGen/Core/WorldGenContentPin.cpp
-    src/WorldGen/Core/WorldGenContentPinTls.cpp
     src/WorldGen/Core/IUWorldGenPipeline.cpp
     src/WorldGen/Stages/WorldGenStages.cpp
     src/WorldGen/Stages/MudflowErosion.cpp
@@ -322,7 +286,6 @@ set(SOURCES
     src/WorldGen/Pipelines/WorldGenStageRunner.cpp
     src/WorldGen/Pipelines/ColumnGenerationService.cpp
     src/WorldGen/Sampling/BiomeSampler.cpp
-    src/WorldGen/Sampling/BiomeRegistry.cpp
     src/WorldGen/Sampling/ColumnSample.cpp
     src/WorldGen/Sampling/CoarseHeightCache.cpp
     src/WorldGen/Features/CaveCarver.cpp
@@ -331,7 +294,6 @@ set(SOURCES
     src/WorldGen/Features/ValleyCarver.cpp
     src/WorldGen/Features/LakeCarver.cpp
     src/WorldGen/Features/OreVeinPlacer.cpp
-    src/WorldGen/Features/ObjectFeatureConfig.cpp
     src/WorldGen/Features/ObjectPlacementConstraints.cpp
     src/WorldGen/Features/ObjectFeaturePlacer.cpp
     src/WorldGen/Features/BuiltinWorldGenFeatures.cpp
@@ -339,37 +301,20 @@ set(SOURCES
     src/WorldGen/Core/ProceduralWorldGenFactory.cpp
     src/World/Raycast/BlockRaycast.cpp
     src/World/Raycast/OpaqueVoxelRayTrace.cpp
-    src/World/Chunks/Chunk.cpp
-    src/World/Chunks/ChunkManager.cpp
     src/Render/Mesh/ChunkDirtySet.cpp
     src/Render/Mesh/ChunkMeshCache.cpp
     src/Render/Mesh/ChunkMeshRevisionRegistry.cpp
     src/Render/Mesh/FluidSurfaceColumnSlice.cpp
     src/World/Chunks/ChunkStreamer.cpp
-    src/World/Chunks/TerrainColumnUtil.cpp
-    src/World/Chunks/ChunkBuffer.cpp
-    src/World/Chunks/ChunkGenerationToken.cpp
     src/World/Chunks/ChunkLoadScheduler.cpp
-    src/World/Chunks/ChunkLoadPriority.cpp
-    src/World/Chunks/StreamingAltitudePolicy.cpp
-    src/World/Core/IUBlockWriter.cpp
     src/World/IO/AsyncChunkIO.cpp
-    src/World/IO/ChunkStorageTypes.cpp
-    src/World/IO/JsonChunkSerializer.cpp
-    src/World/IO/BinaryChunkSerializer.cpp
     src/World/IO/ChunkStorageService.cpp
-    src/Core/Jobs/JobThreadPool.cpp
-    src/Core/Jobs/JobThreadBudget.cpp
-    src/Core/Jobs/PipelineAdmission.cpp
-    src/Core/Progress/LatestProgressSink.cpp
     src/Render/Mesh/ChunkMeshSnapshot.cpp
     src/Render/Mesh/MeshCaptureStore.cpp
     src/Render/Mesh/MeshCaptureWorker.cpp
     src/Render/Mesh/AsyncMeshBuilder.cpp
     src/Render/Mesh/GreedyMesher.cpp
     src/App/Platform/InputManager.cpp
-    src/Creatures/Locomotion/LocomotionTypes.cpp
-    src/Creatures/Locomotion/LocomotionStateDerive.cpp
     src/Render/Engine/ShaderManager.cpp
     src/Render/Engine/TextRenderer.cpp
     src/App/Application.cpp
@@ -379,13 +324,8 @@ set(SOURCES
     src/App/Platform/CursorCapture.cpp
     src/Game/GameSession.cpp
     src/Game/CreatureVisualQaSpawner.cpp
-    src/Game/Economy/ResourceEconomy.cpp
-    src/Game/Crafting/RecipeRegistry.cpp
     src/Content/ContentTypeRegistry.cpp
-    src/Commands/CommandRegistry.cpp
     src/Commands/WorldCommands.cpp
-    src/Console/ConsoleCommandHistory.cpp
-    src/Console/ConsoleInputSanitize.cpp
     src/Gui/Core/GuiTheme.cpp
     src/Gui/Core/GuiScale.cpp
     src/Gui/Core/GuiMetrics.cpp
@@ -451,9 +391,7 @@ set(SOURCES
     src/Gui/Screens/WorldGenPaletteScreen.cpp
     src/Gui/Screens/WorldProgressScreen.cpp
     src/App/Platform/AppRunner.cpp
-    src/App/QA/CatalogRuntimeDomainProbe.cpp
-    src/App/Platform/StreamingSchedulerReinitProbe.cpp
-    src/App/Platform/AsyncIoStorageFixture.cpp
+    src/App/Platform/LauncherCatalogHooks.cpp
     src/App/ApplicationOperationStorage.cpp
     src/App/StoredApplicationActions.cpp
     src/App/Diagnostics/DiagnosticFlightController.cpp
@@ -462,218 +400,48 @@ set(SOURCES
     src/App/Platform/DesktopPlatformWindow.cpp
     src/App/Platform/IUPlatformPaths.cpp
     src/App/Platform/Log.cpp
-    src/App/Platform/WorkerJobKind.cpp
 )
 
 if(NOT ANDROID)
     list(APPEND SOURCES
+        src/App/Diagnostics/FlightCaptureService.cpp
+        src/App/FlightSim/FlightSimProbes.cpp
+        src/App/FlightSim/FlightSimReport.cpp
+        src/App/FlightSim/FlightSimRunner.cpp
+        src/App/FlightSim/FlightSimSmoke.cpp)
+endif()
+
+if(CUBATARIUM_ENABLE_NATIVE_QA AND NOT ANDROID)
+    list(APPEND SOURCES
+        src/App/QA/ApplicationNativeQa.cpp
+        src/App/QA/CatalogRuntimeDomainProbe.cpp
         src/App/QA/ColumnRecordWritersProbe.cpp
+        src/App/QA/CreatureNativeQa.cpp
         src/App/QA/SaveErrorUiProbe.cpp
-        src/App/QA/TerrainSaveFailureProbe.cpp)
+        src/App/QA/TerrainSaveFailureProbe.cpp
+        src/App/QA/WindowManagerNativeQa.cpp
+        src/App/Platform/AsyncIoStorageFixture.cpp
+        src/App/Platform/StreamingSchedulerReinitProbe.cpp
+        src/ResourcePacks/ResourcePackSmoke.cpp)
+else()
+    list(APPEND SOURCES
+        src/App/QA/NativeQaStubs.cpp)
 endif()
 
 # The typed native diagnostics can exceed the standard COFF section count.
 if(CUBATARIUM_MSVC_DESKTOP)
-  set_property(SOURCE
-      src/App/Platform/AppRunner.cpp
-      src/App/QA/CatalogRuntimeDomainProbe.cpp
-      src/App/QA/ColumnRecordWritersProbe.cpp
-      src/App/QA/SaveErrorUiProbe.cpp
-      src/App/QA/TerrainSaveFailureProbe.cpp
+  set(_bigobj_sources src/App/FlightSim/FlightSimRunner.cpp)
+  if(CUBATARIUM_ENABLE_NATIVE_QA)
+    list(APPEND _bigobj_sources
+        src/App/QA/ApplicationNativeQa.cpp
+        src/App/QA/CatalogRuntimeDomainProbe.cpp
+        src/App/QA/ColumnRecordWritersProbe.cpp
+        src/App/QA/CreatureNativeQa.cpp
+        src/App/QA/SaveErrorUiProbe.cpp
+        src/App/QA/TerrainSaveFailureProbe.cpp)
+  endif()
+  set_property(SOURCE ${_bigobj_sources}
       APPEND PROPERTY
       COMPILE_OPTIONS "$<$<CONFIG:Release>:/bigobj>")
 endif()
 
-set(HEADERS
-    src/Render/Camera/Camera.h
-    src/Render/Camera/CameraLens.h
-    src/Render/Camera/ProjectionMode.h
-    src/Render/Camera/Control/IUGameplayViewController.h
-    src/Render/Camera/Control/FpsGameplayViewController.h
-    src/Render/Camera/Control/IsoGameplayViewController.h
-    src/Render/Camera/IsoViewPreset.h
-    src/App/Settings/AppSettingsSnapshot.h
-    src/App/Core.h
-    src/App/WorldLifecycleFacade.h
-    src/App/ResourcePackBootstrap.h
-    src/App/ResourcePackSelectionUtil.h
-    src/Render/Primitives/Cube.h
-    src/Render/Primitives/CubeGL.h
-    src/World/Objects/ObjectLibrary.h
-    src/World/Objects/ObjectUtil.h
-    src/Render/Textures/TextureBase.h
-    src/Render/Textures/TextureCube.h
-    src/Creatures/Player/User.h
-    src/Render/Engine/ViewEngine.h
-    src/World/Core/World.h
-    src/World/Core/WorldViewBinding.h
-    src/World/Collision/WorldCollision.h
-    src/World/Core/WorldCooperativeOps.h
-    src/World/Core/WorldLoadDiagnostics.h
-    src/World/Environment/WorldEnvironment.h
-    src/World/Environment/EnvironmentConfig.h
-    src/World/View/WorldViewSettings.h
-    src/World/View/ViewRayMath.h
-    src/World/Environment/WeatherBiomeUtil.h
-    src/World/Environment/WeatherAutoController.h
-    src/World/Lighting/LightUtil.h
-    src/World/Lighting/ChunkLighting.h
-    src/World/Lighting/ChunkRelightSnapshot.h
-    src/World/Lighting/LightCalculationSettlement.h
-    src/World/Lighting/AsyncRelightBuilder.h
-    src/World/Lighting/IULightingPipeline.h
-    src/World/Lighting/FullLightingPipeline.h
-    src/World/Lighting/FlatLightingPipeline.h
-    src/World/Lighting/LightingPipelineFactory.h
-    src/App/Settings/GraphicsQualityProfile.h
-    src/App/Settings/AudioSettings.h
-    src/Audio/AudioApi.h
-    src/Audio/AudioDirector.h
-    src/Audio/AudioEngine.h
-    src/Audio/AudioEvent.h
-    src/Audio/AudioEventQueue.h
-    src/Audio/MaterialSoundMap.h
-    src/Audio/MusicManifest.h
-    src/Audio/SoundBank.h
-    src/Audio/SoundManifest.h
-    src/World/Persistence/WorldPersistence.h
-    src/World/Streaming/WorldStreaming.h
-    src/World/Streaming/ChunkEmergeCoordinator.h
-    src/World/Interfaces/IUWorldMeshSink.h
-    src/World/Interfaces/IUWorldRenderReadModel.h
-    src/World/Adapters/WorldRenderReadAdapter.h
-    src/World/Mesh/WorldMeshService.h
-    src/App/Platform/WindowManager.h
-    src/Blocks/Input/BlockInputController.h
-    src/Blocks/Input/PlayerInteractionRouter.h
-    src/Render/Engine/GeometryEngine.h
-    src/Render/Blocks/BlockCrackOverlayPass.h
-    src/Render/Blocks/BlockBreakParticleSystem.h
-    src/Render/Blocks/BlockBreakFxPass.h
-    src/Render/Engine/UnderwaterFogPass.h
-    src/Render/Engine/GreedyGpuBackend.h
-    src/Render/Engine/CrossGpuBackend.h
-    src/World/View/DistanceFog.h
-    src/World/Math/BlockTypes.h
-    src/World/Math/GridMath.h
-    src/Blocks/BlockRegistry.h
-    src/Blocks/BlockDefinition.h
-    src/Blocks/BlockDefinitionStorage.h
-    src/ResourcePacks/ResourcePack.h
-    src/ResourcePacks/ResourcePackResolver.h
-    src/ResourcePacks/BlockMergeRegistry.h
-    src/ResourcePacks/BlockNameUtil.h
-    src/ResourcePacks/TextureOverrides.h
-    src/ResourcePacks/PlaceholderTextureCache.h
-    src/Render/Engine/AnimationClock.h
-    src/World/Core/BlockWorld.h
-    src/WorldGen/Core/WorldGeneratorDescriptor.h
-    src/WorldGen/Core/WorldGenSets.h
-    src/WorldGen/Core/WorldGenPack.h
-    src/WorldGen/Core/WorldGenStageId.h
-    src/WorldGen/Core/WorldGenStageMask.h
-    src/WorldGen/Core/ColumnHash.h
-    src/WorldGen/Core/IUColumnWriter.h
-    src/WorldGen/Core/BlockWorldColumnWriter.h
-    src/WorldGen/Core/WorldGenBlockResolver.h
-    src/WorldGen/Core/ColumnWriteContext.h
-    src/WorldGen/Pipelines/ColumnGenerationService.h
-    src/WorldGen/Features/ObjectPlacementConstraints.h
-    src/WorldGen/Features/BuiltinWorldGenFeatures.h
-    src/WorldGen/Sampling/BiomeRegistry.h
-    src/WorldGen/Pipelines/ComposableWorldGenerator.h
-    src/WorldGen/Core/Noise.h
-    src/WorldGen/Core/ProceduralSettings.h
-    src/WorldGen/Core/ProceduralConfigIO.h
-    src/World/Raycast/BlockRaycast.h
-    src/World/Chunks/Chunk.h
-    src/World/Chunks/ChunkManager.h
-    src/Render/Mesh/ChunkMeshCache.h
-    src/World/Chunks/ChunkStreamer.h
-    src/Render/Mesh/GreedyMesher.h
-    src/World/Mesh/IUChunkMeshReader.h
-    src/Render/Mesh/GreedyMeshBatch.h
-    src/App/Platform/InputManager.h
-    src/Render/Engine/ShaderManager.h
-    src/Render/Engine/TextRenderer.h
-    src/ThirdParty/stb_image.h
-    src/ThirdParty/stb_image_write.h
-    src/App/Application.h
-    src/App/Navigation/ScreenNavigator.h
-    src/App/Input/InputRouter.h
-    src/App/Platform/CursorCapture.h
-    src/Game/Interfaces/IUGameContent.h
-    src/Game/GameSession.h
-    src/Content/ContentType.h
-    src/Content/ContentTypeRegistry.h
-    src/Commands/CommandRegistry.h
-    src/Commands/CommandResult.h
-    src/Console/ConsoleCommandHistory.h
-    src/Console/ConsoleInputSanitize.h
-    src/Gui/Core/GuiTypes.h
-    src/Gui/Core/GuiTheme.h
-    src/Gui/Core/GuiMetrics.h
-    src/Gui/Core/GuiBreakpoints.h
-    src/Gui/Core/GuiRenderer.h
-    src/Gui/Batch/UiQuadBatch.h
-    src/Gui/Batch/UiTexturedQuadBatch.h
-    src/Gui/Core/GuiIconSource.h
-    src/Gui/Preview/ContentPreviewRenderer.h
-    src/Gui/Preview/CreaturePreviewRenderer.h
-    src/Gui/Preview/CreaturePreviewLayout.h
-    src/Gui/Preview/ObjectPreviewLayout.h
-    src/Gui/Preview/ContentPreviewDock.h
-    src/Gui/Layout/DockedOverlayLayout.h
-    src/Gui/Cache/InventoryIconService.h
-    src/Gui/Cache/ObjectIconCache.h
-    src/Gui/Interfaces/IUGuiIconSource.h
-    src/Gui/Core/GuiInputRouter.h
-    src/Gui/Core/GuiFocus.h
-    src/Gui/Core/GuiContext.h
-    src/Gui/Core/GuiScreenBase.h
-    src/Gui/Layout/GuiLayout.h
-    src/Gui/Layout/GuiTooltipLayout.h
-    src/Gui/Widgets/GuiWidget.h
-    src/Gui/Widgets/GuiPanel.h
-    src/Gui/Widgets/GuiButton.h
-    src/Gui/Widgets/GuiLabel.h
-    src/Gui/Widgets/GuiProgressBar.h
-    src/Gui/Widgets/GuiSlider.h
-    src/Gui/Widgets/GuiSliderField.h
-    src/Gui/Widgets/GuiTextInput.h
-    src/Gui/Widgets/GuiPopupMenu.h
-    src/Gui/Widgets/GuiListView.h
-    src/Gui/Widgets/GuiCheckList.h
-    src/Gui/Widgets/GuiTabBar.h
-    src/Gui/Widgets/GuiScrollView.h
-    src/Gui/Widgets/GuiDialogFrame.h
-    src/Gui/Widgets/GuiWindow.h
-    src/Gui/Widgets/GuiSlot.h
-    src/Gui/Widgets/GuiPreviewViewport.h
-    src/Gui/Widgets/GuiCheckbox.h
-    src/Gui/Widgets/WorldGenSettingsForm.h
-    src/Gui/Widgets/WorldViewSettingsForm.h
-    src/Gui/Widgets/ResourcePackPickerForm.h
-    src/Gui/Interfaces/IUGuiMenuHost.h
-    src/Gui/Interfaces/IUGuiGameActions.h
-    src/Gui/Interfaces/IUHotbarViewModel.h
-    src/Gui/Interfaces/IUContentCatalog.h
-    src/Gui/Interfaces/IUGameCommandContext.h
-    src/Gui/Interfaces/IUGuiClipboard.h
-    src/Gui/Screens/MainMenuScreen.h
-    src/Gui/Screens/SettingsScreen.h
-    src/Gui/Screens/NewWorldScreen.h
-    src/Gui/Screens/LoadWorldScreen.h
-    src/Gui/Screens/InGameHudScreen.h
-    src/Gui/Screens/ConsoleScreen.h
-    src/Gui/Screens/WorldGenPaletteScreen.h
-    src/Gui/Screens/CreativePaletteScreen.h
-    src/Gui/Screens/DeathScreen.h
-    src/Gui/Screens/CraftingScreen.h
-    src/Gui/Screens/AnvilScreen.h
-    src/Gui/Screens/WorldProgressScreen.h
-    src/Core/Progress/ProgressTypes.h
-    src/Core/Progress/IUProgressSink.h
-    src/Core/Sort/CatalogSortUtil.h
-    src/App/WorldOperationRunner.h
-)

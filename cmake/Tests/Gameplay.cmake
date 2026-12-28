@@ -24,20 +24,16 @@ cubatarium_add_test(NAME chunk_light_pack_test
 cubatarium_add_test(NAME block_light_emission_parse_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
-        src/Blocks/BlockDefinition.cpp
-        src/Blocks/BlockDefinitionStorage.cpp
         src/Test/BlockLightEmissionParseTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
 
 cubatarium_add_test(NAME block_hardness_parse_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
-        src/Blocks/BlockDefinition.cpp
-        src/Blocks/BlockDefinitionStorage.cpp
         src/Test/BlockHardnessParseTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
 
 cubatarium_add_test(NAME block_break_duration_test
     SOURCES
@@ -47,11 +43,8 @@ cubatarium_add_test(NAME block_break_duration_test
 cubatarium_add_test(NAME inventory_mode_test
     SOURCES
         src/Creatures/Core/CreatureInventory.cpp
-        src/Items/ItemDefinitionStorage.cpp
-        src/Items/ItemVisualPresetLibrary.cpp
-        src/Items/ToolCapabilities.cpp
         src/Test/InventoryModeTest.cpp
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_content cubatarium_audio glm::glm nlohmann_json::nlohmann_json)
 
 cubatarium_add_test(NAME influence_use_test
     SOURCES
@@ -62,41 +55,24 @@ cubatarium_add_test(NAME influence_use_test
 cubatarium_add_test(NAME recipe_registry_test
     SOURCES
         src/Creatures/Core/CreatureInventory.cpp
-        src/Items/ItemDefinitionStorage.cpp
-        src/Items/ItemVisualPresetLibrary.cpp
-        src/Items/ToolCapabilities.cpp
-        src/Game/Crafting/RecipeRegistry.cpp
         src/Test/RecipeRegistryTest.cpp
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_content cubatarium_audio glm::glm nlohmann_json::nlohmann_json)
 
 cubatarium_add_test(NAME resource_economy_test
     SOURCES
         src/Creatures/Core/CreatureInventory.cpp
-        src/Items/ItemDefinitionStorage.cpp
-        src/Items/ItemVisualPresetLibrary.cpp
-        src/Items/ToolCapabilities.cpp
-        src/Game/Economy/ResourceEconomy.cpp
         src/Test/ResourceEconomyTest.cpp
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_content cubatarium_audio glm::glm nlohmann_json::nlohmann_json)
 
 target_compile_definitions(resource_economy_test PRIVATE CUBATARIUM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 
 cubatarium_add_test(NAME item_survival_hooks_test
     SOURCES
-        src/Creatures/Core/CreatureCatalogTypes.cpp
         src/Creatures/Core/CreatureInventory.cpp
-        src/Creatures/Definition/CreatureDefinitionStorage.cpp
-        src/Creatures/Locomotion/LocomotionTypes.cpp
-        src/Creatures/Stats/CreatureStatsDefaults.cpp
-        src/Creatures/Stats/CreatureStatsJson.cpp
         src/Creatures/Visual/CreatureRigidModelLoader.cpp
-        src/Game/Economy/ResourceEconomy.cpp
-        src/Items/ItemDefinitionStorage.cpp
         src/Items/ItemUseRegistry.cpp
-        src/Items/ItemVisualPresetLibrary.cpp
-        src/Items/ToolCapabilities.cpp
         src/Test/ItemSurvivalHooksTest.cpp
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_content cubatarium_audio glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME item_survival_hooks_test COMMAND $<TARGET_FILE:item_survival_hooks_test>)
 set_tests_properties(item_survival_hooks_test PROPERTIES LABELS "unit;items")
 
@@ -126,55 +102,41 @@ set_tests_properties(natural_spawn_rules_test PROPERTIES LABELS "unit;creatures"
 cubatarium_add_test(NAME creature_spatial_index_test
     SOURCES
         src/World/Environment/CreatureSpatialIndex.cpp
-        src/World/Math/GridMath.cpp
         src/Test/CreatureSpatialIndexTest.cpp
-    LIBRARIES glm::glm)
+    LIBRARIES cubatarium_world_data glm::glm)
 add_test(NAME creature_spatial_index_test
     COMMAND $<TARGET_FILE:creature_spatial_index_test>)
 set_tests_properties(creature_spatial_index_test PROPERTIES LABELS "unit;creatures")
 
 cubatarium_add_test(NAME creature_visual_backend_select_test
     SOURCES
-        src/Creatures/Core/CreatureCatalogTypes.cpp
         src/Creatures/Visual/CreatureVisualBackendSelect.cpp
         src/Test/CreatureVisualBackendSelectTest.cpp
-    LIBRARIES glm::glm)
+    LIBRARIES cubatarium_content glm::glm)
 add_test(NAME creature_visual_backend_select_test
     COMMAND $<TARGET_FILE:creature_visual_backend_select_test>)
 set_tests_properties(creature_visual_backend_select_test PROPERTIES LABELS "unit;creatures")
 
 cubatarium_add_test(NAME creature_appearance_test
     SOURCES
-        src/Creatures/Stats/CreatureStatsDefaults.cpp
-        src/Creatures/Stats/CreatureStatsJson.cpp
-        src/Creatures/Locomotion/LocomotionTypes.cpp
-        src/Creatures/Core/CreatureCatalogTypes.cpp
-        src/Creatures/Definition/CreatureDefinitionStorage.cpp
-        src/Creatures/Definition/SkinDefinitionStorage.cpp
         src/Creatures/Visual/CreatureRigidModelLoader.cpp
         src/Creatures/Visual/CreatureAppearance.cpp
         src/Test/CreatureAppearanceTest.cpp
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_content glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME creature_appearance_test
     COMMAND $<TARGET_FILE:creature_appearance_test>)
 set_tests_properties(creature_appearance_test PROPERTIES LABELS "unit;creatures")
 
 cubatarium_add_test(NAME progress_snapshot_test
     SOURCES
-        src/Core/Progress/LatestProgressSink.cpp
         src/Test/ProgressSnapshotTest.cpp
-    LIBRARIES glm::glm)
+    LIBRARIES cubatarium_core glm::glm)
 add_test(NAME progress_snapshot_test
     COMMAND $<TARGET_FILE:progress_snapshot_test>)
 set_tests_properties(progress_snapshot_test PROPERTIES LABELS "unit;gui")
 
 cubatarium_add_test(NAME creature_model_integrity_test
     SOURCES
-        src/Creatures/Stats/CreatureStatsDefaults.cpp
-        src/Creatures/Stats/CreatureStatsJson.cpp
-        src/Creatures/Locomotion/LocomotionTypes.cpp
-        src/Creatures/Core/CreatureCatalogTypes.cpp
-        src/Creatures/Definition/CreatureDefinitionStorage.cpp
         src/Creatures/Visual/CreatureRigidModelLoader.cpp
         src/Creatures/Visual/CreatureVisualBackendSelect.cpp
         src/Creatures/Visual/BoneSkeleton/BoneSkeletonCubeMeshBuilder.cpp
@@ -185,7 +147,7 @@ cubatarium_add_test(NAME creature_model_integrity_test
         src/Pose/BoneSkeleton/SkeletalAnimationProfiles.cpp
         src/Test/CreatureModelIntegrityTest.cpp
     DEFINITIONS CUBATARIUM_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_content glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME creature_model_integrity_test
     COMMAND $<TARGET_FILE:creature_model_integrity_test>)
 set_tests_properties(creature_model_integrity_test PROPERTIES LABELS "unit;creatures")
@@ -209,11 +171,9 @@ set_tests_properties(creature_aquatic_spawn_test PROPERTIES LABELS "unit;creatur
 
 cubatarium_add_test(NAME creature_spawn_zones_test
     SOURCES
-        src/Creatures/Core/CreatureCatalogTypes.cpp
-        src/WorldGen/Sampling/BiomeRegistry.cpp
         src/Test/CreatureSpawnZonesTest.cpp
     DEFINITIONS CUBATARIUM_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_content glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME creature_spawn_zones_test
     COMMAND $<TARGET_FILE:creature_spawn_zones_test>)
 set_tests_properties(creature_spawn_zones_test PROPERTIES LABELS "unit;creatures")
@@ -244,24 +204,18 @@ endif()
 cubatarium_add_test(NAME creature_influence_channels_test
     SOURCES
         src/Creatures/Influence/InfluenceHitMath.cpp
-        src/Items/ToolCapabilities.cpp
         src/Test/CreatureInfluenceChannelsTest.cpp
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_content glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME creature_influence_channels_test
     COMMAND $<TARGET_FILE:creature_influence_channels_test>)
 set_tests_properties(creature_influence_channels_test PROPERTIES LABELS "unit;creatures")
 
 cubatarium_add_test(NAME creature_spawn_planner_test
     SOURCES
-        src/Creatures/Definition/CreatureDefinitionStorage.cpp
-        src/Creatures/Stats/CreatureStatsDefaults.cpp
-        src/Creatures/Stats/CreatureStatsJson.cpp
-        src/Creatures/Locomotion/LocomotionTypes.cpp
-        src/Creatures/Core/CreatureCatalogTypes.cpp
         src/Creatures/Visual/CreatureRigidModelLoader.cpp
         src/Creatures/Spawning/UCreatureSpawnPlanner.cpp
         src/Test/CreatureSpawnPlannerTest.cpp
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_content glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME creature_spawn_planner_test
     COMMAND $<TARGET_FILE:creature_spawn_planner_test>)
 set_tests_properties(creature_spawn_planner_test PROPERTIES LABELS "unit;creatures")

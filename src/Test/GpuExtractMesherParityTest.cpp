@@ -23,11 +23,6 @@
 #include <tuple>
 #include <unordered_map>
 
-namespace cutum
-{
-void CubatariumLogInfo(const char *, const std::string &) {}
-} // namespace cutum
-
 static constexpr cutum::test::FatalExpectations Expect{"gpu_extract_mesher_parity_test"};
 
 static constexpr cutum::BlockId kStone = 8;

@@ -93,6 +93,19 @@
       "output": {
         "outputOnFailure": true
       }
+    },
+    {
+      "name": "linux-ninja-tsan",
+      "displayName": "Linux Ninja ThreadSanitizer non-GPU tests",
+      "configurePreset": "linux-ninja-tsan",
+      "filter": {
+        "exclude": {
+          "label": "gpu"
+        }
+      },
+      "output": {
+        "outputOnFailure": true
+      }
     }
   ]
 }

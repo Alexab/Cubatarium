@@ -1,5 +1,5 @@
 #pragma once
-#include "App/Platform/CreatureQaEnvelopeCapture.h"
+#include "Test/Native/CreatureQaEnvelopeCapture.h"
 
 namespace cutum
 {

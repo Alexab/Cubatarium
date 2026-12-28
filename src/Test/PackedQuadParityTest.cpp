@@ -14,11 +14,6 @@
 #include <sstream>
 #include <string>
 
-namespace cutum
-{
-void CubatariumLogInfo(const char *, const std::string &) {}
-} // namespace cutum
-
 static constexpr cutum::test::FatalExpectations Expect{"packed_quad_parity_test"};
 
 using Tri = std::array<uint32_t, 3>;

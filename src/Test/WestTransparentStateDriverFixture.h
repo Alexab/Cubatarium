@@ -1,6 +1,6 @@
 #pragma once
 // Test-only GL instantiation of the exact production R8 headers. No fake query results.
-#include "Render/Engine/WestWetPacketObservation.h"
+#include "Render/Diagnostics/WestWetPacketObservation.h"
 #include "App/Platform/Log.h"
 #include <GLFW/glfw3.h>
 #include <filesystem>
@@ -33,7 +33,7 @@ inline void APIENTRY Texture(GLenum target,GLint level,GLenum format,GLenum type
 #define glGetTexImage cutum::west_transparent_test_calls::Texture
 #define west_transparent_guard west_transparent_gl_test_guard
 #define west_transparent_packet west_transparent_gl_test_packet
-#include "Render/Engine/WestTransparentPacketObservation.h"
+#include "Render/Diagnostics/WestTransparentPacketObservation.h"
 #undef west_transparent_packet
 #undef west_transparent_guard
 #pragma pop_macro("glGetTexImage")

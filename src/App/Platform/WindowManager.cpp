@@ -1,6 +1,7 @@
 #include <string_view>
 
 #include "App/Diagnostics/DiagnosticCameraStep.h"
+#include "App/Diagnostics/FlightCaptureService.h"
 #include "App/Platform/WindowManager.h"
 #include "App/Platform/FlightCaptureGpuCheckpoint.h"
 #include "App/Platform/DesktopShutdownCheckpoint.h"
@@ -37,12 +38,11 @@
 #include "Items/ItemGltfTextureCache.h"
 #include "Items/ItemSurfaceFieldObservation.h"
 #include "Items/ItemSurfaceRenderer.h"
-#include "Test/Native/ModernPendingMaterialCapture.h"
-#include "Test/Native/SelectedLightRecovery.h"
-#include "Test/Native/WestWetProgressReceipt.h"
+#include "App/QA/WindowManagerNativeQa.h"
+#include "World/Lighting/LightPublicationObservation.h"
 #include "Render/Backend/RenderBackendCaps.h"
 #include "Render/Engine/GeometryEngine.h"
-#include "Render/Engine/WestTransparentContextGuard.h"
+#include "Render/Diagnostics/WestTransparentContextGuard.h"
 #include "Render/Engine/ViewEngine.h"
 #include "Render/Gl/PersistentComputeStorage.h"
 #include "Render/Mesh/GpuMeshPipeline.h"
@@ -51,7 +51,7 @@
 #include "Render/Textures/TextureCube.h"
 #include "ThirdParty/stb_image.h"
 #include "World/Core/World.h"
-#include "World/Diagnostics/FramePerfMonitor.h"
+#include "App/Diagnostics/FramePerfMonitor.h"
 #include "World/Diagnostics/MeshAuditDiagnostics.h"
 #include "World/Diagnostics/Profile.h"
 #include "World/Lighting/LightUtil.h"
@@ -155,641 +155,16 @@ bool ReadFlightCaptureEnvBool(const char *name)
   return value && value[0] == '1' && value[1] == '\0';
 }
 
-} // namespace
-
-/// Opt-in evidence capture. GPU readback is pipelined through pixel-pack
-/// buffers and PNG encoding/writes run off the render thread.
-class UFlightCaptureService
+std::chrono::milliseconds ReadFlightCaptureEncodeDelay()
 {
-public:
-  explicit UFlightCaptureService(bool sampleCodec = false, PngAllocationObserver probe = {})
-      : SampleCodec(sampleCodec), Probe(probe), Worker([this] { WorkerLoop(); }) {}
+  static const auto delay = std::chrono::milliseconds(static_cast<int>(
+      std::clamp(ReadFlightCaptureEnvFloat("CUBA_FLIGHT_CAPTURE_ENCODE_DELAY_MS",
+                                           0.0f),
+                 0.0f, 10000.0f)));
+  return delay;
+}
 
-  ~UFlightCaptureService() { Shutdown(); }
-
-  FlightCaptureCpuStorage InspectCpuStorage()
-  {
-    std::lock_guard lock(Mutex);
-    auto snapshot = Cpu;
-    snapshot.serviceInlineBytes = sizeof(*this);
-    snapshot.slotLimit = KPboSlotCount;
-    snapshot.queueLimit = KMaxQueuedImages;
-    snapshot.codecSampled = SampleCodec;
-    snapshot.pathBackingSupported = StlSourceStorage::SupportedProfile();
-    snapshot.workerFrameInlineBytes = sizeof(Frame);
-    snapshot.receiptInlineBytes = sizeof(FlightCaptureReceipt);
-#ifdef _WIN32
-    DWORD flags{};
-    snapshot.workerHandleObserved = Worker.joinable() && GetHandleInformation(Worker.native_handle(), &flags) != 0;
-#endif
-    return snapshot;
-  }
-
-  void InspectGpuBuffers(TerrainGpuBufferCensus &out) const
-  {
-    for (const PboSlot &slot : PboSlots)
-      out.Add(TerrainGpuBufferRole::WindowCapture, slot.Buffer);
-  }
-
-  bool HasPendingGpuReadback() const
-  {
-    return std::any_of(PboSlots.begin(), PboSlots.end(),
-                       [](const PboSlot &slot) { return slot.Busy; });
-  }
-
-  bool CanQueueCapture() const
-  {
-    return std::any_of(PboSlots.begin(), PboSlots.end(),
-                       [](const PboSlot &slot) { return !slot.Busy; });
-  }
-
-  void PollCompleted()
-  {
-    for (PboSlot &slot : PboSlots)
-    {
-      if (!slot.Busy || !slot.Fence)
-      {
-        continue;
-      }
-
-      const GLenum wait = glClientWaitSync(slot.Fence, 0, 0);
-      if (wait == GL_TIMEOUT_EXPIRED)
-      {
-        continue;
-      }
-      if (wait == GL_WAIT_FAILED)
-      {
-        CubatariumLogInfo("FlightCapture",
-                          "GPU readback fence failed index=" +
-                              std::to_string(slot.Payload.Index));
-        ReleaseSlot(slot);
-        continue;
-      }
-
-      if (!CopyPixels(slot))
-      {
-        CubatariumLogInfo("FlightCapture", "GPU readback copy failed index=" +
-                                            std::to_string(slot.Payload.Index));
-        ReleaseSlot(slot);
-        continue;
-      }
-      // A completed diagnostic frame remains owned by its bounded PBO slot
-      // while the encoder is full. QueueImage does not move on rejection.
-      // Releasing the slot first used to silently drop already-accepted PNGs.
-      if (QueueImage(slot, false))
-        ReleaseSlot(slot);
-      else
-      {
-        ++EncoderBackpressureCount;
-        if ((EncoderBackpressureCount & (EncoderBackpressureCount - 1)) == 0)
-          CubatariumLogInfo("FlightCapture",
-                            "encoder_backpressure retained=" +
-                                std::to_string(EncoderBackpressureCount));
-      }
-    }
-  }
-
-  bool QueueCapture(GLFWwindow *window, const std::filesystem::path &path,
-                    uint32_t index, float camera_x, float camera_y,
-                    GLenum source_buffer,
-                    std::optional<FlightCaptureReceipt> receipt)
-  {
-    if (!window)
-    {
-      return false;
-    }
-
-    PboSlot *slot = nullptr;
-    for (PboSlot &candidate : PboSlots)
-    {
-      if (!candidate.Busy)
-      {
-        slot = &candidate;
-        break;
-      }
-    }
-    if (!slot)
-    {
-      return false;
-    }
-
-    int width = 0;
-    int height = 0;
-    glfwGetFramebufferSize(window, &width, &height);
-    if (width <= 0 || height <= 0)
-    {
-      return false;
-    }
-    // Reserve room for the optional receipt before consuming a readback slot.
-    const size_t suffix = receipt ? 5 : 0;
-    if (path.empty() || path.native().size() > 32766 - suffix ||
-        path.filename().native().size() > 255 - suffix || !RgbaPngRequestUpper(width, height))
-      return false;
-    const auto extentBytes = RgbaPngInputBytes(width, height);
-    if (!extentBytes || extentBytes > static_cast<size_t>(std::numeric_limits<GLsizeiptr>::max()))
-    {
-      return false;
-    }
-    const auto byte_count = static_cast<GLsizeiptr>(extentBytes);
-    Frame payload{width, height, path, index, camera_x, camera_y, source_buffer, {}, std::move(receipt)};
-    StlSourceStorage pathStorage;
-    pathStorage.Text(payload.Path.native());
-    payload.PathBytes = pathStorage.bytes.requested;
-
-    const PackCaptureScope pack(source_buffer);
-    const bool cold = !slot->Buffer;
-    if (cold)
-      glGenBuffers(1, &slot->Buffer);
-    if (!slot->Buffer)
-      return false;
-    glBindBuffer(GL_PIXEL_PACK_BUFFER, slot->Buffer);
-    if (slot->StoreBytes != byte_count)
-    {
-      glBufferData(GL_PIXEL_PACK_BUFFER, byte_count, nullptr, GL_STREAM_READ);
-      if (glGetError() != GL_NO_ERROR)
-      {
-        slot->StoreBytes = 0;
-        if (cold)
-        {
-          glDeleteBuffers(1, &slot->Buffer);
-          slot->Buffer = 0;
-        }
-        return false;
-      }
-      slot->StoreBytes = byte_count;
-    }
-    else if (glGetError() != GL_NO_ERROR)
-      return false;
-    glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
-    if (glGetError() != GL_NO_ERROR)
-      return false;
-    GLsync fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
-
-    if (!fence)
-    {
-      // The PBO contents cannot be reused safely without a completion fence.
-      glFinish();
-      CubatariumLogInfo("FlightCapture",
-                        "Could not create GPU readback fence index=" +
-                            std::to_string(index));
-      return false;
-    }
-
-    slot->Payload = std::move(payload);
-    slot->Fence = fence;
-    slot->Busy = true;
-    {
-      std::lock_guard lock(Mutex);
-      ++Cpu.acceptedFrames;
-      ++Cpu.current.activeSlots;
-      Cpu.current.slotPathBytes += slot->Payload.PathBytes;
-      Cpu.current.slotReceipts += slot->Payload.Receipt.has_value();
-      ObserveCpuStorage();
-    }
-    return true;
-  }
-
-  void Shutdown()
-  {
-    if (Stopped)
-    {
-      return;
-    }
-
-    if (HasPendingGpuReadback())
-    {
-      // Shutdown is the only place where we wait: retain queued evidence while
-      // the GL context is still current, then drain image jobs before teardown.
-      glFinish();
-      PollCompletedForShutdown();
-    }
-
-    {
-      std::lock_guard<std::mutex> lock(Mutex);
-      StopWorker = true;
-    }
-    WorkAvailable.notify_all();
-    if (Worker.joinable())
-    {
-      Worker.join();
-    }
-
-    for (PboSlot &slot : PboSlots)
-    {
-      ReleaseSlot(slot);
-      if (slot.Buffer)
-        glDeleteBuffers(1, &slot.Buffer);
-      slot.Buffer = 0;
-      slot.StoreBytes = 0;
-    }
-    Stopped = true;
-  }
-
-private:
-  struct Frame
-  {
-    int Width{};
-    int Height{};
-    std::filesystem::path Path;
-    uint32_t Index{};
-    float CameraX{};
-    float CameraY{};
-    GLenum SourceBuffer{GL_BACK};
-    std::vector<unsigned char> Pixels;
-    std::optional<FlightCaptureReceipt> Receipt;
-    size_t PathBytes{};
-  };
-
-  struct PboSlot
-  {
-    GLuint Buffer{};
-    GLsizeiptr StoreBytes{};
-    GLsync Fence{};
-    Frame Payload;
-    bool Busy{};
-  };
-
-  static constexpr size_t KPboSlotCount = 3;
-  static constexpr size_t KMaxQueuedImages = 4;
-  size_t EncoderBackpressureCount{0};
-
-  struct PackCaptureScope
-  {
-    static constexpr std::array<GLenum, 4> Fields{
-        GL_PACK_ALIGNMENT, GL_PACK_ROW_LENGTH, GL_PACK_SKIP_ROWS, GL_PACK_SKIP_PIXELS};
-    std::array<GLint, Fields.size()> Previous{};
-    GLint ReadFramebuffer{}, DefaultReadBuffer{}, PackBuffer{};
-
-    explicit PackCaptureScope(GLenum source)
-    {
-      glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &ReadFramebuffer);
-      glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &PackBuffer);
-      glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
-      glGetIntegerv(GL_READ_BUFFER, &DefaultReadBuffer);
-      glReadBuffer(source);
-      for (size_t i = 0; i < Fields.size(); ++i)
-      {
-        glGetIntegerv(Fields[i], &Previous[i]);
-        glPixelStorei(Fields[i], i == 0 ? 1 : 0);
-      }
-    }
-    ~PackCaptureScope()
-    {
-      for (size_t i = 0; i < Fields.size(); ++i)
-        glPixelStorei(Fields[i], Previous[i]);
-      glBindBuffer(GL_PIXEL_PACK_BUFFER, static_cast<GLuint>(PackBuffer));
-      glReadBuffer(static_cast<GLenum>(DefaultReadBuffer));
-      glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(ReadFramebuffer));
-    }
-  };
-
-  void ObserveCpuStorage()
-  {
-    const auto &s = Cpu.current;
-    if (s.LiveBytes() > Cpu.atPeakLive.LiveBytes())
-      Cpu.atPeakLive = s;
-    if (s.AdmittedBytes() > Cpu.atPeakAdmission.AdmittedBytes())
-      Cpu.atPeakAdmission = s;
-    if (s.TrackedLiveBytes() > Cpu.atPeakTracked.TrackedLiveBytes())
-      Cpu.atPeakTracked = s;
-    Cpu.peakCodecLiveRequestBytes = std::max(Cpu.peakCodecLiveRequestBytes, s.codecLiveRequestBytes);
-  }
-
-  static void ObserveCodec(void *context, size_t live, size_t pending) noexcept
-  {
-    auto &service = *static_cast<UFlightCaptureService *>(context);
-    {
-      std::lock_guard lock(service.Mutex);
-      service.Cpu.current.codecLiveRequestBytes = live;
-      service.Cpu.current.codecPendingRequestBytes = pending;
-      service.ObserveCpuStorage();
-    }
-    if (service.Probe.sample)
-      service.Probe.sample(service.Probe.context, live, pending);
-  }
-
-  bool CopyPixels(PboSlot &slot)
-  {
-    if (!slot.Payload.Pixels.empty())
-      return true;
-    if (slot.StoreBytes <= 0)
-      return false;
-    auto &pixels = slot.Payload.Pixels;
-    try
-    {
-      std::lock_guard lock(Mutex);
-      pixels.resize(static_cast<size_t>(slot.StoreBytes));
-      ++Cpu.current.copiedSlots;
-      Cpu.current.slotPixelBytes += pixels.capacity();
-      ObserveCpuStorage();
-    }
-    catch (const std::bad_alloc &)
-    {
-      return false;
-    }
-    GLint previous = 0;
-    glGetIntegerv(GL_PIXEL_PACK_BUFFER_BINDING, &previous);
-    glBindBuffer(GL_PIXEL_PACK_BUFFER, slot.Buffer);
-    const void *mapped = glMapBufferRange(GL_PIXEL_PACK_BUFFER, 0, slot.StoreBytes, GL_MAP_READ_BIT);
-    bool copied = false;
-    if (mapped)
-    {
-      std::memcpy(pixels.data(), mapped, pixels.size());
-      copied = glUnmapBuffer(GL_PIXEL_PACK_BUFFER) == GL_TRUE;
-    }
-    glBindBuffer(GL_PIXEL_PACK_BUFFER, static_cast<GLuint>(previous));
-    return copied;
-  }
-
-  void ReleaseSlot(PboSlot &slot)
-  {
-    if (slot.Fence)
-    {
-      glDeleteSync(slot.Fence);
-      slot.Fence = nullptr;
-    }
-    {
-      std::lock_guard lock(Mutex);
-      if (const auto charge = slot.Payload.Pixels.capacity())
-      {
-        --Cpu.current.copiedSlots;
-        Cpu.current.slotPixelBytes -= charge;
-      }
-      if (slot.Payload.Width)
-      {
-        --Cpu.current.activeSlots;
-        Cpu.current.slotPathBytes -= slot.Payload.PathBytes;
-        Cpu.current.slotReceipts -= slot.Payload.Receipt.has_value();
-      }
-      slot.Payload = Frame{};
-    }
-    slot.Busy = false;
-  }
-
-  bool QueueImage(PboSlot &slot, bool wait_for_space)
-  {
-    std::unique_lock<std::mutex> lock(Mutex);
-    if (wait_for_space)
-    {
-      QueueSpaceAvailable.wait(
-          lock,
-          [this] { return Cpu.current.queuedFrames < KMaxQueuedImages || StopWorker; });
-    }
-    if (Cpu.current.queuedFrames >= KMaxQueuedImages || StopWorker)
-    {
-      return false;
-    }
-    const auto charge = slot.Payload.Pixels.capacity();
-    const auto pathCharge = slot.Payload.PathBytes;
-    const bool hasReceipt = slot.Payload.Receipt.has_value();
-    ImageJobs[(QueueHead + Cpu.current.queuedFrames) % KMaxQueuedImages] = std::move(slot.Payload);
-    slot.Payload = Frame{};
-    --Cpu.current.copiedSlots;
-    Cpu.current.slotPixelBytes -= charge;
-    --Cpu.current.activeSlots;
-    Cpu.current.slotPathBytes -= pathCharge;
-    Cpu.current.slotReceipts -= hasReceipt;
-    ++Cpu.current.queuedFrames;
-    Cpu.current.queuedPixelBytes += charge;
-    Cpu.current.queuedPathBytes += pathCharge;
-    Cpu.current.queuedReceipts += hasReceipt;
-    ObserveCpuStorage();
-    lock.unlock();
-    WorkAvailable.notify_one();
-    return true;
-  }
-
-  void PollCompletedForShutdown()
-  {
-    for (PboSlot &slot : PboSlots)
-    {
-      if (!slot.Busy)
-      {
-        continue;
-      }
-      // glFinish above guarantees this zero-time query must already complete.
-      const GLenum wait =
-          slot.Fence ? glClientWaitSync(slot.Fence, 0, 0) : GL_WAIT_FAILED;
-      if (wait == GL_WAIT_FAILED)
-      {
-        ReleaseSlot(slot);
-        continue;
-      }
-      if (CopyPixels(slot))
-      {
-        if (!QueueImage(slot, true))
-        {
-          CubatariumLogInfo("FlightCapture",
-                            "could not queue completed frame during shutdown");
-        }
-        ReleaseSlot(slot);
-      }
-      else
-      {
-        CubatariumLogInfo("FlightCapture",
-                          "GPU readback map failed during shutdown index=" +
-                              std::to_string(slot.Payload.Index));
-        ReleaseSlot(slot);
-      }
-    }
-  }
-
-  bool WriteOutput(const std::filesystem::path &path, const unsigned char *data, size_t length,
-                   FlightCaptureOutput output, size_t temporaryBytes)
-  {
-#ifdef _WIN32
-    struct File
-    {
-      HANDLE handle;
-      ~File()
-      {
-        if (handle != INVALID_HANDLE_VALUE)
-          CloseHandle(handle);
-      }
-    } file{CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr,
-                       CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr)};
-    if (file.handle == INVALID_HANDLE_VALUE)
-    {
-      std::lock_guard lock(Mutex);
-      ++Cpu.openFailures;
-      return false;
-    }
-    {
-      std::lock_guard lock(Mutex);
-      ++Cpu.opens;
-      ++Cpu.current.liveOutputFiles;
-      Cpu.peakOpenFiles = std::max(Cpu.peakOpenFiles, Cpu.current.liveOutputFiles);
-      Cpu.current.writeTemporaryBytes = temporaryBytes;
-      ObserveCpuStorage();
-      if (SampleCodec)
-      {
-        auto &sample = Cpu.lastWrite[static_cast<size_t>(output)];
-        DWORD flags{}, handles{};
-        sample.capture = Cpu.current;
-        sample.payloadBytes = length;
-        sample.fileHandleObserved = GetHandleInformation(file.handle, &flags) != 0;
-        sample.workerThreadId = GetCurrentThreadId();
-        sample.workerStack = ReadCurrentNativeStack();
-        sample.processHandlesObserved = GetProcessHandleCount(GetCurrentProcess(), &handles) != 0;
-        sample.processHandles = handles;
-        sample.process = ReadWindowsProcessMemory();
-      }
-    }
-    size_t offset = 0;
-    while (offset < length)
-    {
-      const auto request = static_cast<DWORD>(std::min<size_t>(length - offset, MAXDWORD));
-      DWORD written{};
-      if (!WriteFile(file.handle, data + offset, request, &written, nullptr) || !written)
-        break;
-      offset += written;
-    }
-    {
-      std::lock_guard lock(Mutex);
-      const bool closed = CloseHandle(file.handle) != 0;
-      if (closed)
-        file.handle = INVALID_HANDLE_VALUE;
-      --Cpu.current.liveOutputFiles;
-      Cpu.current.writeTemporaryBytes = 0;
-      Cpu.closes += closed;
-      Cpu.closeFailures += !closed;
-      return offset == length && closed;
-    }
-#else
-    (void)output;
-    (void)temporaryBytes;
-    std::ofstream file(path, std::ios::binary | std::ios::trunc);
-    if (!file)
-      return false;
-    file.write(reinterpret_cast<const char *>(data), static_cast<std::streamsize>(length));
-    file.close();
-    return !file.fail();
-#endif
-  }
-
-  void WorkerLoop()
-  {
-    const NativeThreadStackOwner nativeStack(NativeThreadKind::FrameCapture);
-    for (;;)
-    {
-      Frame frame;
-      {
-        std::unique_lock<std::mutex> lock(Mutex);
-        WorkAvailable.wait(lock,
-                           [this] { return StopWorker || Cpu.current.queuedFrames != 0; });
-        if (Cpu.current.queuedFrames == 0 && StopWorker)
-        {
-          return;
-        }
-        frame = std::move(ImageJobs[QueueHead]);
-        ImageJobs[QueueHead] = Frame{};
-        QueueHead = (QueueHead + 1) % KMaxQueuedImages;
-        --Cpu.current.queuedFrames;
-        Cpu.current.queuedPixelBytes -= frame.Pixels.capacity();
-        Cpu.current.encoderPixelBytes = frame.Pixels.capacity();
-        Cpu.current.queuedPathBytes -= frame.PathBytes;
-        Cpu.current.encoderPathBytes = frame.PathBytes;
-        Cpu.current.queuedReceipts -= frame.Receipt.has_value();
-        Cpu.current.encoderReceipt = frame.Receipt.has_value();
-        ObserveCpuStorage();
-      }
-      QueueSpaceAvailable.notify_one();
-
-      // Diagnostic-only saturation control. This delays the encoder worker,
-      // never the render thread, to exercise bounded capture backpressure.
-      static const auto encoder_delay =
-          std::chrono::milliseconds(static_cast<int>(
-              std::clamp(ReadFlightCaptureEnvFloat(
-                             "CUBA_FLIGHT_CAPTURE_ENCODE_DELAY_MS", 0.0f),
-                         0.0f, 10000.0f)));
-      if (encoder_delay.count() > 0)
-        std::this_thread::sleep_for(encoder_delay);
-      bool saved = false;
-      try
-      {
-        std::error_code ec;
-        std::filesystem::create_directories(frame.Path.parent_path(), ec);
-        struct Output
-        {
-          UFlightCaptureService &service;
-          const Frame &frame;
-          uint64_t checksum{14695981039346656037ull};
-        } output{*this, frame};
-        saved = !ec && EncodeRgbaPng({frame.Pixels.data(), frame.Pixels.size(), frame.Width,
-                                      frame.Height, true}, &output,
-            [](void *context, const unsigned char *png, size_t length, size_t) {
-              auto &out = *static_cast<Output *>(context);
-              if (!out.service.WriteOutput(out.frame.Path, png, length, FlightCaptureOutput::Png, 0))
-                return false;
-              if (out.frame.Receipt)
-                for (size_t i = 0; i < length; ++i)
-                {
-                  out.checksum ^= png[i];
-                  out.checksum *= 1099511628211ull;
-                }
-              return true;
-            }, SampleCodec ? PngAllocationObserver{this, ObserveCodec} : PngAllocationObserver{});
-        if (saved && frame.Receipt)
-        {
-          // Bind the completed encoder output to the immutable readback pose.
-          const auto base = frame.Path.filename();
-          const auto name = base.u8string();
-          auto receiptPath = frame.Path;
-          receiptPath += ".json";
-          const auto text = EncodeFlightCaptureReceipt(*frame.Receipt, frame.Index, frame.Width,
-              frame.Height, output.checksum, {reinterpret_cast<const char *>(name.data()), name.size()},
-              frame.SourceBuffer == GL_FRONT);
-          StlSourceStorage storage;
-          storage.Text(base.native());
-          storage.Text(name);
-          storage.Text(receiptPath.native());
-          storage.Text(text);
-          saved = WriteOutput(receiptPath, reinterpret_cast<const unsigned char *>(text.data()),
-                              text.size(), FlightCaptureOutput::Receipt, storage.bytes.requested);
-        }
-      }
-      catch (...)
-      {
-        saved = false;
-      }
-      {
-        std::lock_guard lock(Mutex);
-        std::vector<unsigned char>().swap(frame.Pixels);
-        Cpu.current.encoderPixelBytes = 0;
-        Cpu.persistedFrames += saved;
-      }
-      {
-        const auto path = frame.Path.u8string();
-        CubatariumLogInfo(
-            "FlightCapture",
-            std::string(saved ? "saved" : "write failed") +
-                " index=" + std::to_string(frame.Index) + " source=" +
-                (frame.SourceBuffer == GL_FRONT ? "GL_FRONT" : "GL_BACK") +
-                " camera_x=" + std::to_string(frame.CameraX) + " camera_y=" +
-                std::to_string(frame.CameraY) + " path=" + std::string(path.begin(), path.end()));
-      }
-      {
-        std::lock_guard lock(Mutex);
-        frame = Frame{};
-        Cpu.current.encoderPathBytes = 0;
-        Cpu.current.encoderReceipt = 0;
-      }
-    }
-  }
-
-  std::array<PboSlot, KPboSlotCount> PboSlots{};
-  mutable std::mutex Mutex;
-  std::condition_variable WorkAvailable;
-  std::condition_variable QueueSpaceAvailable;
-  std::array<Frame, KMaxQueuedImages> ImageJobs{};
-  size_t QueueHead{};
-  FlightCaptureCpuStorage Cpu;
-  bool StopWorker{};
-  bool Stopped{};
-  const bool SampleCodec;
-  const PngAllocationObserver Probe;
-  std::thread Worker;
-};
+} // namespace
 
 UWindowManager::UWindowManager()
     : Window(nullptr), WindowWidth(1280), WindowHeight(720), IsRunning(false),
@@ -1049,23 +424,6 @@ void UWindowManager::ApplyPresentSettings()
 
 namespace
 {
-nlohmann::json ReadModernPendingCausalRequest()
-{
-  const auto *path = std::getenv("CUBA_MODERN_ITEM_FIELD_OBSERVE");
-  if (!path || !*path) return nlohmann::json::object();
-  std::ifstream input{std::filesystem::path(path)};
-  nlohmann::json request;
-  input >> request;
-  if (!request.value("require_causal_material", false)) return nlohmann::json::object();
-  const auto world = request.at("world").get<std::string>();
-  if (request.at("item_instance") != uint64_t{117625122491269154ull} ||
-      request.at("cell") != nlohmann::json::array({-326,-60,51}) ||
-      request.at("width") != 1280 || request.at("height") != 720 ||
-      world.size() < 2 || world.substr(world.size() - 2) != "QA")
-    throw std::runtime_error("Modern causal material R1 requires its original isolated item/route profile");
-  return request;
-}
-
 // Diagnostic flights only. Queue ownership is per column, while lighting
 // settlement and publication are properties of individual resident slices.
 nlohmann::json PendingRouteLight(const UWorld &world)
@@ -1316,46 +674,11 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
   IsRunning = true;
   ApplyPresentSettings();
   UFramePerfMonitor::EnsureSession();
-  auto westWetProgress = WestWetProgressReceipt::Create();
-
   auto itemField = ReadItemSurfaceFieldObservation();
-  const auto causalRequest = ReadModernPendingCausalRequest();
-  std::unique_ptr<NativeModernPendingMaterialCapture> modernMaterial;
-  std::unique_ptr<NativeSelectedLightRecovery> selectedRecovery;
-  nlohmann::json inspectionAnchor;
-  std::filesystem::path modernMaterialReport;
-  bool modernMaterialWritten = false;
-  if (!causalRequest.empty())
-  {
-    if (!World || !itemField)
-      throw std::runtime_error("Modern causal material capture requires its world and selected item");
-    const auto folder = std::filesystem::path(std::getenv("CUBA_FLIGHT_CAPTURE_DIR"));
-    std::filesystem::create_directories(folder);
-    modernMaterialReport = folder / "modern_pending.material-summary.json";
-    if (std::filesystem::exists(modernMaterialReport))
-      throw std::runtime_error("Modern causal material report must be fresh");
-    modernMaterial = NativeModernPendingMaterialCapture::Create(
-        folder, itemField->ItemInstance, itemField->Cell, causalRequest);
-    selectedRecovery = std::make_unique<NativeSelectedLightRecovery>(
-        *World, itemField->Cell, causalRequest.at("world").get<std::string>());
-  }
+  native_qa::UWindowManagerNativeQaSession nativeQa(World.get(),
+                                                    itemField.get());
   ULightPublicationObservationScope publicationScope(
-      selectedRecovery ? &selectedRecovery->Publication : nullptr);
-  const auto finishModernMaterial = [&] {
-    if (!modernMaterial || modernMaterialWritten) return;
-    selectedRecovery->Stop();
-    modernMaterial->ReleaseScratch();
-    auto report = modernMaterial->Serialize();
-    report["causal"] = selectedRecovery->Serialize();
-    report["inspection_anchor_camera"] = inspectionAnchor;
-#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
-    if (!WriteExclusiveFpDepthJson(modernMaterialReport, report))
-      throw std::runtime_error("Cannot write fresh modern causal material summary");
-#else
-    throw std::runtime_error("Modern causal optical capture requires desktop OpenGL");
-#endif
-    modernMaterialWritten = true;
-  };
+      nativeQa.GetLightPublicationObserver());
   uint64_t rendered_frame_sequence = 0;
   bool capturedLoadFailure = false;
   std::unique_ptr<std::ofstream> frameReport;
@@ -1373,8 +696,7 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
           !(Application && Application->IsQuitRequested())) &&
          IsRunning)
   {
-    if (selectedRecovery) selectedRecovery->BeginFrame(rendered_frame_sequence + 1);
-    if (westWetProgress) westWetProgress->StartFrame(World.get(), rendered_frame_sequence);
+    nativeQa.BeginFrame(World.get(), rendered_frame_sequence);
     const auto frame_begin = std::chrono::high_resolution_clock::now();
     DeltaTime =
         std::chrono::duration<double>(frame_begin - LastFrameTime).count();
@@ -1469,34 +791,12 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
         itemField->Frame = ItemSurfaceFieldFrame{};
         UItemSurfaceDrawAuditScope observation(nullptr, nullptr, itemField.get());
         itemField->Frame.RenderedFrameSequence = rendered_frame_sequence + 1;
-        if (modernMaterial)
-        {
-          int width{}, height{};
-          glfwGetFramebufferSize(Window, &width, &height);
-          const auto camera = World->GetCurrentUserCamera();
-          auto cameraInputs = camera ? RenderCameraEvidence(camera, width, height) : nlohmann::json{};
-          if (inspectionAnchor.is_null() && PendingDiagnosticCapture == std::optional<unsigned>{27} &&
-              width == 1280 && height == 720 && camera)
-            inspectionAnchor = cameraInputs;
-          const bool inVisit = !inspectionAnchor.is_null() && cameraInputs == inspectionAnchor &&
-              DiagnosticCapturesQueued >= 27 && DiagnosticCapturesQueued <= 30 &&
-              (!PendingDiagnosticCapture || (*PendingDiagnosticCapture >= 27 && *PendingDiagnosticCapture <= 29));
-          const bool authority = modernMaterial->HasPending()
-              ? selectedRecovery->HasFreshPublication()
-              : selectedRecovery->HasHeldCompleteCalculation();
-          nlohmann::json context = {{"camera", std::move(cameraInputs)},
-            {"eligible_inspection", inVisit && authority && !modernMaterialWritten && !selectedRecovery->Failure()},
-            {"visit", {{"inspection_capture_id", 27}, {"diagnostic_captures_queued", DiagnosticCapturesQueued},
-              {"pending_diagnostic_capture", PendingDiagnosticCapture ? nlohmann::json(*PendingDiagnosticCapture) : nlohmann::json{}},
-              {"rendered_frame_sequence", rendered_frame_sequence + 1}}},
-            {"publication_controller", selectedRecovery->Serialize()}};
-          modernMaterial->PrepareFrame(*itemField, std::move(context));
-        }
+        nativeQa.PrepareRender(Window, *World, *itemField,
+                               PendingDiagnosticCapture,
+                               DiagnosticCapturesQueued,
+                               rendered_frame_sequence + 1);
         Render();
-        if (modernMaterial && modernMaterial->HasPending() && !selectedRecovery->IsReleased())
-          selectedRecovery->ReleaseAfterPending();
-        if (modernMaterial && (modernMaterial->Complete() || selectedRecovery->Failure()))
-          finishModernMaterial();
+        nativeQa.AfterRender();
       }
       else
       {
@@ -1637,7 +937,9 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
     {
       if (!FlightCapture)
       {
-        FlightCapture = std::make_unique<UFlightCaptureService>(captureCheckpoint != nullptr);
+        FlightCapture = std::make_unique<UFlightCaptureService>(
+            captureCheckpoint != nullptr, PngAllocationObserver{},
+            ReadFlightCaptureEncodeDelay());
       }
       FlightCapture->PollCompleted();
 
@@ -1805,9 +1107,9 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
         std::chrono::duration<double, std::milli>(frame_end - frame_begin)
             .count();
     RecordFrameTiming(swap_wait_ms, frame_wall_ms);
-    if (westWetProgress) westWetProgress->FinishFrame(World.get(), rendered_frame_sequence);
+    nativeQa.FinishFrame(World.get(), rendered_frame_sequence);
   }
-  if (westWetProgress) westWetProgress->DisarmFrame();
+  nativeQa.DisarmFrame();
   if (frameReport)
   {
     *frameReport << nlohmann::json{{"frames", reportFrames}}.dump() << '\n';
@@ -1815,7 +1117,7 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
   }
 
   StopFlightCapture(captureCheckpoint);
-  finishModernMaterial();
+  nativeQa.Finalize();
   if (itemField)
     WriteItemSurfaceFieldSummary(*itemField);
   UCreaturePassTimingProbe::ShutdownSession();
@@ -1851,7 +1153,8 @@ bool UWindowManager::QueueFlightCapture(const std::filesystem::path &path, uint3
   if (!Window)
     return false;
   if (!FlightCapture)
-    FlightCapture = std::make_unique<UFlightCaptureService>();
+    FlightCapture = std::make_unique<UFlightCaptureService>(
+        false, PngAllocationObserver{}, ReadFlightCaptureEncodeDelay());
   return FlightCapture->QueueCapture(Window, path, index, cameraX, cameraY, source, std::move(receipt));
 }
 
@@ -1864,7 +1167,8 @@ void UWindowManager::InspectFlightCaptureGpuBuffers(TerrainGpuBufferCensus &out)
 void UWindowManager::SetFlightCaptureMemoryProbe(PngAllocationObserver observer)
 {
   if (!FlightCapture)
-    FlightCapture = std::make_unique<UFlightCaptureService>(true, observer);
+    FlightCapture = std::make_unique<UFlightCaptureService>(
+        true, observer, ReadFlightCaptureEncodeDelay());
 }
 
 FlightCaptureCpuStorage UWindowManager::InspectFlightCaptureCpuStorage() const

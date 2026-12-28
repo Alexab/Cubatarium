@@ -10,6 +10,7 @@
 #include "Core/FrameDeadline.h"
 #include "Core/FrameStageWatchdog.h"
 #include "Core/Jobs/PipelineAdmission.h"
+#include "Core/Memory/ProcessMemorySampler.h"
 #include "Creatures/Player/PlayerCapsule.h"
 #include "Gpu/RenderBackendCaps.h"
 #include "Render/Camera/Camera.h"
@@ -23,7 +24,6 @@
 #include "World/Core/World.h"
 #include "World/Core/WorldCooperativeOps.h"
 #include "World/Diagnostics/DrawOracle.h"
-#include "World/Diagnostics/FramePerfMonitor.h"
 #include "World/Diagnostics/JobStageTrace.h"
 #include "World/Diagnostics/Profile.h"
 #include "World/Diagnostics/ScopedPhase.h"
@@ -98,7 +98,6 @@
 #include <windows.h>
 
 // Psapi requires the Win32 declarations from the preceding SDK include group.
-#include "Core/Memory/WindowsProcessMemory.h"
 #endif
 
 namespace cutum
@@ -7530,35 +7529,12 @@ void UWorldStreaming::UpdateStreaming(
       sample.unfinished_visual = world.PhysicsTelemetryData.UnfinishedVisual;
       sample.ingress_debt_level = world.PhysicsTelemetryData.IngressDebtLevel;
       sample.miss_horiz = world.PhysicsTelemetryData.MissHoriz;
-      // Prefer FramePerf cached sample (every ~30 frames) — avoid per-tick
-      // GetProcessMemoryInfo on the streaming hot path (P0b). When optional
-      // perf logging is disabled, keep the MemoryBudget fallback at the same
-      // low sampling rate rather than querying the OS every frame.
-      sample.private_mb = UFramePerfMonitor::GetLastPrivateMb();
-#ifdef _WIN32
-      static double fallback_private_mb = 0.0;
-      static uint64_t fallback_sample_frame = 0;
-      if (sample.private_mb > 0.0)
-      {
-        fallback_private_mb = sample.private_mb;
-        fallback_sample_frame = StreamingFrameCounter;
-      }
-      if (fallback_private_mb <= 0.0 ||
-          StreamingFrameCounter - fallback_sample_frame >= 30)
-      {
-        const auto memory = ReadWindowsProcessMemory();
-        if (memory.observed)
-        {
-          fallback_private_mb =
-              static_cast<double>(memory.privateCommit) / (1024.0 * 1024.0);
-          fallback_sample_frame = StreamingFrameCounter;
-        }
-      }
-      if (sample.private_mb <= 0.0)
-      {
-        sample.private_mb = fallback_private_mb;
-      }
-#endif
+      // Share the low-rate process memory cache (every ~30 frames) so
+      // streaming avoids per-tick OS queries without depending on App perf
+      // diagnostics.
+      const ProcessMemorySample processMemory =
+          UProcessMemorySampler::SampleIfDue(StreamingFrameCounter, 30);
+      sample.private_mb = processMemory.PrivateMb;
       MemoryBudgetDecision decision;
       MemoryBudget.MaybeEvaluate(StreamingFrameCounter, sample,
                                  URuntimeTuning::Get(), decision);

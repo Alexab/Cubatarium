@@ -11,6 +11,7 @@
 #include "World/Diagnostics/FlightFrameTiming.h"
 #include "Render/GlIncludes.h"
 #include "Test/OrdinaryNewObservation.h"
+#include "Test/Support/HeadlessGlContext.h"
 #include <GLFW/glfw3.h>
 #include <algorithm>
 #include <chrono>
@@ -797,14 +798,9 @@ int main(int argc,char **argv)
     PipelineOwner(false);
   }
   catch(const std::exception &e) { std::cerr<<e.what()<<'\n'; return 1; }
-  if(!glfwInit()) return 77;
-  glfwWindowHint(GLFW_VISIBLE,GLFW_FALSE); glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,gl33?3:4);
-  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,3); glfwWindowHint(GLFW_OPENGL_PROFILE,GLFW_OPENGL_CORE_PROFILE);
-  auto *window=glfwCreateWindow(32,32,"GPU snapshot",nullptr,nullptr);
-  if(!window) { glfwTerminate(); return 77; }
-  glfwMakeContextCurrent(window); glewExperimental=GL_TRUE;
-  if(glewInit()!=GLEW_OK) { glfwDestroyWindow(window); glfwTerminate(); return 77; }
-  while(glGetError()!=GL_NO_ERROR) {}
+  cutum::test::UScopedHeadlessGlContext gl;
+  if (!gl.Init({gl33 ? 3 : 4, 3, false, false, 32, 32, -1, -1, "GPU snapshot"}))
+    return 77;
   std::cout<<"GPU: "<<glGetString(GL_RENDERER)<<" GL: "<<glGetString(GL_VERSION)<<'\n';
   int result=0;
   try { Run(fixture); PipelineOwner(true); TestTransmissionRows();
@@ -826,5 +822,5 @@ int main(int argc,char **argv)
     TestDenseTransport(80, 128, 80, true, 3);
     Require(glGetError()==GL_NO_ERROR,"snapshot driver GL state clean"); }
   catch(const std::exception &e) { std::cerr<<e.what()<<'\n'; result=1; }
-  glfwDestroyWindow(window); glfwTerminate(); return result;
+  return result;
 }
