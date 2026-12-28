@@ -56,6 +56,8 @@ set(WITH_GTEST OFF CACHE BOOL "" FORCE)
 set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(glm json freetype glog)
 
+include(cmake/StaticLibs.cmake)
+
 add_library(cubatarium SHARED
     ${CUBATARIUM_COMMON_SOURCES}
     ${CUBATARIUM_ANDROID_SOURCES}
@@ -85,6 +87,7 @@ find_library(egl-lib EGL)
 find_library(glesv3-lib GLESv3)
 
 target_link_libraries(cubatarium
+    ${CUBATARIUM_STATIC_LIBS}
     glm::glm
     nlohmann_json::nlohmann_json
     freetype

@@ -3,7 +3,6 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/World/Mesh/WorldMeshService.cpp
         src/World/Mesh/EditMeshRemeshPolicy.cpp
         src/Test/WorldMeshServiceCameraStub.cpp
-        src/World/IO/BinaryChunkSerializer.cpp
         src/Render/Engine/ShaderManager.cpp
         src/App/Platform/IUPlatformPaths.cpp
         src/Render/Engine/CrossGpuBackend.cpp
@@ -12,19 +11,13 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/Render/Engine/GreedyVertexPool.cpp
         src/Render/Engine/MdiVertexPoolStore.cpp
         src/Render/Backend/GpuHotPathFallback.cpp
-        src/World/Core/RuntimeTuning.cpp
         src/Render/Lighting/SectionLightDrawTable.cpp
         src/Render/Lighting/SectionLightAtlas.cpp
         src/Render/Lighting/SectionLightBindingTable.cpp
         src/Render/Lighting/SectionRenderLightBindings.cpp
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
-        src/World/Lighting/LightUtil.cpp
         src/World/Lighting/ChunkRelightSnapshot.cpp
         src/World/Lighting/FlatLightingPipeline.cpp
-        src/Core/Jobs/JobThreadPool.cpp
-        src/App/Platform/WorkerJobKind.cpp
-        src/Core/Jobs/JobThreadBudget.cpp
-        src/Core/Jobs/PipelineAdmission.cpp
         src/Render/Engine/DistanceFog.cpp
         src/Render/Engine/HorizonFogColor.cpp
         src/Render/Gl/ComputeProgram.cpp
@@ -33,7 +26,6 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/Render/Mesh/ChunkMeshCache.cpp
     src/Render/Diagnostics/ChunkMeshDirtyForensicTrace.cpp
         src/World/Streaming/ChunkRenderDemand.cpp
-        src/World/Diagnostics/JobStageTrace.cpp
         src/Render/Mesh/ChunkMeshRevisionRegistry.cpp
         src/Render/Mesh/ChunkMeshSnapshot.cpp
         src/Render/Mesh/MeshCaptureStore.cpp
@@ -48,11 +40,6 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/Render/Mesh/GreedyMesher.cpp
         src/World/Core/FluidColumnSurfaceQuery.cpp
         src/World/Physics/FluidSpreadSystem.cpp
-        src/World/Physics/FluidFloodService.cpp
-        src/World/Physics/FluidFillPolicy.cpp
-        src/World/Physics/FluidTransformSim.cpp
-        src/World/Physics/FluidBlockResolver.cpp
-        src/World/Physics/LiquidDebugTrace.cpp
         src/App/Platform/Log.cpp
         src/Test/DecorMesh/DecorMeshTestCommon.cpp
         src/Test/DecorMesh/DecorFluidMeshTests.cpp
@@ -66,7 +53,7 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/Test/DecorMesh/CatalogMeshOwnersTests.cpp
         src/Test/DecorMesh/DecorMeshIntegrationMain.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json glog::glog OpenGL::GL GLEW::GLEW)
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog OpenGL::GL GLEW::GLEW)
 if(WIN32)
     target_link_libraries(decor_mesh_integration_test dbghelp)
     target_include_directories(decor_mesh_integration_test PRIVATE ${CUBATARIUM_GENERATED_DIR})

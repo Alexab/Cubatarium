@@ -2,34 +2,26 @@
 cubatarium_add_test(NAME job_admission_lifetime_test
     SOURCES
         src/Test/JobAdmissionLifetimeTest.cpp
-        src/Core/Jobs/JobThreadPool.cpp
-        src/Core/Jobs/JobThreadBudget.cpp
-        src/Core/Jobs/PipelineAdmission.cpp
-    LIBRARIES Threads::Threads)
+    LIBRARIES cubatarium_core Threads::Threads)
 cubatarium_add_test(NAME chunk_input_stamp_test
     SOURCES
         src/Test/ChunkInputStampTest.cpp
-        src/World/Chunks/Chunk.cpp
-        src/World/Math/FluidCellState.cpp
-    LIBRARIES glm::glm)
+    LIBRARIES cubatarium_world_data glm::glm)
 
 cubatarium_add_test(NAME light_sample_prediction_test
     SOURCES
         src/Test/LightSamplePredictionTest.cpp
-        src/World/Math/GridMath.cpp
-    LIBRARIES glm::glm)
+    LIBRARIES cubatarium_world_data glm::glm)
 
 cubatarium_add_test(NAME inputs_still_valid_visual_test
     SOURCES
         ${PHYSICS_BLOCKWORLD_TEST_SOURCES}
         src/Render/Mesh/ChunkMeshSnapshot.cpp
         src/Test/InputsStillValidVisualTest.cpp
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
 if(NOT ANDROID AND NOT CUBATARIUM_GLES)
   add_executable(gpu_relight_snapshot_driver_test
     ${PHYSICS_MATERIAL_UNIT_SOURCES}
-    src/Blocks/BlockDefinitionStorage.cpp
-    src/World/Lighting/LightUtil.cpp
     src/World/Lighting/ChunkRelightSnapshot.cpp
     src/World/Lighting/ChunkLighting.cpp
     src/World/Lighting/FullLightingPipeline.cpp
@@ -38,7 +30,7 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
   target_include_directories(gpu_relight_snapshot_driver_test PRIVATE ${CMAKE_SOURCE_DIR}/src)
   target_compile_definitions(gpu_relight_snapshot_driver_test PRIVATE ${PHYSICS_LIGHT_REGISTRY_DEF})
   target_link_libraries(gpu_relight_snapshot_driver_test PRIVATE
-    glm::glm nlohmann_json::nlohmann_json GLEW::GLEW OpenGL::GL glfw)
+    cubatarium_world_data glm::glm nlohmann_json::nlohmann_json GLEW::GLEW OpenGL::GL glfw)
   if(WIN32)
     target_compile_definitions(gpu_relight_snapshot_driver_test PRIVATE GLEW_STATIC)
   endif()
@@ -104,11 +96,10 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
     src/Render/Engine/GreedyVertexPool.cpp
     src/Render/Engine/GreedyGpuPublication.cpp
     src/Render/Mesh/ChunkMeshRevisionRegistry.cpp
-    src/World/Diagnostics/JobStageTrace.cpp
     src/World/Streaming/ChunkRenderDemand.cpp)
   target_include_directories(greedy_vertex_pool_production_test PRIVATE ${CMAKE_SOURCE_DIR}/src)
   target_link_libraries(greedy_vertex_pool_production_test PRIVATE
-    glm::glm GLEW::GLEW OpenGL::GL glog::glog glfw)
+    cubatarium_world_data glm::glm GLEW::GLEW OpenGL::GL glog::glog glfw)
   add_test(NAME greedy_vertex_pool_driver_test
     COMMAND $<TARGET_FILE:greedy_vertex_pool_production_test> --driver)
   set_tests_properties(greedy_vertex_pool_driver_test PROPERTIES
@@ -124,11 +115,10 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
     src/Render/Engine/GreedyVertexPool.cpp
     src/Render/Engine/GreedyGpuPublication.cpp
     src/Render/Mesh/ChunkMeshRevisionRegistry.cpp
-    src/World/Diagnostics/JobStageTrace.cpp
     src/World/Streaming/ChunkRenderDemand.cpp)
   target_include_directories(publication_audit PRIVATE ${CMAKE_SOURCE_DIR}/src)
   target_link_libraries(publication_audit PRIVATE
-    glm::glm GLEW::GLEW OpenGL::GL glog::glog glfw)
+    cubatarium_world_data glm::glm GLEW::GLEW OpenGL::GL glog::glog glfw)
   if(WIN32)
     target_compile_definitions(publication_audit PRIVATE GLEW_STATIC)
   endif()
@@ -139,20 +129,10 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
   # A21: CurrentContractRepro — remaining audit counters after P1/P2.
   add_executable(current_contract_repro
     docs/streaming/audit_2026_09_21/CurrentContractRepro.cpp
-    src/World/Core/BlockWorld.cpp
-    src/World/Core/IUBlockWriter.cpp
-    src/World/Chunks/ChunkManager.cpp
-    src/World/Chunks/Chunk.cpp
-    src/World/Chunks/ChunkBuffer.cpp
-    src/World/Math/GridMath.cpp
-    src/World/Math/FluidCellState.cpp
-    src/Blocks/BlockDefinitionStorage.cpp
-    src/Blocks/BlockDefinition.cpp
-    src/Core/Jobs/PipelineAdmission.cpp
     src/Render/Mesh/ChunkMeshSnapshot.cpp
     src/Render/Mesh/MeshCaptureStore.cpp)
   target_include_directories(current_contract_repro PRIVATE ${CMAKE_SOURCE_DIR}/src)
-  target_link_libraries(current_contract_repro PRIVATE glm::glm)
+  target_link_libraries(current_contract_repro PRIVATE cubatarium_world_data glm::glm)
   add_test(NAME current_contract_repro COMMAND $<TARGET_FILE:current_contract_repro>)
   set_tests_properties(current_contract_repro PROPERTIES
     LABELS "unit;streaming;audit;a21"

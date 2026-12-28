@@ -81,7 +81,7 @@ endforeach()
 # Keep the lightweight test source sets linkable as the production chunk
 # sources acquire registry lookups and diagnostics. Compile these support
 # implementations once instead of copying test-only stubs into each target.
-add_library(physics_block_registry_test_support OBJECT
+add_library(physics_block_registry_test_support STATIC
   src/Blocks/BlockRegistry.cpp
   src/World/Physics/MaterialReactionRulesRegistry.cpp)
 target_include_directories(physics_block_registry_test_support PRIVATE
@@ -89,6 +89,10 @@ target_include_directories(physics_block_registry_test_support PRIVATE
 target_compile_definitions(physics_block_registry_test_support PRIVATE
   ${PHYSICS_LIGHT_REGISTRY_DEF})
 target_link_libraries(physics_block_registry_test_support PUBLIC glm::glm)
+if(CUBATARIUM_MSVC_DESKTOP)
+  set_property(TARGET physics_block_registry_test_support PROPERTY
+    MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
 
 add_library(platform_log_test_support OBJECT
   src/App/Platform/Log.cpp)
@@ -99,14 +103,21 @@ if(WIN32)
   target_link_libraries(platform_log_test_support PUBLIC dbghelp)
 endif()
 
-add_library(platform_worker_job_kind_test_support OBJECT
-  src/App/Platform/WorkerJobKind.cpp)
-target_include_directories(platform_worker_job_kind_test_support PRIVATE
-  ${CMAKE_SOURCE_DIR}/src)
-
 get_property(_cutum_directory_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
 foreach(_test_target IN LISTS _cutum_directory_targets)
-  if(_test_target STREQUAL PROJECT_NAME OR _test_target MATCHES "^CubatariumObjects_")
+  if(_test_target STREQUAL PROJECT_NAME
+      OR _test_target MATCHES "^CubatariumObjects_"
+      OR _test_target STREQUAL "CubatariumQa"
+      OR _test_target STREQUAL "CubatariumCompileConfig"
+      OR _test_target STREQUAL "cubatarium_version"
+      OR _test_target STREQUAL "cubatarium_test_log_stub"
+      OR _test_target STREQUAL "physics_block_registry_test_support"
+      OR _test_target STREQUAL "platform_log_test_support"
+      OR _test_target IN_LIST CUBATARIUM_STATIC_LIBS)
+    continue()
+  endif()
+  get_target_property(_target_type ${_test_target} TYPE)
+  if(NOT _target_type STREQUAL "EXECUTABLE")
     continue()
   endif()
   get_target_property(_test_sources ${_test_target} SOURCES)
@@ -170,12 +181,29 @@ foreach(_test_target IN LISTS _cutum_directory_targets)
   endforeach()
 
   get_target_property(_test_link_libs ${_test_target} LINK_LIBRARIES)
-  if(_test_link_libs AND "cubatarium_test_log_stub" IN_LIST _test_link_libs)
-    set(_has_test_log_stub TRUE)
+  set(_links_world_data FALSE)
+  set(_links_full_engine FALSE)
+  if(_test_link_libs)
+    if("cubatarium_test_log_stub" IN_LIST _test_link_libs)
+      set(_has_test_log_stub TRUE)
+    endif()
+    if("cubatarium_world_data" IN_LIST _test_link_libs)
+      set(_links_world_data TRUE)
+      set(_has_worker_job_kind TRUE)
+    endif()
+    if("cubatarium_core" IN_LIST _test_link_libs
+        OR "cubatarium_content" IN_LIST _test_link_libs
+        OR "cubatarium_audio" IN_LIST _test_link_libs)
+      set(_has_worker_job_kind TRUE)
+    endif()
+    if("CubatariumCompileConfig" IN_LIST _test_link_libs)
+      set(_links_full_engine TRUE)
+    endif()
   endif()
-  if(_has_chunk_buffer AND NOT _has_block_registry)
-    target_sources(${_test_target} PRIVATE
-      $<TARGET_OBJECTS:physics_block_registry_test_support>)
+  if((_has_chunk_buffer OR _links_world_data)
+      AND NOT _has_block_registry AND NOT _links_full_engine)
+    set_property(TARGET ${_test_target} APPEND PROPERTY LINK_LIBRARIES
+      physics_block_registry_test_support)
   endif()
   if(_has_world_collision AND NOT _has_world_collision_creature_stubs)
     target_sources(${_test_target} PRIVATE
@@ -203,8 +231,8 @@ foreach(_test_target IN LISTS _cutum_directory_targets)
   endif()
   if(_needs_platform_log
       AND NOT _has_worker_job_kind)
-    target_sources(${_test_target} PRIVATE
-      $<TARGET_OBJECTS:platform_worker_job_kind_test_support>)
+    set_property(TARGET ${_test_target} APPEND PROPERTY LINK_LIBRARIES
+      cubatarium_core)
   endif()
 endforeach()
 
@@ -234,13 +262,11 @@ if(NOT ANDROID AND TARGET glfw AND TARGET GLEW::GLEW)
     SOURCES
       src/Render/Textures/TextureBase.cpp
       src/Render/Textures/TextureCube.cpp
-      src/Blocks/BlockDefinition.cpp
-      src/Blocks/BlockDefinitionStorage.cpp
       src/World/Physics/MaterialReactionRulesRegistry.cpp
       src/ThirdParty/stb_image.cpp
       src/Test/TexturePublicationDriverTest.cpp
     DEFINITIONS CUBA_TEXTURE_PUBLICATION_TEST=1
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json GLEW::GLEW OpenGL::GL glfw)
+    LIBRARIES cubatarium_content glm::glm nlohmann_json::nlohmann_json GLEW::GLEW OpenGL::GL glfw)
   if(WIN32)
     target_compile_definitions(texture_publication_driver_test PRIVATE GLEW_STATIC)
   endif()
