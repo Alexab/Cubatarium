@@ -1,6 +1,6 @@
 #include "Gui/Screens/ItemLabScreen.h"
 
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiRenderer.h"
 #include "Gui/Core/GuiTheme.h"
@@ -17,7 +17,7 @@
 #include "Items/ItemGltfTextureCache.h"
 #include "Items/ItemLabAssets.h"
 #include "Items/ItemRenderAsset.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Textures/GlTextureOwner.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include "ThirdParty/stb_image.h"

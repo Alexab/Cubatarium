@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/MergeSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/MergeSourceEnvelope.h"
 #include "Core/UiPump.h"
 static cutum::MergeSourceDomain ReadMergeSourceDomain(const std::vector<cutum::ResourcePackManifest> &packs,
     const cutum::UBlockMergeRegistry &target,const std::shared_ptr<cutum::UPlaceholderTextureCache> &cache,int tile)

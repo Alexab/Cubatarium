@@ -1,7 +1,7 @@
 #ifndef RENDER_TEXTURE_UNITS_H
 #define RENDER_TEXTURE_UNITS_H
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 
 namespace cutum
 {

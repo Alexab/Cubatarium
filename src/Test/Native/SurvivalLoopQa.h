@@ -1,5 +1,5 @@
 #pragma once
-#include "Blocks/Input/PlayerInteractionRouter.h"
+#include "Game/Interaction/PlayerInteractionRouter.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Influence/InfluenceApplier.h"
 #include "Creatures/Influence/InfluenceResolver.h"

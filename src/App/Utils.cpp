@@ -9,7 +9,7 @@
 #include <iostream>
 #include <memory>
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <GLFW/glfw3.h>
 
 #include "App/Core.h"

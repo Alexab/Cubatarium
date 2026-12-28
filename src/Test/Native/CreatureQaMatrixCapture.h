@@ -7,7 +7,7 @@
 #include "Creatures/Visual/Gltf/CreatureGltfCache.h"
 #include "Creatures/Visual/Gltf/CreatureGltfBonePalette.h"
 #include "Creatures/Visual/Gltf/CreatureAnimationClipMap.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include "ThirdParty/stb_image_write.h"
 #include <nlohmann/json.hpp>

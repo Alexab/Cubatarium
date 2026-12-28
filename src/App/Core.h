@@ -8,11 +8,12 @@
 #include <optional>
 #include <string>
 
+#include "Core/Platform/GameDataRoot.h"
 #include "App/CreateWorldCli.h"
 #include "App/ResourcePackBootstrap.h"
 #include "App/Settings/AppSettingsSnapshot.h"
-#include "App/Settings/AudioSettings.h"
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/AudioSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "App/Settings/UiSettings.h"
 #include "App/WorldLifecycleFacade.h"
 #include "Render/Engine/RenderMeshSink.h"
@@ -31,8 +32,6 @@
 
 namespace cutum
 {
-
-std::filesystem::path GetExecutableDirectory();
 
 class UWorld;
 class UApplication;

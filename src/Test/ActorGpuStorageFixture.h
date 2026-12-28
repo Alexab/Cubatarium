@@ -4,13 +4,13 @@
 #include "Creatures/Visual/CreatureVisualRigid.h"
 #include "Creatures/Visual/CreatureVisualSprite.h"
 #include "Creatures/Visual/CreatureTextureStorage.h"
-#include "Core/Memory/VisualAssetCensus.h"
-#include "Core/Memory/ActorStorageCensus.h"
-#include "Core/Memory/GltfPaletteStorage.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/ActorStorageCensus.h"
+#include "Diagnostics/MemoryAccounting/GltfPaletteStorage.h"
 #include "Creatures/Visual/Gltf/CreatureGltfCache.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Pose/CreaturePoseParams.h"
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Creatures/Visual/CreatureMeshGpuCache.h"
 #include "Render/Engine/DynamicMeshStorage.h"
 #include "Creatures/Visual/WornEquipmentDrawer.h"
@@ -18,6 +18,7 @@
 #include "Items/FpViewmodelRenderer.h"
 #include "Items/ItemDrawRequest.h"
 #include "Render/Engine/CreatureDrawPass.h"
+#include "World/Adapters/WorldRenderReadAdapter.h"
 #include "Test/PreviewGpuStorageFixture.h"
 
 namespace cutum::actor_gpu_storage_fixture
@@ -405,7 +406,8 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath, UWorld &world
   request.Asset = asset;
   request.Path = bucket;
   request.State = EvaluateItemVisualState(*asset, {});
-  worldDraw.DrawItemSurface(request, world);
+  UWorldRenderReadAdapter worldView(world);
+  worldDraw.DrawItemSurface(request, worldView);
   const auto held = worldBuffers();
   const auto drawn = held.Read();
   Require(bytes(drawn, Role::WorldHeldSurfaceVertices) == expectedVertices &&

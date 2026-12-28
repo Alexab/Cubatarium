@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/PackCandidateSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/PackCandidateSourceEnvelope.h"
 static int RunPackCandidateSourceFixture(const char *reportPath)
 {
   Json report={{"schema","pack-document-source.v1"},{"cases",Json::array()}};

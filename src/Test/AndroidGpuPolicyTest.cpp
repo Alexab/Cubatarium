@@ -1,6 +1,6 @@
 #include "Test/TestSupport.h"
 #include "Render/Backend/AndroidGpuPolicy.h"
-#include "Render/Backend/RenderBackendCaps.h"
+#include "Gpu/RenderBackendCaps.h"
 
 #include <cstdlib>
 #include <iostream>

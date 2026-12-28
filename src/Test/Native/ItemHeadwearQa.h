@@ -5,7 +5,7 @@
 #include "Gui/Preview/CreaturePreviewRenderer.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemDrawRequest.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <algorithm>
 #include <array>
 #include <cmath>

@@ -1,8 +1,8 @@
 #pragma once
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Test/OrdinaryNewObservation.h"
-#include "WorldGen/Core/CatalogJsonSource.h"
-#include "WorldGen/Core/HeadlessDefinitionSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/CatalogJsonSource.h"
+#include "Diagnostics/MemoryAccounting/HeadlessDefinitionSourceEnvelope.h"
 #include <filesystem>
 #include <fstream>
 #include <iostream>

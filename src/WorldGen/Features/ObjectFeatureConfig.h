@@ -1,7 +1,7 @@
 #pragma once
 #include "WorldGen/Features/ObjectFeatureDiagnosticState.h"
 #include "WorldGen/Core/WorldGenWriteExtent.h"
-#include "WorldGen/Core/ImmutableCatalogInputSource.h"
+#include "Diagnostics/MemoryAccounting/ImmutableCatalogInputSource.h"
 
 #include "WorldGen/Sampling/BiomeRegistry.h"
 #include "WorldGen/Sampling/BiomeSampler.h"

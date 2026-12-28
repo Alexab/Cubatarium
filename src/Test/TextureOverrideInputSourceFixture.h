@@ -1,8 +1,8 @@
 #pragma once
 #include "ResourcePacks/ResourcePack.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
-#include "WorldGen/Core/TextureOverrideSourceInput.h"
-#include "WorldGen/Core/CatalogRuntimeDomain.h"
+#include "Diagnostics/MemoryAccounting/TextureOverrideSourceInput.h"
+#include "Diagnostics/MemoryAccounting/CatalogRuntimeDomain.h"
 #include "Test/OrdinaryNewObservation.h"
 #include <array>
 #include <algorithm>

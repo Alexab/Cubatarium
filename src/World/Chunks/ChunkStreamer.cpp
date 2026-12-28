@@ -1,6 +1,6 @@
 #include "World/Chunks/ChunkStreamer.h"
 #include "World/Chunks/ChunkResidencyTrace.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/FrameDeadline.h"
 #include "World/Chunks/Chunk.h"

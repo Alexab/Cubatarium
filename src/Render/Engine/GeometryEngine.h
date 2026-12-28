@@ -16,7 +16,7 @@ typedef unsigned int GLuint;
 typedef float GLfloat;
 typedef int GLint;
 
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Render/Backend/RenderBackendFactory.h"
 #include "Render/Blocks/BlockBreakFxPass.h"
 #include "Render/Blocks/BlockCrackOverlayPass.h"

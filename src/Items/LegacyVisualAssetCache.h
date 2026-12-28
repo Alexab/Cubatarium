@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 #include "Items/ItemDefinitionStorage.h"
 #include <mutex>
 #include <optional>

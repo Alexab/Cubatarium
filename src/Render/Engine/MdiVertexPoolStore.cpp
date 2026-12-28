@@ -2,7 +2,7 @@
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/Backend/GpuHotPathFallback.h"
 #include "Render/Camera/GpuPassRefreshPolicy.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Render/Mesh/GreedyMeshVertex.h"
 #include "glog/logging.h"

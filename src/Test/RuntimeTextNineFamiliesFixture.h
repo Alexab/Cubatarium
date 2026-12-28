@@ -1,7 +1,7 @@
 #pragma once
 #include "Test/WorldInputsSourceFixture.h"
 #include "WorldGen/Core/IUChunkPopulator.h"
-#include "WorldGen/Core/CatalogThreadReads.h"
+#include "Diagnostics/MemoryAccounting/CatalogThreadReads.h"
 #include "Test/CatalogInputHistoryFixture.h"
 #include "Test/WorldGenPublicationFixture.h"
 namespace cutum::runtime_text_nine_families_fixture

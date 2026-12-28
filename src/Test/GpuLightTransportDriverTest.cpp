@@ -1,5 +1,5 @@
 #include "World/Lighting/GpuLightTransport.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Test/Support/HeadlessGlContext.h"
 #include <GLFW/glfw3.h>
 #include <array>

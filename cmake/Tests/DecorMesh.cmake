@@ -2,9 +2,8 @@ cubatarium_add_test(NAME decor_mesh_integration_test
     SOURCES
         src/World/Mesh/WorldMeshService.cpp
         src/World/Mesh/EditMeshRemeshPolicy.cpp
-        src/Test/WorldMeshServiceCameraStub.cpp
         src/Render/Engine/ShaderManager.cpp
-        src/App/Platform/IUPlatformPaths.cpp
+        src/Core/Platform/IUPlatformPaths.cpp
         src/Render/Engine/CrossGpuBackend.cpp
         src/Render/Engine/GreedyGpuBackend.cpp
         src/Render/Engine/GreedyGpuPublication.cpp
@@ -20,14 +19,13 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/World/Lighting/FlatLightingPipeline.cpp
         src/Render/Engine/DistanceFog.cpp
         src/Render/Engine/HorizonFogColor.cpp
-        src/Render/Gl/ComputeProgram.cpp
         src/Render/Mesh/AsyncMeshBuilder.cpp
         src/Render/Mesh/ChunkDirtySet.cpp
         src/Render/Mesh/ChunkMeshCache.cpp
     src/Render/Diagnostics/ChunkMeshDirtyForensicTrace.cpp
         src/World/Streaming/ChunkRenderDemand.cpp
         src/Render/Mesh/ChunkMeshRevisionRegistry.cpp
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
         src/Render/Mesh/MeshCaptureStore.cpp
         src/Render/Mesh/MeshCaptureWorker.cpp
         src/Render/Mesh/FluidSurfaceColumnSlice.cpp
@@ -35,12 +33,11 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/Render/Mesh/GpuGreedyMesher.cpp
         src/Render/Mesh/GpuMeshPipeline.cpp
         src/Render/Mesh/GpuMeshSlotAllocator.cpp
-        src/Render/Backend/RenderBackendCaps.cpp
         src/Test/GpuFluidColumnScanPreferStub.cpp
         src/Render/Mesh/GreedyMesher.cpp
         src/World/Core/FluidColumnSurfaceQuery.cpp
         src/World/Physics/FluidSpreadSystem.cpp
-        src/App/Platform/Log.cpp
+        src/Core/Platform/Log.cpp
         src/Test/DecorMesh/DecorMeshTestCommon.cpp
         src/Test/DecorMesh/DecorFluidMeshTests.cpp
         src/Test/DecorMesh/MeshCaptureAdmissionTests.cpp
@@ -53,7 +50,7 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/Test/DecorMesh/CatalogMeshOwnersTests.cpp
         src/Test/DecorMesh/DecorMeshIntegrationMain.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog OpenGL::GL GLEW::GLEW)
+    LIBRARIES cubatarium_world_data cubatarium_gpu glm::glm nlohmann_json::nlohmann_json glog::glog OpenGL::GL GLEW::GLEW)
 if(WIN32)
     target_link_libraries(decor_mesh_integration_test dbghelp)
     target_include_directories(decor_mesh_integration_test PRIVATE ${CUBATARIUM_GENERATED_DIR})

@@ -5,9 +5,9 @@
 #include "Core/Jobs/JobThreadBudget.h"
 #include "Core/Jobs/PipelineAdmission.h"
 #include "World/Chunks/ChunkLoadScheduler.h"
-#include "WorldGen/Core/CatalogStorageCensus.h"
-#include "WorldGen/Core/CatalogThreadReads.h"
-#include "WorldGen/Core/CatalogRuntimeDomain.h"
+#include "Diagnostics/MemoryAccounting/CatalogStorageCensus.h"
+#include "Diagnostics/MemoryAccounting/CatalogThreadReads.h"
+#include "Diagnostics/MemoryAccounting/CatalogRuntimeDomain.h"
 #include "WorldGen/Sampling/BiomeSampler.h"
 #include <nlohmann/json.hpp>
 #include <condition_variable>

@@ -3,7 +3,7 @@
 #include "WorldGen/Pipelines/ComposableWorldGenerator.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Core/BlockWorld.h"
-#include "WorldGen/Core/RuntimeSettingsText.h"
+#include "Diagnostics/MemoryAccounting/RuntimeSettingsText.h"
 #include "WorldGen/Core/WorldGenPack.h"
 #include "WorldGen/Core/WorldGenStageMask.h"
 #include "WorldGen/Features/CaveCarver.h"

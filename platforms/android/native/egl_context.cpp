@@ -1,7 +1,7 @@
 #include "egl_context.h"
 
-#include "App/Platform/Log.h"
-#include "Render/Backend/RenderBackendCaps.h"
+#include "Core/Platform/Log.h"
+#include "Gpu/RenderBackendCaps.h"
 
 #include <EGL/egl.h>
 #include <android/native_window.h>
@@ -10,7 +10,7 @@
 #include <sstream>
 #include <string>
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Mesh/GpuFluidColumnScan.h"
 
 namespace cutum

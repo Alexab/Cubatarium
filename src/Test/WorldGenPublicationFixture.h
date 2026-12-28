@@ -1,7 +1,7 @@
 #pragma once
-#include "WorldGen/Core/WorldGenPublicationHistory.h"
-#include "WorldGen/Core/CatalogInputFamilySource.h"
-#include "WorldGen/Core/CatalogInputHistory.h"
+#include "Diagnostics/MemoryAccounting/WorldGenPublicationHistory.h"
+#include "Diagnostics/MemoryAccounting/CatalogInputFamilySource.h"
+#include "Diagnostics/MemoryAccounting/CatalogInputHistory.h"
 #include <functional>
 #include <fstream>
 namespace cutum::runtime_text_nine_families_fixture

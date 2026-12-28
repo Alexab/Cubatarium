@@ -1,9 +1,9 @@
 #pragma once
 #include "Test/CatalogBoundProfileFixture.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Test/OrdinaryNewObservation.h"
 #include "World/Objects/ObjectLibrary.h"
-#include "WorldGen/Core/PrefabConstructionComposition.h"
+#include "Diagnostics/MemoryAccounting/PrefabConstructionComposition.h"
 #include "ResourcePacks/BlockNameUtil.h"
 #include <atomic>
 #include <array>

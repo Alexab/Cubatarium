@@ -6,7 +6,7 @@
 #include "Gui/Widgets/GuiButton.h"
 #include <array>
 #include <algorithm>
-#include "App/Platform/GameAssets.h"
+#include "Core/Platform/GameAssets.h"
 #include "Render/Engine/RenderImageStorageReport.h"
 #include "Render/Engine/TerrainGpuBufferReport.h"
 #include "Render/Engine/TextRenderer.h"

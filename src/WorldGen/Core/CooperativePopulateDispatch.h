@@ -1,8 +1,8 @@
 #pragma once
 #include "Core/Jobs/JobThreadPool.h"
 #include "WorldGen/Core/IUChunkPopulator.h"
-#include "WorldGen/Core/CatalogThreadReads.h"
-#include "WorldGen/Core/CooperativeSettingsStorage.h"
+#include "Diagnostics/MemoryAccounting/CatalogThreadReads.h"
+#include "Diagnostics/MemoryAccounting/CooperativeSettingsStorage.h"
 #include <thread>
 #include <optional>
 

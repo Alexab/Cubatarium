@@ -1,6 +1,6 @@
 #pragma once
 
-#include "App/Platform/WindowsMemoryCheckpoint.h"
+#include "Core/Platform/WindowsMemoryCheckpoint.h"
 #include "Test/WindowsCrtThreadFixture.h"
 
 namespace cutum::windows_module_tls_fixture

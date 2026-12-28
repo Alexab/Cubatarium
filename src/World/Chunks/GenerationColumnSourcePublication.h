@@ -1,6 +1,6 @@
 #pragma once
 #include "World/Chunks/GenerationColumnWriteSource.h"
-#include "WorldGen/Core/GenerationQueuedInputSource.h"
+#include "Diagnostics/MemoryAccounting/GenerationQueuedInputSource.h"
 #include <array>
 #include <atomic>
 #include <memory>

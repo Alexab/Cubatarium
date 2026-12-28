@@ -4,7 +4,7 @@
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/Camera/Frustum.h"
 #include "Render/Camera/GpuPassRefreshPolicy.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/RuntimeTuning.h"
 #include <algorithm>

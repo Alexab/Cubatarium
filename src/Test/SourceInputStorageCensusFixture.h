@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/SourceInputStorageCensus.h"
+#include "Diagnostics/MemoryAccounting/SourceInputStorageCensus.h"
 #include <optional>
 
 static int RunSourceInputStorageCensusFixture(const char *reportPath)

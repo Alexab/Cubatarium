@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/AllocatorOwnerCensus.h"
+#include "Diagnostics/MemoryAccounting/AllocatorOwnerCensus.h"
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <type_traits>

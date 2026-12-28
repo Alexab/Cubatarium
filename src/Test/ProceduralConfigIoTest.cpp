@@ -1,4 +1,3 @@
-#include "App/Settings/UiSettings.h"
 #include "WorldGen/Core/ProceduralConfigIO.h"
 #include "WorldGen/Core/ProceduralSettings.h"
 #include "WorldGen/Core/WorldSeedParser.h"
@@ -11,15 +10,12 @@
 namespace
 {
 
-using cutum::ControlScheme;
 using cutum::ParseProceduralSettings;
 using cutum::ParseProceduralTemplateFromConfig;
 using cutum::ProceduralGenerator;
 using cutum::ProceduralSettings;
-using cutum::UiSettings;
 using cutum::WriteProceduralSettings;
 using cutum::WriteProceduralTemplateConfig;
-using cutum::WriteUiSettings;
 using nlohmann::json;
 
 int Failures = 0;
@@ -173,25 +169,6 @@ void TestLegacyVerticalModesAndGenerators()
   }
 }
 
-void TestWriteUiSettings()
-{
-  UiSettings ui{};
-  ui.LegacyHud = true;
-  ui.ShowPerformance = true;
-  ui.HotbarCount = 3;
-  ui.ControlScheme = ControlScheme::Cubatarium;
-  ui.FovDegrees = 95.0f;
-
-  json root = json::object();
-  WriteUiSettings(root, ui);
-  Check(root.contains("ui") && root["ui"].is_object(),
-        "WriteUiSettings writes ui object");
-  Check(root["ui"].value("legacy_hud", false) == true &&
-            root["ui"].value("show_performance", false) == true &&
-            root["ui"].value("hotbar_count", 0) == 3,
-        "WriteUiSettings persists core ui fields");
-}
-
 } // namespace
 
 int main()
@@ -199,7 +176,6 @@ int main()
   TestFullProceduralSettingsRoundTrip();
   TestProceduralTemplateConfig();
   TestLegacyVerticalModesAndGenerators();
-  TestWriteUiSettings();
 
   if (Failures != 0)
   {

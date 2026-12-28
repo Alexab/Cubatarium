@@ -8,7 +8,7 @@
 #include "Render/Engine/RenderImageStorage.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Pipeline/RenderTextureUnits.h"
-#include "World/Core/World.h"
+#include "World/Interfaces/IUWorldRenderReadModel.h"
 #include "World/Mesh/WorldMeshService.h"
 #include "Render/Diagnostics/WestWetProgress.h"
 #include "Render/Mesh/ChunkMeshCache.h"
@@ -25,7 +25,7 @@
 #include <optional>
 #include <vector>
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "glog/logging.h"
 
 namespace cutum
@@ -316,18 +316,22 @@ void UFluidSurfaceMap::PrepareMedium(const UBlockWorld &world,
 }
 
 void UFluidSurfaceMap::BindMedium(const std::shared_ptr<UShaderProgram> &shader,
-                                 bool allowed, const UWorld *world) const
+                                  bool allowed,
+                                  const IUWorldRenderReadModel *world) const
 {
+  if (!shader)
+    return;
   using Unit = RenderTextureUnit;
   shader->SetInt("uFluidMediumPathMode", MediumMode && allowed ? 1 : 0);
   shader->SetInt("uFluidMediumPages", RenderTextureUnitIndex(Unit::FluidMedium));
   shader->SetInt("uFluidMediumPageTags", RenderTextureUnitIndex(Unit::FluidMediumTags));
   if (!MediumMode || !allowed)
     return;
+  auto *mesh_service = world ? world->TryGetMeshService() : nullptr;
   const bool qualified = MediumQualified && !Medium.HasPendingClears() &&
-      world && world->IsBlockWorldReady() &&
+      world && mesh_service && world->IsBlockWorldReady() &&
       Medium.QualificationStillCurrent(world->GetBlockWorld(), world->GetBlockRegistry(),
-          world->GetMeshService().GetCache().GetCaptureStore().WorldEpoch());
+          mesh_service->GetCache().GetCaptureStore().WorldEpoch());
   const auto &domain = Medium.GetDomain();
   shader->SetIVec3("uFluidMediumOrigin", domain.Origin * CHUNK_SIZE);
   shader->SetIVec3("uFluidMediumCellOffset",

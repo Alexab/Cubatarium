@@ -3,7 +3,7 @@
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/Engine/TextRenderer.h"
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <algorithm>
 
 namespace cutum

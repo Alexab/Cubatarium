@@ -1,7 +1,7 @@
 #pragma once
 
 #include "App/Platform/DesktopPlatformPaths.h"
-#include "Core/Memory/CreatureQueueStorage.h"
+#include "Diagnostics/MemoryAccounting/CreatureQueueStorage.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Creatures/Definition/SkinDefinitionStorage.h"
 #include "Creatures/Visual/CreatureMeshGpuCache.h"

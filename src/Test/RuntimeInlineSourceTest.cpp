@@ -2,7 +2,7 @@
 #define NOMINMAX
 #endif
 #include "Test/OrdinaryNewObservation.h"
-#include "WorldGen/Core/RuntimeCoreInlineLayout.h"
+#include "Diagnostics/MemoryAccounting/RuntimeCoreInlineLayout.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include "Core/Memory/RuntimeSourceEnvelope.h"
 #include <nlohmann/json.hpp>

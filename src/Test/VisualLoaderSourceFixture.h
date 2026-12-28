@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Core/Memory/VisualFilesystemSource.h"
+#include "Diagnostics/MemoryAccounting/VisualFilesystemSource.h"
 #include "Core/Memory/VisualDecodePermit.h"
-#include "Core/Memory/VisualLoaderSource.h"
+#include "Diagnostics/MemoryAccounting/VisualLoaderSource.h"
 #include "Items/ItemSceneCursor.h"
 #include <atomic>
 #include <chrono>

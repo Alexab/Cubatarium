@@ -1,6 +1,5 @@
 #include "Core/Jobs/JobThreadPool.h"
 #include "Core/Jobs/CatalogThreadLifetime.h"
-#include "App/Platform/Log.h"
 #include "Core/Jobs/JobThreadBudget.h"
 #include "Core/Memory/NativeThreadStack.h"
 #include <algorithm>
@@ -207,11 +206,22 @@ std::atomic<UJobThreadPool::WorkerExceptionReporter> &WorkerExceptionReporterSlo
   static std::atomic<UJobThreadPool::WorkerExceptionReporter> reporter{nullptr};
   return reporter;
 }
+
+std::atomic<UJobThreadPool::WorkerJobKindRegistrar> &WorkerJobKindRegistrarSlot() noexcept
+{
+  static std::atomic<UJobThreadPool::WorkerJobKindRegistrar> registrar{nullptr};
+  return registrar;
+}
 } // namespace
 
 void UJobThreadPool::SetWorkerExceptionReporter(WorkerExceptionReporter reporter) noexcept
 {
   WorkerExceptionReporterSlot().store(reporter, std::memory_order_release);
+}
+
+void UJobThreadPool::SetWorkerJobKindRegistrar(WorkerJobKindRegistrar registrar) noexcept
+{
+  WorkerJobKindRegistrarSlot().store(registrar, std::memory_order_release);
 }
 
 void UJobThreadPool::ReportWorkerException(const char *job_kind, uint64_t job_tag,
@@ -232,7 +242,11 @@ void UJobThreadPool::ReportWorkerException(const char *job_kind, uint64_t job_ta
 void UJobThreadPool::WorkerLoop()
 {
   const NativeThreadStackOwner nativeStack(NativeThreadKind::JobPool);
-  CubatariumSetWorkerJobKind(WorkerJobKind.c_str());
+  if (const auto registrar =
+          WorkerJobKindRegistrarSlot().load(std::memory_order_acquire))
+  {
+    registrar(WorkerJobKind.c_str());
+  }
   for (;;)
   {
     QueuedJob job;

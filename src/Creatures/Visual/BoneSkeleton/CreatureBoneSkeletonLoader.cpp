@@ -1,6 +1,6 @@
 #include "Creatures/Visual/BoneSkeleton/CreatureBoneSkeletonLoader.h"
 #include "Core/Memory/VisualDecodePermit.h"
-#include "Core/Memory/VisualLoaderSource.h"
+#include "Diagnostics/MemoryAccounting/VisualLoaderSource.h"
 
 #include "Creatures/Visual/BoneSkeleton/BoneSkeletonModelSpace.h"
 #include <algorithm>

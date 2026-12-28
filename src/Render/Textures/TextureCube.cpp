@@ -1,5 +1,5 @@
-#include "WorldGen/Core/CatalogJsonSource.h"
-#include "WorldGen/Core/WorldGenBuildLifetime.h"
+#include "Diagnostics/MemoryAccounting/CatalogJsonSource.h"
+#include "Diagnostics/MemoryAccounting/WorldGenBuildLifetime.h"
 // #include <QPainter>
 // #include <QJsonDocument>
 // #include <QJsonObject>
@@ -11,7 +11,7 @@
 #include "Core/Memory/StbiAllocation.h"
 #include "Render/Textures/TextureCube.h"
 #include "Blocks/BlockDefinitionStorage.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Engine/RenderImageStorage.h"
 #include "Render/Textures/GlTextureOwner.h"
 #include "ResourcePacks/BlockMergeRegistry.h"

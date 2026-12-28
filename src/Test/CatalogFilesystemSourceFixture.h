@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/CatalogFilesystemSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/CatalogFilesystemSourceEnvelope.h"
 #include "ResourcePacks/BlockNameUtil.h"
 
 static int RunCatalogFilesystemSourceFixture(const char *reportPath)

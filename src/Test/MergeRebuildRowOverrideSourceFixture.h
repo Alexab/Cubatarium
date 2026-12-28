@@ -1,6 +1,6 @@
 #pragma once
 #include "Test/MergeRebuildLoadPendingSourceFixture.h"
-#include "WorldGen/Core/TextureOverrideLoadOperationSource.h"
+#include "Diagnostics/MemoryAccounting/TextureOverrideLoadOperationSource.h"
 
 namespace cutum::merge_rebuild_rows_overrides_fixture
 {

@@ -1,7 +1,7 @@
 #include "Creatures/Visual/Gltf/CreatureGltfCache.h"
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 #include "Core/Memory/VisualCacheKeys.h"
-#include "Core/Memory/VisualFilesystemSource.h"
+#include "Diagnostics/MemoryAccounting/VisualFilesystemSource.h"
 
 #include "Creatures/Visual/Gltf/CreatureGltfLoader.h"
 #include <filesystem>

@@ -17,7 +17,7 @@
 #include "Creatures/Visual/Gltf/CreatureGltfCache.h"
 #include "Creatures/Visual/WornEquipmentDrawer.h"
 #include "Gui/Preview/CreaturePreviewRenderer.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include "Test/Native/CreatureQaPosedCullingProbe.h"
 #include "Test/Native/CreatureQaResourceCacheProbe.h"

@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/CatalogPublicationRoots.h"
+#include "Diagnostics/MemoryAccounting/CatalogPublicationRoots.h"
 #include <nlohmann/json.hpp>
 #include <condition_variable>
 #include <mutex>

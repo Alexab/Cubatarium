@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Creatures/Visual/CreatureMeshGpuCache.h"
-#include "Core/Memory/CreatureQueueStorage.h"
+#include "Diagnostics/MemoryAccounting/CreatureQueueStorage.h"
 #include "Creatures/Visual/CreatureMeshGpuHash.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Render/Engine/GeometryEngine.h"

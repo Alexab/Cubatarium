@@ -1,6 +1,6 @@
 #include "Creatures/Visual/CreatureVisualBase.h"
 
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Definition/CreatureDefinition.h"
 

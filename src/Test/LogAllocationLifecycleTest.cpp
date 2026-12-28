@@ -4,7 +4,7 @@
 #ifndef GLOG_NO_ABBREVIATED_SEVERITIES
 #define GLOG_NO_ABBREVIATED_SEVERITIES
 #endif
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Core/Memory/RuntimeSourceEnvelope.h"
 #include "WorldGen/Core/Noise.h"
 #include <glog/logging.h>

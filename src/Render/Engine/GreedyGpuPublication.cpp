@@ -1,6 +1,6 @@
 #include "Render/Camera/GpuPassRefreshPolicy.h"
 #include "Render/Engine/GreedyGpuBackend.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "World/Diagnostics/JobStageTrace.h"
 #include "World/Mesh/Contracts/MeshPublishContract.h"

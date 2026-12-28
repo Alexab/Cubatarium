@@ -3,7 +3,7 @@ set(PHYSICS_BLOCKWORLD_TEST_SOURCES)
 cubatarium_add_test(NAME capture_worker_integration_test
     SOURCES
         ${PHYSICS_BLOCKWORLD_TEST_SOURCES}
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
         src/Render/Mesh/MeshCaptureWorker.cpp
         src/Test/CaptureWorkerIntegrationTest.cpp
     DEFINITIONS CUBATARIUM_CAPTURE_WORKER_FIXTURE=1
@@ -12,7 +12,7 @@ cubatarium_add_test(NAME capture_worker_integration_test
 cubatarium_add_test(NAME capture_incremental_test
     SOURCES
         ${PHYSICS_BLOCKWORLD_TEST_SOURCES}
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
         src/Render/Mesh/MeshCaptureStore.cpp
         src/Test/CaptureIncrementalTest.cpp
     LIBRARIES cubatarium_world_data glm::glm)
@@ -20,7 +20,7 @@ cubatarium_add_test(NAME capture_incremental_test
 cubatarium_add_test(NAME capture_token_validation_test
     SOURCES
         ${PHYSICS_BLOCKWORLD_TEST_SOURCES}
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
         src/Render/Mesh/MeshCaptureStore.cpp
         src/Render/Mesh/MeshCaptureWorker.cpp
         src/Test/CaptureTokenValidationTest.cpp
@@ -96,9 +96,9 @@ cubatarium_add_test(NAME physics_profile_parse_test
 
 cubatarium_add_test(NAME inventory_icon_fingerprint_test
     SOURCES
-        src/App/Platform/IUPlatformPaths.cpp
-        src/ThirdParty/stb_image.cpp
-        src/ThirdParty/stb_image_write.cpp
+        src/Core/Platform/IUPlatformPaths.cpp
+        src/Core/Memory/StbiImageCodec.cpp
+        src/Core/Memory/StbiPngEncoder.cpp
         src/Gui/Cache/InventoryIconService.cpp
         src/Test/InventoryIconFingerprintTest.cpp
     LIBRARIES OpenGL::GL GLEW::GLEW nlohmann_json::nlohmann_json glm::glm)

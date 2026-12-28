@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/CatalogJsonSource.h"
+#include "Diagnostics/MemoryAccounting/CatalogJsonSource.h"
 #if defined(_WIN32)
 #ifndef NOMINMAX
 #define NOMINMAX

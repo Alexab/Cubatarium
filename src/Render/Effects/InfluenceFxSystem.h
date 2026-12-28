@@ -48,8 +48,8 @@ private:
   std::vector<InfluenceFxBurst> Bursts;
 };
 
-class UWorld;
-void SetInfluenceFxWorld(UWorld *world);
+class IUWorldRenderReadModel;
+void SetInfluenceFxWorld(IUWorldRenderReadModel *world);
 
 } // namespace cutum
 

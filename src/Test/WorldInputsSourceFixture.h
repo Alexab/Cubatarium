@@ -1,6 +1,6 @@
 #pragma once
 #include "WorldGen/Core/WorldGenInputState.h"
-#include "WorldGen/Core/SourceInputStorageCensus.h"
+#include "Diagnostics/MemoryAccounting/SourceInputStorageCensus.h"
 #include "WorldGen/Core/WorldGenContentPin.h"
 #include "Test/PrefabLibraryInputSourceFixture.h"
 #include <optional>

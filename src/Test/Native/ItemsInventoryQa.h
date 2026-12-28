@@ -1,4 +1,4 @@
-#include "Blocks/Input/PlayerInteractionRouter.h"
+#include "Game/Interaction/PlayerInteractionRouter.h"
 #include "Creatures/Definition/CreatureDefinition.h"
 #include "Creatures/Environment/CreatureEnvironment.h"
 #include "Creatures/Influence/InfluenceApplier.h"

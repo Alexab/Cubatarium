@@ -146,7 +146,7 @@ cubatarium_add_test(NAME content_type_registry_test
         src/World/Objects/ObjectLibrary.cpp
         src/ResourcePacks/ResourcePack.cpp
         src/Render/Textures/TextureBase.cpp
-        src/ThirdParty/stb_image.cpp
+        src/Core/Memory/StbiImageCodec.cpp
         src/Test/ContentTypeRegistryTest.cpp
     DEFINITIONS CUBATARIUM_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
     LIBRARIES cubatarium_world_data cubatarium_test_log_stub)
@@ -160,9 +160,7 @@ cubatarium_add_test(NAME resource_pack_resolver_test
         src/ResourcePacks/ResourcePackResolver.cpp
         src/ResourcePacks/ResourcePack.cpp
         src/Render/Textures/TextureBase.cpp
-        src/ThirdParty/stb_image.cpp
-        src/App/LegacyConfigAdapter.cpp
-        src/App/Settings/UiSettings.cpp
+        src/Core/Memory/StbiImageCodec.cpp
         src/WorldGen/Core/ProceduralSettings.cpp
         src/WorldGen/Core/WorldGeneratorRegistry.cpp
         src/Test/Support/ComposableGeneratorTestStub.cpp
@@ -180,8 +178,6 @@ cubatarium_add_test(NAME procedural_config_io_test
         src/WorldGen/Core/WorldGeneratorRegistry.cpp
         src/Test/Support/ComposableGeneratorTestStub.cpp
         src/WorldGen/Core/WorldSeedParser.cpp
-        src/App/LegacyConfigAdapter.cpp
-        src/App/Settings/UiSettings.cpp
         src/Test/ProceduralConfigIoTest.cpp
     LIBRARIES cubatarium_content)
 add_test(NAME procedural_config_io_test
@@ -193,8 +189,8 @@ cubatarium_add_test(NAME config_store_test
     SOURCES
         src/App/LegacyConfigAdapter.cpp
         src/App/Settings/UiSettings.cpp
-        src/App/Settings/RenderSettings.cpp
-        src/App/Settings/GraphicsQualityProfile.cpp
+        src/Core/Settings/RenderSettings.cpp
+        src/Core/Settings/GraphicsQualityProfile.cpp
         src/App/RuntimeTuningConfig.cpp
         src/WorldGen/Core/ProceduralSettings.cpp
         src/WorldGen/Core/WorldGeneratorRegistry.cpp

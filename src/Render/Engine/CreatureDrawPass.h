@@ -1,7 +1,7 @@
 #ifndef CREATUREDRAWPASS_H
 #define CREATUREDRAWPASS_H
 
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Creatures/Diagnostics/CreaturePassTimingProbe.h"
 #include "Creatures/Visual/CreatureDrawContext.h"
 #include "Creatures/Visual/CreatureDrawQueue.h"
@@ -23,12 +23,12 @@ typedef unsigned int GLuint;
 namespace cutum
 {
 
+class IUWorldRenderReadModel;
 class UCreature;
 class UCreatureTextureStorage;
 struct CreatureDefinition;
 class UGeometryEngine;
 class UShaderProgram;
-class UWorld;
 
 class UCreatureDrawPass
 {
@@ -36,7 +36,7 @@ public:
   bool InitBuffers(UShaderManager &shader_manager);
   void DestroyBuffers();
 
-  void Render(UWorld &world, UGeometryEngine &engine,
+  void Render(IUWorldRenderReadModel &world, UGeometryEngine &engine,
               const RenderSettings &render);
   /// Screen-space text stays above the composited water and glass.
   void DrawCreatureLabels(const glm::mat4 &viewProj, UGeometryEngine &engine);
@@ -48,7 +48,8 @@ public:
   void DrawSkinnedMesh(
       const glm::mat4 &mvp, GLuint texture, const GltfPrimitiveCpu &mesh,
       const std::shared_ptr<const std::vector<glm::mat4>> &boneMatrices);
-  void DrawItemSurface(const ItemDrawRequest &request, UWorld &world);
+  void DrawItemSurface(const ItemDrawRequest &request,
+                       IUWorldRenderReadModel &world);
   void DrawBillboard(const glm::mat4 &mvp, GLuint texture,
                      const glm::vec4 &tint);
 
@@ -65,27 +66,31 @@ public:
 
 private:
   friend struct ItemFieldConsumerQaProbe;
-  void FlushDrawQueue(UWorld &world, UGeometryEngine &engine,
+  void FlushDrawQueue(IUWorldRenderReadModel &world, UGeometryEngine &engine,
                       const glm::mat4 &viewProj);
-  void FinishCreatureFrame(UWorld &world, bool lightBench, int lightSamples,
-                           double lightSampleMs, bool localLight);
-  void SubmitCreatureVisual(UWorld &world, UCreature &creature,
+  void FinishCreatureFrame(IUWorldRenderReadModel &world, bool lightBench,
+                           int lightSamples, double lightSampleMs,
+                           bool localLight);
+  void SubmitCreatureVisual(IUWorldRenderReadModel &world, UCreature &creature,
                             const CreatureDefinition &def, float dt,
                             const CreatureDrawContext &ctx,
                             const glm::mat4 &viewProj);
   void DrawCreatureHealthBar(const UCreature &creature,
                              const glm::mat4 &viewProj,
                              UGeometryEngine &engine);
-  void DrawCreatureDebugBounds(const UCreature &creature, const UWorld &world,
+  void DrawCreatureDebugBounds(const UCreature &creature,
+                               const IUWorldRenderReadModel &world,
                                const glm::mat4 &viewProj,
                                UGeometryEngine &engine, bool enabled);
 
   /// Sky/block light at the creature's body, cached per creature, refreshed
   /// at a low rate and eased so cell borders do not flicker. Returns full sky
   /// light when local lighting is off or the cell is not loaded.
-  glm::vec2 SampleCreatureLight(UWorld &world, const UCreature &creature,
-                                float dt, bool localLight);
-  void ApplyCreatureLightUniforms(const UWorld &world, bool enabled);
+  glm::vec2 SampleCreatureLight(IUWorldRenderReadModel &world,
+                                const UCreature &creature, float dt,
+                                bool localLight);
+  void ApplyCreatureLightUniforms(const IUWorldRenderReadModel &world,
+                                  bool enabled);
   void ApplyCreatureFogUniforms(const RenderSettings &render,
                                 const glm::vec3 &fogColor,
                                 float enclosure);

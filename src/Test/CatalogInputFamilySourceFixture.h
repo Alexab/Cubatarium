@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/CatalogInputFamilySource.h"
+#include "Diagnostics/MemoryAccounting/CatalogInputFamilySource.h"
 #include "Test/MergeRebuildWholeSourceFixture.h"
 #include "Test/CatalogBoundProfileFixture.h"
 namespace cutum::catalog_input_family_source_fixture

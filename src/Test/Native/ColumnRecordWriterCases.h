@@ -7,7 +7,7 @@
 #include "World/Persistence/WorldPersistence.h"
 #include "World/Streaming/WorldStreaming.h"
 #include "Render/Lighting/SectionRenderLightBindings.h"
-#include "Render/Backend/RenderBackendCaps.h"
+#include "Gpu/RenderBackendCaps.h"
 #include "Core/FrameDeadline.h"
 #include <nlohmann/json.hpp>
 #include <array>

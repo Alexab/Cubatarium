@@ -1,5 +1,5 @@
 #include "WorldGen/Core/WorldGenContext.h"
-#include "WorldGen/Core/RuntimeTextInputSource.h"
+#include "Diagnostics/MemoryAccounting/RuntimeTextInputSource.h"
 
 #include "Blocks/BlockRegistry.h"
 #include "World/Core/BlockWorld.h"

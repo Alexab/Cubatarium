@@ -5,11 +5,11 @@
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Creatures/Definition/SkinDefinitionStorage.h"
 #include "Creatures/Visual/CreatureTextureStorage.h"
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "App/CreatureQaAssetRoot.h"
 #include "Gui/Preview/CreaturePreviewRenderer.h"
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <filesystem>
 #include <glm/vec4.hpp>
 #include <sstream>

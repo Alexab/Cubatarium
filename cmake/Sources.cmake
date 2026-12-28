@@ -1,6 +1,6 @@
 set(SOURCES
-    src/ThirdParty/stb_image.cpp
-    src/ThirdParty/stb_image_write.cpp
+    src/Core/Memory/StbiImageCodec.cpp
+    src/Core/Memory/StbiPngEncoder.cpp
     src/main.cpp
     src/App/Utils.cpp
     src/App/CreateWorldCli.cpp
@@ -44,6 +44,7 @@ set(SOURCES
     src/Render/Effects/InfluenceFxSystem.cpp
     src/Render/Effects/InfluenceFxPass.cpp
     src/Creatures/Player/Player.cpp
+    src/Creatures/Player/PlayerAvatarController.cpp
     src/Activity/CreatureActivityDirector.cpp
     src/Activity/WorldCreatureActivitySink.cpp
     src/Activity/CreatureActivityRegistry.cpp
@@ -111,11 +112,11 @@ set(SOURCES
     src/App/ResourcePackBootstrap.cpp
     src/App/ResourcePackSelectionUtil.cpp
     src/App/LegacyConfigAdapter.cpp
-    src/App/Settings/RenderSettings.cpp
-    src/App/Settings/GraphicsQualityProfile.cpp
+    src/Core/Settings/RenderSettings.cpp
+    src/Core/Settings/GraphicsQualityProfile.cpp
     src/App/Settings/UiSettings.cpp
-    src/Blocks/Input/BlockInputController.cpp
-    src/Blocks/Input/PlayerInteractionRouter.cpp
+    src/Game/Interaction/BlockInputController.cpp
+    src/Game/Interaction/PlayerInteractionRouter.cpp
     src/Render/Primitives/Cube.cpp
     src/Render/Primitives/CubeGL.cpp
     src/World/Objects/ObjectLibrary.cpp
@@ -126,7 +127,7 @@ set(SOURCES
     src/World/Core/World.cpp
     src/World/Core/WorldOwnedStorage.cpp
     src/App/WorldMemberCallbackStorage.cpp
-    src/Core/Memory/RootStorageSource.cpp
+    src/Diagnostics/MemoryAccounting/RootStorageSource.cpp
     src/World/Core/MarkRelitInstall.cpp
     src/World/Adapters/WorldRenderReadAdapter.cpp
     src/World/Core/WorldViewBinding.cpp
@@ -192,7 +193,7 @@ set(SOURCES
     src/World/Streaming/ChunkRenderDemand.cpp
     src/World/Diagnostics/EnterLitDiagnostics.cpp
     src/World/Diagnostics/BlockInspectDiagnostics.cpp
-    src/World/Mesh/Diagnostics/MeshAuditDiagnostics.cpp
+    src/Diagnostics/MeshAuditDiagnostics.cpp
     src/World/Diagnostics/CreatureMovementDiagnostics.cpp
     src/World/Mesh/WorldMeshService.cpp
     src/World/Mesh/WorldMeshDirtyPolicy.cpp
@@ -204,8 +205,8 @@ set(SOURCES
     src/Render/Diagnostics/CreatureDrawAudit.cpp
     src/Render/Diagnostics/FpViewmodelMaterialAudit.cpp
     src/Render/Diagnostics/GeometryDrawWitnessProbes.cpp
-    src/Render/Diagnostics/GeometryPixelProbes.cpp
-    src/Render/Diagnostics/GeometryTransparentAndFrustumProbes.cpp
+    src/Diagnostics/RenderProbes/GeometryPixelProbes.cpp
+    src/Diagnostics/RenderProbes/GeometryTransparentAndFrustumProbes.cpp
     src/Render/Engine/FluidSurfaceMap.cpp
     src/Render/Engine/UnderwaterFogPass.cpp
     src/Render/Engine/SkyGradientPass.cpp
@@ -223,11 +224,8 @@ set(SOURCES
     src/Render/Engine/CrossGpuBackend.cpp
     src/Render/Backend/RenderBackendFactory.cpp
     src/Render/Backend/RenderBackendSelect.cpp
-    src/Render/Backend/RenderBackendCaps.cpp
-    src/Render/Backend/RenderBackendCapsProbe.cpp
     src/Render/Backend/AndroidGpuPolicy.cpp
     src/Render/Backend/GpuHotPathFallback.cpp
-    src/Render/Gl/ComputeProgram.cpp
     src/Render/Mesh/CpuFrustumCull.cpp
     src/Render/Mesh/GpuFrustumCull.cpp
     src/Render/Mesh/GpuGreedyMesher.cpp
@@ -309,7 +307,7 @@ set(SOURCES
     src/World/Chunks/ChunkLoadScheduler.cpp
     src/World/IO/AsyncChunkIO.cpp
     src/World/IO/ChunkStorageService.cpp
-    src/Render/Mesh/ChunkMeshSnapshot.cpp
+    src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
     src/Render/Mesh/MeshCaptureStore.cpp
     src/Render/Mesh/MeshCaptureWorker.cpp
     src/Render/Mesh/AsyncMeshBuilder.cpp
@@ -396,10 +394,10 @@ set(SOURCES
     src/App/StoredApplicationActions.cpp
     src/App/Diagnostics/DiagnosticFlightController.cpp
     src/App/Platform/DesktopPlatformPaths.cpp
-    src/App/Platform/GameDataRoot.cpp
+    src/Core/Platform/GameDataRoot.cpp
     src/App/Platform/DesktopPlatformWindow.cpp
-    src/App/Platform/IUPlatformPaths.cpp
-    src/App/Platform/Log.cpp
+    src/Core/Platform/IUPlatformPaths.cpp
+    src/Core/Platform/Log.cpp
 )
 
 if(NOT ANDROID)
@@ -422,7 +420,7 @@ if(CUBATARIUM_ENABLE_NATIVE_QA AND NOT ANDROID)
         src/App/QA/WindowManagerNativeQa.cpp
         src/App/Platform/AsyncIoStorageFixture.cpp
         src/App/Platform/StreamingSchedulerReinitProbe.cpp
-        src/ResourcePacks/ResourcePackSmoke.cpp)
+        src/App/QA/ResourcePackSmoke.cpp)
 else()
     list(APPEND SOURCES
         src/App/QA/NativeQaStubs.cpp)

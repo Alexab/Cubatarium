@@ -1,12 +1,12 @@
 ﻿#include "Render/Pipeline/GreedyTransparentPipeline.h"
 
-#include "Render/Backend/RenderBackendCaps.h"
+#include "Gpu/RenderBackendCaps.h"
 #include "Render/Pipeline/GlStateMask.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include "Render/Pipeline/TransparentPass.h"
 
-#include "App/Platform/Log.h"
-#include "Render/GlIncludes.h"
+#include "Core/Platform/Log.h"
+#include "Gpu/GlIncludes.h"
 #include <cstdlib>
 #include <iostream>
 #include <string>

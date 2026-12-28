@@ -1,5 +1,5 @@
 #include "Gui/Preview/ItemLabSceneRenderer.h"
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 #include "Creatures/Core/HumanAppearance.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Creatures/Visual/CreatureAppearance.h"
@@ -16,7 +16,7 @@
 #include "Items/ItemInspectionSource.h"
 #include "Items/ItemSurfaceRenderer.h"
 #include "Render/Engine/ShaderManager.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include <algorithm>
 #include <cmath>

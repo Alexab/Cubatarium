@@ -7,6 +7,7 @@
 #include "Items/ItemPresentationMath.h"
 #include "Render/Engine/CreatureDrawPass.h"
 #include "Render/Engine/CreatureLightCache.h"
+#include "World/Adapters/WorldRenderReadAdapter.h"
 #include "World/Core/World.h"
 #include "World/Lighting/IULightingPipeline.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
@@ -22,7 +23,8 @@ struct ItemFieldConsumerQaProbe
   static void ConfigureCreatureWorldLighting(UCreatureDrawPass &pass, const UWorld &world)
   {
     pass.LightingActive = true;
-    pass.ApplyCreatureLightUniforms(world, true);
+    UWorldRenderReadAdapter worldView(world);
+    pass.ApplyCreatureLightUniforms(worldView, true);
   }
 
   static bool InitializeLocalItemRenderer(UCreatureDrawPass &pass, UShaderManager &shaders)
@@ -343,7 +345,8 @@ public:
     if (Wrong) request.LightSamplePosition.reset();
     Target.Bind();
     const auto before = Pass.GetStats().CreatureDrawCalls;
-    Pass.DrawItemSurface(request, World);
+    UWorldRenderReadAdapter worldView(World);
+    Pass.DrawItemSurface(request, worldView);
     const auto issued = Pass.GetStats().CreatureDrawCalls - before;
     Json row{{"route", Route}, {"phase", Phase}, {"issued_primitives", issued},
              {"own_sample_requested", request.LightSamplePosition.has_value()},

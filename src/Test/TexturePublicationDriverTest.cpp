@@ -1,7 +1,7 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Test/Support/HeadlessGlContext.h"
 #include <GLFW/glfw3.h>
 #include "Render/Textures/TextureCube.h"
@@ -9,7 +9,7 @@
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "Core/Memory/TexturePublicationObservation.h"
 #include "Core/UiPump.h"
-#include "WorldGen/Core/TexturePublicationSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/TexturePublicationSourceEnvelope.h"
 #include "Test/StbiAllocationFixture.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Test/OrdinaryNewObservation.h"

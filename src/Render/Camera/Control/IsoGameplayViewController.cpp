@@ -3,7 +3,7 @@
 #include "Creatures/Visual/CreaturePartMeshData.h"
 #include "Render/Camera/Camera.h"
 #include "Render/Camera/CameraBasisLogic.h"
-#include "Render/Camera/IsoViewPreset.h"
+#include "World/View/IsoViewPreset.h"
 #include <cmath>
 
 namespace cutum

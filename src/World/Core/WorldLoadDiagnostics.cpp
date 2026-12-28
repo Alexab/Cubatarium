@@ -1,7 +1,7 @@
 #include "World/Core/WorldLoadDiagnostics.h"
 
-#include "App/Platform/Log.h"
-#include "App/Platform/WindowsMemoryCheckpoint.h"
+#include "Core/Platform/Log.h"
+#include "Core/Platform/WindowsMemoryCheckpoint.h"
 #include "Core/Environment.h"
 #include "Core/Jobs/PipelineAdmission.h"
 #include "Core/Memory/NativeThreadStack.h"
@@ -13,7 +13,7 @@
 #include "World/Mesh/WorldMeshService.h"
 #include "World/Persistence/WorldPersistence.h"
 #include "World/Streaming/WorldStreaming.h"
-#include "WorldGen/Core/CatalogConstructionComposition.h"
+#include "Diagnostics/MemoryAccounting/CatalogConstructionComposition.h"
 
 #include <algorithm>
 #include <chrono>

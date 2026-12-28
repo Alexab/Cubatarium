@@ -1,5 +1,5 @@
 #pragma once
-#include "Core/Memory/EngineThreadStorage.h"
+#include "Diagnostics/MemoryAccounting/EngineThreadStorage.h"
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 

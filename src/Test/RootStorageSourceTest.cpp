@@ -8,8 +8,8 @@
 #include "App/Core.h"
 #include "App/Application.h"
 #include "Render/Engine/GeometryEngine.h"
-#include "Core/Memory/CreatureQueueStorage.h"
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/CreatureQueueStorage.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 #include <fstream>
 #include <iostream>
 namespace {

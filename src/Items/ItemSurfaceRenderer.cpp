@@ -1,14 +1,14 @@
 #include "Core/Memory/VisualCacheKeys.h"
 #include "Items/ItemSurfaceRenderer.h"
 #include "Items/ItemSurfaceUpload.h"
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 
 #include "Items/ItemGltfTextureCache.h"
 #include "Items/ItemSurfaceFieldObservation.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Render/Engine/ShaderManager.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <glm/gtc/type_ptr.hpp>
 #include <limits>
 #include <stdexcept>

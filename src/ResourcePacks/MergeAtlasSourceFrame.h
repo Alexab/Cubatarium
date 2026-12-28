@@ -1,6 +1,6 @@
 #pragma once
 #include "ResourcePacks/MutableMergeRetainedSource.h"
-#include "WorldGen/Core/PlaceholderSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/PlaceholderSourceEnvelope.h"
 #include <exception>
 namespace cutum
 {

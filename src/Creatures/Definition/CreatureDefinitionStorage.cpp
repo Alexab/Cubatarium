@@ -1,6 +1,6 @@
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Core/Json/JsonVec.h"
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 #include "Core/Sort/CatalogSortUtil.h"
 #include "Creatures/Core/CreatureCatalogTypes.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"

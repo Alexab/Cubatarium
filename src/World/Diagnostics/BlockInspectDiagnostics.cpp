@@ -1,9 +1,9 @@
 #include "World/Diagnostics/BlockInspectDiagnostics.h"
 
-#include "App/Core.h"
+#include "Core/Platform/GameDataRoot.h"
 #include "Blocks/BlockDefinition.h"
 #include "Blocks/BlockRegistry.h"
-#include "Render/Camera/Camera.h"
+#include "World/View/IUWorldCameraView.h"
 #include "Render/Engine/GeometryEngine.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
@@ -224,7 +224,7 @@ int UBlockInspectDiagnostics::GetSampleCount()
 int UBlockInspectDiagnostics::CaptureFromCrosshair(const UWorld &world,
                                                    UGeometryEngine *geometries)
 {
-  const auto camera = world.GetCurrentUserCamera();
+  const auto camera = world.GetCurrentCameraView();
   if (!camera)
   {
     return -1;
@@ -271,7 +271,7 @@ int UBlockInspectDiagnostics::CaptureAndAppend(const UWorld &world,
   const bool crosshair_matches =
       crosshair_has_block && crosshair_pos == block_pos;
 
-  const auto camera = world.GetCurrentUserCamera();
+  const auto camera = world.GetCurrentCameraView();
   const glm::vec3 camera_pos = camera ? camera->GetPosition() : glm::vec3(0.0f);
   const glm::vec3 camera_front = camera ? camera->GetFront() : glm::vec3(0.0f);
 

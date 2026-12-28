@@ -5,8 +5,9 @@
 #include "Render/Engine/RenderImageStorage.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Engine/UnderwaterFogPass.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/RenderTextureUnits.h"
+#include "World/Interfaces/IUWorldRenderReadModel.h"
 
 #include <algorithm>
 #include <chrono>
@@ -83,10 +84,9 @@ void USkyGradientPass::DestroyBuffers()
   RetireVertexBuffers(SkyVao, {&SkyVbo});
 }
 
-bool USkyGradientPass::UpdateWeatherFieldTexture(const UWorld &world,
-                                                 PerformancePreset preset,
-                                                 float elapsed_sec,
-                                                 const glm::vec3 &camera_pos)
+bool USkyGradientPass::UpdateWeatherFieldTexture(
+    const IUWorldRenderReadModel &world, PerformancePreset preset,
+    float elapsed_sec, const glm::vec3 &camera_pos)
 {
   const int resolution = preset == PerformancePreset::Fast ||
                                  preset == PerformancePreset::Performance
@@ -100,7 +100,7 @@ bool USkyGradientPass::UpdateWeatherFieldTexture(const UWorld &world,
           kCenterQuantum * 0.5f);
   const bool changed = Coverage.Update(world.MakeWeatherCoverageFieldRequest(),
                                        center, resolution, elapsed_sec,
-                                       UWorld::ComputeWeatherCoverageField);
+                                       ComputeWeatherCoverageField);
   if (Coverage.Data().empty())
     return false;
   const bool allocate = WeatherFieldTexture == 0;
@@ -131,8 +131,8 @@ bool USkyGradientPass::UpdateWeatherFieldTexture(const UWorld &world,
 
 void USkyGradientPass::Draw(
     const std::shared_ptr<UShaderProgram> &sky_shader,
-    const glm::vec4 &sky_color, const UWorld &world,
-    const UUnderwaterFogPass &fog_pass, const UWorld::EnvironmentState &env,
+    const glm::vec4 &sky_color, const IUWorldRenderReadModel &world,
+    const UUnderwaterFogPass &fog_pass, const WorldEnvironmentState &env,
     const RenderSettings &render, PerformancePreset preset, float elapsed_sec,
     const glm::mat3 &inv_view_rot, const glm::vec3 &camera_pos,
     const glm::mat4 &inv_projection, float horizon_boost)
@@ -194,14 +194,14 @@ void USkyGradientPass::Draw(
     const std::string idx = std::to_string(i);
     if (i < static_cast<int>(env.CelestialBodies.size()))
     {
-      const UWorld::UCelestialBodyVisual &body = env.CelestialBodies[i];
+      const WorldCelestialBodyVisual &body = env.CelestialBodies[i];
       sky_shader->SetVec3("uCelestialDir[" + idx + "]", body.DirectionWorld);
       sky_shader->SetVec3("uCelestialColor[" + idx + "]", body.Color);
       sky_shader->SetFloat("uCelestialIntensity[" + idx + "]", body.Intensity);
       sky_shader->SetFloat("uCelestialAngularSizeDeg[" + idx + "]",
                            body.AngularSizeDeg);
       sky_shader->SetInt("uCelestialType[" + idx + "]",
-                         body.Type == UWorld::CelestialBodyType::Moon ? 1 : 0);
+                         body.Type == WorldCelestialBodyType::Moon ? 1 : 0);
     }
     else
     {

@@ -1,15 +1,15 @@
 #pragma once
 #include "App/CatalogApplyEntry.h"
-#include "WorldGen/Core/SettingsTextBudget.h"
-#include "WorldGen/Core/CatalogRootSources.h"
-#include "WorldGen/Core/CatalogMemberProjection.h"
-#include "WorldGen/Core/CatalogResourceProjection.h"
-#include "WorldGen/Core/WorldGenPublicationHistory.h"
-#include "WorldGen/Core/CatalogThreadReads.h"
+#include "Diagnostics/MemoryAccounting/SettingsTextBudget.h"
+#include "Diagnostics/MemoryAccounting/CatalogRootSources.h"
+#include "Diagnostics/MemoryAccounting/CatalogMemberProjection.h"
+#include "Diagnostics/MemoryAccounting/CatalogResourceProjection.h"
+#include "Diagnostics/MemoryAccounting/WorldGenPublicationHistory.h"
+#include "Diagnostics/MemoryAccounting/CatalogThreadReads.h"
 #if defined(CUBATARIUM_GLOG_RESOURCE_SOURCE)
 #include "Core/Memory/GlogResourceSource.h"
 #include "Core/Memory/RuntimeSourceEnvelope.h"
-#include "WorldGen/Core/RuntimeCoreInlineLayout.h"
+#include "Diagnostics/MemoryAccounting/RuntimeCoreInlineLayout.h"
 // Internal query of the pinned desktop library. Export only the capacity,
 // never the text. The string is initialized before the application starts.
 namespace google { inline namespace glog_internal_namespace_ {

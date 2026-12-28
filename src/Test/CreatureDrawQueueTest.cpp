@@ -2,8 +2,8 @@
 #include "Items/ItemDrawRequest.h"
 #if defined(_MSVC_STL_VERSION) && _MSC_VER == 1952
 #include "Test/OrdinaryNewObservation.h"
-#include "Core/Memory/CreatureQueueStorage.h"
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/CreatureQueueStorage.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 #endif
 
 #include <iostream>

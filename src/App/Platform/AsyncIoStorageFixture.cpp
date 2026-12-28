@@ -1,5 +1,5 @@
 #include "Test/AsyncIoStorageFixture.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Memory/NameStorageSource.h"
@@ -14,7 +14,7 @@
 #include "World/IO/TerrainSliceLoad.h"
 #include "World/Lighting/PersistedSectionLight.h"
 #include "World/Lighting/SectionLightRestoreQueue.h"
-#include "WorldGen/Core/CatalogConstructionComposition.h"
+#include "Diagnostics/MemoryAccounting/CatalogConstructionComposition.h"
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <cstdio>

@@ -1,7 +1,7 @@
 #include "App/Platform/DesktopPlatformPaths.h"
 
 #include "App/Core.h"
-#include "App/Platform/GameDataRoot.h"
+#include "Core/Platform/GameDataRoot.h"
 
 #include <fstream>
 #include <sstream>

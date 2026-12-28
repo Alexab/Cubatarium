@@ -2,7 +2,7 @@
 #include "Render/Diagnostics/FpViewmodelMaterialAudit.h"
 #include "Core/Json/JsonVec.h"
 
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Creatures/Definition/CreatureDefinition.h"
 #include "Creatures/Visual/BoneSkeleton/BoneSkeletonHierarchy.h"
@@ -26,7 +26,7 @@
 #include "Items/LegacyVisualAssetCache.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/GlStateMask.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include "Render/Textures/TextureCube.h"

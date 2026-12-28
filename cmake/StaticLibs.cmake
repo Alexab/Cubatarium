@@ -9,7 +9,7 @@ set(CUBATARIUM_CORE_SOURCES
     src/Core/Jobs/PipelineAdmission.cpp
     src/Core/Progress/LatestProgressSink.cpp
     src/Core/Memory/ProcessMemorySampler.cpp
-    src/App/Platform/WorkerJobKind.cpp
+    src/Core/Platform/WorkerJobKind.cpp
 )
 
 set(CUBATARIUM_CONTENT_SOURCES
@@ -80,12 +80,28 @@ set(CUBATARIUM_AUDIO_SOURCES
     src/Audio/SoundBank.cpp
     src/Audio/AudioEngine.cpp
     src/Audio/AudioDirector.cpp
-    src/App/Settings/AudioSettings.cpp
+    src/Core/Settings/AudioSettings.cpp
     src/ThirdParty/miniaudio.cpp
+)
+
+set(CUBATARIUM_GPU_SOURCES
+    src/Gpu/RenderBackendCaps.cpp
+    src/Gpu/RenderBackendCapsProbe.cpp
+    src/Gpu/ComputeProgram.cpp
 )
 
 add_library(cubatarium_core STATIC ${CUBATARIUM_CORE_SOURCES})
 target_include_directories(cubatarium_core PUBLIC ${CMAKE_SOURCE_DIR}/src)
+
+add_library(cubatarium_gpu STATIC ${CUBATARIUM_GPU_SOURCES})
+target_include_directories(cubatarium_gpu PUBLIC ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(cubatarium_gpu PUBLIC glog::glog)
+if(ANDROID)
+    target_compile_definitions(cubatarium_gpu PRIVATE CUBATARIUM_GLES=1)
+    target_link_libraries(cubatarium_gpu PUBLIC ${glesv3-lib})
+else()
+    target_link_libraries(cubatarium_gpu PUBLIC OpenGL::GL GLEW::GLEW)
+endif()
 
 add_library(cubatarium_content STATIC ${CUBATARIUM_CONTENT_SOURCES})
 target_include_directories(cubatarium_content PUBLIC ${CMAKE_SOURCE_DIR}/src)
@@ -122,6 +138,7 @@ endif()
 
 set(CUBATARIUM_STATIC_LIBS
     cubatarium_core
+    cubatarium_gpu
     cubatarium_content
     cubatarium_world_data
     cubatarium_audio

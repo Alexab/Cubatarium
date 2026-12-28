@@ -2,7 +2,7 @@
 #include <stdexcept>
 #include "Audio/ItemAudio.h"
 #include "World/Items/WorldItemSystem.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Audio/AudioApi.h"
 #include "Blocks/BlockRegistry.h"
 #include "Creatures/Core/Creature.h"

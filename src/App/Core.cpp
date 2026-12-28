@@ -27,14 +27,14 @@
 #include "Audio/AudioDirector.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "App/LegacyConfigAdapter.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "App/RuntimeTuningConfig.h"
-#include "App/Settings/GraphicsQualityProfile.h"
+#include "Core/Settings/GraphicsQualityProfile.h"
 #include "App/WorldLocationLocator.h"
 #ifndef __ANDROID__
-#include "App/Platform/GameDataRoot.h"
+#include "Core/Platform/GameDataRoot.h"
 #endif
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
@@ -129,21 +129,6 @@ const UItemDefinitionStorage &UCore::Items() const
 const WorldGenPack &UCore::ActiveWorldGenPack() const
 {
   return UWorldGenPack::Get();
-}
-
-std::filesystem::path GetExecutableDirectory()
-{
-#ifdef _WIN32
-  wchar_t buffer[MAX_PATH];
-  const DWORD length = GetModuleFileNameW(nullptr, buffer, MAX_PATH);
-  if (length == 0 || length >= MAX_PATH)
-  {
-    return std::filesystem::current_path();
-  }
-  return std::filesystem::path(buffer).parent_path();
-#else
-  return std::filesystem::current_path();
-#endif
 }
 
 UCore::UCore(std::shared_ptr<UTextureBaseStorage> texture_base_storage_,

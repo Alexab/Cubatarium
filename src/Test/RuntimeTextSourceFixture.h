@@ -1,7 +1,7 @@
 #pragma once
-#include "WorldGen/Core/RuntimeTextInputSource.h"
+#include "Diagnostics/MemoryAccounting/RuntimeTextInputSource.h"
 #include "WorldGen/Core/IUChunkPopulator.h"
-#include "WorldGen/Core/RuntimeCoreInlineLayout.h"
+#include "Diagnostics/MemoryAccounting/RuntimeCoreInlineLayout.h"
 #include <optional>
 namespace cutum::runtime_text_source_fixture
 {

@@ -2,7 +2,7 @@
 #define WORLD_GEN_PALETTE_SCREEN_H
 
 #include "Gui/Core/GuiScreenBase.h"
-#include "Gui/Interfaces/IUContentCatalog.h"
+#include "Content/IUContentCatalog.h"
 #include "Gui/Interfaces/IUGuiIconSource.h"
 #include "WorldGen/Core/WorldGenSets.h"
 #include <cstddef>

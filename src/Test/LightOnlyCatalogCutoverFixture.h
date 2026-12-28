@@ -5,7 +5,7 @@
 #include "Render/Camera/Frustum.h"
 #include "Render/Engine/GreedyGpuBackend.h"
 #include "Render/Engine/ShaderManager.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Lighting/BoundSectionLightProbe.h"
 #include "Render/Lighting/SectionRenderLightBindings.h"
 #include "Render/Mesh/GeometryWorkObservation.h"

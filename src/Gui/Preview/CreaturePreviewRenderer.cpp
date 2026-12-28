@@ -1,7 +1,7 @@
 #include "Gui/Preview/CreaturePreviewRenderer.h"
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureCatalogTypes.h"
@@ -44,7 +44,7 @@
 #include "Render/Pipeline/GlStateScope.h"
 #include "Render/Textures/GlTextureOwner.h"
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>

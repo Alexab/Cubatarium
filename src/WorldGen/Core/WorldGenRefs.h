@@ -7,7 +7,7 @@
 #include <unordered_map>
 #include <vector>
 #include <mutex>
-#include "WorldGen/Core/ImmutableCatalogInputSource.h"
+#include "Diagnostics/MemoryAccounting/ImmutableCatalogInputSource.h"
 
 namespace cutum
 {

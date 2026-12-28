@@ -15,9 +15,9 @@
 // #include <QJsonArray>
 // #include <QFile>
 #include "Activity/WorldCreatureActivitySink.h"
-#include "App/Platform/Log.h"
-#include "App/Settings/GraphicsQualityProfile.h"
-#include "App/Settings/RenderSettings.h"
+#include "Core/Platform/Log.h"
+#include "Core/Settings/GraphicsQualityProfile.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Audio/AudioApi.h"
 #include "Audio/MaterialSoundMap.h"
 #include "Core/Environment.h"
@@ -41,7 +41,7 @@
 #include "Items/ToolCapabilities.h"
 #include "Gpu/RenderBackendCaps.h"
 #include "Render/Backend/RenderBackendFactory.h"
-#include "Render/Camera/Camera.h"
+#include "World/View/IUWorldCameraView.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "ResourcePacks/BlockNameUtil.h"
 #include "World/Chunks/Chunk.h"
@@ -53,7 +53,7 @@
 #include "World/Core/FluidColumnSurfaceQuery.h"
 #include "World/Core/RuntimeTuning.h"
 #include "World/Core/World.h"
-#include "WorldGen/Core/RuntimeTextInputSource.h"
+#include "Diagnostics/MemoryAccounting/RuntimeTextInputSource.h"
 #include "World/Core/WorldThreadState.h"
 #include "World/Core/WorldOwnedCallbacks.h"
 #include "World/Core/WorldFluidFacade.h"
@@ -600,20 +600,7 @@ const UChunkRenderDemandStore &UWorld::GetRenderDemandStore() const
 
 std::string UWorld::WeatherTypeToString(WeatherType value)
 {
-  switch (value)
-  {
-  case WeatherType::Cloudy:
-    return "cloudy";
-  case WeatherType::Rain:
-    return "rain";
-  case WeatherType::Storm:
-    return "storm";
-  case WeatherType::Snow:
-    return "snow";
-  case WeatherType::Clear:
-  default:
-    return "clear";
-  }
+  return WorldWeatherTypeToString(value);
 }
 
 bool UWorld::WeatherTypeFromString(const std::string &value, WeatherType &out)
@@ -1526,9 +1513,10 @@ UWorld::MakeWeatherCoverageFieldRequest() const
   return request;
 }
 
-void UWorld::ComputeWeatherCoverageField(
-    const WeatherCoverageFieldRequest &request, const glm::vec2 &center,
-    float world_size, int resolution, std::vector<uint8_t> &out_pixels)
+void ComputeWeatherCoverageField(const WeatherCoverageFieldRequest &request,
+                                 const glm::vec2 &center, float world_size,
+                                 int resolution,
+                                 std::vector<uint8_t> &out_pixels)
 {
   if (resolution <= 0 || !std::isfinite(world_size) || world_size <= 0.0f)
   {
@@ -1558,6 +1546,14 @@ void UWorld::ComputeWeatherCoverageField(
               std::clamp(std::lround(coverage * 255.0f), 0l, 255l));
     }
   }
+}
+
+void UWorld::ComputeWeatherCoverageField(
+    const WeatherCoverageFieldRequest &request, const glm::vec2 &center,
+    float world_size, int resolution, std::vector<uint8_t> &out_pixels)
+{
+  cutum::ComputeWeatherCoverageField(request, center, world_size, resolution,
+                                     out_pixels);
 }
 
 void UWorld::BuildWeatherCoverageField(const glm::vec2 &center,
@@ -5796,7 +5792,7 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
             ProceduralTemplate.MovementPrefetchThreshold ||
         glm::length(forward) <= 0.01f)
     {
-      if (const auto camera = GetCurrentUserCamera())
+      if (const auto camera = GetCurrentCameraView())
       {
         const glm::vec3 front = camera->GetFront();
         forward = glm::vec2(front.x, front.z);
@@ -15958,7 +15954,7 @@ void UWorld::ApplyGameModeLocomotionPolicy()
       });
   if (GameMode == WorldGameMode::Survival)
   {
-    if (auto camera = GetCurrentUserCamera())
+    if (auto camera = GetCurrentCameraView())
     {
       CreatureHabitat habitat = CreatureHabitat::Terrestrial;
       if (UCreature *controlled = GetControlledCreature())
@@ -16917,7 +16913,7 @@ bool UWorld::PlaceActiveObjectByView(const glm::vec3 &position,
 
 bool UWorld::GetControlledViewRay(glm::vec3 &eye, glm::vec3 &forward) const
 {
-  auto camera = GetCurrentUserCamera();
+  auto camera = GetCurrentCameraView();
   if (!camera)
     return false;
   eye = camera->GetPosition();
@@ -17071,7 +17067,7 @@ bool UWorld::DelObjectByView(const glm::vec3 &position, const glm::vec3 &front)
   ray.Origin = position;
   ray.Dir = front / len;
   ray.Eye = position;
-  if (auto camera = GetCurrentUserCamera())
+  if (auto camera = GetCurrentCameraView())
   {
     ray.Eye = camera->GetPosition();
   }

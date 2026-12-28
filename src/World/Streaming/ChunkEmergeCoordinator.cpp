@@ -6,12 +6,12 @@
 #include "World/Streaming/MeshDeliveryBudget.h"
 #include "World/Mesh/ColumnGpuRecordDomain.h"
 #include "World/Streaming/WorldStreaming.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Core/Environment.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/FrameDeadline.h"
 #include "Core/FrameStageWatchdog.h"
-#include "Render/Camera/Camera.h"
+#include "World/View/IUWorldCameraView.h"
 #include "Render/Mesh/GpuMeshPipeline.h"
 #include "Render/Mesh/MeshCaptureWorker.h"
 #include "World/Chunks/Chunk.h"
@@ -1320,7 +1320,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   int preferred_cy = focus_ground.y;
   bool prefer_lower_cy = false;
   const int sea_cy = FloorDiv(procedural.SeaLevel, CHUNK_SIZE);
-  if (const auto camera = world.GetCurrentUserCamera())
+  if (const auto camera = world.GetCurrentCameraView())
   {
     const glm::vec3 eye = camera->GetPosition();
     if (const auto camera_cy = RepairChunkAxisFromPosition(eye.y))
@@ -1398,7 +1398,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     glm::vec2 view_fwd = world.GetLastMovementDirXz();
     if (!moving || glm::length(view_fwd) < 0.01f)
     {
-      if (const auto camera = world.GetCurrentUserCamera())
+      if (const auto camera = world.GetCurrentCameraView())
       {
         const glm::vec3 front = camera->GetFront();
         view_fwd = glm::vec2(front.x, front.z);
@@ -2480,7 +2480,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       glm::vec2 fwd = world.GetLastMovementDirXz();
       if (!moving || glm::length(fwd) < 0.01f)
       {
-        if (const auto camera = world.GetCurrentUserCamera())
+        if (const auto camera = world.GetCurrentCameraView())
         {
           const glm::vec3 front = camera->GetFront();
           fwd = glm::vec2(front.x, front.z);

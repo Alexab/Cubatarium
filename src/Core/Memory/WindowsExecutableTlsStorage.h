@@ -1,7 +1,7 @@
 #pragma once
 
-#include "NativeThreadStack.h"
-#include "WindowsCrtThreadStorage.h"
+#include "Core/Memory/NativeThreadStack.h"
+#include "Core/Memory/WindowsCrtThreadStorage.h"
 #include <algorithm>
 #include <vector>
 

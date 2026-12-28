@@ -3,7 +3,7 @@
 #include "Audio/AudioCapture.h"
 #include <memory>
 
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Audio/AudioApi.h"
 #include "Core/Memory/NativeThreadStack.h"
 #include "ThirdParty/miniaudio.h"

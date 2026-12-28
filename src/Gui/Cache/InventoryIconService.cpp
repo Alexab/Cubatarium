@@ -1,14 +1,14 @@
 #include "Gui/Cache/InventoryIconService.h"
 
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Core/Memory/StbiAllocation.h"
 #include "Gui/Cache/InventoryIconPng.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/Textures/GlTextureOwner.h"
 #include "ThirdParty/stb_image.h"
-#include "WorldGen/Core/CatalogJsonSource.h"
+#include "Diagnostics/MemoryAccounting/CatalogJsonSource.h"
 #include "World/IO/AtomicWorldFile.h"
 #include <array>
 #include <cstdio>

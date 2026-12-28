@@ -1,6 +1,6 @@
 #pragma once
 
-#include "App/Platform/WindowsMemoryCheckpoint.h"
+#include "Core/Platform/WindowsMemoryCheckpoint.h"
 #include "Test/IoCodecAllocationFixture.h"
 
 namespace cutum::windows_slot_fixture

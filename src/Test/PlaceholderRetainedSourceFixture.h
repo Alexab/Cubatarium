@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/PlaceholderSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/PlaceholderSourceEnvelope.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Test/OrdinaryNewObservation.h"
 #include <array>

@@ -41,7 +41,9 @@ public:
   // writes to stderr; the application installs one that reaches the log.
   using WorkerExceptionReporter = void (*)(const char *job_kind, uint64_t job_tag,
                                            const char *what) noexcept;
+  using WorkerJobKindRegistrar = void (*)(const char *job_kind);
   static void SetWorkerExceptionReporter(WorkerExceptionReporter reporter) noexcept;
+  static void SetWorkerJobKindRegistrar(WorkerJobKindRegistrar registrar) noexcept;
   static void ReportWorkerException(const char *job_kind, uint64_t job_tag,
                                     const char *what) noexcept;
   struct WorkerStorageSnapshot { size_t workers{0},thread_slots{0},thread_bytes{0}; };

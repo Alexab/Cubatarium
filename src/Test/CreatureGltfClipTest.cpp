@@ -5,7 +5,7 @@
 #include "Creatures/Visual/Gltf/GltfKeyframeInterval.h"
 #include "Gui/Preview/CreatureGltfPreviewBounds.h"
 #if defined(_MSVC_STL_VERSION) && _MSC_VER == 1952
-#include "Core/Memory/GltfPaletteStorage.h"
+#include "Diagnostics/MemoryAccounting/GltfPaletteStorage.h"
 #include "Creatures/Visual/CreatureDrawQueue.h"
 #include "Test/OrdinaryNewObservation.h"
 #endif

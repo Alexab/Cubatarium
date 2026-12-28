@@ -1,5 +1,5 @@
 #include "WorldGen/Stages/WorldGenStages.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkMutationSnapshot.h"

@@ -1,7 +1,7 @@
 #include "Creatures/Visual/WornEquipmentDrawer.h"
 #include "Creatures/Visual/CreatureMeshGpuCache.h"
 
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureInventory.h"
 #include "Creatures/Visual/BoneSkeleton/CreatureBoneSkeletonTypes.h"
@@ -21,7 +21,7 @@
 #include "Items/NaturalWornBodyFieldAudit.h"
 #include "Items/LegacyVisualAssetCache.h"
 #include "Render/Engine/ShaderManager.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <nlohmann/json.hpp>

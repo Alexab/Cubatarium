@@ -1,6 +1,6 @@
 #pragma once
 
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Streaming/ChunkRenderDemand.h"
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "App/Settings/AudioSettings.h"
+#include "Core/Settings/AudioSettings.h"
 #include "Audio/AudioEngine.h"
 #include "Audio/AudioEventQueue.h"
 #include "Audio/MaterialSoundMap.h"

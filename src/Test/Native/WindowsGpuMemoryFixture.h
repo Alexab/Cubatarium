@@ -1,7 +1,7 @@
 #pragma once
 
-#include "App/Platform/WindowsMemoryCheckpoint.h"
-#include "Render/GlIncludes.h"
+#include "Core/Platform/WindowsMemoryCheckpoint.h"
+#include "Gpu/GlIncludes.h"
 #include <GLFW/glfw3.h>
 #include <chrono>
 #include <fstream>

@@ -1,11 +1,10 @@
 #pragma once
 
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Textures/TextureCube.h"
-#include "World/Core/World.h"
 #include <algorithm>
 #include <array>
 #include <cstdlib>
@@ -19,24 +18,24 @@ namespace cutum
 // changed. The witness describes the actual uploaded atlas, not just pack
 // intent.
 inline void
-CaptureRgbReferenceMaterials(UWorld &world,
+CaptureRgbReferenceMaterials(const UBlockRegistry &registry,
+                             const std::string &world_folder,
                              const std::map<size_t, UTextureCube> &textures,
                              uint64_t frame_epoch)
 {
   const char *enabled = std::getenv("CUBA_RGB_REFERENCE");
   if (!enabled || std::string(enabled) != "1")
     return;
-  const auto catalog = world.GetBlockRegistry().GetDefinitionsCatalogSnapshot();
+  const auto catalog = registry.GetDefinitionsCatalogSnapshot();
   for (const char *name : {"stone", "glowstone"})
   {
-    auto &registry = world.GetBlockRegistry();
     const auto id = registry.GetIdByTypeName(name);
     const auto entry = textures.find(size_t(id));
     nlohmann::json record = {{"schema", "rgb-reference-material.v1"},
                              {"frame_epoch", frame_epoch},
                              {"material_id", id},
                              {"name", name},
-                             {"world_folder", world.GetWorldFolderPath()},
+                             {"world_folder", world_folder},
                              {"valid", false}};
     // Keep the immutable catalog alive through all properties sampled below.
     const BlockDefinition *properties = nullptr;

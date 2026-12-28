@@ -5,7 +5,7 @@
 #include <system_error>
 
 #include "Activity/IUWorldPerception.h"
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Blocks/BlockDefinition.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
@@ -22,6 +22,8 @@
 #include "World/Chunks/StreamingAltitudePolicy.h"
 #include "World/Collision/WorldCollision.h"
 #include "World/Core/BlockCountTracker.h"
+#include "World/Atmosphere/WorldAtmosphereTypes.h"
+#include "World/Diagnostics/WorldMovementDiagnostics.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/NoSurfaceCacheEntry.h"
 #include "World/Core/FluidColumnSurfaceQuery.h"
@@ -201,6 +203,8 @@ class UCreatureDefinitionStorage;
 class USkinDefinitionStorage;
 struct CreatureDefinition;
 
+class IUViewCameraProvider;
+class IUWorldCameraView;
 class UWorldViewBinding;
 class UAsyncRelightBuilder;
 class SceneLightRefresh;
@@ -263,75 +267,11 @@ public:
   UChunkRenderDemandStore &GetRenderDemandStore();
   const UChunkRenderDemandStore &GetRenderDemandStore() const;
 
-  enum class WeatherType
-  {
-    Clear = 0,
-    Cloudy = 1,
-    Rain = 2,
-    Storm = 3,
-    Snow = 4,
-  };
-
-  enum class CelestialBodyType
-  {
-    Sun = 0,
-    Moon = 1,
-  };
-
-  struct UCelestialBodyVisual
-  {
-    std::string Id{"sun"};
-    CelestialBodyType Type{CelestialBodyType::Sun};
-    glm::vec3 Color{1.0f, 0.95f, 0.82f};
-    float Intensity{1.0f};
-    float AngularSizeDeg{0.53f};
-    float OrbitInclinationDeg{23.0f};
-    float OrbitPeriodDays{1.0f};
-    float OrbitPhase{0.0f};
-    float OrbitLongitudeDeg{0.0f};
-    glm::vec3 DirectionWorld{0.0f, 1.0f, 0.0f};
-  };
-
-  struct EnvironmentState
-  {
-    float TimeOfDayNormalized{0.35f};
-    float DayLengthMinutes{10.0f};
-    bool TimeFrozen{false};
-    WeatherType Weather{WeatherType::Clear};
-    WeatherType TargetWeather{WeatherType::Clear};
-    float WeatherTransitionSec{0.0f};
-    float WeatherTransitionDurationSec{45.0f};
-    float Cloudiness{0.0f};
-    float PrecipitationIntensity{0.0f};
-    float WindStrength{0.2f};
-    glm::vec2 WindDirection{1.0f, 0.0f};
-    float WeatherFogMultiplier{1.0f};
-    float WeatherSkyAttenuation{1.0f};
-    float DayNightFactor{1.0f};
-    float MoonNightFactor{0.0f};
-    float SurfaceWetness{0.0f};
-    float StarVisibility{0.0f};
-    float CloudCoverage{0.2f};
-    float StarVisibilityOverride{-1.0f};
-    float CloudCoverageOverride{-1.0f};
-    // Rigid star sphere orbit (same frame laws as celestial bodies).
-    float StarOrbitInclinationDeg{23.0f};
-    float StarOrbitPeriodDays{0.997f};
-    float StarOrbitPhase{0.25f};
-    float StarOrbitLongitudeDeg{0.0f};
-    glm::mat3 StarCelestialInv{1.0f}; // world → star rest-frame
-    std::vector<UCelestialBodyVisual> CelestialBodies;
-  };
-
-  struct LightingSettings
-  {
-    bool DebugEnabled{false};
-    uint8_t DebugMode{0};
-    float MinAmbient{0.12f};
-    bool WeatherOverlayEnabled{true};
-    bool WeatherParticlesEnabled{true};
-    uint8_t WeatherDebugMode{0};
-  };
+  using WeatherType = WorldWeatherType;
+  using CelestialBodyType = WorldCelestialBodyType;
+  using UCelestialBodyVisual = WorldCelestialBodyVisual;
+  using EnvironmentState = WorldEnvironmentState;
+  using LightingSettings = WorldLightingSettings;
 
   UWorld(std::shared_ptr<UTextureCubeStorage> texture_cube,
          std::shared_ptr<UViewEngine> views);
@@ -456,6 +396,12 @@ public:
   GetPlayerInventory(const std::shared_ptr<UUser> &user) const;
   void EnsurePlayerHotbarCount(const std::shared_ptr<UUser> &user,
                                size_t barCount);
+
+  std::shared_ptr<IUWorldCameraView>
+  GetUserCameraView(const std::string &Name);
+  std::shared_ptr<IUWorldCameraView> GetCurrentCameraView();
+  std::shared_ptr<IUWorldCameraView> GetCurrentCameraView() const;
+  std::shared_ptr<IUViewCameraProvider> GetViewCameraProvider() const;
 
   std::shared_ptr<UCamera> GetUserCamera(const std::string &Name);
   std::shared_ptr<UCamera> GetCurrentUserCamera();
@@ -821,7 +767,7 @@ public:
     return Environment.GetPlayerCreatureId();
   }
   bool SetControlledCreature(CreatureId Id);
-  void ApplyLocomotionDefinitionToCamera(UCamera &camera,
+  void ApplyLocomotionDefinitionToCamera(IUWorldCameraView &camera,
                                          const CreatureDefinition &def) const;
   glm::vec3 ResolveControlledDefaultEyeOffset() const;
   void RegisterDefaultActivityAgents();
@@ -990,13 +936,15 @@ public:
   // RunLegacyPhysicsFrame stages (audit phase 6): streaming collision
   // readiness, controlled-body camera sync, NPC intents, controlled
   // influence, vitals/status.
-  void EnsureCollisionRingReadiness(const std::shared_ptr<UCamera> &camera,
-                                    const glm::ivec3 &feetBlock);
-  void UpdateCollisionReadinessGate(const std::shared_ptr<UCamera> &camera,
-                                    const glm::ivec3 &feetBlock,
-                                    bool hasFeetBlock);
-  bool SyncControlledBodyFromCamera(UCreature *controlled,
-                                    const std::shared_ptr<UCamera> &camera);
+  void EnsureCollisionRingReadiness(
+      const std::shared_ptr<IUWorldCameraView> &camera,
+      const glm::ivec3 &feetBlock);
+  void UpdateCollisionReadinessGate(
+      const std::shared_ptr<IUWorldCameraView> &camera,
+      const glm::ivec3 &feetBlock, bool hasFeetBlock);
+  bool SyncControlledBodyFromCamera(
+      UCreature *controlled,
+      const std::shared_ptr<IUWorldCameraView> &camera);
   void
   TickNpcCreatureIntents(float dt, CreatureFrameLoad load, CreatureId mountId = 0,
                          const glm::vec3 &mountOriginBefore = glm::vec3(0.f));
@@ -1128,67 +1076,7 @@ public:
   }
   bool IsCollisionReadyAtFeet(const glm::ivec3 &feetBlock) const;
 
-  struct MovementDiagnostics
-  {
-    float deltaTime{0.0f};
-    float playerYDrop{0.0f};
-    bool feetChunkLoaded{false};
-    bool feetIsAir{false};
-    bool feetInUnloadList{false};
-    glm::ivec3 feetBlock{0};
-    glm::ivec3 feetChunk{0};
-    int streamingLoads{0};
-    int streamingUnloads{0};
-    bool hitchDetected{false};
-    bool fallThroughSuspected{false};
-    size_t meshDrawCount{0};
-    double streamingGenMs{0.0};
-    double streamingIoMs{0.0};
-    double meshRebuildMs{0.0};
-    int dirtyChunksPending{0};
-    int meshRebuildsThisFrame{0};
-    double flatRebuildMs{0.0};
-    double countNonAirMs{0.0};
-    int asyncMeshInFlight{0};
-    int genQueuePending{0};
-    int genInFlight{0};
-    int genBacklogTotal{0};
-    double populateMsLast{0.0};
-    double populateMsEma{0.0};
-    double populateSampleMs{0.0};
-    double populateTerrainMs{0.0};
-    double populateCarveMs{0.0};
-    double populatePostMs{0.0};
-    bool asyncMeshingEnabled{true};
-    int greedyCacheEntries{0};
-    int framesSinceLoad{0};
-    bool meshBacklogCleared{false};
-    double physicsStepMs{0.0};
-    double physicsMovementMs{0.0};
-    double physicsBlockMs{0.0};
-    double physicsDrainMs{0.0};
-    double wallFrameMs{0.0};
-    double swapWaitMs{0.0};
-    double simMs{0.0};
-    double unaccountedMs{0.0};
-    int physicsSimulationSteps{0};
-    uint64_t physicsBlockQueueDepth{0};
-    uint64_t physicsLiquidQueueDepth{0};
-    uint64_t physicsDeferredUpdates{0};
-    uint64_t physicsDroppedUpdates{0};
-    uint64_t physicsPurgedUpdates{0};
-    uint64_t physicsCollisionBroadphaseRejects{0};
-    uint64_t physicsCollisionBroadphaseFallbacks{0};
-    uint64_t physicsCollisionReadyTransitions{0};
-    double physicsCollisionReadyWaitMs{0.0};
-    uint64_t physicsVisualRemeshBacklog{0};
-    uint64_t physicsCollisionRebuildBacklog{0};
-    int pendingBgRelights{0};
-    int asyncRelightInflight{0};
-    uint64_t relightDiscardedLate{0};
-    uint64_t meshDiscardedLate{0};
-    double relightCompletedPerSec{0.0};
-  };
+  using MovementDiagnostics = WorldMovementDiagnostics;
 
   const MovementDiagnostics &GetMovementDiagnostics() const
   {
@@ -1295,13 +1183,7 @@ public:
                                  std::vector<uint8_t> &out_pixels) const;
   /// Snapshot of everything the (expensive) cloud-coverage field needs, so it
   /// can be computed off the render thread with ComputeWeatherCoverageField.
-  struct WeatherCoverageFieldRequest
-  {
-    bool uniform{false};
-    uint8_t uniform_value{0};
-    uint32_t seed{0};
-    double simulation_time_sec{0.0};
-  };
+  using WeatherCoverageFieldRequest = cutum::WeatherCoverageFieldRequest;
   WeatherCoverageFieldRequest MakeWeatherCoverageFieldRequest() const;
   static void
   ComputeWeatherCoverageField(const WeatherCoverageFieldRequest &request,

@@ -1,5 +1,5 @@
 #include "World/Math/BlockTypes.h"
-#include "Render/Mesh/MeshCaptureToken.h"
+#include "World/Mesh/Contracts/MeshCaptureToken.h"
 #include "Render/Mesh/MeshCaptureWorker.h"
 #include "Test/OrdinaryNewObservation.h"
 #include "World/Core/BlockWorld.h"

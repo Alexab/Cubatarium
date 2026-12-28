@@ -3,7 +3,7 @@
 #include "App/WorldOperationRunner.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
-#include "Blocks/Input/BlockInputController.h"
+#include "Game/Interaction/BlockInputController.h"
 #include "Core/Progress/IUProgressSink.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureInventory.h"

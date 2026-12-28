@@ -1,9 +1,9 @@
 #include "App/Platform/AndroidPlatformWindow.h"
 #include "App/Platform/AndroidPlatformPaths.h"
 #include "App/Platform/AppRunner.h"
-#include "App/Platform/GameAssets.h"
-#include "App/Platform/IUPlatformPaths.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/GameAssets.h"
+#include "Core/Platform/IUPlatformPaths.h"
+#include "Core/Platform/Log.h"
 #include "android_jni.h"
 
 #include <chrono>

@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/CatalogCandidateSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/CatalogCandidateSourceEnvelope.h"
 #include <optional>
 
 static int RunCatalogCandidateSourceFixture(const char *reportPath)

@@ -1,6 +1,6 @@
 #include "World/Lighting/ChunkLighting.h"
 
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Environment.h"
 #include "World/Chunks/Chunk.h"

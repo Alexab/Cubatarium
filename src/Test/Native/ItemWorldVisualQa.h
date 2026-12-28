@@ -1,7 +1,7 @@
 #pragma once
 #include "App/Application.h"
 #include "App/Platform/InputManager.h"
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Core/Memory/NameStorageSource.h"
 #include "Creatures/Core/Creature.h"
@@ -21,7 +21,7 @@
 #include "Items/LegacyPhysicalCargoDrawAudit.h"
 #include "Items/NaturalWornBodyFieldAudit.h"
 #include "Render/Camera/Camera.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Test/Native/FpToolDepthReadback.h"
 #include "Test/Native/FpArmMaterialReadback.h"

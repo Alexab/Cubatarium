@@ -1,7 +1,7 @@
 #include "Core/Memory/StlSourceStorage.h"
 #include "World/Persistence/WorldPersistence.h"
-#include "App/Platform/Log.h"
-#include "App/SaveFailurePolicy.h"
+#include "Core/Platform/Log.h"
+#include "World/Persistence/SaveFailurePolicy.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Environment.h"
 #include "Core/Jobs/PipelineAdmission.h"
@@ -19,7 +19,7 @@
 #include "Game/WorldDifficulty.h"
 #include "Game/WorldGameMode.h"
 #include "Game/WorldMetadataJson.h"
-#include "Render/Camera/Camera.h"
+#include "World/View/IUWorldCameraView.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkBuffer.h"
 #include "World/Chunks/ChunkManager.h"
@@ -7415,9 +7415,9 @@ void UWorldPersistence::LoadUsers(UWorld &world, const std::string &file_name,
         }
       }
 
-      if (auto camera = world.GetUserCamera(user_name))
+      if (auto camera = world.GetUserCameraView(user_name))
       {
-        camera->SetPosition(position);
+        camera->SetPositionFromWorld(position);
         camera->SetOrientation(yaw, pitch);
       }
     }
@@ -7444,7 +7444,7 @@ void UWorldPersistence::SaveUsers(UWorld &world, const std::string &file_name)
     float pitch = user->GetCameraPitch();
     if (user_name == world.CurrentUserName)
     {
-      if (auto camera = world.GetUserCamera(user_name))
+      if (auto camera = world.GetUserCameraView(user_name))
       {
         position = camera->GetPosition();
         yaw = camera->GetYaw();
@@ -7922,7 +7922,7 @@ void UWorldPersistence::SaveWorldData(UWorld &world,
     world_data["catalog_fingerprint"] = world.CatalogFingerprint;
   }
   WriteWorldGenSets(world_data, world.WorldGenInputs.Settings());
-  if (auto camera = world.GetCurrentUserCamera())
+  if (auto camera = world.GetCurrentCameraView())
   {
     world.SetViewSettings(camera->CaptureWorldViewSettings());
   }

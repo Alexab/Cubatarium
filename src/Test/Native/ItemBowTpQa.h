@@ -6,7 +6,7 @@
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemDrawRequest.h"
 #include "Items/ItemPresentationMath.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <array>
 #include <fstream>
 #include <iterator>

@@ -4,7 +4,7 @@
 #include "Render/Lighting/SectionRenderLightBinding.h"
 #include "Render/Pipeline/GreedyShaderMode.h"
 #include <limits>
-#include "WorldGen/Core/CatalogJsonSource.h"
+#include "Diagnostics/MemoryAccounting/CatalogJsonSource.h"
 #include "Render/Diagnostics/WestTransparentContextGuard.h"
 namespace cutum::west_transparent_packet {
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
@@ -144,7 +144,7 @@ inline Json Attributes(GLuint vbo,GLuint ebo,size_t base){
     out.push_back({{"attribute",n},{"vao",vao},{"enabled",enabled},{"size",size},{"type",type},{"normalized",normalized},{"stride",stride},{"buffer",buffer},{"integer",integer},{"divisor",divisor},{"offset",offset}});
   }NoError();return out;
 }
-inline Json Identity(UWorld &w,glm::ivec3 c,const SectionRenderLightBinding *binding){
+inline Json Identity(const IUWorldRenderReadModel &w,glm::ivec3 c,const SectionRenderLightBinding *binding){
   const auto *chunk=w.GetBlockWorld().GetChunkManager().GetChunk(c);
   Json j={{"coord",Vec(c)},{"chunk",Id(chunk)},{"incarnation",chunk?chunk->GetIncarnation():0},
     {"content",chunk?chunk->GetContentRevision():0},{"block_id_revision",chunk?chunk->GetBlockIdRevision():0},
@@ -309,7 +309,8 @@ struct Draw{
       if(!PixelOkay(Row["before"])||!NestedOkay(Row["state"])||QueryFailed||!NoError()){C->Fault("before_issue_query_or_restore_error");return;}
       Row["opaque_guard_before"]=OpaqueGuard(program);if(Row["opaque_guard_before"]["status"]=="INCOMPLETE")C->Fault("opaque_guard_operand_missing");
       GLint sourceProgram=0;glGetIntegerv(GL_CURRENT_PROGRAM,&sourceProgram);if(GLuint(sourceProgram)!=program||std::strcmp(store,"cpu_staging")||count<=0||count%3||size_t(count)>MaxIndices){C->Fault("unsupported_direct_draw_shape");return;}
-      const auto *cpu=C->Floor.World.GetMeshService().GetCache().TryGetGreedyBatch({coord,batch,block});
+      const auto *mesh=C->Floor.World.TryGetMeshService();
+      const auto *cpu=mesh?mesh->GetCache().TryGetGreedyBatch({coord,batch,block}):nullptr;
       if(!cpu||cpu->indices.size()!=size_t(count)||cpu->vertices.empty()||cpu->vertices.size()>MaxVertices||cpu->renderLightBinding.get()!=binding){C->Fault("source_batch_owner_or_bound_mismatch");return;}
       const auto physical=Uniform(program,"uUseSurfaceSectionLight",1,true);if(physical.is_null()||physical[0].get<int>()!=0)C->Fault("INCOMPLETE_physical_atlas_membership_not_supported_by_this_Flat_slice");
       if(binding&&binding->LightSnapshot().Volume())Row["bound_field_cells"]=binding->LightSnapshot().Volume()->cells;

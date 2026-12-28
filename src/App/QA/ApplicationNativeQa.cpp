@@ -2,7 +2,7 @@
 
 #include "App/Application.h"
 #include "App/Core.h"
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "Test/Native/ItemFieldConsumerQa.h"
 #include "Test/Native/ItemLabArtQa.h"
 #include "Test/Native/ItemLabDiagnosticsQa.h"

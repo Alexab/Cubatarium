@@ -2,7 +2,7 @@ cubatarium_add_test(NAME android_gpu_policy_test
     SOURCES
         src/Test/AndroidGpuPolicyTest.cpp
         src/Render/Backend/AndroidGpuPolicy.cpp
-        src/Render/Backend/RenderBackendCaps.cpp
+        src/Gpu/RenderBackendCaps.cpp
     LIBRARIES glog::glog)
 
 cubatarium_add_test(NAME mesh_gpu_store_mdi_test
@@ -19,14 +19,14 @@ cubatarium_add_test(NAME gpu_greedy_face_extract_test
     SOURCES
         src/Test/GpuGreedyFaceExtractTest.cpp
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
 
 cubatarium_add_test(NAME greedy_face_batch_storage_test
     SOURCES src/Test/GreedyFaceBatchStorageTest.cpp
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME greedy_face_batch_storage_test
@@ -38,7 +38,7 @@ cubatarium_add_test(NAME gpu_extract_mesher_parity_test
     SOURCES
         src/Test/GpuExtractMesherParityTest.cpp
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
         src/Render/Mesh/GreedyMesher.cpp
         src/World/Physics/FluidSpreadSystem.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF} CUBATARIUM_GPU_EMIT_SOURCE_PATH="${CMAKE_SOURCE_DIR}/src/Render/Mesh/GpuGreedyOpaqueEmit.cpp"
@@ -48,7 +48,7 @@ cubatarium_add_test(NAME greedy_transparent_sort_test
     SOURCES
         src/Test/GreedyTransparentSortTest.cpp
         src/Render/Pipeline/GreedyTransparentSort.cpp
-        src/Render/Backend/RenderBackendCaps.cpp
+        src/Gpu/RenderBackendCaps.cpp
         src/Render/Backend/GpuHotPathFallback.cpp
         src/Test/GpuTransparentSortHostStub.cpp
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
@@ -195,7 +195,7 @@ cubatarium_add_test(NAME fluid_queue_drain_integration_test
 cubatarium_add_test(NAME fluid_sim_mesh_integration_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
         src/Render/Mesh/GreedyMesher.cpp
         src/World/Physics/FluidSpreadSystem.cpp
         src/Test/FluidSimMeshIntegrationTest.cpp
@@ -205,9 +205,49 @@ cubatarium_add_test(NAME fluid_sim_mesh_integration_test
 cubatarium_add_test(NAME fluid_placement_liquid_decor_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
         src/Render/Mesh/GreedyMesher.cpp
         src/World/Physics/FluidSpreadSystem.cpp
         src/Test/FluidPlacementLiquidDecorTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
+
+cubatarium_add_test(NAME terrain_opaque_packed_exclusion_test
+    SOURCES
+        src/Render/Lighting/SectionLightDrawTable.cpp
+        src/Test/TerrainOpaquePackedExclusionTest.cpp
+    LIBRARIES cubatarium_world_data glm::glm OpenGL::GL GLEW::GLEW)
+add_test(NAME terrain_opaque_packed_exclusion_test
+    COMMAND $<TARGET_FILE:terrain_opaque_packed_exclusion_test>)
+set_tests_properties(terrain_opaque_packed_exclusion_test PROPERTIES
+    LABELS "unit;render;characterization")
+
+if(NOT ANDROID AND NOT CUBATARIUM_GLES)
+  cubatarium_add_test(NAME greedy_transparent_pipeline_driver_test
+      SOURCES src/Test/GreedyTransparentPipelineDriverTest.cpp
+      LIBRARIES CubatariumCompileConfig ${CUBATARIUM_STATIC_LIBS}
+      WIN32_LIBRARIES dbghelp)
+  foreach(_source_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
+    if(NOT _source_group STREQUAL "src")
+      target_sources(greedy_transparent_pipeline_driver_test PRIVATE $<TARGET_OBJECTS:CubatariumObjects_${_source_group}>)
+    endif()
+  endforeach()
+  add_test(NAME greedy_transparent_pipeline_driver_test
+      COMMAND $<TARGET_FILE:greedy_transparent_pipeline_driver_test>)
+  set_tests_properties(greedy_transparent_pipeline_driver_test PROPERTIES
+      LABELS "gpu;render;characterization" SKIP_RETURN_CODE 77 TIMEOUT 60)
+
+  cubatarium_add_test(NAME fluid_surface_map_driver_test
+      SOURCES src/Test/FluidSurfaceMapDriverTest.cpp
+      LIBRARIES CubatariumCompileConfig ${CUBATARIUM_STATIC_LIBS}
+      WIN32_LIBRARIES dbghelp)
+  foreach(_source_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
+    if(NOT _source_group STREQUAL "src")
+      target_sources(fluid_surface_map_driver_test PRIVATE $<TARGET_OBJECTS:CubatariumObjects_${_source_group}>)
+    endif()
+  endforeach()
+  add_test(NAME fluid_surface_map_driver_test
+      COMMAND $<TARGET_FILE:fluid_surface_map_driver_test>)
+  set_tests_properties(fluid_surface_map_driver_test PROPERTIES
+      LABELS "gpu;render;characterization" SKIP_RETURN_CODE 77 TIMEOUT 60)
+endif()

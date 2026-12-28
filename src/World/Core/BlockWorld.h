@@ -1,8 +1,8 @@
 #ifndef BLOCKWORLD_H
 #define BLOCKWORLD_H
 
-#include "Render/Mesh/ChunkMeshSnapshot.h"
-#include "Render/Mesh/MeshCaptureToken.h"
+#include "World/Mesh/Contracts/ChunkMeshSnapshot.h"
+#include "World/Mesh/Contracts/MeshCaptureToken.h"
 #include "Core/Memory/NameStorageSource.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Lighting/SceneLightSample.h"
@@ -10,7 +10,7 @@
 #include "World/Math/BlockTypes.h"
 #include "World/Math/FluidCellState.h"
 #include "World/Math/WorldVerticalProfile.h"
-#include "WorldGen/Core/PipelineRetainedStorage.h"
+#include "Diagnostics/MemoryAccounting/PipelineRetainedStorage.h"
 #include <functional>
 #include <glm/glm.hpp>
 #include <optional>

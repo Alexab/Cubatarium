@@ -1,5 +1,5 @@
 #include "Creatures/Diagnostics/CreaturePassTimingProbe.h"
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>

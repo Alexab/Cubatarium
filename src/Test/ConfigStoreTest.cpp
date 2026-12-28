@@ -1,8 +1,8 @@
 #include "App/LegacyConfigAdapter.h"
 #include "App/RuntimeTuningConfig.h"
-#include "App/Settings/AudioSettings.h"
-#include "App/Settings/GraphicsQualityProfile.h"
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/AudioSettings.h"
+#include "Core/Settings/GraphicsQualityProfile.h"
+#include "Core/Settings/RenderSettings.h"
 #include "App/Settings/UiSettings.h"
 #include "Render/Camera/CameraLookSettings.h"
 #include "World/Core/RuntimeTuning.h"
@@ -107,6 +107,14 @@ void TestLegacyUiSettingsAndGlobalBindings()
             reparsed.InvertMouseY == parsed.InvertMouseY &&
             reparsed.RawMouseInput == parsed.RawMouseInput,
         "ReadLegacyUiSettings <-> WriteLegacyUiSettings round-trips");
+
+  // WriteUiSettings wraps WriteLegacyUiSettings under root["ui"]
+  json rootUi = json::object();
+  cutum::WriteUiSettings(rootUi, parsed);
+  Check(rootUi.contains("ui") && rootUi["ui"].is_object() &&
+            rootUi["ui"].value("legacy_hud", false) == true &&
+            rootUi["ui"].value("hotbar_count", 0) == 4,
+        "WriteUiSettings writes root ui section");
 
   // Global reach & look settings propagation + clamping
   ApplyInteractionReachFromUi(parsed);

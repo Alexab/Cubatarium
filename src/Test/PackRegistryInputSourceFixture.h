@@ -1,7 +1,7 @@
 #pragma once
 #include "Test/ManagedFilesFamilyQualificationFixture.h"
 #include "Test/StbiAllocationFixture.h"
-#include "WorldGen/Core/PackRegistryRetainedSource.h"
+#include "Diagnostics/MemoryAccounting/PackRegistryRetainedSource.h"
 namespace cutum::pack_registry_input_source_fixture
 {
 using Json=nlohmann::json;namespace fs=std::filesystem;namespace prior=catalog_input_family_source_fixture;

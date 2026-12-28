@@ -10,7 +10,7 @@
 #include "World/Streaming/ColumnVisualState.h"
 
 #include "Core/FrameDeadline.h"
-#include "Render/Camera/Camera.h"
+#include "World/View/IUWorldCameraView.h"
 #include "World/Core/World.h"
 #include "World/Math/GridMath.h"
 #include "World/Mesh/WorldMeshService.h"
@@ -797,7 +797,7 @@ void UColumnFlowExecutor::AdvanceColumn(UWorld &world,
       world.GetProceduralSettings().MovementPrefetchThreshold;
   if (idle_like || glm::length(forward_xz) < 0.01f)
   {
-    if (const auto camera = world.GetCurrentUserCamera())
+    if (const auto camera = world.GetCurrentCameraView())
     {
       const glm::vec3 front = camera->GetFront();
       forward_xz = glm::vec2(front.x, front.z);

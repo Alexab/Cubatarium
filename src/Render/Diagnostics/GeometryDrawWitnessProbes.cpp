@@ -1,5 +1,5 @@
 #include "Render/Diagnostics/GeometryForensicProbes.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Render/Engine/MdiVertexPoolStore.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Lighting/SectionLightDrawTable.h"

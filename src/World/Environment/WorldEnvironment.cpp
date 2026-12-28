@@ -28,8 +28,7 @@
 #include "Game/ModePolicy.h"
 #include "Game/WorldGameMode.h"
 #include "Pose/CreaturePosePresenterRegistry.h"
-#include "Render/Camera/Camera.h"
-#include "Render/Primitives/Cube.h"
+#include "World/View/IUWorldCameraView.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/World.h"
 #include "World/Diagnostics/CreatureTickTrace.h"
@@ -262,7 +261,7 @@ UWorldEnvironment::QueryCreatureNeighborsOverlappingVolume(
       continue;
     }
     const CollisionVolume other = entry.second->GetCollisionVolume();
-    if (UCube::CheckAabbCollision(vol.center, vol.halfExtents, other.center,
+    if (AabbOverlap(vol.center, vol.halfExtents, other.center,
                                   other.halfExtents))
     {
       CreatureNeighborView view;
@@ -470,7 +469,7 @@ bool UWorldEnvironment::SetControlledCreature(CreatureId id)
     if (const CreatureDefinition *def =
             GetCreatureDefinition(creature->GetTypeId()))
     {
-      if (auto camera = Owner.GetCurrentUserCamera())
+      if (auto camera = Owner.GetCurrentCameraView())
       {
         Owner.ApplyLocomotionDefinitionToCamera(*camera, *def);
       }
@@ -866,7 +865,7 @@ glm::vec3 ComputeSpawnBodyOriginAhead(UWorld &world, float aheadBlocks)
   const glm::vec3 eyeOffset(0.0f, eyeHeight, 0.0f);
   glm::vec3 bodyOrigin = world.GetSpawnPoint();
   bodyOrigin.y -= eyeOffset.y;
-  if (auto camera = world.GetCurrentUserCamera())
+  if (auto camera = world.GetCurrentCameraView())
   {
     glm::vec3 forward = camera->GetFront();
     forward.y = 0.0f;
@@ -907,7 +906,7 @@ void ResolveSpawnViewer(UWorld &world, glm::vec3 &origin, glm::vec3 &size)
   {
     origin = world.GetSpawnPoint();
   }
-  if (auto camera = world.GetCurrentUserCamera())
+  if (auto camera = world.GetCurrentCameraView())
   {
     origin = camera->GetPosition() -
              glm::vec3(0.0f, ResolveViewerEyeHeight(world), 0.0f);
@@ -1636,7 +1635,7 @@ float UWorldEnvironment::TerrainSurfaceYAt(const glm::vec3 &position) const
 bool UWorldEnvironment::IsVisibleToPlayer(const glm::vec3 &origin,
                                           float height) const
 {
-  const auto camera = Owner.GetCurrentUserCamera();
+  const auto camera = Owner.GetCurrentCameraView();
   if (!camera)
   {
     return false;
@@ -2053,7 +2052,7 @@ bool UWorldEnvironment::CheckCreatureCollisionVolume(
       continue;
     }
     const CollisionVolume other = entry.second->GetCollisionVolume();
-    if (UCube::CheckAabbCollision(vol.center, vol.halfExtents, other.center,
+    if (AabbOverlap(vol.center, vol.halfExtents, other.center,
                                   other.halfExtents))
     {
       return true;

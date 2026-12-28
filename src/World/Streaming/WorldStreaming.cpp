@@ -3,8 +3,8 @@
 #include "World/Streaming/WorldStreaming.h"
 #include "World/Streaming/ColumnRetryProducerBound.h"
 #include "World/Streaming/FastGenerationExitObservation.h"
-#include "App/Platform/Log.h"
-#include "App/Settings/RenderSettings.h"
+#include "Core/Platform/Log.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Environment.h"
 #include "Core/FrameDeadline.h"
@@ -13,7 +13,7 @@
 #include "Core/Memory/ProcessMemorySampler.h"
 #include "Creatures/Player/PlayerCapsule.h"
 #include "Gpu/RenderBackendCaps.h"
-#include "Render/Camera/Camera.h"
+#include "World/View/IUWorldCameraView.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Chunks/StreamingAltitudePolicy.h"
@@ -1426,7 +1426,7 @@ auto UWorldStreaming::MakeStoredInitStreamerCallbacks5(UWorld &world)
           ChunkScheduler->SetMetadataCapacity(static_cast<size_t>(area+reserve));
           glm::ivec2 column_origin(0);
           bool has_origin = false;
-          if (auto camera = world.GetCurrentUserCamera())
+          if (auto camera = world.GetCurrentCameraView())
           {
             const PlayerCapsule cap = camera->GetPlayerCapsule();
             const glm::vec3 feet(camera->GetPosition().x,
@@ -2078,7 +2078,7 @@ void UWorldStreaming::RefreshStreamingPressure(
     };
     if (run_miss_probe)
     {
-      if (const auto probe_camera = world.GetCurrentUserCamera())
+      if (const auto probe_camera = world.GetCurrentCameraView())
       {
         const int viewport_width = probe_camera->GetViewportWidth();
         const int viewport_height = probe_camera->GetViewportHeight();
@@ -3831,7 +3831,7 @@ void UWorldStreaming::RefreshStreamingPressure(
   {
     // Reuse last DarkFace* samples already latched in telemetry.
   }
-  else if (const auto dark_face_camera = world.GetCurrentUserCamera();
+  else if (const auto dark_face_camera = world.GetCurrentCameraView();
            !cruise_scan_fast && dark_face_camera &&
            !rp.dark_face_gate.NeedsSample(dark_face_camera->GetPosition(),
                                           readiness_inputs))
@@ -3845,7 +3845,7 @@ void UWorldStreaming::RefreshStreamingPressure(
     world.PhysicsTelemetryData.DarkFaceStaleNearN = 0;
     world.PhysicsTelemetryData.DarkFaceVoidNearN = 0;
     world.PhysicsTelemetryData.DarkFaceDist = 0.0;
-    if (const auto camera = world.GetCurrentUserCamera())
+    if (const auto camera = world.GetCurrentCameraView())
     {
       UChunkMeshCache::DarkFaceHit hit{};
       int near_n = 0;
@@ -3887,7 +3887,7 @@ void UWorldStreaming::RefreshStreamingPressure(
     glm::vec2 fwd = world.GetLastMovementDirXz();
     if (glm::length(fwd) < 0.01f)
     {
-      if (const auto camera = world.GetCurrentUserCamera())
+      if (const auto camera = world.GetCurrentCameraView())
       {
         const glm::vec3 front = camera->GetFront();
         fwd = glm::vec2(front.x, front.z);
@@ -7329,7 +7329,7 @@ void UWorldStreaming::UpdateStreaming(
       }
     }
   }
-  if (auto camera = world.GetCurrentUserCamera())
+  if (auto camera = world.GetCurrentCameraView())
   {
     const PlayerCapsule cap = camera->GetPlayerCapsule();
     const glm::vec3 eye = camera->GetPosition();

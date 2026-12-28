@@ -6,8 +6,8 @@
 #include "ResourcePacks/ResourcePack.h"
 #include "ResourcePacks/ResourceBlockSource.h"
 #include "ResourcePacks/TextureOverrideSource.h"
-#include "WorldGen/Core/RuntimeTextInputSource.h"
-#include "WorldGen/Core/CatalogNameBuffer.h"
+#include "Diagnostics/MemoryAccounting/RuntimeTextInputSource.h"
+#include "Diagnostics/MemoryAccounting/CatalogNameBuffer.h"
 #include <array>
 #include <memory>
 #include <optional>

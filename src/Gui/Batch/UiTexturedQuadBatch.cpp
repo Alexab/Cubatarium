@@ -1,7 +1,7 @@
 #include "Gui/Batch/UiTexturedQuadBatch.h"
 #include "Render/Engine/ShaderManager.h"
 
-#include "Render/GlIncludes.h"
+#include "Gpu/GlIncludes.h"
 
 namespace cutum
 {

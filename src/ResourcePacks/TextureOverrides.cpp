@@ -1,7 +1,7 @@
-#include "WorldGen/Core/CatalogJsonSource.h"
+#include "Diagnostics/MemoryAccounting/CatalogJsonSource.h"
 #include "ResourcePacks/TextureOverrides.h"
-#include "WorldGen/Core/TextureOverrideSourceInput.h"
-#include "WorldGen/Core/TextureOverrideLoadOperationSource.h"
+#include "Diagnostics/MemoryAccounting/TextureOverrideSourceInput.h"
+#include "Diagnostics/MemoryAccounting/TextureOverrideLoadOperationSource.h"
 #include <cctype>
 #include <fstream>
 #include <iostream>

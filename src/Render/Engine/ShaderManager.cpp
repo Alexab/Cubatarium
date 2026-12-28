@@ -1,8 +1,8 @@
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Pipeline/RenderTextureUnits.h"
-#include "App/Platform/IUPlatformPaths.h"
-#include "App/Platform/Log.h"
-#include "Render/GlIncludes.h"
+#include "Core/Platform/IUPlatformPaths.h"
+#include "Core/Platform/Log.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Lighting/SectionLightBindingTable.h"
 #include <fstream>
 #include <cstdlib>

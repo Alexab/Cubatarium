@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/PlaceholderSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/PlaceholderSourceEnvelope.h"
 static int RunPlaceholderSourceFixture(const char *reportPath)
 {
   using namespace cutum;using Json=nlohmann::json;

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "WorldGen/Core/WorldGenContext.h"
-#include "WorldGen/Core/PipelineRetainedStorage.h"
+#include "Diagnostics/MemoryAccounting/PipelineRetainedStorage.h"
 #include <functional>
 #include <glm/glm.hpp>
 #include <memory>

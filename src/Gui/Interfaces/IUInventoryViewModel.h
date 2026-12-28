@@ -2,7 +2,7 @@
 #define IU_INVENTORY_VIEW_MODEL_H
 
 #include "Game/Inventory/InventoryTypes.h"
-#include "Gui/Interfaces/IUContentCatalog.h"
+#include "Content/IUContentCatalog.h"
 #include <string>
 #include <vector>
 

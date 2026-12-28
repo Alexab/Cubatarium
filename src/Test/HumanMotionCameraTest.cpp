@@ -5,7 +5,7 @@
 #include "Creatures/Visual/CreatureEquipmentFit.h"
 #include "Pose/HumanBowPose.h"
 #include "Pose/HumanMotionController.h"
-#include "Render/Camera/CameraVolumeSweep.h"
+#include "World/View/CameraVolumeSweep.h"
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>

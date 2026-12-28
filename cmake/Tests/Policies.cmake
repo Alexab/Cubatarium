@@ -16,7 +16,7 @@ cubatarium_add_test(NAME light_sample_prediction_test
 cubatarium_add_test(NAME inputs_still_valid_visual_test
     SOURCES
         ${PHYSICS_BLOCKWORLD_TEST_SOURCES}
-        src/Render/Mesh/ChunkMeshSnapshot.cpp
+        src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
         src/Test/InputsStillValidVisualTest.cpp
     LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
 if(NOT ANDROID AND NOT CUBATARIUM_GLES)
@@ -129,7 +129,7 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
   # A21: CurrentContractRepro — remaining audit counters after P1/P2.
   add_executable(current_contract_repro
     docs/streaming/audit_2026_09_21/CurrentContractRepro.cpp
-    src/Render/Mesh/ChunkMeshSnapshot.cpp
+    src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
     src/Render/Mesh/MeshCaptureStore.cpp)
   target_include_directories(current_contract_repro PRIVATE ${CMAKE_SOURCE_DIR}/src)
   target_link_libraries(current_contract_repro PRIVATE cubatarium_world_data glm::glm)
