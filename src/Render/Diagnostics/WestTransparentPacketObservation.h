@@ -1,11 +1,11 @@
 #pragma once
 // One opt-in West pixel. Raw diagnostics only; never infers accepted fragments.
-#include "Render/Engine/WestWetPacketObservation.h"
+#include "Render/Diagnostics/WestWetPacketObservation.h"
 #include "Render/Lighting/SectionRenderLightBinding.h"
 #include "Render/Pipeline/GreedyShaderMode.h"
 #include <limits>
 #include "WorldGen/Core/CatalogJsonSource.h"
-#include "Render/Engine/WestTransparentContextGuard.h"
+#include "Render/Diagnostics/WestTransparentContextGuard.h"
 namespace cutum::west_transparent_packet {
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
 using namespace west_wet_packet;

@@ -226,6 +226,12 @@ set(SOURCES
     src/App/Platform/WindowManager.cpp
     src/App/Platform/SampleProfiler.cpp
     src/Render/Engine/GeometryEngine.cpp
+    src/Render/Diagnostics/ChunkMeshDirtyForensicTrace.cpp
+    src/Render/Diagnostics/CreatureDrawAudit.cpp
+    src/Render/Diagnostics/FpViewmodelMaterialAudit.cpp
+    src/Render/Diagnostics/GeometryDrawWitnessProbes.cpp
+    src/Render/Diagnostics/GeometryPixelProbes.cpp
+    src/Render/Diagnostics/GeometryTransparentAndFrustumProbes.cpp
     src/Render/Engine/FluidSurfaceMap.cpp
     src/Render/Engine/UnderwaterFogPass.cpp
     src/Render/Engine/SkyGradientPass.cpp

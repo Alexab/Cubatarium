@@ -1501,6 +1501,12 @@ private:
   bool TryTransferMeshRetryToDirty(const UBlockWorld &world, glm::ivec3 coord,
                                    bool bump_revision = false);
   void CaptureDirtyRevisitSnapshot();
+  void EmitDirtyTickForensicTraces(
+      const UBlockWorld &world, int scheduled, int max_schedule_per_frame,
+      int first_mesh_cap_base, int first_mesh_cap,
+      int pre_first_mesh_schedule_limit, int max_pipeline,
+      double snapshot_budget_ms,
+      std::chrono::high_resolution_clock::time_point dirty_tick_t0);
 
   enum class MeshNoticeStage : uint8_t
   {
