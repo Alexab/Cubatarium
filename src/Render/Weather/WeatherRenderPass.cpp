@@ -6,7 +6,7 @@
 #include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include "Render/Weather/WeatherExposure.h"
-#include "World/Core/World.h"
+#include "World/Interfaces/IUWorldRenderReadModel.h"
 
 #include <chrono>
 #include <cstddef>
@@ -119,7 +119,7 @@ int UWeatherRenderPass::ParticleBudget(PerformancePreset preset,
 }
 
 void UWeatherRenderPass::Render(const WeatherRenderContext &ctx,
-                                const UWorld &world)
+                                const IUWorldRenderReadModel &world)
 {
   if (ctx.Width <= 0 || ctx.Height <= 0 || ctx.OverlayVao == 0)
   {
@@ -138,7 +138,7 @@ void UWeatherRenderPass::Render(const WeatherRenderContext &ctx,
     return;
   }
 
-  const UWorld::LightingSettings &lighting = world.GetLightingSettings();
+  const WorldLightingSettings &lighting = world.GetLightingSettings();
   if (lighting.WeatherOverlayEnabled && weather.SnowFraction < 0.999f)
   {
     RenderStreaksPass(ctx, world, weather);
@@ -150,7 +150,7 @@ void UWeatherRenderPass::Render(const WeatherRenderContext &ctx,
 }
 
 void UWeatherRenderPass::RenderStreaksPass(const WeatherRenderContext &ctx,
-                                           const UWorld &world,
+                                           const IUWorldRenderReadModel &world,
                                            const WeatherSample &weather)
 {
   if (!StreaksShader || !StreaksShader->IsValid() || !PrecipActive(weather) ||
@@ -271,9 +271,9 @@ bool UWeatherRenderPass::EnsureParticleBuffers()
   return true;
 }
 
-void UWeatherRenderPass::RenderParticlesPass(const WeatherRenderContext &ctx,
-                                             const UWorld &world,
-                                             const WeatherSample &weather)
+void UWeatherRenderPass::RenderParticlesPass(
+    const WeatherRenderContext &ctx, const IUWorldRenderReadModel &world,
+    const WeatherSample &weather)
 {
   if (!ParticleShader || !ParticleShader->IsValid() || !PrecipActive(weather))
   {

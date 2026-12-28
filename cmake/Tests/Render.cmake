@@ -211,3 +211,43 @@ cubatarium_add_test(NAME fluid_placement_liquid_decor_test
         src/Test/FluidPlacementLiquidDecorTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
+
+cubatarium_add_test(NAME terrain_opaque_packed_exclusion_test
+    SOURCES
+        src/Render/Lighting/SectionLightDrawTable.cpp
+        src/Test/TerrainOpaquePackedExclusionTest.cpp
+    LIBRARIES cubatarium_world_data glm::glm OpenGL::GL GLEW::GLEW)
+add_test(NAME terrain_opaque_packed_exclusion_test
+    COMMAND $<TARGET_FILE:terrain_opaque_packed_exclusion_test>)
+set_tests_properties(terrain_opaque_packed_exclusion_test PROPERTIES
+    LABELS "unit;render;characterization")
+
+if(NOT ANDROID AND NOT CUBATARIUM_GLES)
+  cubatarium_add_test(NAME greedy_transparent_pipeline_driver_test
+      SOURCES src/Test/GreedyTransparentPipelineDriverTest.cpp
+      LIBRARIES CubatariumCompileConfig ${CUBATARIUM_STATIC_LIBS}
+      WIN32_LIBRARIES dbghelp)
+  foreach(_source_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
+    if(NOT _source_group STREQUAL "src")
+      target_sources(greedy_transparent_pipeline_driver_test PRIVATE $<TARGET_OBJECTS:CubatariumObjects_${_source_group}>)
+    endif()
+  endforeach()
+  add_test(NAME greedy_transparent_pipeline_driver_test
+      COMMAND $<TARGET_FILE:greedy_transparent_pipeline_driver_test>)
+  set_tests_properties(greedy_transparent_pipeline_driver_test PROPERTIES
+      LABELS "gpu;render;characterization" SKIP_RETURN_CODE 77 TIMEOUT 60)
+
+  cubatarium_add_test(NAME fluid_surface_map_driver_test
+      SOURCES src/Test/FluidSurfaceMapDriverTest.cpp
+      LIBRARIES CubatariumCompileConfig ${CUBATARIUM_STATIC_LIBS}
+      WIN32_LIBRARIES dbghelp)
+  foreach(_source_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
+    if(NOT _source_group STREQUAL "src")
+      target_sources(fluid_surface_map_driver_test PRIVATE $<TARGET_OBJECTS:CubatariumObjects_${_source_group}>)
+    endif()
+  endforeach()
+  add_test(NAME fluid_surface_map_driver_test
+      COMMAND $<TARGET_FILE:fluid_surface_map_driver_test>)
+  set_tests_properties(fluid_surface_map_driver_test PROPERTIES
+      LABELS "gpu;render;characterization" SKIP_RETURN_CODE 77 TIMEOUT 60)
+endif()

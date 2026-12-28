@@ -71,7 +71,7 @@ void CaptureTransparentPixelProbe(
     uint64_t frame_epoch, const OpaquePixelProbeCapture &opaque_capture,
     const std::vector<PackedOpaqueDrawTrace> &packed_draw_trace)
 {
-  CaptureRgbReferenceMaterials(world, textures, frame_epoch);
+  CaptureRgbReferenceMaterials(world.GetBlockRegistry(), world.GetWorldFolderPath(), textures, frame_epoch);
   const bool marker_mode =
       DebugTransparentFragmentMarkerEnabled(camera_position);
 

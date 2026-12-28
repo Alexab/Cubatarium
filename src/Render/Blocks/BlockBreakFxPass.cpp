@@ -5,7 +5,7 @@
 #include "Render/Engine/ShaderManager.h"
 #include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/GlStateScope.h"
-#include "World/Core/World.h"
+#include "World/Interfaces/IUWorldRenderReadModel.h"
 #include "World/Math/GridMath.h"
 
 #include <algorithm>
@@ -136,7 +136,7 @@ void UBlockBreakFxPass::OnInfluenceEvent(const InfluenceEvent &event)
   }
 }
 
-void UBlockBreakFxPass::SyncFromWorld(UWorld &world)
+void UBlockBreakFxPass::SyncFromWorld(const IUWorldRenderReadModel &world)
 {
   // DigSessionState remains SoT for crack overlay; debris also gets Dig
   // Influence DigProgress events. Poll keeps FX correct if events are missed.
@@ -264,7 +264,8 @@ void UBlockBreakFxPass::DrawInstances(const glm::mat4 &view_proj,
   Shader->Unuse();
 }
 
-void UBlockBreakFxPass::UpdateAndRender(UWorld &world, float dt_seconds,
+void UBlockBreakFxPass::UpdateAndRender(const IUWorldRenderReadModel &world,
+                                        float dt_seconds,
                                         const glm::mat4 &view_proj,
                                         const glm::vec3 &camera_right,
                                         const glm::vec3 &camera_up)

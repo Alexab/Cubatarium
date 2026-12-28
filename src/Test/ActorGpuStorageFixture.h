@@ -18,6 +18,7 @@
 #include "Items/FpViewmodelRenderer.h"
 #include "Items/ItemDrawRequest.h"
 #include "Render/Engine/CreatureDrawPass.h"
+#include "World/Adapters/WorldRenderReadAdapter.h"
 #include "Test/PreviewGpuStorageFixture.h"
 
 namespace cutum::actor_gpu_storage_fixture
@@ -405,7 +406,8 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath, UWorld &world
   request.Asset = asset;
   request.Path = bucket;
   request.State = EvaluateItemVisualState(*asset, {});
-  worldDraw.DrawItemSurface(request, world);
+  UWorldRenderReadAdapter worldView(world);
+  worldDraw.DrawItemSurface(request, worldView);
   const auto held = worldBuffers();
   const auto drawn = held.Read();
   Require(bytes(drawn, Role::WorldHeldSurfaceVertices) == expectedVertices &&

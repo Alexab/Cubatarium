@@ -1,7 +1,7 @@
 #ifndef HORIZONFOGCOLOR_H
 #define HORIZONFOGCOLOR_H
 
-#include "World/Core/World.h"
+#include "World/Atmosphere/WorldAtmosphereTypes.h"
 #include <glm/glm.hpp>
 
 namespace cutum
@@ -15,7 +15,7 @@ struct HorizonFogColorInput
   float weather_atten{1.0f};
   float cloudiness{0.0f};
   float precip{0.0f};
-  const std::vector<UWorld::UCelestialBodyVisual> *celestial_bodies{nullptr};
+  const std::vector<WorldCelestialBodyVisual> *celestial_bodies{nullptr};
 };
 
 struct AtmosphericSkyColors

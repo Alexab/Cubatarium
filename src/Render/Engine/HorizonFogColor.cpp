@@ -39,13 +39,13 @@ AtmosphericSkyColors ComputeAtmosphericSkyColors(const HorizonFogColorInput &in)
 
   if (in.celestial_bodies)
   {
-    for (const UWorld::UCelestialBodyVisual &body : *in.celestial_bodies)
+    for (const WorldCelestialBodyVisual &body : *in.celestial_bodies)
     {
       const float elev = body.DirectionWorld.y;
       const float above_horizon = Smoothstep(0.0f, 0.08f, elev);
       const glm::vec3 lit = body.Color * std::max(body.Intensity, 0.0f);
 
-      if (body.Type == UWorld::CelestialBodyType::Sun)
+      if (body.Type == WorldCelestialBodyType::Sun)
       {
         const float twilight =
             above_horizon * (1.0f - Smoothstep(0.12f, 0.42f, elev));

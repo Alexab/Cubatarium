@@ -14,9 +14,9 @@ typedef unsigned int GLuint;
 namespace cutum
 {
 
+class IUWorldRenderReadModel;
 class UShaderManager;
 class UShaderProgram;
-class UWorld;
 
 struct WeatherRenderContext
 {
@@ -40,7 +40,8 @@ public:
   void InspectGpuBuffers(class TerrainGpuBufferCensus &out) const;
   void InspectRenderImages(class RenderImageCensus &out) const { DepthCapture.InspectRenderImages(out); }
 
-  void Render(const WeatherRenderContext &ctx, const UWorld &world);
+  void Render(const WeatherRenderContext &ctx,
+              const IUWorldRenderReadModel &world);
 
   double GetLastStreakMs() const { return LastStreakMs; }
   double GetLastParticleMs() const { return LastParticleMs; }
@@ -52,9 +53,11 @@ private:
   float QualityForPreset(PerformancePreset preset) const;
   int ParticleBudget(PerformancePreset preset, int weather_kind) const;
 
-  void RenderStreaksPass(const WeatherRenderContext &ctx, const UWorld &world,
+  void RenderStreaksPass(const WeatherRenderContext &ctx,
+                         const IUWorldRenderReadModel &world,
                          const WeatherSample &weather);
-  void RenderParticlesPass(const WeatherRenderContext &ctx, const UWorld &world,
+  void RenderParticlesPass(const WeatherRenderContext &ctx,
+                           const IUWorldRenderReadModel &world,
                            const WeatherSample &weather);
   bool EnsureParticleBuffers();
   void DestroyParticleBuffers();

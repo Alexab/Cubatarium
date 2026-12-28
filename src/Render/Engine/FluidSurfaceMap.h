@@ -17,11 +17,11 @@ namespace cutum
 {
 namespace west_wet_packet { struct Probe; }
 
+class IUWorldRenderReadModel;
 class UBlockRegistry;
 class UBlockWorld;
 class UChunkMeshCache;
 class UShaderProgram;
-class UWorld;
 
 struct FluidSurfaceMapFrameStats
 {
@@ -61,7 +61,7 @@ public:
   void PrepareMedium(const UBlockWorld &world, const UBlockRegistry &registry,
                      const UChunkMeshCache &cache, glm::ivec3 eye, bool wanted);
   void BindMedium(const std::shared_ptr<UShaderProgram> &shader, bool allowed,
-                  const UWorld *world) const;
+                  const IUWorldRenderReadModel *world) const;
 
   bool IsValid() const { return Valid; }
   glm::vec2 GetOriginBlockXZ() const { return OriginBlockXZ; }

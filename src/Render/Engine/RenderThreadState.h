@@ -1,7 +1,7 @@
 #pragma once
 #include "Render/Lighting/BoundSectionLightCapture.h"
 #include "Render/Lighting/SectionRenderLightBinding.h"
-#include "World/Core/World.h"
+#include "World/Atmosphere/WorldAtmosphereTypes.h"
 #include "World/Chunks/ChunkManager.h"
 #include <map>
 #include <tuple>
@@ -77,17 +77,17 @@ struct RenderThreadState {
   std::optional<CpuBoundLightWitnesses> Cpu;
   std::vector<GpuOpaqueDrawStateWitness> GpuFrames;
   std::optional<LightPreviewStates> Preview;
-  std::optional<UWorld::EnvironmentState> EnvironmentValue;
+  std::optional<WorldEnvironmentState> EnvironmentValue;
   GpuOpaqueDrawStateWitness GpuCurrent;
   bool DiagnosticCenterPixelProbe{},CaptureGpu{},CaptureFluid{};
   uint8_t FluidPassOrdinal{255};
   uint64_t PreviewEpoch{UINT64_MAX},EnvironmentEpoch{UINT64_MAX};
-  const UWorld *EnvironmentOwner{};
+  const void *EnvironmentOwner{};
   std::array<uint64_t,3> FluidEpochs{UINT64_MAX,UINT64_MAX,UINT64_MAX};
   uint64_t TransparentEpoch{UINT64_MAX};uint8_t TransparentOrdinal{};
   CpuBoundLightWitnesses &CpuWitnesses(){if(!Cpu)Cpu.emplace();return *Cpu;}
   LightPreviewStates &PreviewStates(){if(!Preview)Preview.emplace();return *Preview;}
-  UWorld::EnvironmentState &Environment(){if(!EnvironmentValue)EnvironmentValue.emplace();return *EnvironmentValue;}
+  WorldEnvironmentState &Environment(){if(!EnvironmentValue)EnvironmentValue.emplace();return *EnvironmentValue;}
 };
 inline RenderThreadState &CallingRenderThreadState() noexcept {thread_local RenderThreadState state;return state;}
 } // namespace cutum::detail

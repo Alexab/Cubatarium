@@ -52,7 +52,7 @@
 #include "ThirdParty/stb_image.h"
 #include "World/Core/World.h"
 #include "App/Diagnostics/FramePerfMonitor.h"
-#include "World/Diagnostics/MeshAuditDiagnostics.h"
+#include "Diagnostics/MeshAuditDiagnostics.h"
 #include "World/Diagnostics/Profile.h"
 #include "World/Lighting/LightUtil.h"
 #include "World/Math/BlockTypes.h"

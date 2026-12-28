@@ -1,6 +1,5 @@
 #include "Render/Effects/InfluenceFxSystem.h"
-#include "Creatures/Core/Creature.h"
-#include "World/Core/World.h"
+#include "World/Interfaces/IUWorldRenderReadModel.h"
 #include <algorithm>
 
 namespace cutum
@@ -8,12 +7,13 @@ namespace cutum
 
 namespace
 {
-UWorld *g_InfluenceFxWorld = nullptr;
+IUWorldRenderReadModel *g_InfluenceFxWorld = nullptr;
 } // namespace
 
-void SetInfluenceFxWorld(UWorld *world);
-
-void SetInfluenceFxWorld(UWorld *world) { g_InfluenceFxWorld = world; }
+void SetInfluenceFxWorld(IUWorldRenderReadModel *world)
+{
+  g_InfluenceFxWorld = world;
+}
 
 UInfluenceFxSystem &UInfluenceFxSystem::Get()
 {
@@ -55,16 +55,12 @@ void UInfluenceFxSystem::OnInfluenceEvent(const InfluenceEvent &event)
 
   if (g_InfluenceFxWorld)
   {
-    if (UCreature *src = g_InfluenceFxWorld->GetCreature(event.SourceId))
-    {
-      src->AddHitFlash(event.Effects.Source.FlashStrength);
-    }
+    g_InfluenceFxWorld->ApplyCreatureHitFlash(
+        event.SourceId, event.Effects.Source.FlashStrength);
     for (CreatureId tid : event.TargetIds)
     {
-      if (UCreature *tgt = g_InfluenceFxWorld->GetCreature(tid))
-      {
-        tgt->AddHitFlash(event.Effects.Target.FlashStrength);
-      }
+      g_InfluenceFxWorld->ApplyCreatureHitFlash(
+          tid, event.Effects.Target.FlashStrength);
     }
   }
 
