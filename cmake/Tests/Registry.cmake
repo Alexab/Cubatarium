@@ -263,7 +263,7 @@ if(NOT ANDROID AND TARGET glfw AND TARGET GLEW::GLEW)
       src/Render/Textures/TextureBase.cpp
       src/Render/Textures/TextureCube.cpp
       src/World/Physics/MaterialReactionRulesRegistry.cpp
-      src/ThirdParty/stb_image.cpp
+      src/Core/Memory/StbiImageCodec.cpp
       src/Test/TexturePublicationDriverTest.cpp
     DEFINITIONS CUBA_TEXTURE_PUBLICATION_TEST=1
     LIBRARIES cubatarium_content glm::glm nlohmann_json::nlohmann_json GLEW::GLEW OpenGL::GL glfw)

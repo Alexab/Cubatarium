@@ -1,7 +1,7 @@
 #include "Core/UiPump.h"
 #include "Core/StallTimer.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
-#include "WorldGen/Core/WorldGenBuildLifetime.h"
+#include "Diagnostics/MemoryAccounting/WorldGenBuildLifetime.h"
 #include "ResourcePacks/MutableMergeRetainedSource.h"
 #include "ResourcePacks/MergeAtlasSourceFrame.h"
 #include "Core/Memory/GenerationString.h"
@@ -10,7 +10,7 @@
 #include "Render/Textures/TextureBase.h"
 #include "ResourcePacks/BlockNameUtil.h"
 #include "ResourcePacks/CatalogFingerprint.h"
-#include "WorldGen/Core/MergePublicationEnvelope.h"
+#include "Diagnostics/MemoryAccounting/MergePublicationEnvelope.h"
 #include <algorithm>
 #include <filesystem>
 #include <iostream>

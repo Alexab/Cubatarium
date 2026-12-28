@@ -1,7 +1,7 @@
 #pragma once
 #include "App/CatalogApplyEntry.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
-#include "WorldGen/Core/MergeRebuildOperationSource.h"
+#include "Diagnostics/MemoryAccounting/MergeRebuildOperationSource.h"
 
 namespace cutum
 {

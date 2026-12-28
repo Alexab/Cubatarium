@@ -1,6 +1,6 @@
 #pragma once
 #include "Test/CatalogInputFamilySourceFixture.h"
-#include "WorldGen/Core/FeaturesRefsRetainedSource.h"
+#include "Diagnostics/MemoryAccounting/FeaturesRefsRetainedSource.h"
 #include <thread>
 namespace cutum::features_refs_input_source_fixture
 {

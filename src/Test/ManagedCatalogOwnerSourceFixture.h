@@ -1,6 +1,6 @@
 #pragma once
 #include "Test/ManagedCatalogDomSourceFixture.h"
-#include "Core/Memory/VisualLoaderSource.h"
+#include "Diagnostics/MemoryAccounting/VisualLoaderSource.h"
 #include <type_traits>
 namespace cutum::managed_catalog_owner_source_fixture
 {

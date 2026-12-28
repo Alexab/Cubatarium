@@ -1,5 +1,5 @@
-#include "WorldGen/Core/CatalogJsonSource.h"
-#include "WorldGen/Core/WorldGenBuildLifetime.h"
+#include "Diagnostics/MemoryAccounting/CatalogJsonSource.h"
+#include "Diagnostics/MemoryAccounting/WorldGenBuildLifetime.h"
 // #include <QPainter>
 // #include <QJsonDocument>
 // #include <QJsonObject>

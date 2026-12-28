@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/RuntimeNameStorage.h"
+#include "Diagnostics/MemoryAccounting/RuntimeNameStorage.h"
 #include <nlohmann/json.hpp>
 #include <array>
 #include <thread>

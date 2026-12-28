@@ -1,4 +1,4 @@
-#include "WorldGen/Core/CatalogJsonSource.h"
+#include "Diagnostics/MemoryAccounting/CatalogJsonSource.h"
 #include <cstddef>
 #include <cstdio>
 #include <cstdlib>

@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/ResourceBlockGrowthEnvelope.h"
+#include "Diagnostics/MemoryAccounting/ResourceBlockGrowthEnvelope.h"
 static int RunResourceBlockGrowthFixture(const char *reportPath)
 {
   Json report={{"schema","resource-block-growth-source.v1"},{"cases",Json::array()}};size_t failures=0,prefixes=0;

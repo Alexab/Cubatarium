@@ -4,7 +4,7 @@
 #include "App/ResourcePackBootstrap.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "ResourcePacks/ResourcePackResolver.h"
-#include "WorldGen/Core/MergeRebuildOperationSource.h"
+#include "Diagnostics/MemoryAccounting/MergeRebuildOperationSource.h"
 #include <array>
 
 namespace cutum

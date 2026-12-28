@@ -104,7 +104,7 @@ set(WORLDGEN_FLUID_CHUNK_TEST_SOURCES
     src/Render/Mesh/GreedyMesher.cpp
     src/Render/Textures/TextureBase.cpp
     src/ResourcePacks/ResourcePack.cpp
-    src/ThirdParty/stb_image.cpp
+    src/Core/Memory/StbiImageCodec.cpp
     src/World/Objects/ObjectLibrary.cpp
     src/World/Physics/FluidSpreadSystem.cpp
     src/WorldGen/Core/ProceduralSettings.cpp

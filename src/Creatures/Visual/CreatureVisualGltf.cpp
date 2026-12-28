@@ -1,5 +1,5 @@
 #include "Creatures/Visual/CreatureVisualGltf.h"
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 
 #include "App/Settings/RenderSettings.h"
 #include "Creatures/Core/Creature.h"

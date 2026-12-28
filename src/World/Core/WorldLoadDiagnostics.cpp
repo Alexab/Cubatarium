@@ -13,7 +13,7 @@
 #include "World/Mesh/WorldMeshService.h"
 #include "World/Persistence/WorldPersistence.h"
 #include "World/Streaming/WorldStreaming.h"
-#include "WorldGen/Core/CatalogConstructionComposition.h"
+#include "Diagnostics/MemoryAccounting/CatalogConstructionComposition.h"
 
 #include <algorithm>
 #include <chrono>

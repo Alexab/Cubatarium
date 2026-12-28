@@ -4,7 +4,7 @@
 #include "Render/Lighting/SectionRenderLightBinding.h"
 #include "Render/Pipeline/GreedyShaderMode.h"
 #include <limits>
-#include "WorldGen/Core/CatalogJsonSource.h"
+#include "Diagnostics/MemoryAccounting/CatalogJsonSource.h"
 #include "Render/Diagnostics/WestTransparentContextGuard.h"
 namespace cutum::west_transparent_packet {
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)

@@ -1,6 +1,6 @@
 #pragma once
 #include "World/Core/CooperativeTerrainBounds.h"
-#include "WorldGen/Core/GenerationQueuedInputSource.h"
+#include "Diagnostics/MemoryAccounting/GenerationQueuedInputSource.h"
 #include "WorldGen/Core/PipelineSettingsKey.h"
 #include "WorldGen/Core/WorldGenRefs.h"
 #include <array>

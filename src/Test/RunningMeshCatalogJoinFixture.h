@@ -2,8 +2,8 @@
 
 #include "Render/Mesh/GpuPackedHostPhase.h"
 #include "Test/CatalogQueueOwnersCommon.h"
-#include "WorldGen/Core/CatalogConstructionComposition.h"
-#include "WorldGen/Core/CatalogRuntimeDomain.h"
+#include "Diagnostics/MemoryAccounting/CatalogConstructionComposition.h"
+#include "Diagnostics/MemoryAccounting/CatalogRuntimeDomain.h"
 #include <algorithm>
 #include <array>
 #include <chrono>

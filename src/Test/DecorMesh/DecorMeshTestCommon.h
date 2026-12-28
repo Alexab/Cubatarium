@@ -60,9 +60,9 @@
 #include "World/Lighting/RelightResultInstall.h"
 #include "World/Streaming/DependencyStampBuilder.h"
 #include "World/Streaming/MeshLitGate.h"
-#include "WorldGen/Core/CatalogPublicationRoots.h"
-#include "WorldGen/Core/CatalogMeshSources.h"
-#include "WorldGen/Core/CatalogRuntimeDomain.h"
+#include "Diagnostics/MemoryAccounting/CatalogPublicationRoots.h"
+#include "Diagnostics/MemoryAccounting/CatalogMeshSources.h"
+#include "Diagnostics/MemoryAccounting/CatalogRuntimeDomain.h"
 #include "Test/CatalogQueueOwnersCommon.h"
 #include "Test/OrdinaryNewObservation.h"
 #if defined(SECTION_LIGHT_BINDING_DRIVER)

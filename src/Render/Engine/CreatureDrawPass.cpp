@@ -2,7 +2,7 @@
 #include "Render/Diagnostics/CreatureDrawAudit.h"
 #include "Render/Engine/CarrierBodyCapture.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 #include "App/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/StallTimer.h"

@@ -21,8 +21,8 @@
 #include "App/Platform/SampleProfiler.h"
 #include "Core/Memory/NativeThreadStack.h"
 #include "Core/Jobs/CatalogThreadLifetime.h"
-#include "WorldGen/Core/WorldGenPublicationHistory.h"
-#include "WorldGen/Core/PrefabPublicationHistory.h"
+#include "Diagnostics/MemoryAccounting/WorldGenPublicationHistory.h"
+#include "Diagnostics/MemoryAccounting/PrefabPublicationHistory.h"
 #if defined(__APPLE__)
 #include <crt_externs.h>
 #elif !defined(_WIN32)
@@ -83,6 +83,7 @@ int main(int argc, char *argv[])
   cutum::PrefabPublicationHistory prefabHistory;
   const cutum::CatalogThreadLifetime::Caller catalogCaller;
   cutum::UJobThreadPool::SetWorkerExceptionReporter(&ReportJobWorkerException);
+  cutum::UJobThreadPool::SetWorkerJobKindRegistrar(&cutum::CubatariumSetWorkerJobKind);
 #ifdef _WIN32
   cutum::CubatariumInstallWindowsDiagnostics();
   cutum::StartSampleProfilerIfRequested();

@@ -3,7 +3,7 @@
 #include "World/IO/JsonChunkSerializer.h"
 #include "Core/Memory/RootStorageSource.h"
 #include "World/Core/WorldOwnedStorage.h"
-#include "WorldGen/Core/CatalogConstructionComposition.h"
+#include "Diagnostics/MemoryAccounting/CatalogConstructionComposition.h"
 #include <climits>
 
 namespace cutum

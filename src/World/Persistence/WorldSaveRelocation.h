@@ -2,7 +2,7 @@
 
 #include "Core/Memory/StlSourceStorage.h"
 #include "World/IO/AtomicWorldFile.h"
-#include "WorldGen/Core/CatalogFilesystemSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/CatalogFilesystemSourceEnvelope.h"
 #include <algorithm>
 #include <array>
 #include <atomic>

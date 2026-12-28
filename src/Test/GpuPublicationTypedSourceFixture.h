@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/CatalogInputFamilySource.h"
+#include "Diagnostics/MemoryAccounting/CatalogInputFamilySource.h"
 
 namespace cutum::gpu_publication_typed_source_fixture
 {

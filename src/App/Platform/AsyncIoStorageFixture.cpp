@@ -14,7 +14,7 @@
 #include "World/IO/TerrainSliceLoad.h"
 #include "World/Lighting/PersistedSectionLight.h"
 #include "World/Lighting/SectionLightRestoreQueue.h"
-#include "WorldGen/Core/CatalogConstructionComposition.h"
+#include "Diagnostics/MemoryAccounting/CatalogConstructionComposition.h"
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <cstdio>

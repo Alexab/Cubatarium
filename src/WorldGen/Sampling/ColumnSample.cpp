@@ -1,7 +1,7 @@
 #include "WorldGen/Sampling/ColumnSample.h"
-#include "WorldGen/Core/RuntimeSettingsText.h"
-#include "WorldGen/Core/SettingsTextBudget.h"
-#include "WorldGen/Core/PipelineRetainedStorage.h"
+#include "Diagnostics/MemoryAccounting/RuntimeSettingsText.h"
+#include "Diagnostics/MemoryAccounting/SettingsTextBudget.h"
+#include "Diagnostics/MemoryAccounting/PipelineRetainedStorage.h"
 
 #include "WorldGen/Sampling/BiomeSource.h"
 #include "WorldGen/Sampling/OverworldHeightSampler.h"

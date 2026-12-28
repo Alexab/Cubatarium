@@ -1,6 +1,6 @@
 set(SOURCES
-    src/ThirdParty/stb_image.cpp
-    src/ThirdParty/stb_image_write.cpp
+    src/Core/Memory/StbiImageCodec.cpp
+    src/Core/Memory/StbiPngEncoder.cpp
     src/main.cpp
     src/App/Utils.cpp
     src/App/CreateWorldCli.cpp
@@ -126,7 +126,7 @@ set(SOURCES
     src/World/Core/World.cpp
     src/World/Core/WorldOwnedStorage.cpp
     src/App/WorldMemberCallbackStorage.cpp
-    src/Core/Memory/RootStorageSource.cpp
+    src/Diagnostics/MemoryAccounting/RootStorageSource.cpp
     src/World/Core/MarkRelitInstall.cpp
     src/World/Adapters/WorldRenderReadAdapter.cpp
     src/World/Core/WorldViewBinding.cpp

@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/CatalogWorkerSources.h"
+#include "Diagnostics/MemoryAccounting/CatalogWorkerSources.h"
 #include "Test/CooperativeTerrainLifecycleSourceFixture.h"
 
 namespace cutum

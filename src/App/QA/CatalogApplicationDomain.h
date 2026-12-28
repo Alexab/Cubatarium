@@ -15,9 +15,9 @@
 #include "World/Persistence/WorldPersistence.h"
 #include "World/IO/AsyncChunkIO.h"
 #include "World/Lighting/AsyncRelightBuilder.h"
-#include "WorldGen/Core/CatalogRuntimeDomain.h"
-#include "WorldGen/Core/CatalogConstructionComposition.h"
-#include "WorldGen/Core/AllocatorOwnerCensus.h"
+#include "Diagnostics/MemoryAccounting/CatalogRuntimeDomain.h"
+#include "Diagnostics/MemoryAccounting/CatalogConstructionComposition.h"
+#include "Diagnostics/MemoryAccounting/AllocatorOwnerCensus.h"
 
 namespace cutum
 {

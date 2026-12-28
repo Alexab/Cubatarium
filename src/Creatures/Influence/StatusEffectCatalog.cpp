@@ -1,6 +1,6 @@
 #include "Creatures/Influence/StatusEffectCatalog.h"
 #include "Core/Memory/StlSourceStorage.h"
-#include "WorldGen/Core/CatalogJsonSource.h"
+#include "Diagnostics/MemoryAccounting/CatalogJsonSource.h"
 #include <atomic>
 #include <filesystem>
 #include <fstream>

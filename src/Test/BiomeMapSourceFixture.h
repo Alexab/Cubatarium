@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/BiomeMapSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/BiomeMapSourceEnvelope.h"
 #include "Test/StbiAllocationFixture.h"
 #include "Test/OrdinaryNewObservation.h"
 #include <nlohmann/json.hpp>

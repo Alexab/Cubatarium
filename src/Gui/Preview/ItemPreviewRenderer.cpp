@@ -1,6 +1,6 @@
 #include "Gui/Preview/ItemPreviewRenderer.h"
 #include "Render/Engine/RenderImageStorage.h"
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 #include "Core/Json/JsonVec.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Gui/Preview/PreviewRendererStorage.h"

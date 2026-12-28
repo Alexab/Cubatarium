@@ -1,7 +1,7 @@
 #include "World/Chunks/ChunkBuffer.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Math/FluidCellState.h"
-#include "WorldGen/Core/PopulationScratchBudget.h"
+#include "Diagnostics/MemoryAccounting/PopulationScratchBudget.h"
 
 #include <iostream>
 #include <vector>

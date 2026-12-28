@@ -1,6 +1,6 @@
 #pragma once
 #include "Test/MergeRebuildAtlasSourceFixture.h"
-#include "WorldGen/Core/MergeTailOperationSource.h"
+#include "Diagnostics/MemoryAccounting/MergeTailOperationSource.h"
 #include <set>
 namespace cutum::merge_rebuild_runtime_ids_fixture
 {

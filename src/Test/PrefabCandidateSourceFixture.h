@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/PrefabCandidateSourceEnvelope.h"
+#include "Diagnostics/MemoryAccounting/PrefabCandidateSourceEnvelope.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 

@@ -2,10 +2,10 @@
 #include "App/ApplicationActionLifetime.h"
 #include "App/CatalogCallbackOwners.h"
 #include "World/Core/CatalogWorldHistory.h"
-#include "WorldGen/Core/LiveCatalogCharge.h"
-#include "WorldGen/Core/CatalogWrapperCharge.h"
-#include "WorldGen/Core/CatalogOwnerProfileBinding.h"
-#include "WorldGen/Core/WorldGenBuildLifetime.h"
+#include "Diagnostics/MemoryAccounting/LiveCatalogCharge.h"
+#include "Diagnostics/MemoryAccounting/CatalogWrapperCharge.h"
+#include "Diagnostics/MemoryAccounting/CatalogOwnerProfileBinding.h"
+#include "Diagnostics/MemoryAccounting/WorldGenBuildLifetime.h"
 #include "Core/Jobs/CatalogThreadLifetime.h"
 #include <string_view>
 

@@ -2,7 +2,7 @@
 
 #include "Gui/Preview/ItemLabOverlayRenderer.h"
 #include "Items/ItemRenderAsset.h"
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 #include "Core/Memory/VisualAssetStorage.h"
 #include "Render/Engine/TerrainGpuBufferReport.h"
 #include "Test/CreatureItemIconStorageFixture.h"

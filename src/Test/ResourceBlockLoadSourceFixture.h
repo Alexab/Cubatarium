@@ -3,7 +3,7 @@
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "Test/OrdinaryNewObservation.h"
 #include "Test/HeadlessDefinitionLoadSourceFixture.h"
-#include "WorldGen/Core/CatalogRuntimeDomain.h"
+#include "Diagnostics/MemoryAccounting/CatalogRuntimeDomain.h"
 #include <algorithm>
 #include <array>
 #include <filesystem>

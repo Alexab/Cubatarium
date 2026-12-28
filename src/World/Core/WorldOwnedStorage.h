@@ -1,5 +1,5 @@
 #pragma once
-#include "WorldGen/Core/PipelineRetainedStorage.h"
+#include "Diagnostics/MemoryAccounting/PipelineRetainedStorage.h"
 #include "Core/Memory/CallbackStorageSource.h"
 namespace cutum {
 class UCore;class UApplication;

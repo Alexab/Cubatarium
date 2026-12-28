@@ -9,7 +9,7 @@
 #include "ResourcePacks/ResourcePack.h"
 #include "WorldGen/Core/WorldGenBlockResolver.h"
 #include "Core/Memory/BufferAllocationBudget.h"
-#include "WorldGen/Core/CatalogStorageCensus.h"
+#include "Diagnostics/MemoryAccounting/CatalogStorageCensus.h"
 #include "Core/Memory/StbiAllocation.h"
 
 #include <algorithm>

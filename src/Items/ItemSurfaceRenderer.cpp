@@ -1,7 +1,7 @@
 #include "Core/Memory/VisualCacheKeys.h"
 #include "Items/ItemSurfaceRenderer.h"
 #include "Items/ItemSurfaceUpload.h"
-#include "Core/Memory/VisualAssetCensus.h"
+#include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 
 #include "Items/ItemGltfTextureCache.h"
 #include "Items/ItemSurfaceFieldObservation.h"

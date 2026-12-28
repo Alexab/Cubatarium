@@ -1,6 +1,6 @@
 #pragma once
 #include "World/Streaming/ChunkGenerationRetirement.h"
-#include "WorldGen/Core/AllocatorOwnerCensus.h"
+#include "Diagnostics/MemoryAccounting/AllocatorOwnerCensus.h"
 #include <nlohmann/json.hpp>
 #include <condition_variable>
 #include <stdexcept>
