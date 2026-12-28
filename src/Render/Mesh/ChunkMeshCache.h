@@ -1,6 +1,6 @@
 #ifndef CHUNKMESHCACHE_H
 #define CHUNKMESHCACHE_H
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Core/Memory/NameStorageSource.h"
 #include "Render/Camera/CullInputKey.h"
 #include "Render/Lighting/SectionRenderLightBinding.h"

@@ -1,7 +1,7 @@
 #pragma once
 #include "App/Application.h"
 #include "App/Platform/InputManager.h"
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Core/Memory/NameStorageSource.h"
 #include "Creatures/Core/Creature.h"

@@ -1,8 +1,8 @@
 #include "Creatures/Visual/CreatureVisualBoneSkeleton.h"
 #include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 
-#include "App/Platform/IUPlatformPaths.h"
-#include "App/Settings/RenderSettings.h"
+#include "Core/Platform/IUPlatformPaths.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureInventory.h"
 #include "Creatures/Definition/CreatureDefinition.h"

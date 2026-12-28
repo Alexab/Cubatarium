@@ -3,7 +3,7 @@
 
 #include "App/Platform/IUPlatformWindow.h"
 #include "App/Platform/TouchInputBridge.h"
-#include "Blocks/Input/BlockInputController.h"
+#include "Game/Interaction/BlockInputController.h"
 #include "egl_context.h"
 
 #include <array>

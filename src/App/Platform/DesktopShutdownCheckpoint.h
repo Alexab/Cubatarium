@@ -1,6 +1,6 @@
 #pragma once
 
-#include "App/Platform/WindowsMemoryCheckpoint.h"
+#include "Core/Platform/WindowsMemoryCheckpoint.h"
 #include "Diagnostics/MemoryAccounting/VisualLoaderSource.h"
 #include "Render/Engine/RenderImageStorageReport.h"
 #include "Render/Engine/TerrainGpuBufferReport.h"

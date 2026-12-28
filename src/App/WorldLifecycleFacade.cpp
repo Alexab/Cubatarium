@@ -12,7 +12,7 @@
 #include <sstream>
 
 #include "App/Core.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "App/ResourcePackBootstrap.h"
 #include "App/WorldLocationLocator.h"
 #include "Creatures/Core/Creature.h"

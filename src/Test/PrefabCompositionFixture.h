@@ -1,6 +1,6 @@
 #pragma once
 #include "Test/CatalogBoundProfileFixture.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Test/OrdinaryNewObservation.h"
 #include "World/Objects/ObjectLibrary.h"
 #include "Diagnostics/MemoryAccounting/PrefabConstructionComposition.h"

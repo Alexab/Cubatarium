@@ -1,7 +1,7 @@
 #pragma once
 
-#include "App/Settings/AudioSettings.h"
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/AudioSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "App/Settings/UiSettings.h"
 #include "ResourcePacks/ResourcePackResolver.h"
 #include <string>

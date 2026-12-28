@@ -1,8 +1,8 @@
 #pragma once
 
 #include "App/Input/PlayerBindings.h"
-#include "App/Settings/AudioSettings.h"
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/AudioSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "App/Settings/UiSettings.h"
 #include "Gui/Core/GuiScreenBase.h"
 #include "Gui/Core/GuiTypes.h"

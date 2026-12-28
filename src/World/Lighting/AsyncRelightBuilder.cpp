@@ -8,7 +8,7 @@
 #include "World/Core/RuntimeTuning.h"
 #include "World/Lighting/RelightRetryQueue.h"
 #include "World/Streaming/DependencyStampBuilder.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include <algorithm>
 #include <atomic>
 #include <cstdlib>

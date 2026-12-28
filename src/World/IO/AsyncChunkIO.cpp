@@ -1,5 +1,5 @@
 #include "World/IO/AsyncChunkIO.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Environment.h"
 #include "Core/Memory/CallbackStorageSource.h"

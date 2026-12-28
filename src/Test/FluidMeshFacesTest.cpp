@@ -1,7 +1,7 @@
 #include "Test/TestSupport.h"
 #include "Test/FluidTestHelpers.h"
 
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "World/Mesh/Contracts/ChunkMeshSnapshot.h"

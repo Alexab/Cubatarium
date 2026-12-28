@@ -1,7 +1,7 @@
 #include "Creatures/Visual/WornEquipmentDrawer.h"
 #include "Creatures/Visual/CreatureMeshGpuCache.h"
 
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureInventory.h"
 #include "Creatures/Visual/BoneSkeleton/CreatureBoneSkeletonTypes.h"

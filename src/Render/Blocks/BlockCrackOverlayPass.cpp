@@ -2,8 +2,8 @@
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/Pipeline/GlVertexBufferScope.h"
 
-#include "App/Platform/GameDataRoot.h"
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/GameDataRoot.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "Blocks/BlockDigRules.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Gpu/GlIncludes.h"

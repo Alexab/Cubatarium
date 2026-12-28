@@ -1,6 +1,6 @@
 #include "App/Application.h"
 #include "App/Platform/CatalogRuntimeDomainProbe.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "App/QA/ApplicationNativeQa.h"
 #include "App/QA/CreatureNativeQa.h"
 #include "Items/FpViewmodelRenderer.h"
@@ -14,7 +14,7 @@
 #include "App/Platform/StreamingSchedulerReinitProbe.h"
 #include "App/Platform/TerrainSaveFailureProbe.h"
 #include "App/QA/WindowManagerNativeQa.h"
-#include "ResourcePacks/ResourcePackSmoke.h"
+#include "App/QA/ResourcePackSmoke.h"
 #endif
 
 namespace cutum

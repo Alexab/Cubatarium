@@ -5,7 +5,7 @@
 #include "Render/Pipeline/GlStateScope.h"
 #include "Render/Pipeline/TransparentPass.h"
 
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Gpu/GlIncludes.h"
 #include <cstdlib>
 #include <iostream>

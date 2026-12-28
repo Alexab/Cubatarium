@@ -21,7 +21,7 @@
 #include "App/CreatureQaAssetRoot.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Items/ItemDefinitionStorage.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "App/ResourcePackSelectionUtil.h"
 #include "Core/ColorUtil.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"

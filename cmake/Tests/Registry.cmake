@@ -95,7 +95,7 @@ if(CUBATARIUM_MSVC_DESKTOP)
 endif()
 
 add_library(platform_log_test_support OBJECT
-  src/App/Platform/Log.cpp)
+  src/Core/Platform/Log.cpp)
 target_include_directories(platform_log_test_support PRIVATE
   ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(platform_log_test_support PUBLIC glog::glog)

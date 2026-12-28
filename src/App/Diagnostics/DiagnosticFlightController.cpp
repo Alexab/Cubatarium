@@ -1,4 +1,4 @@
-#include "App/Diagnostics/DiagnosticCameraStep.h"
+#include "Core/Diagnostics/DiagnosticCameraStep.h"
 #include "App/Diagnostics/DiagnosticFlightController.h"
 
 #include <algorithm>

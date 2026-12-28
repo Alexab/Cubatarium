@@ -1,7 +1,7 @@
 #include "Gui/Preview/CreaturePreviewRenderer.h"
 #include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureCatalogTypes.h"

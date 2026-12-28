@@ -5,7 +5,7 @@
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Creatures/Definition/SkinDefinitionStorage.h"
 #include "Creatures/Visual/CreatureTextureStorage.h"
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "App/CreatureQaAssetRoot.h"
 #include "Gui/Preview/CreaturePreviewRenderer.h"
 

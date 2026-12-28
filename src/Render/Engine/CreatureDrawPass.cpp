@@ -3,7 +3,7 @@
 #include "Render/Engine/CarrierBodyCapture.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/StallTimer.h"
 #include "Creatures/Core/Creature.h"

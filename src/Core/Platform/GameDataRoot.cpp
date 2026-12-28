@@ -1,7 +1,23 @@
-#include "App/Platform/GameDataRoot.h"
+#include "Core/Platform/GameDataRoot.h"
+#include "Core/WindowsHeaders.h"
 
 namespace cutum
 {
+
+std::filesystem::path GetExecutableDirectory()
+{
+#ifdef _WIN32
+  wchar_t buffer[MAX_PATH];
+  const DWORD length = GetModuleFileNameW(nullptr, buffer, MAX_PATH);
+  if (length == 0 || length >= MAX_PATH)
+  {
+    return std::filesystem::current_path();
+  }
+  return std::filesystem::path(buffer).parent_path();
+#else
+  return std::filesystem::current_path();
+#endif
+}
 
 bool IsGameDataRoot(const std::filesystem::path &candidate)
 {

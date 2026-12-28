@@ -1,6 +1,5 @@
 #pragma once
 
-#include "App/Settings/UiSettings.h"
 #include "WorldGen/Core/ProceduralSettings.h"
 #include <nlohmann/json_fwd.hpp>
 
@@ -14,6 +13,5 @@ void WriteProceduralSettings(nlohmann::json &root,
                              const ProceduralSettings &settings);
 void WriteProceduralTemplateConfig(nlohmann::json &root,
                                    const ProceduralSettings &settings);
-void WriteUiSettings(nlohmann::json &root, const UiSettings &settings);
 
 } // namespace cutum

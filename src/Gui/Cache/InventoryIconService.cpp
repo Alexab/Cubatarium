@@ -1,6 +1,6 @@
 #include "Gui/Cache/InventoryIconService.h"
 
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Core/Memory/StbiAllocation.h"
 #include "Gui/Cache/InventoryIconPng.h"

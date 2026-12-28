@@ -1,4 +1,4 @@
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Core/Memory/RuntimeInlineSource.h"
 
 #ifndef GLOG_NO_ABBREVIATED_SEVERITIES

@@ -1,7 +1,7 @@
 #ifndef WEATHER_RENDER_PASS_H
 #define WEATHER_RENDER_PASS_H
 
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Render/Pipeline/WeatherDepthCapture.h"
 #include "Render/Weather/WeatherParticleSystem.h"
 #include "World/Environment/WeatherField.h"

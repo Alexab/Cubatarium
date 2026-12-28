@@ -1,7 +1,7 @@
 #include "World/Core/WorldLoadDiagnostics.h"
 
-#include "App/Platform/Log.h"
-#include "App/Platform/WindowsMemoryCheckpoint.h"
+#include "Core/Platform/Log.h"
+#include "Core/Platform/WindowsMemoryCheckpoint.h"
 #include "Core/Environment.h"
 #include "Core/Jobs/PipelineAdmission.h"
 #include "Core/Memory/NativeThreadStack.h"

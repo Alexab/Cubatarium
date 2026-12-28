@@ -1,7 +1,7 @@
 #ifndef UNDERWATERFOGPASS_H
 #define UNDERWATERFOGPASS_H
 
-#include "App/Settings/RenderSettings.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Render/Engine/CaveFog.h"
 #include "Render/Engine/FluidSurfaceMap.h"
 #include "Render/Engine/ShaderManager.h"

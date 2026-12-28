@@ -1,6 +1,6 @@
 #pragma once
 
-#include "App/Platform/WindowsMemoryCheckpoint.h"
+#include "Core/Platform/WindowsMemoryCheckpoint.h"
 #include "Test/NativeThreadStackFixture.h"
 
 namespace cutum::windows_tls_vector_history_fixture

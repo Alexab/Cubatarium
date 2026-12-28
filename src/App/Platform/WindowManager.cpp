@@ -1,6 +1,6 @@
 #include <string_view>
 
-#include "App/Diagnostics/DiagnosticCameraStep.h"
+#include "Core/Diagnostics/DiagnosticCameraStep.h"
 #include "App/Diagnostics/FlightCaptureService.h"
 #include "App/Platform/WindowManager.h"
 #include "App/Platform/FlightCaptureGpuCheckpoint.h"
@@ -8,12 +8,12 @@
 #include "Render/Engine/DynamicMeshStorage.h"
 #include "App/Application.h"
 #include "App/Core.h"
-#include "App/SaveFailurePolicy.h"
+#include "World/Persistence/SaveFailurePolicy.h"
 #include "App/Platform/CursorCapture.h"
 #include "App/Platform/InputManager.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "App/Settings/AppState.h"
-#include "Blocks/Input/BlockInputController.h"
+#include "Game/Interaction/BlockInputController.h"
 #include "Core/FrameStageWatchdog.h"
 #include "Core/Memory/NativeThreadStack.h"
 #include "Core/Memory/ScopedPngEncoder.h"

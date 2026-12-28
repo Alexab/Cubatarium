@@ -1,4 +1,4 @@
-#include "App/Settings/GraphicsQualityProfile.h"
+#include "Core/Settings/GraphicsQualityProfile.h"
 
 namespace cutum
 {

@@ -1,5 +1,5 @@
 #include "Render/Diagnostics/GeometryForensicProbes.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
 #include "Render/Camera/Camera.h"
 #include "Render/Lighting/BoundSectionLightProbe.h"

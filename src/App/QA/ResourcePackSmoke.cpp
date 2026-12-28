@@ -1,6 +1,6 @@
-#include "ResourcePacks/ResourcePackSmoke.h"
+#include "App/QA/ResourcePackSmoke.h"
 
-#include "App/Platform/IUPlatformPaths.h"
+#include "Core/Platform/IUPlatformPaths.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "ResourcePacks/PlaceholderTextureCache.h"
 #include "ResourcePacks/ResourcePackResolver.h"

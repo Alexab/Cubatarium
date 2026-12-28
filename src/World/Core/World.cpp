@@ -15,9 +15,9 @@
 // #include <QJsonArray>
 // #include <QFile>
 #include "Activity/WorldCreatureActivitySink.h"
-#include "App/Platform/Log.h"
-#include "App/Settings/GraphicsQualityProfile.h"
-#include "App/Settings/RenderSettings.h"
+#include "Core/Platform/Log.h"
+#include "Core/Settings/GraphicsQualityProfile.h"
+#include "Core/Settings/RenderSettings.h"
 #include "Audio/AudioApi.h"
 #include "Audio/MaterialSoundMap.h"
 #include "Core/Environment.h"

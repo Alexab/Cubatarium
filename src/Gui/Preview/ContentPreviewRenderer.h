@@ -1,7 +1,7 @@
 #ifndef CONTENT_PREVIEW_RENDERER_H
 #define CONTENT_PREVIEW_RENDERER_H
 
-#include "Gui/Interfaces/IUContentCatalog.h"
+#include "Content/IUContentCatalog.h"
 #include "Gui/Preview/PreviewRenderResources.h"
 #include "World/Math/BlockTypes.h"
 #include <cstddef>

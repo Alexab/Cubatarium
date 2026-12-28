@@ -74,7 +74,7 @@ cubatarium_add_test(NAME async_relight_lifecycle_test
 
 if(CUBATARIUM_MSVC_DESKTOP)
   cubatarium_add_test(NAME log_allocation_lifecycle_test
-      SOURCES src/App/Platform/Log.cpp src/Test/LogAllocationLifecycleTest.cpp
+      SOURCES src/Core/Platform/Log.cpp src/Test/LogAllocationLifecycleTest.cpp
       LIBRARIES cubatarium_content glog::glog nlohmann_json::nlohmann_json
       WIN32_LIBRARIES dbghelp)
   add_test(NAME log_allocation_lifecycle_test COMMAND $<TARGET_FILE:log_allocation_lifecycle_test>

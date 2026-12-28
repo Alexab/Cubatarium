@@ -1,6 +1,6 @@
 #include "egl_context.h"
 
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Gpu/RenderBackendCaps.h"
 
 #include <EGL/egl.h>

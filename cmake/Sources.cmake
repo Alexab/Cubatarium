@@ -111,11 +111,11 @@ set(SOURCES
     src/App/ResourcePackBootstrap.cpp
     src/App/ResourcePackSelectionUtil.cpp
     src/App/LegacyConfigAdapter.cpp
-    src/App/Settings/RenderSettings.cpp
-    src/App/Settings/GraphicsQualityProfile.cpp
+    src/Core/Settings/RenderSettings.cpp
+    src/Core/Settings/GraphicsQualityProfile.cpp
     src/App/Settings/UiSettings.cpp
-    src/Blocks/Input/BlockInputController.cpp
-    src/Blocks/Input/PlayerInteractionRouter.cpp
+    src/Game/Interaction/BlockInputController.cpp
+    src/Game/Interaction/PlayerInteractionRouter.cpp
     src/Render/Primitives/Cube.cpp
     src/Render/Primitives/CubeGL.cpp
     src/World/Objects/ObjectLibrary.cpp
@@ -393,10 +393,10 @@ set(SOURCES
     src/App/StoredApplicationActions.cpp
     src/App/Diagnostics/DiagnosticFlightController.cpp
     src/App/Platform/DesktopPlatformPaths.cpp
-    src/App/Platform/GameDataRoot.cpp
+    src/Core/Platform/GameDataRoot.cpp
     src/App/Platform/DesktopPlatformWindow.cpp
-    src/App/Platform/IUPlatformPaths.cpp
-    src/App/Platform/Log.cpp
+    src/Core/Platform/IUPlatformPaths.cpp
+    src/Core/Platform/Log.cpp
 )
 
 if(NOT ANDROID)
@@ -419,7 +419,7 @@ if(CUBATARIUM_ENABLE_NATIVE_QA AND NOT ANDROID)
         src/App/QA/WindowManagerNativeQa.cpp
         src/App/Platform/AsyncIoStorageFixture.cpp
         src/App/Platform/StreamingSchedulerReinitProbe.cpp
-        src/ResourcePacks/ResourcePackSmoke.cpp)
+        src/App/QA/ResourcePackSmoke.cpp)
 else()
     list(APPEND SOURCES
         src/App/QA/NativeQaStubs.cpp)

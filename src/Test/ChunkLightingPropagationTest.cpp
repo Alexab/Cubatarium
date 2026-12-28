@@ -1,6 +1,6 @@
 #include "Test/TestSupport.h"
 #include "World/Physics/FluidEditLightBatch.h"
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "Core/Environment.h"

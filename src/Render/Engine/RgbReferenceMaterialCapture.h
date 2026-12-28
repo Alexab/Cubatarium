@@ -1,6 +1,6 @@
 #pragma once
 
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "Gpu/GlIncludes.h"

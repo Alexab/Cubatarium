@@ -3,7 +3,7 @@
 #include "App/Application.h"
 #include "App/Diagnostics/DiagnosticFlightController.h"
 #include "App/Platform/DesktopPlatformWindow.h"
-#include "App/Platform/WindowsMemoryCheckpoint.h"
+#include "Core/Platform/WindowsMemoryCheckpoint.h"
 #include "Creatures/Player/PlayerCapsule.h"
 #include "Render/Camera/Camera.h"
 #include "World/Core/World.h"

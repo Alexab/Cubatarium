@@ -9,7 +9,7 @@ set(CUBATARIUM_CORE_SOURCES
     src/Core/Jobs/PipelineAdmission.cpp
     src/Core/Progress/LatestProgressSink.cpp
     src/Core/Memory/ProcessMemorySampler.cpp
-    src/App/Platform/WorkerJobKind.cpp
+    src/Core/Platform/WorkerJobKind.cpp
 )
 
 set(CUBATARIUM_CONTENT_SOURCES
@@ -80,7 +80,7 @@ set(CUBATARIUM_AUDIO_SOURCES
     src/Audio/SoundBank.cpp
     src/Audio/AudioEngine.cpp
     src/Audio/AudioDirector.cpp
-    src/App/Settings/AudioSettings.cpp
+    src/Core/Settings/AudioSettings.cpp
     src/ThirdParty/miniaudio.cpp
 )
 

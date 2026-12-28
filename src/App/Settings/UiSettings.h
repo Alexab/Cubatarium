@@ -1,6 +1,7 @@
 #ifndef UI_SETTINGS_H
 #define UI_SETTINGS_H
 
+#include "Core/Settings/GameplayRulesSettings.h"
 #include <string>
 
 namespace cutum

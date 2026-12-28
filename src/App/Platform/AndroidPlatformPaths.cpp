@@ -1,6 +1,6 @@
 #include "App/Platform/AndroidPlatformPaths.h"
 
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 #include "android_jni.h"
 
 #include <android/asset_manager.h>

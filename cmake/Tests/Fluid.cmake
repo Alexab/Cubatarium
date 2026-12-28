@@ -59,7 +59,7 @@ cubatarium_add_test(NAME fluid_kind_preset_test
 cubatarium_add_test(NAME object_placement_mode_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
-        src/App/Platform/Log.cpp
+        src/Core/Platform/Log.cpp
         src/World/Objects/ObjectLibrary.cpp
         src/Test/ObjectPlacementModeTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
@@ -140,7 +140,7 @@ set(WORLDGEN_FLUID_CHUNK_TEST_SOURCES
     src/WorldGen/Features/BuiltinWorldGenFeatures.cpp
     src/WorldGen/Core/PipelineChunkPopulator.cpp
     src/WorldGen/Core/ProceduralWorldGenFactory.cpp
-    src/App/Platform/Log.cpp)
+    src/Core/Platform/Log.cpp)
 
 cubatarium_add_test(NAME fluid_worldgen_chunk_test
     SOURCES

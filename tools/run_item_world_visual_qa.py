@@ -116,7 +116,7 @@ def main():
                   'src/Creatures/Visual/CreatureDrawContext.h', 'src/Creatures/Visual/CreatureVisual.h',
                   'src/Creatures/Visual/CreatureVisualBase.cpp', 'src/Creatures/Core/Creature.h',
                   'src/App/Platform/InputManager.cpp', 'src/App/Platform/WindowManager.cpp',
-                  'src/App/Input/InputRouter.cpp', 'src/Blocks/Input/BlockInputController.cpp',
+                  'src/App/Input/InputRouter.cpp', 'src/Game/Interaction/BlockInputController.cpp',
                   'src/Gui/Screens/InGameHudScreen.cpp', 'src/Gui/Widgets/GuiLabel.cpp',
                   'src/Game/Survival/SurvivalSystems.cpp', 'src/Items/ItemActionPulse.h',
                   'src/Blocks/BlockDefinition.cpp']})

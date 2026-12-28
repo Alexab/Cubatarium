@@ -113,6 +113,13 @@ void WriteLegacyUiSettings(nlohmann::json &ui, const UiSettings &settings)
   ui["raw_mouse_input"] = settings.RawMouseInput;
 }
 
+void WriteUiSettings(nlohmann::json &root, const UiSettings &settings)
+{
+  nlohmann::json ui;
+  WriteLegacyUiSettings(ui, settings);
+  root["ui"] = ui;
+}
+
 void ApplyInteractionReachFromUi(const UiSettings &settings)
 {
   InteractionReachSettings reach = InteractionReach::Settings();

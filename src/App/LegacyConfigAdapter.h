@@ -15,6 +15,9 @@ void ReadLegacyUiSettings(const nlohmann::json &ui, UiSettings &out);
 /// Writes ui.* plus block_input_profile mirror for older configs.
 void WriteLegacyUiSettings(nlohmann::json &ui, const UiSettings &settings);
 
+/// Writes root["ui"] section using WriteLegacyUiSettings.
+void WriteUiSettings(nlohmann::json &root, const UiSettings &settings);
+
 /// Publishes the ui.* reach keys to InteractionReach (process-wide).
 void ApplyInteractionReachFromUi(const UiSettings &settings);
 

@@ -1,4 +1,4 @@
-#include "App/Platform/Log.h"
+#include "Core/Platform/Log.h"
 
 #include <string>
 

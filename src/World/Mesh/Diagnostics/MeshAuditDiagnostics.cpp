@@ -1,6 +1,6 @@
 #include "World/Diagnostics/MeshAuditDiagnostics.h"
 
-#include "App/Core.h"
+#include "Core/Platform/GameDataRoot.h"
 #include "Blocks/BlockRegistry.h"
 #include "Render/Camera/Camera.h"
 #include "World/Mesh/Contracts/ChunkMeshSnapshot.h"
