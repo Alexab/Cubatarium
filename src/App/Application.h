@@ -312,6 +312,7 @@ private:
   void RecaptureMouseForLook();
   bool UsesUiPointer() const;
   bool BlocksGameMouseLook() const;
+  float ComputeFpItemLight(const UCreature &actor);
   void RunOwnershipUiQa(const std::string &path);
   bool TryRouteInGameOverlay(const GuiMouseEvent &event, bool Pressed);
   bool HasAnyOverlayCapture() const;

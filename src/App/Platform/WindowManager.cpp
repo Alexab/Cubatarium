@@ -37,9 +37,8 @@
 #include "Items/ItemGltfTextureCache.h"
 #include "Items/ItemSurfaceFieldObservation.h"
 #include "Items/ItemSurfaceRenderer.h"
-#include "Test/Native/ModernPendingMaterialCapture.h"
-#include "Test/Native/SelectedLightRecovery.h"
-#include "Test/Native/WestWetProgressReceipt.h"
+#include "App/QA/WindowManagerNativeQa.h"
+#include "World/Lighting/LightPublicationObservation.h"
 #include "Render/Backend/RenderBackendCaps.h"
 #include "Render/Engine/GeometryEngine.h"
 #include "Render/Engine/WestTransparentContextGuard.h"
@@ -1049,23 +1048,6 @@ void UWindowManager::ApplyPresentSettings()
 
 namespace
 {
-nlohmann::json ReadModernPendingCausalRequest()
-{
-  const auto *path = std::getenv("CUBA_MODERN_ITEM_FIELD_OBSERVE");
-  if (!path || !*path) return nlohmann::json::object();
-  std::ifstream input{std::filesystem::path(path)};
-  nlohmann::json request;
-  input >> request;
-  if (!request.value("require_causal_material", false)) return nlohmann::json::object();
-  const auto world = request.at("world").get<std::string>();
-  if (request.at("item_instance") != uint64_t{117625122491269154ull} ||
-      request.at("cell") != nlohmann::json::array({-326,-60,51}) ||
-      request.at("width") != 1280 || request.at("height") != 720 ||
-      world.size() < 2 || world.substr(world.size() - 2) != "QA")
-    throw std::runtime_error("Modern causal material R1 requires its original isolated item/route profile");
-  return request;
-}
-
 // Diagnostic flights only. Queue ownership is per column, while lighting
 // settlement and publication are properties of individual resident slices.
 nlohmann::json PendingRouteLight(const UWorld &world)
@@ -1316,46 +1298,11 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
   IsRunning = true;
   ApplyPresentSettings();
   UFramePerfMonitor::EnsureSession();
-  auto westWetProgress = WestWetProgressReceipt::Create();
-
   auto itemField = ReadItemSurfaceFieldObservation();
-  const auto causalRequest = ReadModernPendingCausalRequest();
-  std::unique_ptr<NativeModernPendingMaterialCapture> modernMaterial;
-  std::unique_ptr<NativeSelectedLightRecovery> selectedRecovery;
-  nlohmann::json inspectionAnchor;
-  std::filesystem::path modernMaterialReport;
-  bool modernMaterialWritten = false;
-  if (!causalRequest.empty())
-  {
-    if (!World || !itemField)
-      throw std::runtime_error("Modern causal material capture requires its world and selected item");
-    const auto folder = std::filesystem::path(std::getenv("CUBA_FLIGHT_CAPTURE_DIR"));
-    std::filesystem::create_directories(folder);
-    modernMaterialReport = folder / "modern_pending.material-summary.json";
-    if (std::filesystem::exists(modernMaterialReport))
-      throw std::runtime_error("Modern causal material report must be fresh");
-    modernMaterial = NativeModernPendingMaterialCapture::Create(
-        folder, itemField->ItemInstance, itemField->Cell, causalRequest);
-    selectedRecovery = std::make_unique<NativeSelectedLightRecovery>(
-        *World, itemField->Cell, causalRequest.at("world").get<std::string>());
-  }
+  native_qa::UWindowManagerNativeQaSession nativeQa(World.get(),
+                                                    itemField.get());
   ULightPublicationObservationScope publicationScope(
-      selectedRecovery ? &selectedRecovery->Publication : nullptr);
-  const auto finishModernMaterial = [&] {
-    if (!modernMaterial || modernMaterialWritten) return;
-    selectedRecovery->Stop();
-    modernMaterial->ReleaseScratch();
-    auto report = modernMaterial->Serialize();
-    report["causal"] = selectedRecovery->Serialize();
-    report["inspection_anchor_camera"] = inspectionAnchor;
-#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
-    if (!WriteExclusiveFpDepthJson(modernMaterialReport, report))
-      throw std::runtime_error("Cannot write fresh modern causal material summary");
-#else
-    throw std::runtime_error("Modern causal optical capture requires desktop OpenGL");
-#endif
-    modernMaterialWritten = true;
-  };
+      nativeQa.GetLightPublicationObserver());
   uint64_t rendered_frame_sequence = 0;
   bool capturedLoadFailure = false;
   std::unique_ptr<std::ofstream> frameReport;
@@ -1373,8 +1320,7 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
           !(Application && Application->IsQuitRequested())) &&
          IsRunning)
   {
-    if (selectedRecovery) selectedRecovery->BeginFrame(rendered_frame_sequence + 1);
-    if (westWetProgress) westWetProgress->StartFrame(World.get(), rendered_frame_sequence);
+    nativeQa.BeginFrame(World.get(), rendered_frame_sequence);
     const auto frame_begin = std::chrono::high_resolution_clock::now();
     DeltaTime =
         std::chrono::duration<double>(frame_begin - LastFrameTime).count();
@@ -1469,34 +1415,12 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
         itemField->Frame = ItemSurfaceFieldFrame{};
         UItemSurfaceDrawAuditScope observation(nullptr, nullptr, itemField.get());
         itemField->Frame.RenderedFrameSequence = rendered_frame_sequence + 1;
-        if (modernMaterial)
-        {
-          int width{}, height{};
-          glfwGetFramebufferSize(Window, &width, &height);
-          const auto camera = World->GetCurrentUserCamera();
-          auto cameraInputs = camera ? RenderCameraEvidence(camera, width, height) : nlohmann::json{};
-          if (inspectionAnchor.is_null() && PendingDiagnosticCapture == std::optional<unsigned>{27} &&
-              width == 1280 && height == 720 && camera)
-            inspectionAnchor = cameraInputs;
-          const bool inVisit = !inspectionAnchor.is_null() && cameraInputs == inspectionAnchor &&
-              DiagnosticCapturesQueued >= 27 && DiagnosticCapturesQueued <= 30 &&
-              (!PendingDiagnosticCapture || (*PendingDiagnosticCapture >= 27 && *PendingDiagnosticCapture <= 29));
-          const bool authority = modernMaterial->HasPending()
-              ? selectedRecovery->HasFreshPublication()
-              : selectedRecovery->HasHeldCompleteCalculation();
-          nlohmann::json context = {{"camera", std::move(cameraInputs)},
-            {"eligible_inspection", inVisit && authority && !modernMaterialWritten && !selectedRecovery->Failure()},
-            {"visit", {{"inspection_capture_id", 27}, {"diagnostic_captures_queued", DiagnosticCapturesQueued},
-              {"pending_diagnostic_capture", PendingDiagnosticCapture ? nlohmann::json(*PendingDiagnosticCapture) : nlohmann::json{}},
-              {"rendered_frame_sequence", rendered_frame_sequence + 1}}},
-            {"publication_controller", selectedRecovery->Serialize()}};
-          modernMaterial->PrepareFrame(*itemField, std::move(context));
-        }
+        nativeQa.PrepareRender(Window, *World, *itemField,
+                               PendingDiagnosticCapture,
+                               DiagnosticCapturesQueued,
+                               rendered_frame_sequence + 1);
         Render();
-        if (modernMaterial && modernMaterial->HasPending() && !selectedRecovery->IsReleased())
-          selectedRecovery->ReleaseAfterPending();
-        if (modernMaterial && (modernMaterial->Complete() || selectedRecovery->Failure()))
-          finishModernMaterial();
+        nativeQa.AfterRender();
       }
       else
       {
@@ -1805,9 +1729,9 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
         std::chrono::duration<double, std::milli>(frame_end - frame_begin)
             .count();
     RecordFrameTiming(swap_wait_ms, frame_wall_ms);
-    if (westWetProgress) westWetProgress->FinishFrame(World.get(), rendered_frame_sequence);
+    nativeQa.FinishFrame(World.get(), rendered_frame_sequence);
   }
-  if (westWetProgress) westWetProgress->DisarmFrame();
+  nativeQa.DisarmFrame();
   if (frameReport)
   {
     *frameReport << nlohmann::json{{"frames", reportFrames}}.dump() << '\n';
@@ -1815,7 +1739,7 @@ void UWindowManager::Run(FlightCaptureGpuCheckpoint *captureCheckpoint)
   }
 
   StopFlightCapture(captureCheckpoint);
-  finishModernMaterial();
+  nativeQa.Finalize();
   if (itemField)
     WriteItemSurfaceFieldSummary(*itemField);
   UCreaturePassTimingProbe::ShutdownSession();

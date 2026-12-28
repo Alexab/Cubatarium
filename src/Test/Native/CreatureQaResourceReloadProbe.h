@@ -1,5 +1,5 @@
 #pragma once
-#include "App/Platform/CreatureQaTextureMappingProbe.h"
+#include "Test/Native/CreatureQaTextureMappingProbe.h"
 #include "ResourcePacks/ResourcePackResolver.h"
 #include "ThirdParty/stb_image.h"
 #include <map>

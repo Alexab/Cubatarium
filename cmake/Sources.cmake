@@ -286,7 +286,6 @@ set(SOURCES
     src/ResourcePacks/BlockMergeRegistry.cpp
     src/ResourcePacks/BlockNameUtil.cpp
     src/ResourcePacks/TextureOverrides.cpp
-    src/ResourcePacks/ResourcePackSmoke.cpp
     src/ResourcePacks/PlaceholderTextureCache.cpp
     src/ResourcePacks/CreaturePackMerge.cpp
     src/Render/Engine/AnimationClock.cpp
@@ -451,9 +450,6 @@ set(SOURCES
     src/Gui/Screens/WorldGenPaletteScreen.cpp
     src/Gui/Screens/WorldProgressScreen.cpp
     src/App/Platform/AppRunner.cpp
-    src/App/QA/CatalogRuntimeDomainProbe.cpp
-    src/App/Platform/StreamingSchedulerReinitProbe.cpp
-    src/App/Platform/AsyncIoStorageFixture.cpp
     src/App/ApplicationOperationStorage.cpp
     src/App/StoredApplicationActions.cpp
     src/App/Diagnostics/DiagnosticFlightController.cpp
@@ -465,21 +461,36 @@ set(SOURCES
     src/App/Platform/WorkerJobKind.cpp
 )
 
-if(NOT ANDROID)
+if(CUBATARIUM_ENABLE_NATIVE_QA AND NOT ANDROID)
     list(APPEND SOURCES
+        src/App/QA/ApplicationNativeQa.cpp
+        src/App/QA/CatalogRuntimeDomainProbe.cpp
         src/App/QA/ColumnRecordWritersProbe.cpp
+        src/App/QA/CreatureNativeQa.cpp
         src/App/QA/SaveErrorUiProbe.cpp
-        src/App/QA/TerrainSaveFailureProbe.cpp)
+        src/App/QA/TerrainSaveFailureProbe.cpp
+        src/App/QA/WindowManagerNativeQa.cpp
+        src/App/Platform/AsyncIoStorageFixture.cpp
+        src/App/Platform/StreamingSchedulerReinitProbe.cpp
+        src/ResourcePacks/ResourcePackSmoke.cpp)
+else()
+    list(APPEND SOURCES
+        src/App/QA/NativeQaStubs.cpp)
 endif()
 
 # The typed native diagnostics can exceed the standard COFF section count.
 if(CUBATARIUM_MSVC_DESKTOP)
-  set_property(SOURCE
-      src/App/Platform/AppRunner.cpp
-      src/App/QA/CatalogRuntimeDomainProbe.cpp
-      src/App/QA/ColumnRecordWritersProbe.cpp
-      src/App/QA/SaveErrorUiProbe.cpp
-      src/App/QA/TerrainSaveFailureProbe.cpp
+  set(_bigobj_sources src/App/Platform/AppRunner.cpp)
+  if(CUBATARIUM_ENABLE_NATIVE_QA)
+    list(APPEND _bigobj_sources
+        src/App/QA/ApplicationNativeQa.cpp
+        src/App/QA/CatalogRuntimeDomainProbe.cpp
+        src/App/QA/ColumnRecordWritersProbe.cpp
+        src/App/QA/CreatureNativeQa.cpp
+        src/App/QA/SaveErrorUiProbe.cpp
+        src/App/QA/TerrainSaveFailureProbe.cpp)
+  endif()
+  set_property(SOURCE ${_bigobj_sources}
       APPEND PROPERTY
       COMPILE_OPTIONS "$<$<CONFIG:Release>:/bigobj>")
 endif()

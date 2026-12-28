@@ -8,7 +8,7 @@
 #include "App/Diagnostics/DiagnosticFlightController.h"
 #include "App/Diagnostics/DiagnosticFlightReplay.h"
 #include "App/Diagnostics/DiagnosticWorldActions.h"
-#include "App/Platform/CreatureQaCapture.h"
+#include "App/QA/CreatureNativeQa.h"
 #include "App/Platform/FlightSimHarness.h"
 #include "App/Platform/FlightMountSupportProbe.h"
 #include "App/Platform/FlightCaptureGpuCheckpoint.h"
@@ -29,10 +29,6 @@
 #include "World/Diagnostics/MeshAuditDiagnostics.h"
 #include <fstream>
 #include <unordered_set>
-#if !defined(__ANDROID__)
-#include "App/Platform/HumanMotionQa.h"
-#endif
-#include "App/Platform/CreatureQaWorldUserProbe.h"
 #include "App/Platform/SaveErrorUiProbe.h"
 #include "App/Platform/TerrainSaveFailureProbe.h"
 #include "App/Platform/ColumnRecordWritersProbe.h"
@@ -48,6 +44,7 @@
 #include "WorldGen/Core/WorldGenPublicationHistory.h"
 #include "World/Lighting/LightFieldOwnerSource.h"
 #include "App/Platform/WindowsMemoryCheckpoint.h"
+#include "Creatures/Visual/CreatureTextureStorage.h"
 #include "Creatures/Visual/CreatureBonePaletteGpu.h"
 #include "Creatures/Visual/CreatureMeshGpuCache.h"
 #include "Render/Gl/PersistentComputeStorage.h"
@@ -57,6 +54,7 @@
 
 #include "App/Application.h"
 #include "App/Core.h"
+#include "Items/FpViewmodelRenderer.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "World/Diagnostics/MovementDiagnosticsRecorder.h"
 #include "World/Objects/ObjectLibrary.h"
@@ -3242,9 +3240,9 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
             TickFlightCreatureCloseReview(world, ingame_frames_seen);
             if (ingame_frames_seen == 30)
             {
-              ExportCreatureQaFrames(*core, *world,
-                                     geometry_engine->GetShaderManager());
-              RunCreatureQaWorldUserProbe(*core, *world);
+              native_qa::ExportCreatureQaFrames(
+                  *core, *world, geometry_engine->GetShaderManager());
+              native_qa::RunCreatureQaWorldUserProbe(*core, *world);
               RunStreamingGenerationShutdownProbe(*core);
               RunColumnRecordWritersProbe(*core, *world);
               RunTerrainSaveFailureProbe(*core);
@@ -4004,7 +4002,7 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
                      state == DiagnosticFlightState::Blocked))
                   bot_terminal_time = ingame_sec;
               }
-              TickHumanMotionQa(*world, *camera, window, ingame_sec);
+              native_qa::TickHumanMotionQa(*world, *camera, window, ingame_sec);
               if (!start_focus_captured && ingame_sec >= 2.0)
               {
                 const glm::ivec3 focus_chunk = UChunkManager::WorldToChunk(

@@ -1,5 +1,5 @@
 #pragma once
-#include "App/Platform/CreatureQaMatrixCapture.h"
+#include "Test/Native/CreatureQaMatrixCapture.h"
 namespace cutum {
 inline void ExportPlayerAppearanceQa(UCreaturePreviewRenderer &preview,const std::filesystem::path& root) {
  const char* enabled=std::getenv("CUBA_PLAYER_APPEARANCE_QA");

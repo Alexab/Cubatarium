@@ -61,6 +61,9 @@ if(TARGET CubatariumCompileConfig)
       ${CMAKE_CURRENT_BINARY_DIR}/${_storage_report}.json)
     set_tests_properties(${_storage_target} PROPERTIES LABELS "integration;memory;ownership" TIMEOUT 120)
   endforeach()
+  if(NOT CUBATARIUM_ENABLE_NATIVE_QA)
+    target_sources(async_io_storage_test PRIVATE src/App/Platform/AsyncIoStorageFixture.cpp)
+  endif()
   if(MSVC)
     # The source/ownership fixture instantiates enough test-only templates to
     # exceed the standard COFF section count;engine compile options stay shared.

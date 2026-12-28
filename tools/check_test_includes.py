@@ -18,27 +18,8 @@ QA_SOURCES = {
     "App/Platform/StreamingSchedulerReinitProbe.cpp",
 }
 
-# Retire these precise pairs as the remaining hooks move into QA.
-LEGACY = {
-    ("App/Application.cpp", f"Test/Native/{name}.h")
-    for name in (
-        "ItemLabArtQa", "ItemLabDiagnosticsQa", "ItemLabSceneQa", "ItemPerformanceQa",
-        "ItemPresentationQa", "ItemFieldConsumerQa", "ItemWorldVisualQa",
-        "ItemsInventoryQa", "OwnershipQa", "PlayerWindowCapture", "PreviewGpuQa",
-    )
-} | {
-    ("App/Platform/WindowManager.cpp", f"Test/Native/{name}.h")
-    for name in ("ModernPendingMaterialCapture", "SelectedLightRecovery", "WestWetProgressReceipt")
-} | {
-    (f"App/Platform/{name}.h", "Test/Native/CreatureQaResourceCacheProbe.h")
-    for name in (
-        "CreatureQaCapture", "CreatureQaEnvelopeCapture", "CreatureQaSaveProbe",
-        "CreatureQaTextureMappingProbe",
-    )
-} | {
-    ("App/Platform/CreatureQaCapture.h", "Test/Native/CreatureQaPosedCullingProbe.h"),
-    ("App/Platform/CreatureQaCapture.h", "Test/Native/CreatureQaResourceReloadProbe.h"),
-}
+# All production sources are now clean of direct src/Test includes; keep empty.
+LEGACY: set[tuple[str, str]] = set()
 
 
 def resolve_header(source, include):
