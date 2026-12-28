@@ -201,6 +201,8 @@ class UCreatureDefinitionStorage;
 class USkinDefinitionStorage;
 struct CreatureDefinition;
 
+class IUViewCameraProvider;
+class IUWorldCameraView;
 class UWorldViewBinding;
 class UAsyncRelightBuilder;
 class SceneLightRefresh;
@@ -456,6 +458,12 @@ public:
   GetPlayerInventory(const std::shared_ptr<UUser> &user) const;
   void EnsurePlayerHotbarCount(const std::shared_ptr<UUser> &user,
                                size_t barCount);
+
+  std::shared_ptr<IUWorldCameraView>
+  GetUserCameraView(const std::string &Name);
+  std::shared_ptr<IUWorldCameraView> GetCurrentCameraView();
+  std::shared_ptr<IUWorldCameraView> GetCurrentCameraView() const;
+  std::shared_ptr<IUViewCameraProvider> GetViewCameraProvider() const;
 
   std::shared_ptr<UCamera> GetUserCamera(const std::string &Name);
   std::shared_ptr<UCamera> GetCurrentUserCamera();
@@ -821,7 +829,7 @@ public:
     return Environment.GetPlayerCreatureId();
   }
   bool SetControlledCreature(CreatureId Id);
-  void ApplyLocomotionDefinitionToCamera(UCamera &camera,
+  void ApplyLocomotionDefinitionToCamera(IUWorldCameraView &camera,
                                          const CreatureDefinition &def) const;
   glm::vec3 ResolveControlledDefaultEyeOffset() const;
   void RegisterDefaultActivityAgents();
@@ -990,13 +998,15 @@ public:
   // RunLegacyPhysicsFrame stages (audit phase 6): streaming collision
   // readiness, controlled-body camera sync, NPC intents, controlled
   // influence, vitals/status.
-  void EnsureCollisionRingReadiness(const std::shared_ptr<UCamera> &camera,
-                                    const glm::ivec3 &feetBlock);
-  void UpdateCollisionReadinessGate(const std::shared_ptr<UCamera> &camera,
-                                    const glm::ivec3 &feetBlock,
-                                    bool hasFeetBlock);
-  bool SyncControlledBodyFromCamera(UCreature *controlled,
-                                    const std::shared_ptr<UCamera> &camera);
+  void EnsureCollisionRingReadiness(
+      const std::shared_ptr<IUWorldCameraView> &camera,
+      const glm::ivec3 &feetBlock);
+  void UpdateCollisionReadinessGate(
+      const std::shared_ptr<IUWorldCameraView> &camera,
+      const glm::ivec3 &feetBlock, bool hasFeetBlock);
+  bool SyncControlledBodyFromCamera(
+      UCreature *controlled,
+      const std::shared_ptr<IUWorldCameraView> &camera);
   void
   TickNpcCreatureIntents(float dt, CreatureFrameLoad load, CreatureId mountId = 0,
                          const glm::vec3 &mountOriginBefore = glm::vec3(0.f));

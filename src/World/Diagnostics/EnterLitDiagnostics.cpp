@@ -3,7 +3,7 @@
 #include "Core/Platform/GameDataRoot.h"
 #include "Core/Platform/Log.h"
 #include "Core/Environment.h"
-#include "Render/Camera/Camera.h"
+#include "World/View/IUWorldCameraView.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/World.h"
 #include "World/Diagnostics/JobStageTrace.h"
@@ -724,7 +724,7 @@ void UEnterLitDiagnostics::Sample(UWorld &world, double elapsed_ms,
     glm::vec3 cam_pos(static_cast<float>(focus.x) + 0.5f,
                       static_cast<float>(focus.y) + 1.5f,
                       static_cast<float>(focus.z) + 0.5f);
-    if (const auto camera = world.GetCurrentUserCamera())
+    if (const auto camera = world.GetCurrentCameraView())
     {
       cam_pos = camera->GetPosition();
     }

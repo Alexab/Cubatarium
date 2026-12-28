@@ -44,6 +44,7 @@ set(SOURCES
     src/Render/Effects/InfluenceFxSystem.cpp
     src/Render/Effects/InfluenceFxPass.cpp
     src/Creatures/Player/Player.cpp
+    src/Creatures/Player/PlayerAvatarController.cpp
     src/Activity/CreatureActivityDirector.cpp
     src/Activity/WorldCreatureActivitySink.cpp
     src/Activity/CreatureActivityRegistry.cpp

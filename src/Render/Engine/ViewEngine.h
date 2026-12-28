@@ -2,6 +2,7 @@
 #define VIEWENGINE_H
 
 #include "Render/Camera/Camera.h"
+#include "World/View/IUWorldCameraView.h"
 #include <chrono>
 #include <cstdint>
 #include <map>
@@ -10,7 +11,7 @@
 namespace cutum
 {
 
-class UViewEngine
+class UViewEngine : public IUViewCameraProvider
 {
 public:
   UViewEngine();
@@ -23,12 +24,18 @@ public:
 
   std::shared_ptr<UCamera> GetActiveCamera() const;
   std::shared_ptr<UCamera> GetCamera(size_t index) const;
-  bool SetActiveCamera(size_t index);
+  bool SetActiveCamera(size_t index) override;
+
+  std::shared_ptr<IUWorldCameraView> GetActiveCameraView() const override;
+  std::shared_ptr<IUWorldCameraView>
+  GetCameraView(size_t index) const override;
+  std::shared_ptr<UCamera> GetConcreteCamera(size_t index) const override;
+  size_t CreateUserCameraAt(const glm::vec3 &spawnEye) override;
 
   void UpdateFrameTime();
   void ResetAllKeyStatus();
 
-  uint64_t GetDurationUpdateMks() const;
+  uint64_t GetDurationUpdateMks() const override;
 
 private:
   std::map<size_t, std::shared_ptr<UCamera>> Cameras;

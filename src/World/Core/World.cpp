@@ -41,7 +41,7 @@
 #include "Items/ToolCapabilities.h"
 #include "Gpu/RenderBackendCaps.h"
 #include "Render/Backend/RenderBackendFactory.h"
-#include "Render/Camera/Camera.h"
+#include "World/View/IUWorldCameraView.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "ResourcePacks/BlockNameUtil.h"
 #include "World/Chunks/Chunk.h"
@@ -5796,7 +5796,7 @@ int UWorld::AdmitUnfinishedVisualDemand(int max_n)
             ProceduralTemplate.MovementPrefetchThreshold ||
         glm::length(forward) <= 0.01f)
     {
-      if (const auto camera = GetCurrentUserCamera())
+      if (const auto camera = GetCurrentCameraView())
       {
         const glm::vec3 front = camera->GetFront();
         forward = glm::vec2(front.x, front.z);
@@ -15958,7 +15958,7 @@ void UWorld::ApplyGameModeLocomotionPolicy()
       });
   if (GameMode == WorldGameMode::Survival)
   {
-    if (auto camera = GetCurrentUserCamera())
+    if (auto camera = GetCurrentCameraView())
     {
       CreatureHabitat habitat = CreatureHabitat::Terrestrial;
       if (UCreature *controlled = GetControlledCreature())
@@ -16917,7 +16917,7 @@ bool UWorld::PlaceActiveObjectByView(const glm::vec3 &position,
 
 bool UWorld::GetControlledViewRay(glm::vec3 &eye, glm::vec3 &forward) const
 {
-  auto camera = GetCurrentUserCamera();
+  auto camera = GetCurrentCameraView();
   if (!camera)
     return false;
   eye = camera->GetPosition();
@@ -17071,7 +17071,7 @@ bool UWorld::DelObjectByView(const glm::vec3 &position, const glm::vec3 &front)
   ray.Origin = position;
   ray.Dir = front / len;
   ray.Eye = position;
-  if (auto camera = GetCurrentUserCamera())
+  if (auto camera = GetCurrentCameraView())
   {
     ray.Eye = camera->GetPosition();
   }

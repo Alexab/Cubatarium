@@ -31,8 +31,6 @@
 #include "Creatures/Visual/CreaturePartMeshData.h"
 #include "Navigation/NavigationPathBudget.h"
 #include "Pose/HumanMotionController.h"
-#include "Render/Camera/Camera.h"
-#include "Render/Engine/ViewEngine.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Chunks/KnownAirTerrainSlice.h"
 #include "World/Chunks/TerrainColumnUtil.h"
@@ -51,6 +49,7 @@
 #include "World/Streaming/SoftDeferEmptyPolicy.h"
 #include "World/Streaming/StreamIngressPolicy.h"
 #include "World/Streaming/WorldStreaming.h"
+#include "World/View/IUWorldCameraView.h"
 
 #include <chrono>
 #include <optional>
@@ -96,7 +95,7 @@ void EmitCreatureMotionAudio(UWorld &world, UCreature &creature, float dt)
                                  creature.IsPlayerCharacter(), dt);
   if (!kind && !call)
     return;
-  auto camera = world.GetCurrentUserCamera();
+  auto camera = world.GetCurrentCameraView();
   if (camera && glm::distance(camera->GetPosition(), feet) > 72.f)
     return;
   UAudioEvent event;
@@ -163,15 +162,15 @@ UWorldViewBinding::ResolveUserName(const UWorld &world,
 }
 
 UWorldViewBinding::UWorldViewBinding(std::shared_ptr<UViewEngine> engine)
-    : Engine_(std::move(engine))
+    : Engine_(std::move(engine)), Provider_(AsViewCameraProvider(Engine_))
 {
 }
 
-std::shared_ptr<UCamera>
-UWorldViewBinding::GetUserCamera(const UWorld &world,
-                                 const std::string &userName) const
+std::shared_ptr<IUWorldCameraView>
+UWorldViewBinding::GetUserCameraView(const UWorld &world,
+                                     const std::string &userName) const
 {
-  if (!Engine_)
+  if (!Provider_)
   {
     return nullptr;
   }
@@ -180,7 +179,35 @@ UWorldViewBinding::GetUserCamera(const UWorld &world,
   {
     return nullptr;
   }
-  return Engine_->GetCamera(user->GetViewId());
+  return Provider_->GetCameraView(user->GetViewId());
+}
+
+std::shared_ptr<IUWorldCameraView>
+UWorldViewBinding::GetCurrentCameraView(UWorld &world) const
+{
+  return GetUserCameraView(world, world.CurrentUserName);
+}
+
+std::shared_ptr<IUWorldCameraView>
+UWorldViewBinding::GetCurrentCameraView(const UWorld &world) const
+{
+  return GetUserCameraView(world, world.CurrentUserName);
+}
+
+std::shared_ptr<UCamera>
+UWorldViewBinding::GetUserCamera(const UWorld &world,
+                                 const std::string &userName) const
+{
+  if (!Provider_)
+  {
+    return nullptr;
+  }
+  const auto user = const_cast<UWorld &>(world).GetUser(userName);
+  if (!user)
+  {
+    return nullptr;
+  }
+  return Provider_->GetConcreteCamera(user->GetViewId());
 }
 
 std::shared_ptr<UCamera>
@@ -198,7 +225,7 @@ UWorldViewBinding::GetCurrentUserCamera(const UWorld &world) const
 void UWorldViewBinding::ApplySpawnToCamera(UWorld &world)
 {
   glm::vec3 spawn = world.SpawnPoint;
-  const auto camera = GetCurrentUserCamera(world);
+  const auto camera = GetCurrentCameraView(world);
   const PlayerCapsule cap =
       camera ? camera->GetPlayerCapsule() : PlayerCapsule::Standing();
   world.DepenetrateEye(spawn, cap, world.GetMovementCollisionSkipId());
@@ -211,7 +238,7 @@ void UWorldViewBinding::ApplySpawnToCamera(UWorld &world)
   }
   if (camera)
   {
-    camera->SetPosition(world.SpawnPoint);
+    camera->SetPositionFromWorld(world.SpawnPoint);
     camera->SetOrientation(-90.0f, 0.0f);
     camera->ApplyWorldViewSettings(world.GetViewSettings());
     if (const UCreature *controlled = world.GetControlledCreature())
@@ -224,11 +251,14 @@ void UWorldViewBinding::ApplySpawnToCamera(UWorld &world)
     }
     return;
   }
-  if (Engine_ && Engine_->GetActiveCamera())
+  if (Provider_)
   {
-    Engine_->GetActiveCamera()->SetPosition(world.SpawnPoint);
-    Engine_->GetActiveCamera()->SetOrientation(-90.0f, 0.0f);
-    Engine_->GetActiveCamera()->ApplyWorldViewSettings(world.GetViewSettings());
+    if (auto active = Provider_->GetActiveCameraView())
+    {
+      active->SetPositionFromWorld(world.SpawnPoint);
+      active->SetOrientation(-90.0f, 0.0f);
+      active->ApplyWorldViewSettings(world.GetViewSettings());
+    }
   }
 }
 
@@ -241,9 +271,9 @@ void UWorldViewBinding::ApplyUserToCamera(UWorld &world,
   }
   world.SanitizeUserPosition(user);
   const std::string userName = ResolveUserName(world, user);
-  if (auto camera = GetUserCamera(world, userName))
+  if (auto camera = GetUserCameraView(world, userName))
   {
-    camera->SetPosition(user->GetPosition());
+    camera->SetPositionFromWorld(user->GetPosition());
     camera->SetOrientation(user->GetCameraYaw(), user->GetCameraPitch());
     camera->ApplyWorldViewSettings(world.GetViewSettings());
     if (const UCreature *controlled = world.GetControlledCreature())
@@ -259,7 +289,7 @@ void UWorldViewBinding::ApplyUserToCamera(UWorld &world,
 
 void UWorldViewBinding::WarmupVisibleListAtCamera(UWorld &world)
 {
-  const auto camera = GetCurrentUserCamera(world);
+  const auto camera = GetCurrentCameraView(world);
   if (!camera)
   {
     return;
@@ -280,7 +310,7 @@ void UWorldViewBinding::EnsurePlayerOnGround(UWorld &world)
   }
 
   const std::string userName = ResolveUserName(world, user);
-  auto camera = GetUserCamera(world, userName);
+  auto camera = GetUserCameraView(world, userName);
   if (!camera)
   {
     return;
@@ -304,7 +334,7 @@ void UWorldViewBinding::EnsurePlayerOnGround(UWorld &world)
     }
     if (!*collision)
     {
-      camera->SetPosition(pos);
+      camera->SetPositionFromWorld(pos);
       camera->ResetVerticalPhysics();
       return;
     }
@@ -337,7 +367,7 @@ void UWorldViewBinding::EnsurePlayerOnGround(UWorld &world)
   if (!topY)
   {
     ApplySpawnToCamera(world);
-    if (auto cam = GetUserCamera(world, userName))
+    if (auto cam = GetUserCameraView(world, userName))
     {
       cam->ResetVerticalPhysics();
     }
@@ -349,13 +379,13 @@ void UWorldViewBinding::EnsurePlayerOnGround(UWorld &world)
   world.DepenetrateEye(pos, cap, world.GetMovementCollisionSkipId());
 
   user->SetPosition(pos);
-  camera->SetPosition(pos);
+  camera->SetPositionFromWorld(pos);
   camera->ResetVerticalPhysics();
 }
 
 void UWorldViewBinding::ResetCurrentCameraVerticalPhysics(UWorld &world)
 {
-  if (auto camera = GetCurrentUserCamera(world))
+  if (auto camera = GetCurrentCameraView(world))
   {
     camera->ResetVerticalPhysics();
   }
@@ -363,28 +393,25 @@ void UWorldViewBinding::ResetCurrentCameraVerticalPhysics(UWorld &world)
 
 size_t UWorldViewBinding::CreateUserCamera(const glm::vec3 &spawnEye)
 {
-  if (!Engine_)
+  if (!Provider_)
   {
     return 0;
   }
-  auto camera = std::make_shared<UCamera>(spawnEye, glm::vec3(0.0f, 1.0f, 0.0f),
-                                          -90.0f, 0.0f);
-  camera->SetFreeMove(false);
-  return Engine_->AddCameraReturnId(camera);
+  return Provider_->CreateUserCameraAt(spawnEye);
 }
 
 void UWorldViewBinding::SetActiveCamera(size_t viewId)
 {
-  if (Engine_)
+  if (Provider_)
   {
-    Engine_->SetActiveCamera(viewId);
+    Provider_->SetActiveCamera(viewId);
   }
 }
 
 PlayerCapsule
 UWorldViewBinding::ResolvePlacementCapsule(const UWorld &world) const
 {
-  if (const auto camera = GetCurrentUserCamera(world))
+  if (const auto camera = GetCurrentCameraView(world))
   {
     return camera->GetPlayerCapsule();
   }
@@ -395,7 +422,7 @@ bool UWorldViewBinding::TryGetCurrentCameraPose(const UWorld &world,
                                                 glm::vec3 &position,
                                                 glm::vec3 &front)
 {
-  const auto camera = world.GetCurrentUserCamera();
+  const auto camera = world.GetCurrentCameraView();
   if (!camera)
     return false;
   position = camera->GetPosition();
@@ -407,7 +434,7 @@ bool UWorldViewBinding::TryGetCurrentViewRay(const UWorld &world,
                                              glm::vec3 &position,
                                              glm::vec3 &front) const
 {
-  const auto camera = GetCurrentUserCamera(world);
+  const auto camera = GetCurrentCameraView(world);
   if (!camera)
   {
     return false;
@@ -423,6 +450,27 @@ void UWorldViewBinding::RefreshIntersectionFromCurrentView(UWorld &world)
   {
     world.UpdateIntersection(position, front);
   }
+}
+
+std::shared_ptr<IUViewCameraProvider> UWorld::GetViewCameraProvider() const
+{
+  return ViewBinding ? ViewBinding->GetProvider() : nullptr;
+}
+
+std::shared_ptr<IUWorldCameraView>
+UWorld::GetUserCameraView(const std::string &Name)
+{
+  return ViewBinding ? ViewBinding->GetUserCameraView(*this, Name) : nullptr;
+}
+
+std::shared_ptr<IUWorldCameraView> UWorld::GetCurrentCameraView()
+{
+  return ViewBinding ? ViewBinding->GetCurrentCameraView(*this) : nullptr;
+}
+
+std::shared_ptr<IUWorldCameraView> UWorld::GetCurrentCameraView() const
+{
+  return ViewBinding ? ViewBinding->GetCurrentCameraView(*this) : nullptr;
 }
 
 std::shared_ptr<UViewEngine> UWorld::GetViewEngine() const
@@ -518,14 +566,13 @@ void UWorld::UpdateIntersection(const glm::vec3 &position,
   ray.Dir = front;
   ray.Eye = position;
   bool isometric = false;
-  auto camera = GetCurrentUserCamera();
+  auto camera = GetCurrentCameraView();
   if (camera)
   {
     ray.Eye = camera->GetPosition();
     isometric = camera->IsIsometricProjection();
     const float len = glm::length(front);
-    if (!isometric && len > 1.0e-6f &&
-        camera->GetPerspective() != CameraPerspective::FirstPerson)
+    if (!isometric && len > 1.0e-6f && camera->IsThirdPersonPerspective())
     {
       // F5: skip the stretch of the camera ray behind the player's back. A
       // ray that already starts at the eye (flight-sim bot) is unchanged.
@@ -565,7 +612,7 @@ void UWorld::UpdateIntersection(const glm::vec3 &position,
 
 bool UWorld::GetPlayerAimRay(PlayerAimRay &out) const
 {
-  const auto camera = GetCurrentUserCamera();
+  const auto camera = GetCurrentCameraView();
   if (!camera)
   {
     return false;
@@ -584,8 +631,7 @@ bool UWorld::GetPlayerAimRay(PlayerAimRay &out) const
   out.Origin = origin;
   out.Dir = dir / len;
   out.Eye = camera->GetPosition();
-  if (!camera->IsIsometricProjection() &&
-      camera->GetPerspective() != CameraPerspective::FirstPerson)
+  if (!camera->IsIsometricProjection() && camera->IsThirdPersonPerspective())
   {
     out = InteractionReach::TrimBehindEye(out);
   }
@@ -594,14 +640,14 @@ bool UWorld::GetPlayerAimRay(PlayerAimRay &out) const
 
 float UWorld::GetPlayerBlockReach() const
 {
-  const auto camera = GetCurrentUserCamera();
+  const auto camera = GetCurrentCameraView();
   return InteractionReach::BlockReach(
       GetGameMode(), camera && camera->IsIsometricProjection());
 }
 
 float UWorld::GetPlayerToolReach() const
 {
-  const auto camera = GetCurrentUserCamera();
+  const auto camera = GetCurrentCameraView();
   return InteractionReach::ToolReach(GetGameMode(),
                                      camera && camera->IsIsometricProjection());
 }
@@ -726,7 +772,7 @@ void UWorld::RunLegacyPhysicsFrame()
   auto t_begin = clock_t::now();
   Streaming->ResetFrameTiming();
 
-  auto camera = GetCurrentUserCamera();
+  auto camera = GetCurrentCameraView();
   UCreature *controlled = GetControlledCreature();
   if (camera &&
       camera->GetPosition().y < BlockWorld.GetVerticalProfile().MinimumEyeY())
@@ -970,7 +1016,8 @@ bool gWasCollisionReady = true;
 } // namespace
 
 void UWorld::EnsureCollisionRingReadiness(
-    const std::shared_ptr<UCamera> &camera, const glm::ivec3 &feetBlock)
+    const std::shared_ptr<IUWorldCameraView> &camera,
+    const glm::ivec3 &feetBlock)
 {
   glm::vec3 forward = camera->GetFront();
   forward.y = 0.0f;
@@ -986,8 +1033,8 @@ void UWorld::EnsureCollisionRingReadiness(
 }
 
 void UWorld::UpdateCollisionReadinessGate(
-    const std::shared_ptr<UCamera> &camera, const glm::ivec3 &feetBlock,
-    bool hasFeetBlock)
+    const std::shared_ptr<IUWorldCameraView> &camera,
+    const glm::ivec3 &feetBlock, bool hasFeetBlock)
 {
   const bool collision_ready = !hasFeetBlock ||
                                (camera && camera->GetFreeMove()) ||
@@ -1018,7 +1065,7 @@ void UWorld::UpdateCollisionReadinessGate(
 }
 
 bool UWorld::SyncControlledBodyFromCamera(
-    UCreature *controlled, const std::shared_ptr<UCamera> &camera)
+    UCreature *controlled, const std::shared_ptr<IUWorldCameraView> &camera)
 {
   // Camera locomotion is the source of truth for the controlled player;
   // sync body origin / facts from the camera controller (not UpdateControlled).
@@ -1046,8 +1093,8 @@ bool UWorld::SyncControlledBodyFromCamera(
   controlled->GetLocomotion().SetStanceBlendForView(camera->GetStanceBlend());
   controlled->GetLocomotion().SyncFeetAnchorFromView(feetY,
                                                      camera->HasAnchoredFeet());
-  const CreatureViewOrientation view_orient =
-      camera->ResolveCreatureViewOrientation();
+  const WorldCameraOrientation view_orient =
+      camera->ResolveWorldViewOrientation();
   controlled->SetOrientation(view_orient.YawDeg, view_orient.PitchDeg);
   controlled->SyncBoundsFromStance();
   controlled->GetLocomotion().SetMode(camera->GetFreeMove()
@@ -1057,7 +1104,7 @@ bool UWorld::SyncControlledBodyFromCamera(
   const UCreatureLocomotionController &camLoc =
       camera->GetLocomotionController();
   const LocomotionState camState = camLoc.GetLocomotionState();
-  const PlayerInput moveInput = camera->GetMovementInput();
+  const CreatureInput moveInput = camera->GetMovementInput();
   if (camState == LocomotionState::Walk || camState == LocomotionState::Run ||
       camState == LocomotionState::Crouch)
   {
@@ -1125,7 +1172,7 @@ void UWorld::TickNpcCreatureIntents(float dt, CreatureFrameLoad load,
   int creatures_total = 0;
   int bodies_moved = 0;
   int bodies_deferred = 0;
-  const auto viewer = GetCurrentUserCamera();
+  const auto viewer = GetCurrentCameraView();
   const auto t_npc = clock_t::now();
   // Riding carry (runtime issue 5): the player standing on the mount moves
   // with it this frame - on every tick path (hitch frames included).
@@ -1135,7 +1182,7 @@ void UWorld::TickNpcCreatureIntents(float dt, CreatureFrameLoad load,
     {
       return;
     }
-    if (auto riderCamera = GetCurrentUserCamera())
+    if (auto riderCamera = GetCurrentCameraView())
     {
       if (UCreature *rider = GetControlledCreature())
       {
@@ -1157,7 +1204,7 @@ void UWorld::TickNpcCreatureIntents(float dt, CreatureFrameLoad load,
             [&](const glm::vec3 &eye, const glm::vec3 &delta)
             { return ResolveMovement(eye, delta, cap, skipId); });
         Collision.SetRiderMountId(0);
-        riderCamera->SetPosition(carried.eye, PositionAssignmentAudit::Origin::RiderCarry);
+        riderCamera->SetPositionRiderCarry(carried.eye);
         rider->SetBodyOrigin(carried.body);
         if (std::abs(yawDelta) > 1e-3f)
         {
@@ -1373,7 +1420,7 @@ void UWorld::TickWorldStreamingPhase(WorldEarlyFluidMedium fluidMedium)
   {
     return;
   }
-  if (!GetCurrentUserCamera())
+  if (!GetCurrentCameraView())
   {
     return;
   }
@@ -1742,7 +1789,7 @@ void UWorld::TickWorldStreamingPhase(WorldEarlyFluidMedium fluidMedium)
   auto &meshCache = GetMeshService().GetCache();
   if (BlockRegistry && (fluidMedium.Owner || meshCache.PendingCpuFluidSurfaceGround()))
   {
-    if (const auto camera = GetCurrentUserCamera())
+    if (const auto camera = GetCurrentCameraView())
     {
       const auto eye = camera->GetRenderPosition();
       meshCache.ResumePendingCpuFluidSurfaceScan(

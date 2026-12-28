@@ -8,7 +8,7 @@
 #include "Creatures/Environment/CreatureSpawnPlacement.h"
 #include "Navigation/NavigationTypes.h"
 #include "Navigation/WorldNavigationQueries.h"
-#include "Render/Camera/Camera.h"
+#include "World/View/IUWorldCameraView.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/World.h"
 #include "World/Math/CollisionVolume.h"
@@ -422,7 +422,7 @@ float ResolveViewerEyeHeight(const UWorld &world)
 
 glm::ivec2 ResolveSpawnProbeColumn(const UWorld &world)
 {
-  if (auto camera = world.GetCurrentUserCamera())
+  if (auto camera = world.GetCurrentCameraView())
   {
     const glm::vec3 origin = camera->GetPosition();
     const glm::vec3 front = camera->GetFront();

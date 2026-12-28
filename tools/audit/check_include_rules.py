@@ -45,22 +45,9 @@ ALLOWLIST_H: set[tuple[str, str]] = set()
 ALLOWLIST_CPP: set[tuple[str, str]] = {
     ("src/World/Core/MarkRelitInstall.cpp", "Render/Mesh/MeshCaptureWorker.h"),
     ("src/World/Core/World.cpp", "Render/Backend/RenderBackendFactory.h"),
-    ("src/World/Core/World.cpp", "Render/Camera/Camera.h"),
-    ("src/World/Diagnostics/BlockInspectDiagnostics.cpp", "Render/Camera/Camera.h"),
     ("src/World/Diagnostics/BlockInspectDiagnostics.cpp", "Render/Engine/GeometryEngine.h"),
-    ("src/World/Diagnostics/EnterLitDiagnostics.cpp", "Render/Camera/Camera.h"),
-    ("src/World/Diagnostics/MovementDiagnosticsRecorder.cpp", "Render/Camera/Camera.h"),
-    ("src/World/Diagnostics/MovementDiagnosticsRecorder.cpp", "Render/Engine/ViewEngine.h"),
-    ("src/World/Environment/WorldEnvironment.cpp", "Render/Camera/Camera.h"),
-    ("src/World/Interaction/BlockPlacementService.cpp", "Render/Camera/Camera.h"),
-    ("src/World/Persistence/WorldPersistence.cpp", "Render/Camera/Camera.h"),
-    ("src/World/Streaming/ChunkEmergeCoordinator.cpp", "Render/Camera/Camera.h"),
     ("src/World/Streaming/ChunkEmergeCoordinator.cpp", "Render/Mesh/GpuMeshPipeline.h"),
     ("src/World/Streaming/ChunkEmergeCoordinator.cpp", "Render/Mesh/MeshCaptureWorker.h"),
-    ("src/World/Streaming/ColumnFlowExecutor.cpp", "Render/Camera/Camera.h"),
-    ("src/World/Streaming/WorldStreaming.cpp", "Render/Camera/Camera.h"),
-    ("src/World/Core/WorldViewBinding.cpp", "Render/Camera/Camera.h"),
-    ("src/World/Core/WorldViewBinding.cpp", "Render/Engine/ViewEngine.h"),
 }
 
 

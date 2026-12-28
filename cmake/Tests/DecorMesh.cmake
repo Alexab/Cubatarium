@@ -2,7 +2,6 @@ cubatarium_add_test(NAME decor_mesh_integration_test
     SOURCES
         src/World/Mesh/WorldMeshService.cpp
         src/World/Mesh/EditMeshRemeshPolicy.cpp
-        src/Test/WorldMeshServiceCameraStub.cpp
         src/Render/Engine/ShaderManager.cpp
         src/Core/Platform/IUPlatformPaths.cpp
         src/Render/Engine/CrossGpuBackend.cpp

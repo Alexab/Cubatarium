@@ -26,7 +26,7 @@ class PhysicsImmediateBatch;
 
 class UBlockRegistry;
 class UBlockWorld;
-class UCamera;
+class IUWorldCameraView;
 class IUChunkCull;
 class IUChunkMesher;
 struct Frustum;
@@ -429,13 +429,13 @@ public:
 
   const std::vector<FaceInstance> &
   PrepareFaceInstances(UBlockWorld &world, UBlockRegistry &registry,
-                       const std::shared_ptr<UCamera> &camera,
+                       const std::shared_ptr<IUWorldCameraView> &camera,
                        int max_drain_per_frame = 8,
                        int max_schedule_per_frame = 8);
 
   const std::vector<GreedyMeshBatch> &
   GetGreedyRenderBatches(UBlockWorld &world, UBlockRegistry &registry,
-                         const std::shared_ptr<UCamera> &camera);
+                         const std::shared_ptr<IUWorldCameraView> &camera);
 
   struct GreedyDrawSnapshot
   {
@@ -446,9 +446,9 @@ public:
     uint64_t meshRevision{0};
     uint64_t cullRevision{0};
   };
-  GreedyDrawSnapshot PrepareGreedyDraw(UBlockWorld &world,
-                                       UBlockRegistry &registry,
-                                       const std::shared_ptr<UCamera> &camera);
+  GreedyDrawSnapshot
+  PrepareGreedyDraw(UBlockWorld &world, UBlockRegistry &registry,
+                    const std::shared_ptr<IUWorldCameraView> &camera);
 
   void MarkBlockChunkDirtyFromEdit(
       UBlockWorld &block_world, UBlockRegistry *registry, glm::ivec3 block_pos,
@@ -476,7 +476,7 @@ public:
 
   const std::vector<CrossInstanceBatch> &
   GetCrossRenderBatches(UBlockWorld &world, UBlockRegistry &registry,
-                        const std::shared_ptr<UCamera> &camera);
+                        const std::shared_ptr<IUWorldCameraView> &camera);
 
   void GetGpuAllocationCounters(size_t &freeSlots, size_t &boundSlots,
                                 size_t &maxSlots, uint64_t &stagingFailures);
