@@ -13,7 +13,7 @@
 #include "App/QA/ApplicationNativeQa.h"
 #include "World/Core/RuntimeTuning.h"
 #include "World/Diagnostics/EnterLitDiagnostics.h"
-#include "World/Diagnostics/FramePerfMonitor.h"
+#include "App/Diagnostics/FramePerfMonitor.h"
 #include "World/Diagnostics/JobStageTrace.h"
 #include "World/Streaming/EnterVisualWarmupPolicy.h"
 #include <set>

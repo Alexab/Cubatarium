@@ -1,6 +1,8 @@
 #include "World/Diagnostics/JobStageTrace.h"
+#include "World/Diagnostics/VisualBlackCompactStorage.h"
 
 #include <atomic>
+#include <cmath>
 #include <cstring>
 #include <iostream>
 #include <thread>
@@ -261,6 +263,157 @@ void TestSummaryAndNames()
         "TerminalReasonName maps GpuPipelineFailed");
 }
 
+void TestBoundedLatencyAccumulatorAndFifoEviction()
+{
+  UJobStageTrace::ResetForTest();
+  UJobStageTrace::SetVisibilityLatencyEnabledForTest(1);
+
+  // Exceed kLatencyAccumulatorWindowCapacity (16384) to verify bounded window
+  // while preserving exact total count, sum, and global max.
+  constexpr size_t kSamples =
+      UJobStageTrace::kLatencyAccumulatorWindowCapacity + 512;
+  double expectedTotal = 0.0;
+  for (size_t i = 0; i < kSamples; ++i)
+  {
+    JobStageSpan sp{};
+    sp.stage = JobStage::Admitted;
+    sp.elapsed_ms = (i == 0) ? 9999.0 : 10.0;
+    expectedTotal += sp.elapsed_ms;
+    UJobStageTrace::Note(sp);
+  }
+  const auto summary = UJobStageTrace::GetVisibilityLatencySummary();
+  Check(summary.meshCreatedToAdmitted.count == kSamples,
+        "bounded accumulator preserves exact total sample count");
+  Check(std::fabs(summary.meshCreatedToAdmitted.totalMs - expectedTotal) < 1e-3,
+        "bounded accumulator preserves exact totalMs");
+  Check(std::fabs(summary.meshCreatedToAdmitted.maxMs - 9999.0) < 1e-6,
+        "bounded accumulator preserves global maxMs even after window roll");
+  Check(std::fabs(summary.meshCreatedToAdmitted.medianMs - 10.0) < 1e-6,
+        "windowed median reflects recent steady-state samples");
+  Check(std::fabs(summary.meshCreatedToAdmitted.p95Ms - 10.0) < 1e-6,
+        "windowed p95 reflects recent steady-state samples");
+
+  // Verify FIFO eviction on edits map (capacity 1024): insert 1050 edits,
+  // oldest 26 must be evicted and newest 1024 must remain live.
+  UJobStageTrace::ResetVisibilityLatencySummary();
+  for (int32_t i = 0; i < 1050; ++i)
+  {
+    UJobStageTrace::NoteBlockEdit(i, 0, 0, 100.0 + static_cast<double>(i));
+  }
+  const auto afterEdits = UJobStageTrace::GetVisibilityLatencySummary();
+  Check(afterEdits.pendingEdits == 1024,
+        "BoundedFifoMap caps pending edits at 1024");
+
+  // Publishing oldest edit (0) should NOT match (evicted by FIFO).
+  cutum::DemandTransitionSpan pubOld{};
+  pubOld.cx = 0;
+  pubOld.cy = 0;
+  pubOld.cz = 0;
+  pubOld.kind = DemandTransitionKind::InstallPublished;
+  pubOld.event_ms = 5000.0;
+  UJobStageTrace::NoteDemandTransition(pubOld);
+  Check(UJobStageTrace::GetVisibilityLatencySummary().editToPublish.count == 0,
+        "oldest edit evicted first under FIFO policy");
+
+  // Publishing newest edit (1049) MUST match with exact latency.
+  cutum::DemandTransitionSpan pubNew{};
+  pubNew.cx = 1049;
+  pubNew.cy = 0;
+  pubNew.cz = 0;
+  pubNew.kind = DemandTransitionKind::InstallPublished;
+  pubNew.event_ms = 5000.0;
+  UJobStageTrace::NoteDemandTransition(pubNew);
+  const auto afterPub = UJobStageTrace::GetVisibilityLatencySummary();
+  Check(afterPub.editToPublish.count == 1,
+        "newest edit retained under FIFO policy");
+  Check(std::fabs(afterPub.editToPublish.maxMs - (5000.0 - 1149.0)) < 1e-6,
+        "newest edit latency computed accurately");
+
+  UJobStageTrace::ResetForTest();
+}
+
+void TestLazyZeroAllocationAndCompactStorage()
+{
+  UJobStageTrace::ResetForTest();
+  Check(UJobStageTrace::GetEstimatedTraceRingBytes() == 0,
+        "trace rings allocate zero bytes when unused");
+
+  // Iterating empty rings at shutdown must NOT trigger lazy allocation!
+  size_t visited = 0;
+  UJobStageTrace::ForEachVisualBlackNewest(
+      UJobStageTrace::kVisualBlackTraceDumpCapacity,
+      [](const cutum::VisualBlackTraceRecord &, void *ctx)
+      { ++(*static_cast<size_t *>(ctx)); },
+      &visited);
+  Check(visited == 0, "empty visual-black rings visit zero records");
+  Check(UJobStageTrace::GetEstimatedTraceRingBytes() == 0,
+        "iterating empty trace rings preserves zero heap allocation");
+
+  // Verify compact sub-records drastically shrink per-slot RAM vs monolith.
+  const size_t fullSize = sizeof(cutum::VisualBlackTraceRecord);
+  Check(sizeof(cutum::trace_compact::CompactScreenRayRecord) * 10 < fullSize,
+        "CompactScreenRayRecord is >10x smaller than full record");
+  Check(sizeof(cutum::trace_compact::CompactFirstMeshFlowRecord) * 10 < fullSize,
+        "CompactFirstMeshFlowRecord is >10x smaller than full record");
+  Check(sizeof(cutum::trace_compact::CompactPixelProbeRecord) * 2 < fullSize,
+        "CompactPixelProbeRecord is >2x smaller than full record");
+
+  // Push one screen-ray record and one bare pixel record and verify tiny RAM.
+  cutum::VisualBlackTraceRecord sr{};
+  sr.sample_kind = 10;
+  sr.cx = 7;
+  sr.cy = 8;
+  sr.cz = 9;
+  sr.screen_ray_x = 123.5f;
+  sr.screen_ray_selected = 1;
+  UJobStageTrace::NoteVisualBlack(sr);
+
+  cutum::VisualBlackTraceRecord px{};
+  px.sample_kind = 9;
+  px.cx = -3;
+  px.cy = 4;
+  px.cz = -5;
+  px.renderer_pixel_x = 512;
+  px.renderer_pixel_y = 288;
+  px.renderer_pixel_rgba = 0xAABBCCDDu;
+  UJobStageTrace::NoteVisualBlack(px);
+
+  const size_t activeBytes = UJobStageTrace::GetEstimatedTraceRingBytes();
+  Check(activeBytes > 0 && activeBytes < 256 * 1024,
+        "lazy compact rings allocate <256 KiB for sparse samples instead of 589 MiB");
+
+  bool matchedScreenRay = false;
+  bool matchedPixel = false;
+  struct MatchCtx
+  {
+    bool *Sr;
+    bool *Px;
+  } mctx{&matchedScreenRay, &matchedPixel};
+  UJobStageTrace::ForEachVisualBlackNewest(
+      16,
+      [](const cutum::VisualBlackTraceRecord &r, void *opaque)
+      {
+        auto *c = static_cast<MatchCtx *>(opaque);
+        if (r.sample_kind == 10 && r.cx == 7 && r.screen_ray_x == 123.5f &&
+            r.screen_ray_selected == 1)
+        {
+          *c->Sr = true;
+        }
+        if (r.sample_kind == 9 && r.cx == -3 && r.renderer_pixel_x == 512 &&
+            r.renderer_pixel_rgba == 0xAABBCCDDu)
+        {
+          *c->Px = true;
+        }
+      },
+      &mctx);
+  Check(matchedScreenRay, "screen-ray record round-trips losslessly");
+  Check(matchedPixel, "pixel probe record round-trips losslessly");
+
+  UJobStageTrace::ResetForTest();
+  Check(UJobStageTrace::GetEstimatedTraceRingBytes() == 0,
+        "ResetForTest releases compact trace ring memory back to zero");
+}
+
 } // namespace
 
 int main()
@@ -271,6 +424,8 @@ int main()
   TestCullDecisionGatingAndWrapAround();
   TestConcurrentProducersAndReader();
   TestSummaryAndNames();
+  TestBoundedLatencyAccumulatorAndFifoEviction();
+  TestLazyZeroAllocationAndCompactStorage();
 
   if (Failures != 0)
   {

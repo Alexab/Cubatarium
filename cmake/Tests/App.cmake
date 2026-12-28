@@ -146,3 +146,16 @@ cubatarium_add_test(NAME job_stage_trace_test
         src/Test/JobStageTraceTest.cpp)
 add_test(NAME job_stage_trace_test COMMAND $<TARGET_FILE:job_stage_trace_test>)
 set_tests_properties(job_stage_trace_test PROPERTIES LABELS "unit;diagnostics")
+
+cubatarium_add_test(NAME frame_perf_monitor_jsonl_test
+    SOURCES
+        src/App/Diagnostics/PerfJsonlWriter.cpp
+        src/App/Diagnostics/JobTraceShutdownDumper.cpp
+        src/Core/Memory/ProcessMemorySampler.cpp
+        src/World/Diagnostics/JobStageTrace.cpp
+        src/Test/FramePerfMonitorJsonlTest.cpp
+    LIBRARIES nlohmann_json::nlohmann_json)
+add_test(NAME frame_perf_monitor_jsonl_test
+    COMMAND $<TARGET_FILE:frame_perf_monitor_jsonl_test>)
+set_tests_properties(frame_perf_monitor_jsonl_test
+    PROPERTIES LABELS "unit;diagnostics")
