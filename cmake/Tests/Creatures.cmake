@@ -17,11 +17,9 @@ set_tests_properties(creature_activity_steering_test PROPERTIES LABELS "unit;cre
 
 cubatarium_add_test(NAME locomotion_state_derive_test
     SOURCES
-        src/Creatures/Locomotion/LocomotionStateDerive.cpp
         src/Creatures/Locomotion/CreatureLocomotionFacts.cpp
-        src/World/Math/GridMath.cpp
         src/Test/LocomotionStateDeriveTest.cpp
-    LIBRARIES glm::glm)
+    LIBRARIES cubatarium_world_data glm::glm)
 
 cubatarium_add_test(NAME creature_movement_diag_test
     SOURCES
@@ -68,11 +66,8 @@ set_tests_properties(creature_light_cache_test PROPERTIES LABELS "unit;creatures
 cubatarium_add_test(NAME item_model_cache_revision_test
     SOURCES
         src/Creatures/Core/CreatureInventory.cpp
-        src/Items/ItemDefinitionStorage.cpp
-        src/Items/ItemVisualPresetLibrary.cpp
-        src/Items/ToolCapabilities.cpp
         src/Test/ItemModelCacheRevisionTest.cpp
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_content cubatarium_audio glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME item_model_cache_revision_test COMMAND $<TARGET_FILE:item_model_cache_revision_test>)
 set_tests_properties(item_model_cache_revision_test PROPERTIES LABELS "unit;creatures")
 
@@ -99,10 +94,9 @@ cubatarium_add_test(NAME creature_group_test
         src/Activity/Groups/GroupMembership.cpp
         src/Activity/Helpers/CreatureActivitySteering.cpp
         src/Activity/Helpers/FlightPlanner.cpp
-        src/Creatures/Locomotion/LocomotionTypes.cpp
         src/World/Diagnostics/CreatureMovementDiagnostics.cpp
         src/Test/CreatureGroupTest.cpp
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_content glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME creature_group_test COMMAND $<TARGET_FILE:creature_group_test>)
 set_tests_properties(creature_group_test PROPERTIES LABELS "unit;creatures")
 
@@ -123,9 +117,8 @@ set_tests_properties(creature_ecology_test PROPERTIES LABELS "unit;creatures")
 
 cubatarium_add_test(NAME creature_think_policy_test
     SOURCES
-        src/World/Math/GridMath.cpp
         src/Test/CreatureThinkPolicyTest.cpp
-    LIBRARIES glm::glm)
+    LIBRARIES cubatarium_world_data glm::glm)
 add_test(NAME creature_think_policy_test COMMAND $<TARGET_FILE:creature_think_policy_test>)
 set_tests_properties(creature_think_policy_test PROPERTIES LABELS "unit;creatures")
 
@@ -136,50 +129,39 @@ cubatarium_add_test(NAME wander_interval_test
         src/Activity/Groups/GroupMembership.cpp
         src/Activity/Helpers/CreatureActivitySteering.cpp
         src/Activity/Helpers/FlightPlanner.cpp
-        src/Creatures/Locomotion/LocomotionTypes.cpp
         src/World/Diagnostics/CreatureMovementDiagnostics.cpp
         src/Test/WanderIntervalTest.cpp
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_content glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME wander_interval_test COMMAND $<TARGET_FILE:wander_interval_test>)
 set_tests_properties(wander_interval_test PROPERTIES LABELS "unit;creatures")
 
 cubatarium_add_test(NAME creature_stats_test
     SOURCES
-        src/Creatures/Stats/CreatureStatsDefaults.cpp
-        src/Creatures/Stats/CreatureStatsJson.cpp
-        src/Creatures/Locomotion/LocomotionTypes.cpp
-        src/Creatures/Core/CreatureCatalogTypes.cpp
-        src/Creatures/Definition/CreatureDefinitionStorage.cpp
         src/Creatures/Visual/CreatureRigidModelLoader.cpp
         src/Test/CreatureStatsTest.cpp
     DEFINITIONS CUBATARIUM_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_content glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME creature_stats_test COMMAND $<TARGET_FILE:creature_stats_test>)
 set_tests_properties(creature_stats_test PROPERTIES LABELS "unit;creatures")
 
 cubatarium_add_test(NAME influence_hit_math_test
     SOURCES
         src/Creatures/Influence/InfluenceHitMath.cpp
-        src/Items/ToolCapabilities.cpp
         src/Test/InfluenceHitMathTest.cpp
-    LIBRARIES glm::glm)
+    LIBRARIES cubatarium_content glm::glm)
 add_test(NAME influence_hit_math_test COMMAND $<TARGET_FILE:influence_hit_math_test>)
 set_tests_properties(influence_hit_math_test PROPERTIES LABELS "unit;creatures")
 
 cubatarium_add_test(NAME tool_capabilities_test
     SOURCES
-        src/Items/ToolCapabilities.cpp
         src/Test/ToolCapabilitiesTest.cpp
-    LIBRARIES glm::glm)
+    LIBRARIES cubatarium_content glm::glm)
 
 cubatarium_add_test(NAME armor_equipment_test
     SOURCES
-        src/Items/ItemDefinitionStorage.cpp
-        src/Items/ItemVisualPresetLibrary.cpp
         src/Creatures/Core/CreatureInventory.cpp
-        src/Items/ToolCapabilities.cpp
         src/Test/ArmorEquipmentTest.cpp
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_content cubatarium_audio glm::glm nlohmann_json::nlohmann_json)
 
 cubatarium_add_test(NAME item_render_asset_test
     SOURCES src/Items/ItemRenderAsset.cpp src/Items/ItemVisualState.cpp src/Items/ItemLabDiagnostics.cpp src/Test/ItemRenderAssetTest.cpp
@@ -208,13 +190,9 @@ set_tests_properties(player_controls_test PROPERTIES LABELS "unit;creatures")
 cubatarium_add_test(NAME inventory_transactions_test
     SOURCES
         src/Creatures/Core/CreatureInventory.cpp
-        src/Items/ItemDefinitionStorage.cpp
-        src/Items/ItemVisualPresetLibrary.cpp
-        src/Items/ToolCapabilities.cpp
-        src/Game/Crafting/RecipeRegistry.cpp
         src/Test/InventoryTransactionsTest.cpp
     DEFINITIONS CUBATARIUM_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_content cubatarium_audio glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME inventory_transactions_test COMMAND $<TARGET_FILE:inventory_transactions_test>)
 set_tests_properties(inventory_transactions_test PROPERTIES LABELS "unit;items")
 target_compile_definitions(armor_equipment_test PRIVATE CUBATARIUM_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
@@ -236,11 +214,6 @@ cubatarium_add_test(NAME creature_bone_skeleton_loader_test
 # Explicit research utility, not a test that can grant art/contact acceptance.
 add_executable(creature_bone_motion_audit EXCLUDE_FROM_ALL
     tools/research/creature_bone_motion_audit.cpp
-    src/Creatures/Stats/CreatureStatsDefaults.cpp
-    src/Creatures/Stats/CreatureStatsJson.cpp
-    src/Creatures/Locomotion/LocomotionTypes.cpp
-    src/Creatures/Core/CreatureCatalogTypes.cpp
-    src/Creatures/Definition/CreatureDefinitionStorage.cpp
     src/Creatures/Visual/CreatureRigidModelLoader.cpp
     src/Creatures/Visual/BoneSkeleton/CreatureBoneSkeletonLoader.cpp
     src/Creatures/Visual/BoneSkeleton/BoneSkeletonCubeMeshBuilder.cpp
@@ -248,7 +221,7 @@ add_executable(creature_bone_motion_audit EXCLUDE_FROM_ALL
     src/Pose/BoneSkeleton/BoneSkeletonPoseEngine.cpp
     src/Pose/BoneSkeleton/SkeletalAnimationProfiles.cpp)
 target_include_directories(creature_bone_motion_audit PRIVATE ${CMAKE_SOURCE_DIR}/src)
-target_link_libraries(creature_bone_motion_audit PRIVATE glm::glm nlohmann_json::nlohmann_json)
+target_link_libraries(creature_bone_motion_audit PRIVATE cubatarium_content glm::glm nlohmann_json::nlohmann_json)
 
 add_executable(creature_gltf_render_envelope_audit EXCLUDE_FROM_ALL
     tools/research/creature_gltf_render_envelope_audit.cpp

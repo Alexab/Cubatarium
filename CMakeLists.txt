@@ -27,10 +27,6 @@ function(cubatarium_add_test)
         message(FATAL_ERROR "cubatarium_add_test requires NAME")
     endif()
     add_executable(${CAT_NAME} ${CAT_SOURCES})
-    if("src/Creatures/Core/CreatureInventory.cpp" IN_LIST CAT_SOURCES)
-        target_sources(${CAT_NAME} PRIVATE
-            src/Audio/AudioApi.cpp src/Audio/AudioEventQueue.cpp)
-    endif()
     target_include_directories(${CAT_NAME} PRIVATE ${CMAKE_SOURCE_DIR}/src)
     if(CAT_DEFINITIONS)
         target_compile_definitions(${CAT_NAME} PRIVATE ${CAT_DEFINITIONS})
@@ -208,10 +204,12 @@ if(ANDROID)
     return()
 endif()
 
+include(cmake/StaticLibs.cmake)
+
 set(CUBATARIUM_RUN_DIR "${CMAKE_SOURCE_DIR}/bin" CACHE PATH "Runtime directory (executable + game data)")
 file(MAKE_DIRECTORY "${CUBATARIUM_RUN_DIR}")
 
-set(CUBATARIUM_DESKTOP_SOURCES ${SOURCES} ${HEADERS})
+set(CUBATARIUM_DESKTOP_SOURCES ${SOURCES})
 if(WIN32 AND EXISTS "${CUBATARIUM_WIN_RC}")
     list(APPEND CUBATARIUM_DESKTOP_SOURCES "${CUBATARIUM_WIN_RC}")
 endif()
@@ -271,7 +269,7 @@ if(MSVC AND CMAKE_GENERATOR MATCHES "^Visual Studio")
     endforeach()
     list(REMOVE_DUPLICATES CUBATARIUM_OBJECT_GROUPS)
 
-    set(CUBATARIUM_DESKTOP_SOURCES ${HEADERS})
+    set(CUBATARIUM_DESKTOP_SOURCES)
     foreach(_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
         if(_group STREQUAL "app_qa")
             set(_object_target CubatariumQa)
@@ -356,6 +354,7 @@ if(CUBATARIUM_MSVC_DESKTOP)
     target_compile_definitions(${PROJECT_NAME} PRIVATE CUBATARIUM_GLOG_RESOURCE_SOURCE=1)
 endif()
 target_link_libraries(${PROJECT_NAME} PRIVATE
+    ${CUBATARIUM_STATIC_LIBS}
     OpenGL::GL
     glfw
     glm::glm

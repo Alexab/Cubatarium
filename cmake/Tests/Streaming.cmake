@@ -7,8 +7,7 @@ cubatarium_add_test(NAME streaming_render_ready_invariants_test
 cubatarium_add_test(NAME mesh_neighbor_policy_test
     SOURCES
         src/Test/MeshNeighborPolicyTest.cpp
-        src/World/Math/GridMath.cpp
-    LIBRARIES glm::glm)
+    LIBRARIES cubatarium_world_data glm::glm)
 
 cubatarium_add_test(NAME environment_registry_test
     SOURCES src/Test/EnvironmentRegistryTest.cpp)
@@ -34,8 +33,7 @@ cubatarium_add_test(NAME miss_first_mesh_class_test
         src/Test/MissFirstMeshClassTest.cpp
         src/World/Streaming/EnterVisualGate.cpp
         src/World/Streaming/MemoryBudgetController.cpp
-        src/World/Math/GridMath.cpp
-    LIBRARIES glm::glm)
+    LIBRARIES cubatarium_world_data glm::glm)
 
 cubatarium_add_test(NAME mark_relit_characterization_test
     SOURCES
@@ -54,11 +52,7 @@ cubatarium_add_test(NAME relight_install_planner_test
 cubatarium_add_test(NAME section_light_field_ownership_test
     SOURCES
         src/Test/SectionLightFieldOwnershipTest.cpp
-        src/World/Chunks/Chunk.cpp
-        src/World/Chunks/ChunkManager.cpp
-        src/World/Math/FluidCellState.cpp
-        src/World/Math/GridMath.cpp
-    LIBRARIES glm::glm)
+    LIBRARIES cubatarium_world_data glm::glm)
 add_test(NAME section_light_field_ownership_test
     COMMAND $<TARGET_FILE:section_light_field_ownership_test>)
 set_tests_properties(section_light_field_ownership_test PROPERTIES LABELS "unit;lighting;streaming")
@@ -67,32 +61,21 @@ cubatarium_add_test(NAME chunk_render_demand_test
     SOURCES
         src/Test/ChunkRenderDemandTest.cpp
         src/World/Streaming/ChunkRenderDemand.cpp
-        src/World/Math/GridMath.cpp
-        src/World/Chunks/Chunk.cpp
-        src/World/Math/FluidCellState.cpp
-        src/World/Diagnostics/JobStageTrace.cpp
-    LIBRARIES glm::glm)
+    LIBRARIES cubatarium_world_data glm::glm)
 
 cubatarium_add_test(NAME async_relight_lifecycle_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
-        src/Blocks/BlockDefinitionStorage.cpp
-        src/World/Lighting/LightUtil.cpp
         src/World/Lighting/ChunkRelightSnapshot.cpp
         src/World/Lighting/AsyncRelightBuilder.cpp
-        src/World/Diagnostics/JobStageTrace.cpp
-        src/Core/Jobs/JobThreadPool.cpp
-        src/Core/Jobs/JobThreadBudget.cpp
-        src/Core/Jobs/PipelineAdmission.cpp
-        src/App/Platform/WorkerJobKind.cpp
         src/Test/AsyncRelightLifecycleTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
 
 if(CUBATARIUM_MSVC_DESKTOP)
   cubatarium_add_test(NAME log_allocation_lifecycle_test
-      SOURCES src/App/Platform/Log.cpp src/App/Platform/WorkerJobKind.cpp src/WorldGen/Core/Noise.cpp src/Test/LogAllocationLifecycleTest.cpp
-      LIBRARIES glog::glog nlohmann_json::nlohmann_json
+      SOURCES src/App/Platform/Log.cpp src/Test/LogAllocationLifecycleTest.cpp
+      LIBRARIES cubatarium_content glog::glog nlohmann_json::nlohmann_json
       WIN32_LIBRARIES dbghelp)
   add_test(NAME log_allocation_lifecycle_test COMMAND $<TARGET_FILE:log_allocation_lifecycle_test>
       ${CMAKE_CURRENT_BINARY_DIR}/log-allocation-lifecycle.json)
@@ -149,14 +132,11 @@ set_tests_properties(catalog_relight_queue_owners_test PROPERTIES LABELS "integr
 cubatarium_add_test(NAME relight_result_install_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
-        src/Blocks/BlockDefinitionStorage.cpp
-        src/World/Lighting/LightUtil.cpp
         src/World/Lighting/ChunkRelightSnapshot.cpp
         src/World/Streaming/ChunkRenderDemand.cpp
-        src/World/Diagnostics/JobStageTrace.cpp
         src/Test/RelightResultInstallTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
 
 add_test(NAME pending_light_coverage_test
     COMMAND $<TARGET_FILE:relight_result_install_test> --pending-coverage)
@@ -180,12 +160,10 @@ set_tests_properties(section_skylight_frontier_test PROPERTIES LABELS "unit;stre
 cubatarium_add_test(NAME gpu_skylight_seed_fluid_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
-        src/Blocks/BlockDefinitionStorage.cpp
-        src/World/Lighting/LightUtil.cpp
         src/World/Lighting/GpuSkylightColumnSeed.cpp
         src/Test/GpuSkylightSeedFluidTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES glm::glm nlohmann_json::nlohmann_json)
+    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
 
 cubatarium_add_test(NAME required_data_coverage_test
     SOURCES src/Test/RequiredDataCoverageTest.cpp
@@ -248,9 +226,7 @@ cubatarium_add_test(NAME mesh_inputs_catalog_test
 cubatarium_add_test(NAME normal_shutdown_test
     SOURCES
         src/Test/NormalShutdownTest.cpp
-        src/Core/Jobs/JobThreadPool.cpp
-        src/App/Platform/WorkerJobKind.cpp
-        src/Core/Jobs/JobThreadBudget.cpp)
+    LIBRARIES cubatarium_core)
 
 cubatarium_add_test(NAME frame_deadline_test
     SOURCES
@@ -300,8 +276,7 @@ cubatarium_add_test(NAME edit_mesh_remesh_policy_test
     SOURCES
         src/Test/EditMeshRemeshPolicyTest.cpp
         src/World/Mesh/EditMeshRemeshPolicy.cpp
-        src/World/Math/GridMath.cpp
-    LIBRARIES glm::glm)
+    LIBRARIES cubatarium_world_data glm::glm)
 
 cubatarium_add_test(NAME dig_seam_queue_test
     SOURCES
