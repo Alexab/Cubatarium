@@ -201,3 +201,13 @@ add_test(NAME config_store_test
     COMMAND $<TARGET_FILE:config_store_test>)
 set_tests_properties(config_store_test
     PROPERTIES LABELS "unit;config")
+
+cubatarium_add_test(NAME autosave_controller_unit_test
+    SOURCES
+        src/App/AutosaveController.cpp
+        src/Test/AutosaveControllerTest.cpp
+    LIBRARIES cubatarium_core)
+add_test(NAME autosave_controller_unit_test
+    COMMAND $<TARGET_FILE:autosave_controller_unit_test>)
+set_tests_properties(autosave_controller_unit_test
+    PROPERTIES LABELS "unit;app")
