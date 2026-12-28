@@ -450,6 +450,7 @@ set(SOURCES
     src/Gui/Screens/WorldGenPaletteScreen.cpp
     src/Gui/Screens/WorldProgressScreen.cpp
     src/App/Platform/AppRunner.cpp
+    src/App/Platform/LauncherCatalogHooks.cpp
     src/App/ApplicationOperationStorage.cpp
     src/App/StoredApplicationActions.cpp
     src/App/Diagnostics/DiagnosticFlightController.cpp
@@ -460,6 +461,15 @@ set(SOURCES
     src/App/Platform/Log.cpp
     src/App/Platform/WorkerJobKind.cpp
 )
+
+if(NOT ANDROID)
+    list(APPEND SOURCES
+        src/App/Diagnostics/FlightCaptureService.cpp
+        src/App/FlightSim/FlightSimProbes.cpp
+        src/App/FlightSim/FlightSimReport.cpp
+        src/App/FlightSim/FlightSimRunner.cpp
+        src/App/FlightSim/FlightSimSmoke.cpp)
+endif()
 
 if(CUBATARIUM_ENABLE_NATIVE_QA AND NOT ANDROID)
     list(APPEND SOURCES
@@ -480,7 +490,7 @@ endif()
 
 # The typed native diagnostics can exceed the standard COFF section count.
 if(CUBATARIUM_MSVC_DESKTOP)
-  set(_bigobj_sources src/App/Platform/AppRunner.cpp)
+  set(_bigobj_sources src/App/FlightSim/FlightSimRunner.cpp)
   if(CUBATARIUM_ENABLE_NATIVE_QA)
     list(APPEND _bigobj_sources
         src/App/QA/ApplicationNativeQa.cpp
