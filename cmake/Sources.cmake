@@ -193,7 +193,7 @@ set(SOURCES
     src/World/Streaming/ChunkRenderDemand.cpp
     src/World/Diagnostics/EnterLitDiagnostics.cpp
     src/World/Diagnostics/BlockInspectDiagnostics.cpp
-    src/World/Mesh/Diagnostics/MeshAuditDiagnostics.cpp
+    src/Diagnostics/MeshAuditDiagnostics.cpp
     src/World/Diagnostics/CreatureMovementDiagnostics.cpp
     src/World/Mesh/WorldMeshService.cpp
     src/World/Mesh/WorldMeshDirtyPolicy.cpp
@@ -205,8 +205,8 @@ set(SOURCES
     src/Render/Diagnostics/CreatureDrawAudit.cpp
     src/Render/Diagnostics/FpViewmodelMaterialAudit.cpp
     src/Render/Diagnostics/GeometryDrawWitnessProbes.cpp
-    src/Render/Diagnostics/GeometryPixelProbes.cpp
-    src/Render/Diagnostics/GeometryTransparentAndFrustumProbes.cpp
+    src/Diagnostics/RenderProbes/GeometryPixelProbes.cpp
+    src/Diagnostics/RenderProbes/GeometryTransparentAndFrustumProbes.cpp
     src/Render/Engine/FluidSurfaceMap.cpp
     src/Render/Engine/UnderwaterFogPass.cpp
     src/Render/Engine/SkyGradientPass.cpp

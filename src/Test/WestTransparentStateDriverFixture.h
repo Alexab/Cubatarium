@@ -1,6 +1,8 @@
 #pragma once
 // Test-only GL instantiation of the exact production R8 headers. No fake query results.
 #include "Render/Diagnostics/WestWetPacketObservation.h"
+#include "World/Adapters/WorldRenderReadAdapter.h"
+#include "World/Core/World.h"
 #include "Core/Platform/Log.h"
 #include <GLFW/glfw3.h>
 #include <filesystem>
@@ -97,7 +99,7 @@ inline int Run(const char *argv0,const char *repository,const char *output){
   {Context probe(3,3);report["requested3_3_actual_capability"]=probe.Profile();}
   Context context(4,3);report["safety_context"]=context.Profile();Need(report["safety_context"]["major"].get<int>()>4||(report["safety_context"]["major"]==4&&report["safety_context"]["minor"].get<int>()>=3),"actual GL4.3 safety context, no CPU fallback");
   GLuint program=Program(),vao=0;glGenVertexArrays(1,&vao);glBindVertexArray(vao);Texture(true);glUniform1i(glGetUniformLocation(program,"texture0"),0);glUniform2i(glGetUniformLocation(program,"uWestTransparentPixel"),7,9);glUniform1i(glGetUniformLocation(program,"uWestTransparentArm"),0);
-  UWorld world(nullptr,nullptr);UFluidSurfaceMap map;UCamera camera(glm::vec3(18,-41.88f,51));camera.SetViewportSize(1280,720);west_wet_packet::Frame floor(world,map,"actual_GL_state_fixture",camera,1);floor.Attempted=true;floor.Data["raw_words"]={1};west_wet_packet::Active=&floor;west_wet_packet::Done()=false;
+  UWorld world(nullptr,nullptr);UWorldRenderReadAdapter worldView(world);UFluidSurfaceMap map;UCamera camera(glm::vec3(18,-41.88f,51));camera.SetViewportSize(1280,720);west_wet_packet::Frame floor(worldView,map,"actual_GL_state_fixture",camera,1);floor.Attempted=true;floor.Data["raw_words"]={1};west_wet_packet::Active=&floor;west_wet_packet::Done()=false;
   packet::QueryFailed=false;env.Set(path.parent_path()/"env-off-absent.json",false);const auto before=State(program);const auto writes=calls::ForwardedWrites;{packet::Scope scope;packet::Draw draw(0,{},0,false,program,0,0,0,0,0,"cpu_staging",nullptr);Need(!scope.Owned&&draw.SafeForDraw(),"env OFF is ordinary");}Need(State(program)==before&&calls::ForwardedWrites==writes,"env OFF has no GL writes or state side effects");pass(0,{{"state_unchanged",true},{"forwarded_writes_delta",calls::ForwardedWrites-writes}});
   GLuint pbo=0;glGenBuffers(1,&pbo);glBindBuffer(GL_PIXEL_PACK_BUFFER,pbo);glBufferData(GL_PIXEL_PACK_BUFFER,1024,nullptr,GL_STATIC_READ);std::array<GLint,8> original{{8,7,1,1,11,2,1,1}};for(size_t i=0;i<8;++i)glPixelStorei(packet::ReadContract::Names[i],original[i]);
   packet::QueryFailed=false;const auto packBefore=packet::ReadContract::Get();size_t transfers=0;std::array<uint8_t,4> sample{};{packet::PackHostRead pack;Need(pack.Prepared&&packet::HostTransfer(pack,[&]{++transfers;glReadPixels(640,360,1,1,GL_RGBA,GL_UNSIGNED_BYTE,sample.data());}),"actual pack transfer");}Need(transfers==1&&packBefore.Same(packet::ReadContract::Get())&&!packet::QueryFailed,"actual transfer and exact PACK8/PBO restore");pass(1,{{"transfers",transfers},{"rgba",sample},{"exact_restore",true}});

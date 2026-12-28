@@ -53,6 +53,7 @@
 #include "Render/Engine/IUFluidSurfaceProvider.h"
 #include "Render/Engine/IUMeshGpuStore.h"
 #include "Render/Engine/MdiVertexPoolStore.h"
+#include "Render/Engine/OpaquePackedExclusion.h"
 #include "Render/Engine/RgbReferenceMaterialCapture.h"
 #include "Render/Engine/RenderImageStorage.h"
 #include "Render/Engine/ShaderManager.h"
@@ -74,10 +75,9 @@
 #include "Render/Pipeline/GreedyDrawCategory.h"
 #include "Render/Pipeline/GreedyTransparentPipeline.h"
 #include "Render/Pipeline/GreedyTransparentSort.h"
-#include "World/Adapters/WorldRenderReadAdapter.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkManager.h"
-#include "World/Core/World.h"
+#include "World/Core/BlockWorld.h"
 #include "World/Core/WorldLoadDiagnostics.h"
 #include "World/Diagnostics/JobStageTrace.h"
 #include "World/Diagnostics/Profile.h"
@@ -126,7 +126,7 @@ using namespace render_diagnostics;
 
 namespace
 {
-float EnvironmentSkyLightScale(const UWorld::EnvironmentState &env)
+float EnvironmentSkyLightScale(const WorldEnvironmentState &env)
 {
   return SkyLightScaleFromWeather(env.WeatherSkyAttenuation,
                                   env.PrecipitationIntensity);
@@ -145,7 +145,7 @@ struct LightPreviewUniforms
 long long gLightPreviewRawToggles = 0;
 long long gLightPreviewShownToggles = 0;
 
-LightPreviewUniforms ComputeLightPreviewUniforms(const UWorld *world,
+LightPreviewUniforms ComputeLightPreviewUniforms(const IUWorldRenderReadModel *world,
                                                  glm::ivec3 coord)
 {
   using State=detail::LightPreviewState;
@@ -229,7 +229,7 @@ LightPreviewUniforms ComputeLightPreviewUniforms(const UWorld *world,
 }
 
 void SetLightPreviewUniforms(const std::shared_ptr<UShaderProgram> &shader,
-                             const UWorld *world, glm::ivec3 coord)
+                             const IUWorldRenderReadModel *world, glm::ivec3 coord)
 {
   const LightPreviewUniforms u = ComputeLightPreviewUniforms(world, coord);
   shader->SetFloat("uLightPreviewOverride", u.override_value);
@@ -238,8 +238,8 @@ void SetLightPreviewUniforms(const std::shared_ptr<UShaderProgram> &shader,
 
 void ApplyGreedyEnvironmentUniformsToShader(
     const std::shared_ptr<UShaderProgram> &shader,
-    const UWorld::EnvironmentState *env,
-    const UWorld::LightingSettings *lighting)
+    const WorldEnvironmentState *env,
+    const WorldLightingSettings *lighting)
 {
   static constexpr const char *kNames[9] = {
       "uEnvFogMultiplier",  "uEnvMinAmbient",      "uEnvDayFactor",
@@ -313,11 +313,11 @@ void UGeometryEngine::ApplyGreedyEnvironmentUniforms(
 {
   if (WorldInstance)
   {
-    UWorld::EnvironmentState local_env = WorldInstance->GetEnvironmentState();
-    if (const auto camera = WorldInstance->GetCurrentUserCamera())
+    WorldEnvironmentState local_env = WorldRenderReadModel->GetEnvironmentState();
+    if (const auto camera = WorldRenderReadModel->GetCurrentUserCamera())
     {
       const WeatherSample local_weather =
-          WorldInstance->SampleWeatherAt(camera->GetRenderPosition());
+          WorldRenderReadModel->SampleWeatherAt(camera->GetRenderPosition());
       local_env.Cloudiness = local_weather.CloudCoverage;
       local_env.CloudCoverage = local_weather.CloudCoverage;
       local_env.PrecipitationIntensity = local_weather.PrecipitationIntensity;
@@ -328,7 +328,7 @@ void UGeometryEngine::ApplyGreedyEnvironmentUniforms(
       local_env.SurfaceWetness = local_weather.SurfaceWetness;
     }
     ApplyGreedyEnvironmentUniformsToShader(
-        shader, &local_env, &WorldInstance->GetLightingSettings());
+        shader, &local_env, &WorldRenderReadModel->GetLightingSettings());
     return;
   }
   ApplyGreedyEnvironmentUniformsToShader(shader, nullptr, nullptr);
@@ -341,7 +341,7 @@ void UGeometryEngine::ApplyGreedyChunkWeatherUniforms(
   {
     return;
   }
-  const uint64_t epoch = WorldInstance->GetStreamingFrameEpoch();
+  const uint64_t epoch = WorldRenderReadModel->GetStreamingFrameEpoch();
   // Weather varies smoothly: resample each chunk every 8 streaming epochs
   // instead of every frame (SampleWeatherAt + state update were ~6% of the
   // main thread with ~1000 chunks drawn).
@@ -358,8 +358,8 @@ void UGeometryEngine::ApplyGreedyChunkWeatherUniforms(
     const glm::vec3 sample_position =
         glm::vec3(chunk_coord * CHUNK_SIZE + glm::ivec3(CHUNK_SIZE / 2));
     const WeatherSample weather =
-        WorldInstance->SampleWeatherAt(sample_position);
-    WorldInstance->UpdateChunkWeatherState(chunk_coord, weather);
+        WorldRenderReadModel->SampleWeatherAt(sample_position);
+    WorldRenderReadModel->UpdateChunkWeatherState(chunk_coord, weather);
     weather_it =
         ChunkWeatherSamplesForFrame.emplace(chunk_coord, weather).first;
   }
@@ -371,11 +371,11 @@ void UGeometryEngine::ApplyGreedyChunkWeatherUniforms(
   auto &local_env=detail::CallingRenderThreadState().Environment();
   auto &scratch_epoch=detail::CallingRenderThreadState().EnvironmentEpoch;
   auto &scratch_owner=detail::CallingRenderThreadState().EnvironmentOwner;
-  if (scratch_epoch != epoch || scratch_owner != WorldInstance.get())
+  if (scratch_epoch != epoch || scratch_owner != WorldRenderReadModel->GetOwnerIdentity())
   {
-    local_env = WorldInstance->GetEnvironmentState();
+    local_env = WorldRenderReadModel->GetEnvironmentState();
     scratch_epoch = epoch;
-    scratch_owner = WorldInstance.get();
+    scratch_owner = WorldRenderReadModel->GetOwnerIdentity();
   }
   local_env.Cloudiness = weather.CloudCoverage;
   local_env.CloudCoverage = weather.CloudCoverage;
@@ -386,13 +386,13 @@ void UGeometryEngine::ApplyGreedyChunkWeatherUniforms(
   local_env.WeatherSkyAttenuation = weather.SkyLightAttenuation;
   local_env.SurfaceWetness = weather.SurfaceWetness;
   if (const UChunk *chunk =
-          WorldInstance->GetBlockWorld().GetChunkManager().GetChunk(
+          WorldRenderReadModel->GetBlockWorld().GetChunkManager().GetChunk(
               chunk_coord))
   {
     local_env.SurfaceWetness = chunk->GetSurfaceWetness();
   }
   ApplyGreedyEnvironmentUniformsToShader(shader, &local_env,
-                                         &WorldInstance->GetLightingSettings());
+                                         &WorldRenderReadModel->GetLightingSettings());
 }
 
 UGeometryEngine::UGeometryEngine(
@@ -401,7 +401,7 @@ UGeometryEngine::UGeometryEngine(
     std::shared_ptr<UTextureCubeStorage> texture_cube_storage,
     std::shared_ptr<UTextRenderer> text_renderer)
     : WorldInstance(world),
-      WorldRenderReadModel(std::make_unique<UWorldRenderReadAdapter>(world)),
+      WorldRenderReadModel(CreateWorldRenderReadModel(world)),
       TextureBaseStorageInstance(texture_base_storage),
       TextureCubeStorageInstance(texture_cube_storage),
       textRenderer(text_renderer), skyColor(0.5f, 0.7f, 1.0f, 1.0f),
@@ -415,7 +415,8 @@ UGeometryEngine::UGeometryEngine(
 UGeometryEngine::~UGeometryEngine()
 {
   if (WorldInstance && PhysicalLightPublicationBound_)
-    WorldInstance->GetMeshService().GetCache().SetPrepareRenderLightFn({});
+    if (auto *mesh = WorldRenderReadModel->TryGetMeshService())
+      mesh->GetCache().SetPrepareRenderLightFn({});
   DestroyCubeBuffers();
   DestroyFaceQuadBuffers();
   DestroyGreedyMeshBuffers();
@@ -514,17 +515,19 @@ void UGeometryEngine::EnsureRenderBackendsBound()
         prefer_patch = true;
       }
     }
-    WorldInstance->GetMeshService().SetPreferGpuStorePatch(prefer_patch);
+    if (auto *mesh = WorldRenderReadModel->TryGetMeshService())
+      mesh->SetPreferGpuStorePatch(prefer_patch);
   }
-  if (WorldInstance)
+  if (auto *mesh_ptr = WorldInstance ? WorldRenderReadModel->TryGetMeshService() : nullptr)
   {
-    auto &mesh = WorldInstance->GetMeshService();
+    auto &mesh = *mesh_ptr;
     mesh.SetCullBackend(RenderBackends.Cull.get());
     mesh.SetMesherBackend(RenderBackends.Mesher.get());
     if (GetActiveRenderBackendCaps().ProbeCompleted)
     {
       const bool physical =
-          WorldInstance->GetLightingPipeline().GetMode() == LightingMode::Full;
+          WorldRenderReadModel->GetLightingPipeline() &&
+          WorldRenderReadModel->GetLightingPipeline()->GetMode() == LightingMode::Full;
       if (physical && !PhysicalLightPublicationBound_)
       {
         SectionLightOwner = std::make_shared<SectionRenderLightBindings>();
@@ -840,28 +843,26 @@ void UGeometryEngine::Paint(int width_size, int height_size,
 {
   if (WorldInstance)
   {
-    WorldInstance->GetPhysicsTelemetryMutable().GpuDrawCmds = 0;
-    WorldInstance->GetPhysicsTelemetryMutable().GpuCullIndirect = 0.0;
-    WorldInstance->GetPhysicsTelemetryMutable().GpuMeshVboDispatch = 0;
+    if (auto *sink = WorldRenderReadModel->GetTelemetrySink())
+      sink->ResetGpuDrawFrameCounters();
   }
-  if (auto camera = WorldInstance->GetCurrentUserCamera())
+  if (auto camera = WorldRenderReadModel->GetCurrentUserCamera())
   {
-    camera->ResolveRenderCamera(*WorldInstance,
-                                static_cast<float>(camera->GetDeltaTime()));
+    WorldRenderReadModel->ResolveActiveCameraRenderPose(
+        *camera, static_cast<float>(camera->GetDeltaTime()));
     AnimationClock.Tick(static_cast<float>(camera->GetDeltaTime()));
   }
   if (DiagnosticAnimationSeconds >= 0.0f)
     CubatariumLogInfo("OpticsSample", "animation_seconds=" +
         std::to_string(SampleAnimationSeconds(AnimationClock.ElapsedSeconds())) +
-        " epoch=" + std::to_string(WorldInstance->GetStreamingFrameEpoch()));
+        " epoch=" + std::to_string(WorldRenderReadModel->GetStreamingFrameEpoch()));
   (void)view_duration;
   UGpuPassTimer::Get().BeginFrame("prepare");
   DrawCubeGeometry();
   UGpuPassTimer::Get().Mark("screen");
-  if (WorldInstance)
+  if (auto *sink = WorldInstance ? WorldRenderReadModel->GetTelemetrySink() : nullptr)
   {
-    WorldInstance->UpdateFrameHitchDiagnostics(DurationDrawSceneMks,
-                                               view_duration);
+    sink->UpdateFrameHitchDiagnostics(DurationDrawSceneMks, view_duration);
   }
   const auto post_begin = std::chrono::high_resolution_clock::now();
   if (OverlayTintAlpha > 0.01f)
@@ -874,7 +875,7 @@ void UGeometryEngine::Paint(int width_size, int height_size,
     bool drawCrosshair = true;
     if (WorldInstance)
     {
-      if (auto camera = WorldInstance->GetCurrentUserCamera())
+      if (auto camera = WorldRenderReadModel->GetCurrentUserCamera())
       {
         // Isometric aims with the OS cursor; center crosshair is misleading.
         drawCrosshair = !camera->IsIsometricProjection();
@@ -898,9 +899,9 @@ void UGeometryEngine::Paint(int width_size, int height_size,
   {
     RenderPerformanceText(width_size, height_size, view_duration);
   }
-  if (WorldInstance)
+  if (auto *sink = WorldInstance ? WorldRenderReadModel->GetTelemetrySink() : nullptr)
   {
-    WorldInstance->SetLastPostSceneMs(
+    sink->RecordPostSceneMs(
         std::chrono::duration<double, std::milli>(
             std::chrono::high_resolution_clock::now() - post_begin)
             .count());
@@ -922,9 +923,7 @@ void UGeometryEngine::DrawCubeGeometry()
   double transparent_ms = 0.0;
   double overlays_ms = 0.0;
 
-  auto camera = WorldRenderReadModel
-                    ? WorldRenderReadModel->GetCurrentUserCamera()
-                    : WorldInstance->GetCurrentUserCamera();
+  auto camera = WorldRenderReadModel ? WorldRenderReadModel->GetCurrentUserCamera() : nullptr;
   if (!camera)
   {
     return;
@@ -941,7 +940,7 @@ void UGeometryEngine::DrawCubeGeometry()
                           GlStateBit::DepthFunc);
     glEnable(GL_DEPTH_TEST);
     glDepthMask(GL_TRUE);
-    CreatureDraw_.Render(*WorldInstance, *this, Render);
+    CreatureDraw_.Render(*WorldRenderReadModel, *this, Render);
 
     // Blended particles are visible through glass and water but must not
     // become opaque occluders in the depth copy used by BehindShell.
@@ -950,10 +949,10 @@ void UGeometryEngine::DrawCubeGeometry()
     const glm::mat4 view_proj = camera->GetProjection() * view;
     const glm::mat4 view_inv = glm::inverse(view);
     const float dt = static_cast<float>(camera->GetDeltaTime());
-    BlockBreakFx.UpdateAndRender(*WorldInstance, dt, view_proj,
+    BlockBreakFx.UpdateAndRender(*WorldRenderReadModel, dt, view_proj,
                                  glm::normalize(glm::vec3(view_inv[0])),
                                  glm::normalize(glm::vec3(view_inv[1])));
-    SetInfluenceFxWorld(WorldInstance.get());
+    SetInfluenceFxWorld(WorldRenderReadModel.get());
     UInfluenceFxSystem::Get().RegisterSink();
     InfluenceFx.UpdateAndRender(view_proj, dt);
   };
@@ -963,7 +962,7 @@ void UGeometryEngine::DrawCubeGeometry()
   // tick-scoped memo must not carry a stale rejection into this render frame.
   if (WorldInstance)
   {
-    WorldInstance->InvalidateChunkSliceRenderReadyMemo();
+    WorldRenderReadModel->InvalidateChunkSliceRenderReadyMemo();
   }
 
   UGlStateScope glGuard(kGlMaskDrawCubeRestore);
@@ -981,8 +980,7 @@ void UGeometryEngine::DrawCubeGeometry()
 
   const auto &textures = TextureCubeStorageInstance->GetTextures();
   UWorldMeshService *mesh_service =
-      WorldRenderReadModel ? WorldRenderReadModel->TryGetMeshService()
-                           : &WorldInstance->GetMeshService();
+      WorldRenderReadModel ? WorldRenderReadModel->TryGetMeshService() : nullptr;
   if (!mesh_service)
   {
     return;
@@ -992,7 +990,7 @@ void UGeometryEngine::DrawCubeGeometry()
     const auto cell = WorldPosToBlock(camera->GetRenderPosition());
     const auto coord = UChunkManager::WorldToChunk(cell);
     const auto local = UChunkManager::WorldToLocal(cell);
-    auto &world = WorldInstance->GetBlockWorld();
+    auto &world = WorldRenderReadModel->GetBlockWorld();
     const auto volume = world.GetCurrentLightSamplingVolume(coord);
     const auto field = world.GetChunkManager().GetSectionLightField(coord);
     const uint8_t packed =
@@ -1006,19 +1004,19 @@ void UGeometryEngine::DrawCubeGeometry()
             std::to_string(
                 mesh_service->GetCache().GetCaptureStore().WorldEpoch()) +
             " frame_epoch=" +
-            std::to_string(WorldInstance->GetStreamingFrameEpoch()) +
+            std::to_string(WorldRenderReadModel->GetStreamingFrameEpoch()) +
             " cell=(" + std::to_string(cell.x) + "," + std::to_string(cell.y) +
             "," + std::to_string(cell.z) + ")" + " coord=(" +
             std::to_string(coord.x) + "," + std::to_string(coord.y) + "," +
             std::to_string(coord.z) + ")" + " physical=" +
-            std::to_string(WorldInstance->RequiresLightingLitGate() ? 1 : 0) +
+            std::to_string(WorldRenderReadModel->RequiresLightingLitGate() ? 1 : 0) +
             " resident=" +
             std::to_string(world.GetChunkManager().HasChunk(coord) ? 1 : 0) +
             " ready=" + std::to_string(volume ? 1 : 0) +
             " sky=" + std::to_string(UnpackSky(packed)) + " block_light=" +
             std::to_string(UnpackBlock(packed)) + " field_incarnation=" +
             std::to_string(field ? field->GetIncarnation() : 0));
-    if (!volume && WorldInstance->RequiresLightingLitGate())
+    if (!volume && WorldRenderReadModel->RequiresLightingLitGate())
       for (const auto domain : {LightDomain::Sky, LightDomain::Block})
       {
         const auto context = world.GetRecordedLightInputContext(coord, domain);
@@ -1026,7 +1024,7 @@ void UGeometryEngine::DrawCubeGeometry()
         const auto validation =
             context
                 ? ValidateRelightInputs(*context, world,
-                                        WorldInstance->GetBlockRegistry()
+                                        WorldRenderReadModel->GetBlockRegistry()
                                             .GetDefinitionsCatalogSnapshot(),
                                         true, &stale)
                 : RelightInputValidation::MissingContext;
@@ -1039,7 +1037,7 @@ void UGeometryEngine::DrawCubeGeometry()
         CubatariumLogInfo(
             "CameraLightInputFailure",
             "frame_epoch=" +
-                std::to_string(WorldInstance->GetStreamingFrameEpoch()) +
+                std::to_string(WorldRenderReadModel->GetStreamingFrameEpoch()) +
                 " coord=(" + std::to_string(coord.x) + "," +
                 std::to_string(coord.y) + "," + std::to_string(coord.z) +
                 ") domain=" +
@@ -1094,7 +1092,7 @@ void UGeometryEngine::DrawCubeGeometry()
         }
         else
         {
-          ready = WorldInstance->IsChunkSliceRenderReady(ref.chunkCoord);
+          ready = WorldRenderReadModel->IsChunkSliceRenderReady(ref.chunkCoord);
           ready_cache.emplace(key, ready);
           const GreedyMeshBatch *batch = mesh_cache.TryGetGreedyBatch(ref);
           const uint32_t index_count =
@@ -1111,8 +1109,8 @@ void UGeometryEngine::DrawCubeGeometry()
       return out;
     };
     const UWorldMeshService::GreedyDrawSnapshot draw =
-        mesh_service->PrepareGreedyDraw(WorldInstance->GetBlockWorld(),
-                                        WorldInstance->GetBlockRegistry(),
+        mesh_service->PrepareGreedyDraw(WorldRenderReadModel->GetBlockWorldMutable(),
+                                        WorldRenderReadModel->GetBlockRegistryMutable(),
                                         camera);
     std::vector<GreedyBatchRef> filtered_opaque;
     std::vector<GreedyBatchRef> filtered_transparent;
@@ -1123,7 +1121,7 @@ void UGeometryEngine::DrawCubeGeometry()
       filtered_transparent = filter_render_ready_refs(draw.transparentRefs, 2u);
     }
     {
-      auto &phys = WorldInstance->GetPhysicsTelemetryMutable();
+      auto &phys = WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink();
       phys.OpaqueRefsCpuVis =
           static_cast<uint64_t>(draw.opaqueCutoutRefs.size());
       phys.OpaqueRefsRenderReady =
@@ -1141,7 +1139,7 @@ void UGeometryEngine::DrawCubeGeometry()
     const glm::mat4 vp = camera->GetProjection() * camera->GetViewMatrix();
     OpaquePixelProbeCapture pixel_probe_capture{};
     const uint64_t pixel_probe_frame_epoch =
-        WorldInstance->GetStreamingFrameEpoch();
+        WorldRenderReadModel->GetStreamingFrameEpoch();
     PrepareFramePixelProbe(pixel_probe_capture, *camera, pixel_probe_frame_epoch);
     auto full_transparency = BeginFullTransparentField(
         *WorldInstance, camera->GetViewMatrix(), camera->GetProjection(),
@@ -1149,10 +1147,10 @@ void UGeometryEngine::DrawCubeGeometry()
     const full_transparent_field::Scope full_transparency_scope(full_transparency.get());
     auto west_wet_packet_frame = west_wet_packet::Enabled()
         ? west_wet_packet::Begin(
-              *WorldInstance, FluidSurfaceProvider ? &FluidSurfaceProvider->Map() : nullptr,
+              *WorldRenderReadModel, FluidSurfaceProvider ? &FluidSurfaceProvider->Map() : nullptr,
               FluidSurfaceProvider ? FluidSurfaceProvider->BackendName() : "absent",
               *camera, pixel_probe_capture.probe_id,
-              WorldInstance->GetLightingPipeline().GetMode()==LightingMode::Flat)
+              WorldRenderReadModel->GetLightingPipeline() && WorldRenderReadModel->GetLightingPipeline()->GetMode()==LightingMode::Flat)
         : std::unique_ptr<west_wet_packet::Frame>{};
     west_wet_packet::Scope west_wet_packet_scope(west_wet_packet_frame.get());
     {
@@ -1181,7 +1179,7 @@ void UGeometryEngine::DrawCubeGeometry()
                                   draw.meshRevision, draw.cullRevision);
         if (WorldInstance)
         {
-          WorldInstance->GetPhysicsTelemetryMutable().SceneOpaqueCrossMs =
+          WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink().SceneOpaqueCrossMs =
               cross_ms;
         }
       }
@@ -1190,7 +1188,7 @@ void UGeometryEngine::DrawCubeGeometry()
     {
       CaptureOpaquePixelProbe(pixel_probe_capture);
 #if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
-      WriteFragments(pixel_probe_capture,WorldInstance->GetStreamingFrameEpoch(), GreedyGpuOpaque,
+      WriteFragments(pixel_probe_capture,WorldRenderReadModel->GetStreamingFrameEpoch(), GreedyGpuOpaque,
                      camera->GetProjection() * camera->GetViewMatrix());
 #endif
     }
@@ -1223,7 +1221,7 @@ void UGeometryEngine::DrawCubeGeometry()
                                         draw.meshRevision,
                                         draw.cullRevision,
                                         camera->GetRenderPosition(),
-                                        WorldInstance->GetBlockRegistry(),
+                                        WorldRenderReadModel->GetBlockRegistry(),
                                         textures};
       detail::CallingRenderThreadState().CaptureFluid =
           pixel_probe_capture.probe_id != 0;
@@ -1265,7 +1263,7 @@ void UGeometryEngine::DrawCubeGeometry()
   else
   {
     const auto &blockInstances = mesh_service->PrepareFaceInstances(
-        WorldInstance->GetBlockWorld(), WorldInstance->GetBlockRegistry(), camera);
+        WorldRenderReadModel->GetBlockWorldMutable(), WorldRenderReadModel->GetBlockRegistryMutable(), camera);
     // Borrow only for this call. Batches retain values, never cache pointers.
     std::vector<const BlockInstance *> ready;
     ready.reserve(blockInstances.size());
@@ -1273,7 +1271,7 @@ void UGeometryEngine::DrawCubeGeometry()
     {
       const glm::vec3 pos(instance.model[3]);
       const auto chunk = UChunkManager::WorldToChunk(glm::ivec3(glm::floor(pos)));
-      if (WorldInstance->GetColumnRenderableState({chunk.x, chunk.z}).draw_ok)
+      if (WorldRenderReadModel->IsColumnDrawOk({chunk.x, chunk.z}))
         ready.push_back(&instance);
     }
     PrepareRenderBatchesFromBlocks(ready, textures, meshRevision, useBatchCache);
@@ -1303,7 +1301,7 @@ void UGeometryEngine::DrawCubeGeometry()
       std::chrono::duration<double, std::micro>(t_end - t_begin).count();
   if (WorldInstance)
   {
-    auto &phys = WorldInstance->GetPhysicsTelemetryMutable();
+    auto &phys = WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink();
     phys.SceneFilterReadyMs = filter_ms;
     phys.SceneOpaqueDrawMs = opaque_ms;
     phys.SceneDepthCaptureMs = depth_ms;
@@ -1458,7 +1456,7 @@ void UGeometryEngine::DrawBatch(const RenderBatch &batch,
     std::cout << "DrawBatch: Drawing " << batch.ModelMatrices.size()
               << " instances" << std::endl;
 
-  auto camera = WorldInstance->GetCurrentUserCamera();
+  auto camera = WorldRenderReadModel->GetCurrentUserCamera();
   if (!camera)
     return;
 
@@ -1580,7 +1578,7 @@ void UGeometryEngine::SetBlockAnimUniforms(
   if (FrameCount > 1 && WorldInstance)
   {
     const BlockAnimationSpec &anim =
-        WorldInstance->GetBlockRegistry().Animation(blockId);
+        WorldRenderReadModel->GetBlockRegistry().Animation(blockId);
     const int frametimeTicks = std::max(1, anim.FrametimeTicks);
     const float frameDuration = static_cast<float>(frametimeTicks) / 20.0f;
     if (frameDuration > 0.0f)
@@ -1602,7 +1600,7 @@ void UGeometryEngine::SetBlockAnimUniforms(
   if (WorldInstance)
   {
     const auto catalog =
-        WorldInstance->GetBlockRegistry().GetDefinitionsCatalogSnapshot();
+        WorldRenderReadModel->GetBlockRegistry().GetDefinitionsCatalogSnapshot();
     if (const BlockDefinition *definition =
             FindCatalogDefinition(catalog.get(), blockId))
     {
@@ -1634,26 +1632,26 @@ void UGeometryEngine::PrepareFrameRendering()
   {
     return;
   }
-  WorldInstance->EnsureDefaultCelestialBodies();
-  if (const auto camera = WorldInstance->GetCurrentUserCamera())
-    WorldInstance->RefreshSceneLightSampleBeforePaint(
+  WorldRenderReadModel->EnsureDefaultCelestialBodies();
+  if (const auto camera = WorldRenderReadModel->GetCurrentUserCamera())
+    WorldRenderReadModel->RefreshSceneLightSampleBeforePaint(
         WorldPosToBlock(camera->GetRenderPosition()));
-  WorldInstance->RefreshSkyVisualStateForRender();
+  WorldRenderReadModel->RefreshSkyVisualStateForRender();
   glm::mat3 inv_view_rot(1.0f);
-  if (auto camera = WorldInstance->GetCurrentUserCamera())
+  if (auto camera = WorldRenderReadModel->GetCurrentUserCamera())
   {
     inv_view_rot = glm::transpose(glm::mat3(camera->GetViewMatrix()));
   }
   FluidMap().ClearLastFrameStats();
   WeatherSample camera_weather;
-  const auto weather_camera = WorldInstance->GetCurrentUserCamera();
+  const auto weather_camera = WorldRenderReadModel->GetCurrentUserCamera();
   if (weather_camera)
   {
     camera_weather =
-        WorldInstance->SampleWeatherAt(weather_camera->GetRenderPosition());
+        WorldRenderReadModel->SampleWeatherAt(weather_camera->GetRenderPosition());
   }
   SetProbeFluidMap(&FluidMap());
-  UnderwaterFogPass_.Update(*WorldInstance, Render, FluidMap(), BaseSkyColor,
+  UnderwaterFogPass_.Update(*WorldRenderReadModel, Render, FluidMap(), BaseSkyColor,
                             inv_view_rot, &camera_weather,
                             BorrowFluidMediumForStreaming(WorldInstance.get()) != nullptr);
   skyColor = glm::vec4(UnderwaterFogPass_.GetSkyTint(), 1.0f);
@@ -1661,10 +1659,10 @@ void UGeometryEngine::PrepareFrameRendering()
   OverlayTintAlpha = UnderwaterFogPass_.GetOverlayTintAlpha();
   OverlayBlockId = UnderwaterFogPass_.GetOverlayBlockId();
   const FluidSurfaceMapFrameStats &fluid_stats = FluidMap().GetLastFrameStats();
-  WorldInstance->SetLastFluidMapCpuMs(fluid_stats.CpuMs);
-  WorldInstance->SetLastFluidMapGpuMs(fluid_stats.GpuMs);
-  WorldInstance->SetLastFluidMapDirtyChunks(fluid_stats.DirtyChunksPending);
-  WorldInstance->SetLastFluidMapFullRebuild(fluid_stats.FullRebuild);
+  if (auto *sink = WorldRenderReadModel->GetTelemetrySink())
+    sink->RecordFluidMapStats(fluid_stats.CpuMs, fluid_stats.GpuMs,
+                              fluid_stats.DirtyChunksPending,
+                              fluid_stats.FullRebuild);
 }
 
 PerformancePreset UGeometryEngine::EffectiveWeatherPreset() const
@@ -1674,8 +1672,8 @@ PerformancePreset UGeometryEngine::EffectiveWeatherPreset() const
     return Render.Preset;
   }
   // When SwapBuffers stalls (Wall ≪ Sim), cut weather/sky GPU cost.
-  if (WorldInstance->GetLastSwapWaitMs() > 40.0 ||
-      WorldInstance->GetWallFrameDelta() * 1000.0 > 50.0)
+  if (WorldRenderReadModel->GetLastSwapWaitMs() > 40.0 ||
+      WorldRenderReadModel->GetWallFrameDelta() * 1000.0 > 50.0)
   {
     return PerformancePreset::Fast;
   }
@@ -1688,7 +1686,7 @@ void UGeometryEngine::ApplyFogUniforms(
 {
   UnderwaterFogPass_.ApplyUniforms(shader, cameraPos, FluidMap(),
                                    applyBelowSurfaceFog,
-                                   WorldInstance.get());
+                                   WorldInstance ? WorldRenderReadModel.get() : nullptr);
 }
 
 void UGeometryEngine::SetGreedyShaderMode(
@@ -1780,7 +1778,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
   glm::vec3 camera_position(0.0f);
   if (WorldInstance)
   {
-    if (auto camera = WorldInstance->GetCurrentUserCamera())
+    if (auto camera = WorldRenderReadModel->GetCurrentUserCamera())
     {
       camera_position = camera->GetRenderPosition();
     }
@@ -1814,7 +1812,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
   greedyShader->SetFloat("uLightPreviewOverride", 0.0f);
   greedyShader->SetFloat("uLightPreviewFade", 0.0f);
   OpaqueDepthCapture.ApplyShaderUniforms(greedyShader, opaqueDepthGuard);
-  if (auto camera = WorldInstance->GetCurrentUserCamera())
+  if (auto camera = WorldRenderReadModel->GetCurrentUserCamera())
   {
     camera_position = camera->GetRenderPosition();
     // alphaCutout here is shader discard mode (GPF5 merges solid+cutout), not
@@ -1855,7 +1853,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
 #endif
   const bool physical_light =
       WorldInstance &&
-      WorldInstance->GetLightingPipeline().GetMode() == LightingMode::Full;
+      (WorldRenderReadModel->GetLightingPipeline() ? WorldRenderReadModel->GetLightingPipeline()->GetMode() : LightingMode::Flat) == LightingMode::Full;
   greedyShader->SetBool("uUseSurfaceSectionLight", physical_light);
   greedyShader->SetBool("uUseSurfaceSectionLightDrawTable", false);
   SectionLightDrawTable::DisableAttribute();
@@ -1884,14 +1882,14 @@ void UGeometryEngine::DrawGreedyGpuBatches(
     if (refreshed_light.insert(binding.get()).second)
     {
       const auto field =
-          WorldInstance->GetBlockWorld().GetChunkManager().GetSectionLightField(
+          WorldRenderReadModel->GetBlockWorld().GetChunkManager().GetSectionLightField(
               binding->GeometryInputs().coord);
       const auto &previous = binding->LightSnapshot();
       if (field && (field->GetIncarnation() != previous.FieldIncarnation() ||
                     field->GetRevision() != previous.FieldRevision()))
       {
         const auto current =
-            WorldInstance->GetBlockWorld().CaptureRenderLightSnapshot(
+            WorldRenderReadModel->GetBlockWorld().CaptureRenderLightSnapshot(
                 binding->GeometryInputs().coord);
         if (current && current->MatchesGeometry(binding->GeometryInputs()))
           (void)SectionLightOwner->Refresh(binding, binding->WorldEpoch(),
@@ -2008,7 +2006,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
         std::make_shared<BoundSectionLightCapture>(BoundLightProbe_->Capture(
             greedyShader->GetProgramID(), binding->ShaderWords(), origin,
             *snapshot.Volume(), row));
-    capture->frame_epoch = WorldInstance->GetStreamingFrameEpoch();
+    capture->frame_epoch = WorldRenderReadModel->GetStreamingFrameEpoch();
     capture->world_epoch = binding->WorldEpoch();
     capture->field_incarnation = snapshot.FieldIncarnation();
     capture->field_revision = snapshot.FieldRevision();
@@ -2026,10 +2024,10 @@ void UGeometryEngine::DrawGreedyGpuBatches(
                                  batch.blockId}] = {binding, capture};
   };
   const bool regional_weather =
-      WorldInstance && WorldInstance->HasRegionalWeather();
+      WorldInstance && WorldRenderReadModel->HasRegionalWeather();
   const auto is_fluid_block = [&](BlockId block_id)
   {
-    return fluid_trace && WorldInstance->GetBlockRegistry().GetRenderStyle(
+    return fluid_trace && WorldRenderReadModel->GetBlockRegistry().GetRenderStyle(
                               block_id) == BlockRenderStyle::Fluid;
   };
   const auto note_fluid_single_submit =
@@ -2045,7 +2043,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
     if (WorldInstance)
     {
       NoteFluidGpuDrawWitness(cache, batch, camera_position,
-                              WorldInstance->GetStreamingFrameEpoch(), mode,
+                              WorldRenderReadModel->GetStreamingFrameEpoch(), mode,
                               detail::CallingRenderThreadState().FluidPassOrdinal, submit_path,
                               use_mdi);
     }
@@ -2073,7 +2071,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
           continue;
         }
         NoteFluidGpuDrawWitness(cache, batch, camera_position,
-                                WorldInstance->GetStreamingFrameEpoch(), mode,
+                                WorldRenderReadModel->GetStreamingFrameEpoch(), mode,
                                 detail::CallingRenderThreadState().FluidPassOrdinal, submit_path,
                                 use_mdi);
         break;
@@ -2089,7 +2087,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
                                  PixelProbeGpuRangeWitnessEnabled();
   if (gpu_draw_witness_window && WorldInstance)
   {
-    if (auto camera = WorldInstance->GetCurrentUserCamera())
+    if (auto camera = WorldRenderReadModel->GetCurrentUserCamera())
     {
       draw_witness_camera_position = camera->GetRenderPosition();
     }
@@ -2123,7 +2121,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
     }
     VisualBlackTraceRecord trace{};
     trace.sample_kind = 17;
-    trace.frame_epoch = WorldInstance->GetStreamingFrameEpoch();
+    trace.frame_epoch = WorldRenderReadModel->GetStreamingFrameEpoch();
     trace.cx = detail::CallingRenderThreadState().GpuCurrent.chunk_coord.x;
     trace.cy = detail::CallingRenderThreadState().GpuCurrent.chunk_coord.y;
     trace.cz = detail::CallingRenderThreadState().GpuCurrent.chunk_coord.z;
@@ -2201,7 +2199,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
       }
 
       const LightPreviewUniforms light_preview =
-          ComputeLightPreviewUniforms(WorldInstance.get(), head.chunkCoord);
+          ComputeLightPreviewUniforms(WorldInstance ? WorldRenderReadModel.get() : nullptr, head.chunkCoord);
       size_t j = i + 1;
       const bool table_light =
           physical_light && light_draw_table_bound && resident_light_rows[i];
@@ -2217,7 +2215,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
               [&]
               {
                 const LightPreviewUniforms other = ComputeLightPreviewUniforms(
-                    WorldInstance.get(), cache.batches[j].chunkCoord);
+                    WorldInstance ? WorldRenderReadModel.get() : nullptr, cache.batches[j].chunkCoord);
                 return other.override_value == light_preview.override_value &&
                        std::abs(other.fade - light_preview.fade) < 1e-3f;
               }()))
@@ -2228,8 +2226,8 @@ void UGeometryEngine::DrawGreedyGpuBatches(
       if (physical_light && !table_light && !prepare_direct_surface_light(head))
       {
         TraceSurfaceDrawState(greedyShader, cache, i,
-            WorldInstance->GetStreamingFrameEpoch(), 4,
-            &WorldInstance->GetMeshService().GetCache());
+            WorldRenderReadModel->GetStreamingFrameEpoch(), 4,
+            &WorldRenderReadModel->TryGetMeshService()->GetCache());
         i = j;
         continue;
       }
@@ -2242,7 +2240,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
       SetBlockAnimUniforms(greedyShader, head.blockId, textures);
       set_alpha_cutout_for_batch(head.AlphaCutout);
       const bool head_is_fluid =
-          WorldInstance->GetBlockRegistry().GetRenderStyle(head.blockId) ==
+          WorldRenderReadModel->GetBlockRegistry().GetRenderStyle(head.blockId) ==
           BlockRenderStyle::Fluid;
       greedyShader->SetFloat("uDebugFluidFragmentMarker",
                              fluid_marker && head_is_fluid ? 1.0f : 0.0f);
@@ -2286,8 +2284,8 @@ void UGeometryEngine::DrawGreedyGpuBatches(
           [&] {
             for (size_t n = i; n < j; ++n)
               TraceSurfaceDrawState(greedyShader, cache, n,
-                  WorldInstance ? WorldInstance->GetStreamingFrameEpoch() : 0, 0,
-                  WorldInstance ? &WorldInstance->GetMeshService().GetCache() : nullptr);
+                  WorldInstance ? WorldRenderReadModel->GetStreamingFrameEpoch() : 0, 0,
+                  WorldInstance ? &WorldRenderReadModel->TryGetMeshService()->GetCache() : nullptr);
             return store.SubmitIndirectCommandsGpuRange(cache, i, j);
           }();
       if (has_draw_witness_batch)
@@ -2305,7 +2303,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
         {
           AppendGpuOpaqueDrawStateRangeWitness(
               generic_draw_state, cache, i, j,
-              WorldInstance->GetStreamingFrameEpoch(), 1, true);
+              WorldRenderReadModel->GetStreamingFrameEpoch(), 1, true);
         }
         ++draw_cmds;
         note_fluid_group_submit(head.blockId, i, j, 1u);
@@ -2339,7 +2337,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
           {
             AppendGpuOpaqueDrawStateRangeWitness(
                 generic_draw_state, cache, i, j,
-                WorldInstance->GetStreamingFrameEpoch(), 2, true);
+                WorldRenderReadModel->GetStreamingFrameEpoch(), 2, true);
           }
           NoteGpuHotPathFallback();
           ++draw_cmds;
@@ -2385,7 +2383,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
             {
               AppendGpuOpaqueDrawStateRangeWitness(
                   single_draw_state, cache, k, k + 1u,
-                  WorldInstance->GetStreamingFrameEpoch(), 3, true);
+                  WorldRenderReadModel->GetStreamingFrameEpoch(), 3, true);
             }
             note_fluid_single_submit(gpu, 3u);
             if (has_draw_witness_batch && k == witness_batch_index)
@@ -2425,13 +2423,13 @@ void UGeometryEngine::DrawGreedyGpuBatches(
       {
         ApplyGreedyChunkWeatherUniforms(greedyShader, gpu.chunkCoord);
       }
-      SetLightPreviewUniforms(greedyShader, WorldInstance.get(),
+      SetLightPreviewUniforms(greedyShader, WorldInstance ? WorldRenderReadModel.get() : nullptr,
                               gpu.chunkCoord);
       SetBlockAnimUniforms(greedyShader, gpu.blockId, textures);
       set_alpha_cutout_for_batch(gpu.AlphaCutout);
       greedyShader->SetFloat(
           "uDebugFluidFragmentMarker",
-          fluid_marker && WorldInstance->GetBlockRegistry().GetRenderStyle(
+          fluid_marker && WorldRenderReadModel->GetBlockRegistry().GetRenderStyle(
                               gpu.blockId) == BlockRenderStyle::Fluid
               ? 1.0f
               : 0.0f);
@@ -2500,7 +2498,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
       set_alpha_cutout_for_batch(gpu.AlphaCutout);
       greedyShader->SetFloat(
           "uDebugFluidFragmentMarker",
-          fluid_marker && WorldInstance->GetBlockRegistry().GetRenderStyle(
+          fluid_marker && WorldRenderReadModel->GetBlockRegistry().GetRenderStyle(
                               gpu.blockId) == BlockRenderStyle::Fluid
               ? 1.0f
               : 0.0f);
@@ -2524,7 +2522,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
       {
         continue;
       }
-      SetLightPreviewUniforms(greedyShader, WorldInstance.get(),
+      SetLightPreviewUniforms(greedyShader, WorldInstance ? WorldRenderReadModel.get() : nullptr,
                               gpu.chunkCoord);
       glBindTexture(GL_TEXTURE_2D, textureId);
       glBindBuffer(GL_ARRAY_BUFFER, vbo);
@@ -2610,7 +2608,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
 
   if (WorldInstance)
   {
-    auto &phys = WorldInstance->GetPhysicsTelemetryMutable();
+    auto &phys = WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink();
     phys.GpuDrawCmds += draw_cmds;
     if (fluid_trace)
     {
@@ -2625,7 +2623,7 @@ void UGeometryEngine::DrawGreedyGpuBatches(
         phys.FluidColorPassCallN += fluid_draw_calls;
       }
     }
-    phys.GpuCullMs = WorldInstance->GetMeshService().GetLastGpuCullMs();
+    phys.GpuCullMs = (WorldRenderReadModel->TryGetMeshService() ? WorldRenderReadModel->TryGetMeshService()->GetLastGpuCullMs() : 0.0);
   }
 
   glBindVertexArray(0);
@@ -2651,8 +2649,8 @@ void UGeometryEngine::ResetWorldRenderState()
   glm::vec3 fog_color(0.05f, 0.15f, 0.35f);
   if (WorldInstance)
   {
-    WorldInstance->RefreshSkyVisualStateForRender();
-    const UWorld::EnvironmentState &env = WorldInstance->GetEnvironmentState();
+    WorldRenderReadModel->RefreshSkyVisualStateForRender();
+    const WorldEnvironmentState &env = WorldRenderReadModel->GetEnvironmentState();
     HorizonFogColorInput color_in;
     color_in.base_sky = BaseSkyColor;
     color_in.day = env.DayNightFactor;
@@ -2668,13 +2666,13 @@ void UGeometryEngine::ResetWorldRenderState()
     if (Render.DistanceFog)
     {
       const DistanceFogParams distance_fog = ComputeDistanceFog(
-          WorldInstance->GetEffectiveFogRenderDistance(), atmospheric.fog_color,
+          WorldRenderReadModel->GetEffectiveFogRenderDistance(), atmospheric.fog_color,
           Render.DistanceFogStartRatio,
-          WorldInstance->GetEffectiveFogStartRatio(), Render.DistanceFogDensity,
-          WorldInstance->GetEffectiveFogEndMarginBlocks(
+          WorldRenderReadModel->GetEffectiveFogStartRatio(), Render.DistanceFogDensity,
+          WorldRenderReadModel->GetEffectiveFogEndMarginBlocks(
               Render.DistanceFogEndMarginBlocks),
-          WorldInstance->GetPresentedFogHorizonBlocks(),
-          WorldInstance->GetPresentedFogStartBlocks());
+          WorldRenderReadModel->GetPresentedFogHorizonBlocks(),
+          WorldRenderReadModel->GetPresentedFogStartBlocks());
       fog_color = distance_fog.Color;
     }
   }
@@ -2688,24 +2686,21 @@ void UGeometryEngine::WarmupGreedyGpuFromWorld()
   {
     return;
   }
-  auto camera = WorldRenderReadModel
-                    ? WorldRenderReadModel->GetCurrentUserCamera()
-                    : WorldInstance->GetCurrentUserCamera();
+  auto camera = WorldRenderReadModel ? WorldRenderReadModel->GetCurrentUserCamera() : nullptr;
   if (!camera)
   {
     return;
   }
 
   UWorldMeshService *mesh_service =
-      WorldRenderReadModel ? WorldRenderReadModel->TryGetMeshService()
-                           : &WorldInstance->GetMeshService();
+      WorldRenderReadModel ? WorldRenderReadModel->TryGetMeshService() : nullptr;
   if (!mesh_service)
   {
     return;
   }
   const UWorldMeshService::GreedyDrawSnapshot draw =
-      mesh_service->PrepareGreedyDraw(WorldInstance->GetBlockWorld(),
-                                      WorldInstance->GetBlockRegistry(),
+      mesh_service->PrepareGreedyDraw(WorldRenderReadModel->GetBlockWorldMutable(),
+                                      WorldRenderReadModel->GetBlockRegistryMutable(),
                                       camera);
   auto filter_render_ready_refs = [&](const std::vector<GreedyBatchRef> &in)
   {
@@ -2726,7 +2721,7 @@ void UGeometryEngine::WarmupGreedyGpuFromWorld()
       }
       else
       {
-        ready = WorldInstance->IsChunkSliceRenderReady(ref.chunkCoord);
+        ready = WorldRenderReadModel->IsChunkSliceRenderReady(ref.chunkCoord);
         ready_cache.emplace(key, ready);
       }
       if (ready)
@@ -2755,7 +2750,7 @@ void UGeometryEngine::WarmupGreedyGpuFromWorld()
                                     draw.meshRevision,
                                     draw.cullRevision,
                                     camera->GetRenderPosition(),
-                                    WorldInstance->GetBlockRegistry(),
+                                    WorldRenderReadModel->GetBlockRegistry(),
                                     textures};
   PrepareTransparent(tctx);
 
@@ -2787,7 +2782,7 @@ void UGeometryEngine::DrawCrossInstancedBatches(
     {
       return it->second;
     }
-    const bool ready = WorldInstance->IsChunkSliceRenderReady(chunk);
+    const bool ready = WorldRenderReadModel->IsChunkSliceRenderReady(chunk);
     render_ready_cache.emplace(chunk, ready);
     return ready;
   };
@@ -2795,7 +2790,7 @@ void UGeometryEngine::DrawCrossInstancedBatches(
   filtered_batches.reserve(batches.size());
   std::vector<uint8_t> instance_selection;
   const auto block_catalog =
-      WorldInstance->GetBlockRegistry().GetDefinitionsCatalogSnapshot();
+      WorldRenderReadModel->GetBlockRegistry().GetDefinitionsCatalogSnapshot();
   for (const CrossInstanceBatch &batch : batches)
   {
     auto fb = FilterCrossInstances(
@@ -2830,7 +2825,7 @@ void UGeometryEngine::DrawCrossInstancedBatches(
     return; // Retain buffers for retry, but do not draw an obsolete selection.
   if (WorldInstance)
   {
-    WorldInstance->GetPhysicsTelemetryMutable().CrossBatchCount =
+    WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink().CrossBatchCount =
         CrossGpuPass.batches.size();
   }
   if (CrossGpuPass.batches.empty())
@@ -2847,7 +2842,7 @@ void UGeometryEngine::DrawCrossInstancedBatches(
   crossInstancedShader->SetInt("texture0", 0);
   SetGreedyShaderMode(crossInstancedShader, true, false,
                       GreedyShaderMode::TransparentColor, 0.0f);
-  if (auto camera = WorldInstance->GetCurrentUserCamera())
+  if (auto camera = WorldRenderReadModel->GetCurrentUserCamera())
   {
     // Submerged camera: underwater plants fog with the scene (W3.2) — the
     // shader still excludes cross quads while the camera is above water.
@@ -2859,7 +2854,7 @@ void UGeometryEngine::DrawCrossInstancedBatches(
   }
   ApplyGreedyEnvironmentUniforms(crossInstancedShader);
   const bool physical_light =
-      WorldInstance->GetLightingPipeline().GetMode() == LightingMode::Full;
+      (WorldRenderReadModel->GetLightingPipeline() ? WorldRenderReadModel->GetLightingPipeline()->GetMode() : LightingMode::Flat) == LightingMode::Full;
   crossInstancedShader->SetBool("uUseSectionLight", physical_light);
   crossInstancedShader->SetBool("uOverrideSectionLightHandle", physical_light);
   // Sampler types must use distinct units even when the physical branch is
@@ -2906,7 +2901,7 @@ void UGeometryEngine::DrawCrossInstancedBatches(
         if (!range.binding || !range.binding->IsLive())
           continue;
         const auto current =
-            WorldInstance->GetBlockWorld().CaptureRenderLightSnapshot(
+            WorldRenderReadModel->GetBlockWorld().CaptureRenderLightSnapshot(
                 range.binding->GeometryInputs().coord);
         const auto words = PrepareRetainedSectionLightDraw(
             *SectionLightOwner, range.binding, current);
@@ -2952,8 +2947,8 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
   LastOpaquePackedDrawTrace.clear();
   if (WorldInstance && !PackedRepresentationSwitchBound_)
   {
-    WorldInstance->GetMeshService()
-        .GetCache()
+    if (auto *mesh = WorldRenderReadModel->TryGetMeshService())
+      mesh->GetCache()
         .SetOnPackedRepresentationSwitchFn(
             MakeStoredPackedSwitchCallback());
     PackedRepresentationSwitchBound_ = true;
@@ -2970,7 +2965,7 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
 
   if (WorldInstance)
   {
-    const glm::ivec3 focus_block = WorldInstance->GetPreferredLoadFocusBlock();
+    const glm::ivec3 focus_block = WorldRenderReadModel->GetPreferredLoadFocusBlock();
     const glm::ivec3 focus_chunk = UChunkManager::WorldToChunk(focus_block);
     bool underfeet_in_draw = false;
     for (const GreedyBatchRef &ref : upload_refs)
@@ -2982,26 +2977,9 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
         break;
       }
     }
-    WorldInstance->GetPhysicsTelemetryMutable().UnderfeetOpaquePresent =
-        underfeet_in_draw ? 1 : 0;
-    WorldInstance->GetPhysicsTelemetryMutable().UnderfeetOpaquePresentRaw =
-        underfeet_in_draw ? 1 : 0;
-    WorldInstance->GetPhysicsTelemetryMutable().UnderfeetOpaquePresentLatched =
-        underfeet_in_draw ? 1 : 0;
-    // Post-draw reconcile: streaming sampled underfeet before opaque pass.
-    if (underfeet_in_draw)
+    if (auto *sink = WorldRenderReadModel->GetTelemetrySink())
     {
-      auto &phys = WorldInstance->GetPhysicsTelemetryMutable();
-      phys.UnderfeetHasMesh = 1;
-      if (phys.UnderfeetReason ==
-              static_cast<int>(
-                  ColumnRenderableState::BlockReason::NotReadyState) ||
-          phys.UnderfeetReason ==
-              static_cast<int>(ColumnRenderableState::BlockReason::NotLoaded))
-      {
-        phys.UnderfeetReason =
-            static_cast<int>(ColumnRenderableState::BlockReason::None);
-      }
+      sink->RecordUnderfeetOpaquePresent(underfeet_in_draw);
     }
   }
 
@@ -3032,7 +3010,7 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
   opaque_draw.insert(opaque_draw.end(), cutout.begin(), cutout.end());
   if (WorldInstance)
   {
-    WorldInstance->GetPhysicsTelemetryMutable().OpaqueMdiEligible =
+    WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink().OpaqueMdiEligible =
         static_cast<uint64_t>(opaque_draw.size());
   }
   // Sort by blockId so MDI can MultiDraw contiguous same-texture runs.
@@ -3078,7 +3056,7 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
     // soft_force enter → holes_rate regress on fly).
     {
       const bool enter_diet =
-          WorldInstance && WorldInstance->IsEnterLitGateActive();
+          WorldInstance && WorldRenderReadModel->IsEnterLitGateActive();
       const bool sync_only_enter = UGreedyVertexPool::SyncRequested();
       GreedyGpuOpaque.VertexPool.SetMaxUnsyncUploadsPerFrame(
           enter_diet ? (sync_only_enter ? 0 : 32) : 64);
@@ -3138,7 +3116,7 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
       glm::ivec2 focus_xz(0);
       if (WorldInstance)
       {
-        const auto &pt = WorldInstance->GetPhysicsTelemetry();
+        const auto &pt = WorldRenderReadModel->GetPhysicsTelemetry();
         move_spd = pt.MovementSpeed;
         focus_missing = pt.FocusMissingMesh != 0;
         miss_horiz = pt.MissHoriz;
@@ -3209,7 +3187,7 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
             horizontal_cull, aabb_probe_period, force_aabb_probe);
         if (!ok && WorldInstance)
         {
-          WorldInstance->GetPhysicsTelemetryMutable().GpuCompactFailOpenN++;
+          WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink().GpuCompactFailOpenN++;
         }
         CachedOpaqueCullInputKey = opaque_cull_key;
         CachedOpaqueCullInputKey.resultValid = GreedyGpuOpaque.GpuCompactActive;
@@ -3226,7 +3204,7 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
       }
       else if (WorldInstance)
       {
-        WorldInstance->GetPhysicsTelemetryMutable().OpaqueCullSkippedN++;
+        WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink().OpaqueCullSkippedN++;
       }
     }
     {
@@ -3245,7 +3223,7 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
     }
     if (WorldInstance)
     {
-      auto &phys = WorldInstance->GetPhysicsTelemetryMutable();
+      auto &phys = WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink();
       phys.SceneOpaqueRefreshMs = refresh_ms;
       phys.SceneOpaqueCullMs = cull_ms;
       phys.SceneOpaqueGpuDrawMs = gpu_draw_ms;
@@ -3273,7 +3251,7 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
     const size_t cap = GreedyGpuOpaque.VertexPool.CapacityBytes() +
                        GreedyGpuCutout.VertexPool.CapacityBytes() +
                        GreedyGpuTransparent.VertexPool.CapacityBytes();
-    auto &phys = WorldInstance->GetPhysicsTelemetryMutable();
+    auto &phys = WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink();
     phys.CullSubmitCpuMs = 0.0;
     phys.CullGpuExecMs = -1.0;
     phys.OpaqueMdiCullTotalMs = 0.0;
@@ -3391,102 +3369,23 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
   // A published packed mesh can replace its last MDI batch at any RD.
   // Keep the per-draw ordered light fallback when permanent slots run out.
   const auto &packed_opaque_refs = cache.GetGpuPackedOpaqueRefs();
-  std::vector<GpuPackedChunkRef> packed_opaque_draw;
-  const std::vector<GpuPackedChunkRef> *packed_to_draw = &packed_opaque_refs;
   const glm::ivec3 cam_chunk = UChunkManager::WorldToChunk(
       glm::ivec3(static_cast<int>(std::floor(cameraPos.x)),
                  static_cast<int>(std::floor(cameraPos.y)),
                  static_cast<int>(std::floor(cameraPos.z))));
-  const int packed_radius = WorldInstance ? WorldInstance->GetEffectiveRenderDistance() : 4;
-  const auto packed_near = [&](const glm::ivec3 &coord)
+  const int packed_radius = WorldInstance ? WorldRenderReadModel->GetEffectiveRenderDistance() : 4;
+  const bool mdi_active_with_opaque_draw =
+      mdi && store.SupportsMultiDrawIndirect() && !opaque_draw.empty();
+  const PackedOpaqueExclusionResult packed_filter = FilterPackedOpaqueFallback(
+      packed_opaque_refs, GreedyGpuOpaque, GreedyGpuCutout, cam_chunk,
+      packed_radius, mdi_active_with_opaque_draw);
+  if (WorldInstance)
   {
-    return InPackedDrawRange(coord, cam_chunk, packed_radius);
-  };
-  auto mdi_has_drawable_batch = [&](const glm::ivec3 &coord) -> bool
-  {
-    const auto has_executable_batch = [&](const GreedyGpuPassCache &pass)
-    {
-      for (const GreedyGpuBatch &gpu : pass.batches)
-      {
-        if (gpu.chunkCoord != coord || gpu.indexCountGl <= 0)
-        {
-          continue;
-        }
-        if (gpu.pooled && pass.poolVbo != 0 && pass.poolEbo != 0)
-        {
-          return true;
-        }
-        if (!gpu.pooled && gpu.vbo != 0 && gpu.ebo != 0)
-        {
-          return true;
-        }
-      }
-      return false;
-    };
-    return has_executable_batch(GreedyGpuOpaque) ||
-           has_executable_batch(GreedyGpuCutout);
-  };
-  auto note_dual_if_packed_and_mdi = [&](const glm::ivec3 &coord)
-  {
-    if (!WorldInstance || !mdi_has_drawable_batch(coord))
-    {
-      return;
-    }
-    ++WorldInstance->GetPhysicsTelemetryMutable().PassDualBackendSameCoordN;
-  };
-  if (mdi && store.SupportsMultiDrawIndirect() && !opaque_draw.empty() &&
-      !packed_opaque_refs.empty())
-  {
-    packed_opaque_draw.reserve(packed_opaque_refs.size());
-    for (const GpuPackedChunkRef &pref : packed_opaque_refs)
-    {
-      if (!packed_near(pref.chunkCoord))
-      {
-        continue;
-      }
-      bool found = false;
-      // CPU refs are not proof that the current mesh is resident on the GPU.
-      // Keep the packed predecessor visible until an executable MDI batch has
-      // actually been published for this chunk.
-      found = mdi_has_drawable_batch(pref.chunkCoord);
-      if (!found)
-      {
-        packed_opaque_draw.push_back(pref);
-        // Renamed meaning (audit S3): packed drawn while absent from MDI
-        // resident and CPU opaque_draw — not proof of stale dual-draw.
-        if (WorldInstance)
-        {
-          ++WorldInstance->GetPhysicsTelemetryMutable()
-                .PassPackedWithoutMdiResidentN;
-        }
-      }
-    }
-    packed_to_draw = &packed_opaque_draw;
+    auto &phys = WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink();
+    phys.PassPackedWithoutMdiResidentN += packed_filter.WithoutMdiResidentCount;
+    phys.PassDualBackendSameCoordN += packed_filter.DualBackendSameCoordCount;
   }
-  else if (!packed_opaque_refs.empty())
-  {
-    // Apply the same representation check when the MDI draw path is inactive.
-    // Merely retaining a stale batch record cannot suppress packed fallback.
-    packed_opaque_draw.reserve(packed_opaque_refs.size());
-    for (const GpuPackedChunkRef &pref : packed_opaque_refs)
-    {
-      if (!packed_near(pref.chunkCoord))
-      {
-        continue;
-      }
-      if (mdi_has_drawable_batch(pref.chunkCoord))
-      {
-        continue;
-      }
-      packed_opaque_draw.push_back(pref);
-    }
-    packed_to_draw = &packed_opaque_draw;
-  }
-  // Honest dual-draw: any packed we still schedule while MDI resident owns it.
-  for (const GpuPackedChunkRef &pref : *packed_to_draw)
-  {
-    note_dual_if_packed_and_mdi(pref.chunkCoord);
-  }
+  const std::vector<GpuPackedChunkRef> *packed_to_draw = &packed_filter.DrawRefs;
   size_t packed_opaque_drawn = 0;
   double packed_ms = 0.0;
   {
@@ -3500,7 +3399,7 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
   }
   if (WorldInstance)
   {
-    auto &phys = WorldInstance->GetPhysicsTelemetryMutable();
+    auto &phys = WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink();
     phys.SceneOpaquePackedMs = packed_ms;
     phys.OpaqueGpuPackedN = static_cast<uint64_t>(packed_opaque_drawn);
     phys.OpaqueDrawN = phys.OpaqueCmdOn + phys.OpaqueGpuPackedN;
@@ -3524,7 +3423,7 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
       phys.GpuFluidScanOn = PreferGpuFluidColumnScan() ? 1.0 : 0.0;
     }
     {
-      const LightingMode mode = WorldInstance->GetLightingPipeline().GetMode();
+      const LightingMode mode = (WorldRenderReadModel->GetLightingPipeline() ? WorldRenderReadModel->GetLightingPipeline()->GetMode() : LightingMode::Flat);
       phys.BackendLightingMode =
           mode == LightingMode::Flat
               ? "flat"
@@ -3608,7 +3507,7 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
   glm::vec3 camera_position(0.0f);
   if (WorldInstance)
   {
-    if (auto camera = WorldInstance->GetCurrentUserCamera())
+    if (auto camera = WorldRenderReadModel->GetCurrentUserCamera())
     {
       camera_position = camera->GetRenderPosition();
     }
@@ -3636,7 +3535,7 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
                                          opaque_depth_guard);
   if (WorldInstance)
   {
-    if (auto camera = WorldInstance->GetCurrentUserCamera())
+    if (auto camera = WorldRenderReadModel->GetCurrentUserCamera())
     {
       camera_position = camera->GetRenderPosition();
       ApplyFogUniforms(
@@ -3651,7 +3550,7 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
   packedGreedyShader->SetFloat("uLightPreviewFade", 0.0f);
   const bool physical_light =
       WorldInstance &&
-      WorldInstance->GetLightingPipeline().GetMode() == LightingMode::Full;
+      (WorldRenderReadModel->GetLightingPipeline() ? WorldRenderReadModel->GetLightingPipeline()->GetMode() : LightingMode::Flat) == LightingMode::Full;
   packedGreedyShader->SetBool("uUseSurfaceSectionLight", physical_light);
   if (physical_light)
   {
@@ -3705,12 +3604,12 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
       trace->slot_quad_count = slot->QuadCount;
     }
     if (WorldInstance &&
-        !WorldInstance->IsChunkSliceRenderReady(chunk.chunkCoord))
+        !WorldRenderReadModel->IsChunkSliceRenderReady(chunk.chunkCoord))
     {
       NoteRendererGateCandidate(
           *WorldInstance, cache, chunk.chunkCoord,
-          WorldInstance->GetCurrentUserCamera()
-              ? WorldInstance->GetCurrentUserCamera()->GetRenderPosition()
+          WorldRenderReadModel->GetCurrentUserCamera()
+              ? WorldRenderReadModel->GetCurrentUserCamera()->GetRenderPosition()
               : glm::vec3(0.0f),
           transparent_pass ? 4u : 3u, 0u, slot->QuadCount, false);
       continue;
@@ -3719,7 +3618,7 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
     {
       trace->slice_ready = 1;
     }
-    if (WorldInstance && WorldInstance->HasRegionalWeather())
+    if (WorldInstance && WorldRenderReadModel->HasRegionalWeather())
     {
       ApplyGreedyChunkWeatherUniforms(packedGreedyShader, chunk.chunkCoord);
     }
@@ -3727,8 +3626,8 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
     {
       NoteRendererGateCandidate(
           *WorldInstance, cache, chunk.chunkCoord,
-          WorldInstance->GetCurrentUserCamera()
-              ? WorldInstance->GetCurrentUserCamera()->GetRenderPosition()
+          WorldRenderReadModel->GetCurrentUserCamera()
+              ? WorldRenderReadModel->GetCurrentUserCamera()->GetRenderPosition()
               : glm::vec3(0.0f),
           transparent_pass ? 4u : 3u, 0u, slot->QuadCount, true);
     }
@@ -3739,7 +3638,7 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
       if (!binding || !binding->IsLive())
         continue;
       const auto current =
-          WorldInstance->GetBlockWorld().CaptureRenderLightSnapshot(
+          WorldRenderReadModel->GetBlockWorld().CaptureRenderLightSnapshot(
               binding->GeometryInputs().coord);
       const auto words = PrepareRetainedSectionLightDraw(
           *SectionLightOwner, binding, current);
@@ -3756,7 +3655,7 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
     ++packed_draw_chunks;
     const glm::ivec3 origin = chunk.chunkCoord * CHUNK_SIZE;
     packedGreedyShader->SetIVec3("chunkOrigin", origin);
-    SetLightPreviewUniforms(packedGreedyShader, WorldInstance.get(),
+    SetLightPreviewUniforms(packedGreedyShader, WorldInstance ? WorldRenderReadModel.get() : nullptr,
                             chunk.chunkCoord);
     for (const GpuBlockDrawRange &range : chunk.blockRanges)
     {
@@ -3805,7 +3704,7 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
       }
       SetBlockAnimUniforms(packedGreedyShader, range.blockId, textures);
       const bool fluid_range = (fluid_trace || fluid_marker) && WorldInstance &&
-                               WorldInstance->GetBlockRegistry().GetRenderStyle(
+                               WorldRenderReadModel->GetBlockRegistry().GetRenderStyle(
                                    range.blockId) == BlockRenderStyle::Fluid;
       packedGreedyShader->SetFloat("uDebugFluidFragmentMarker",
                                    fluid_marker && fluid_range ? 1.0f : 0.0f);
@@ -3849,7 +3748,7 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
             BoundLightProbe_->Capture(packedGreedyShader->GetProgramID(),
                                       *direct_light_words, origin,
                                       *snapshot.Volume()));
-        bound_capture->frame_epoch = WorldInstance->GetStreamingFrameEpoch();
+        bound_capture->frame_epoch = WorldRenderReadModel->GetStreamingFrameEpoch();
         bound_capture->world_epoch = binding->WorldEpoch();
         bound_capture->field_incarnation = snapshot.FieldIncarnation();
         bound_capture->field_revision = snapshot.FieldRevision();
@@ -3889,7 +3788,7 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
   packedGreedyShader->Unuse();
   if (fluid_trace)
   {
-    auto &phys = WorldInstance->GetPhysicsTelemetryMutable();
+    auto &phys = WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink();
     phys.FluidDrawCallN += fluid_draw_calls;
     phys.FluidSubmittedIndexCapacityN += fluid_draw_indices;
     if (mode == GreedyShaderMode::ShellDepthPrepass)
@@ -3932,7 +3831,7 @@ void UGeometryEngine::PrepareTransparent(
   const bool fluid_trace = FluidRenderTraceEnabled(ctx.cameraPos);
   if (WorldInstance)
   {
-    auto &phys = WorldInstance->GetPhysicsTelemetryMutable();
+    auto &phys = WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink();
     phys.FluidTransparentRefN = 0;
     phys.FluidTransparentIndexN = 0;
     phys.FluidGpuBatchN = 0;
@@ -3960,7 +3859,7 @@ void UGeometryEngine::PrepareTransparent(
     }
     if (fluid_trace && style == BlockRenderStyle::Fluid && WorldInstance)
     {
-      auto &phys = WorldInstance->GetPhysicsTelemetryMutable();
+      auto &phys = WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink();
       ++phys.FluidTransparentRefN;
       phys.FluidTransparentIndexN += batch->indices.size();
     }
@@ -3979,7 +3878,7 @@ void UGeometryEngine::PrepareTransparent(
     CachedTransparentCmdOnValid = false;
     if (WorldInstance)
     {
-      auto &phys = WorldInstance->GetPhysicsTelemetryMutable();
+      auto &phys = WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink();
       phys.TransparentSortRevChanged = 0;
       phys.TransparentUploadFullN = 0;
       phys.TransparentCmdReorderN = 0;
@@ -4016,7 +3915,7 @@ void UGeometryEngine::PrepareTransparent(
   GreedyGpuRefreshTelem refresh_telem;
   if (WorldInstance)
   {
-    auto &phys = WorldInstance->GetPhysicsTelemetryMutable();
+    auto &phys = WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink();
     phys.TransparentSortRevChanged =
         sortRevision != GreedyGpuTransparent.sortRevision ? 1 : 0;
   }
@@ -4025,7 +3924,7 @@ void UGeometryEngine::PrepareTransparent(
   // Phase 5.4.4 EnterUnsyncDiet for transparent pool (see opaque Begin).
   {
     const bool enter_diet =
-        WorldInstance && WorldInstance->IsEnterLitGateActive();
+        WorldInstance && WorldRenderReadModel->IsEnterLitGateActive();
     const bool sync_only_enter = UGreedyVertexPool::SyncRequested();
     GreedyGpuTransparent.VertexPool.SetMaxUnsyncUploadsPerFrame(
         enter_diet ? (sync_only_enter ? 0 : 32) : 64);
@@ -4037,7 +3936,7 @@ void UGeometryEngine::PrepareTransparent(
   UGreedyGpuBackend::BindRefreshTelem(nullptr);
   if (WorldInstance)
   {
-    auto &phys = WorldInstance->GetPhysicsTelemetryMutable();
+    auto &phys = WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink();
     phys.TransparentUploadFullN = refresh_telem.UploadFullN;
     phys.TransparentCmdReorderN = refresh_telem.CmdReorderN;
     phys.TransparentOrderOnlyFailReason = refresh_telem.OrderOnlyFailReason;
@@ -4085,7 +3984,7 @@ void UGeometryEngine::PrepareTransparent(
     glm::ivec2 focus_xz(0);
     if (WorldInstance)
     {
-      const auto &pt = WorldInstance->GetPhysicsTelemetry();
+      const auto &pt = WorldRenderReadModel->GetPhysicsTelemetry();
       move_spd = pt.MovementSpeed;
       focus_missing = pt.FocusMissingMesh != 0;
       miss_horiz = pt.MissHoriz;
@@ -4136,7 +4035,7 @@ void UGeometryEngine::PrepareTransparent(
       CachedTransparentCmdOnValid = true;
       if (WorldInstance)
       {
-        WorldInstance->GetPhysicsTelemetryMutable().CullSubmitCpuMs +=
+        WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink().CullSubmitCpuMs +=
             mdi->LastCullSubmitCpuMs();
       }
     }
@@ -4167,7 +4066,7 @@ void UGeometryEngine::DrawPreparedTransparent(GreedyShaderMode mode,
     {
       auto &last_witness_frame_epoch=detail::CallingRenderThreadState().TransparentEpoch;
       auto &color_pass_ordinal=detail::CallingRenderThreadState().TransparentOrdinal;
-      const uint64_t frame_epoch = WorldInstance->GetStreamingFrameEpoch();
+      const uint64_t frame_epoch = WorldRenderReadModel->GetStreamingFrameEpoch();
       if (last_witness_frame_epoch != frame_epoch)
       {
         last_witness_frame_epoch = frame_epoch;
@@ -4266,23 +4165,23 @@ void UGeometryEngine::DrawSkyGradient()
     return;
   }
 
-  WorldInstance->EnsureDefaultCelestialBodies();
-  WorldInstance->RefreshSkyVisualStateForRender();
+  WorldRenderReadModel->EnsureDefaultCelestialBodies();
+  WorldRenderReadModel->RefreshSkyVisualStateForRender();
 
   float horizon_boost = 0.0f;
-  UWorld::EnvironmentState env = WorldInstance->GetEnvironmentState();
+  WorldEnvironmentState env = WorldRenderReadModel->GetEnvironmentState();
 
   glm::mat3 inv_view_rot(1.0f);
   glm::mat4 inv_projection(1.0f);
   glm::vec3 camera_pos(0.0f);
-  if (auto camera = WorldInstance->GetCurrentUserCamera())
+  if (auto camera = WorldRenderReadModel->GetCurrentUserCamera())
   {
     const glm::mat3 view_rot = glm::mat3(camera->GetViewMatrix());
     inv_view_rot = glm::transpose(view_rot);
     camera_pos = camera->GetRenderPosition();
     inv_projection = glm::inverse(camera->GetProjection());
   }
-  const WeatherSample sky_weather = WorldInstance->SampleWeatherAt(camera_pos);
+  const WeatherSample sky_weather = WorldRenderReadModel->SampleWeatherAt(camera_pos);
   env.CloudCoverage = sky_weather.CloudCoverage;
   env.Cloudiness = sky_weather.CloudCoverage;
   env.PrecipitationIntensity = sky_weather.PrecipitationIntensity;
@@ -4292,13 +4191,13 @@ void UGeometryEngine::DrawSkyGradient()
       env.Cloudiness * 0.14f + env.PrecipitationIntensity * 0.1f, 0.0f, 0.35f);
   if (Render.AltitudeAdaptiveFog)
   {
-    const float altitude = WorldInstance->GetAltitudeAboveTerrain();
+    const float altitude = WorldRenderReadModel->GetAltitudeAboveTerrain();
     const float threshold =
         static_cast<float>(std::max(1, Render.AltitudeFogThresholdBlocks));
     horizon_boost += std::clamp(altitude / (threshold * 2.0f), 0.0f, 0.25f);
   }
 
-  SkyGradientPass_.Draw(skyShader, skyColor, *WorldInstance, UnderwaterFogPass_,
+  SkyGradientPass_.Draw(skyShader, skyColor, *WorldRenderReadModel, UnderwaterFogPass_,
                         env, Render, EffectiveWeatherPreset(),
                         SampleAnimationSeconds(AnimationClock.ElapsedSeconds()), inv_view_rot,
                         camera_pos, inv_projection, horizon_boost);
@@ -4350,7 +4249,7 @@ void UGeometryEngine::RenderWeatherOverlay(int width, int height)
     return;
   }
 
-  auto camera = WorldInstance->GetCurrentUserCamera();
+  auto camera = WorldRenderReadModel->GetCurrentUserCamera();
   if (!camera)
   {
     return;
@@ -4375,7 +4274,7 @@ void UGeometryEngine::RenderWeatherOverlay(int width, int height)
   ctx.DeltaSec = static_cast<float>(camera->GetDeltaTime());
   ctx.Preset = EffectiveWeatherPreset();
 
-  WeatherPass.Render(ctx, *WorldInstance);
+  WeatherPass.Render(ctx, *WorldRenderReadModel);
   DurationWeatherStreakMks = WeatherPass.GetLastStreakMs();
   DurationWeatherParticleMks = WeatherPass.GetLastParticleMs();
 }
@@ -4466,23 +4365,23 @@ void UGeometryEngine::RenderPerformanceText(int width_size, int height_size,
   constexpr float kLineHeight = 18.0f;
   const glm::vec3 textColor(1.0f, 1.0f, 0.0f);
 
-  const PhysicsTelemetry &phys = WorldInstance->GetPhysicsTelemetry();
+  const PhysicsTelemetry &phys = WorldRenderReadModel->GetPhysicsTelemetry();
   const double sim_ms = phys.PhysicsStepMs + (view_duration / 1000.0) +
                         (DurationDrawSceneMks / 1000.0);
-  const double wall_ms = WorldInstance->GetWallFrameDelta() * 1000.0;
+  const double wall_ms = WorldRenderReadModel->GetWallFrameDelta() * 1000.0;
   const double sim_fps = sim_ms > 0.0 ? 1000.0 / sim_ms : 0.0;
   const double wall_fps = wall_ms > 0.0 ? 1000.0 / wall_ms : sim_fps;
 
-  const size_t blockCount = WorldInstance->GetCachedBlockCount();
-  const size_t drawCount = WorldInstance->GetRenderInstanceCount();
-  const auto &md = WorldInstance->GetMovementDiagnostics();
+  const size_t blockCount = WorldRenderReadModel->GetCachedBlockCount();
+  const size_t drawCount = WorldRenderReadModel->GetRenderInstanceCount();
+  const auto &md = WorldRenderReadModel->GetMovementDiagnostics();
 
   OverlaySection frame{
       "Frame:",
       {"Wall FPS: " + std::to_string(wall_fps).substr(0, 6),
        "Sim FPS: " + std::to_string(sim_fps).substr(0, 6),
        "Swap: " +
-           std::to_string(WorldInstance->GetLastSwapWaitMs()).substr(0, 6) +
+           std::to_string(WorldRenderReadModel->GetLastSwapWaitMs()).substr(0, 6) +
            " ms",
        "Blocks: " + std::to_string(blockCount) +
            " draw: " + std::to_string(drawCount)}};
@@ -4541,7 +4440,7 @@ void UGeometryEngine::RenderPerformanceText(int width_size, int height_size,
         md.feetChunkLoaded && !md.feetInUnloadList && !md.fallThroughSuspected;
     physics.Lines.push_back(
         std::string("Phys: ") +
-        cutum::ToString(WorldInstance->GetPhysicsProfile()) +
+        cutum::ToString(WorldRenderReadModel->GetPhysicsProfile()) +
         " CollReady: " + (collision_ready ? "yes" : "no"));
     physics.Lines.push_back(
         "BlockQ: " + std::to_string(md.physicsBlockQueueDepth) +
@@ -4555,7 +4454,7 @@ void UGeometryEngine::RenderPerformanceText(int width_size, int height_size,
         " fb: " + std::to_string(md.physicsCollisionBroadphaseFallbacks) +
         " wait: " +
         std::to_string(md.physicsCollisionReadyWaitMs).substr(0, 6) + "ms");
-    if (WorldInstance->GetPhysicsFeatureFlags().LiquidDebugTrace)
+    if (WorldRenderReadModel->GetPhysicsFeatureFlags().LiquidDebugTrace)
     {
       std::vector<cutum::LiquidDebugEntry> liquid_trace;
       cutum::ULiquidDebugTrace::Instance().CopyRecent(liquid_trace);
@@ -4575,14 +4474,14 @@ void UGeometryEngine::RenderPerformanceText(int width_size, int height_size,
   }
 
   OverlaySection world{"World:", {}};
-  world.Lines.push_back("Weather: " + WorldInstance->GetWeatherName());
+  world.Lines.push_back("Weather: " + WorldRenderReadModel->GetWeatherName());
   {
     // Camera block + chunk coordinates on the debug overlay: user bug
     // reports reference screen positions, so the position must be visible
     // in every captured frame (water audit follow-up request).
     const glm::vec3 camera_pos = [&]()
     {
-      if (auto camera = WorldInstance->GetCurrentUserCamera())
+      if (auto camera = WorldRenderReadModel->GetCurrentUserCamera())
       {
         return camera->GetRenderPosition();
       }
@@ -4601,7 +4500,7 @@ void UGeometryEngine::RenderPerformanceText(int width_size, int height_size,
   {
     float temperature = 0.0f;
     float moisture = 0.0f;
-    const ProceduralSettings settings = WorldInstance->GetProceduralSettings();
+    const ProceduralSettings settings = WorldRenderReadModel->GetProceduralSettings();
     ComputeBiomeClimate(md.feetBlock.x, md.feetBlock.z, settings.Seed,
                         temperature, moisture);
     const float localHeightNorm =
@@ -4828,8 +4727,8 @@ void UGeometryEngine::RenderSimpleText(int width_size, int height_size)
   const glm::vec3 helpColor(1.0f, 1.0f, 1.0f);
   const glm::vec3 headerColor(0.0f, 1.0f, 1.0f);
 
-  const std::string header = WorldInstance->GetCurrentUserName() + " [" +
-                             WorldInstance->GetWorldName() + "]";
+  const std::string header = WorldRenderReadModel->GetCurrentUserName() + " [" +
+                             WorldRenderReadModel->GetWorldName() + "]";
   textRenderer->RenderTextCentered(
       header, static_cast<float>(height_size) - 28.0f, scale, headerColor);
 
@@ -4853,18 +4752,18 @@ void UGeometryEngine::RenderSimpleText(int width_size, int height_size)
     y += 20.0f;
   }
 
-  const UWorld::EnvironmentState &env = WorldInstance->GetEnvironmentState();
+  const WorldEnvironmentState &env = WorldRenderReadModel->GetEnvironmentState();
   std::vector<std::string> weatherLines;
   weatherLines.push_back(
-      "Weather: " + UWorld::WeatherTypeToString(env.Weather) + " -> " +
-      UWorld::WeatherTypeToString(env.TargetWeather));
+      "Weather: " + WorldWeatherTypeToString(env.Weather) + " -> " +
+      WorldWeatherTypeToString(env.TargetWeather));
   weatherLines.push_back(
       "Precip: " + std::to_string(env.PrecipitationIntensity).substr(0, 4) +
       " Overlay: " +
-      (WorldInstance->GetLightingSettings().WeatherOverlayEnabled ? "on"
+      (WorldRenderReadModel->GetLightingSettings().WeatherOverlayEnabled ? "on"
                                                                   : "off") +
       " Particles: " +
-      (WorldInstance->GetLightingSettings().WeatherParticlesEnabled ? "on"
+      (WorldRenderReadModel->GetLightingSettings().WeatherParticlesEnabled ? "on"
                                                                     : "off"));
   float weatherY = static_cast<float>(height_size) - 52.0f;
   for (const std::string &line : weatherLines)
@@ -4910,7 +4809,7 @@ void UGeometryEngine::RenderHotbarLabels(int width_size, int height_size)
   glDisable(GL_DEPTH_TEST);
 
   textRenderer->SetWindowSize(width_size, height_size);
-  auto user = WorldInstance->GetCurrentUser();
+  auto user = WorldRenderReadModel->GetCurrentUser();
   if (!user)
   {
     return;
@@ -4926,7 +4825,7 @@ void UGeometryEngine::RenderHotbarLabels(int width_size, int height_size)
   const float blockY =
       previewBottom + static_cast<float>(kPreviewSize) * 0.5f - 6.0f;
   std::string activeBlock;
-  if (UCreature *controlled = WorldInstance->GetControlledCreature())
+  if (const UCreature *controlled = WorldRenderReadModel->GetControlledCreature())
   {
     activeBlock = controlled->GetInventory().GetActiveBlockTypeName();
   }
@@ -4934,7 +4833,7 @@ void UGeometryEngine::RenderHotbarLabels(int width_size, int height_size)
                            glm::vec3(1.0f, 1.0f, 1.0f));
 
   std::string prefabName;
-  if (UCreature *controlled = WorldInstance->GetControlledCreature())
+  if (const UCreature *controlled = WorldRenderReadModel->GetControlledCreature())
   {
     prefabName = controlled->GetInventory().GetActiveObjectName();
   }
@@ -5106,7 +5005,7 @@ void UGeometryEngine::RenderActiveObjectPreview(int width_size, int height_size)
   if (WorldInstance && TextureCubeStorageInstance)
   {
     std::string activeName;
-    if (UCreature *controlled = WorldInstance->GetControlledCreature())
+    if (const UCreature *controlled = WorldRenderReadModel->GetControlledCreature())
     {
       activeName = controlled->GetInventory().GetActiveBlockTypeName();
     }
@@ -5512,13 +5411,13 @@ void DrawBlockOutline(UShaderProgram *shader, GLuint vao, const glm::mat4 &mvp,
 
 void UGeometryEngine::RenderBlockCrackOverlay()
 {
-  if (!WorldInstance || !WorldInstance->HasBreakSession())
+  if (!WorldInstance || !WorldRenderReadModel->HasBreakSession())
   {
     return;
   }
   const std::optional<glm::ivec3> blockPos =
-      WorldInstance->GetBreakSessionBlockPos();
-  auto camera = WorldInstance->GetCurrentUserCamera();
+      WorldRenderReadModel->GetBreakSessionBlockPos();
+  auto camera = WorldRenderReadModel->GetCurrentUserCamera();
   if (!blockPos || !camera)
   {
     return;
@@ -5529,7 +5428,7 @@ void UGeometryEngine::RenderBlockCrackOverlay()
   BlockCrackOverlayRequest crack_request;
   crack_request.ViewProj = proj * view;
   crack_request.BlockPos = *blockPos;
-  crack_request.Progress = WorldInstance->GetBreakProgress();
+  crack_request.Progress = WorldRenderReadModel->GetBreakProgress();
   if (BlockCrackPass.Render(crack_request))
   {
     return;
@@ -5541,7 +5440,7 @@ void UGeometryEngine::RenderBlockCrackOverlay()
     return;
   }
 
-  const float progress = WorldInstance->GetBreakProgress();
+  const float progress = WorldRenderReadModel->GetBreakProgress();
   const glm::mat4 viewProj = proj * view;
   const glm::mat4 mvp =
       viewProj * glm::translate(glm::mat4(1.0f), BlockCenter(*blockPos));
@@ -5766,7 +5665,7 @@ void UGeometryEngine::RenderChargeBar(int width_size, int height_size)
   {
     return;
   }
-  const UCreature *actor = WorldInstance->GetControlledCreature();
+  const UCreature *actor = WorldRenderReadModel->GetControlledCreature();
   if (!actor)
   {
     return;
@@ -5783,7 +5682,7 @@ void UGeometryEngine::RenderChargeBar(int width_size, int height_size)
   const float scale = std::clamp(OverlayUiScale, 0.5f, 4.0f);
   float cx = std::floor(static_cast<float>(width_size) * 0.5f);
   float cy = std::floor(static_cast<float>(height_size) * 0.5f);
-  if (auto camera = WorldInstance->GetCurrentUserCamera())
+  if (auto camera = WorldRenderReadModel->GetCurrentUserCamera())
   {
     // Isometric aims with the cursor: keep the bar next to it.
     if (camera->IsIsometricProjection() && camera->HasPointerScreenPos())
@@ -5867,7 +5766,7 @@ void UGeometryEngine::RenderSelectionOutline()
     return;
   }
 
-  auto camera = WorldInstance->GetCurrentUserCamera();
+  auto camera = WorldRenderReadModel->GetCurrentUserCamera();
   if (!camera)
   {
     return;
@@ -5879,8 +5778,8 @@ void UGeometryEngine::RenderSelectionOutline()
   {
     auto &outline = audit->Outline;
     ++outline.Passes;
-    outline.WorldEpoch = WorldInstance->GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
-    outline.FrameEpoch = WorldInstance->GetStreamingFrameEpoch();
+    outline.WorldEpoch = WorldRenderReadModel->TryGetMeshService()->GetCache().GetCaptureStore().WorldEpoch();
+    outline.FrameEpoch = WorldRenderReadModel->GetStreamingFrameEpoch();
     outline.SourceVertexArray = outlineVAO;
     outline.SourceElementBuffer = outlineEBO;
     std::copy_n(kOutlineVertices, std::size(kOutlineVertices), outline.Positions.begin());
@@ -5915,7 +5814,7 @@ void UGeometryEngine::RenderSelectionOutline()
         issue->Order = order;
         issue->BreakTarget = breakTarget;
         issue->Cell = cell;
-        issue->Block = WorldInstance->GetBlockWorld().GetBlock(cell);
+        issue->Block = WorldRenderReadModel->GetBlockWorld().GetBlock(cell);
         issue->Low = center - glm::vec3(kOutlineHalf);
         issue->High = center + glm::vec3(kOutlineHalf);
         issue->SubmittedMvp = mvp;
@@ -5929,9 +5828,9 @@ void UGeometryEngine::RenderSelectionOutline()
   };
   // Only what the player can act on: the break target within reach, and the
   // green placement cell only while a placeable block is in hand.
-  const bool showBreak = WorldInstance->IsBreakTargetInReach();
-  const bool hasPlaceCell = WorldInstance->HasPlaceTarget();
-  const bool holdingBlock = WorldInstance->IsHoldingPlaceableBlock();
+  const bool showBreak = WorldRenderReadModel->IsBreakTargetInReach();
+  const bool hasPlaceCell = WorldRenderReadModel->HasPlaceTarget();
+  const bool holdingBlock = WorldRenderReadModel->IsHoldingPlaceableBlock();
   const bool showPlace = hasPlaceCell && holdingBlock;
   if (audit)
   {
@@ -5947,7 +5846,7 @@ void UGeometryEngine::RenderSelectionOutline()
   const float frameWidth = 1.5f * frameScale;
   if (showBreak)
   {
-    const auto cell = WorldInstance->GetBreakBlockPos();
+    const auto cell = WorldRenderReadModel->GetBreakBlockPos();
     // A subpixel rim can share all its samples with the dark core on
     // pixel-aligned edges. Leave at least one pixel on each side of both
     // the prism and the requested line, even at small UI scales.
@@ -5959,7 +5858,7 @@ void UGeometryEngine::RenderSelectionOutline()
   }
   if (showPlace)
   {
-    DrawOutlineHalo(viewProj, WorldInstance->GetPlaceBlockPos(), frameWidth,
+    DrawOutlineHalo(viewProj, WorldRenderReadModel->GetPlaceBlockPos(), frameWidth,
                     glm::vec4(0.45f, 0.8f, 0.45f, 0.38f));
   }
   const GLboolean blendEnabled = glIsEnabled(GL_BLEND);
@@ -5972,12 +5871,12 @@ void UGeometryEngine::RenderSelectionOutline()
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   if (showBreak)
   {
-    draw(WorldInstance->GetBreakBlockPos(), glm::vec4(0.0f, 0.0f, 0.0f, 0.6f), true);
+    draw(WorldRenderReadModel->GetBreakBlockPos(), glm::vec4(0.0f, 0.0f, 0.0f, 0.6f), true);
   }
 
   if (showPlace)
   {
-    draw(WorldInstance->GetPlaceBlockPos(), glm::vec4(0.45f, 0.8f, 0.45f, 0.6f), false);
+    draw(WorldRenderReadModel->GetPlaceBlockPos(), glm::vec4(0.45f, 0.8f, 0.45f, 0.6f), false);
   }
   glBlendFuncSeparate(lineBlend[0], lineBlend[1], lineBlend[2], lineBlend[3]);
   if (!blendEnabled)
@@ -6015,12 +5914,12 @@ void UGeometryEngine::RenderBiomeDebugOverlay()
   {
     return;
   }
-  const ProceduralSettings settings = WorldInstance->GetProceduralSettings();
+  const ProceduralSettings settings = WorldRenderReadModel->GetProceduralSettings();
   if (!settings.DebugWorldGenOverlay)
   {
     return;
   }
-  auto camera = WorldInstance->GetCurrentUserCamera();
+  auto camera = WorldRenderReadModel->GetCurrentUserCamera();
   if (!camera)
   {
     return;
@@ -6039,7 +5938,7 @@ void UGeometryEngine::RenderBiomeDebugOverlay()
       const int worldX = centerX + dx;
       const int worldZ = centerZ + dz;
       const std::optional<int> surfaceY =
-          WorldInstance->FindHighestSolidY(worldX, worldZ);
+          WorldRenderReadModel->FindHighestSolidY(worldX, worldZ);
       if (!surfaceY)
       {
         continue;
@@ -6075,7 +5974,9 @@ void GetLightPreviewDebounceCounters(long long &raw_toggles,
 
 MemberCallbackStorageSnapshot UGeometryEngine::InspectStoredLightCallbacks(UWorld &world,const AllocatorSourcePhase &phase,bool known)const noexcept {
   MemberCallbackStorageSnapshot out;auto &self=*const_cast<UGeometryEngine*>(this);known=known && WorldInstance.get()==&world;
-  const auto &cache=world.GetMeshService().GetCache();const auto &fn=cache.PrepareRenderLight;
+  const auto *mesh_service = WorldRenderReadModel ? WorldRenderReadModel->TryGetMeshService() : nullptr;
+  if (!mesh_service) return out;
+  const auto &cache = mesh_service->GetCache(); const auto &fn = cache.PrepareRenderLight;
   CallbackStorageSnapshot prepare;prepare.cell=reinterpret_cast<uintptr_t>(&fn);prepare.capture_inline=sizeof(RenderPrepareLightCallback);prepare.present=bool(fn);prepare.supported=known;
   if(fn){const auto *target=fn.target<RenderPrepareLightCallback>();
     if(!target || !SectionLightOwner || target->owner.owner_before(SectionLightOwner) || SectionLightOwner.owner_before(target->owner))prepare.supported=false;

@@ -8,7 +8,7 @@
 namespace cutum
 {
 
-class UWorld;
+class IUWorldRenderReadModel;
 
 struct WeatherParticleGpuInstance
 {
@@ -23,7 +23,7 @@ public:
   static constexpr int kMaxParticles = 3500;
 
   void Reset();
-  void Update(const UWorld &world, const glm::vec3 &camera_pos,
+  void Update(const IUWorldRenderReadModel &world, const glm::vec3 &camera_pos,
               const WeatherSample &weather, float dt_seconds, int budget);
   const std::vector<WeatherParticleGpuInstance> &GetInstances() const
   {

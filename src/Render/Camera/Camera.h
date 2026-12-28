@@ -66,7 +66,7 @@ public:
            Perspective != CameraPerspective::FirstPerson &&
            glm::distance(RenderPosition, Position) < .65f;
   }
-  void ResolveRenderCamera(const UWorld &world, float dt);
+  void ResolveRenderCamera(const UWorld &world, float dt) override;
   float GetCameraCollisionRadius() const;
   void SetPosition(
       const glm::vec3 &value,

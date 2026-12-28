@@ -9,7 +9,8 @@
 #include "Render/Engine/HorizonFogColor.h"
 #include "Gpu/GlIncludes.h"
 #include "Render/Weather/WeatherExposure.h"
-#include "World/Core/World.h"
+#include "World/Core/BlockWorld.h"
+#include "World/Interfaces/IUWorldRenderReadModel.h"
 #include "World/Environment/WeatherField.h"
 #include "World/Fluids/FluidSurfaceColumnSlice.h"
 #include "World/Lighting/LightUtil.h"
@@ -23,11 +24,13 @@
 namespace cutum
 {
 
-void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
+void UUnderwaterFogPass::Update(IUWorldRenderReadModel &world,
+                                const RenderSettings &render,
                                 UFluidSurfaceMap &surface_map,
                                 const glm::vec3 &base_sky_color,
                                 const glm::mat3 &inv_view_rot,
-                                const WeatherSample *weather, bool physicalMedium)
+                                const WeatherSample *weather,
+                                bool physicalMedium)
 {
   auto camera = world.GetCurrentUserCamera();
   if (!camera)
@@ -47,9 +50,14 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
     eye_fluid = column.fluidId;
   }
 
-  UBlockRegistry &registry = world.GetBlockRegistry();
-  UWorldMeshService &mesh_service = world.GetMeshService();
-  const UWorld::EnvironmentState &env = world.GetEnvironmentState();
+  UBlockRegistry &registry = world.GetBlockRegistryMutable();
+  UWorldMeshService *mesh_service_ptr = world.TryGetMeshService();
+  if (!mesh_service_ptr)
+  {
+    return;
+  }
+  UWorldMeshService &mesh_service = *mesh_service_ptr;
+  const WorldEnvironmentState &env = world.GetEnvironmentState();
   const int eye_block_y = WorldCoordToBlockIndex(eye.y);
   const glm::ivec3 camera_block_xz(WorldCoordToBlockIndex(eye.x), eye_block_y,
                                    WorldCoordToBlockIndex(eye.z));
@@ -72,14 +80,15 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
             world.GetPhysicsTelemetry().VisibleBlackFocusN) ||
         enter_throttle;
     map_ready = surface_map.Update(
-        world.GetBlockWorld(), registry, mesh_service.GetCache(),
+        world.GetBlockWorldMutable(), registry, mesh_service.GetCache(),
         camera_block_xz, eye_block_y, mesh_service.GetMeshRevision(),
         world.GetLastMovementFrameMs(), cruise_throttle, enter_throttle,
         world.GetStreamingFrameEpoch());
   }
 
-  surface_map.PrepareMedium(world.GetBlockWorld(), registry, mesh_service.GetCache(),
-                            camera_block_xz, physicalMedium);
+  surface_map.PrepareMedium(world.GetBlockWorld(), registry,
+                            mesh_service.GetCache(), camera_block_xz,
+                            physicalMedium);
 
   const bool partial_submerge =
       column.valid && cutum::IsPartialSubmerge(eye.y, column.surfaceY);
@@ -417,7 +426,7 @@ void UUnderwaterFogPass::Update(UWorld &world, const RenderSettings &render,
   WasUnderwaterFog = camera_submerged;
 }
 
-void UUnderwaterFogPass::UpdateCaveFog(const UWorld &world,
+void UUnderwaterFogPass::UpdateCaveFog(const IUWorldRenderReadModel &world,
                                        const glm::vec3 &eye)
 {
   std::optional<float> goal;
@@ -472,7 +481,7 @@ void UUnderwaterFogPass::UpdateCaveFog(const UWorld &world,
 void UUnderwaterFogPass::ApplyUniforms(
     const std::shared_ptr<UShaderProgram> &shader, const glm::vec3 &camera_pos,
     const UFluidSurfaceMap &surface_map, bool apply_underwater_fog,
-    const UWorld *mediumWorld) const
+    const IUWorldRenderReadModel *mediumWorld) const
 {
   shader->SetVec3("uCameraPos", camera_pos);
   shader->SetVec3("uFogColor", SmoothedFogColor);

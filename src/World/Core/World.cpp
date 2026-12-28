@@ -600,20 +600,7 @@ const UChunkRenderDemandStore &UWorld::GetRenderDemandStore() const
 
 std::string UWorld::WeatherTypeToString(WeatherType value)
 {
-  switch (value)
-  {
-  case WeatherType::Cloudy:
-    return "cloudy";
-  case WeatherType::Rain:
-    return "rain";
-  case WeatherType::Storm:
-    return "storm";
-  case WeatherType::Snow:
-    return "snow";
-  case WeatherType::Clear:
-  default:
-    return "clear";
-  }
+  return WorldWeatherTypeToString(value);
 }
 
 bool UWorld::WeatherTypeFromString(const std::string &value, WeatherType &out)
@@ -1526,9 +1513,10 @@ UWorld::MakeWeatherCoverageFieldRequest() const
   return request;
 }
 
-void UWorld::ComputeWeatherCoverageField(
-    const WeatherCoverageFieldRequest &request, const glm::vec2 &center,
-    float world_size, int resolution, std::vector<uint8_t> &out_pixels)
+void ComputeWeatherCoverageField(const WeatherCoverageFieldRequest &request,
+                                 const glm::vec2 &center, float world_size,
+                                 int resolution,
+                                 std::vector<uint8_t> &out_pixels)
 {
   if (resolution <= 0 || !std::isfinite(world_size) || world_size <= 0.0f)
   {
@@ -1558,6 +1546,14 @@ void UWorld::ComputeWeatherCoverageField(
               std::clamp(std::lround(coverage * 255.0f), 0l, 255l));
     }
   }
+}
+
+void UWorld::ComputeWeatherCoverageField(
+    const WeatherCoverageFieldRequest &request, const glm::vec2 &center,
+    float world_size, int resolution, std::vector<uint8_t> &out_pixels)
+{
+  cutum::ComputeWeatherCoverageField(request, center, world_size, resolution,
+                                     out_pixels);
 }
 
 void UWorld::BuildWeatherCoverageField(const glm::vec2 &center,

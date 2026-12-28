@@ -10,7 +10,8 @@
 #include "Gpu/GlIncludes.h"
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Render/Mesh/GreedyMeshVertex.h"
-#include "World/Core/World.h"
+#include "World/Core/BlockWorld.h"
+#include "World/Interfaces/IUWorldRenderReadModel.h"
 #include "World/Mesh/WorldMeshService.h"
 #include <glm/gtc/type_ptr.hpp>
 #include <nlohmann/json.hpp>
@@ -60,7 +61,7 @@ inline Json Mat(const glm::mat4 &m)
   return out;
 }
 inline float Float(uint32_t x) { float out; std::memcpy(&out, &x, sizeof(out)); return out; }
-inline Json Sections(const UWorld &world)
+inline Json Sections(const IUWorldRenderReadModel &world)
 {
   Json out = Json::array();
   for (const auto coord : {glm::ivec3(1,-3,3), glm::ivec3(1,-2,3)})
@@ -72,7 +73,7 @@ inline Json Sections(const UWorld &world)
   }
   return out;
 }
-inline Json Medium(const UWorld &world)
+inline Json Medium(const IUWorldRenderReadModel &world)
 {
   Json out = Json::array();
   // Original authored bounded volume: x18..22, y-48..-17, z51..52.
@@ -347,12 +348,14 @@ struct Probe
     return {glm::min(first,last), glm::max(first,last)};
   }
 
-  static bool MediumReady(const UFluidSurfaceMap &m, const UWorld &w, glm::vec3 eye)
+  static bool MediumReady(const UFluidSurfaceMap &m,
+                          const IUWorldRenderReadModel &w, glm::vec3 eye)
   {
     const auto bounds = MediumBounds(eye);
-    return m.MediumQualified && !m.Medium.HasPendingClears() &&
+    auto *mesh = w.TryGetMeshService();
+    return m.MediumQualified && !m.Medium.HasPendingClears() && mesh &&
       m.Medium.QualificationStillCurrent(w.GetBlockWorld(),w.GetBlockRegistry(),
-          w.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()) &&
+          mesh->GetCache().GetCaptureStore().WorldEpoch()) &&
       m.Medium.ReadySectionBox(bounds.first,bounds.second);
   }
 
@@ -384,7 +387,7 @@ struct Probe
   }
 
   static Json Producer(const UFluidSurfaceMap &m,const UChunkMeshCache &c,
-                       const UWorld &world,int hintY)
+                       const IUWorldRenderReadModel &world,int hintY)
   {
     const auto ready=Readiness(m,c);
     const auto ground=Ground();
@@ -525,11 +528,11 @@ inline thread_local Frame *Active{};
 inline bool &Done() { static thread_local bool done=false; return done; }
 struct Frame
 {
-  UWorld &World; const UFluidSurfaceMap &Map; Json Data; bool Attempted{}; const char *Refusal{};
+  const IUWorldRenderReadModel &World; const UFluidSurfaceMap &Map; Json Data; bool Attempted{}; const char *Refusal{};
   int ScanHintY;
-  Frame(UWorld &w,const UFluidSurfaceMap &m,const char *backend,const UCamera &camera,uint64_t probe)
+  Frame(const IUWorldRenderReadModel &w,const UFluidSurfaceMap &m,const char *backend,const UCamera &camera,uint64_t probe)
       :World(w),Map(m),Data{{"schema","west-wet-production-packet.v1"},{"status","OBSERVATION_ONLY_NOT_ACCEPTANCE"},
-       {"pid",ProcessId()},{"world",w.GetWorldName()},{"world_epoch",w.GetMeshService().GetCache().GetCaptureStore().WorldEpoch()},
+       {"pid",ProcessId()},{"world",w.GetWorldName()},{"world_epoch",w.TryGetMeshService()?w.TryGetMeshService()->GetCache().GetCaptureStore().WorldEpoch():0},
        {"frame_epoch",w.GetStreamingFrameEpoch()},{"probe_id",probe},{"fluid_provider",backend},
        {"raw_camera",Vec(camera.GetRenderPosition())},{"cpu_view",Mat(camera.GetViewMatrix())},{"cpu_projection",Mat(camera.GetProjection())},{"pixel",{640,360}},
        {"fixed_target_cell",{18,-44,52}},{"dry_overlap_consumer_available",false},
@@ -554,7 +557,7 @@ struct Frame
         {"diagnostic_compilation","unchanged_greedy_expressions_plus_macro_only_SSBO_GLSL430"}};
   }
 };
-inline std::unique_ptr<Frame> Begin(UWorld &w,const UFluidSurfaceMap *m,const char *backend,
+inline std::unique_ptr<Frame> Begin(const IUWorldRenderReadModel &w,const UFluidSurfaceMap *m,const char *backend,
                                   const UCamera &camera,uint64_t probe,bool flat) noexcept
 {
   auto *progress=west_wet_progress::Active;
@@ -589,7 +592,9 @@ inline std::unique_ptr<Frame> Begin(UWorld &w,const UFluidSurfaceMap *m,const ch
     }
     if (vp[0]||vp[1]||vp[2]!=1280||vp[3]!=720||glm::length(eye-glm::vec3(22.f,-41.88f,51.f))>.025f)
       return reject("viewport_or_eye");
-    const auto ready=Probe::Readiness(*m,w.GetMeshService().GetCache());
+    auto *mesh = w.TryGetMeshService();
+    if (!mesh) return reject("mesh_service_missing");
+    const auto ready=Probe::Readiness(*m,mesh->GetCache());
     if (progress)
     {
       progress->LocalStateObserved=true;
@@ -632,8 +637,9 @@ struct Scope
     {
       auto &d=Current->Data;
       d["after_transparency"]=Pixel(); d["sections_after"]=Sections(Current->World);
-      d["producer_after"]=Probe::Producer(Current->Map,Current->World.GetMeshService().GetCache(),
-          Current->World,Current->ScanHintY);
+      if (auto *mesh = Current->World.TryGetMeshService())
+        d["producer_after"]=Probe::Producer(Current->Map,mesh->GetCache(),
+            Current->World,Current->ScanHintY);
       d["section_stamps_unchanged"]=d["sections_before"]==d["sections_after"];
       d["producer_unchanged"]=d["producer_before"]==d["producer_after"];
       if (d.contains("medium_sources_before"))
@@ -695,8 +701,9 @@ struct Draw
     {
       auto &d=F->Data;
       d["sections_before"]=Sections(F->World);
-      d["producer_before"]=Probe::Producer(F->Map,F->World.GetMeshService().GetCache(),
-          F->World,F->ScanHintY);
+      if (auto *mesh = F->World.TryGetMeshService())
+        d["producer_before"]=Probe::Producer(F->Map,mesh->GetCache(),
+            F->World,F->ScanHintY);
       d["medium"]={{"origin",{18,-48,51}},{"extent",{5,32,2}},{"cells",Medium(F->World)},
           {"revision_kind","section_content_revision_includes_fluid_mutation"},{"gpu_volume_created",false}};
       d["draw"]={{"block",block},{"chunk",Vec(coord)},{"program",program},{"vbo",vbo},{"ebo",ebo},

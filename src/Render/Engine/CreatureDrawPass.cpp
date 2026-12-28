@@ -13,7 +13,6 @@
 #include "Creatures/Locomotion/CreatureLocomotionFacts.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Creatures/Stats/CreatureVitals.h"
-#include "Creatures/Visual/CarryPresentation.h"
 #include "Creatures/Visual/CreatureBonePaletteGpu.h"
 #include "Creatures/Visual/CreatureDrawContext.h"
 #include "Creatures/Visual/CreatureMeshGpuCache.h"
@@ -32,6 +31,7 @@
 #include "Items/LegacyPhysicalCargoDrawAudit.h"
 #include "Items/NaturalWornBodyFieldAudit.h"
 #include "Pose/CreaturePoseParams.h"
+#include "Pose/CreaturePosePresenterRegistry.h"
 #include "Pose/IUCreaturePosePresenter.h"
 #include "Render/Camera/Camera.h"
 #include "Render/Camera/CameraPerspective.h"
@@ -44,9 +44,8 @@
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
-#include "World/Core/World.h"
 #include "World/Diagnostics/JobStageTrace.h"
-#include "World/Items/WorldItemSystem.h"
+#include "World/Interfaces/IUWorldRenderReadModel.h"
 #include "World/Lighting/IULightingPipeline.h"
 #include "World/Lighting/LightUtil.h"
 #include "World/Mesh/WorldMeshService.h"
@@ -510,7 +509,7 @@ void UCreatureDrawPass::DrawBoneSkeletonMesh(
 }
 
 void UCreatureDrawPass::DrawItemSurface(const ItemDrawRequest &request,
-                                        UWorld &world)
+                                        IUWorldRenderReadModel &world)
 {
   if (!ItemRenderer || !request.Asset)
     return;
@@ -525,8 +524,8 @@ void UCreatureDrawPass::DrawItemSurface(const ItemDrawRequest &request,
   bool rounded_cell_solid = false;
   if (request.LightSamplePosition && ItemLocalLight)
   {
-    const auto own_light = UWorldItemSystem::RequestDrawLight(
-        world, *request.LightSamplePosition);
+    const auto own_light = world.RequestItemDrawLight(
+        *request.LightSamplePosition);
     sample_cell = own_light.Cell;
     rounded_cell_solid = own_light.RoundedCellSolid;
     own_sample = own_light.Sample;
@@ -601,7 +600,10 @@ void UCreatureDrawPass::DrawItemSurface(const ItemDrawRequest &request,
     if (frame.Admissions == 1 && frame.MatchingRequests == 1)
     {
       fieldFrame = &frame;
-      frame.WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+      frame.WorldEpoch =
+          world.TryGetMeshService()
+              ? world.TryGetMeshService()->GetCache().GetCaptureStore().WorldEpoch()
+              : 0;
       frame.StreamingFrameEpoch = world.GetStreamingFrameEpoch();
       frame.SamplePosition = *request.LightSamplePosition;
       frame.SampleCell = sample_cell;
@@ -669,10 +671,12 @@ void UCreatureDrawPass::DrawItemSurface(const ItemDrawRequest &request,
     CubatariumLogInfo(
         "WorldItemLightDraw",
         "world_epoch=" +
-            std::to_string(world.GetMeshService()
-                               .GetCache()
-                               .GetCaptureStore()
-                               .WorldEpoch()) +
+            std::to_string(world.TryGetMeshService()
+                               ? world.TryGetMeshService()
+                                     ->GetCache()
+                                     .GetCaptureStore()
+                                     .WorldEpoch()
+                               : 0) +
             " frame_epoch=" + std::to_string(world.GetStreamingFrameEpoch()) +
             " item=" + request.Path.parent_path().filename().string() +
             " instance=" + std::to_string(request.LightSampleInstance) +
@@ -804,8 +808,8 @@ static void RecordCreatureLightBench(bool lightBench, int lightSamples,
 }
 
 void UCreatureDrawPass::FinishCreatureFrame(
-    UWorld &world, bool lightBench, int lightSamples, double lightSampleMs,
-    bool localLight)
+    IUWorldRenderReadModel &world, bool lightBench, int lightSamples,
+    double lightSampleMs, bool localLight)
 {
   // Other users of the creature programs (GUI previews) draw unlit.
   LightingActive = false;
@@ -817,7 +821,8 @@ void UCreatureDrawPass::FinishCreatureFrame(
   TimingProbe.EndFrame(Stats);
 }
 
-void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
+void UCreatureDrawPass::Render(IUWorldRenderReadModel &world,
+                               UGeometryEngine &engine,
                                const RenderSettings &render)
 {
   PendingLabels.clear();
@@ -894,12 +899,16 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
       .1f,
       creatureFog.Density *
           std::max(.05f, world.GetEnvironmentState().WeatherFogMultiplier));
+  const uint64_t worldEpoch =
+      world.TryGetMeshService()
+          ? world.TryGetMeshService()->GetCache().GetCaptureStore().WorldEpoch()
+          : 0;
   if (const auto *scope = UItemSurfaceDrawAuditScope::Current;
       scope && scope->LegacyLoose)
   {
     auto &audit = *scope->LegacyLoose;
     const auto &env = world.GetEnvironmentState();
-    audit.WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    audit.WorldEpoch = worldEpoch;
     audit.FrameEpoch = world.GetStreamingFrameEpoch();
     audit.DistanceFog = render.DistanceFog;
     audit.FogColor = render.DistanceFog ? ItemFrameProfile.FogColor
@@ -913,7 +922,7 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
   if (auto *audit = UHeldLegacyCarrierDrawAuditScope::Current)
   {
     const auto &env = world.GetEnvironmentState();
-    audit->WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    audit->WorldEpoch = worldEpoch;
     audit->FrameEpoch = world.GetStreamingFrameEpoch();
     audit->DistanceFog = render.DistanceFog;
     audit->FogColor = ItemFrameProfile.FogColor;
@@ -925,7 +934,7 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
   }
   if (auto *audit = USkinnedCreatureFieldAuditScope::Current)
   {
-    audit->WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    audit->WorldEpoch = worldEpoch;
     audit->FrameEpoch = world.GetStreamingFrameEpoch();
     audit->CreatureGeneration = world.GetCreatureGeneration();
     audit->LocalLight = localLight;
@@ -941,7 +950,7 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
   }
   if (auto *audit = URigidCreatureFieldAuditScope::Current)
   {
-    audit->WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    audit->WorldEpoch = worldEpoch;
     audit->FrameEpoch = world.GetStreamingFrameEpoch();
     audit->CreatureGeneration = world.GetCreatureGeneration();
     audit->LocalLight = localLight;
@@ -958,7 +967,7 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
   if (auto *audit = UNaturalWornBodyFieldAuditScope::Current)
   {
     const auto &env = world.GetEnvironmentState();
-    audit->WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    audit->WorldEpoch = worldEpoch;
     audit->FrameEpoch = world.GetStreamingFrameEpoch();
     audit->Carrier.DistanceFog = render.DistanceFog;
     audit->Carrier.FogColor = ItemFrameProfile.FogColor;
@@ -971,7 +980,7 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
   if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current)
   {
     const auto &env = world.GetEnvironmentState();
-    audit->WorldEpoch = world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch();
+    audit->WorldEpoch = worldEpoch;
     audit->FrameEpoch = world.GetStreamingFrameEpoch();
     audit->CreatureGeneration = world.GetCreatureGeneration();
     audit->DistanceFog = render.DistanceFog;
@@ -1277,7 +1286,8 @@ void UCreatureDrawPass::Render(UWorld &world, UGeometryEngine &engine,
   FinishCreatureFrame(world, lightBench, lightSamples, lightSampleMs, localLight);
 }
 
-void UCreatureDrawPass::FlushDrawQueue(UWorld &world, UGeometryEngine &engine,
+void UCreatureDrawPass::FlushDrawQueue(IUWorldRenderReadModel &world,
+                                       UGeometryEngine &engine,
                                        const glm::mat4 &viewProj)
 {
   if (auto *audit = USkinnedCreatureFieldAuditScope::Current;
@@ -1290,7 +1300,8 @@ void UCreatureDrawPass::FlushDrawQueue(UWorld &world, UGeometryEngine &engine,
   }
   struct LitSink final : ICreatureDrawSink
   {
-    LitSink(UCreatureDrawPass &pass, UGeometryEngine &engine, UWorld &world)
+    LitSink(UCreatureDrawPass &pass, UGeometryEngine &engine,
+            IUWorldRenderReadModel &world)
         : Pass(pass), Engine(engine), World(world)
     {
     }
@@ -1334,13 +1345,13 @@ void UCreatureDrawPass::FlushDrawQueue(UWorld &world, UGeometryEngine &engine,
     }
     UCreatureDrawPass &Pass;
     UGeometryEngine &Engine;
-    UWorld &World;
+    IUWorldRenderReadModel &World;
   } sink(*this, engine, world);
   TimingProbe.BeginGpuDraw();
-  UWorldItemSystem::Instance().Draw(
-      world, engine.GetCreatureDrawQueue(), viewProj,
-      engine.GetRenderSettings().FrustumCulling,
-      ItemFrameProfile.CameraPosition, ItemDrawDistance, ItemLocalLight);
+  world.DrawWorldItems(engine.GetCreatureDrawQueue(), viewProj,
+                       engine.GetRenderSettings().FrustumCulling,
+                       ItemFrameProfile.CameraPosition, ItemDrawDistance,
+                       ItemLocalLight);
   if (auto *audit = UHeldLegacyCarrierDrawAuditScope::Current; audit && audit->Occlusion)
     CheckCarrierBodyKeys(*audit->Occlusion, Queue.InspectRequests());
   if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current)
@@ -1363,11 +1374,11 @@ void UCreatureDrawPass::FlushDrawQueue(UWorld &world, UGeometryEngine &engine,
   TimingProbe.EndGpuDraw();
 }
 
-void UCreatureDrawPass::ApplyCreatureLightUniforms(const UWorld &world,
-                                                   bool enabled)
+void UCreatureDrawPass::ApplyCreatureLightUniforms(
+    const IUWorldRenderReadModel &world, bool enabled)
 {
-  const UWorld::EnvironmentState &env = world.GetEnvironmentState();
-  const UWorld::LightingSettings &lighting = world.GetLightingSettings();
+  const WorldEnvironmentState &env = world.GetEnvironmentState();
+  const WorldLightingSettings &lighting = world.GetLightingSettings();
   const float skyScale = SkyLightScaleFromWeather(env.WeatherSkyAttenuation,
                                                   env.PrecipitationIntensity);
   for (const std::shared_ptr<UShaderProgram> &shader :
@@ -1407,7 +1418,7 @@ void UCreatureDrawPass::ApplyCreatureFogUniforms(const RenderSettings &render,
   }
 }
 
-glm::vec2 UCreatureDrawPass::SampleCreatureLight(UWorld &world,
+glm::vec2 UCreatureDrawPass::SampleCreatureLight(IUWorldRenderReadModel &world,
                                                  const UCreature &creature,
                                                  float dt, bool localLight)
 {
@@ -1493,6 +1504,9 @@ glm::vec2 UCreatureDrawPass::SampleCreatureLight(UWorld &world,
   // Pending samples retain the previous presentation target without seeding
   // physical readiness. Before the first sample the fallback is ambient-only.
   const glm::vec2 light = UCreatureLightCache::Ease(state, dt);
+  const bool physicalLight =
+      world.GetLightingPipeline() &&
+      world.GetLightingPipeline()->GetMode() != LightingMode::Flat;
   if (heldAudit)
   {
     ++heldAudit->SampleRequests;
@@ -1501,7 +1515,7 @@ glm::vec2 UCreatureDrawPass::SampleCreatureLight(UWorld &world,
     heldAudit->BodyCenter = center;
     heldAudit->Cell = cell;
     heldAudit->Sample = sample;
-    heldAudit->Physical = world.GetLightingPipeline().GetMode() != LightingMode::Flat;
+    heldAudit->Physical = physicalLight;
     heldAudit->Target = state.Target;
     heldAudit->Eased = light;
   }
@@ -1514,7 +1528,7 @@ glm::vec2 UCreatureDrawPass::SampleCreatureLight(UWorld &world,
     carrier.BodyCenter = center;
     carrier.Cell = cell;
     carrier.Sample = sample;
-    carrier.Physical = world.GetLightingPipeline().GetMode() != LightingMode::Flat;
+    carrier.Physical = physicalLight;
     carrier.Target = state.Target;
     carrier.Eased = light;
   }
@@ -1527,7 +1541,7 @@ glm::vec2 UCreatureDrawPass::SampleCreatureLight(UWorld &world,
     witness.BodyCenter = center;
     witness.Cell = cell;
     witness.Sample = sample;
-    witness.Physical = world.GetLightingPipeline().GetMode() != LightingMode::Flat;
+    witness.Physical = physicalLight;
     witness.Target = state.Target;
     witness.Eased = light;
   }
@@ -1540,7 +1554,7 @@ glm::vec2 UCreatureDrawPass::SampleCreatureLight(UWorld &world,
     witness.BodyCenter = center;
     witness.Cell = cell;
     witness.Sample = sample;
-    witness.Physical = world.GetLightingPipeline().GetMode() != LightingMode::Flat;
+    witness.Physical = physicalLight;
     witness.Target = state.Target;
     witness.Eased = light;
   }
@@ -1590,7 +1604,8 @@ void UCreatureDrawPass::DrawCreatureLabels(const glm::mat4 &viewProj,
   }
 }
 
-void UCreatureDrawPass::SubmitCreatureVisual(UWorld &world, UCreature &creature,
+void UCreatureDrawPass::SubmitCreatureVisual(IUWorldRenderReadModel &world,
+                                             UCreature &creature,
                                              const CreatureDefinition &def,
                                              float dt,
                                              const CreatureDrawContext &ctx,
@@ -1614,17 +1629,19 @@ void UCreatureDrawPass::SubmitCreatureVisual(UWorld &world, UCreature &creature,
     auto *audit = URigidCreatureFieldAuditScope::Current;
     if (audit && audit->Actor == creature.GetId())
       audit->Pose.PoseArchetype = poseArchetype;
-    if (IUCreaturePosePresenter *presenter =
-            world.GetPosePresenterRegistry().Get(poseArchetype))
+    if (const auto *poseRegistry = world.GetPosePresenterRegistry())
     {
-      pose = presenter->Compute(facts, def, dt);
-      if (audit && audit->Actor == creature.GetId())
-        audit->Pose.PresenterRan = true;
+      if (IUCreaturePosePresenter *presenter = poseRegistry->Get(poseArchetype))
+      {
+        pose = presenter->Compute(facts, def, dt);
+        if (audit && audit->Actor == creature.GetId())
+          audit->Pose.PresenterRan = true;
+      }
     }
   }
   if (creature.CarryHandCount > 0 &&
-      ResolveCarryContacts(world, creature, pose.CarryContacts[0],
-                           pose.CarryContacts[1]))
+      world.ResolveCarryContacts(creature, pose.CarryContacts[0],
+                                 pose.CarryContacts[1]))
     pose.CarryHands = creature.CarryHandCount;
   const bool timePose = TimingProbe.Enabled();
   const auto poseBegin = timePose ? std::chrono::steady_clock::now()
@@ -1683,11 +1700,9 @@ void UCreatureDrawPass::DrawCreatureHealthBar(const UCreature &creature,
   }
 }
 
-void UCreatureDrawPass::DrawCreatureDebugBounds(const UCreature &creature,
-                                                const UWorld &world,
-                                                const glm::mat4 &viewProj,
-                                                UGeometryEngine &engine,
-                                                bool enabled)
+void UCreatureDrawPass::DrawCreatureDebugBounds(
+    const UCreature &creature, const IUWorldRenderReadModel &world,
+    const glm::mat4 &viewProj, UGeometryEngine &engine, bool enabled)
 {
   if (!enabled)
   {

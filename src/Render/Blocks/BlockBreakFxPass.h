@@ -12,9 +12,9 @@ typedef unsigned int GLuint;
 namespace cutum
 {
 
+class IUWorldRenderReadModel;
 class UShaderManager;
 class UShaderProgram;
-class UWorld;
 
 /// Hit chips + break burst debris. Dig progress from DigSessionState (poll)
 /// and DigProgress / Dig Applied Influence events (bus sink).
@@ -26,7 +26,7 @@ public:
   void InspectGpuBuffers(class TerrainGpuBufferCensus &out) const;
 
   /// Spawns hit/burst debris from break-session transitions, then draws.
-  void UpdateAndRender(UWorld &world, float dt_seconds,
+  void UpdateAndRender(const IUWorldRenderReadModel &world, float dt_seconds,
                        const glm::mat4 &view_proj, const glm::vec3 &camera_right,
                        const glm::vec3 &camera_up);
 
@@ -36,7 +36,7 @@ private:
   friend struct EffectsGpuStorageProbe;
   bool EnsureGpu();
   void DestroyBuffers();
-  void SyncFromWorld(UWorld &world);
+  void SyncFromWorld(const IUWorldRenderReadModel &world);
   void ApplyDigProgress(glm::ivec3 block_pos, float progress);
   void NotifyDigEnded(bool completed);
   void DrawInstances(const glm::mat4 &view_proj, const glm::vec3 &camera_right,

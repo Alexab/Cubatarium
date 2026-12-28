@@ -1,4 +1,4 @@
-#include "World/Diagnostics/MeshAuditDiagnostics.h"
+#include "Diagnostics/MeshAuditDiagnostics.h"
 
 #include "Core/Platform/GameDataRoot.h"
 #include "Blocks/BlockRegistry.h"

@@ -26,6 +26,7 @@
 #include "Core/Platform/Log.h"
 #include "Audio/AudioApi.h"
 #include "Render/Weather/WeatherExposure.h"
+#include "World/Adapters/WorldRenderReadAdapter.h"
 #include "WorldGen/Sampling/BiomeSampler.h"
 #include "WorldGen/Sampling/BiomeRegistry.h"
 #include "Blocks/BlockDefinitionStorage.h"
@@ -2728,7 +2729,8 @@ void UApplication::Update(double dt)
       ambience.Wind = weather.WindStrength;
       ambience.Rain = weather.PrecipitationIntensity;
       ambience.Snow = weather.SnowFraction;
-      ambience.SkyExposure = SampleSkyExposure01(*World, probe);
+      ambience.SkyExposure =
+          SampleSkyExposure01(UWorldRenderReadAdapter(*World), probe);
       ambience.Submerged = World->IsCameraInsideFluid(probe);
       // Automatic weather is local: heavy rain here is a storm here, whatever
       // the forecast says. A chosen weather names itself.

@@ -1,7 +1,7 @@
 #include "Render/Weather/WeatherParticleSystem.h"
 
 #include "Render/Weather/WeatherExposure.h"
-#include "World/Core/World.h"
+#include "World/Interfaces/IUWorldRenderReadModel.h"
 
 #include <algorithm>
 #include <cmath>
@@ -57,7 +57,7 @@ void UWeatherParticleSystem::SpawnParticle(const glm::vec3 &camera_pos,
   }
 }
 
-void UWeatherParticleSystem::Update(const UWorld &world,
+void UWeatherParticleSystem::Update(const IUWorldRenderReadModel &world,
                                     const glm::vec3 &camera_pos,
                                     const WeatherSample &weather,
                                     float dt_seconds, int budget)

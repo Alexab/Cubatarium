@@ -13,14 +13,14 @@
 namespace cutum
 {
 
+class IUWorldRenderReadModel;
 class UCamera;
-class UWorld;
 struct WeatherSample;
 
 class UUnderwaterFogPass
 {
 public:
-  void Update(UWorld &world, const RenderSettings &render,
+  void Update(IUWorldRenderReadModel &world, const RenderSettings &render,
               UFluidSurfaceMap &surface_map, const glm::vec3 &base_sky_color,
               const glm::mat3 &inv_view_rot = glm::mat3(1.0f),
               const WeatherSample *weather = nullptr,
@@ -29,7 +29,7 @@ public:
                      const glm::vec3 &camera_pos,
                      const UFluidSurfaceMap &surface_map,
                      bool apply_underwater_fog = true,
-                     const UWorld *mediumWorld = nullptr) const;
+                     const IUWorldRenderReadModel *mediumWorld = nullptr) const;
   void ResetSkyTint(const glm::vec3 &base_sky_color);
   void ResetAtmosphericColors(const glm::vec3 &sky_tint,
                               const glm::vec3 &fog_color);
@@ -63,7 +63,7 @@ public:
   BlockId GetOverlayBlockId() const { return OverlayBlockId; }
 
 private:
-  void UpdateCaveFog(const UWorld &world, const glm::vec3 &eye);
+  void UpdateCaveFog(const IUWorldRenderReadModel &world, const glm::vec3 &eye);
 
   CaveFogState CaveFog;
   glm::ivec3 RoofScanCell{0};

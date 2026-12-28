@@ -94,6 +94,7 @@ public:
   virtual bool GetLastFreeMoveAtStart() const = 0;
 
   virtual bool DoMovement(const UWorld *world) = 0;
+  virtual void ResolveRenderCamera(const UWorld &world, float dt) = 0;
   virtual void ResetVerticalPhysics() = 0;
   virtual void SuspendFallThroughUnloadedChunks() = 0;
   virtual void
