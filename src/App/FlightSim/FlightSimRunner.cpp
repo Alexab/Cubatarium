@@ -62,7 +62,7 @@
 #include "World/Core/World.h"
 #include "World/Core/WorldLoadDiagnostics.h"
 #include "World/Diagnostics/FlightFrameTiming.h"
-#include "World/Diagnostics/FramePerfMonitor.h"
+#include "App/Diagnostics/FramePerfMonitor.h"
 #include "World/Diagnostics/MeshAuditDiagnostics.h"
 #include "World/Diagnostics/MovementDiagnosticsRecorder.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"

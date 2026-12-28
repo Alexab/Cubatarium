@@ -144,6 +144,7 @@ set(SOURCES
     src/World/Core/World.cpp
     src/World/Core/WorldOwnedStorage.cpp
     src/App/WorldMemberCallbackStorage.cpp
+    src/Core/Memory/ProcessMemorySampler.cpp
     src/Core/Memory/RootStorageSource.cpp
     src/World/Core/MarkRelitInstall.cpp
     src/World/Adapters/WorldRenderReadAdapter.cpp
@@ -213,7 +214,9 @@ set(SOURCES
     src/World/Physics/MaterialReactionRulesRegistry.cpp
     src/World/Physics/Replay/ReplayWorldFixture.cpp
     src/World/Diagnostics/MovementDiagnosticsRecorder.cpp
-    src/World/Diagnostics/FramePerfMonitor.cpp
+    src/App/Diagnostics/FrameMetricsCollector.cpp
+    src/App/Diagnostics/PerfJsonlWriter.cpp
+    src/App/Diagnostics/JobTraceShutdownDumper.cpp
     src/World/Diagnostics/JobStageTrace.cpp
     src/World/Streaming/ChunkRenderDemand.cpp
     src/World/Diagnostics/EnterLitDiagnostics.cpp

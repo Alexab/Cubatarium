@@ -1018,6 +1018,7 @@ class UJobStageTrace
 {
 public:
   static constexpr size_t kRingCapacity = 256;
+  static constexpr size_t kLatencyAccumulatorWindowCapacity = 16384;
   /// Bounded worker/GPU lifecycle history retained for sampled visible slices.
   static constexpr size_t kVisualLifecycleRingCapacity = 8192;
   /// Bounded demand-owner transitions for slices sampled by the renderer trace.
@@ -1083,6 +1084,11 @@ public:
   /// until explicitly enabled by FramePerfMonitor or tests).
   static void SetCullDecisionTraceEnabled(bool enabled) noexcept;
   static bool IsCullDecisionTraceEnabled() noexcept;
+  /// Test-only overrides (-1 = env default, 0 = disabled, 1 = enabled).
+  static void SetVisibilityLatencyEnabledForTest(int8_t mode) noexcept;
+  static void SetVisualBlackTraceEnabledForTest(int8_t mode) noexcept;
+  /// Current heap bytes allocated across visual-black and watched trace rings.
+  static size_t GetEstimatedTraceRingBytes() noexcept;
   /// Clear trace rings and reset overrides for isolated unit tests.
   static void ResetForTest();
   /// Record the final retirement/cancellation reason and elapsed job age.

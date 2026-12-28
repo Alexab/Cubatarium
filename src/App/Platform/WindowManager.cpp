@@ -51,7 +51,7 @@
 #include "Render/Textures/TextureCube.h"
 #include "ThirdParty/stb_image.h"
 #include "World/Core/World.h"
-#include "World/Diagnostics/FramePerfMonitor.h"
+#include "App/Diagnostics/FramePerfMonitor.h"
 #include "World/Diagnostics/MeshAuditDiagnostics.h"
 #include "World/Diagnostics/Profile.h"
 #include "World/Lighting/LightUtil.h"

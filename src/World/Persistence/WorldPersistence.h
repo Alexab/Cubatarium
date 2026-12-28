@@ -16,6 +16,7 @@
 #include "World/IO/ColumnSaveReceipt.h"
 #include "World/Lighting/SectionLightRestoreQueue.h"
 #include "World/Persistence/TerrainRelightMarkers.h"
+#include "World/Persistence/TerrainRelightQueueSizes.h"
 #include "World/Persistence/TerrainReadAdmissionSource.h"
 #include "World/Persistence/TerrainSaveAdmissionSource.h"
 #include "World/Persistence/TerrainIoInstallSource.h"
@@ -51,17 +52,6 @@ struct BlockDefinitionCatalog;
 struct RequiredDataLease;
 
 enum class ChunkIoDrainIntent { Ordinary, SessionSave };
-
-struct TerrainRelightQueueSizes
-{
-  size_t fifo_entries{0};
-  size_t fifo_keys{0};
-  size_t deferred_columns{0};
-  size_t visible_reservations{0};
-  size_t marker_entries{0};
-  size_t marker_columns{0};
-  size_t marker_requested_bytes{0};
-};
 
 struct AsyncChunkIoTickMetrics
 {
