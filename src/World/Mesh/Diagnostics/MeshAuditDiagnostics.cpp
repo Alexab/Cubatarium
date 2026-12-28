@@ -2,7 +2,7 @@
 
 #include "Core/Platform/GameDataRoot.h"
 #include "Blocks/BlockRegistry.h"
-#include "Render/Camera/Camera.h"
+#include "World/View/IUWorldCameraView.h"
 #include "World/Mesh/Contracts/ChunkMeshSnapshot.h"
 #include "Render/Mesh/GreedyMesher.h"
 #include "World/Chunks/ChunkLoadScheduler.h"
@@ -921,7 +921,7 @@ int UMeshAuditDiagnostics::Run(UWorld &world,
                 const uint8_t packed =
                     cc->GetLightPackedLocal(UChunkManager::WorldToLocal(cell));
                 int cam_dist_chunks = 99;
-                if (const auto cam = world.GetCurrentUserCamera())
+                if (const auto cam = world.GetCurrentCameraView())
                 {
                   const glm::ivec3 cam_chunk = UChunkManager::WorldToChunk(
                       glm::ivec3(glm::floor(cam->GetPosition())));
@@ -1095,7 +1095,7 @@ double NowMs()
 void UMeshAuditDiagnostics::TraceFlickerFrame(UWorld &world)
 {
   ++gFlickerFrames;
-  const auto camera = world.GetCurrentUserCamera();
+  const auto camera = world.GetCurrentCameraView();
   if (!camera)
   {
     return;
@@ -1393,7 +1393,7 @@ void UMeshAuditDiagnostics::TraceFlightTelemetry(UWorld &world)
   frame_ms_sum += frame_ms;
   frame_ms_max = std::max(frame_ms_max, frame_ms);
   ++frame_n;
-  const auto camera = world.GetCurrentUserCamera();
+  const auto camera = world.GetCurrentCameraView();
   if (!camera)
   {
     return;

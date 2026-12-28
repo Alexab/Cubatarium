@@ -1,7 +1,7 @@
 #pragma once
 #include "Creatures/Core/Creature.h"
 #include "Render/Camera/Camera.h"
-#include "Render/Camera/WorldCameraSweep.h"
+#include "World/View/WorldCameraSweep.h"
 #include "World/Core/World.h"
 #include "World/Core/BlockWorld.h"
 #include "App/Platform/WindowManager.h"

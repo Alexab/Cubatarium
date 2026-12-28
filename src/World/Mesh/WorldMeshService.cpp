@@ -1,7 +1,7 @@
 #include "World/Mesh/WorldMeshService.h"
 #include "Core/Platform/Log.h"
 #include "Blocks/BlockRegistry.h"
-#include "Render/Camera/Camera.h"
+#include "World/View/IUWorldCameraView.h"
 #include "Render/Camera/Frustum.h"
 #include "Render/Mesh/GpuMeshPipeline.h"
 #include "Render/Mesh/GreedyMesher.h"
@@ -1602,7 +1602,7 @@ void UWorldMeshService::WarmupVisibleListFromViewProj(
 
 const std::vector<FaceInstance> &UWorldMeshService::PrepareFaceInstances(
     UBlockWorld &world, UBlockRegistry &registry,
-    const std::shared_ptr<UCamera> &camera, int max_drain_per_frame,
+    const std::shared_ptr<IUWorldCameraView> &camera, int max_drain_per_frame,
     int max_schedule_per_frame)
 {
   (void)world;
@@ -1622,7 +1622,7 @@ const std::vector<FaceInstance> &UWorldMeshService::PrepareFaceInstances(
 
 const std::vector<GreedyMeshBatch> &UWorldMeshService::GetGreedyRenderBatches(
     UBlockWorld &world, UBlockRegistry &registry,
-    const std::shared_ptr<UCamera> &camera)
+    const std::shared_ptr<IUWorldCameraView> &camera)
 {
   PrepareFaceInstances(world, registry, camera);
   // Legacy API retained only for older call sites; prefer PrepareGreedyDraw.
@@ -1633,10 +1633,9 @@ const std::vector<GreedyMeshBatch> &UWorldMeshService::GetGreedyRenderBatches(
   return kEmpty;
 }
 
-UWorldMeshService::GreedyDrawSnapshot
-UWorldMeshService::PrepareGreedyDraw(UBlockWorld &world,
-                                     UBlockRegistry &registry,
-                                     const std::shared_ptr<UCamera> &camera)
+UWorldMeshService::GreedyDrawSnapshot UWorldMeshService::PrepareGreedyDraw(
+    UBlockWorld &world, UBlockRegistry &registry,
+    const std::shared_ptr<IUWorldCameraView> &camera)
 {
   PrepareFaceInstances(world, registry, camera);
   return GreedyDrawSnapshot{Cache,
@@ -1648,9 +1647,9 @@ UWorldMeshService::PrepareGreedyDraw(UBlockWorld &world,
 }
 
 const std::vector<CrossInstanceBatch> &
-UWorldMeshService::GetCrossRenderBatches(UBlockWorld &world,
-                                         UBlockRegistry &registry,
-                                         const std::shared_ptr<UCamera> &camera)
+UWorldMeshService::GetCrossRenderBatches(
+    UBlockWorld &world, UBlockRegistry &registry,
+    const std::shared_ptr<IUWorldCameraView> &camera)
 {
   PrepareFaceInstances(world, registry, camera);
   return Cache.GetCrossBatches();

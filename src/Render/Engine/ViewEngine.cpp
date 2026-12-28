@@ -107,4 +107,34 @@ void UViewEngine::ResetAllKeyStatus()
 
 uint64_t UViewEngine::GetDurationUpdateMks() const { return DurationUpdateMks; }
 
+std::shared_ptr<IUWorldCameraView> UViewEngine::GetActiveCameraView() const
+{
+  return GetActiveCamera();
+}
+
+std::shared_ptr<IUWorldCameraView>
+UViewEngine::GetCameraView(size_t index) const
+{
+  return GetCamera(index);
+}
+
+std::shared_ptr<UCamera> UViewEngine::GetConcreteCamera(size_t index) const
+{
+  return GetCamera(index);
+}
+
+size_t UViewEngine::CreateUserCameraAt(const glm::vec3 &spawnEye)
+{
+  auto camera = std::make_shared<UCamera>(spawnEye, glm::vec3(0.0f, 1.0f, 0.0f),
+                                          -90.0f, 0.0f);
+  camera->SetFreeMove(false);
+  return AddCameraReturnId(camera);
+}
+
+std::shared_ptr<IUViewCameraProvider>
+AsViewCameraProvider(const std::shared_ptr<UViewEngine> &engine)
+{
+  return engine;
+}
+
 } // namespace cutum

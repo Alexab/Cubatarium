@@ -6,7 +6,7 @@
 #include "Creatures/Player/PlayerCapsule.h"
 #include "Game/Economy/ResourceEconomy.h"
 #include "Game/Inventory/InventoryTypes.h"
-#include "Render/Camera/Camera.h"
+#include "World/View/IUWorldCameraView.h"
 #include "World/Collision/WorldCollision.h"
 #include "World/Core/World.h"
 #include "World/Core/WorldViewBinding.h"
@@ -70,7 +70,7 @@ bool UBlockPlacementService::AddObjectByView(UWorld &world,
   // Reach is eye -> hit point for every camera mode (InteractionReach.h).
   const float reach = world.GetPlayerBlockReach();
   glm::vec3 player_eye = position;
-  if (auto camera = world.GetCurrentUserCamera())
+  if (auto camera = world.GetCurrentCameraView())
   {
     player_eye = camera->GetPosition();
   }
@@ -119,7 +119,7 @@ bool UBlockPlacementService::PlaceBlockFromHeldItem(UWorld &world,
   // Reach is eye -> hit point for every camera mode (InteractionReach.h).
   const float reach = world.GetPlayerBlockReach();
   glm::vec3 player_eye = position;
-  if (auto camera = world.GetCurrentUserCamera())
+  if (auto camera = world.GetCurrentCameraView())
   {
     player_eye = camera->GetPosition();
   }
@@ -172,7 +172,7 @@ bool UBlockPlacementService::PlaceActiveObjectByView(UWorld &world,
     ray.Origin = position;
     ray.Dir = front / len;
     ray.Eye = position;
-    if (auto camera = world.GetCurrentUserCamera())
+    if (auto camera = world.GetCurrentCameraView())
     {
       ray.Eye = camera->GetPosition();
     }

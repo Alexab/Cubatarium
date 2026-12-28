@@ -7,13 +7,14 @@
 namespace cutum
 {
 
-class UCamera;
+class IUWorldCameraView;
 class UWorld;
 
 class UMovementDiagnosticsRecorder
 {
 public:
-  static void Update(UWorld &world, const std::shared_ptr<UCamera> &camera,
+  static void Update(UWorld &world,
+                     const std::shared_ptr<IUWorldCameraView> &camera,
                      float prev_player_y);
   static void SaveToFile(const UWorld &world, const std::string &file_name);
 };

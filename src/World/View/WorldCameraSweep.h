@@ -1,5 +1,5 @@
 #pragma once
-#include "Render/Camera/CameraVolumeSweep.h"
+#include "World/View/CameraVolumeSweep.h"
 #include "World/Core/World.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Chunks/KnownAirTerrainSlice.h"

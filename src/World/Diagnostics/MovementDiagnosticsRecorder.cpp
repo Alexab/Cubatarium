@@ -1,8 +1,6 @@
 #include "World/Diagnostics/MovementDiagnosticsRecorder.h"
 
 #include "Creatures/Player/PlayerCapsule.h"
-#include "Render/Camera/Camera.h"
-#include "Render/Engine/ViewEngine.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Chunks/ChunkStreamer.h"
 #include "World/Core/World.h"
@@ -12,6 +10,7 @@
 #include "World/Mesh/WorldMeshService.h"
 #include "World/Physics/PhysicsTelemetry.h"
 #include "World/Streaming/WorldStreaming.h"
+#include "World/View/IUWorldCameraView.h"
 #include "WorldGen/Core/IUChunkPopulator.h"
 #include "WorldGen/Features/ObjectFeaturePlacer.h"
 #include <array>
@@ -260,7 +259,8 @@ void UMovementDiagnosticsRecorder::SaveToFile(const UWorld &world,
 }
 
 void UMovementDiagnosticsRecorder::Update(
-    UWorld &world, const std::shared_ptr<UCamera> &camera, float prev_player_y)
+    UWorld &world, const std::shared_ptr<IUWorldCameraView> &camera,
+    float prev_player_y)
 {
   world.MovementDiag = UWorld::MovementDiagnostics{};
   if (!camera)
@@ -401,8 +401,9 @@ void UMovementDiagnosticsRecorder::Update(
 
   const double sim_ms =
       (world.DurationDoMovementMks +
-       (world.GetViewEngine() ? world.GetViewEngine()->GetDurationUpdateMks()
-                              : 0.0)) /
+       (world.GetViewCameraProvider()
+            ? world.GetViewCameraProvider()->GetDurationUpdateMks()
+            : 0.0)) /
       1000.0;
   const double wall_ms =
       world.WallFrameDeltaSec > 0.0 ? world.WallFrameDeltaSec * 1000.0 : sim_ms;

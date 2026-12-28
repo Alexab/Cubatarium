@@ -5,7 +5,6 @@
 #include "Creatures/Environment/CreatureEnvironment.h"
 #include "Creatures/Locomotion/LocomotionTypes.h"
 #include "Game/ModePolicy.h"
-#include "Render/Camera/Camera.h"
 #include "World/Core/World.h"
 #include <algorithm>
 #include <cmath>

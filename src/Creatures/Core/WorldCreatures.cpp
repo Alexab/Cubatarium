@@ -4,7 +4,7 @@
 #include "Creatures/Environment/CreatureEnvironment.h"
 #include "Creatures/Player/PlayerCapsule.h"
 #include "Creatures/Visual/CreatureAppearance.h"
-#include "Render/Camera/Camera.h"
+#include "World/View/IUWorldCameraView.h"
 #include "World/Core/World.h"
 #include "Creatures/Environment/CreatureTraverseQueries.h"
 #include "World/Items/WorldItemSystem.h"
@@ -229,7 +229,7 @@ bool UWorld::IsWithinActivityRange(const glm::vec3 &body_origin) const
     return true;
   }
   const UCreature *controlled_creature = Environment.GetControlledCreature();
-  const auto camera = GetCurrentUserCamera();
+  const auto camera = GetCurrentCameraView();
   if (!controlled_creature || !camera)
   {
     return true;
@@ -318,7 +318,7 @@ bool UWorld::SetControlledCreature(CreatureId id)
 }
 
 void UWorld::ApplyLocomotionDefinitionToCamera(
-    UCamera &camera, const CreatureDefinition &def) const
+    IUWorldCameraView &camera, const CreatureDefinition &def) const
 {
   camera.ApplyCreatureLocomotion(def.locomotion, def.bounds, def.eyeHeight);
 }
