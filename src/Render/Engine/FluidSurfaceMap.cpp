@@ -10,7 +10,7 @@
 #include "Render/Pipeline/RenderTextureUnits.h"
 #include "World/Core/World.h"
 #include "World/Mesh/WorldMeshService.h"
-#include "Render/Engine/WestWetProgress.h"
+#include "Render/Diagnostics/WestWetProgress.h"
 #include "Render/Mesh/ChunkMeshCache.h"
 #include "Render/Mesh/GpuFluidColumnScan.h"
 #include "World/Chunks/Chunk.h"

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Render/Engine/WestWetProgress.h"
+#include "Render/Diagnostics/WestWetProgress.h"
 #include "World/Core/World.h"
 #include "World/Mesh/WorldMeshService.h"
 #include <cstdio>

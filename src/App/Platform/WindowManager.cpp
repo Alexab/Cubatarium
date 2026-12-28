@@ -42,7 +42,7 @@
 #include "World/Lighting/LightPublicationObservation.h"
 #include "Render/Backend/RenderBackendCaps.h"
 #include "Render/Engine/GeometryEngine.h"
-#include "Render/Engine/WestTransparentContextGuard.h"
+#include "Render/Diagnostics/WestTransparentContextGuard.h"
 #include "Render/Engine/ViewEngine.h"
 #include "Render/Gl/PersistentComputeStorage.h"
 #include "Render/Mesh/GpuMeshPipeline.h"

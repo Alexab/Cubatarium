@@ -4,7 +4,7 @@
 // No provider calls, geometry edits, substitute occupancy volume, or acceptance.
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Render/Engine/FluidSurfaceMap.h"
-#include "Render/Engine/WestWetProgress.h"
+#include "Render/Diagnostics/WestWetProgress.h"
 #include "World/Core/FluidColumnSurfaceQuery.h"
 #include "Render/Camera/Camera.h"
 #include "Render/GlIncludes.h"
