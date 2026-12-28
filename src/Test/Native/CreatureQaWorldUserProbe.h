@@ -1,5 +1,5 @@
 #pragma once
-#include "App/Platform/CreatureQaSaveProbe.h"
+#include "Test/Native/CreatureQaSaveProbe.h"
 #include "Core/Progress/IUProgressSink.h"
 #include "Creatures/Player/User.h"
 #include "Render/Camera/Camera.h"

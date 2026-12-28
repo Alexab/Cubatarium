@@ -77,6 +77,7 @@ if(CUBATARIUM_ENABLE_TSAN)
 endif()
 
 option(CUBATARIUM_RELEASE_SYMBOLS "Generate profiling symbols for the optimized Windows desktop executable" OFF)
+option(CUBATARIUM_ENABLE_NATIVE_QA "Build native QA probes and test hooks into Cubatarium" ON)
 option(CUBATARIUM_ENABLE_TRACY "Embed Tracy profiler client (zones + FrameMark)" OFF)
 if(CUBATARIUM_ENABLE_TRACY)
     include(FetchContent)
@@ -255,7 +256,8 @@ if(MSVC AND CMAKE_GENERATOR MATCHES "^Visual Studio")
     foreach(_source IN LISTS SOURCES)
         # Keep the existing paths used by offline diagnostic readers.
         if(_source STREQUAL "src/App/Platform/StreamingSchedulerReinitProbe.cpp" OR
-           _source STREQUAL "src/App/Platform/AsyncIoStorageFixture.cpp")
+           _source STREQUAL "src/App/Platform/AsyncIoStorageFixture.cpp" OR
+           _source STREQUAL "src/ResourcePacks/ResourcePackSmoke.cpp")
             set(_group "app_qa")
         elseif(_source MATCHES "^src/([^/]+/[^/]+)/")
             set(_group "${CMAKE_MATCH_1}")
