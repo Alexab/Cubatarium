@@ -138,3 +138,70 @@ add_test(NAME frame_perf_monitor_jsonl_test
     COMMAND $<TARGET_FILE:frame_perf_monitor_jsonl_test>)
 set_tests_properties(frame_perf_monitor_jsonl_test
     PROPERTIES LABELS "unit;diagnostics")
+
+cubatarium_add_test(NAME content_type_registry_test
+    SOURCES
+        src/Content/ContentTypeRegistry.cpp
+        src/Creatures/Visual/CreatureRigidModelLoader.cpp
+        src/World/Objects/ObjectLibrary.cpp
+        src/ResourcePacks/ResourcePack.cpp
+        src/Render/Textures/TextureBase.cpp
+        src/ThirdParty/stb_image.cpp
+        src/Test/ContentTypeRegistryTest.cpp
+    DEFINITIONS CUBATARIUM_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+    LIBRARIES cubatarium_world_data cubatarium_test_log_stub)
+add_test(NAME content_type_registry_test
+    COMMAND $<TARGET_FILE:content_type_registry_test>)
+set_tests_properties(content_type_registry_test
+    PROPERTIES LABELS "unit;content")
+
+cubatarium_add_test(NAME resource_pack_resolver_test
+    SOURCES
+        src/ResourcePacks/ResourcePackResolver.cpp
+        src/ResourcePacks/ResourcePack.cpp
+        src/Render/Textures/TextureBase.cpp
+        src/ThirdParty/stb_image.cpp
+        src/App/LegacyConfigAdapter.cpp
+        src/App/Settings/UiSettings.cpp
+        src/WorldGen/Core/ProceduralSettings.cpp
+        src/WorldGen/Core/WorldGeneratorRegistry.cpp
+        src/Test/Support/ComposableGeneratorTestStub.cpp
+        src/Test/ResourcePackResolverTest.cpp
+    LIBRARIES cubatarium_content cubatarium_test_log_stub)
+add_test(NAME resource_pack_resolver_test
+    COMMAND $<TARGET_FILE:resource_pack_resolver_test>)
+set_tests_properties(resource_pack_resolver_test
+    PROPERTIES LABELS "unit;content")
+
+cubatarium_add_test(NAME procedural_config_io_test
+    SOURCES
+        src/WorldGen/Core/ProceduralConfigIO.cpp
+        src/WorldGen/Core/ProceduralSettings.cpp
+        src/WorldGen/Core/WorldGeneratorRegistry.cpp
+        src/Test/Support/ComposableGeneratorTestStub.cpp
+        src/WorldGen/Core/WorldSeedParser.cpp
+        src/App/LegacyConfigAdapter.cpp
+        src/App/Settings/UiSettings.cpp
+        src/Test/ProceduralConfigIoTest.cpp
+    LIBRARIES cubatarium_content)
+add_test(NAME procedural_config_io_test
+    COMMAND $<TARGET_FILE:procedural_config_io_test>)
+set_tests_properties(procedural_config_io_test
+    PROPERTIES LABELS "unit;worldgen")
+
+cubatarium_add_test(NAME config_store_test
+    SOURCES
+        src/App/LegacyConfigAdapter.cpp
+        src/App/Settings/UiSettings.cpp
+        src/App/Settings/RenderSettings.cpp
+        src/App/Settings/GraphicsQualityProfile.cpp
+        src/App/RuntimeTuningConfig.cpp
+        src/WorldGen/Core/ProceduralSettings.cpp
+        src/WorldGen/Core/WorldGeneratorRegistry.cpp
+        src/Test/Support/ComposableGeneratorTestStub.cpp
+        src/Test/ConfigStoreTest.cpp
+    LIBRARIES cubatarium_world_data cubatarium_audio)
+add_test(NAME config_store_test
+    COMMAND $<TARGET_FILE:config_store_test>)
+set_tests_properties(config_store_test
+    PROPERTIES LABELS "unit;config")
