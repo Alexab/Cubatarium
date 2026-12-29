@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Gui/Preview/PreviewRenderResources.h"
-#include "Items/ItemSurfaceRenderer.h"
+#include "Render/Items/ItemSurfaceRenderer.h"
 
 namespace cutum
 {

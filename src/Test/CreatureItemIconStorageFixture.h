@@ -1,7 +1,7 @@
 #pragma once
 #include "Core/Memory/VisualCacheKeys.h"
 #include "Test/RenderImageRoleCheck.h"
-#include "Items/ItemSurfaceUpload.h"
+#include "Render/Items/ItemSurfaceUpload.h"
 #include "Core/Memory/StlSourceStorage.h"
 
 #include "App/Platform/DesktopPlatformPaths.h"

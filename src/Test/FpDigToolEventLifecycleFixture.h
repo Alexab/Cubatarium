@@ -6,7 +6,7 @@
 #include "Creatures/Visual/CreatureAppearance.h"
 #include "Creatures/Visual/CreatureTextureStorage.h"
 #include "Game/Inventory/InventoryTypes.h"
-#include "Items/FpViewmodelRenderer.h"
+#include "Render/Items/FpViewmodelRenderer.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemSurfaceFieldObservation.h"
 #include "Render/Engine/ShaderManager.h"

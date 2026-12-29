@@ -4,16 +4,19 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 
 #include <glm/mat4x4.hpp>
 #include <glm/vec3.hpp>
 
-#include "Items/ItemVisualInputs.h"
 #include "Creatures/Visual/LegacyItemGpuScratch.h"
+#include "Items/FpMotionController.h"
+#include "Items/ItemVisualInputs.h"
 #include "Items/ItemVisualPresetLibrary.h"
 
 typedef unsigned int GLuint;
@@ -169,18 +172,6 @@ struct FpToolOcclusionAudit
   std::vector<FpToolArmIssue> Arms;
 };
 
-/// Read-only observation of one renderer's motion owner. The caller copies
-/// the borrowed preset and strings before advancing or destroying it.
-struct FpToolMotionAudit
-{
-  std::string_view ActiveItem, PresetId;
-  const ItemVisualPreset *Snapshot{nullptr};
-  glm::vec2 WieldOffset{0.f}, Bob{0.f}, LastAngles{0.f};
-  float BobPhase{0.f}, Animation{-1.f}, Duration{0.f}, Dig{-1.f}, FrameDt{0.f};
-  int DigButton{-1};
-  bool HaveLastAngles{false}, HoldAtEnd{false}, Holding{false};
-};
-
 struct FpViewmodelDrawAudit
 {
   GLuint SkinTexture{0};
@@ -276,36 +267,17 @@ private:
     bool useSkinAtlas{false};
   };
 
-  struct FpAnimPlayback
+  struct ResolvedFpItemAsset
   {
-    std::string PresetId;
-    float T{-1.f};
-    float Duration{0.28f};
-    bool HoldAtEnd{false};
-    bool Holding{false};
-    ItemVisualPreset Snapshot{};
-    bool HaveSnapshot{false};
+    std::filesystem::path AbsGltf;
+    std::shared_ptr<const ItemRenderAsset> Surface;
+    bool HasGltf{false};
+    bool HasDirectGltfExtension{false};
   };
 
-  struct FpMotion
-  {
-    float BobPhase{0.f};
-    float DigAnim{-1.f};
-    int DigButton{-1};
-    float WieldOffsetX{0.f};
-    float WieldOffsetY{0.f};
-    float LastYaw{0.f};
-    float LastPitch{0.f};
-    bool HaveLastAngles{false};
-    FpAnimPlayback Anim;
-    std::string ActiveItemHint;
-  };
-
-  void BeginPresetAnim(const std::string &presetId, bool holdAtEnd);
-  float SampleEasing(float t, ItemVisualEasing easing) const;
-  void ApplyPresetToOffsets(const ItemVisualArmKeys &arm, float eased,
-                            float &ox, float &oy, float &oz,
-                            glm::mat4 &swing) const;
+  ResolvedFpItemAsset ResolveFpItemAsset(const std::string &itemId,
+                                         uint64_t revision,
+                                         bool &outIsInspection);
 
   bool InitCubeMesh();
   bool EnsureArmSkinMesh(int texW, int texH);
@@ -374,24 +346,22 @@ private:
   GLuint MetalTex{0};
   GLuint WoodTex{0};
 
-  FpMotion Motion;
-  float DrawingBowCharge{0.f}, DrawingUsePhase{0.f}, DrawingItemLight{1.f};
-  float FrameDt{0.f}, BowPoseWeight{0.f};
-  bool BowPoseInitialized{false}, BowPoseAdvanced{false}, HasBowSupport{false};
+  UFpMotionController Motion;
+  std::unordered_map<std::string, ResolvedFpItemAsset> ResolvedItemAssets;
+  float DrawingBowCharge{0.f};
+  float DrawingUsePhase{0.f};
+  float DrawingItemLight{1.f};
   bool DrawingBowSupport{false};
   bool DrawingAuthoredBow{false};
-  std::string BowPoseKey;
-  glm::vec3 BowSupportPoint{0.f}, DrawingBowSupportPoint{0.f};
+  glm::vec3 DrawingBowSupportPoint{0.f};
   glm::mat4 DrawingCameraFrame{1.f};
   bool DrawingUseHeld{false};
   bool DrawingHasAmmo{false};
   int DrawingInspectionMode{0};
   float DrawingItemAmbient{.65f};
   glm::mat4 DrawingViewProjection{1.f};
-  glm::vec3 DrawingCameraPosition{0.f},
-      DrawingItemLightDirection{-.4f, .8f, .6f};
-  float BobX{0.f};
-  float BobY{0.f};
+  glm::vec3 DrawingCameraPosition{0.f};
+  glm::vec3 DrawingItemLightDirection{-.4f, .8f, .6f};
 };
 
 } // namespace cutum

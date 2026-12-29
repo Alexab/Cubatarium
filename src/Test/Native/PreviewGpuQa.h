@@ -10,7 +10,7 @@
 #include "Game/Inventory/InventoryTypes.h"
 #include "Gui/Preview/PreviewRenderResources.h"
 #include "Gui/Screens/ItemLabScreen.h"
-#include "Items/FpViewmodelRenderer.h"
+#include "Render/Items/FpViewmodelRenderer.h"
 #include "Render/Engine/RenderImageStorage.h"
 #include "Render/Engine/TerrainGpuBufferReport.h"
 #include <fstream>
@@ -152,15 +152,9 @@ struct LabOutputProbe final : UItemLabScreen::RefreshObserver
 // Isolated submissions on the game thread. Never append to the world's draw queue.
 inline nlohmann::json ObserveLooseItemQueue(const UItemDefinitionStorage *definitions)
 {
-  struct Restore
-  {
-    const UItemDefinitionStorage *previous;
-    ~Restore() { WornEquipmentDrawer::SetItemDefinitions(previous); }
-  } restore{WornEquipmentDrawer::ItemDefinitions()};
-  WornEquipmentDrawer::SetItemDefinitions(definitions);
   CreatureDrawQueue queue;
   for (int i = 0; i < 2; ++i)
-    WornEquipmentDrawer::SubmitLoose(queue, "bucket", glm::mat4(1.f), glm::mat4(1.f), glm::vec3(1.f));
+    WornEquipmentDrawer::SubmitLoose(queue, "bucket", glm::mat4(1.f), glm::mat4(1.f), glm::vec3(1.f), 0, true, {}, 0, definitions);
   const auto &v = queue.InspectRequests();
   if (v.size() != 2 || !v[0].ItemSurface || !v[1].ItemSurface ||
       v[0].ItemSurface == v[1].ItemSurface || !v[0].ItemSurface->Asset ||

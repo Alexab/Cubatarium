@@ -14,6 +14,7 @@ set(SOURCES
     src/Creatures/Locomotion/CreatureMotor.cpp
     src/Creatures/Locomotion/CreatureLocomotionFacts.cpp
     src/Creatures/Core/Creature.cpp
+    src/Creatures/Core/CreatureIntentExecutor.cpp
     src/Creatures/Core/UCreatureFactory.cpp
     src/Creatures/Spawning/UCreatureSpawnPlanner.cpp
     src/Creatures/Core/CreatureInventory.cpp
@@ -25,12 +26,14 @@ set(SOURCES
     src/Creatures/Stats/CreatureVitalsSystem.cpp
     src/Creatures/Combat/CreatureCombat.cpp
     src/Items/ItemUseRegistry.cpp
-    src/Items/FpViewmodelRenderer.cpp
-    src/Items/ItemGltfTextureCache.cpp
+    src/Items/FpMotionController.cpp
     src/Items/ItemRenderAsset.cpp
     src/Items/ItemLabDiagnostics.cpp
     src/Items/ItemVisualState.cpp
-    src/Items/ItemSurfaceRenderer.cpp
+    src/Render/Items/FpViewmodelRenderer.cpp
+    src/Render/Items/ItemGltfTextureCache.cpp
+    src/Render/Items/ItemSurfaceRenderer.cpp
+    src/Render/Items/LegacyGltfMeshCache.cpp
     src/World/Items/WorldItemSystem.cpp
     src/World/Items/WorldItemPhysics.cpp
     src/World/Items/WorldItemActions.cpp

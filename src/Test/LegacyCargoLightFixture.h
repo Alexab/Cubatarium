@@ -124,12 +124,6 @@ inline void Run(const fs::path &root, const fs::path &report_path, Json &report)
     auto &physics = world.GetItemSystem();
     Require(physics.Count() == 0, "cargo fixture starts with no physical bodies");
     UWorldRenderReadAdapter worldRead(world);
-    struct Restore
-    {
-      const UItemDefinitionStorage *Prior;
-      ~Restore() { WornEquipmentDrawer::SetItemDefinitions(Prior); }
-    } restore{WornEquipmentDrawer::ItemDefinitions()};
-    WornEquipmentDrawer::SetItemDefinitions(&items);
     world.SetItemDefinitionStorage(&items);
     auto definitions = std::make_shared<UBlockDefinitionStorage>();
     BlockDefinition stone;

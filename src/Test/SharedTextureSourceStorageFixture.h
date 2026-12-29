@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Creatures/Visual/CreatureTextureStorage.h"
-#include "Items/ItemGltfTextureCache.h"
+#include "Render/Items/ItemGltfTextureCache.h"
 #include "Render/Textures/VisualTextureUpload.h"
 #include "Render/Engine/RenderImageStorageReport.h"
 #include "Test/InventoryIconServiceStorageFixture.h"

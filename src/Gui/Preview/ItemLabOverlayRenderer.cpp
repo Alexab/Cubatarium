@@ -1,5 +1,5 @@
 #include "Gui/Preview/ItemLabOverlayRenderer.h"
-#include "Items/ItemGltfTextureCache.h"
+#include "Render/Items/ItemGltfTextureCache.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Gpu/GlIncludes.h"

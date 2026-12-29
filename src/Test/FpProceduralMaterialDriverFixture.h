@@ -2,7 +2,7 @@
 
 #include "App/Platform/DesktopPlatformPaths.h"
 #include "Game/Inventory/InventoryTypes.h"
-#include "Items/FpViewmodelRenderer.h"
+#include "Render/Items/FpViewmodelRenderer.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Test/Native/FpArmMaterialReadback.h"

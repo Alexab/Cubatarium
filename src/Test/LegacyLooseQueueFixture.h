@@ -2,7 +2,7 @@
 
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
-#include "Items/FpViewmodelRenderer.h"
+#include "Render/Items/FpViewmodelRenderer.h"
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Visual/CreatureMeshGpuCache.h"
 #include "Creatures/Visual/WornEquipmentDrawer.h"
@@ -197,15 +197,6 @@ inline void RunLegacyLooseQueueControls(nlohmann::json &report,
   const auto armor = assets / "queue-control-definitions";
   WriteArmorDefinition(armor, raw->ModelPath);
   items.LoadOverlay(armor.string());
-  struct RestoreFixture
-  {
-    const UItemDefinitionStorage *PriorItems;
-    ~RestoreFixture()
-    {
-      WornEquipmentDrawer::SetItemDefinitions(PriorItems);
-    }
-  } restore{WornEquipmentDrawer::ItemDefinitions()};
-  WornEquipmentDrawer::SetItemDefinitions(&items);
 
   UWorld world(MakePhysicsTestTextureStorage(), nullptr);
   auto &physics = world.GetItemSystem();
@@ -270,7 +261,7 @@ inline void RunLegacyLooseQueueControls(nlohmann::json &report,
   CreatureDrawQueue queue;
   WornEquipmentDrawer::SubmitWieldedFromCreature(queue, actor, &items, vp, actorModel, bones);
   const auto heldCount = queue.Size();
-  WornEquipmentDrawer::SubmitFromCreature(queue, actor, vp, actorModel, bones);
+  WornEquipmentDrawer::SubmitFromCreature(queue, actor, vp, actorModel, bones, {}, &items);
   const auto equipmentCount = queue.Size();
   report["legacy_owners"]["equipment"] = LegacyOwnerSample();
   report["legacy_owners"]["queued"] = LegacyOwnerSample(&queue);
@@ -284,7 +275,7 @@ inline void RunLegacyLooseQueueControls(nlohmann::json &report,
   {
     CreatureDrawQueue repeat;
     WornEquipmentDrawer::SubmitWieldedFromCreature(repeat, actor, &items, vp, actorModel, bones);
-    WornEquipmentDrawer::SubmitFromCreature(repeat, actor, vp, actorModel, bones);
+    WornEquipmentDrawer::SubmitFromCreature(repeat, actor, vp, actorModel, bones, {}, &items);
     const auto sample = LegacyOwnerSample(&repeat);
     Require(repeat.Size() == 6 && sample.at("metadata") == warm.at("metadata") &&
             sample.at("metadata_bytes") == warm.at("metadata_bytes"), "stable equipment metadata");
@@ -440,9 +431,9 @@ inline void RunLegacyLooseQueueControls(nlohmann::json &report,
                             {"payload", row.detachedPayloadBytes}, {"control", row.detachedControlBytes}};
   };
   inspectCube("cold", 0, 0);
-  Require(!WornEquipmentDrawer::SubmitLoose(cubes, "fixture_missing_loose", vp, actorModel, glm::vec3(1)) &&
+  Require(!WornEquipmentDrawer::SubmitLoose(cubes, "fixture_missing_loose", vp, actorModel, glm::vec3(1), 0, true, {}, 0, &items) &&
           !WornEquipmentDrawer::SubmitCarried(cubes, "fixture_missing_carried", vp, actorModel,
-                                              glm::vec3(.5f), glm::vec3(1, 0, 0), 0) &&
+                                              glm::vec3(.5f), glm::vec3(1, 0, 0), 0, {}, 0, &items) &&
           cubes.Size() == 2, "missing loose and carried items submit fallback cubes");
   {
     const auto &mesh = cubes.InspectRequests()[0].SkeletalMesh;

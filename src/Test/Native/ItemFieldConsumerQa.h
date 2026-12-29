@@ -59,7 +59,6 @@ inline void Require(bool condition, const char *message)
 struct StateRestore
 {
   UGlStateScope Gl{kGlMaskIconFbo | GlStateBit::DepthMask | GlStateBit::DepthFunc | GlStateBit::ColorMask};
-  const UItemDefinitionStorage *Items{WornEquipmentDrawer::ItemDefinitions()};
   GLboolean Dither{glIsEnabled(GL_DITHER)}, Srgb{glIsEnabled(GL_FRAMEBUFFER_SRGB)}, Scissor{glIsEnabled(GL_SCISSOR_TEST)};
   GLint Pack{}, Unpack{};
   GLint Active{}, Unit0Texture{}, ArrayBuffer{}, Renderbuffer{}, PackBuffer{}, UnpackBuffer{};
@@ -88,7 +87,6 @@ struct StateRestore
   }
   ~StateRestore()
   {
-    WornEquipmentDrawer::SetItemDefinitions(Items);
     if (Dither) glEnable(GL_DITHER); else glDisable(GL_DITHER);
     if (Srgb) glEnable(GL_FRAMEBUFFER_SRGB); else glDisable(GL_FRAMEBUFFER_SRGB);
     if (Scissor) glEnable(GL_SCISSOR_TEST); else glDisable(GL_SCISSOR_TEST);
@@ -443,7 +441,6 @@ inline void RunItemFieldConsumerQa(const std::filesystem::path &path, UWorld &wo
     const auto *definition = definitions->Get(id);
     Require(definition != nullptr, "authored item inspection uses an existing raw_meat definition");
     UItemInspectionScope inspection({id, model_path, asset});
-    WornEquipmentDrawer::SetItemDefinitions(definitions.get());
     // CreateShader replaces a named entry. Fixture owners must never share
     // their mutable program maps with the live game or each other.
     auto world_shader_manager = std::make_shared<UShaderManager>();
@@ -493,7 +490,7 @@ inline void RunItemFieldConsumerQa(const std::filesystem::path &path, UWorld &wo
     {
       CreatureDrawQueue queue;
       if (route == "loose")
-        WornEquipmentDrawer::SubmitLoose(queue, id, vp, body, glm::vec3(1), 0, false);
+        WornEquipmentDrawer::SubmitLoose(queue, id, vp, body, glm::vec3(1), 0, false, {}, 0, definitions.get());
       else if (route == "carrier_held")
         WornEquipmentDrawer::SubmitWieldedPreview(&queue, nullptr, id, {}, definitions.get(), vp, body,
             [](const std::string &, glm::mat4 &matrix) { matrix = glm::mat4(1); return true; }, false);
@@ -502,7 +499,7 @@ inline void RunItemFieldConsumerQa(const std::filesystem::path &path, UWorld &wo
         std::array<WornArmorPreviewSlot, kWornArmorSlotCount> slots{};
         slots[0].ItemId = id;
         WornEquipmentDrawer::SubmitPreview(queue, slots, vp, body,
-            [](const std::string &, glm::mat4 &matrix) { matrix = glm::mat4(1); return true; });
+            [](const std::string &, glm::mat4 &matrix) { matrix = glm::mat4(1); return true; }, {}, definitions.get());
       }
       Require(queue.Size() > 0, "actual item submit route produces a nonempty draw queue");
       for (const auto &request : queue.InspectRequests())

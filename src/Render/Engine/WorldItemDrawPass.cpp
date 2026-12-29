@@ -7,7 +7,7 @@
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemPresentationMath.h"
 #include "Items/ItemSurfaceFieldObservation.h"
-#include "Items/ItemSurfaceRenderer.h"
+#include "Render/Items/ItemSurfaceRenderer.h"
 #include "Items/LegacyLooseItemDrawAudit.h"
 #include "Items/LegacyPhysicalCargoDrawAudit.h"
 #include "Render/Textures/BlockTextureLookup.h"
@@ -167,12 +167,12 @@ void UWorldItemDrawPass::Draw(IUWorldRenderReadModel &world,
         return WornEquipmentDrawer::SubmitCarried(
             queue, i.stack.Id, vp, model, profileSize,
             ItemCarrierRight(carrier->GetYaw()), blockTex,
-            MakeItemVisualInputs(&i.stack), i.stack.instanceId);
+            MakeItemVisualInputs(&i.stack), i.stack.instanceId, defs);
       }
       const bool legacy = WornEquipmentDrawer::SubmitLoose(
           queue, i.stack.Id, vp, model, profileSize, blockTex,
           !i.flying && !i.carrierId, MakeItemVisualInputs(&i.stack),
-          i.stack.instanceId);
+          i.stack.instanceId, defs);
       // An unresolved carrier still draws the fallback without cargo sampling.
       return legacy && !i.carrierId;
     }

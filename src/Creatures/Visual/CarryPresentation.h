@@ -52,7 +52,7 @@ inline bool ResolveCarryContacts(UWorld &world, const UCreature &actor,
         WornEquipmentDrawer::CarriedContacts(
             body.stack.Id, axis,
             definition ? definition->Visual.GroundScale : 1.f,
-            actor.CarryHandCount, right, left);
+            actor.CarryHandCount, right, left, items);
       }
       right += body.position;
       left += body.position;

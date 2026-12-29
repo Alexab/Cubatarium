@@ -1,8 +1,8 @@
 #pragma once
 
 #include "App/Platform/DesktopPlatformPaths.h"
-#include "Items/ItemGltfTextureCache.h"
-#include "Items/ItemSurfaceRenderer.h"
+#include "Render/Items/ItemGltfTextureCache.h"
+#include "Render/Items/ItemSurfaceRenderer.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Test/Native/ModernPendingMaterialCapture.h"
 #include <glm/gtc/matrix_transform.hpp>

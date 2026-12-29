@@ -169,6 +169,12 @@ cubatarium_add_test(NAME item_render_asset_test
 add_test(NAME item_render_asset_test COMMAND $<TARGET_FILE:item_render_asset_test>)
 set_tests_properties(item_render_asset_test PROPERTIES LABELS "unit;items")
 
+cubatarium_add_test(NAME fp_motion_controller_test
+    SOURCES src/Items/FpMotionController.cpp src/Test/FpMotionControllerTest.cpp
+    LIBRARIES cubatarium_content glm::glm)
+add_test(NAME fp_motion_controller_test COMMAND $<TARGET_FILE:fp_motion_controller_test>)
+set_tests_properties(fp_motion_controller_test PROPERTIES LABELS "unit;items")
+
 cubatarium_add_test(NAME ownership_snapshot_test SOURCES src/Test/OwnershipSnapshotTest.cpp LIBRARIES nlohmann_json::nlohmann_json)
 add_test(NAME ownership_snapshot_test COMMAND $<TARGET_FILE:ownership_snapshot_test>)
 set_tests_properties(ownership_snapshot_test PROPERTIES LABELS "unit;items")

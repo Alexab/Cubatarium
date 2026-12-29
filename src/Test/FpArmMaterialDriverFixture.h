@@ -5,7 +5,7 @@
 #include "Creatures/Definition/SkinDefinitionStorage.h"
 #include "Creatures/Visual/CreatureAppearance.h"
 #include "Creatures/Visual/CreatureTextureStorage.h"
-#include "Items/FpViewmodelRenderer.h"
+#include "Render/Items/FpViewmodelRenderer.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Test/Native/FpArmMaterialReadback.h"
 #include "Test/Native/FpToolDepthReadback.h"
