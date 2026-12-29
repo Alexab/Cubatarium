@@ -38,12 +38,7 @@ struct LightOnlyCatalogCutoverFixtureAccess
                             const std::shared_ptr<UBlockMergeRegistry> &merge,
                             const std::shared_ptr<UPlaceholderTextureCache> &placeholder)
   {
-    core.BlockDefinitionsInstance = definitions;
-    core.BlockMergeRegistryInstance = merge;
-    core.PlaceholderCacheInstance = placeholder;
-    core.WorldInstance->SetBlockDefinitionStorage(definitions);
-    core.WorldInstance->SetBlockMergeRegistry(merge);
-    core.WorldInstance->GetBlockWorld().SetFluidDefinitions(definitions.get());
+    core.AttachCatalogServicesForFixture(definitions, merge, placeholder);
   }
 };
 

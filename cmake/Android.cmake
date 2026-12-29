@@ -6,7 +6,6 @@ src/App/CreateWorldCli.cpp
     src/App/Platform/InputManager.cpp
     src/App/Platform/CursorCapture.cpp
     src/App/Platform/DesktopPlatformPaths.cpp
-    src/Core/Platform/GameDataRoot.cpp
     src/App/Platform/DesktopPlatformWindow.cpp
 )
 set(CUBATARIUM_ANDROID_SOURCES

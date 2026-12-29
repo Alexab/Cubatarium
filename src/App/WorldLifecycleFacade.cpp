@@ -1,7 +1,23 @@
 #include "App/WorldLifecycleFacade.h"
 
+#include "App/Core.h"
+#include "App/CoreDependencies.h"
+#include "App/ResourcePackBootstrap.h"
+#include "App/WorldLocationLocator.h"
+#include "Core/Platform/Log.h"
+#include "Creatures/Core/Creature.h"
+#include "Game/Survival/SurvivalSystems.h"
+#include "Render/Camera/Camera.h"
+#include "Render/Engine/GeometryEngine.h"
+#include "ResourcePacks/BlockMergeRegistry.h"
+#include "Version.h"
+#include "World/Core/World.h"
+#include "World/Diagnostics/CreatureMovementDiagnostics.h"
+#include "World/IO/ChunkStorageTypes.h"
+#include "World/Items/WorldItemSystem.h"
+#include "WorldGen/Core/ProceduralConfigIO.h"
+
 #include <algorithm>
-#include <utility>
 #include <cctype>
 #include <chrono>
 #include <cstdio>
@@ -10,18 +26,7 @@
 #include <iostream>
 #include <nlohmann/json.hpp>
 #include <sstream>
-
-#include "App/Core.h"
-#include "Core/Platform/Log.h"
-#include "App/ResourcePackBootstrap.h"
-#include "App/WorldLocationLocator.h"
-#include "Creatures/Core/Creature.h"
-#include "Game/Survival/SurvivalSystems.h"
-#include "ResourcePacks/BlockMergeRegistry.h"
-#include "Version.h"
-#include "World/Core/World.h"
-#include "World/Items/WorldItemSystem.h"
-#include "WorldGen/Core/ProceduralConfigIO.h"
+#include <utility>
 
 using json = nlohmann::json;
 
@@ -34,11 +39,7 @@ namespace
 bool ParseWorldNumberSuffix(const std::string &Name, int &outNumber)
 {
   constexpr const char *kPrefix = "World_";
-  if (Name.size() != 9)
-  {
-    return false;
-  }
-  if (Name.compare(0, 6, kPrefix) != 0)
+  if (Name.size() != 9 || Name.compare(0, 6, kPrefix) != 0)
   {
     return false;
   }
@@ -53,39 +54,241 @@ bool ParseWorldNumberSuffix(const std::string &Name, int &outNumber)
   return true;
 }
 
-bool ResourcePackSelectionEqual(const ResourcePackSelection &a,
-                                const ResourcePackSelection &b)
-{
-  return a.Primary == b.Primary && a.Secondary == b.Secondary &&
-         a.WorldgenOwner == b.WorldgenOwner;
-}
-
 } // namespace
 
-void UWorldLifecycleFacade::CreateWorld(UCore &core,
-                                        const std::string &terrain_type)
+std::filesystem::path
+UWorldLifecycleFacade::WorldFolderPath(const WorldLifecycleDeps &deps,
+                                       const std::string &worldName) const
 {
-  core.WorldSeed += 1;
-  if (!terrain_type.empty())
+  if (worldName.empty())
   {
-    core.TerrainType = terrain_type;
-    core.ProceduralTemplate.Generator =
-        ProceduralGeneratorFromString(terrain_type);
+    return {};
   }
-  core.ProceduralTemplate.Seed = core.WorldSeed;
-  ResetToGeneratorDefaults(core.ProceduralTemplate);
-  core.TerrainType =
-      ProceduralGeneratorToString(core.ProceduralTemplate.Generator);
-  core.PendingNewWorldSettings.reset();
-  CreateNewWorldWithCurrentSettings(core);
+  try
+  {
+    if (const auto relocated = ReadWorldLocator(deps.ConfigFilePath, worldName))
+    {
+      return *relocated;
+    }
+    return deps.WorldPath / std::filesystem::u8path(worldName);
+  }
+  catch (const std::exception &error)
+  {
+    CubatariumLogError("World", error.what());
+    return {};
+  }
 }
 
-void UWorldLifecycleFacade::CreateWorldFromProceduralConfig(UCore &core)
+bool UWorldLifecycleFacade::IsWorldFolderAvailable(
+    const WorldLifecycleDeps &deps, const std::string &worldName) const
 {
-  if (!core.ConfigFilePath.empty() &&
-      std::filesystem::exists(core.ConfigFilePath))
+  const auto folder = WorldFolderPath(deps, worldName);
+  std::error_code error;
+  return !folder.empty() && std::filesystem::is_directory(folder, error);
+}
+
+void UWorldLifecycleFacade::WriteRelocatedWorldLocation(
+    const WorldLifecycleDeps &deps, const std::filesystem::path &source,
+    const std::filesystem::path &destination) const
+{
+  const auto name = source.filename().u8string();
+  const auto oldLocation = ReadWorldLocator(deps.ConfigFilePath, name);
+  const auto resolved =
+      oldLocation ? *oldLocation : deps.WorldPath / std::filesystem::u8path(name);
+  if (deps.ActiveWorldFolder != source ||
+      !std::filesystem::equivalent(source, resolved))
   {
-    std::ifstream file(core.ConfigFilePath.string());
+    throw std::runtime_error(
+        "The active world location changed during relocation");
+  }
+  WriteWorldLocator(deps.ConfigFilePath, name, destination);
+}
+
+bool UWorldLifecycleFacade::ShouldCreateWorldOnStartup(
+    const WorldLifecycleDeps &deps) const
+{
+  if (deps.Config.DefaultWorldName.empty())
+  {
+    return true;
+  }
+  try
+  {
+    if (ReadWorldLocator(deps.ConfigFilePath, deps.Config.DefaultWorldName))
+    {
+      return false;
+    }
+  }
+  catch (const std::exception &error)
+  {
+    CubatariumLogError("World", error.what());
+    return false;
+  }
+  return !IsWorldFolderAvailable(deps, deps.Config.DefaultWorldName);
+}
+
+void UWorldLifecycleFacade::CreateNewWorldFromTemplate(
+    const WorldLifecycleDeps &deps)
+{
+  deps.Config.WorldSeed += 1;
+  deps.Config.ProceduralTemplate.Seed = deps.Config.WorldSeed;
+  ResetToGeneratorDefaults(deps.Config.ProceduralTemplate);
+  deps.Config.TerrainType =
+      ProceduralGeneratorToString(deps.Config.ProceduralTemplate.Generator);
+  ClearPendingNewWorldSettings();
+  CreateNewWorldWithCurrentSettings(deps);
+}
+
+void UWorldLifecycleFacade::PrepareStartupWorldCreation(
+    const WorldLifecycleDeps &deps)
+{
+  deps.Config.WorldSeed += 1;
+  deps.Config.ProceduralTemplate.Seed = deps.Config.WorldSeed;
+  ResetToGeneratorDefaults(deps.Config.ProceduralTemplate);
+  deps.Config.TerrainType =
+      ProceduralGeneratorToString(deps.Config.ProceduralTemplate.Generator);
+  PrepareStartupCreationSelection(deps.Core.GetDefaultResourcePackSelection());
+}
+
+void UWorldLifecycleFacade::ApplyDefaultEnvironmentToWorld(
+    const WorldLifecycleDeps &deps) const
+{
+  if (!deps.World)
+  {
+    return;
+  }
+  deps.World->ApplyEnvironmentConfig(deps.Config.DefaultEnvironmentConfig,
+                                     true);
+  if (!deps.Config.DefaultEnvironmentConfig.WeatherAuto.AutoChange)
+  {
+    deps.World->SetWeatherByName(deps.Config.DefaultWeather, 0.0f);
+  }
+  else
+  {
+    deps.World->ClearWeatherManualOverride();
+  }
+}
+
+void UWorldLifecycleFacade::ApplyLoadedConfigToWorld(
+    const WorldLifecycleDeps &deps, UGeometryEngine *geometryEngine,
+    const std::shared_ptr<UCreatureTextureStorage> &creatureTextures) const
+{
+  deps.World->SetStreamingEnabled(deps.Config.StreamingEnabled);
+  deps.World->SetRenderDistanceChunks(deps.Config.RenderDistanceChunks);
+  deps.World->SetChunkWriteFormat(
+      ChunkWriteFormatFromString(deps.Config.ChunkStorageFormat));
+  deps.World->SetStepUpEnabled(deps.Config.StepUpEnabled);
+  deps.World->SetFoliageClimbEnabled(deps.Config.FoliageClimbEnabled);
+  deps.World->SetEntityCollisionEnabled(deps.Config.EntityCollisionEnabled);
+  deps.World->SetRiderYawCarryEnabled(deps.Config.RideCarryYawEnabled);
+  deps.World->SetActivityTickHz(deps.Config.ActivityTickHz);
+  deps.World->SetCreatureSchedulerEnabled(deps.Config.CreatureSchedulerEnabled);
+  deps.World->SetCreatureHabitatSurvivalEnabled(
+      deps.Config.CreatureHabitatSurvivalEnabled);
+  deps.World->SetCreatureGroupsEnabled(deps.Config.CreatureGroupsEnabled);
+  deps.World->SetCreatureEcologyEnabled(deps.Config.CreatureEcologyEnabled);
+  deps.World->SetCreatureBondsEnabled(deps.Config.CreatureBondsEnabled);
+  UCreatureMovementDiagnostics::SetEnabled(
+      deps.Config.CreatureMovementDiagEnabled);
+  deps.World->SetPhysicsProfile(deps.Config.ActivePhysicsProfile);
+  deps.World->SetPhysicsFeatureFlags(deps.Config.PhysicsFlags);
+  deps.World->SetPhysicsBudgets(deps.Config.PhysicsBudgetsConfig);
+  deps.World->SetRenderSettings(deps.Config.Render);
+  ApplyDefaultEnvironmentToWorld(deps);
+  deps.World->SetWeatherOverlayEnabled(true);
+  deps.World->SetWeatherParticlesEnabled(true);
+  deps.World->SetLightingDebugEnabled(false);
+  if (geometryEngine)
+  {
+    geometryEngine->SetRenderSettings(deps.Config.Render);
+    geometryEngine->SetCreatureTextureStorage(creatureTextures);
+  }
+}
+
+void UWorldLifecycleFacade::ApplyRuntimeStreamingToWorld(
+    const WorldLifecycleDeps &deps) const
+{
+  if (!deps.World)
+  {
+    return;
+  }
+  ProceduralSettings worldSettings = deps.World->GetProceduralSettings();
+  worldSettings.AsyncChunkGeneration =
+      deps.Config.ProceduralTemplate.AsyncChunkGeneration;
+  worldSettings.AsyncChunkIo = deps.Config.ProceduralTemplate.AsyncChunkIo;
+  worldSettings.MaxChunkCommitsPerFrame =
+      deps.Config.ProceduralTemplate.MaxChunkCommitsPerFrame;
+  deps.World->SetProceduralSettings(worldSettings, false);
+  deps.World->SetPhysicsProfile(deps.Config.ActivePhysicsProfile);
+  deps.World->SetPhysicsFeatureFlags(deps.Config.PhysicsFlags);
+  deps.World->SetPhysicsBudgets(deps.Config.PhysicsBudgetsConfig);
+  deps.World->SetRenderSettings(deps.Config.Render);
+  deps.World->RefreshStreamerSettings();
+}
+
+WorldViewSettings UWorldLifecycleFacade::GetCurrentWorldViewSettings(
+    const WorldLifecycleDeps &deps) const
+{
+  if (!deps.World || deps.World->GetWorldName().empty())
+  {
+    return WorldViewSettings{};
+  }
+  return deps.World->GetViewSettings();
+}
+
+bool UWorldLifecycleFacade::ApplyViewSettingsInMemory(
+    const WorldLifecycleDeps &deps, const WorldViewSettings &view) const
+{
+  if (!deps.World || deps.World->GetWorldName().empty())
+  {
+    return false;
+  }
+  WorldViewSettings validated = view;
+  validated.Validate();
+  deps.World->SetViewSettings(validated);
+  if (auto camera = deps.World->GetCurrentUserCamera())
+  {
+    camera->ApplyWorldViewSettings(validated);
+  }
+  return true;
+}
+
+bool UWorldLifecycleFacade::PersistWorldMetadata(
+    const WorldLifecycleDeps &deps) const
+{
+  if (!deps.World || !deps.World->CanWriteOwnership() ||
+      deps.World->GetWorldName().empty())
+  {
+    return false;
+  }
+  deps.World->PersistWorldMetadata();
+  return true;
+}
+
+void UWorldLifecycleFacade::CreateWorld(const WorldLifecycleDeps &deps,
+                                        const std::string &terrain_type)
+{
+  deps.Config.WorldSeed += 1;
+  if (!terrain_type.empty())
+  {
+    deps.Config.TerrainType = terrain_type;
+    deps.Config.ProceduralTemplate.Generator =
+        ProceduralGeneratorFromString(terrain_type);
+  }
+  deps.Config.ProceduralTemplate.Seed = deps.Config.WorldSeed;
+  ResetToGeneratorDefaults(deps.Config.ProceduralTemplate);
+  deps.Config.TerrainType =
+      ProceduralGeneratorToString(deps.Config.ProceduralTemplate.Generator);
+  PendingNewWorldSettings.reset();
+  CreateNewWorldWithCurrentSettings(deps);
+}
+
+void UWorldLifecycleFacade::CreateWorldFromProceduralConfig(
+    const WorldLifecycleDeps &deps)
+{
+  if (!deps.ConfigFilePath.empty() &&
+      std::filesystem::exists(deps.ConfigFilePath))
+  {
+    std::ifstream file(deps.ConfigFilePath.string());
     if (file.is_open())
     {
       std::stringstream buffer;
@@ -93,8 +296,8 @@ void UWorldLifecycleFacade::CreateWorldFromProceduralConfig(UCore &core)
       try
       {
         const json d = json::parse(buffer.str());
-        core.ProceduralTemplate = ParseProceduralTemplateFromConfig(d);
-        core.WorldSeed = core.ProceduralTemplate.Seed;
+        deps.Config.ProceduralTemplate = ParseProceduralTemplateFromConfig(d);
+        deps.Config.WorldSeed = deps.Config.ProceduralTemplate.Seed;
       }
       catch (const json::exception &e)
       {
@@ -104,26 +307,29 @@ void UWorldLifecycleFacade::CreateWorldFromProceduralConfig(UCore &core)
     }
   }
 
-  core.WorldSeed += 1;
-  core.ProceduralTemplate.Seed = core.WorldSeed;
-  ResetToGeneratorDefaults(core.ProceduralTemplate);
-  core.TerrainType =
-      ProceduralGeneratorToString(core.ProceduralTemplate.Generator);
+  deps.Config.WorldSeed += 1;
+  deps.Config.ProceduralTemplate.Seed = deps.Config.WorldSeed;
+  ResetToGeneratorDefaults(deps.Config.ProceduralTemplate);
+  deps.Config.TerrainType =
+      ProceduralGeneratorToString(deps.Config.ProceduralTemplate.Generator);
 
-  std::cout << "Core::CreateWorldFromProceduralConfig: " << core.TerrainType
-            << " (Seed=" << core.ProceduralTemplate.Seed << ")" << std::endl;
+  std::cout << "Core::CreateWorldFromProceduralConfig: "
+            << deps.Config.TerrainType
+            << " (Seed=" << deps.Config.ProceduralTemplate.Seed << ")"
+            << std::endl;
 
-  core.PendingNewWorldSettings.reset();
-  CreateNewWorldWithCurrentSettings(core);
+  PendingNewWorldSettings.reset();
+  CreateNewWorldWithCurrentSettings(deps);
 }
 
-void UWorldLifecycleFacade::CreateNewWorldWithCurrentSettings(UCore &core)
+void UWorldLifecycleFacade::CreateNewWorldWithCurrentSettings(
+    const WorldLifecycleDeps &deps)
 {
   const auto begin = std::chrono::steady_clock::now();
   CubatariumLogInfo("World", "create begin name=(pending) seed=" +
-                                 std::to_string(core.WorldSeed));
-  const std::string new_world_name = SetupNewWorldForCreation(core);
-  if (new_world_name.empty())
+                                 std::to_string(deps.Config.WorldSeed));
+  const std::string newWorldName = SetupNewWorldForCreation(deps);
+  if (newWorldName.empty())
   {
     CubatariumLogError("World",
                        "create FAILED: resource packs / setup aborted");
@@ -131,73 +337,73 @@ void UWorldLifecycleFacade::CreateNewWorldWithCurrentSettings(UCore &core)
               << std::endl;
     return;
   }
-  CubatariumLogInfo("World", "create begin name=" + new_world_name +
-                                 " seed=" + std::to_string(core.WorldSeed));
+  CubatariumLogInfo("World", "create begin name=" + newWorldName + " seed=" +
+                                 std::to_string(deps.Config.WorldSeed));
   try
   {
     UWorldItemSystem::Instance().Clear();
     USurvivalSystems::Instance().Clear();
-    core.WorldInstance->Create(new_world_name);
-    core.WorldInstance->ApplyEnvironmentConfig(core.DefaultEnvironmentConfig,
-                                               true);
-    if (!core.DefaultEnvironmentConfig.WeatherAuto.AutoChange)
+    deps.World->Create(newWorldName);
+    deps.World->ApplyEnvironmentConfig(deps.Config.DefaultEnvironmentConfig,
+                                       true);
+    if (!deps.Config.DefaultEnvironmentConfig.WeatherAuto.AutoChange)
     {
-      core.WorldInstance->SetWeatherByName(core.DefaultWeather, 0.0f);
+      deps.World->SetWeatherByName(deps.Config.DefaultWeather, 0.0f);
     }
     else
     {
-      core.WorldInstance->ClearWeatherManualOverride();
+      deps.World->ClearWeatherManualOverride();
     }
-    core.WorldInstance->GenerateUsers();
-    SaveWorld(core, new_world_name);
-    LoadWorldList(core, core.WorldPath.string());
+    deps.World->GenerateUsers();
+    SaveWorld(deps, newWorldName);
+    LoadWorldList(deps, deps.WorldPath.string());
     const double ms = std::chrono::duration<double, std::milli>(
                           std::chrono::steady_clock::now() - begin)
                           .count();
-    CubatariumLogInfo("World", "create done name=" + new_world_name +
+    CubatariumLogInfo("World", "create done name=" + newWorldName +
                                    " ms=" + std::to_string(ms));
   }
   catch (const std::exception &e)
   {
     CubatariumLogError("World", std::string("create FAILED name=") +
-                                    new_world_name + ": " + e.what());
+                                    newWorldName + ": " + e.what());
     throw;
   }
 }
 
-void UWorldLifecycleFacade::LoadWorld(UCore &core,
+void UWorldLifecycleFacade::LoadWorld(const WorldLifecycleDeps &deps,
                                       const std::string &world_name)
 {
   const auto begin = std::chrono::steady_clock::now();
   CubatariumLogInfo("World", "load begin name=" + world_name);
   try
   {
-    if (!core.IsWorldFolderAvailable(world_name))
+    if (!deps.Core.IsWorldFolderAvailable(world_name))
+    {
       throw std::runtime_error("The saved world folder is unavailable.");
-    core.ActiveWorldFolder = core.WorldFolderPath(world_name);
-    // Ground drops never persist in saves; stale ones from a previous world
-    // must not leak into the newly loaded one.
+    }
+    deps.ActiveWorldFolder = deps.Core.WorldFolderPath(world_name);
     UWorldItemSystem::Instance().Clear();
     USurvivalSystems::Instance().Clear();
-    core.WorldInstance->Load(core.ActiveWorldFolder.string());
-    core.ApplyRuntimeStreamingToWorld();
-    if (!core.DefaultUserName.empty())
+    deps.World->Load(deps.ActiveWorldFolder.string());
+    deps.Core.ApplyRuntimeStreamingToWorld();
+    if (!deps.Config.DefaultUserName.empty())
     {
-      if (!core.WorldInstance->SetCurrentUserName(core.DefaultUserName))
+      if (!deps.World->SetCurrentUserName(deps.Config.DefaultUserName))
       {
-        std::cerr << "Core::LoadWorld: user '" << core.DefaultUserName
+        std::cerr << "Core::LoadWorld: user '" << deps.Config.DefaultUserName
                   << "' not found." << std::endl;
       }
     }
-    if (core.WorldInstance->GetCurrentUser() == nullptr)
+    if (deps.World->GetCurrentUser() == nullptr)
     {
-      core.WorldInstance->GenerateUsers();
+      deps.World->GenerateUsers();
     }
     const double ms = std::chrono::duration<double, std::milli>(
                           std::chrono::steady_clock::now() - begin)
                           .count();
     CubatariumLogInfo("World", "load done name=" + world_name +
-                                   " path=" + core.ActiveWorldFolder.string() +
+                                   " path=" + deps.ActiveWorldFolder.string() +
                                    " ms=" + std::to_string(ms));
   }
   catch (const std::exception &e)
@@ -208,74 +414,75 @@ void UWorldLifecycleFacade::LoadWorld(UCore &core,
   }
 }
 
-void UWorldLifecycleFacade::LoadLastWorld(UCore &core)
+void UWorldLifecycleFacade::LoadLastWorld(const WorldLifecycleDeps &deps)
 {
-  if (core.DefaultWorldName.empty())
+  if (deps.Config.DefaultWorldName.empty())
   {
     std::cerr << "Core::LoadLastWorld: default_world is not set in config."
               << std::endl;
     return;
   }
 
-  std::cout << "Loading last World: " << core.DefaultWorldName
-            << " (user: " << core.DefaultUserName << ")" << std::endl;
+  std::cout << "Loading last World: " << deps.Config.DefaultWorldName
+            << " (user: " << deps.Config.DefaultUserName << ")" << std::endl;
 
-  LoadWorld(core, core.DefaultWorldName);
+  LoadWorld(deps, deps.Config.DefaultWorldName);
 
-  if (!core.DefaultUserName.empty())
+  if (!deps.Config.DefaultUserName.empty())
   {
-    if (!core.WorldInstance->SetCurrentUserName(core.DefaultUserName))
+    if (!deps.World->SetCurrentUserName(deps.Config.DefaultUserName))
     {
-      std::cerr << "Core::LoadLastWorld: user '" << core.DefaultUserName
+      std::cerr << "Core::LoadLastWorld: user '" << deps.Config.DefaultUserName
                 << "' not found, using current user." << std::endl;
     }
   }
 
-  core.WorldInstance->FinalizePlayerAfterWorldLoad();
+  deps.World->FinalizePlayerAfterWorldLoad();
 }
 
-void UWorldLifecycleFacade::LoadWorldByName(UCore &core,
+void UWorldLifecycleFacade::LoadWorldByName(const WorldLifecycleDeps &deps,
                                             const std::string &world_name)
 {
-  core.DefaultWorldName = world_name;
-  LoadWorld(core, world_name);
+  deps.Config.DefaultWorldName = world_name;
+  LoadWorld(deps, world_name);
 }
 
-void UWorldLifecycleFacade::PrepareLoadWorld(UCore &core,
+void UWorldLifecycleFacade::PrepareLoadWorld(const WorldLifecycleDeps &deps,
                                              const std::string &world_name)
 {
-  core.DefaultWorldName = world_name;
-  core.ActiveWorldFolder = core.WorldFolderPath(world_name);
+  deps.Config.DefaultWorldName = world_name;
+  deps.ActiveWorldFolder = deps.Core.WorldFolderPath(world_name);
 }
 
-void UWorldLifecycleFacade::FinalizeLoadedWorld(UCore &core)
+void UWorldLifecycleFacade::FinalizeLoadedWorld(const WorldLifecycleDeps &deps)
 {
-  core.ApplyRuntimeStreamingToWorld();
-  if (!core.DefaultUserName.empty())
+  deps.Core.ApplyRuntimeStreamingToWorld();
+  if (!deps.Config.DefaultUserName.empty())
   {
-    if (!core.WorldInstance->SetCurrentUserName(core.DefaultUserName))
+    if (!deps.World->SetCurrentUserName(deps.Config.DefaultUserName))
     {
-      std::cerr << "Core::FinalizeLoadedWorld: user '" << core.DefaultUserName
-                << "' not found." << std::endl;
+      std::cerr << "Core::FinalizeLoadedWorld: user '"
+                << deps.Config.DefaultUserName << "' not found." << std::endl;
     }
   }
-  if (core.WorldInstance->GetCurrentUser() == nullptr)
+  if (deps.World->GetCurrentUser() == nullptr)
   {
-    core.WorldInstance->GenerateUsers();
+    deps.World->GenerateUsers();
   }
 }
 
-void UWorldLifecycleFacade::FinalizeEnterGameSession(UCore &core)
+void UWorldLifecycleFacade::FinalizeEnterGameSession(
+    const WorldLifecycleDeps &deps)
 {
-  if (core.DefaultUserName.empty())
+  if (deps.Config.DefaultUserName.empty())
   {
-    core.DefaultUserName = core.WorldInstance->GetCurrentUserName();
+    deps.Config.DefaultUserName = deps.World->GetCurrentUserName();
   }
-  if (core.WorldInstance->GetCurrentUser() == nullptr)
+  if (deps.World->GetCurrentUser() == nullptr)
   {
-    core.WorldInstance->GenerateUsers();
+    deps.World->GenerateUsers();
   }
-  if (UCreature *player = core.WorldInstance->GetPlayerCreature())
+  if (UCreature *player = deps.World->GetPlayerCreature())
   {
     if (player->GetInventory().GetActiveEntryRef() == nullptr)
     {
@@ -284,58 +491,66 @@ void UWorldLifecycleFacade::FinalizeEnterGameSession(UCore &core)
   }
 }
 
-void UWorldLifecycleFacade::EnterGameWorld(UCore &core)
+void UWorldLifecycleFacade::EnterGameWorld(const WorldLifecycleDeps &deps)
 {
-  PrepareEnterGameWorldList(core);
+  PrepareEnterGameWorldList(deps);
 
-  if (core.ShouldCreateWorldOnStartup())
+  if (deps.Core.NeedsCreateWorldOnStartup())
   {
-    if (!core.DefaultWorldName.empty())
+    if (!deps.Config.DefaultWorldName.empty())
     {
-      std::cout << "Core::EnterGame: world '" << core.DefaultWorldName
+      std::cout << "Core::EnterGame: world '" << deps.Config.DefaultWorldName
                 << "' not found, creating a new one." << std::endl;
     }
-    CreateWorld(core);
-    core.SaveSystem(core.ConfigFilePath.filename().string());
+    CreateWorld(deps);
+    deps.Core.SaveSystem(deps.ConfigFilePath.filename().string());
   }
   else
   {
-    LoadLastWorld(core);
+    LoadLastWorld(deps);
   }
 
-  FinalizeEnterGameSession(core);
+  FinalizeEnterGameSession(deps);
   std::cout << kCubatariumVersion << " (feet snap: BlockTopY)" << std::endl;
-  core.WireRenderMeshSink();
+  deps.Core.WireRenderMeshSink();
 }
 
-void UWorldLifecycleFacade::PrepareEnterGameWorldList(UCore &core)
+void UWorldLifecycleFacade::PrepareEnterGameWorldList(
+    const WorldLifecycleDeps &deps)
 {
-  std::filesystem::create_directories(core.WorldPath);
-  LoadWorldList(core, core.WorldPath.string());
+  std::filesystem::create_directories(deps.WorldPath);
+  LoadWorldList(deps, deps.WorldPath.string());
 }
 
-void UWorldLifecycleFacade::LoadWorldList(UCore &core,
+void UWorldLifecycleFacade::LoadWorldList(const WorldLifecycleDeps &deps,
                                           const std::string &world_path)
 {
-  core.WorldList.clear();
+  WorldList.clear();
 
-  const auto add = [&](std::string name) {
-    if (std::find(core.WorldList.begin(), core.WorldList.end(), name) == core.WorldList.end())
-      core.WorldList.push_back(std::move(name));
+  const auto add = [&](std::string name)
+  {
+    if (std::find(WorldList.begin(), WorldList.end(), name) == WorldList.end())
+    {
+      WorldList.push_back(std::move(name));
+    }
   };
   try
   {
     if (std::filesystem::is_directory(world_path))
     {
       for (const auto &entry : std::filesystem::directory_iterator(world_path))
+      {
         if (entry.is_directory())
         {
           auto name = entry.path().filename().u8string();
           if (name.rfind(".cubatarium-save-", 0) != 0)
+          {
             add(std::move(name));
+          }
         }
+      }
     }
-    ForEachWorldLocatorName(core.ConfigFilePath, add);
+    ForEachWorldLocatorName(deps.ConfigFilePath, add);
   }
   catch (const std::filesystem::filesystem_error &ex)
   {
@@ -343,49 +558,46 @@ void UWorldLifecycleFacade::LoadWorldList(UCore &core,
   }
 }
 
-void UWorldLifecycleFacade::RefreshWorldList(UCore &core)
+void UWorldLifecycleFacade::RefreshWorldList(const WorldLifecycleDeps &deps)
 {
-  std::filesystem::create_directories(core.WorldPath);
-  // UX U4: skip the rescan when the cached list is fresh - hundreds of
-  // world folders were stat-ed on every menu open.
+  std::filesystem::create_directories(deps.WorldPath);
   const auto now = std::chrono::steady_clock::now();
-  if (WorldListCachedForPath == core.WorldPath.string() &&
+  if (WorldListCachedForPath == deps.WorldPath.string() &&
       now - WorldListScannedAt < WorldListTtl)
   {
     return;
   }
-  LoadWorldList(core, core.WorldPath.string());
+  LoadWorldList(deps, deps.WorldPath.string());
   WorldListScannedAt = now;
-  WorldListCachedForPath = core.WorldPath.string();
+  WorldListCachedForPath = deps.WorldPath.string();
 }
 
-void UWorldLifecycleFacade::SaveWorld(UCore &core,
+void UWorldLifecycleFacade::SaveWorld(const WorldLifecycleDeps &deps,
                                       const std::string &world_name)
 {
-  if (world_name.empty() && core.ActiveWorldFolder.empty())
+  if (world_name.empty() && deps.ActiveWorldFolder.empty())
   {
     return;
   }
-  if (core.ActiveWorldFolder.empty())
+  if (deps.ActiveWorldFolder.empty())
   {
-    core.ActiveWorldFolder = core.WorldFolderPath(world_name);
-    if (core.ActiveWorldFolder.empty())
+    deps.ActiveWorldFolder = deps.Core.WorldFolderPath(world_name);
+    if (deps.ActiveWorldFolder.empty())
+    {
       throw std::runtime_error("The saved world folder is unavailable.");
+    }
   }
   CubatariumLogInfo("World", "save begin name=" + world_name +
-                                 " path=" + core.ActiveWorldFolder.string());
+                                 " path=" + deps.ActiveWorldFolder.string());
   const auto begin = std::chrono::steady_clock::now();
   try
   {
-    if (core.WorldInstance && core.BlockMergeRegistryInstance)
+    if (deps.World && deps.BlockMergeRegistry)
     {
-      core.WorldInstance->SetCatalogFingerprint(
-          core.BlockMergeRegistryInstance->ComputeCatalogFingerprint());
+      deps.World->SetCatalogFingerprint(
+          deps.BlockMergeRegistry->ComputeCatalogFingerprint());
     }
-    // Existing disk terrain is not proof that resident edits were saved.
-    // Full-save callers require terrain persistence and failure propagation;
-    // interactive autosave/shutdown use budgeted operations directly.
-    core.WorldInstance->Save(core.ActiveWorldFolder.string());
+    deps.World->Save(deps.ActiveWorldFolder.string());
     const double ms = std::chrono::duration<double, std::milli>(
                           std::chrono::steady_clock::now() - begin)
                           .count();
@@ -401,7 +613,7 @@ void UWorldLifecycleFacade::SaveWorld(UCore &core,
 }
 
 void UWorldLifecycleFacade::CreateNewWorldWithSettings(
-    UCore &core, const ProceduralSettings &settings,
+    const WorldLifecycleDeps &deps, const ProceduralSettings &settings,
     const std::vector<std::string> &resourcePacks)
 {
   ResourcePackSelection selection;
@@ -410,95 +622,101 @@ void UWorldLifecycleFacade::CreateNewWorldWithSettings(
   {
     selection.WorldgenOwner = selection.Primary.front();
   }
-  CreateNewWorldWithSettings(core, settings, selection);
+  CreateNewWorldWithSettings(deps, settings, selection);
 }
 
 void UWorldLifecycleFacade::CreateNewWorldWithSettings(
-    UCore &core, const ProceduralSettings &settings,
+    const WorldLifecycleDeps &deps, const ProceduralSettings &settings,
     const ResourcePackSelection &resourcePacks)
 {
-  ApplyNewWorldCreationRequest(core, settings, resourcePacks);
-  CreateNewWorldWithCurrentSettings(core);
+  ApplyNewWorldCreationRequest(deps, settings, resourcePacks);
+  CreateNewWorldWithCurrentSettings(deps);
 }
 
 void UWorldLifecycleFacade::ApplyNewWorldCreationRequest(
-    UCore &core, const ProceduralSettings &settings,
+    const WorldLifecycleDeps &deps, const ProceduralSettings &settings,
     const ResourcePackSelection &resourcePacks, const WorldViewSettings &view,
     WorldGameMode gameMode, WorldDifficulty difficulty)
 {
-  core.PendingNewWorldSettings = settings;
-  // The seed from the form is used verbatim (it used to be bumped by one, so
-  // typing seed N created world N+1 while the saved seed text still said N).
-  core.WorldSeed = settings.Seed;
-  core.PendingNewWorldSettings->Seed = core.WorldSeed;
+  PendingNewWorldSettings = settings;
+  deps.Config.WorldSeed = settings.Seed;
+  PendingNewWorldSettings->Seed = deps.Config.WorldSeed;
 
-  core.ProceduralTemplate.Generator = settings.Generator;
-  core.ProceduralTemplate.Seed = core.WorldSeed;
-  ResetToGeneratorDefaults(core.ProceduralTemplate);
-  core.TerrainType =
-      ProceduralGeneratorToString(core.ProceduralTemplate.Generator);
+  deps.Config.ProceduralTemplate.Generator = settings.Generator;
+  deps.Config.ProceduralTemplate.Seed = deps.Config.WorldSeed;
+  ResetToGeneratorDefaults(deps.Config.ProceduralTemplate);
+  deps.Config.TerrainType =
+      ProceduralGeneratorToString(deps.Config.ProceduralTemplate.Generator);
 
-  core.PendingNewWorldPackSelection = resourcePacks;
-  core.PendingNewWorldViewSettings = view;
-  core.PendingNewWorldViewSettings.Validate();
-  core.PendingNewWorldGameMode = gameMode;
-  core.PendingNewWorldDifficulty = difficulty;
+  PendingNewWorldPackSelection = resourcePacks;
+  PendingNewWorldViewSettings = view;
+  PendingNewWorldViewSettings.Validate();
+  PendingNewWorldGameMode = gameMode;
+  PendingNewWorldDifficulty = difficulty;
 }
 
 std::string
-UWorldLifecycleFacade::AllocateNextWorldName(const UCore &core) const
+UWorldLifecycleFacade::AllocateNextWorldName(const WorldLifecycleDeps &deps) const
 {
   int maxNumber = 0;
-  const auto consider = [&](const std::string &name) {
+  const auto consider = [&](const std::string &name)
+  {
     int number = 0;
     if (ParseWorldNumberSuffix(name, number))
+    {
       maxNumber = std::max(maxNumber, number);
+    }
   };
-  if (std::filesystem::exists(core.WorldPath) &&
-      std::filesystem::is_directory(core.WorldPath))
+  if (std::filesystem::exists(deps.WorldPath) &&
+      std::filesystem::is_directory(deps.WorldPath))
   {
     for (const auto &entry :
-         std::filesystem::directory_iterator(core.WorldPath))
+         std::filesystem::directory_iterator(deps.WorldPath))
     {
-      if (!entry.is_directory())
+      if (entry.is_directory())
       {
-        continue;
+        consider(entry.path().filename().u8string());
       }
-      consider(entry.path().filename().u8string());
     }
   }
-  ForEachWorldLocatorName(core.ConfigFilePath, consider);
+  ForEachWorldLocatorName(deps.ConfigFilePath, consider);
 
   char nameBuffer[16];
   std::snprintf(nameBuffer, sizeof(nameBuffer), "World_%03d", maxNumber + 1);
   return nameBuffer;
 }
 
-std::string UWorldLifecycleFacade::SetupNewWorldForCreation(UCore &core)
+std::string
+UWorldLifecycleFacade::SetupNewWorldForCreation(const WorldLifecycleDeps &deps)
 {
-  ResourcePackSelection selection = std::exchange(core.PendingNewWorldPackSelection, {});
+  const ResourcePackBootstrapDeps packDeps = deps.Core.MakePackBootstrapDeps();
+  ResourcePackSelection selection =
+      std::exchange(PendingNewWorldPackSelection, {});
   if (selection.Primary.empty())
   {
-    const auto legacyPacks = std::exchange(core.PendingNewWorldResourcePacks, {});
+    const auto legacyPacks = std::exchange(PendingNewWorldResourcePacks, {});
     selection.Primary =
-        core.ResourcePackBootstrap.NormalizeEnabledPackIds(core, legacyPacks);
+        deps.PackBootstrap.NormalizeEnabledPackIds(packDeps, legacyPacks);
   }
-  else core.PendingNewWorldResourcePacks.clear();
+  else
+  {
+    PendingNewWorldResourcePacks.clear();
+  }
   if (selection.Primary.empty())
   {
-    selection = core.GetDefaultResourcePackSelection();
+    selection = deps.Core.GetDefaultResourcePackSelection();
   }
-  selection.Primary = core.ResourcePackBootstrap.NormalizeEnabledPackIds(
-      core, selection.Primary);
-  selection.Secondary = core.ResourcePackBootstrap.NormalizeEnabledPackIds(
-      core, selection.Secondary);
+  selection.Primary =
+      deps.PackBootstrap.NormalizeEnabledPackIds(packDeps, selection.Primary);
+  selection.Secondary =
+      deps.PackBootstrap.NormalizeEnabledPackIds(packDeps, selection.Secondary);
   if (selection.Primary.empty())
   {
-    selection = core.GetDefaultResourcePackSelection();
-    selection.Primary = core.ResourcePackBootstrap.NormalizeEnabledPackIds(
-        core, selection.Primary);
-    selection.Secondary = core.ResourcePackBootstrap.NormalizeEnabledPackIds(
-        core, selection.Secondary);
+    selection = deps.Core.GetDefaultResourcePackSelection();
+    selection.Primary =
+        deps.PackBootstrap.NormalizeEnabledPackIds(packDeps, selection.Primary);
+    selection.Secondary = deps.PackBootstrap.NormalizeEnabledPackIds(
+        packDeps, selection.Secondary);
   }
   if (!selection.Primary.empty() &&
       std::find(selection.Primary.begin(), selection.Primary.end(),
@@ -507,9 +725,9 @@ std::string UWorldLifecycleFacade::SetupNewWorldForCreation(UCore &core)
     selection.WorldgenOwner = selection.Primary.front();
   }
 
-  core.WorldInstance->SetResourcePackSelection(
-      selection.Primary, selection.Secondary, selection.WorldgenOwner);
-  if (!core.ResourcePackBootstrap.ApplyResourcePacks(core, selection))
+  deps.World->SetResourcePackSelection(selection.Primary, selection.Secondary,
+                                       selection.WorldgenOwner);
+  if (!deps.PackBootstrap.ApplyResourcePacks(packDeps, selection))
   {
     std::cerr << "ERROR: SetupNewWorldForCreation: failed to apply resource "
                  "packs; world creation aborted."
@@ -517,58 +735,56 @@ std::string UWorldLifecycleFacade::SetupNewWorldForCreation(UCore &core)
     return {};
   }
 
-  const std::string new_world_name = AllocateNextWorldName(core);
-  core.DefaultWorldName = new_world_name;
-  core.ActiveWorldFolder = core.WorldFolderPath(new_world_name);
-  std::filesystem::create_directories(core.ActiveWorldFolder / "chunks");
+  const std::string newWorldName = AllocateNextWorldName(deps);
+  deps.Config.DefaultWorldName = newWorldName;
+  deps.ActiveWorldFolder = deps.Core.WorldFolderPath(newWorldName);
+  std::filesystem::create_directories(deps.ActiveWorldFolder / "chunks");
 
-  std::cout << "Core::CreateWorld: new world '" << new_world_name << "' at "
-            << core.ActiveWorldFolder.string() << std::endl;
+  std::cout << "Core::CreateWorld: new world '" << newWorldName << "' at "
+            << deps.ActiveWorldFolder.string() << std::endl;
 
-  ProceduralSettings worldSettings = core.ProceduralTemplate;
+  ProceduralSettings worldSettings = deps.Config.ProceduralTemplate;
   bool settingsFromNewWorldForm = false;
-  if (core.PendingNewWorldSettings.has_value())
+  if (PendingNewWorldSettings.has_value())
   {
-    worldSettings = *core.PendingNewWorldSettings;
-    core.PendingNewWorldSettings.reset();
+    worldSettings = *PendingNewWorldSettings;
+    PendingNewWorldSettings.reset();
     settingsFromNewWorldForm = true;
   }
   else
   {
-    worldSettings.Seed = core.WorldSeed;
+    worldSettings.Seed = deps.Config.WorldSeed;
     ResetToGeneratorDefaults(worldSettings);
   }
   ResolveProceduralDefaults(worldSettings);
   if (!settingsFromNewWorldForm)
   {
-    // The New World form already starts from the tier defaults. Re-applying
-    // them here forced trees, caves, ores, water, lava, fire and ravines back
-    // on and made those checkboxes ineffective.
     ApplyGeneratorTierDefaults(worldSettings);
   }
   worldSettings.AsyncChunkGeneration =
-      core.ProceduralTemplate.AsyncChunkGeneration;
-  worldSettings.AsyncChunkIo = core.ProceduralTemplate.AsyncChunkIo;
+      deps.Config.ProceduralTemplate.AsyncChunkGeneration;
+  worldSettings.AsyncChunkIo = deps.Config.ProceduralTemplate.AsyncChunkIo;
   worldSettings.MaxChunkCommitsPerFrame =
-      core.ProceduralTemplate.MaxChunkCommitsPerFrame;
+      deps.Config.ProceduralTemplate.MaxChunkCommitsPerFrame;
 
-  core.WorldInstance->SetProceduralSettings(worldSettings);
-  core.WorldInstance->SetRenderSettings(core.Render);
-  core.WorldInstance->SetViewSettings(core.PendingNewWorldViewSettings);
-  core.WorldInstance->SetGameMode(core.PendingNewWorldGameMode);
-  core.WorldInstance->SetDifficulty(core.PendingNewWorldDifficulty);
-  core.PendingNewWorldViewSettings = WorldViewSettings{};
-  core.PendingNewWorldGameMode = WorldGameMode::Creative;
-  core.PendingNewWorldDifficulty = WorldDifficulty::Normal;
-  return new_world_name;
+  deps.World->SetProceduralSettings(worldSettings);
+  deps.World->SetRenderSettings(deps.Config.Render);
+  deps.World->SetViewSettings(PendingNewWorldViewSettings);
+  deps.World->SetGameMode(PendingNewWorldGameMode);
+  deps.World->SetDifficulty(PendingNewWorldDifficulty);
+  PendingNewWorldViewSettings = WorldViewSettings{};
+  PendingNewWorldGameMode = WorldGameMode::Creative;
+  PendingNewWorldDifficulty = WorldDifficulty::Normal;
+  return newWorldName;
 }
 
-void UWorldLifecycleFacade::RefreshWorldListAfterSave(UCore &core)
+void UWorldLifecycleFacade::RefreshWorldListAfterSave(
+    const WorldLifecycleDeps &deps)
 {
-  LoadWorldList(core, core.WorldPath.string());
+  LoadWorldList(deps, deps.WorldPath.string());
 }
 
-bool UWorldLifecycleFacade::CreateWorldHeadless(UCore &core,
+bool UWorldLifecycleFacade::CreateWorldHeadless(const WorldLifecycleDeps &deps,
                                                 const CreateWorldCliArgs &args,
                                                 CreateWorldReport &report)
 {
@@ -585,27 +801,29 @@ bool UWorldLifecycleFacade::CreateWorldHeadless(UCore &core,
                         " radius=" + std::to_string(args.RadiusChunks));
   const auto begin = std::chrono::steady_clock::now();
 
-  if (!core.WorldInstance)
+  if (!deps.World)
   {
     report.Error = "World instance is not initialized.";
     CubatariumLogError("World", "create FAILED: " + report.Error);
     return false;
   }
 
-  ResourcePackSelection selection = core.GetDefaultResourcePackSelection();
+  const ResourcePackBootstrapDeps packDeps = deps.Core.MakePackBootstrapDeps();
+  ResourcePackSelection selection = deps.Core.GetDefaultResourcePackSelection();
   if (!args.PrimaryPacks.empty())
   {
-    selection.Primary = core.ResourcePackBootstrap.NormalizeEnabledPackIds(
-        core, args.PrimaryPacks);
+    selection.Primary =
+        deps.PackBootstrap.NormalizeEnabledPackIds(packDeps, args.PrimaryPacks);
     selection.WorldgenOwner = args.WorldgenOwnerPack.empty()
                                   ? selection.Primary.front()
                                   : args.WorldgenOwnerPack;
   }
-  selection.Primary = core.ResourcePackBootstrap.NormalizeEnabledPackIds(
-      core, selection.Primary);
-  selection.Secondary = core.ResourcePackBootstrap.NormalizeEnabledPackIds(
-      core, selection.Secondary);
-  if (!core.ResourcePackBootstrap.ApplyResourcePacks(core, selection,
+  selection.Primary =
+      deps.PackBootstrap.NormalizeEnabledPackIds(packDeps, selection.Primary);
+  selection.Secondary =
+      deps.PackBootstrap.NormalizeEnabledPackIds(packDeps, selection.Secondary);
+  if (!deps.PackBootstrap.ApplyResourcePacks(
+          packDeps, selection,
           {nullptr, &args.PrimaryPacks, &args.WorldgenOwnerPack}))
   {
     report.Error = "Failed to apply resource packs.";
@@ -613,7 +831,7 @@ bool UWorldLifecycleFacade::CreateWorldHeadless(UCore &core,
     return false;
   }
 
-  ProceduralSettings settings = core.ProceduralTemplate;
+  ProceduralSettings settings = deps.Config.ProceduralTemplate;
   settings.Generator = args.Generator;
   settings.Seed = args.Seed;
   ResetToGeneratorDefaults(settings);
@@ -621,63 +839,56 @@ bool UWorldLifecycleFacade::CreateWorldHeadless(UCore &core,
   settings.Seed = args.Seed;
   ApplyWorldGenPreset(settings, args.Preset);
   settings.TerrainBackendMode = args.TerrainBackendMode;
-  // CLI creation has no concurrent app-frame work to protect. Use the same
-  // bounded cooperative generation pool as interactive creation; the later
-  // save still restores the configured runtime policy before serialization.
-  settings.AsyncChunkGeneration = core.ProceduralTemplate.AsyncChunkGeneration;
+  settings.AsyncChunkGeneration =
+      deps.Config.ProceduralTemplate.AsyncChunkGeneration;
   settings.AsyncChunkIo = false;
   ResolveProceduralDefaults(settings);
   ApplyGeneratorTierDefaults(settings);
 
-  core.RenderDistanceChunks = std::max(1, args.RadiusChunks);
-  core.WorldInstance->SetRenderDistanceChunks(core.RenderDistanceChunks);
-  core.WorldInstance->SetStreamingEnabled(false);
+  deps.Config.RenderDistanceChunks = std::max(1, args.RadiusChunks);
+  deps.World->SetRenderDistanceChunks(deps.Config.RenderDistanceChunks);
+  deps.World->SetStreamingEnabled(false);
 
-  const std::filesystem::path output_root =
+  const std::filesystem::path outputRoot =
       args.OutputRoot.is_absolute() ? args.OutputRoot
-                                    : (core.ExeDir / args.OutputRoot);
+                                    : (deps.ExeDir / args.OutputRoot);
   std::error_code ec;
-  std::filesystem::create_directories(output_root, ec);
-  core.ActiveWorldFolder = output_root / args.WorldName;
-  std::filesystem::create_directories(core.ActiveWorldFolder, ec);
-  std::filesystem::create_directories(core.ActiveWorldFolder / "chunks", ec);
-  core.DefaultWorldName = args.WorldName;
-  core.WorldPath = output_root;
+  std::filesystem::create_directories(outputRoot, ec);
+  deps.ActiveWorldFolder = outputRoot / args.WorldName;
+  std::filesystem::create_directories(deps.ActiveWorldFolder, ec);
+  std::filesystem::create_directories(deps.ActiveWorldFolder / "chunks", ec);
+  deps.Config.DefaultWorldName = args.WorldName;
+  deps.WorldPath = outputRoot;
 
-  core.WorldInstance->SetResourcePackSelection(
-      selection.Primary, selection.Secondary, selection.WorldgenOwner);
-  core.WorldInstance->SetProceduralSettings(settings);
-  if (!core.GetObjectLibrary())
+  deps.World->SetResourcePackSelection(selection.Primary, selection.Secondary,
+                                       selection.WorldgenOwner);
+  deps.World->SetProceduralSettings(settings);
+  if (!deps.ObjectLibrary)
   {
     report.Error = "Object library is not initialized.";
     CubatariumLogError("World", "create FAILED: " + report.Error);
     return false;
   }
-  core.WorldInstance->SetObjectLibrary(core.GetObjectLibrary().get());
-  core.WorldInstance->RebuildWorldGenPipeline();
-  core.WorldInstance->SetRenderSettings(core.Render);
+  deps.World->SetObjectLibrary(deps.ObjectLibrary.get());
+  deps.World->RebuildWorldGenPipeline();
+  deps.World->SetRenderSettings(deps.Config.Render);
 
   try
   {
-    core.WorldInstance->CreateHeadless(args.WorldName);
-    core.WorldInstance->GenerateUsers();
-    if (core.BlockMergeRegistryInstance)
+    deps.World->CreateHeadless(args.WorldName);
+    deps.World->GenerateUsers();
+    if (deps.BlockMergeRegistry)
     {
-      core.WorldInstance->SetCatalogFingerprint(
-          core.BlockMergeRegistryInstance->ComputeCatalogFingerprint());
+      deps.World->SetCatalogFingerprint(
+          deps.BlockMergeRegistry->ComputeCatalogFingerprint());
     }
-    // The CLI disables async terrain work while it creates the initial save.
-    // Those execution-only choices must not be persisted as the runtime policy
-    // for later cooperative loads. Normal loads apply this same Core policy in
-    // FinalizeLoadedWorld; set it before SaveWorldData serializes the settings.
     settings.AsyncChunkGeneration =
-        core.ProceduralTemplate.AsyncChunkGeneration;
-    settings.AsyncChunkIo = core.ProceduralTemplate.AsyncChunkIo;
+        deps.Config.ProceduralTemplate.AsyncChunkGeneration;
+    settings.AsyncChunkIo = deps.Config.ProceduralTemplate.AsyncChunkIo;
     settings.MaxChunkCommitsPerFrame =
-        core.ProceduralTemplate.MaxChunkCommitsPerFrame;
-    core.WorldInstance->SetProceduralSettings(settings,
-                                              /*rebuildPipeline=*/false);
-    core.WorldInstance->Save(core.ActiveWorldFolder.string());
+        deps.Config.ProceduralTemplate.MaxChunkCommitsPerFrame;
+    deps.World->SetProceduralSettings(settings, /*rebuildPipeline=*/false);
+    deps.World->Save(deps.ActiveWorldFolder.string());
   }
   catch (const std::exception &e)
   {
@@ -687,29 +898,29 @@ bool UWorldLifecycleFacade::CreateWorldHeadless(UCore &core,
     return false;
   }
 
-  const std::filesystem::path chunks_dir = core.ActiveWorldFolder / "chunks";
-  int chunk_files = 0;
-  if (std::filesystem::exists(chunks_dir))
+  const std::filesystem::path chunksDir = deps.ActiveWorldFolder / "chunks";
+  int chunkFiles = 0;
+  if (std::filesystem::exists(chunksDir))
   {
-    for (const auto &entry : std::filesystem::directory_iterator(chunks_dir))
+    for (const auto &entry : std::filesystem::directory_iterator(chunksDir))
     {
       if (entry.path().extension() == ".cchunk")
       {
-        ++chunk_files;
+        ++chunkFiles;
       }
     }
   }
 
   report.Success = true;
-  report.WorldPath = core.ActiveWorldFolder.string();
-  report.ChunkFiles = chunk_files;
-  report.SpawnY = core.WorldInstance->GetSpawnPoint().y;
+  report.WorldPath = deps.ActiveWorldFolder.string();
+  report.ChunkFiles = chunkFiles;
+  report.SpawnY = deps.World->GetSpawnPoint().y;
   const double ms = std::chrono::duration<double, std::milli>(
                         std::chrono::steady_clock::now() - begin)
                         .count();
   CubatariumLogInfo("World", "create done name=" + args.WorldName +
                                  " ms=" + std::to_string(ms) +
-                                 " chunks=" + std::to_string(chunk_files));
+                                 " chunks=" + std::to_string(chunkFiles));
   return true;
 }
 

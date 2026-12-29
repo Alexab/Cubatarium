@@ -1,3 +1,4 @@
+#include "App/ConfigStore.h"
 #include "App/LegacyConfigAdapter.h"
 #include "App/RuntimeTuningConfig.h"
 #include "Core/Settings/AudioSettings.h"
@@ -9,6 +10,7 @@
 #include "World/Interaction/InteractionReach.h"
 
 #include <cmath>
+#include <filesystem>
 #include <iostream>
 #include <nlohmann/json.hpp>
 #include <string>
@@ -241,12 +243,99 @@ void TestAudioAndRuntimeTuningConfig()
 
 } // namespace
 
+void TestConfigStoreAtomicRoundTrip()
+{
+  using cutum::EngineConfigData;
+  using cutum::UConfigStore;
+
+  EngineConfigData defaults;
+  UConfigStore::ApplyDefaults(defaults);
+  Check(defaults.DefaultUserName == "Username", "ApplyDefaults sets Username");
+  Check(defaults.RenderDistanceChunks == 4 && defaults.StreamingEnabled,
+        "ApplyDefaults sets streaming and render distance");
+  Check(!defaults.ResourcePacks.DefaultPrimary.empty(),
+        "ApplyDefaults populates default primary resource packs");
+
+  EngineConfigData cfg = defaults;
+  cfg.DefaultWorldName = "AtomicConfigWorld";
+  cfg.DefaultUserName = "Builder42";
+  cfg.WorldSeed = 777123u;
+  cfg.ProceduralTemplate.Seed = 777123u;
+  cfg.RenderDistanceChunks = 7;
+  cfg.StreamingEnabled = false;
+  cfg.ChunkStorageFormat = "json";
+  cfg.StepUpEnabled = false;
+  cfg.FoliageClimbEnabled = false;
+  cfg.ActivityTickHz = 15.0f;
+  cfg.Render.Preset = PerformancePreset::Fast;
+  cfg.Render.Lighting = LightingMode::Flat;
+  cfg.Render.LightingModeExplicit = true;
+  cfg.Render.VSync = true;
+  cfg.Render.MsaaSamples = 4;
+  cfg.Ui.HotbarCount = 3;
+  cfg.Ui.ShowPerformance = true;
+  cfg.Audio.Enabled = false;
+  cfg.Audio.Master = 0.55f;
+
+  const auto tmpDir = std::filesystem::temp_directory_path() /
+                      "cubatarium_config_store_unit_test";
+  std::error_code ec;
+  std::filesystem::remove_all(tmpDir, ec);
+  std::filesystem::create_directories(tmpDir, ec);
+  const auto cfgPath = tmpDir / "config.json";
+
+  std::string err;
+  Check(UConfigStore::SaveToFileAtomically(cfgPath, cfg, &err),
+        "SaveToFileAtomically succeeds");
+  Check(std::filesystem::exists(cfgPath), "atomic config file exists on disk");
+
+  EngineConfigData reloaded;
+  bool found = false;
+  Check(UConfigStore::LoadFromFile(cfgPath, reloaded, &found,
+                                   /*applyGlobalSideEffects=*/false, &err),
+        "LoadFromFile succeeds on saved config");
+  Check(found, "LoadFromFile reports file found");
+  Check(reloaded.DefaultWorldName == "AtomicConfigWorld",
+        "reloaded DefaultWorldName matches");
+  Check(reloaded.DefaultUserName == "Builder42",
+        "reloaded DefaultUserName matches");
+  Check(reloaded.WorldSeed == 777123u, "reloaded WorldSeed matches");
+  Check(reloaded.RenderDistanceChunks == 7 && !reloaded.StreamingEnabled,
+        "reloaded streaming settings match");
+  Check(reloaded.ChunkStorageFormat == "json",
+        "reloaded chunk_storage matches");
+  Check(!reloaded.StepUpEnabled && !reloaded.FoliageClimbEnabled,
+        "reloaded gameplay flags match");
+  CheckNear(reloaded.ActivityTickHz, 15.0f, 1e-4f,
+            "reloaded activity_tick_hz matches");
+  Check(reloaded.Render.Preset == PerformancePreset::Fast &&
+            reloaded.Render.Lighting == LightingMode::Flat &&
+            reloaded.Render.VSync && reloaded.Render.MsaaSamples == 4,
+        "reloaded render section matches");
+  Check(reloaded.Ui.HotbarCount == 3 && reloaded.Ui.ShowPerformance,
+        "reloaded ui section matches");
+  Check(!reloaded.Audio.Enabled, "reloaded audio enabled matches");
+  CheckNear(reloaded.Audio.Master, 0.55f, 1e-4f,
+            "reloaded audio master matches");
+
+  EngineConfigData missing;
+  bool missingFound = true;
+  Check(UConfigStore::LoadFromFile(tmpDir / "nonexistent.json", missing,
+                                   &missingFound, false, &err),
+        "LoadFromFile on missing file applies defaults");
+  Check(!missingFound && missing.DefaultUserName == "Username",
+        "missing config file reports not found and sets defaults");
+
+  std::filesystem::remove_all(tmpDir, ec);
+}
+
 int main()
 {
   TestLegacyUiSettingsAndGlobalBindings();
   TestLegacyTerrainAndPackListHelpers();
   TestRenderAndQualityProfiles();
   TestAudioAndRuntimeTuningConfig();
+  TestConfigStoreAtomicRoundTrip();
 
   if (Failures != 0)
   {

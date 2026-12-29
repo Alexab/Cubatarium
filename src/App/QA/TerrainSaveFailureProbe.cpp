@@ -3244,7 +3244,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
     const auto catalog_content=CaptureWorldGenContentSnapshot();
     const auto catalog_blocks=core.BlockDefinitionsInstance ? core.BlockDefinitionsInstance->GetCatalogSnapshot() : nullptr;
     CatalogResourceRoots catalog_resources;
-    catalog_resources.merge=core.BlockMergeRegistryInstance;catalog_resources.placeholder=core.PlaceholderCacheInstance;
+    catalog_resources.merge=core.BlockMergeRegistryInstance;catalog_resources.placeholder=core.GetPlaceholderCache();
     catalog_resources.texture_bases=core.TextureBaseStorageInstance;catalog_resources.texture_cubes=core.TextureCubeStorageInstance;
     catalog_resources.block_storage=core.BlockDefinitionsInstance;
     catalog_resources.registry=core.WorldInstance ? core.WorldInstance->BlockRegistry.get() : nullptr;

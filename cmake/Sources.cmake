@@ -107,6 +107,7 @@ set(SOURCES
     src/Pose/BoneSkeleton/SkeletalAnimationProfiles.cpp
     src/Pose/BoneSkeleton/BoneSkeletonPoseEngine.cpp
     src/App/Core.cpp
+    src/App/ConfigStore.cpp
     src/App/AutosaveController.cpp
     src/App/EngineBootstrap.cpp
     src/App/FrameLoopCoordinator.cpp
@@ -397,7 +398,6 @@ set(SOURCES
     src/App/StoredApplicationActions.cpp
     src/App/Diagnostics/DiagnosticFlightController.cpp
     src/App/Platform/DesktopPlatformPaths.cpp
-    src/Core/Platform/GameDataRoot.cpp
     src/App/Platform/DesktopPlatformWindow.cpp
     src/Core/Platform/IUPlatformPaths.cpp
     src/Core/Platform/Log.cpp

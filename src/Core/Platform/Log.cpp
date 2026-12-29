@@ -1,4 +1,5 @@
 #include "Core/Platform/Log.h"
+#include "Core/Platform/GameDataRoot.h"
 #include "Core/Memory/RuntimeInlineSource.h"
 
 #ifndef GLOG_NO_ABBREVIATED_SEVERITIES
@@ -47,21 +48,6 @@ namespace cutum
 namespace
 {
 
-std::filesystem::path ExecutableDirectory()
-{
-#ifdef _WIN32
-  wchar_t buffer[MAX_PATH];
-  const DWORD length = GetModuleFileNameW(nullptr, buffer, MAX_PATH);
-  if (length == 0 || length >= MAX_PATH)
-  {
-    return std::filesystem::current_path();
-  }
-  return std::filesystem::path(buffer).parent_path();
-#else
-  return std::filesystem::current_path();
-#endif
-}
-
 std::mutex &LogMutex()
 {
   static std::mutex m;
@@ -87,7 +73,7 @@ std::filesystem::path LogsDirectory()
   {
     return std::filesystem::path(override_dir);
   }
-  return ExecutableDirectory() / "logs";
+  return GetExecutableDirectory() / "logs";
 }
 
 void EnsureLogsDirectory()
