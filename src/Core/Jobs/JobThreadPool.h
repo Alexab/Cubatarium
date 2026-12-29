@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Core/Jobs/CompletedJobQueue.h"
+#include "Core/Jobs/SharedCpuJobPool.h"
 #include "Core/Memory/AllocationCountingResource.h"
 
 #include <atomic>
@@ -10,6 +11,7 @@
 #include <cstdint>
 #include <deque>
 #include <functional>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -69,13 +71,26 @@ public:
 
   WorkerStorageSnapshot GetWorkerStorageSnapshot() const
   {
+    if (SharedPool && SharedLane)
+    {
+      return {0, 0, 0};
+    }
     std::lock_guard<std::mutex> lock(QueueMutex);
     return {Workers.size(), Workers.capacity(),
             Workers.capacity() * sizeof(std::thread)};
   }
 
+  /// Standalone mode: spawns its own OS worker threads (used for IO pools and
+  /// isolated unit tests).
   explicit UJobThreadPool(std::size_t threadCount = 0,
                           const char *worker_job_kind = "Worker");
+
+  /// Shared-lane mode: binds a priority lane onto an existing USharedCpuJobPool
+  /// without spawning any new OS threads.
+  UJobThreadPool(std::shared_ptr<USharedCpuJobPool> sharedPool,
+                 JobPriority priority, std::size_t logicalWorkerCap,
+                 const char *worker_job_kind = "Worker");
+
   ~UJobThreadPool();
 
   UJobThreadPool(const UJobThreadPool &) = delete;
@@ -100,6 +115,10 @@ public:
   std::size_t GetActiveJobCount() const;
   JobThreadPoolSnapshot GetSnapshot() const
   {
+    if (SharedPool && SharedLane)
+    {
+      return SharedPool->GetLaneSnapshot(SharedLane);
+    }
     std::lock_guard<std::mutex> lock(QueueMutex);
     return JobThreadPoolSnapshot{Jobs.size(), ActiveJobs, Workers.size()};
   }
@@ -109,6 +128,12 @@ public:
   template <class Visit, class Finish>
   void InspectPendingJobs(Visit &&visit, Finish &&finish) const
   {
+    if (SharedPool && SharedLane)
+    {
+      SharedPool->InspectLanePendingJobs(SharedLane, std::forward<Visit>(visit),
+                                         std::forward<Finish>(finish));
+      return;
+    }
     std::lock_guard<std::mutex> lock(QueueMutex);
     for (const auto &job : Jobs)
     {
@@ -122,22 +147,49 @@ public:
   // callable payloads, workers and upstream allocator overhead are separate.
   UAllocationCountingResource::Snapshot GetQueueAllocationSnapshot() const
   {
+    if (SharedPool && SharedLane)
+    {
+      return SharedPool->GetLaneQueueAllocationSnapshot(SharedLane);
+    }
     std::lock_guard<std::mutex> lock(QueueMutex);
     return QueueMemory.GetSnapshot();
   }
 
-  std::size_t GetWorkerCount() const { return Workers.size(); }
+  std::size_t GetWorkerCount() const
+  {
+    if (SharedPool && SharedLane)
+    {
+      return SharedLane->MaxConcurrentJobs;
+    }
+    return Workers.size();
+  }
+
   std::size_t GetMaxPendingJobCount() const
   {
+    if (SharedPool && SharedLane)
+    {
+      return SharedPool->GetLaneMaxPending(SharedLane);
+    }
     std::lock_guard<std::mutex> lock(QueueMutex);
     return MaxPendingJobs;
   }
+
   uint64_t GetRejectedEnqueueCount() const
   {
+    if (SharedPool && SharedLane)
+    {
+      return SharedLane->RejectedEnqueues.load(std::memory_order_relaxed);
+    }
     return RejectedEnqueues.load(std::memory_order_relaxed);
   }
+
   void SetMaxPendingJobCount(std::size_t cap)
   {
+    if (SharedPool && SharedLane)
+    {
+      SharedPool->SetLaneMaxPending(SharedLane, cap);
+      return;
+    }
     std::lock_guard<std::mutex> lock(QueueMutex);
     MaxPendingJobs = cap > 0 ? cap : kDefaultMaxPendingJobsPerPool;
   }
@@ -149,6 +201,9 @@ private:
     void operator()() const { Owner->WorkerLoop(); }
   };
   void WorkerLoop();
+
+  std::shared_ptr<USharedCpuJobPool> SharedPool;
+  std::shared_ptr<SharedJobLane> SharedLane;
 
   std::vector<std::thread> Workers;
   mutable std::mutex QueueMutex;

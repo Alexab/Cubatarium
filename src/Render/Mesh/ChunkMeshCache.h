@@ -613,6 +613,13 @@ public:
     if(AsyncBuilder)AsyncBuilder->InspectJobPools(out);
     if(CaptureWorker)CaptureWorker->InspectJobPools(out);
   }
+  using SharedCpuPoolProviderFn = std::shared_ptr<USharedCpuJobPool> (*)(void *);
+  void SetSharedCpuJobPoolProvider(SharedCpuPoolProviderFn provider,
+                                   void *ctx) noexcept
+  {
+    SharedPoolProvider = provider;
+    SharedPoolProviderCtx = ctx;
+  }
   template<class Inspector> void InspectCompletedCatalogRoots(Inspector &out) const {
     if(AsyncBuilder)AsyncBuilder->InspectCompletedCatalogRoots(out);
   }
@@ -2362,6 +2369,8 @@ private:
   {
     return PendingLightFocusPressure_ > 30;
   }
+  SharedCpuPoolProviderFn SharedPoolProvider{nullptr};
+  void *SharedPoolProviderCtx{nullptr};
 };
 } // namespace cutum
 #endif

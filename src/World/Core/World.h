@@ -2027,6 +2027,18 @@ private:
   UBlockWorld BlockWorld;
   UWorldCollision Collision;
   UBlockCountTracker BlockCounter;
+
+public:
+  std::shared_ptr<USharedCpuJobPool> EnsureSharedCpuJobPool();
+  const std::shared_ptr<USharedCpuJobPool> &GetSharedCpuJobPool() const
+  {
+    return SharedCpuPool;
+  }
+
+private:
+  // Shared CPU worker pool must outlive MeshService, Streaming, and AsyncRelight
+  // so every priority lane drains and unregisters before worker threads join.
+  std::shared_ptr<USharedCpuJobPool> SharedCpuPool;
   std::unique_ptr<UWorldMeshService> MeshService;
   std::unique_ptr<UWorldStreaming> Streaming;
   std::unique_ptr<UWorldPersistence> Persistence;

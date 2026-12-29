@@ -479,6 +479,10 @@ UWorld::UWorld(std::shared_ptr<UTextureCubeStorage> texture_cube,
     Collision.SetBlockRegistry(BlockRegistry.get());
   }
   MeshService->GetCache().SetRepairGuardWorld(&BlockWorld);
+  MeshService->GetCache().SetSharedCpuJobPoolProvider(
+      [](void *ctx) -> std::shared_ptr<USharedCpuJobPool>
+      { return static_cast<UWorld *>(ctx)->EnsureSharedCpuJobPool(); },
+      this);
   BlockWorld.SetSavedColumnQuery([](const void *owner, glm::ivec3 column) {
     const auto &world = *static_cast<const UWorld *>(owner);
     const auto &folder = world.GetWorldFolderPath();
@@ -8694,13 +8698,23 @@ RelightRequestAdmission UWorld::MakeRelightAdmission(const RelightJobSpec &input
   return out;
 }
 
+std::shared_ptr<USharedCpuJobPool> UWorld::EnsureSharedCpuJobPool()
+{
+  if (!SharedCpuPool)
+  {
+    SharedCpuPool = std::make_shared<USharedCpuJobPool>();
+  }
+  return SharedCpuPool;
+}
+
 void UWorld::EnsureAsyncRelightBuilder()
 {
   if (!AsyncRelight)
   {
     const std::size_t threads = static_cast<std::size_t>(
         std::clamp(ProceduralTemplate.RelightThreadCount, 1, 8));
-    AsyncRelight = std::make_unique<UAsyncRelightBuilder>(threads);
+    AsyncRelight = std::make_unique<UAsyncRelightBuilder>(
+        threads, EnsureSharedCpuJobPool());
   }
 }
 

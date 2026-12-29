@@ -1,12 +1,15 @@
 #include "Core/Jobs/CompletedJobQueue.h"
 #include "Core/Jobs/JobThreadPool.h"
 #include "Core/Jobs/PipelineAdmission.h"
+#include "Core/Jobs/SharedCpuJobPool.h"
 #include "Test/OrdinaryNewObservation.h"
 
 #include <atomic>
 #include <chrono>
 #include <cstdlib>
+#include <future>
 #include <iostream>
+#include <mutex>
 #include <thread>
 #include <vector>
 
@@ -260,6 +263,166 @@ void VerifyRankedDrainScratchReuseAndConcurrency()
   }
 }
 
+void VerifySharedCpuJobPoolPriorityAndIsolation()
+{
+  // 1. Strict priority ordering across lanes on a 1-worker shared pool:
+  // Relight (0) must run before MeshBuild (2), which must run before
+  // ChunkGeneration (3), even when enqueued in reverse order while blocked.
+  {
+    auto shared = std::make_shared<cutum::USharedCpuJobPool>(1);
+    cutum::UJobThreadPool relightLane(shared, cutum::JobPriority::Relight, 1,
+                                      "Relight");
+    cutum::UJobThreadPool meshLane(shared, cutum::JobPriority::MeshBuild, 1,
+                                   "MeshBuild");
+    cutum::UJobThreadPool genLane(shared, cutum::JobPriority::ChunkGeneration,
+                                  1, "ChunkGen");
+
+    std::promise<void> gateEntered;
+    std::promise<void> gateRelease;
+    auto releaseFuture = gateRelease.get_future().share();
+    relightLane.Enqueue(
+        [&]()
+        {
+          gateEntered.set_value();
+          releaseFuture.wait();
+        });
+    Expect(gateEntered.get_future().wait_for(std::chrono::seconds(5)) ==
+               std::future_status::ready,
+           "shared pool worker parked on gate");
+
+    std::mutex orderMutex;
+    std::vector<int> order;
+    const auto record = [&](int id)
+    {
+      std::lock_guard<std::mutex> lock(orderMutex);
+      order.push_back(id);
+    };
+
+    genLane.Enqueue([&]() { record(3); });
+    meshLane.Enqueue([&]() { record(2); });
+    relightLane.Enqueue([&]() { record(0); });
+
+    // InspectPendingJobs on each lane sees ONLY that lane's jobs.
+    std::size_t genSeen = 0;
+    genLane.InspectPendingJobs([&](const auto &) { ++genSeen; },
+                               [](auto, auto) {});
+    Expect(genSeen == 1, "gen lane inspects only its own queued jobs");
+
+    gateRelease.set_value();
+    Expect(relightLane.WaitIdleFor(std::chrono::seconds(5)) &&
+               meshLane.WaitIdleFor(std::chrono::seconds(5)) &&
+               genLane.WaitIdleFor(std::chrono::seconds(5)),
+           "all priority lanes drained");
+    Expect(order == std::vector<int>({0, 2, 3}),
+           "shared pool executes Relight before MeshBuild before ChunkGen");
+  }
+
+  // 2. Per-lane concurrency cap prevents ChunkGen from starving Relight.
+  {
+    auto shared = std::make_shared<cutum::USharedCpuJobPool>(4);
+    cutum::UJobThreadPool genLane(shared, cutum::JobPriority::ChunkGeneration,
+                                  2, "ChunkGen");
+    cutum::UJobThreadPool relightLane(shared, cutum::JobPriority::Relight, 2,
+                                      "Relight");
+    Expect(genLane.GetWorkerCount() == 2 && relightLane.GetWorkerCount() == 2,
+           "lane logical worker counts reflect configured caps");
+
+    std::atomic<int> genParked{0};
+    std::promise<void> releaseGen;
+    auto genFuture = releaseGen.get_future().share();
+    for (int i = 0; i < 6; ++i)
+    {
+      genLane.Enqueue(
+          [&]()
+          {
+            genParked.fetch_add(1, std::memory_order_relaxed);
+            genFuture.wait();
+          });
+    }
+    const auto deadline =
+        std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    while (genParked.load(std::memory_order_relaxed) < 2 &&
+           std::chrono::steady_clock::now() < deadline)
+    {
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    Expect(genParked.load() == 2 && genLane.GetActiveJobCount() == 2 &&
+               genLane.GetPendingJobCount() == 4,
+           "ChunkGen lane enforces MaxConcurrentJobs == 2");
+
+    // Relight still executes immediately on the remaining 2 shared OS threads!
+    std::atomic<int> relightDone{0};
+    for (int i = 0; i < 4; ++i)
+    {
+      relightLane.Enqueue([&]()
+                          { relightDone.fetch_add(1, std::memory_order_relaxed); });
+    }
+    Expect(relightLane.WaitIdleFor(std::chrono::seconds(5)) &&
+               relightDone.load() == 4,
+           "Relight runs immediately while ChunkGen is saturated");
+
+    // Cancelling genLane pending jobs only affects genLane.
+    genLane.CancelPendingJobs();
+    Expect(genLane.GetPendingJobCount() == 0, "genLane pending cancelled");
+    releaseGen.set_value();
+    Expect(genLane.WaitIdleFor(std::chrono::seconds(5)),
+           "genLane drains cleanly after release");
+  }
+
+  // 3. Multi-lane concurrent stress across 4 priority lanes on 4 shared OS
+  // threads.
+  {
+    auto shared = std::make_shared<cutum::USharedCpuJobPool>(4);
+    cutum::UJobThreadPool relight(shared, cutum::JobPriority::Relight, 3,
+                                  "Relight");
+    cutum::UJobThreadPool capture(shared, cutum::JobPriority::MeshCapture, 1,
+                                  "MeshCapture");
+    cutum::UJobThreadPool mesh(shared, cutum::JobPriority::MeshBuild, 4,
+                               "MeshBuild");
+    cutum::UJobThreadPool gen(shared, cutum::JobPriority::ChunkGeneration, 2,
+                              "ChunkGeneration");
+
+    std::atomic<uint64_t> ran{0};
+    std::atomic<uint64_t> accepted{0};
+    std::atomic<uint64_t> cancelled{0};
+    auto runLane = [&](cutum::UJobThreadPool &lane, uint64_t baseTag)
+    {
+      for (uint64_t i = 0; i < 400; ++i)
+      {
+        if (lane.TryEnqueue(
+                [&]() { ran.fetch_add(1, std::memory_order_relaxed); },
+                baseTag + i))
+        {
+          accepted.fetch_add(1, std::memory_order_relaxed);
+        }
+        if ((i % 40) == 0)
+        {
+          cancelled.fetch_add(
+              lane.CancelPendingJobsIf(
+                  [](uint64_t tag) { return (tag % 5) == 0; }),
+              std::memory_order_relaxed);
+        }
+      }
+    };
+    std::thread t1(runLane, std::ref(relight), 1000);
+    std::thread t2(runLane, std::ref(capture), 2000);
+    std::thread t3(runLane, std::ref(mesh), 3000);
+    std::thread t4(runLane, std::ref(gen), 4000);
+    t1.join();
+    t2.join();
+    t3.join();
+    t4.join();
+
+    Expect(relight.WaitIdleFor(std::chrono::seconds(10)) &&
+               capture.WaitIdleFor(std::chrono::seconds(10)) &&
+               mesh.WaitIdleFor(std::chrono::seconds(10)) &&
+               gen.WaitIdleFor(std::chrono::seconds(10)),
+           "multi-lane stress drained all lanes");
+    Expect(ran.load() + cancelled.load() == accepted.load(),
+           "multi-lane stress exact job accounting");
+  }
+}
+
 } // namespace
 
 int main()
@@ -267,6 +430,7 @@ int main()
   StressJobThreadPoolConcurrency();
   StressPipelineAdmissionConcurrency();
   VerifyRankedDrainScratchReuseAndConcurrency();
+  VerifySharedCpuJobPoolPriorityAndIsolation();
   std::cout << kTestName << " OK\n";
   return 0;
 }
