@@ -5,21 +5,6 @@
 #include "Blocks/BlockRegistry.h"
 #include "Core/Environment.h"
 #include "Core/Jobs/PipelineAdmission.h"
-#include "Creatures/Core/Creature.h"
-#include "Creatures/Core/CreatureInventory.h"
-#include "Creatures/Core/CreaturePersistenceJson.h"
-#include "Creatures/Definition/CreatureDefinitionStorage.h"
-#include "Creatures/Player/Player.h"
-#include "Creatures/Player/PlayerCapsule.h"
-#include "Creatures/Player/User.h"
-#include "Creatures/Stats/CreatureStatsJson.h"
-#include "Creatures/Visual/CreaturePartMeshData.h"
-#include "Creatures/Visual/CreatureVisualFactory.h"
-#include "Game/ModePolicy.h"
-#include "Game/WorldDifficulty.h"
-#include "Game/WorldGameMode.h"
-#include "Game/WorldMetadataJson.h"
-#include "World/View/IUWorldCameraView.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkBuffer.h"
 #include "World/Chunks/ChunkManager.h"
@@ -31,11 +16,7 @@
 #include "World/Core/SessionTerrainColumn.h"
 #include "World/Core/World.h"
 #include "World/Diagnostics/JobStageTrace.h"
-#include "World/IO/AtomicWorldFile.h"
-#include "World/IO/BlockIdTable.h"
 #include "World/IO/TerrainSliceLoad.h"
-#include "World/IO/ColumnLightFlagReader.h"
-#include "World/IO/ColumnLightFlagsWriter.h"
 #include "World/Lighting/ChunkLighting.h"
 #include "World/Lighting/LightCacheCertificate.h"
 #include "World/Math/BlockTypes.h"
@@ -62,20 +43,13 @@
 #include <unordered_set>
 #include <utility>
 
-#include "World/Environment/EnvironmentConfig.h"
 #include "World/Streaming/WorldStreaming.h"
-#include "World/View/WorldViewSettings.h"
-#include "WorldGen/Core/ProceduralConfigIO.h"
-#include "WorldGen/Core/ProceduralSettings.h"
-#include "WorldGen/Core/WorldGenSets.h"
-#include "WorldGen/Features/ObjectFeatureConfig.h"
 #include <chrono>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <nlohmann/json.hpp>
-#include "World/Persistence/OwnershipSnapshot.h"
 #include <sstream>
 #include <string_view>
 #include <thread>
@@ -371,7 +345,7 @@ void UWorldPersistence::SetWorldFolderPath(const std::string &path)
   {
     const std::string message =
         "outcome=light_flags_flush_timeout folder=" + WorldFolderPath +
-        " revision=" + std::to_string(LightCompleteRevision);
+        " revision=" + std::to_string(LightFlagStore.GetRevision());
     CubatariumLogInfo("WorldColumnSave", message);
   }
 
@@ -380,21 +354,14 @@ void UWorldPersistence::SetWorldFolderPath(const std::string &path)
       ChunkStorage->ClearColumnSavePending(pending.first);
   PendingAsyncColumnSaveSlices.clear();
   WorldFolderPath = path;
-  BoundBlockCatalog.reset();
-  WorldMetadataRetryAt = {};
+  MetadataStore.ResetForFolderChange();
   ReadFailureEditCell.reset();
   ReadFailureRecoverySaveDemand.reset();
   ReadFailureRecoverySaveRequested = false;
   FailedColumnRetryAfter.clear();
   UnloadSaveReceipts.clear();
   PendingSectionLightRestores.Clear();
-  ResetLightCompleteColumns();
-  LightCompleteSignature.clear();
-  LightCompleteDirty = false;
-  LightCompleteLoaded = false;
-  ++LightCompleteRevision;
-  LightCompleteSaveFailures = 0;
-  LightCompleteSaveRetryAt = {};
+  LightFlagStore.ResetForFolderChange();
   DiskIndexWarmupPending = false;
   if (!WorldFolderPath.empty())
   {
@@ -410,7 +377,7 @@ void UWorldPersistence::ActivateRelocatedFolder(std::string folder) noexcept
   // The session save fenced all old handles and wrote the current flag
   // revision to staging. A full source volume must never be flushed here.
   WorldFolderPath = std::move(folder);
-  WorldMetadataRetryAt = {};
+  MetadataStore.OnRelocatedFolder();
   ReadFailureEditCell.reset();
   ReadFailureRecoverySaveDemand.reset();
   ReadFailureRecoverySaveRequested = false;
@@ -482,408 +449,80 @@ ChunkWriteFormat UWorldPersistence::GetChunkWriteFormat() const
 
 bool UWorldPersistence::IsColumnLightComplete(glm::ivec2 ground_xz) const
 {
-  const auto &signature = CurrentLightCacheSignature();
-  return !signature.empty() && signature == LightCompleteSignature &&
-         LightCompleteColumns.count(ground_xz) != 0 && WorldContext &&
-         WorldContext->HasCurrentColumnLightCoverage(
-             ground_xz, WorldContext->ProceduralTemplate.MinHeight,
-             WorldContext->ProceduralTemplate.MaxHeight);
+  return LightFlagStore.IsColumnLightComplete(WorldContext, ground_xz);
 }
 
 const std::string &UWorldPersistence::CurrentLightCacheSignature() const
 {
-  static const std::string unavailable;
-  if (!WorldContext || !WorldContext->BlockRegistry)
-    return unavailable;
-  const auto catalog =
-      WorldContext->BlockRegistry->GetDefinitionsCatalogSnapshot();
-  if (!catalog)
-    return unavailable;
-  const auto &profile = WorldContext->BlockWorld.GetVerticalProfile();
-  const int mode = static_cast<int>(WorldContext->GetRenderSettings().Lighting);
-  if (catalog != LightSignatureCatalog || profile.MinY != LightSignatureMinY ||
-      profile.MaxY != LightSignatureMaxY || mode != LightSignatureMode)
-  {
-    CachedExpectedLightSignature =
-        MakeLightCacheSignature(profile, *catalog, mode);
-    LightSignatureCatalog = catalog;
-    LightSignatureMinY = profile.MinY;
-    LightSignatureMaxY = profile.MaxY;
-    LightSignatureMode = mode;
-  }
-  return CachedExpectedLightSignature;
+  return LightFlagStore.CurrentLightCacheSignature(WorldContext);
 }
 
 bool UWorldPersistence::EnsureLightCacheSignatureCurrent()
 {
-  const auto &signature = CurrentLightCacheSignature();
-  if (signature.empty())
-    return false;
-  if (LightCompleteSignature != signature)
-  {
-    ResetLightCompleteColumns();
-    LightCompleteSignature = signature;
-    LightCompleteDirty = true;
-    ++LightCompleteRevision;
-  }
-  return true;
+  return LightFlagStore.EnsureLightCacheSignatureCurrent(WorldContext);
 }
 
 void UWorldPersistence::SetColumnLightComplete(glm::ivec2 ground_xz,
                                                bool complete,
                                                const char *reason)
 {
-  if (complete)
-  {
-    // A partial band, transient result or mesh handoff cannot certify a
-    // persisted whole-column flag.
-    if (!WorldContext ||
-        !WorldContext->HasCurrentColumnLightCoverage(
-            ground_xz, WorldContext->ProceduralTemplate.MinHeight,
-            WorldContext->ProceduralTemplate.MaxHeight))
-      return;
-    if (!EnsureLightCacheSignatureCurrent())
-      return;
-    if (LightCompleteColumns.insert(ground_xz).second)
-    {
-      LightCompleteDirty = true;
-      ++LightCompleteRevision;
-      if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
-      {
-        CubatariumLogInfo(
-            "RelightAudit",
-            "light_flags event=set column=(" + std::to_string(ground_xz.x) +
-                "," + std::to_string(ground_xz.y) +
-                ") reason=" + std::string(reason ? reason : "unspecified") +
-                " revision=" + std::to_string(LightCompleteRevision));
-      }
-    }
-  }
-  else
-  {
-    ClearColumnLightComplete(ground_xz, reason ? reason : "set_incomplete");
-  }
+  LightFlagStore.SetColumnLightComplete(WorldContext, ground_xz, complete,
+                                        reason);
 }
 
 void UWorldPersistence::ClearColumnLightComplete(glm::ivec2 ground_xz,
                                                  const char *reason)
 {
-  if (LightCompleteColumns.erase(ground_xz) > 0)
-  {
-    LightCompleteDirty = true;
-    ++LightCompleteRevision;
-    if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
-    {
-      CubatariumLogInfo(
-          "RelightAudit",
-          "light_flags event=clear column=(" + std::to_string(ground_xz.x) +
-              "," + std::to_string(ground_xz.y) +
-              ") reason=" + std::string(reason ? reason : "unspecified") +
-              " revision=" + std::to_string(LightCompleteRevision));
-    }
-  }
-}
-
-void UWorldPersistence::ResetLightCompleteColumns()
-{
-  LightCompleteColumns.clear();
-  // Retire the previous binding's high-water bucket array. The cleared set
-  // can still be reused if the replacement empty table cannot be allocated.
-  if (LightCompleteColumns.bucket_count() > 8)
-  {
-    try { decltype(LightCompleteColumns){}.swap(LightCompleteColumns); }
-    catch (const std::bad_alloc &) {}
-  }
+  LightFlagStore.ClearColumnLightComplete(ground_xz, reason);
 }
 
 void UWorldPersistence::LoadColumnLightFlags()
 {
-  ResetLightCompleteColumns();
-  LightCompleteSignature.clear();
-  LightCompleteDirty = false;
-  LightCompleteLoaded = true;
-  const bool audit = IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT");
-  const auto log_load = [&](const char *outcome)
-  {
-    if (audit)
-    {
-      CubatariumLogInfo(
-          "RelightAudit",
-          "light_flags event=load outcome=" + std::string(outcome) +
-              " world=" + WorldFolderPath +
-              " complete_n=" + std::to_string(LightCompleteColumns.size()));
-    }
-  };
-  if (WorldFolderPath.empty())
-  {
-    log_load("empty_world_path");
-    return;
-  }
-  const std::string path = WorldFolderPath + "/column_light.json";
-  if (!std::filesystem::exists(path))
-  {
-    log_load("missing");
-    return;
-  }
-  try
-  {
-    std::ifstream file(path, std::ios::binary);
-    if (!file.is_open())
-    {
-      log_load("open_failed");
-      return;
-    }
-    auto signature = CurrentLightCacheSignature();
-    switch (ReadColumnLightFlags(file, signature, LightCompleteColumns))
-    {
-    case ColumnLightFlagRead::Loaded:
-      LightCompleteSignature.swap(signature);
-      log_load("loaded");
-      break;
-    case ColumnLightFlagRead::InvalidDocument:
-      log_load("parse_failed");
-      break;
-    case ColumnLightFlagRead::Incompatible:
-      log_load("signature_or_schema_mismatch");
-      break;
-    }
-  }
-  catch (const std::bad_alloc &)
-  {
-    // The staged set was never published. Normal lighting still runs.
-  }
+  LightFlagStore.LoadColumnLightFlags(WorldContext, WorldFolderPath);
 }
 
 void UWorldPersistence::SaveColumnLightFlagsIfDirty(
     double *snapshot_ms, double *enqueue_ms, std::size_t *complete_columns_n,
     uint64_t *saved_revision)
 {
-  if (!EnsureLightCacheSignatureCurrent())
-    return;
-  if (!LightCompleteDirty || WorldFolderPath.empty() ||
-      LightCompleteSaveInFlight ||
-      std::chrono::steady_clock::now() < LightCompleteSaveRetryAt)
-  {
-    return;
-  }
-
-  EnsureChunkIoInitialized();
-  if (!AsyncChunkIo)
-  {
-    return;
-  }
-
-  auto credit = AsyncChunkIo->ReserveFlagSave();
-  if (!credit)
-    return;
-  const auto snapshot_started = std::chrono::steady_clock::now();
-  std::vector<glm::ivec2> complete_columns;
-  complete_columns.reserve(LightCompleteColumns.size());
-  for (const glm::ivec2 &col : LightCompleteColumns)
-  {
-    complete_columns.push_back(col);
-  }
-  if (snapshot_ms)
-  {
-    *snapshot_ms = std::chrono::duration<double, std::milli>(
-                       std::chrono::steady_clock::now() - snapshot_started)
-                       .count();
-  }
-  if (complete_columns_n)
-  {
-    *complete_columns_n = complete_columns.size();
-  }
-  std::string folder = WorldFolderPath;
-  const auto revision = LightCompleteRevision;
-  const auto count = complete_columns.size();
-  const auto enqueue_started = std::chrono::steady_clock::now();
-  AsyncChunkIo->QueueColumnLightFlagsSave(std::move(credit), folder, revision,
-      std::move(complete_columns), LightCompleteSignature);
-  LightCompleteSaveWorldFolder = std::move(folder);
-  LightCompleteSaveRevision = revision;
-  if (saved_revision)
-  {
-    *saved_revision = LightCompleteSaveRevision;
-  }
-  LightCompleteSaveInFlight = true;
-  if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
-  {
-    CubatariumLogInfo(
-        "RelightAudit",
-        "light_flags event=save_queued world=" + LightCompleteSaveWorldFolder +
-            " revision=" + std::to_string(LightCompleteSaveRevision) +
-            " complete_n=" + std::to_string(count));
-  }
-  if (enqueue_ms)
-  {
-    *enqueue_ms = std::chrono::duration<double, std::milli>(
-                      std::chrono::steady_clock::now() - enqueue_started)
-                      .count();
-  }
+  if (LightFlagStore.IsDirty() && !WorldFolderPath.empty())
+    EnsureChunkIoInitialized();
+  LightFlagStore.SaveColumnLightFlagsIfDirty(
+      WorldContext, WorldFolderPath, AsyncChunkIo.get(), snapshot_ms,
+      enqueue_ms, complete_columns_n, saved_revision);
 }
 
 uint64_t UWorldPersistence::WriteSessionLightFlags(const std::string &folder)
 {
-  const bool signature_current = EnsureLightCacheSignatureCurrent();
-  if (!LightCompleteDirty)
-    return LightCompleteRevision;
-  if (!signature_current || LightCompleteSaveInFlight)
-    throw std::system_error(std::make_error_code(std::errc::resource_unavailable_try_again),
-                            "Current light settings are not ready to save");
-  const auto path = std::filesystem::path(folder) / "column_light.json";
-  const auto escaped_signature = json(LightCompleteSignature).dump();
-  std::array<char, kFlagRowBufferBytes> row;
-  const auto error = WriteWorldFileAtomically(path, [&](std::ostream &file) {
-    StreamColumnLightFlags(file, LightCompleteColumns, escaped_signature, row);
-  }, WorldFileDurability::Flushed);
-  if (error)
-    throw std::filesystem::filesystem_error("Cannot save column light metadata", path, error);
-  return LightCompleteRevision;
+  return LightFlagStore.WriteSessionLightFlags(WorldContext, folder);
 }
 
-bool UWorldPersistence::SessionLightFlagsCurrent(uint64_t revision) const noexcept
+bool UWorldPersistence::SessionLightFlagsCurrent(
+    uint64_t revision) const noexcept
 {
-  return revision == LightCompleteRevision && !LightCompleteSaveInFlight;
+  return LightFlagStore.SessionLightFlagsCurrent(revision);
 }
 
 void UWorldPersistence::AcknowledgeSessionLightFlags(uint64_t revision) noexcept
 {
-  if (SessionLightFlagsCurrent(revision))
-  {
-    LightCompleteDirty = false;
-    LightCompleteSaveFailures = 0;
-    LightCompleteSaveRetryAt = {};
-  }
+  LightFlagStore.AcknowledgeSessionLightFlags(revision);
 }
 
 void UWorldPersistence::ProcessColumnLightFlagSaveResults(
     double *queue_mutex_wait_ms, double *queue_mutex_held_ms,
     std::size_t *result_count, AsyncChunkIoTickMetrics *tick_metrics)
 {
-  if (queue_mutex_wait_ms)
-  {
-    *queue_mutex_wait_ms = 0.0;
-  }
-  if (queue_mutex_held_ms)
-  {
-    *queue_mutex_held_ms = 0.0;
-  }
-  if (result_count)
-  {
-    *result_count = 0;
-  }
-  if (!AsyncChunkIo)
-  {
-    return;
-  }
-  std::vector<AsyncColumnLightFlagsSaveResult> results =
-      AsyncChunkIo->DrainColumnLightFlagsSaves(queue_mutex_wait_ms,
-                                               queue_mutex_held_ms);
-  AsyncChunkIo->ObserveReturnedStorage(AsyncIoJobKind::Flags, {nullptr, nullptr, &results});
-  if (result_count)
-  {
-    *result_count = results.size();
-  }
-  for (AsyncColumnLightFlagsSaveResult &result : results)
-  {
-    if (IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
-    {
-      CubatariumLogInfo(
-          "RelightAudit",
-          "light_flags event=save_result outcome=" +
-              std::string(result.success ? "success" : "failure") +
-              " world=" + result.worldFolder +
-              " revision=" + std::to_string(result.revision) +
-              " current_revision=" + std::to_string(LightCompleteRevision) +
-              " queue_wait_ms=" + std::to_string(result.worker_queue_wait_ms) +
-              " worker_ms=" + std::to_string(result.worker_service_ms) +
-              (result.error.empty() ? "" : " error=" + result.error));
-    }
-    if (tick_metrics)
-    {
-      tick_metrics->light_flags_last_result_revision = result.revision;
-      tick_metrics->light_flags_last_result_success = result.success ? 1 : 0;
-      tick_metrics->light_flags_worker_queue_wait_ms =
-          result.worker_queue_wait_ms;
-      tick_metrics->light_flags_worker_service_ms = result.worker_service_ms;
-    }
-    if (!LightCompleteSaveInFlight || result.worldFolder != LightCompleteSaveWorldFolder ||
-        result.revision != LightCompleteSaveRevision)
-      continue;
-    LightCompleteSaveInFlight = false;
-    LightCompleteSaveWorldFolder.clear();
-    LightCompleteSaveRevision = 0;
-    LightCompleteSaveRetryAt = {};
-
-    if (result.success)
-    {
-      AsyncChunkIo->NoteTerrainStorageConsumed(AsyncIoJobKind::Flags, result.revision, glm::ivec3(0));
-      LightCompleteSaveFailures = 0;
-      if (result.worldFolder == WorldFolderPath &&
-          result.revision == LightCompleteRevision)
-      {
-        LightCompleteDirty = false;
-      }
-      continue;
-    }
-
-    if (result.worldFolder == WorldFolderPath)
-    {
-      LightCompleteDirty = true;
-      ++LightCompleteSaveFailures;
-      const unsigned int exponent =
-          std::min<unsigned int>(LightCompleteSaveFailures - 1, 6);
-      const auto retry_delay = std::chrono::milliseconds(
-          std::min<int>(30000, 250 * (1 << exponent)));
-      LightCompleteSaveRetryAt = std::chrono::steady_clock::now() + retry_delay;
-    }
-  }
+  LightFlagStore.ProcessColumnLightFlagSaveResults(
+      WorldFolderPath, AsyncChunkIo.get(), queue_mutex_wait_ms,
+      queue_mutex_held_ms, result_count, tick_metrics);
 }
 
 bool UWorldPersistence::FlushColumnLightFlagsForWorldSwitch()
 {
-  if (!LightCompleteDirty || WorldFolderPath.empty())
-  {
-    return true;
-  }
-  EnsureChunkIoInitialized();
-  if (!AsyncChunkIo)
-  {
-    return false;
-  }
-
-  constexpr auto kFlushTimeout = std::chrono::seconds(10);
-  const auto deadline = std::chrono::steady_clock::now() + kFlushTimeout;
-  while (std::chrono::steady_clock::now() < deadline)
-  {
-    ProcessColumnLightFlagSaveResults();
-    SaveColumnLightFlagsIfDirty();
-    if (!LightCompleteDirty && !LightCompleteSaveInFlight)
-    {
-      return true;
-    }
-
-    const auto now = std::chrono::steady_clock::now();
-    if (LightCompleteSaveInFlight || AsyncChunkIo->GetOutstandingFlagSaveCount())
-    {
-      const auto remaining =
-          std::chrono::duration_cast<std::chrono::milliseconds>(deadline - now);
-      (void)AsyncChunkIo->WaitForColumnLightFlagsSaveIdleFor(
-          std::min(remaining, std::chrono::milliseconds(100)));
-    }
-    else if (LightCompleteSaveRetryAt > now)
-    {
-      const auto remaining =
-          std::chrono::duration_cast<std::chrono::milliseconds>(deadline - now);
-      const auto retry_wait =
-          std::chrono::duration_cast<std::chrono::milliseconds>(
-              LightCompleteSaveRetryAt - now);
-      std::this_thread::sleep_for(std::min(
-          remaining, std::min(retry_wait, std::chrono::milliseconds(100))));
-    }
-  }
-  ProcessColumnLightFlagSaveResults();
-  return !LightCompleteDirty && !LightCompleteSaveInFlight;
+  if (LightFlagStore.IsDirty() && !WorldFolderPath.empty())
+    EnsureChunkIoInitialized();
+  return LightFlagStore.FlushColumnLightFlagsForWorldSwitch(
+      WorldContext, WorldFolderPath, AsyncChunkIo.get());
 }
 
 void UWorldPersistence::EnqueueTerrainColumnRelight(int world_x, int world_z,
@@ -5566,9 +5205,8 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
           // Invalidate dependent drawable meshes at each successful slice so
           // neighbors cannot keep a mesh captured against the old halo while
           // the rest of this column is still loading.
-          const std::vector<glm::ivec3> changed_input_chunks{load.coord};
-          world.MeshService->QueueMeshDependencyInvalidations(
-              world.BlockWorld, changed_input_chunks, "disk_slice_apply");
+          world.MeshService->QueueMeshDependencyInvalidationsForChunk(
+              world.BlockWorld, load.coord, "disk_slice_apply");
         }
         metrics.world_apply_ms +=
             std::chrono::duration<double, std::milli>(
@@ -5942,9 +5580,10 @@ AsyncChunkIoTickMetrics UWorldPersistence::TickAsyncChunkIo(
 bool UWorldPersistence::IsAsyncChunkIoQuiescent(ChunkIoDrainIntent intent) const
 {
   if (!PendingAsyncColumnLoadSlices.empty() ||
-      !PendingAsyncColumnSaveSlices.empty() || LightCompleteSaveInFlight ||
+      !PendingAsyncColumnSaveSlices.empty() ||
+      LightFlagStore.IsSaveInFlight() ||
       (intent == ChunkIoDrainIntent::Ordinary &&
-       !WorldFolderPath.empty() && LightCompleteDirty))
+       !WorldFolderPath.empty() && LightFlagStore.IsDirty()))
   {
     return false;
   }
@@ -5979,8 +5618,8 @@ void UWorldPersistence::TraceAsyncChunkIoShutdownState() const
       std::to_string(AsyncChunkIo ? AsyncChunkIo->GetLoadResultQueueDepth()
                                   : 0) +
       " light_flags_in_flight=" +
-      std::to_string(LightCompleteSaveInFlight ? 1 : 0) +
-      " light_flags_dirty=" + std::to_string(LightCompleteDirty ? 1 : 0);
+      std::to_string(LightFlagStore.IsSaveInFlight() ? 1 : 0) +
+      " light_flags_dirty=" + std::to_string(LightFlagStore.IsDirty() ? 1 : 0);
   CubatariumLogInfo("WorldColumnSave", message);
 }
 
@@ -6018,7 +5657,7 @@ void UWorldPersistence::FlushAsyncChunkIo(UWorld &world)
   {
     const std::string message =
         "outcome=light_flags_flush_timeout folder=" + WorldFolderPath +
-        " revision=" + std::to_string(LightCompleteRevision);
+        " revision=" + std::to_string(LightFlagStore.GetRevision());
     CubatariumLogInfo("WorldColumnSave", message);
   }
 }
@@ -6839,7 +6478,7 @@ TerrainReadAdmissionSource UWorldPersistence::ReadTerrainReadAdmissionSource(con
   out.world_bound=WorldContext==&world && TerrainIoSourcesWorldKnown;
   out.world_identity=world.GetBlockWorld().GetChunkManager().GetInputRevisionIdentity();
   out.storage_identity=ChunkStorage?ChunkStorage->GetKnownAirEvidenceIdentity():0;
-  out.folder_revision=LightCompleteRevision;
+  out.folder_revision=LightFlagStore.GetRevision();
   out.plans=PendingAsyncColumnLoadSlices.size();out.cooldowns=FailedColumnRetryAfter.size();
   out.plan_limit=kMaxPendingTerrainColumnLoads;out.covered|=1;
   out.owner_limit=kMaxTerrainReadOwners;out.covered|=2; // Actual combined terrain read-owner cap source.
@@ -6852,7 +6491,7 @@ bool UWorldPersistence::IsTerrainReadAdmissionSourceBound(const UWorld &world,
 {
   if(!source.Complete() || source.persistence!=this || source.world!=&world || WorldContext!=&world || !TerrainIoSourcesWorldKnown ||
      !ChunkStorage || source.storage_identity!=ChunkStorage->GetKnownAirEvidenceIdentity() ||
-     source.folder_revision!=LightCompleteRevision || source.plan_limit!=kMaxPendingTerrainColumnLoads ||
+     source.folder_revision!=LightFlagStore.GetRevision() || source.plan_limit!=kMaxPendingTerrainColumnLoads ||
      source.owner_limit!=kMaxTerrainReadOwners || source.io_enabled!=bool(AsyncChunkIo))return false;
   const auto identity=world.GetBlockWorld().GetChunkManager().GetInputRevisionIdentity();
   if(source.world_identity.owner_before(identity) || identity.owner_before(source.world_identity))return false;
@@ -6871,7 +6510,7 @@ TerrainSaveAdmissionSource UWorldPersistence::ReadTerrainSaveAdmissionSource(con
     out.markers=ChunkStorage->PendingSaveColumns.size();
     out.markers_bound=ChunkStorage->PendingSaveSourceBound(AsyncChunkIo.get());
   }
-  out.folder_revision=LightCompleteRevision;
+  out.folder_revision=LightFlagStore.GetRevision();
   out.batches=PendingAsyncColumnSaveSlices.size();out.receipts=UnloadSaveReceipts.size();
   out.batch_limit=UAsyncChunkIO::kMaxOutstandingWrites;out.covered|=1;
   out.receipt_limit=UAsyncChunkIO::kMaxOutstandingWrites;out.covered|=2; // Actual unload-save receipt-cap source.
@@ -6887,7 +6526,7 @@ bool UWorldPersistence::IsTerrainSaveAdmissionSourceBound(const UWorld &world,
      !TerrainIoSourcesWorldKnown || !ChunkStorage ||
      source.storage_identity!=ChunkStorage->GetKnownAirEvidenceIdentity() ||
      source.storage_revision!=ChunkStorage->GetKnownAirEvidenceRevision() ||
-     source.folder_revision!=LightCompleteRevision || source.batch_limit!=UAsyncChunkIO::kMaxOutstandingWrites ||
+     source.folder_revision!=LightFlagStore.GetRevision() || source.batch_limit!=UAsyncChunkIO::kMaxOutstandingWrites ||
      source.marker_limit!=UAsyncChunkIO::kMaxOutstandingWrites || source.receipt_limit!=UAsyncChunkIO::kMaxOutstandingWrites ||
      source.io_enabled!=bool(AsyncChunkIo) || !ChunkStorage->PendingSaveSourceBound(AsyncChunkIo.get()))return false;
   const auto identity=world.GetBlockWorld().GetChunkManager().GetInputRevisionIdentity();
@@ -6950,7 +6589,7 @@ UWorldPersistence::TerrainIoMemorySnapshot UWorldPersistence::InspectTerrainIoMe
   out.restore_sections = PendingSectionLightRestores.Size();
   out.restore_payload_bytes = PendingSectionLightRestores.RetainedBytes();
   StlSourceStorage flags;
-  flags.Hash(LightCompleteColumns);
+  flags.Hash(LightFlagStore.GetCompleteColumns());
   out.flag_columns = flags.bytes;
 
   for (const auto &entry : PendingAsyncColumnSaveSlices)
@@ -6984,7 +6623,7 @@ ColumnMetadataOwnerSource UWorldPersistence::ReadColumnMetadataOwnerSource(const
 {
   ground.y=0;ColumnMetadataOwnerSource out;out.world=&world;out.persistence=this;out.storage=ChunkStorage.get();out.ground=ground;
   const auto &manager=world.BlockWorld.GetChunkManager();out.clock=manager.GetInputRevisionIdentity();out.input_revision=manager.GetInputRevision();
-  out.frame=world.GetStreamingFrameEpoch();out.folder_revision=LightCompleteRevision;
+  out.frame=world.GetStreamingFrameEpoch();out.folder_revision=LightFlagStore.GetRevision();
   out.owned_service=WorldContext==&world&&world.Persistence.get()==this&&TerrainIoSourcesWorldKnown;
   out.save_veto_provenance_known=ChunkStorage&&ChunkStorage->PendingSaveSourceBound(AsyncChunkIo.get());
   if(ChunkStorage){out.storage_identity=ChunkStorage->GetKnownAirEvidenceIdentity();out.storage_revision=ChunkStorage->GetKnownAirEvidenceRevision();}
@@ -7035,7 +6674,7 @@ DeferredColumnAdmissionSource UWorldPersistence::ReadDeferredColumnAdmissionSour
   DeferredColumnAdmissionSource out;out.world=&world;out.persistence=this;
   const auto &manager=world.GetBlockWorld().GetChunkManager();
   out.clock=manager.GetInputRevisionIdentity();out.input_revision=manager.GetInputRevision();
-  out.frame=world.GetStreamingFrameEpoch();out.folder_revision=LightCompleteRevision;
+  out.frame=world.GetStreamingFrameEpoch();out.folder_revision=LightFlagStore.GetRevision();
   out.revision=DeferredColumnAdmissions.GetRevision();
   if(const auto upper=DeferredColumnAdmissions.ColumnsUpper())out.upper=*upper;
   out.bound=WorldContext==&world&&world.Persistence.get()==this&&TerrainIoSourcesWorldKnown;
@@ -7236,742 +6875,64 @@ void UWorldPersistence::LoadInitialTerrainColumns(UWorld &world,
 void UWorldPersistence::LoadUsers(UWorld &world, const std::string &file_name,
                                   const json *staged)
 {
-  if (!staged && !std::filesystem::exists(file_name))
-    return;
-  try
-  {
-    auto d = staged ? *staged : ReadOwnershipJson(file_name);
-    if (!staged)
-    {
-      json empty = {{"creatures",json::array()}};
-      ownership::Validate(empty, d);
-    }
-    bool legacyInventory = false;
-    for (const auto &saved : d)
-      legacyInventory |=
-          saved.is_object() && saved.value("inventory_version", 0) < 4;
-    if (legacyInventory && !staged)
-    {
-      std::error_code backupError;
-      std::filesystem::copy_file(file_name, file_name + ".inventory-pre-v4.bak",
-                                 std::filesystem::copy_options::skip_existing,
-                                 backupError);
-      if (backupError)
-        throw std::runtime_error("Inventory backup failed: " +
-                                 backupError.message());
-    }
-    world.Users.clear();
-    for (auto i = d.begin(); i != d.end(); ++i)
-    {
-      const auto user_name = i.key();
-      const auto user_data = i.value();
-
-      world.AddUser(user_name, user_data.value("player_creature_id", CreatureId{0}));
-      auto user = world.GetUser(user_name);
-      ownership::Check(user != nullptr, "missing user");
-      const auto requiredId = user_data.value("player_creature_id", CreatureId{0});
-      ownership::Check(!requiredId || user->GetPlayerCreatureId() == requiredId,
-                       "could not restore player identity");
-      glm::vec3 position = world.SpawnPoint;
-      const auto position_value = user_data.value("position", json::array());
-      if (position_value.is_array() && position_value.size() == 3)
-      {
-        position = glm::vec3(position_value[0].get<float>(),
-                             position_value[1].get<float>(),
-                             position_value[2].get<float>());
-      }
-      user->SetPosition(position);
-      world.SanitizeUserPosition(user);
-
-      if (user_data.contains("player_creature_id"))
-      {
-        const CreatureId saved_id =
-            user_data["player_creature_id"].get<CreatureId>();
-        if (world.GetCreature(saved_id))
-        {
-          user->SetPlayerCreatureId(saved_id);
-          world.Environment.SetPlayerCreatureId(saved_id);
-        }
-      }
-      if (user_data.contains("human_appearance"))
-        user->SetHumanAppearance(
-            user_data["human_appearance"].get<HumanAppearance>());
-      if (user_data.contains("selected_skin_id"))
-      {
-        user->SetSelectedSkinId(
-            user_data["selected_skin_id"].get<std::string>());
-      }
-      else if (user_data.contains("selected_appearance_type"))
-      {
-        user->SetSelectedAppearanceTypeId(
-            user_data["selected_appearance_type"].get<std::string>());
-        user->SetSelectedSkinId(
-            user_data["selected_appearance_type"].get<std::string>());
-      }
-      UCreature *player_creature =
-          world.GetCreature(user->GetPlayerCreatureId());
-      if (!player_creature && world.Environment.GetPlayerCreatureId() != 0)
-      {
-        user->SetPlayerCreatureId(world.Environment.GetPlayerCreatureId());
-        player_creature =
-            world.GetCreature(world.Environment.GetPlayerCreatureId());
-      }
-      if (!player_creature)
-      {
-        std::string species_id = "human";
-        if (const auto &creature_definitions =
-                world.GetCreatureDefinitionStorage())
-        {
-          const std::string controlled =
-              creature_definitions->GetControlledDefaultSpeciesId();
-          if (!controlled.empty())
-          {
-            species_id = controlled;
-          }
-        }
-        const glm::vec3 eye_offset = world.ResolveControlledDefaultEyeOffset();
-        const glm::vec3 body_origin = BodyOriginFromEye(position, eye_offset);
-        const CreatureId pid = world.SpawnCreature(species_id, body_origin);
-        if (pid != 0)
-        {
-          user->SetPlayerCreatureId(pid);
-          world.Environment.SetPlayerCreatureId(pid);
-          if (world.Users.size() == 1)
-          {
-            world.Environment.SetControlledCreatureId(pid);
-          }
-          if (UPlayer *player = dynamic_cast<UPlayer *>(world.GetCreature(pid)))
-          {
-            player->BindUser(user);
-          }
-          player_creature = world.GetCreature(pid);
-        }
-      }
-      if (player_creature)
-      {
-        const glm::vec3 eye_offset = player_creature->GetEyeOffset();
-        player_creature->SetBodyOrigin(
-            BodyOriginFromEye(user->GetPosition(), eye_offset));
-      }
-
-      float yaw = -90.0f;
-      float pitch = 0.0f;
-      if (user_data.contains("yaw"))
-      {
-        yaw = user_data["yaw"].get<float>();
-      }
-      if (user_data.contains("pitch"))
-      {
-        pitch = user_data["pitch"].get<float>();
-      }
-      user->SetCameraOrientation(yaw, pitch);
-
-      const size_t hotbar_count = 2;
-      if (player_creature)
-      {
-        UCreatureInventory &inv = player_creature->GetInventory();
-        const bool had_hotbars =
-            user_data.contains("hotbars") && user_data["hotbars"].is_array();
-        inv.SetItemDefinitions(world.GetItemDefinitionStorage());
-        inv.DeserializeFromJson(user_data, hotbar_count);
-        inv.SetCreative(world.GetGameMode() == WorldGameMode::Creative);
-        if (inv.GetStorage().empty())
-        {
-          if (ModePolicy::ShouldInitCreativeDefaults(world.GetGameMode()))
-          {
-            inv.InitCreativeDefaults();
-          }
-        }
-        if (user_data.value("inventory_version", 0) < 3 && (!had_hotbars || inv.IsPrimaryHotbarEmpty()))
-        {
-          inv.EnsureDefaultHotbar();
-        }
-        if (const CreatureDefinition *def =
-                world.GetCreatureDefinition(player_creature->GetTypeId()))
-        {
-          player_creature->ApplyStatsFromDefinition(*def);
-        }
-        if (!CreatureStatsJson::Read(user_data, player_creature->GetVitals(),
-                                     player_creature->GetAttributes()))
-        {
-          // Keep definition defaults.
-        }
-        else
-        {
-          player_creature->GetAttributes().ClampAll();
-          player_creature->GetVitals().ClampCurrents();
-        }
-        ReadCreatureEffects(user_data, player_creature->GetStatusEffects());
-        player_creature->SetOrientation(ModelYawFromCameraYaw(yaw), pitch);
-        player_creature->SetHumanAppearance(user->GetHumanAppearance());
-        if (!user->GetSelectedSkinId().empty())
-        {
-          player_creature->SetSkinId(user->GetSelectedSkinId());
-          if (const CreatureDefinition *def =
-                  world.GetCreatureDefinition(player_creature->GetTypeId()))
-          {
-            player_creature->SetVisual(CreateCreatureVisual(*def));
-          }
-        }
-      }
-
-      if (auto camera = world.GetUserCameraView(user_name))
-      {
-        camera->SetPositionFromWorld(position);
-        camera->SetOrientation(yaw, pitch);
-      }
-    }
-  }
-  catch (const json::exception &e)
-  {
-    std::cerr << "JSON parsing error in LoadUsers: " << e.what() << std::endl;
-    throw;
-  }
+  MetadataStore.LoadUsers(world, file_name, staged);
 }
 
 void UWorldPersistence::SaveUsers(UWorld &world, const std::string &file_name)
 {
-  world.RequireOwnershipWrite();
-  json objects;
-
-  for (auto i = world.Users.begin(); i != world.Users.end(); ++i)
-  {
-    const auto &user_name = i->first;
-    auto user = i->second;
-
-    glm::vec3 position = user->GetPosition();
-    float yaw = user->GetCameraYaw();
-    float pitch = user->GetCameraPitch();
-    if (user_name == world.CurrentUserName)
-    {
-      if (auto camera = world.GetUserCameraView(user_name))
-      {
-        position = camera->GetPosition();
-        yaw = camera->GetYaw();
-        pitch = camera->GetPitch();
-        user->SetPosition(position);
-        user->SetCameraOrientation(yaw, pitch);
-      }
-    }
-
-    json user_json;
-    user_json["position"] = json::array({position.x, position.y, position.z});
-    user_json["yaw"] = yaw;
-    user_json["pitch"] = pitch;
-    user_json["player_creature_id"] = user->GetPlayerCreatureId();
-    user_json["human_appearance"] = user->GetHumanAppearance();
-    if (!user->GetSelectedSkinId().empty())
-    {
-      user_json["selected_skin_id"] = user->GetSelectedSkinId();
-    }
-    else if (!user->GetSelectedAppearanceTypeId().empty())
-    {
-      user_json["selected_appearance_type"] =
-          user->GetSelectedAppearanceTypeId();
-    }
-
-    if (UCreature *player_creature =
-            world.GetCreature(user->GetPlayerCreatureId()))
-    {
-      WriteCreatureEffects(user_json, player_creature->GetStatusEffects());
-      player_creature->GetInventory().SerializeToJson(user_json);
-      CreatureStatsJson::Write(user_json, player_creature->GetVitals(),
-                               player_creature->GetAttributes());
-    }
-
-    objects[user_name] = user_json;
-  }
-
-  const auto text = objects.dump(4);
-  std::error_code failure;
-  if (!world.GetChunkStorage().WriteBytesAtomically(
-          file_name, std::vector<uint8_t>(text.begin(), text.end()), &failure,
-          WorldFileDurability::Flushed))
-    throw std::filesystem::filesystem_error(
-        "Cannot save user ownership snapshot", file_name, failure);
+  MetadataStore.SaveUsers(world, file_name);
 }
 
 void UWorldPersistence::LoadWorldData(UWorld &world,
                                       const std::string &file_name)
 {
-  world.SetPlayerDead(false);
-  world.SetHardcoreDead(false);
-  std::string val;
-  std::ifstream file(file_name);
-  if (file.is_open())
-  {
-    std::stringstream buffer;
-    buffer << file.rdbuf();
-    val = buffer.str();
-    file.close();
-  }
-  else
-  {
-    std::cerr << "Failed to open world data file: " << file_name << std::endl;
-    return;
-  }
-
-  try
-  {
-    json d = json::parse(val);
-    std::string world_name_value = d.value("world_name", "");
-    json spawn_point_value = d.value("spawn_point", json::array());
-
-    if (world_name_value.empty() || spawn_point_value.empty())
-    {
-      return;
-    }
-
-    if (!spawn_point_value.is_array())
-    {
-      return;
-    }
-
-    if (spawn_point_value.size() != 3)
-    {
-      return;
-    }
-
-    glm::vec3 spawn_point(spawn_point_value[0].get<float>(),
-                          spawn_point_value[1].get<float>(),
-                          spawn_point_value[2].get<float>());
-
-    world.WorldName = world_name_value;
-    world.SpawnPoint = spawn_point;
-
-    if (d.contains("terrain") && d["terrain"].is_string())
-    {
-      world.TerrainType = d["terrain"].get<std::string>();
-    }
-    if (d.contains("world_seed"))
-    {
-      world.WorldSeed = d["world_seed"].get<uint32_t>();
-    }
-    if (d.contains("procedural") && d["procedural"].is_object())
-    {
-      world.ProceduralTemplate = ParseProceduralSettings(d);
-      world.TerrainType =
-          ProceduralGeneratorToString(world.ProceduralTemplate.Generator);
-      world.WorldSeed = world.ProceduralTemplate.Seed;
-    }
-    else
-    {
-      world.ProceduralTemplate.Seed = world.WorldSeed;
-      world.ProceduralTemplate.Generator =
-          ProceduralGeneratorFromString(world.TerrainType);
-      ResolveProceduralDefaults(world.ProceduralTemplate);
-      ApplyGeneratorTierDefaults(world.ProceduralTemplate);
-    }
-    world.ResourcePacksEnabled.clear();
-    world.ResourcePacksPrimary.clear();
-    world.ResourcePacksSecondary.clear();
-    world.WorldgenOwnerPackId.clear();
-    if (d.contains("resource_packs") && d["resource_packs"].is_object())
-    {
-      const auto &rp = d["resource_packs"];
-      auto parse_ids =
-          [](const nlohmann::json &arr, std::vector<std::string> &out)
-      {
-        if (!arr.is_array())
-        {
-          return;
-        }
-        out.reserve(arr.size());
-        for (const auto &id : arr)
-        {
-          if (id.is_string())
-          {
-            out.push_back(id.get<std::string>());
-          }
-        }
-      };
-      if (rp.contains("primary") && rp["primary"].is_array())
-      {
-        parse_ids(rp["primary"], world.ResourcePacksPrimary);
-      }
-      if (rp.contains("secondary") && rp["secondary"].is_array())
-      {
-        parse_ids(rp["secondary"], world.ResourcePacksSecondary);
-      }
-      if (world.ResourcePacksPrimary.empty() && rp.contains("enabled") &&
-          rp["enabled"].is_array())
-      {
-        parse_ids(rp["enabled"], world.ResourcePacksPrimary);
-      }
-      if (rp.contains("worldgen_owner") && rp["worldgen_owner"].is_string())
-      {
-        world.WorldgenOwnerPackId = rp["worldgen_owner"].get<std::string>();
-      }
-      world.ResourcePacksEnabled = world.ResourcePacksPrimary;
-      world.ResourcePacksEnabled.insert(world.ResourcePacksEnabled.end(),
-                                        world.ResourcePacksSecondary.begin(),
-                                        world.ResourcePacksSecondary.end());
-    }
-    if (d.contains("catalog_fingerprint") &&
-        d["catalog_fingerprint"].is_string())
-    {
-      world.CatalogFingerprint = d["catalog_fingerprint"].get<std::string>();
-    }
-    else
-    {
-      world.CatalogFingerprint.clear();
-    }
-    if (d.contains("worldgen_sets") && d["worldgen_sets"].is_object())
-    {
-      std::string wg_error;
-      if (!world.WorldGenInputs.ParseSettings(d["worldgen_sets"],wg_error))
-      {
-        std::cerr << "LoadWorldData: worldgen_sets error: " << wg_error
-                  << std::endl;
-      }
-      else
-      {
-        std::string val_error;
-        if (!ValidateWorldGenSets(world.WorldGenInputs.Settings(), val_error))
-        {
-          std::cerr << "LoadWorldData: worldgen_sets validation: " << val_error
-                    << std::endl;
-        }
-        world.RebuildResolvedObjectFeatures();
-      }
-    }
-    else
-    {
-      std::cerr << "LoadWorldData: missing required worldgen_sets" << std::endl;
-    }
-
-    if (d.contains("view") && d["view"].is_object())
-    {
-      world.SetViewSettings(WorldViewSettings::FromJson(d["view"]));
-    }
-    else
-    {
-      world.SetViewSettings(WorldViewSettings{});
-    }
-
-    world.SetThrowSettings(d.value("throw_settings", ThrowSettings{}));
-    if (d.contains("game_mode") && d["game_mode"].is_string())
-    {
-      world.SetGameMode(
-          WorldGameModeFromString(d["game_mode"].get<std::string>()));
-    }
-    else
-    {
-      world.SetGameMode(WorldGameMode::Creative);
-    }
-
-    world.SetDifficulty(ReadWorldDifficulty(d));
-    const WorldDeathState deathState = ReadWorldDeathState(d);
-    world.SetHardcoreDead(deathState.HardcoreCompleted);
-    // The death overlay is driven by PlayerDead. Restore it from the saved
-    // Hardcore completion marker so reloading a lost world returns to the
-    // spectate/menu choices instead of an input-locked live game.
-    world.SetPlayerDead(deathState.PlayerDead);
-
-    if (d.contains("environment") && d["environment"].is_object())
-    {
-      const json &env = d["environment"];
-      EnvironmentConfig config = EnvironmentConfig::FromJson(env);
-      world.ApplyEnvironmentConfig(config, false);
-      world.SetTimeFrozen(env.value("time_frozen", false));
-      if (env.contains("weather") && env["weather"].is_string())
-      {
-        UWorld::WeatherType weather = UWorld::WeatherType::Clear;
-        if (UWorld::WeatherTypeFromString(env["weather"].get<std::string>(),
-                                          weather))
-        {
-          world.SetWeatherInternal(weather,
-                                   config.WeatherAuto.TransitionSeconds,
-                                   config.WeatherRuntime.ManualOverride);
-        }
-      }
-      if (env.contains("weather_target") && env["weather_target"].is_string())
-      {
-        UWorld::WeatherType target = UWorld::WeatherType::Clear;
-        if (UWorld::WeatherTypeFromString(
-                env["weather_target"].get<std::string>(), target))
-        {
-          world.SetWeatherInternal(target, config.WeatherAuto.TransitionSeconds,
-                                   config.WeatherRuntime.ManualOverride);
-        }
-      }
-      if (env.contains("lighting") && env["lighting"].is_object())
-      {
-        const json &lighting = env["lighting"];
-        world.SetLightingDebugEnabled(lighting.value("debug", false));
-        world.SetWeatherOverlayEnabled(lighting.value("weather_overlay", true));
-        world.SetWeatherParticlesEnabled(
-            lighting.value("weather_particles", true));
-      }
-      if (env.contains("star_visibility"))
-      {
-        world.GetAtmosphere().GetStateMutable().StarVisibility =
-            std::clamp(env.value("star_visibility", 0.0f), 0.0f, 1.0f);
-      }
-      if (env.contains("cloud_coverage"))
-      {
-        world.GetAtmosphere().GetStateMutable().CloudCoverage =
-            std::clamp(env.value("cloud_coverage", 0.2f), 0.0f, 1.0f);
-      }
-      if (env.contains("star_visibility_override"))
-      {
-        world.GetAtmosphere().GetStateMutable().StarVisibilityOverride =
-            std::clamp(env.value("star_visibility_override", -1.0f), -1.0f,
-                       1.0f);
-      }
-      if (env.contains("cloud_coverage_override"))
-      {
-        world.GetAtmosphere().GetStateMutable().CloudCoverageOverride =
-            std::clamp(env.value("cloud_coverage_override", -1.0f), -1.0f,
-                       1.0f);
-      }
-      world.EnsureDefaultCelestialBodies();
-    }
-  }
-  catch (const json::exception &e)
-  {
-    std::cerr << "JSON parsing error in LoadWorldData: " << e.what()
-              << std::endl;
-  }
+  MetadataStore.LoadWorldData(world, file_name);
 }
 
 void UWorldPersistence::RequestWorldMetadataSave() noexcept
 {
-  if (WorldMetadataRetryAt == std::chrono::steady_clock::time_point{} ||
-      WorldMetadataRetryAt == std::chrono::steady_clock::time_point::max())
-    WorldMetadataRetryAt = std::chrono::steady_clock::now();
+  MetadataStore.RequestWorldMetadataSave();
 }
 
 std::error_code UWorldPersistence::TickWorldMetadataSave(
     UWorld &world, std::chrono::steady_clock::time_point now)
 {
-  if (!world.CanWriteOwnership())
-    return std::make_error_code(std::errc::operation_not_permitted);
-  if (WorldMetadataRetryAt == std::chrono::steady_clock::time_point{} || now < WorldMetadataRetryAt)
-    return {};
-  WorldMetadataRetryAt = now + kSaveRetryDelay;
-  try
-  {
-    SaveWorldData(world, WorldFolderPath + "/world_data.json");
-    return {};
-  }
-  catch (const std::system_error &error)
-  {
-    CubatariumLogError("SaveMetadata", error.what());
-    return error.code();
-  }
-  catch (const std::exception &error)
-  {
-    CubatariumLogError("SaveMetadata", error.what());
-    return std::make_error_code(std::errc::io_error);
-  }
+  return MetadataStore.TickWorldMetadataSave(world, WorldFolderPath, now);
 }
-
-namespace
-{
-std::vector<std::pair<BlockId, std::string>> RuntimeBlockNames(const UBlockRegistry &registry)
-{
-  std::vector<std::pair<BlockId, std::string>> names;
-  if (const auto catalog = registry.GetDefinitionsCatalogSnapshot())
-  {
-    names.reserve(catalog->ById.size());
-    for (const auto &[id, definition] : catalog->ById)
-      if (id != BLOCK_AIR && !definition.Name.empty())
-        names.emplace_back(id, definition.Name);
-  }
-  std::sort(names.begin(), names.end());
-  return names;
-}
-
-std::error_code WriteBlockIdTable(const std::string &folder, const BlockIdTable &table)
-{
-  const auto text = table.ToJson();
-  // Chunk files written after this point use these disk ids: flush first.
-  return WriteWorldFileBytesAtomically(std::filesystem::path(folder) / BlockIdTable::kFileName,
-                                       text.data(), text.size(), WorldFileDurability::Flushed);
-}
-} // namespace
 
 void UWorldPersistence::ResetBlockIdTable()
 {
-  BoundBlockCatalog.reset();
-  if (!ChunkStorage || !ChunkStorage->GetSettings().blockIdRemap)
-    return;
-  auto settings = ChunkStorage->GetSettings();
-  settings.blockIdRemap.reset();
-  ChunkStorage->SetSettings(settings);
+  MetadataStore.ResetBlockIdTable(ChunkStorage.get());
 }
 
 void UWorldPersistence::ApplyBlockIdTable(UWorld &world)
 {
-  BindBlockIdTable(world, WorldFolderPath, false);
+  MetadataStore.ApplyBlockIdTable(world, ChunkStorage.get(), WorldFolderPath);
 }
 
-void UWorldPersistence::PrepareBlockIdTableForSave(UWorld &world, const std::string &folder)
+void UWorldPersistence::PrepareBlockIdTableForSave(UWorld &world,
+                                                   const std::string &folder)
 {
-  BindBlockIdTable(world, folder, true);
+  MetadataStore.PrepareBlockIdTableForSave(world, ChunkStorage.get(), folder,
+                                           WorldFolderPath);
 }
 
-bool UWorldPersistence::PrepareStreamingBlockTable(UWorld &world, glm::ivec3 column)
+bool UWorldPersistence::PrepareStreamingBlockTable(UWorld &world,
+                                                   glm::ivec3 column)
 {
-  try
-  {
-    PrepareBlockIdTableForSave(world, WorldFolderPath);
-    return true;
-  }
-  catch (const std::runtime_error &error)
-  {
-    LogWorldColumnSave("blocked_block_table", column, error.what(), true);
-    return false;
-  }
-}
-
-void UWorldPersistence::BindBlockIdTable(UWorld &world, const std::string &folder, bool saving)
-{
-  if (!ChunkStorage || !world.BlockRegistry || folder.empty())
-    return;
-  const auto path = std::filesystem::path(folder) / BlockIdTable::kFileName;
-  const auto catalog = world.BlockRegistry->GetDefinitionsCatalogSnapshot();
-  std::optional<BlockIdTable> stored;
-  std::error_code ec;
-  if (std::filesystem::exists(path, ec))
-  {
-    // Re-resolve when a runtime overlay replaced the immutable catalog.
-    if (saving && folder == WorldFolderPath && catalog && BoundBlockCatalog.lock() == catalog)
-      return;
-    std::ifstream input(path, std::ios::binary);
-    const std::string text((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
-    stored = BlockIdTable::FromJson(text);
-    if (!stored)
-      throw BlockIdTableError("Cannot read the world's block ID table. "
-                               "Check block_ids.json or restore a backup.");
-  }
-  else if (ec)
-    throw std::filesystem::filesystem_error("Cannot check the world block table", path, ec);
-  else if (saving && ChunkStorage->GetSettings().blockIdRemap)
-    throw BlockIdTableError("The world block ID table disappeared during this session.");
-  UBlockRegistry &registry = *world.BlockRegistry;
-  const auto resolution = ResolveBlockIdTable(
-      stored, RuntimeBlockNames(registry),
-      [&registry](const std::string &name) { return registry.GetIdByTypeName(name); });
-  // The remap is usable only after its complete disk ID table is durable.
-  // Leave legacy worlds untouched until the first save.
-  if ((stored || saving) && resolution.table_changed)
-    if (const auto error = WriteBlockIdTable(folder, resolution.table))
-      throw std::filesystem::filesystem_error("Cannot update the world block table", path, error);
-  auto settings = ChunkStorage->GetSettings();
-  if (settings.blockIdRemap != resolution.remap)
-  {
-    settings.blockIdRemap = resolution.remap;
-    ChunkStorage->SetSettings(settings);
-  }
-  if (folder == WorldFolderPath)
-    BoundBlockCatalog = catalog;
-  if (resolution.remap)
-    CubatariumLogInfo("BlockIds", "block catalog differs from the world's block table: remapped=" +
-                                      std::to_string(resolution.remapped_ids) + " placeholders=" +
-                                      std::to_string(resolution.placeholder_ids) + " added=" +
-                                      std::to_string(resolution.added_ids));
+  return MetadataStore.PrepareStreamingBlockTable(world, ChunkStorage.get(),
+                                                  WorldFolderPath, column);
 }
 
 void UWorldPersistence::SuspendWorldMetadataSave() noexcept
 {
-  WorldMetadataRetryAt = std::chrono::steady_clock::time_point::max();
+  MetadataStore.SuspendWorldMetadataSave();
 }
 
 void UWorldPersistence::SaveWorldData(UWorld &world,
                                       const std::string &file_name)
 {
-  world.RequireOwnershipWrite();
-  const bool acknowledges_current_metadata =
-      WorldMetadataRetryAt != std::chrono::steady_clock::time_point{} &&
-      file_name == WorldFolderPath + "/world_data.json";
-  json world_data;
-
-  world_data["world_name"] = world.WorldName;
-  world_data["terrain"] = world.TerrainType;
-  world_data["world_seed"] = world.WorldSeed;
-  WriteProceduralSettings(world_data, world.ProceduralTemplate);
-
-  json arr =
-      json::array({world.SpawnPoint.x, world.SpawnPoint.y, world.SpawnPoint.z});
-  world_data["spawn_point"] = arr;
-
-  if (!world.ResourcePacksPrimary.empty() ||
-      !world.ResourcePacksSecondary.empty())
-  {
-    auto &rp = world_data["resource_packs"];
-    if (!world.ResourcePacksPrimary.empty())
-    {
-      rp["primary"] = world.ResourcePacksPrimary;
-    }
-    if (!world.ResourcePacksSecondary.empty())
-    {
-      rp["secondary"] = world.ResourcePacksSecondary;
-    }
-    if (!world.WorldgenOwnerPackId.empty())
-    {
-      rp["worldgen_owner"] = world.WorldgenOwnerPackId;
-    }
-  }
-  else if (!world.ResourcePacksEnabled.empty())
-  {
-    world_data["resource_packs"]["primary"] = world.ResourcePacksEnabled;
-  }
-
-  if (!world.CatalogFingerprint.empty())
-  {
-    world_data["catalog_fingerprint"] = world.CatalogFingerprint;
-  }
-  WriteWorldGenSets(world_data, world.WorldGenInputs.Settings());
-  if (auto camera = world.GetCurrentCameraView())
-  {
-    world.SetViewSettings(camera->CaptureWorldViewSettings());
-  }
-  world.GetAtmosphere().SyncDefaultCelestialBodiesToConfig();
-  EnvironmentConfig config = world.GetEnvironmentConfig();
-  config.TimeOfDay = world.GetEnvironmentState().TimeOfDayNormalized;
-  config.DayLengthMinutes = world.GetEnvironmentState().DayLengthMinutes;
-  json env = config.ToJson();
-  env["time_frozen"] = world.GetEnvironmentState().TimeFrozen;
-  env["weather"] =
-      UWorld::WeatherTypeToString(world.GetEnvironmentState().Weather);
-  env["weather_target"] =
-      UWorld::WeatherTypeToString(world.GetEnvironmentState().TargetWeather);
-  json weather_auto;
-  config.WriteWeatherAutoToJson(weather_auto);
-  env["weather_auto"] = weather_auto;
-  env["lighting_version"] = 1;
-  env["lighting"]["debug"] = world.GetLightingSettings().DebugEnabled;
-  env["lighting"]["weather_overlay"] =
-      world.GetLightingSettings().WeatherOverlayEnabled;
-  env["lighting"]["weather_particles"] =
-      world.GetLightingSettings().WeatherParticlesEnabled;
-  env["star_visibility"] = world.GetEnvironmentState().StarVisibility;
-  env["cloud_coverage"] = world.GetEnvironmentState().CloudCoverage;
-  env["star_visibility_override"] =
-      world.GetEnvironmentState().StarVisibilityOverride;
-  env["cloud_coverage_override"] =
-      world.GetEnvironmentState().CloudCoverageOverride;
-  world_data["environment"] = env;
-  world_data["view"] = world.GetViewSettings().ToJson();
-  world_data["throw_settings"] = world.GetThrowSettings();
-  world_data["game_mode"] = WorldGameModeToString(world.GetGameMode());
-  WriteWorldDifficulty(world_data, world.GetDifficulty());
-  WriteHardcoreWorldCompleted(world_data, world.IsHardcoreDead());
-
-  const auto text = world_data.dump(4);
-  std::error_code failure;
-  if (!world.GetChunkStorage().WriteBytesAtomically(
-          file_name, std::vector<uint8_t>(text.begin(), text.end()), &failure,
-          WorldFileDurability::Flushed))
-    throw std::filesystem::filesystem_error(
-        "Cannot save world metadata", file_name, failure);
-  // This writer serializes the current world synchronously. A current-folder
-  // write covers every UI setting admitted before it, including a later edit
-  // during an earlier autosave phase. A staging write must await its locator.
-  if (acknowledges_current_metadata)
-    WorldMetadataRetryAt = {};
+  MetadataStore.SaveWorldData(world, file_name, WorldFolderPath);
 }
 
 MemberCallbackStorageSnapshot UWorldPersistence::InspectStoredLightObserver(bool known)const noexcept {

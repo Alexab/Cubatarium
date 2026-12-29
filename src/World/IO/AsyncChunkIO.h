@@ -161,6 +161,7 @@ private:
   friend struct TerrainIoInstallSourceProbe;
   friend class UChunkStorageService;
   friend struct AsyncIoStorageInspector;
+  friend class UColumnLightFlagStore;
   friend class UWorldPersistence;
   template <typename Producer>
   bool RequestTerrainLoad(const Producer &producer, glm::ivec3 coord,

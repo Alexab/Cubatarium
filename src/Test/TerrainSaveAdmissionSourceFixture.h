@@ -22,11 +22,10 @@ struct TerrainSaveAdmissionSourceProbe
       for(int pass=0;pass<20;++pass)
       {
         Require(p.EnsureLightCacheSignatureCurrent(),"fixture light signature");
-        p.LightCompleteColumns.clear();
+        p.LightFlagStore.GetCompleteColumnsMutable().clear();
         for(int i=0;i<count;++i)
-          p.LightCompleteColumns.emplace((i%257-128)*3+pass,(i/257-128)*5);
-        p.LightCompleteDirty=true;
-        const auto revision=++p.LightCompleteRevision;
+          p.LightFlagStore.GetCompleteColumnsMutable().emplace((i%257-128)*3+pass,(i/257-128)*5);
+        const auto revision=p.LightFlagStore.MarkDirtyForProbe();
         double snapshot=-1,enqueue=-1;
         size_t copied=0;
         uint64_t saved=0;
@@ -38,10 +37,10 @@ struct TerrainSaveAdmissionSourceProbe
           p.TickAsyncChunkIo(world,16,5.0);
           std::this_thread::sleep_for(std::chrono::milliseconds(1));
         }
-        Require(p.IsAsyncChunkIoQuiescent() && !p.LightCompleteDirty && !p.LightCompleteSaveInFlight,"flag save acknowledgement");
-        const auto expected=p.LightCompleteColumns;
+        Require(p.IsAsyncChunkIoQuiescent() && !p.LightFlagStore.IsDirty() && !p.LightFlagStore.IsSaveInFlight(),"flag save acknowledgement");
+        const auto expected=p.LightFlagStore.GetCompleteColumns();
         p.LoadColumnLightFlags();
-        Require(expected==p.LightCompleteColumns,"flag reload equality");
+        Require(expected==p.LightFlagStore.GetCompleteColumns(),"flag reload equality");
         samples.push_back({{"count",count},{"pass",pass},{"revision",saved},{"snapshot_ms",snapshot},{"enqueue_ms",enqueue}});
       }
     }

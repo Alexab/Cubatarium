@@ -15,6 +15,8 @@
 #include "World/IO/TerrainSliceLoad.h"
 #include "World/IO/ColumnSaveReceipt.h"
 #include "World/Lighting/SectionLightRestoreQueue.h"
+#include "World/Persistence/ColumnLightFlagStore.h"
+#include "World/Persistence/WorldMetadataStore.h"
 #include "World/Persistence/TerrainRelightMarkers.h"
 #include "World/Persistence/TerrainRelightQueueSizes.h"
 #include "World/Persistence/TerrainReadAdmissionSource.h"
@@ -128,7 +130,7 @@ public:
   }
 
   template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
-    out.Io(AsyncChunkIo.get());out.BlockCatalog(LightSignatureCatalog);
+    out.Io(AsyncChunkIo.get());out.BlockCatalog(LightFlagStore.GetSignatureCatalog());
     for(const auto &entry:UnloadSaveReceipts)out.BlockCatalog(entry.second.catalog);
   }
   struct TerrainColumnRelightQueueInfo
@@ -378,7 +380,6 @@ private:
   bool SessionLightFlagsCurrent(uint64_t revision) const noexcept;
   void AcknowledgeSessionLightFlags(uint64_t revision) noexcept;
   void ActivateRelocatedFolder(std::string folder) noexcept;
-  std::chrono::steady_clock::time_point WorldMetadataRetryAt{};
 
   auto MakeStoredUWorldPersistence0();
 
@@ -488,8 +489,7 @@ private:
   // Storage outlives AsyncChunkIo's worker pool: warmup jobs retain its
   // reference until the pool joins during destruction.
   std::unique_ptr<UChunkStorageService> ChunkStorage;
-  std::weak_ptr<const BlockDefinitionCatalog> BoundBlockCatalog;
-  void BindBlockIdTable(UWorld &world, const std::string &folder, bool saving);
+  UWorldMetadataStore MetadataStore;
   bool PrepareStreamingBlockTable(UWorld &world, glm::ivec3 column);
   std::unique_ptr<UAsyncChunkIO> AsyncChunkIo;
   bool DiskIndexWarmupPending{false};
@@ -543,26 +543,11 @@ private:
   glm::ivec2 LastDeferredFarAgeServiceWorldKey{};
   bool LastDeferredFarAgeServiceWorldKeyValid{false};
   /// Columns whose disk lightmap is trusted (lighting_complete).
-  void ResetLightCompleteColumns();
-  std::unordered_set<glm::ivec2, IVec2Hash> LightCompleteColumns;
+  UColumnLightFlagStore LightFlagStore;
   SectionLightRestoreQueue PendingSectionLightRestores;
-  bool LightCompleteDirty{false};
-  bool LightCompleteLoaded{false};
   UWorld *WorldContext{nullptr};
   const std::string &CurrentLightCacheSignature() const;
   bool EnsureLightCacheSignatureCurrent();
-  std::string LightCompleteSignature;
-  mutable std::shared_ptr<const BlockDefinitionCatalog> LightSignatureCatalog;
-  mutable int LightSignatureMinY{0};
-  mutable int LightSignatureMaxY{-1};
-  mutable int LightSignatureMode{-1};
-  mutable std::string CachedExpectedLightSignature;
-  uint64_t LightCompleteRevision{0};
-  bool LightCompleteSaveInFlight{false};
-  std::string LightCompleteSaveWorldFolder;
-  uint64_t LightCompleteSaveRevision{0};
-  unsigned int LightCompleteSaveFailures{0};
-  std::chrono::steady_clock::time_point LightCompleteSaveRetryAt{};
   std::string WorldFolderPath;
   bool RelightFifoPinValid{false};
   int RelightFifoPinCx{0};

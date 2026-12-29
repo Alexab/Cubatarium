@@ -165,6 +165,8 @@ set(SOURCES
     src/World/Lighting/LightingPipelineFactory.cpp
     src/World/Lighting/CpuLightingSeedBackend.cpp
     src/World/Lighting/LightingSeedBackendFactory.cpp
+    src/World/Persistence/ColumnLightFlagStore.cpp
+    src/World/Persistence/WorldMetadataStore.cpp
     src/World/Persistence/WorldPersistence.cpp
     src/World/Streaming/WorldStreaming.cpp
     src/World/Streaming/WorldStreamingPhase.cpp

@@ -1174,6 +1174,11 @@ public:
   void SetMaxUnloadOpsPerFrame(int value) { MaxUnloadOpsPerFrame = value; }
   UChunkStorageService &GetChunkStorage();
   const UChunkStorageService &GetChunkStorage() const;
+  UWorldPersistence *GetPersistenceService() { return Persistence.get(); }
+  const UWorldPersistence *GetPersistenceService() const
+  {
+    return Persistence.get();
+  }
   const std::string &GetWorldFolderPath() const;
   void SetWorldFolderPath(const std::string &path);
   bool IsStreamingEnabled() const;
@@ -1880,6 +1885,7 @@ private:
   std::optional<int> RecheckInnerMissingMeshes(glm::ivec3 focus, int radius) const;
   void ResetColumnHistoryWindows();
   friend class UWorldPersistence;
+  friend class UWorldMetadataStore;
   friend class UChunkEmergeCoordinator;
 
   bool CheckPositionFree(const glm::vec3 &position, float size = 1.0) const;
