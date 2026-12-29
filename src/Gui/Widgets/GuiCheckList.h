@@ -28,6 +28,8 @@ public:
   void SetCheckedIds(const std::vector<std::string> &ids);
   std::vector<std::string> GetCheckedIds() const;
   void SetOnChanged(std::function<void()> handler);
+  const std::function<void()> &GetOnChanged() const { return OnChanged; }
+  const GuiTheme *GetTheme() const { return Theme; }
   bool MoveFocusedItem(int delta);
   void SetVisibleRowCount(int rows);
 
@@ -39,7 +41,7 @@ public:
   bool Activate() override;
   void RevealFocused();
 
-  void Draw(UGuiRenderer &renderer) override;
+  void Draw(IUGuiRenderer &renderer) override;
   bool OnMouseDown(const GuiMouseEvent &event) override;
   bool OnMouseUp(const GuiMouseEvent &event) override;
   bool OnMouseMove(const GuiMouseEvent &event) override;
@@ -50,14 +52,13 @@ public:
   bool ConsumesScrollDragAt(int x, int y) const override;
 
 private:
-  friend class UNewWorldScreen;
   int ContentHeight() const;
   int MaxScrollY() const;
   void ClampScroll();
   GuiRect ScrollbarTrackRect() const;
   GuiRect ScrollbarThumbRect() const;
   GuiRect ListAreaRect() const;
-  void DrawScrollbar(UGuiRenderer &renderer);
+  void DrawScrollbar(IUGuiRenderer &renderer);
   GuiScrollbarMetrics BuildScrollbarMetrics() const;
   void EnsureFocusedVisible();
   bool FocusIndex(int index);

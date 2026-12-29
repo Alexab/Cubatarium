@@ -256,7 +256,7 @@ GuiRect UGuiListView::ListAreaRect() const
   return {Bounds.X, Bounds.Y, std::max(0, Bounds.W - bar), Bounds.H};
 }
 
-void UGuiListView::DrawScrollbar(UGuiRenderer &renderer)
+void UGuiListView::DrawScrollbar(IUGuiRenderer &renderer)
 {
   if (!Theme || MaxScrollY() <= 0)
   {
@@ -279,7 +279,7 @@ GuiScrollbarMetrics UGuiListView::BuildScrollbarMetrics() const
   return metrics;
 }
 
-void UGuiListView::Draw(UGuiRenderer &renderer)
+void UGuiListView::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible || !Theme)
   {

@@ -100,25 +100,11 @@ ALLOWLIST_CPP: set[tuple[str, str]] = {
     ("src/World/Streaming/ChunkEmergeCoordinator.cpp", "Render/Mesh/MeshCaptureWorker.h"),
 }
 
-# Burn-down allowlist for upper-layer DAG rules (to be burned down in P3.5 / P4.1).
+# Burn-down allowlist for upper-layer DAG rules (to be burned down in P4.1).
 DAG_ALLOWLIST: set[tuple[str, str]] = {
     # Blocks legacy edges (P4.1 burn-down)
     ("src/Blocks/BlockDigRules.h", "Game/WorldGameMode.h"),
     ("src/Blocks/BlockRegistry.cpp", "Render/Textures/TextureCube.h"),
-    # Gui screen legacy edges (P3.5 burn-down)
-    ("src/Gui/Screens/AnvilScreen.cpp", "World/Core/World.h"),
-    ("src/Gui/Screens/CharacterSheetScreen.cpp", "Game/GameSession.h"),
-    ("src/Gui/Screens/CharacterSheetScreen.cpp", "World/Core/World.h"),
-    ("src/Gui/Screens/ConsoleScreen.cpp", "Game/GameSession.h"),
-    ("src/Gui/Screens/CraftingScreen.cpp", "Game/GameSession.h"),
-    ("src/Gui/Screens/CraftingScreen.cpp", "World/Core/World.h"),
-    ("src/Gui/Screens/CreativePaletteScreen.cpp", "Game/GameSession.h"),
-    ("src/Gui/Screens/CreativePaletteScreen.cpp", "World/Core/World.h"),
-    ("src/Gui/Screens/DeathScreen.cpp", "App/Application.h"),
-    ("src/Gui/Screens/InGameHudScreen.cpp", "Game/GameSession.h"),
-    ("src/Gui/Screens/InGameHudScreen.cpp", "World/Core/World.h"),
-    ("src/Gui/Screens/PlayerWindowScreen.cpp", "Game/GameSession.h"),
-    ("src/Gui/Screens/WorldGenPaletteScreen.cpp", "World/Core/World.h"),
 }
 
 KNOWN_MODULES = {
@@ -187,7 +173,17 @@ def _is_forbidden_dag_include(src_module: str, inc: str) -> str | None:
         if inc == "World/Core/World.h":
             return "Render must not include World/Core/World.h (use IUWorldRenderReadModel)"
     elif src_module == "Gui":
-        if inc in ("World/Core/World.h", "App/Application.h", "Game/GameSession.h"):
+        if (
+            inc
+            in (
+                "World/Core/World.h",
+                "World/Items/WorldItemSystem.h",
+                "Game/Survival/SurvivalSystems.h",
+                "App/Application.h",
+                "Game/GameSession.h",
+            )
+            or inc.startswith("World/Persistence/")
+        ):
             return f"Gui must not include {inc} (use view-models/interfaces)"
     return None
 

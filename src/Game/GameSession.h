@@ -5,15 +5,17 @@
 #include "Content/IUContentCatalog.h"
 #include "Game/CharacterSnapshotService.h"
 #include "Game/CommandSessionService.h"
+#include "Game/GuiViewModels.h"
 #include "Game/Inventory/SlotInteraction.h"
 #include "Game/InventorySessionService.h"
 #include "Game/WorldDifficulty.h"
 #include "Game/WorldGameMode.h"
 #include "Gui/Interfaces/IUCharacterStatsViewModel.h"
-#include "Gui/Interfaces/IUGameCommandContext.h"
+#include "Gui/Interfaces/IUConsoleSession.h"
 #include "Gui/Interfaces/IUGuiGameActions.h"
-#include "Gui/Interfaces/IUHotbarViewModel.h"
-#include "Gui/Interfaces/IUInventoryViewModel.h"
+#include "Gui/Interfaces/IUHudViewModel.h"
+#include "Gui/Interfaces/IUPaletteSession.h"
+#include "Gui/Interfaces/IUPlayerWindowSession.h"
 #include <filesystem>
 #include <memory>
 #include <optional>
@@ -29,9 +31,10 @@ class UWorld;
 class IUGameContent;
 
 class UGameSession : public IUGuiGameActions,
-                     public IUHotbarViewModel,
-                     public IUInventoryViewModel,
-                     public IUGameCommandContext,
+                     public IUHudViewModel,
+                     public IUPaletteSession,
+                     public IUPlayerWindowSession,
+                     public IUConsoleSession,
                      public IUCharacterStatsViewModel
 {
 public:
@@ -60,8 +63,8 @@ public:
 
   size_t GetBarCount() const override;
   std::array<HotbarSlotView, 10> GetBarSlots(size_t barIndex) const override;
-  size_t GetActiveHotbarRow() const;
-  std::string_view GetControlledDisplayName() const;
+  size_t GetActiveHotbarRow() const override;
+  std::string_view GetControlledDisplayName() const override;
   size_t GetSelectedSlot(size_t barIndex) const override;
   void SelectSlot(size_t barIndex, size_t slotIndex) override;
   bool AssignSlot(size_t barIndex, size_t slotIndex,
@@ -82,35 +85,78 @@ public:
 
   bool OnPrimaryHotbarKey(int slotIndex);
   void BeginDragFromSlot(const SlotAddress &source,
-                         const InventoryEntryRef &entry)
+                         const InventoryEntryRef &entry) override
   {
     Inventory.BeginDragFromSlot(World.get(), source, entry);
   }
-  bool IsDragging() const { return Inventory.IsDragging(); }
+  bool IsDragging() const override { return Inventory.IsDragging(); }
   const DragState &GetDrag() const { return Inventory.GetDrag(); }
-  bool DropOnSlot(const SlotAddress &target, int units = -1);
-  void InventoryClick(size_t slot, bool half, bool quick, bool collect);
-  void DiscardInventory();
-  void DeleteCreativeAssignment()
+  const DragState *GetActiveDrag() const override
+  {
+    return &Inventory.GetDrag();
+  }
+  bool DropOnSlot(const SlotAddress &target, int units = -1) override;
+  void InventoryClick(size_t slot, bool half, bool quick,
+                      bool collect) override;
+  void DiscardInventory() override;
+  void DeleteCreativeAssignment() override
   {
     Inventory.DeleteCreativeAssignment(World.get());
   }
-  void OpenPlayerWindow(int section);
+  void OpenPlayerWindow(int section) override;
   bool PickBlockUnderCrosshair();
-  void SortInventory() { Inventory.SortInventory(World.get()); }
-  void RecoverInventory(size_t index = static_cast<size_t>(-1));
-  void CancelDrag() { Inventory.CancelDrag(); }
-  InventoryEntryRef GetHotbarEntryRef(size_t barIndex, size_t slotIndex) const
+  void SortInventory() override { Inventory.SortInventory(World.get()); }
+  void RecoverInventory(size_t index = static_cast<size_t>(-1)) override;
+  void CancelDrag() override { Inventory.CancelDrag(); }
+  InventoryEntryRef GetHotbarEntryRef(size_t barIndex,
+                                      size_t slotIndex) const override
   {
     return Inventory.GetHotbarEntryRef(World.get(), barIndex, slotIndex);
   }
-  InventoryEntryRef GetArmorEntryRef(size_t armorSlot) const
+  InventoryEntryRef GetArmorEntryRef(size_t armorSlot) const override
   {
     return Inventory.GetArmorEntryRef(World.get(), armorSlot);
   }
-  InventoryEntryRef GetOffhandEntryRef() const
+  InventoryEntryRef GetOffhandEntryRef() const override
   {
     return Inventory.GetOffhandEntryRef(World.get());
+  }
+  InventoryEntryRef GetActiveHandEntryRef() const override
+  {
+    return gui_view_models::GetActiveHandEntryRef(World.get());
+  }
+  void ToggleInventorySlotPinned(size_t slot) override
+  {
+    gui_view_models::ToggleInventorySlotPinned(World.get(), slot);
+  }
+  CharacterHoverInfo
+  QueryCharacterHoverInfo(const InventoryEntryRef &hover) const override
+  {
+    return gui_view_models::QueryCharacterHoverInfo(World.get(), hover);
+  }
+  bool QueryEquippedToolVisual(bool offhand, int &contentsUnits,
+                               bool &hasWater) const override
+  {
+    return gui_view_models::QueryEquippedToolVisual(World.get(), offhand,
+                                                    contentsUnits, hasWater);
+  }
+  bool PrepareActiveRowHandDragQa(size_t bar, size_t slot, size_t &oldBar,
+                                  size_t &oldSlot,
+                                  uint64_t &expectedInstanceId) override
+  {
+    return gui_view_models::PrepareActiveRowHandDragQa(
+        World.get(), bar, slot, oldBar, oldSlot, expectedInstanceId);
+  }
+  void RestoreActiveRowHandDragQa(size_t oldBar, size_t oldSlot) override
+  {
+    gui_view_models::RestoreActiveRowHandDragQa(World.get(), oldBar, oldSlot);
+  }
+  bool SaveAndVerifyAppearanceQa(const std::string &usersJsonPath,
+                                 const HumanAppearance &desired,
+                                 const std::string &outfit) const override
+  {
+    return gui_view_models::SaveAndVerifyAppearanceQa(
+        World.get(), usersJsonPath, desired, outfit);
   }
 
   std::vector<InventoryGroupView> GetGroups(ContentKind tab) const override;
@@ -118,16 +164,22 @@ public:
   GetEntries(ContentKind tab, const std::string &groupId) const override;
   std::vector<InventoryEntryView> GetEntries(ContentKind tab,
                                              const std::string &groupId,
-                                             InventoryMode mode) const;
+                                             InventoryMode mode) const override;
   bool HasEntries(ContentKind tab, const std::string &groupId,
-                  InventoryMode mode) const;
+                  InventoryMode mode) const override;
   size_t GetInventorySignature() const override;
   bool CanAssignToHotbar(const InventoryEntryRef &entry, size_t barIndex,
                          size_t slotIndex) const override;
   bool AssignToHotbar(const InventoryEntryRef &entry, size_t barIndex,
                       size_t slotIndex) override;
-  bool CanSpawnCreatureByView(const std::string &speciesId) const;
-  std::string GetCreatureSpawnBlockedHint(const std::string &speciesId) const;
+  bool CanSpawnCreatureByView(const std::string &speciesId) const override;
+  std::string
+  GetCreatureSpawnBlockedHint(const std::string &speciesId) const override;
+  const ItemDefinition *
+  GetPaletteItemDefinition(const std::string &itemId) const override
+  {
+    return gui_view_models::FindItemDefinition(World.get(), itemId);
+  }
   InventoryMode GetInventoryMode() const override;
   void SetCheatCreativeInventory(bool enabled)
   {
@@ -143,7 +195,24 @@ public:
   CharacterPageSnapshot GetCharacterPageSnapshot(size_t start,
                                                  size_t count) const override;
   size_t GetCharacterRecoveryCount() const override;
-  std::optional<CreatureVitals> GetControlledVitals() const;
+  std::optional<CreatureVitals> GetControlledVitals() const override;
+  bool IsControlledHeadSubmerged() const override
+  {
+    return gui_view_models::IsControlledHeadSubmerged(World.get());
+  }
+  HudDebugSnapshot QueryHudDebugInfo() const override
+  {
+    return gui_view_models::QueryHudDebugInfo(World.get());
+  }
+  HudCarryPrompt QueryHudCarryPrompt() const override
+  {
+    return gui_view_models::QueryHudCarryPrompt(World.get());
+  }
+  const ItemDefinition *
+  GetHudItemDefinition(const std::string &itemId) const override
+  {
+    return gui_view_models::FindItemDefinition(World.get(), itemId);
+  }
   bool ApplyHumanAppearance(const HumanAppearance &,
                             const std::string &) override;
 
@@ -151,17 +220,24 @@ public:
   {
     return Commands.Execute(args);
   }
+  CommandResult ExecuteCommandLine(const std::string &line) override
+  {
+    return Commands.GetRegistry().ExecuteLine(line);
+  }
   void AddChatLine(const std::string &line) override
   {
     Commands.AddChatLine(line);
   }
-  const std::vector<std::string> &GetChatLog() const
+  const std::vector<std::string> &GetChatLog() const override
   {
     return Commands.GetChatLog();
   }
 
-  UConsoleCommandHistory &GetCommandHistory() { return Commands.GetHistory(); }
-  const UConsoleCommandHistory &GetCommandHistory() const
+  UConsoleCommandHistory &GetCommandHistory() override
+  {
+    return Commands.GetHistory();
+  }
+  const UConsoleCommandHistory &GetCommandHistory() const override
   {
     return Commands.GetHistory();
   }

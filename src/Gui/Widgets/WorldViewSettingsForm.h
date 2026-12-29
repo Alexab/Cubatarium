@@ -27,13 +27,21 @@ public:
   void SetSettings(const WorldViewSettings &settings);
   WorldViewSettings ReadSettings() const;
   void SetOnLayoutChanged(std::function<void()> handler);
+  const std::function<void()> &GetOnLayoutChanged() const
+  {
+    return OnLayoutChanged;
+  }
+  const UGuiListView *GetProjectionList() const { return ProjectionList; }
+  const UGuiCheckbox *GetShowFpWieldCheckbox() const
+  {
+    return ShowFpWieldCheckbox;
+  }
 
   void BuildInto(UGuiPanel &panel);
   int MeasureHeight(const GuiRect &area) const;
   void Layout(const GuiRect &area) const;
 
 private:
-  friend class UNewWorldScreen;
   void UpdateFieldVisibility();
 
   const GuiTheme *Theme;

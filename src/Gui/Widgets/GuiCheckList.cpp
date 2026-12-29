@@ -289,7 +289,7 @@ GuiRect UGuiCheckList::ListAreaRect() const
   return {Bounds.X, Bounds.Y, std::max(0, Bounds.W - bar), Bounds.H};
 }
 
-void UGuiCheckList::DrawScrollbar(UGuiRenderer &renderer)
+void UGuiCheckList::DrawScrollbar(IUGuiRenderer &renderer)
 {
   if (!Theme || MaxScrollY() <= 0)
   {
@@ -312,7 +312,7 @@ GuiScrollbarMetrics UGuiCheckList::BuildScrollbarMetrics() const
   return metrics;
 }
 
-void UGuiCheckList::Draw(UGuiRenderer &renderer)
+void UGuiCheckList::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible || !Theme)
   {

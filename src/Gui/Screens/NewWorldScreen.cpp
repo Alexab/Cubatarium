@@ -206,48 +206,51 @@ bool UNewWorldScreen::InspectCallbacks(const UGuiContext &ctx,
     return false;
   }
   const auto &frame = *DialogFrame;
-  if (frame.FixedBody || !frame.TabBar || !frame.Scroll ||
-      frame.ScrollPages.size() != 3 || frame.ScrollPageMeasureFns.size() != 3 ||
-      frame.ScrollPageLayoutFns.size() != 3 ||
-      frame.FooterButtons.size() != 2 || frame.ScrollPages[0] != GeneralPage ||
-      frame.ScrollPages[1] != WorldgenPage ||
-      frame.ScrollPages[2] != ViewPacksPage ||
-      !child(frame, 0, 4, frame.TabBar) || !child(frame, 1, 4, frame.Scroll) ||
-      !frame.Scroll->GetChildren().empty() ||
-      !child(frame.Scroll->Content(), 0, 3, GeneralPage) ||
-      !child(frame.Scroll->Content(), 1, 3, WorldgenPage) ||
-      !child(frame.Scroll->Content(), 2, 3, ViewPacksPage))
+  if (frame.GetFixedBody() || !frame.GetTabBar() || !frame.GetScrollView() ||
+      frame.GetScrollPages().size() != 3 ||
+      frame.GetScrollPageMeasureFns().size() != 3 ||
+      frame.GetScrollPageLayoutFns().size() != 3 ||
+      frame.GetFooterButtons().size() != 2 ||
+      frame.GetScrollPages()[0] != GeneralPage ||
+      frame.GetScrollPages()[1] != WorldgenPage ||
+      frame.GetScrollPages()[2] != ViewPacksPage ||
+      !child(frame, 0, 4, frame.GetTabBar()) ||
+      !child(frame, 1, 4, frame.GetScrollView()) ||
+      !frame.GetScrollView()->GetChildren().empty() ||
+      !child(frame.GetScrollView()->Content(), 0, 3, GeneralPage) ||
+      !child(frame.GetScrollView()->Content(), 1, 3, WorldgenPage) ||
+      !child(frame.GetScrollView()->Content(), 2, 3, ViewPacksPage))
   {
     return false;
   }
 
   CreationCallbacks actions;
-  if (!actions.Add(frame.TabBar->OnTabChanged, &frame) ||
-      !actions.Add(frame.OnTabChangedCallback, this) ||
-      !actions.Add(frame.Scroll->AfterScrollLayout, &frame))
+  if (!actions.Add(frame.GetTabBar()->GetOnTabChanged(), &frame) ||
+      !actions.Add(frame.GetOnTabChangedCallback(), this) ||
+      !actions.Add(frame.GetScrollView()->GetAfterScrollLayout(), &frame))
   {
     return false;
   }
   for (size_t i = 0; i < 3; ++i)
   {
-    if (!actions.AddQuery(frame.ScrollPageMeasureFns[i], this) ||
-        !actions.Add(frame.ScrollPageLayoutFns[i], this))
+    if (!actions.AddQuery(frame.GetScrollPageMeasureFns()[i], this) ||
+        !actions.Add(frame.GetScrollPageLayoutFns()[i], this))
     {
       return false;
     }
   }
   for (size_t i = 0; i < 2; ++i)
   {
-    const auto *button = frame.FooterButtons[i];
+    const auto *button = frame.GetFooterButtons()[i];
     if (!child(frame, i + 2, 4, button) || !button->GetChildren().empty() ||
-        !actions.Add(button->OnClick, this))
+        !actions.Add(button->GetOnClick(), this))
     {
       return false;
     }
   }
-  if (!actions.Add(WorldForm->OnLayoutChanged, this) ||
-      !actions.Add(ViewForm->OnLayoutChanged, this) ||
-      !actions.Add(PackForm->OnLayoutChanged, this))
+  if (!actions.Add(WorldForm->GetOnLayoutChanged(), this) ||
+      !actions.Add(ViewForm->GetOnLayoutChanged(), this) ||
+      !actions.Add(PackForm->GetOnLayoutChanged(), this))
   {
     return false;
   }
@@ -276,16 +279,16 @@ bool UNewWorldScreen::InspectCallbacks(const UGuiContext &ctx,
     {
       const auto &field = static_cast<const UGuiSliderField &>(node);
       ++sliders;
-      return child(field, 0, 3, field.Slider) &&
-             child(field, 1, 3, field.Input) &&
-             child(field, 2, 3, field.Reset) &&
-             field.Slider->GetChildren().empty() &&
-             field.Input->GetChildren().empty() &&
-             field.Reset->GetChildren().empty() && !field.OnChanged &&
-             !field.Slider->OnCommit &&
-             actions.Add(field.Slider->OnValueChanged, &field) &&
-             actions.Add(field.Input->OnEdited, &field) &&
-             actions.Add(field.Reset->OnClick, &field);
+      return child(field, 0, 3, field.GetSlider()) &&
+             child(field, 1, 3, field.GetInput()) &&
+             child(field, 2, 3, field.GetResetButton()) &&
+             field.GetSlider()->GetChildren().empty() &&
+             field.GetInput()->GetChildren().empty() &&
+             field.GetResetButton()->GetChildren().empty() &&
+             !field.GetOnChanged() && !field.GetSlider()->GetOnCommit() &&
+             actions.Add(field.GetSlider()->GetOnValueChanged(), &field) &&
+             actions.Add(field.GetInput()->GetOnEdited(), &field) &&
+             actions.Add(field.GetResetButton()->GetOnClick(), &field);
     }
     if (!node.GetChildren().empty())
     {
@@ -299,48 +302,45 @@ bool UNewWorldScreen::InspectCallbacks(const UGuiContext &ctx,
     {
       ++buttons;
       const auto &btn = static_cast<const UGuiButton &>(node);
-      return &btn == WorldForm->ResetPresetButton &&
-             actions.Add(btn.OnClick, WorldForm.get());
+      return WorldForm->IsResetPresetButton(&btn) &&
+             actions.Add(btn.GetOnClick(), WorldForm.get());
     }
     if (typeid(node) == typeid(UGuiTextInput))
     {
       ++inputs;
       const auto &in = static_cast<const UGuiTextInput &>(node);
-      return !in.OnEdited && !in.OnSubmit;
+      return !in.GetOnEdited() && !in.GetOnSubmit();
     }
     if (typeid(node) == typeid(UGuiListView))
     {
       ++lists;
       const auto &list = static_cast<const UGuiListView &>(node);
-      if (list.BorrowedItems || list.OnItemActivated)
+      if (list.GetBorrowedItems() || list.GetOnItemActivated())
       {
         return false;
       }
       if (&list == GameModeList)
       {
-        return actions.Add(list.OnSelectionChanged, this);
+        return actions.Add(list.GetOnSelectionChanged(), this);
       }
-      if (&list == DifficultyList || &list == WorldForm->CaveStyleList)
+      if (&list == DifficultyList || WorldForm->IsCaveStyleList(&list))
       {
-        return !list.OnSelectionChanged;
+        return !list.GetOnSelectionChanged();
       }
-      if (&list == ViewForm->ProjectionList)
+      if (&list == ViewForm->GetProjectionList())
       {
-        return actions.Add(list.OnSelectionChanged, ViewForm.get());
+        return actions.Add(list.GetOnSelectionChanged(), ViewForm.get());
       }
-      return (&list == WorldForm->GeneratorList ||
-              &list == WorldForm->PresetList ||
-              &list == WorldForm->WorldGenPackList ||
-              &list == WorldForm->TerrainBackendList) &&
-             actions.Add(list.OnSelectionChanged, WorldForm.get());
+      return WorldForm->IsOwnedCallbackList(&list) &&
+             actions.Add(list.GetOnSelectionChanged(), WorldForm.get());
     }
     if (typeid(node) == typeid(UGuiCheckList))
     {
       ++packs;
       const auto &list = static_cast<const UGuiCheckList &>(node);
-      return (&list == PackForm->PrimaryList ||
-              &list == PackForm->SecondaryList) &&
-             actions.Add(list.OnChanged, PackForm.get());
+      return (&list == PackForm->GetPrimaryList() ||
+              &list == PackForm->GetSecondaryList()) &&
+             actions.Add(list.GetOnChanged(), PackForm.get());
     }
     if (typeid(node) != typeid(UGuiCheckbox))
     {
@@ -348,17 +348,14 @@ bool UNewWorldScreen::InspectCallbacks(const UGuiContext &ctx,
     }
     ++boxes;
     const auto &box = static_cast<const UGuiCheckbox &>(node);
-    if (&box == ViewForm->ShowFpWieldCheckbox)
+    if (&box == ViewForm->GetShowFpWieldCheckbox())
     {
-      return !box.OnChanged && !box.OnDescriptionHover;
+      return !box.GetOnChanged() && !box.GetOnDescriptionHover();
     }
-    const bool hint = &box == WorldForm->UnifiedHeightFieldBox ||
-                      &box == WorldForm->AnalyticValleysBox ||
-                      &box == WorldForm->MudflowErosionBox ||
-                      &box == WorldForm->DensityRefineParityBox;
-    return actions.Add(box.OnChanged, WorldForm.get()) &&
-           (hint ? actions.Add(box.OnDescriptionHover, WorldForm.get())
-                 : !box.OnDescriptionHover);
+    const bool hint = WorldForm->IsTerrainQualityHintCheckbox(&box);
+    return actions.Add(box.GetOnChanged(), WorldForm.get()) &&
+           (hint ? actions.Add(box.GetOnDescriptionHover(), WorldForm.get())
+                 : !box.GetOnDescriptionHover());
   };
   for (const UGuiPanel *page : {GeneralPage, WorldgenPage, ViewPacksPage})
   {

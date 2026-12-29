@@ -36,17 +36,21 @@ public:
   {
     OnChanged = std::move(handler);
   }
+  const GuiTheme *GetTheme() const { return Theme; }
+  const UGuiSlider *GetSlider() const { return Slider; }
+  const UGuiTextInput *GetInput() const { return Input; }
+  const UGuiButton *GetResetButton() const { return Reset; }
+  const std::function<void(float)> &GetOnChanged() const { return OnChanged; }
 
   void SetBounds(const GuiRect &bounds) override;
   int GetPreferredHeight() const override;
-  void Draw(UGuiRenderer &renderer) override;
+  void Draw(IUGuiRenderer &renderer) override;
   bool ConsumesScrollDragAt(int x, int y) const override;
 
   /// Value as shown in the text box (exposed for tests / tooling).
   std::string FormatValue(float value) const;
 
 private:
-  friend class UNewWorldScreen;
   float Snap(float value) const;
   void Apply(float value, bool notify, bool updateText);
   void OnTextEdited();

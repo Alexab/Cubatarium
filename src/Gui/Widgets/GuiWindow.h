@@ -16,11 +16,11 @@ public:
   GuiRect GetClientArea() const;
   void SetChromeVisible(bool visible) { ChromeVisible = visible; }
   void SetTitle(const std::string &title) { Title = title; }
-  void Draw(UGuiRenderer &renderer) override;
+  void SetTitle(std::string_view prefix, std::string_view suffix);
+  const std::string &GetTitle() const { return Title; }
+  void Draw(IUGuiRenderer &renderer) override;
 
 private:
-  friend class UPlayerWindowScreen;
-  void SetTitle(std::string_view prefix, std::string_view suffix);
   std::string Title;
   bool ChromeVisible{true};
 };

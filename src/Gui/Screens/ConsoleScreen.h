@@ -10,11 +10,11 @@
 namespace cutum
 {
 
-class UGameSession;
+class IUConsoleSession;
 class UGuiContext;
 class UGuiListView;
 class UGuiPopupMenu;
-class UGuiRenderer;
+class IUGuiRenderer;
 class UGuiTextInput;
 
 struct ConsoleStorage
@@ -28,7 +28,7 @@ struct ConsoleStorage
 class UConsoleScreen : public UGuiScreenBase
 {
 public:
-  explicit UConsoleScreen(UGameSession *session);
+  explicit UConsoleScreen(IUConsoleSession *session);
 
   void Build(UGuiContext &ctx) override;
   void Update(double dt) override;
@@ -44,10 +44,10 @@ public:
 
   bool RouteKey(const GuiKeyEvent &event);
   bool RouteChar(const GuiCharEvent &event);
-  bool RouteMouseButton(const GuiMouseEvent &event, UGuiRenderer &renderer);
-  bool RouteMouseMove(const GuiMouseEvent &event, UGuiRenderer &renderer);
+  bool RouteMouseButton(const GuiMouseEvent &event, IUGuiRenderer &renderer);
+  bool RouteMouseMove(const GuiMouseEvent &event, IUGuiRenderer &renderer);
   bool IsPopupOpen() const;
-  ConsoleStorage InspectOwnedStorage(const UGuiContext &context, const UGameSession *session,
+  ConsoleStorage InspectOwnedStorage(const UGuiContext &context, const IUConsoleSession *session,
                                        const UGuiPopupMenu *popup) const noexcept;
 
 private:
@@ -58,7 +58,7 @@ private:
   bool HandleHistoryNavigation(const GuiKeyEvent &event);
   void OpenContextMenu(int x, int y);
 
-  UGameSession *Session{nullptr};
+  IUConsoleSession *Session{nullptr};
   UGuiListView *LogView{nullptr};
   UGuiTextInput *Input{nullptr};
   UGuiPopupMenu *Popup{nullptr};

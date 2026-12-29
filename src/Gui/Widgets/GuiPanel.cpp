@@ -36,7 +36,7 @@ int UGuiPanel::GetPreferredHeight() const
                                           StackPadding, kids);
 }
 
-void UGuiPanel::Draw(UGuiRenderer &renderer)
+void UGuiPanel::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible || !Theme)
   {

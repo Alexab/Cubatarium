@@ -21,6 +21,8 @@ public:
   {
     OnChanged = std::move(handler);
   }
+  const std::function<void(bool)> &GetOnChanged() const { return OnChanged; }
+  const GuiTheme *GetTheme() const { return Theme; }
   void SetDescription(std::string description)
   {
     Description = std::move(description);
@@ -30,11 +32,15 @@ public:
   {
     OnDescriptionHover = std::move(handler);
   }
+  const std::function<void(const std::string &)> &GetOnDescriptionHover() const
+  {
+    return OnDescriptionHover;
+  }
 
   bool CanFocus() const override;
   bool Activate() override;
 
-  void Draw(UGuiRenderer &renderer) override;
+  void Draw(IUGuiRenderer &renderer) override;
   bool OnMouseDown(const GuiMouseEvent &event) override;
   bool OnMouseMove(const GuiMouseEvent &event) override;
   void OnMouseLeave() override;
@@ -42,7 +48,6 @@ public:
   int GetPreferredHeight() const override;
 
 private:
-  friend class UNewWorldScreen;
   const GuiTheme *Theme;
   std::string Label;
   bool Checked{false};

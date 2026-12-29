@@ -11,7 +11,7 @@ namespace cutum
 class UGuiPanel;
 class UGuiLabel;
 class UGuiButton;
-class UApplication;
+class IUDeathActions;
 
 struct DeathScreenStorage
 {
@@ -24,7 +24,7 @@ struct DeathScreenStorage
 class UDeathScreen : public UGuiScreenBase
 {
 public:
-  explicit UDeathScreen(UApplication &application);
+  explicit UDeathScreen(IUDeathActions &actions);
   void Build(UGuiContext &ctx) override;
   void OnViewportChanged(int width, int height) override;
   bool BlocksGameInput() const override { return Visible; }
@@ -33,13 +33,13 @@ public:
   void SetCause(const std::string &cause);
   void SetHardcore(bool hardcore);
   DeathScreenStorage InspectOwnedStorage(const UGuiContext &context,
-                                         const UApplication &application) const noexcept;
+                                         const IUDeathActions &actions) const noexcept;
 
 private:
-  template<void (UApplication::*Action)()> struct ButtonAction;
+  template<void (IUDeathActions::*Action)()> struct ButtonAction;
   void Relayout();
 
-  UApplication &Application;
+  IUDeathActions &Actions;
   UGuiPanel *Panel{nullptr};
   UGuiLabel *Title{nullptr};
   UGuiLabel *CauseLabel{nullptr};

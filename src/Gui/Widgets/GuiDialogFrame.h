@@ -43,13 +43,33 @@ public:
   void SetDrawScrollbar(bool draw);
   void LayoutFrame();
 
+  const GuiTheme *GetTheme() const { return Theme; }
+  const UGuiTabBar *GetTabBar() const { return TabBar; }
+  const UGuiScrollView *GetScrollView() const { return Scroll; }
+  const UGuiWidget *GetFixedBody() const { return FixedBody; }
+  const std::function<void(int)> &GetOnTabChangedCallback() const
+  {
+    return OnTabChangedCallback;
+  }
+  const std::vector<UGuiPanel *> &GetScrollPages() const { return ScrollPages; }
+  const std::vector<PageMeasureFn> &GetScrollPageMeasureFns() const
+  {
+    return ScrollPageMeasureFns;
+  }
+  const std::vector<PageLayoutFn> &GetScrollPageLayoutFns() const
+  {
+    return ScrollPageLayoutFns;
+  }
+  const std::vector<UGuiButton *> &GetFooterButtons() const
+  {
+    return FooterButtons;
+  }
+
   void CollectFocusables(std::vector<UGuiWidget *> &out) override;
   UGuiWidget *HitTest(int x, int y) override;
   bool OnKey(const GuiKeyEvent &event) override;
 
 private:
-  friend class UNewWorldScreen;
-  friend class ULoadWorldScreen;
   void LayoutScrollPages(const GuiRect &bodyArea);
   void RelayoutVisiblePageContents();
   void OnTabSelected(int tab);

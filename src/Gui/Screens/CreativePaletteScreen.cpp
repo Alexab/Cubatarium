@@ -2,13 +2,13 @@
 #include "Content/ContentTypeRegistry.h"
 #include "Core/Memory/CallbackStorageSource.h"
 #include "Core/Memory/StlSourceStorage.h"
-#include "Game/GameSession.h"
 #include "Game/Inventory/SlotInteraction.h"
 #include "Game/ModePolicy.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiRenderer.h"
 #include "Content/IUContentCatalog.h"
 #include "Gui/Interfaces/IUGuiIconSource.h"
+#include "Gui/Interfaces/IUPaletteSession.h"
 #include "Gui/Layout/DockedOverlayLayout.h"
 #include "Gui/Layout/GuiLayout.h"
 #include "Gui/Layout/GuiTooltipLayout.h"
@@ -21,8 +21,7 @@
 #include "Gui/Widgets/GuiScrollView.h"
 #include "Gui/Widgets/GuiSlot.h"
 #include "Gui/Widgets/GuiTabBar.h"
-#include "Items/ItemDefinitionStorage.h"
-#include "World/Core/World.h"
+#include "Items/ItemDefinition.h"
 
 #include "ResourcePacks/BlockNameUtil.h"
 
@@ -61,8 +60,8 @@ struct UCreativePaletteScreen::GridDragAction
 };
 
 UCreativePaletteScreen::UCreativePaletteScreen(
-    IUContentCatalog *catalog, UGameSession *session, IUGuiIconSource *icons,
-    UContentPreviewRenderer *previewRenderer)
+    IUContentCatalog *catalog, IUPaletteSession *session,
+    IUGuiIconSource *icons, UContentPreviewRenderer *previewRenderer)
     : Catalog(catalog), Session(session), Icons(icons),
       PreviewRenderer(previewRenderer)
 {
@@ -331,8 +330,8 @@ void UCreativePaletteScreen::Build(UGuiContext &ctx)
 
   panel->AddChild(std::move(mainTabs));
   root->AddChild(std::move(panel));
-  auto &tabChild = nextPanel->Children.emplace_back();
-  auto &scrollChild = nextPanel->Children.emplace_back();
+  auto &tabChild = nextPanel->GetChildrenMutable().emplace_back();
+  auto &scrollChild = nextPanel->GetChildrenMutable().emplace_back();
 
   auto navigation = std::make_unique<UGuiTabBar>(&theme);
   auto *nextPlayerTabs = navigation.get();
@@ -344,7 +343,7 @@ void UCreativePaletteScreen::Build(UGuiContext &ctx)
       Session->OpenPlayerWindow(section);
   });
   root->AddChild(std::move(navigation));
-  auto &dockChild = root->Children.emplace_back();
+  auto &dockChild = root->GetChildrenMutable().emplace_back();
 
   std::array<UGuiSlot *, 10> nextStripSlots{};
   auto *nextStripDivider = Session ? BuildHotbarStrip(*root, theme, nextStripSlots) : nullptr;
@@ -355,7 +354,8 @@ void UCreativePaletteScreen::Build(UGuiContext &ctx)
     const auto transfer = [](UGuiWidget &owner, const UGuiWidget *widget,
                              std::unique_ptr<UGuiWidget> &target)
     {
-      const auto position = std::find_if(owner.Children.begin(), owner.Children.end(),
+      auto &children = owner.GetChildrenMutable();
+      const auto position = std::find_if(children.begin(), children.end(),
           [widget](const auto &child) { return child.get() == widget; });
       target = std::move(*position);
     };
@@ -636,8 +636,8 @@ void UCreativePaletteScreen::SyncHotbarStrip()
       continue;
     }
     slot->SetSelected(primary[i].selected);
-    slot->Label.swap(primary[i].label);
-    slot->CountHint.swap(primary[i].CountLabel);
+    slot->SwapLabel(primary[i].label);
+    slot->SwapCountHint(primary[i].CountLabel);
     slot->SetIconTexture(textures[i]);
     slot->SetWearProgress(primary[i].entryKind == InventoryEntryKind::Item
                               ? primary[i].wear
@@ -706,9 +706,7 @@ void UCreativePaletteScreen::UpdateTooltip()
         text += "\n" + slot.SpawnHint;
       if (GridKind == ContentKind::Item && Session)
       {
-        const auto world = Session->GetWorld();
-        const auto *items = world ? world->GetItemDefinitionStorage() : nullptr;
-        text = BuildItemTooltipText(text, items ? items->Get(id) : nullptr);
+        text = BuildItemTooltipText(text, Session->GetPaletteItemDefinition(id));
       }
       if (tipX < 0 || tipY < 0)
       {
@@ -910,7 +908,7 @@ void UCreativePaletteScreen::RebuildGrid()
   auto views = Session->GetEntries(Kind, groupId, CurrentListingMode());
   auto widgets = BuildGridChunk(views, 0, Kind);
   GridViews.swap(views);
-  Scroll->Content().Children.swap(widgets);
+  Scroll->Content().GetChildrenMutable().swap(widgets);
   GridKind = Kind;
   Built = true;
   GridPreviewPending = true;
@@ -1091,7 +1089,7 @@ size_t UCreativePaletteScreen::GetGridIconCount() const
 }
 
 PaletteGridStorage UCreativePaletteScreen::InspectGridStorage(
-    const IUContentCatalog &catalog, const UGameSession &session) const noexcept
+    const IUContentCatalog &catalog, const IUPaletteSession &session) const noexcept
 {
   PaletteGridStorage out;
   if (&catalog != Catalog || &session != Session || !Context || Theme != &Context->GetTheme() ||
@@ -1126,20 +1124,20 @@ PaletteGridStorage UCreativePaletteScreen::InspectGridStorage(
     if (!widget || typeid(*widget) != typeid(GridSlot) || !widget->GetChildren().empty())
       return out;
     const auto &slot = GridSlotAt(i);
-    if (slot.Theme != Theme || !GridViews[i].label.empty())
+    if (slot.GetTheme() != Theme || !GridViews[i].label.empty())
       return out;
     widgets.Add(sizeof(GridSlot));
     children.Buffer(slot.GetChildren().capacity(), sizeof(std::unique_ptr<UGuiWidget>));
-    widgetText.Text(slot.Label);
-    widgetText.Text(slot.CornerHint);
-    widgetText.Text(slot.CountHint);
+    widgetText.Text(slot.GetLabel());
+    widgetText.Text(slot.GetCornerHint());
+    widgetText.Text(slot.GetCountHint());
     widgetText.Text(slot.SpawnHint);
-    const auto click = InspectKnownOwnerCallback<GridClickAction>(slot.OnClick, this, profile);
-    const auto drag = InspectKnownOwnerCallback<GridDragAction>(slot.OnBeginDrag, this, profile);
-    known &= click.supported && click.present && slot.OnClick.target<GridClickAction>()->index == i &&
-             drag.supported && drag.present && slot.OnBeginDrag.target<GridDragAction>()->index == i &&
-             !slot.OnActivate;
-    out.callbacks += size_t(click.present) + size_t(drag.present) + size_t(bool(slot.OnActivate));
+    const auto click = InspectKnownOwnerCallback<GridClickAction>(slot.GetOnClick(), this, profile);
+    const auto drag = InspectKnownOwnerCallback<GridDragAction>(slot.GetOnBeginDrag(), this, profile);
+    known &= click.supported && click.present && slot.GetOnClick().target<GridClickAction>()->index == i &&
+             drag.supported && drag.present && slot.GetOnBeginDrag().target<GridDragAction>()->index == i &&
+             !slot.GetOnActivate();
+    out.callbacks += size_t(click.present) + size_t(drag.present) + size_t(bool(slot.GetOnActivate()));
     callbacks.Add(click.requests);
     callbacks.Add(drag.requests);
   }

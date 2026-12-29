@@ -26,7 +26,7 @@ void UGuiPreviewViewport::SetAngles(float yaw, float pitch)
   Pitch = std::clamp(pitch, -80.0f, 80.0f);
 }
 
-void UGuiPreviewViewport::Draw(UGuiRenderer &renderer)
+void UGuiPreviewViewport::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible || !Theme)
   {

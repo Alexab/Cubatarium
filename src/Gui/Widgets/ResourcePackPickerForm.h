@@ -31,6 +31,12 @@ public:
   bool HasValidPrimarySelection() const;
   bool HasValidSelection() const;
   void SetOnLayoutChanged(std::function<void()> handler);
+  const std::function<void()> &GetOnLayoutChanged() const
+  {
+    return OnLayoutChanged;
+  }
+  const UGuiCheckList *GetPrimaryList() const { return PrimaryList; }
+  const UGuiCheckList *GetSecondaryList() const { return SecondaryList; }
 
   void BuildInto(UGuiPanel &panel);
   int MeasureHeight(const GuiRect &area) const;
@@ -39,7 +45,6 @@ public:
   static int VisibleListHeight(const GuiTheme *theme);
 
 private:
-  friend class UNewWorldScreen;
   void SyncListItems();
   void UpdateWarnings();
   static std::string FormatPackLabel(const InstalledPackInfo &pack);

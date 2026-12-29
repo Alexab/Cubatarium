@@ -50,8 +50,19 @@ public:
     DragStarted = false;
   }
   const std::string &GetLabel() const { return Label; }
+  void SwapLabel(std::string &other) noexcept { Label.swap(other); }
+  const std::string &GetCornerHint() const { return CornerHint; }
+  const std::string &GetCountHint() const { return CountHint; }
+  void SwapCountHint(std::string &other) noexcept { CountHint.swap(other); }
+  const GuiTheme *GetTheme() const { return Theme; }
+  const std::function<void()> &GetOnClick() const { return OnClick; }
+  const std::function<void(const GuiMouseEvent &)> &GetOnActivate() const
+  {
+    return OnActivate;
+  }
+  const std::function<void()> &GetOnBeginDrag() const { return OnBeginDrag; }
 
-  void Draw(UGuiRenderer &renderer) override;
+  void Draw(IUGuiRenderer &renderer) override;
   bool OnMouseDown(const GuiMouseEvent &event) override;
   bool OnMouseUp(const GuiMouseEvent &event) override;
   bool OnMouseMove(const GuiMouseEvent &event) override;
@@ -60,12 +71,6 @@ public:
   int GetPreferredHeight() const override;
 
 private:
-  friend class UInGameHudScreen;
-  friend class UPlayerWindowScreen;
-  friend class UCreativePaletteScreen;
-  friend class UCraftingScreen;
-  friend class UAnvilScreen;
-  friend class UWorldGenPaletteScreen;
   int SlotSizePx() const;
   int DragThresholdPx() const;
 

@@ -129,9 +129,10 @@ WorldGenPaletteStorage UApplication::InspectWorldGenPaletteStorage() const noexc
   if (Overlays.WorldGen() && GuiContext && GameSession)
   {
     auto out = Overlays.WorldGen()->InspectOwnedStorage(
-        *GuiContext, World.get(), &GameSession->GetContentCatalog(),
+        *GuiContext, Overlays.WorldGenVm(), &GameSession->GetContentCatalog(),
         IconSource.get(), ContentPreviewRenderer.get());
-    out.bindingsMatch &= out.visible == open;
+    out.bindingsMatch &=
+        out.visible == open && Overlays.WorldGenVm()->GetWorld() == World.get();
     out.supported &= out.bindingsMatch;
     return out;
   }

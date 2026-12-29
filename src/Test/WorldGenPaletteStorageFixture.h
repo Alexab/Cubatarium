@@ -81,12 +81,13 @@ inline GuiMouseEvent Point(const UGuiWidget &widget)
 inline Json CheckPublication(UGuiContext &context, UWorld &world)
 {
   Json cases = Json::object();
+  UWorldGenPaletteViewModel vm(&world);
   for (const std::string phase : {"shell", "objects", "terrain", "picker_replace"})
   {
     for (size_t cutoff = 0; ; ++cutoff)
     {
       Catalog catalog;
-      auto screen = std::make_unique<UWorldGenPaletteScreen>(&world, &catalog, nullptr, nullptr);
+      auto screen = std::make_unique<UWorldGenPaletteScreen>(&vm, &catalog, nullptr, nullptr);
       screen->OnAttach(context);
       screen->Build(context);
       screen->SetVisible(true);
@@ -422,7 +423,8 @@ inline Json RunOwnerCensus()
 
   auto &screen = AppProbe::BuildOwnedWorldGen(app);
   Catalog foreign;
-  Require(!screen.InspectOwnedStorage(context, world.get(), &foreign, nullptr, nullptr).supported,
+  UWorldGenPaletteViewModel vm(world.get());
+  Require(!screen.InspectOwnedStorage(context, &vm, &foreign, nullptr, nullptr).supported,
           "unknown borrowed catalog rejects the owner join");
   bool invoked = false;
   Probe::Primary(screen).SetOnClick([&] { invoked = true; });

@@ -46,6 +46,8 @@ UGuiTexturedQuadBatch::UGuiTexturedQuadBatch() = default;
 UGuiTexturedQuadBatch::~UGuiTexturedQuadBatch() = default;
 UGuiRenderer::UGuiRenderer() = default;
 UGuiRenderer::~UGuiRenderer() = default;
+void UGuiRenderer::BeginFrame(int, int) {}
+void UGuiRenderer::EndFrame() {}
 void UGuiRenderer::DrawFilledRect(const GuiRect &rect, const glm::vec4 &color)
 {
   gLastFilledRect = rect;

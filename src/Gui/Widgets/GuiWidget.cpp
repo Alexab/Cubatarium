@@ -38,7 +38,7 @@ void UGuiWidget::Update(double dt)
   }
 }
 
-void UGuiWidget::Draw(UGuiRenderer &renderer)
+void UGuiWidget::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible)
   {

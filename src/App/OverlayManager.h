@@ -1,6 +1,7 @@
 #ifndef OVERLAY_MANAGER_H
 #define OVERLAY_MANAGER_H
 
+#include "Game/GuiViewModels.h"
 #include "Gui/Core/GuiMetrics.h"
 #include "Gui/Core/GuiTypes.h"
 #include <array>
@@ -16,7 +17,7 @@ class UGameSession;
 class UWorld;
 class UGeometryEngine;
 class UGuiContext;
-class UGuiRenderer;
+class IUGuiRenderer;
 class UGuiWidget;
 class IUGuiIconSource;
 class UContentPreviewRenderer;
@@ -170,7 +171,7 @@ public:
 #endif
 
   UGuiWidget *GetPlayerWindowRoot() const;
-  bool RoutePointerDown(const GuiMouseEvent &event, UGuiRenderer &renderer);
+  bool RoutePointerDown(const GuiMouseEvent &event, IUGuiRenderer &renderer);
   bool RouteCapturedMove(const GuiMouseEvent &event, int pointerId);
   bool RouteHoverMove(const GuiMouseEvent &event);
   void RouteCapturedUpFallback(const GuiMouseEvent &event, int pointerIndex);
@@ -198,6 +199,19 @@ public:
   {
     return WorldGenScreen.get();
   }
+  const UWorldGenPaletteViewModel *WorldGenVm() const noexcept
+  {
+    return &WorldGenViewModel;
+  }
+  UWorldAnvilViewModel &MutableAnvilVm() noexcept { return AnvilViewModel; }
+  UWorldCraftingViewModel &MutableCraftingVm() noexcept
+  {
+    return CraftingViewModel;
+  }
+  UWorldGenPaletteViewModel &MutableWorldGenVm() noexcept
+  {
+    return WorldGenViewModel;
+  }
   UItemLabScreen *ItemLab() const noexcept { return ItemLabScreen; }
   UGuiPopupMenu *Popup() const noexcept { return OverlayPopup.get(); }
 
@@ -214,7 +228,7 @@ public:
 private:
   static size_t Index(OverlayId id) noexcept { return static_cast<size_t>(id); }
   UGuiWidget *RouteRootDown(UGuiWidget *root, const GuiMouseEvent &event,
-                            UGuiRenderer &renderer);
+                            IUGuiRenderer &renderer);
 
   std::array<bool, kOverlayCount> OpenFlags{};
   bool DeathSpectating{false};
@@ -235,6 +249,9 @@ private:
   std::unique_ptr<UCharacterSheetScreen> CharacterSheetScreen;
   std::unique_ptr<UPlayerWindowScreen> PlayerWindowScreen;
   std::unique_ptr<UWorldGenPaletteScreen> WorldGenScreen;
+  UWorldAnvilViewModel AnvilViewModel;
+  UWorldCraftingViewModel CraftingViewModel;
+  UWorldGenPaletteViewModel WorldGenViewModel;
   UItemLabScreen *ItemLabScreen{nullptr};
   std::unique_ptr<UGuiPopupMenu> OverlayPopup;
 };

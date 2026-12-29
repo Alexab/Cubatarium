@@ -30,7 +30,7 @@ int UGuiLabel::GetPreferredHeight() const
   return lines * lineH + Theme->Padding;
 }
 
-void UGuiLabel::Draw(UGuiRenderer &renderer)
+void UGuiLabel::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible || !Theme || Text.empty())
   {

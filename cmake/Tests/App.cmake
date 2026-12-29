@@ -251,4 +251,19 @@ if(TARGET CubatariumObjects_world_core)
       COMMAND $<TARGET_FILE:world_commands_test>)
   set_tests_properties(world_commands_test
       PROPERTIES LABELS "unit;commands")
+
+  cubatarium_add_test(NAME gui_decoupled_screens_test
+      SOURCES
+          src/Test/GuiDecoupledScreensTest.cpp
+      LIBRARIES CubatariumCompileConfig ${CUBATARIUM_STATIC_LIBS}
+      WIN32_LIBRARIES dbghelp)
+  foreach(_source_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
+    if(NOT _source_group STREQUAL "src")
+      target_sources(gui_decoupled_screens_test PRIVATE $<TARGET_OBJECTS:CubatariumObjects_${_source_group}>)
+    endif()
+  endforeach()
+  add_test(NAME gui_decoupled_screens_test
+      COMMAND $<TARGET_FILE:gui_decoupled_screens_test>)
+  set_tests_properties(gui_decoupled_screens_test
+      PROPERTIES LABELS "unit;gui")
 endif()

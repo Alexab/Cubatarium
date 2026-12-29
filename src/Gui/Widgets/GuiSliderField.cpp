@@ -159,7 +159,7 @@ bool UGuiSliderField::ConsumesScrollDragAt(int x, int y) const
   return Slider && Slider->ConsumesScrollDragAt(x, y);
 }
 
-void UGuiSliderField::Draw(UGuiRenderer &renderer)
+void UGuiSliderField::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible)
   {

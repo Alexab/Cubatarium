@@ -237,7 +237,7 @@ MainMenuStorage UMainMenuScreen::InspectOwnedStorage(const UGuiContext &context,
   const auto node = [&](const auto &child, const auto *owner, bool leaf) {
     using Widget = std::remove_cv_t<std::remove_pointer_t<decltype(owner)>>;
     if (!child || child.get() != owner || typeid(*child) != typeid(Widget) ||
-        owner->Theme != theme || (leaf && !child->GetChildren().empty()))
+        owner->GetTheme() != theme || (leaf && !child->GetChildren().empty()))
       return false;
     ++out.widgets;
     objects.Add(sizeof(Widget));
@@ -278,14 +278,14 @@ MainMenuStorage UMainMenuScreen::InspectOwnedStorage(const UGuiContext &context,
   out.quit_dialog = QuitDialogVisible;
   const auto callback = [&](auto action, const UGuiButton &button) {
     using Action = decltype(action);
-    const auto storage = InspectKnownOwnerCallback<Action>(button.OnClick, this,
+    const auto storage = InspectKnownOwnerCallback<Action>(button.GetOnClick(), this,
                                                             StlSourceStorage::SupportedProfile());
     callbacks.Add(storage.requests);
     out.callbacks += storage.present;
     return storage.supported && storage.present;
   };
   const auto &primary = *Buttons[0];
-  const auto *primary_action = primary.OnClick.target<PrimaryAction>();
+  const auto *primary_action = primary.GetOnClick().target<PrimaryAction>();
   bool known = callback(PrimaryAction{nullptr, false}, primary) &&
                primary_action && primary_action->resume == out.resume;
   if (out.resume)

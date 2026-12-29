@@ -122,9 +122,9 @@ WorldProgressScreenStorage UWorldProgressScreen::InspectOwnedStorage(
   const auto matches = [theme](const auto &child, const auto *alias) {
     using Widget = std::remove_cv_t<std::remove_pointer_t<decltype(alias)>>;
     return child && child.get() == alias && typeid(*child) == typeid(Widget) &&
-           child->GetChildren().empty() && alias->Theme == theme;
+           child->GetChildren().empty() && alias->GetTheme() == theme;
   };
-  out.bindings_match = outer.Theme == theme && card.Theme == theme &&
+  out.bindings_match = outer.GetTheme() == theme && card.GetTheme() == theme &&
       matches(children[0], TitleLabel) && matches(children[1], PhaseLabel) &&
       matches(children[2], SubstageLabel) && matches(children[3], ProgressBar) &&
       matches(children[4], RetryButton) && matches(children[5], BackButton);
@@ -155,18 +155,18 @@ WorldProgressScreenStorage UWorldProgressScreen::InspectOwnedStorage(
   texts.Text(RetryButton->GetLabel());
   texts.Text(BackButton->GetLabel());
   const auto retry = InspectKnownOwnerCallback<ApplicationScheduleRetrySaveAction>(
-      RetryButton->OnClick, application, StlSourceStorage::SupportedProfile());
+      RetryButton->GetOnClick(), application, StlSourceStorage::SupportedProfile());
   const auto back = InspectKnownOwnerCallback<ApplicationScheduleShowMenuAction>(
-      BackButton->OnClick, application, StlSourceStorage::SupportedProfile());
+      BackButton->GetOnClick(), application, StlSourceStorage::SupportedProfile());
   const auto choose = ChooseFolderButton
       ? InspectKnownOwnerCallback<ApplicationScheduleChooseSaveFolderAction>(
-          ChooseFolderButton->OnClick, application, StlSourceStorage::SupportedProfile())
+          ChooseFolderButton->GetOnClick(), application, StlSourceStorage::SupportedProfile())
       : decltype(back){};
   if (ChooseFolderButton)
     texts.Text(ChooseFolderButton->GetLabel());
   const auto quarantine = QuarantineButton
       ? InspectKnownOwnerCallback<ApplicationScheduleQuarantineTerrainAction>(
-          QuarantineButton->OnClick, application, StlSourceStorage::SupportedProfile())
+          QuarantineButton->GetOnClick(), application, StlSourceStorage::SupportedProfile())
       : decltype(back){};
   if (QuarantineButton)
     texts.Text(QuarantineButton->GetLabel());

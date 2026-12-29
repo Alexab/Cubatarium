@@ -120,7 +120,7 @@ bool UGuiTabBar::SelectTab(int index)
   return true;
 }
 
-void UGuiTabBar::Draw(UGuiRenderer &renderer)
+void UGuiTabBar::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible || !Theme || Labels.empty())
   {

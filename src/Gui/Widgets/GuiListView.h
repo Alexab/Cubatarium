@@ -28,6 +28,21 @@ public:
   void SetOnSelectionChanged(std::function<void(int)> handler);
   void SetOnItemActivated(std::function<void(int)> handler);
   void SetAcceptKeyNavigation(bool enabled) { AcceptKeyNavigation = enabled; }
+  bool GetAcceptKeyNavigation() const { return AcceptKeyNavigation; }
+  const GuiTheme *GetTheme() const { return Theme; }
+  const std::vector<std::string> &GetOwnedItems() const { return Items; }
+  const std::vector<std::string> *GetBorrowedItems() const
+  {
+    return BorrowedItems;
+  }
+  const std::function<void(int)> &GetOnSelectionChanged() const
+  {
+    return OnSelectionChanged;
+  }
+  const std::function<void(int)> &GetOnItemActivated() const
+  {
+    return OnItemActivated;
+  }
   void SetVisibleRowCount(int rows);
   void ScrollToEnd();
 
@@ -40,7 +55,7 @@ public:
   bool Activate() override;
   void RevealFocused();
 
-  void Draw(UGuiRenderer &renderer) override;
+  void Draw(IUGuiRenderer &renderer) override;
   bool OnMouseDown(const GuiMouseEvent &event) override;
   bool OnMouseUp(const GuiMouseEvent &event) override;
   bool OnMouseMove(const GuiMouseEvent &event) override;
@@ -50,9 +65,6 @@ public:
   bool ScrollAtPoint(int x, int y, const GuiScrollEvent &event) override;
 
 private:
-  friend class UNewWorldScreen;
-  friend class UConsoleScreen;
-  friend class ULoadWorldScreen;
   const std::vector<std::string> &CurrentItems() const
   {
     return BorrowedItems ? *BorrowedItems : Items;
@@ -66,7 +78,7 @@ private:
   GuiRect ScrollbarTrackRect() const;
   GuiRect ScrollbarThumbRect() const;
   GuiRect ListAreaRect() const;
-  void DrawScrollbar(UGuiRenderer &renderer);
+  void DrawScrollbar(IUGuiRenderer &renderer);
   GuiScrollbarMetrics BuildScrollbarMetrics() const;
   void EnsureSelectedVisible();
   bool SelectIndex(int index);

@@ -16,12 +16,12 @@
 namespace cutum
 {
 
-class UGameSession;
+class IUHudViewModel;
 class IUGuiIconSource;
 class UGuiSlot;
 class UGuiPanel;
 class UGuiLabel;
-class UGuiRenderer;
+class IUGuiRenderer;
 struct GuiTheme;
 class UGuiContext;
 
@@ -36,7 +36,7 @@ struct InGameHudStorage
 class UInGameHudScreen : public UGuiScreenBase
 {
 public:
-  UInGameHudScreen(UGameSession *session, const GuiTheme *theme,
+  UInGameHudScreen(IUHudViewModel *session, const GuiTheme *theme,
                    IUGuiIconSource *icons);
   ~UInGameHudScreen();
 
@@ -81,7 +81,8 @@ public:
   /// Обновить текстуры слотов; вызывать после отрисовки мира (FBO-иконки
   /// prefab).
   void SyncSlotIcons();
-  InGameHudStorage InspectOwnedStorage(const UGuiContext &context, const UGameSession *session,
+  InGameHudStorage InspectOwnedStorage(const UGuiContext &context,
+                                        const IUHudViewModel *session,
                                         const IUGuiIconSource *icons) const noexcept;
 
 private:
@@ -107,7 +108,7 @@ private:
   UGuiSlot &HotbarSlot(size_t bar, size_t index) const;
   std::string FormatHotbarTooltip(const HotbarSlotView &slot) const;
 
-  UGameSession *Session{nullptr};
+  IUHudViewModel *Session{nullptr};
   IUGuiIconSource *Icons{nullptr};
   const GuiTheme *Theme;
   UGuiPanel *RootPanel{nullptr};
@@ -129,7 +130,7 @@ private:
   UGuiLabel *WorldNameInfo{nullptr};
   UGuiLabel *VersionInfo{nullptr};
   UGuiLabel *CoordsInfo{nullptr};
-  UGuiRenderer *Renderer{nullptr};
+  IUGuiRenderer *Renderer{nullptr};
   int PointerX{-1};
   int PointerY{-1};
   bool HotbarBuilt{false};
