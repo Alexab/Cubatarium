@@ -63,7 +63,6 @@ GRANDFATHERED_LONG_FUNCTIONS = {
     "src/World/Core/MarkRelitInstall.cpp::UWorld::ExecuteLitApplyPlan": 456,
     "src/Render/Engine/GeometryEngine.cpp::UGeometryEngine::DrawCubeGeometry": 451,
     "src/World/Persistence/WorldPersistence.cpp::UWorldPersistence::TickAsyncChunkIo": 447,
-    "src/App/Core.cpp::UCore::LoadConfig": 447,
     "src/World/Persistence/WorldPersistence.cpp::UWorldPersistence::FinalizeAsyncTerrainColumnLoad": 421,
     "src/App/Input/InputRouter.cpp::UInputRouter::RouteKey": 411,
     "src/World/Core/World.cpp::UWorld::CountVisibleBlackFocusMeshes": 407,

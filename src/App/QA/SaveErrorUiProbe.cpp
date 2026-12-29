@@ -54,7 +54,7 @@ void RunSaveErrorUiProbe(UApplication &application, UCore &core,
   const auto previous_folder = core.ActiveWorldFolder;
   const auto previous_world_directory = core.WorldPath;
   const auto previous_config_file = core.ConfigFilePath;
-  const auto previous_default_world = core.DefaultWorldName;
+  const auto previous_default_world = core.Config.DefaultWorldName;
   const auto previous_chooser = application.SaveFolderProbeChoice;
   const auto previous_merge = core.BlockMergeRegistryInstance;
   const auto previous_state = application.State;
@@ -89,7 +89,7 @@ void RunSaveErrorUiProbe(UApplication &application, UCore &core,
               core.ActiveWorldFolder = previous_folder;
               core.WorldPath = previous_world_directory;
               core.ConfigFilePath = previous_config_file;
-              core.DefaultWorldName = previous_default_world;
+              core.Config.DefaultWorldName = previous_default_world;
               application.SaveFolderProbeChoice = previous_chooser;
               core.BlockMergeRegistryInstance = previous_merge;
               application.State = previous_state;
@@ -156,7 +156,7 @@ void RunSaveErrorUiProbe(UApplication &application, UCore &core,
     core.ActiveWorldFolder = source;
     core.WorldPath = worlds;
     core.ConfigFilePath = config;
-    core.DefaultWorldName = world_name;
+    core.Config.DefaultWorldName = world_name;
     core.BlockMergeRegistryInstance.reset();
     application.GuiContext = std::make_unique<UGuiContext>();
     require(application.GuiContext->Initialize(application.ShaderManager,

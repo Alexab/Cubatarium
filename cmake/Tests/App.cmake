@@ -187,16 +187,25 @@ set_tests_properties(procedural_config_io_test
 
 cubatarium_add_test(NAME config_store_test
     SOURCES
+        src/App/ConfigStore.cpp
         src/App/LegacyConfigAdapter.cpp
         src/App/Settings/UiSettings.cpp
         src/Core/Settings/RenderSettings.cpp
         src/Core/Settings/GraphicsQualityProfile.cpp
         src/App/RuntimeTuningConfig.cpp
+        src/ResourcePacks/ResourcePack.cpp
+        src/ResourcePacks/ResourcePackResolver.cpp
+        src/Render/Textures/TextureBase.cpp
+        src/Core/Memory/StbiImageCodec.cpp
+        src/World/Environment/EnvironmentConfig.cpp
+        src/World/Diagnostics/CreatureMovementDiagnostics.cpp
+        src/WorldGen/Core/ProceduralConfigIO.cpp
         src/WorldGen/Core/ProceduralSettings.cpp
         src/WorldGen/Core/WorldGeneratorRegistry.cpp
+        src/WorldGen/Core/WorldSeedParser.cpp
         src/Test/Support/ComposableGeneratorTestStub.cpp
         src/Test/ConfigStoreTest.cpp
-    LIBRARIES cubatarium_world_data cubatarium_audio)
+    LIBRARIES cubatarium_world_data cubatarium_audio cubatarium_test_log_stub)
 add_test(NAME config_store_test
     COMMAND $<TARGET_FILE:config_store_test>)
 set_tests_properties(config_store_test
