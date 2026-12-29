@@ -324,7 +324,9 @@ public:
   {
     HudDebugSnapshot snap;
     snap.HasWorld = true;
-    snap.WorldName = WorldName;
+    // Construct a long non-SSO temporary to guard against dangling views.
+    snap.WorldName =
+        std::string("worlds/") + WorldName + "_56732052d3f5423b9d9298470f3ae17c";
     snap.HasCamera = true;
     snap.CoordX = 12;
     snap.CoordY = 64;

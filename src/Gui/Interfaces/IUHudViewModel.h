@@ -7,7 +7,6 @@
 #include "Gui/Interfaces/IUHotbarViewModel.h"
 #include <optional>
 #include <string>
-#include <string_view>
 
 namespace cutum
 {
@@ -17,7 +16,7 @@ struct ItemDefinition;
 struct HudDebugSnapshot
 {
   bool HasWorld{false};
-  std::string_view WorldName;
+  std::string WorldName;
   bool HasCamera{false};
   int CoordX{0};
   int CoordY{0};
