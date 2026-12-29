@@ -40,9 +40,9 @@ UObjectIconCache::UObjectIconCache(
     std::shared_ptr<UBlockDefinitionStorage> blockDefs,
     std::shared_ptr<UShaderManager> shader_manager,
     std::shared_ptr<UInventoryIconService> iconService)
-    : Objects(std::move(objects)), Textures(std::move(textures)),
-      BlockDefs(std::move(blockDefs)), ShaderManager(std::move(shader_manager)),
-      IconService(std::move(iconService))
+    : UGuiOffscreenIconCacheBase(std::move(iconService)),
+      Objects(std::move(objects)), Textures(std::move(textures)),
+      BlockDefs(std::move(blockDefs)), ShaderManager(std::move(shader_manager))
 {
 }
 
@@ -173,10 +173,7 @@ GLuint UObjectIconCache::GetBlockTexture(BlockId blockId) const
 void UObjectIconCache::ClearBlockIconCache()
 {
   BlockCache.clear();
-  if (IconService)
-  {
-    IconService->InvalidateKind("block");
-  }
+  InvalidateDiskKind("block");
 }
 
 GLuint UObjectIconCache::GetBlockIconTextureIfCached(
@@ -187,12 +184,7 @@ GLuint UObjectIconCache::GetBlockIconTextureIfCached(
     return 0;
   }
   const BlockDefinition *def = BlockDefs->GetByName(blockName);
-  if (!def)
-  {
-    return 0;
-  }
-  const auto it = BlockCache.find(def->Id);
-  return it != BlockCache.end() ? it->second.Get() : 0;
+  return def ? FindCachedTexture(BlockCache, def->Id) : 0;
 }
 
 void UObjectIconCache::QueueBlockIcon(const std::string &blockName)
@@ -202,17 +194,9 @@ void UObjectIconCache::QueueBlockIcon(const std::string &blockName)
 
 void UObjectIconCache::WarmupBlockIcons(size_t count)
 {
-  size_t done = 0;
-  while (done < count)
-  {
-    if (!BlockWarmup.RunFront([this](const auto &name) { GetBlockIconTexture(name); }))
-      break;
-    ++done;
-  }
-  if (done > 0 && IconService)
-  {
-    IconService->FlushManifest();
-  }
+  RunWarmupBatch(
+      BlockWarmup, count,
+      [this](const auto &name) { GetBlockIconTexture(name); }, true);
 }
 
 GLuint UObjectIconCache::GetBlockIconTexture(const std::string &blockName)
@@ -227,28 +211,25 @@ GLuint UObjectIconCache::GetBlockIconTexture(const std::string &blockName)
     return 0;
   }
   const BlockId Id = def->Id;
-  if (auto it = BlockCache.find(Id); it != BlockCache.end())
+  if (const GLuint cached = FindCachedTexture(BlockCache, Id))
   {
-    return it->second.Get();
+    return cached;
   }
 
-  const std::string fingerprint = IconService ? BuildBlockFingerprint(blockName) : std::string{};
-  if (IconService && !fingerprint.empty())
+  const std::string fingerprint =
+      IconService ? BuildBlockFingerprint(blockName) : std::string{};
+  GLuint cachedTex = 0;
+  if (TryLoadDiskCachedIcon("block", blockName, "", fingerprint, kIconSize,
+                            cachedTex))
   {
-    GLuint cachedTex = 0;
-    if (IconService->TryLoadIconTexture("block", blockName, "", fingerprint,
-                                        kIconSize, cachedTex))
-    {
-      return BlockCache.try_emplace(Id, UGlTextureOwner(cachedTex)).first->second.Get();
-    }
+    return EmplaceTexture(BlockCache, Id, UGlTextureOwner(cachedTex));
   }
 
   UGlTextureOwner rendered(RenderBlockIcon(Id));
   if (!rendered.Get())
     return 0;
-  const auto tex = BlockCache.try_emplace(Id, std::move(rendered)).first->second.Get();
-  if (IconService && !fingerprint.empty())
-    IconService->StoreIconTexture("block", blockName, "", fingerprint, kIconSize, tex);
+  const auto tex = EmplaceTexture(BlockCache, Id, std::move(rendered));
+  StoreDiskCachedIcon("block", blockName, "", fingerprint, kIconSize, tex);
   return tex;
 }
 
@@ -366,8 +347,7 @@ GLuint UObjectIconCache::RenderBlockIcon(BlockId blockId)
 
 GLuint UObjectIconCache::GetIconIfCached(const std::string &objectName) const
 {
-  const auto it = Cache.find(objectName);
-  return it != Cache.end() ? it->second.Get() : 0;
+  return FindCachedTexture(Cache, objectName);
 }
 
 GLuint UObjectIconCache::GetIcon(const std::string &objectName)
@@ -380,36 +360,25 @@ GLuint UObjectIconCache::GetIcon(const std::string &objectName)
   {
     return cached;
   }
-  const std::string fingerprint = IconService ? BuildObjectFingerprint(objectName) : std::string{};
-  if (IconService && !fingerprint.empty())
+  const std::string fingerprint =
+      IconService ? BuildObjectFingerprint(objectName) : std::string{};
+  GLuint cachedTex = 0;
+  if (TryLoadDiskCachedIcon("object", objectName, "", fingerprint, kIconSize,
+                            cachedTex))
   {
-    GLuint cachedTex = 0;
-    if (IconService->TryLoadIconTexture("object", objectName, "", fingerprint,
-                                        kIconSize, cachedTex))
-    {
-      return Cache.try_emplace(objectName, UGlTextureOwner(cachedTex)).first->second.Get();
-    }
+    return EmplaceTexture(Cache, objectName, UGlTextureOwner(cachedTex));
   }
   UGlTextureOwner rendered(RenderObjectIcon(objectName));
   if (!rendered.Get())
     return 0;
-  const auto tex = Cache.try_emplace(objectName, std::move(rendered)).first->second.Get();
-  if (IconService && !fingerprint.empty())
-    IconService->StoreIconTexture("object", objectName, "", fingerprint, kIconSize, tex);
+  const auto tex = EmplaceTexture(Cache, objectName, std::move(rendered));
+  StoreDiskCachedIcon("object", objectName, "", fingerprint, kIconSize, tex);
   return tex;
 }
 
 void UObjectIconCache::WarmupNext(size_t count)
 {
-  for (size_t n = 0; n < count; ++n)
-  {
-    if (!Warmup.RunFront([this](const auto &name) { GetIcon(name); }))
-      break;
-  }
-  if (IconService)
-  {
-    IconService->FlushManifest();
-  }
+  RunWarmupBatch(Warmup, count, [this](const auto &name) { GetIcon(name); });
 }
 
 std::string UObjectIconCache::BuildObjectFingerprint(

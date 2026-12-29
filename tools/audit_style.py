@@ -70,7 +70,6 @@ GRANDFATHERED_LONG_FUNCTIONS = {
     "src/World/Core/WorldViewBinding.cpp::UWorld::RunLegacyPhysicsFrame": 372,
     "src/World/Streaming/WorldStreaming.cpp::UWorldStreaming::InitChunkScheduler": 359,
     "src/World/Diagnostics/EnterLitDiagnostics.cpp::UEnterLitDiagnostics::Sample": 337,
-    "src/Gui/Screens/SettingsScreen.cpp::USettingsScreen::Build": 420,
     "src/main.cpp::main": 334,
     "src/App/WorldOperationRunner.cpp::UWorldOperationRunner::AdvanceEnterGameGpuWarmup": 322,
     "src/World/Persistence/WorldPersistence.cpp::UWorldPersistence::AdmitDeferredFarRelightColumns": 315,

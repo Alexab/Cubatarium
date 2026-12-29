@@ -49,6 +49,7 @@ public:
 
 private:
   bool IsoControlsEnabled() const;
+  void ResyncActiveJoystick();
 
   const GuiTheme *Theme{nullptr};
   UTouchInputBridge *Bridge{nullptr};

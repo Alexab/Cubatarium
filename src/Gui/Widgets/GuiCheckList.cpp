@@ -1,13 +1,11 @@
 #include "Gui/Widgets/GuiCheckList.h"
 #include "Gui/Core/GuiFocus.h"
 #include "Gui/Core/GuiKeyCodes.h"
-#include "Gui/Core/GuiListScrollMixin.h"
 #include "Gui/Core/GuiRenderer.h"
-#include "Gui/Core/GuiScrollbarController.h"
 #include "Gui/Core/GuiTheme.h"
-#include "Gui/Core/GuiTypes.h"
 
 #include <algorithm>
+#include <cstdlib>
 
 namespace cutum
 {
@@ -20,82 +18,12 @@ bool ContainsId(const std::vector<std::string> &ids, const std::string &id)
   return std::find(ids.begin(), ids.end(), id) != ids.end();
 }
 
-int ComputeCheckListRowHeight(const GuiTheme *theme)
-{
-  return theme ? theme->FontSizeBody + std::max(4, theme->Padding / 2) : 20;
-}
-
 } // namespace
 
-UGuiCheckList::UGuiCheckList(const GuiTheme *theme) : Theme(theme)
+UGuiCheckList::UGuiCheckList(const GuiTheme *theme)
+    : UGuiScrollableListBase(theme)
 {
-  RowHeight = ComputeCheckListRowHeight(Theme);
-  ApplyMinimumBounds();
 }
-
-int UGuiCheckList::ScrollbarWidthPx() const
-{
-  return Theme ? Theme->ScrollbarWidth : 10;
-}
-
-int UGuiCheckList::TouchSlopPx() const
-{
-  return Theme ? Theme->TouchDragSlopPx : 14;
-}
-
-void UGuiCheckList::SetVisibleRowCount(int rows)
-{
-  VisibleRowCount = std::max(1, rows);
-  ApplyMinimumBounds();
-}
-
-int UGuiCheckList::MinHeight() const
-{
-  const int rowH = ComputeCheckListRowHeight(Theme);
-  return std::max(rowH, VisibleRowCount * rowH);
-}
-
-void UGuiCheckList::ApplyMinimumBounds()
-{
-  const int minH = MinHeight();
-  if (HasLayoutBounds)
-  {
-    LayoutBounds.H = std::max(LayoutBounds.H, minH);
-    Bounds = LayoutBounds;
-    return;
-  }
-  if (Bounds.H < minH)
-  {
-    Bounds.H = minH;
-  }
-  if (Bounds.W < 1)
-  {
-    Bounds.W = 1;
-  }
-}
-
-void UGuiCheckList::SetBounds(const GuiRect &bounds)
-{
-  RowHeight = ComputeCheckListRowHeight(Theme);
-  GuiRect b = bounds;
-  const int minH = MinHeight();
-  if (b.H < minH)
-  {
-    b.H = minH;
-  }
-  b.W = std::max(1, b.W);
-  UGuiWidget::SetBounds(b);
-  LayoutBounds = b;
-  HasLayoutBounds = true;
-}
-
-void UGuiCheckList::UpdateLayout(const GuiRect &parentClientArea)
-{
-  (void)parentClientArea;
-  ApplyMinimumBounds();
-}
-
-int UGuiCheckList::GetPreferredHeight() const { return MinHeight(); }
 
 void UGuiCheckList::SetItems(std::vector<GuiCheckListItem> items)
 {
@@ -116,12 +44,6 @@ void UGuiCheckList::SetCheckedIds(const std::vector<std::string> &ids)
     item.Checked = ContainsId(ids, item.Id);
   }
   ApplyCheckedScrollPolicy();
-}
-
-void UGuiCheckList::ScrollToEnd()
-{
-  ScrollOffsetPx = MaxScrollY();
-  ClampScroll();
 }
 
 void UGuiCheckList::ApplyCheckedScrollPolicy()
@@ -149,15 +71,6 @@ void UGuiCheckList::ApplyCheckedScrollPolicy()
     FocusedIndex = maxChecked;
     EnsureFocusedVisible();
   }
-}
-
-bool UGuiCheckList::ConsumesScrollDragAt(int x, int y) const
-{
-  if (!Visible || MaxScrollY() <= 0)
-  {
-    return false;
-  }
-  return ListAreaRect().Contains(x, y) || ScrollbarTrackRect().Contains(x, y);
 }
 
 std::vector<std::string> UGuiCheckList::GetCheckedIds() const
@@ -228,89 +141,7 @@ bool UGuiCheckList::Activate()
   return ToggleIndex(FocusedIndex);
 }
 
-int UGuiCheckList::ContentHeight() const
-{
-  return static_cast<int>(Items.size()) * RowHeight;
-}
-
-int UGuiCheckList::MaxScrollY() const
-{
-  return GuiListScrollMixin::MaxScrollY(ContentHeight(), Bounds.H);
-}
-
-void UGuiCheckList::ClampScroll()
-{
-  GuiListScrollMixin::ClampScroll(ScrollOffsetPx, MaxScrollY());
-}
-
-void UGuiCheckList::EnsureFocusedVisible()
-{
-  if (FocusedIndex < 0 || Items.empty())
-  {
-    return;
-  }
-  const int rowTop = FocusedIndex * RowHeight;
-  const int rowBottom = rowTop + RowHeight;
-  GuiListScrollMixin::ScrollRowIntoView(rowTop, rowBottom, Bounds.H,
-                                        ScrollOffsetPx);
-  ClampScroll();
-}
-
-GuiRect UGuiCheckList::ScrollbarTrackRect() const
-{
-  return GuiListScrollMixin::ScrollbarTrackRect(Bounds, ScrollbarWidthPx(),
-                                                MaxScrollY());
-}
-
-GuiRect UGuiCheckList::ScrollbarThumbRect() const
-{
-  const GuiRect track = ScrollbarTrackRect();
-  if (track.H <= 0)
-  {
-    return track;
-  }
-  const int contentH = ContentHeight();
-  const float ratio =
-      static_cast<float>(Bounds.H) / static_cast<float>(contentH);
-  const int thumbH = std::max(16, static_cast<int>(track.H * ratio));
-  const int maxScroll = MaxScrollY();
-  if (maxScroll > 0)
-  {
-    const int thumbY =
-        track.Y + (ScrollOffsetPx * (track.H - thumbH)) / maxScroll;
-    return {track.X + 1, thumbY, track.W - 2, thumbH};
-  }
-  return {track.X + 1, track.Y, track.W - 2, thumbH};
-}
-
-GuiRect UGuiCheckList::ListAreaRect() const
-{
-  const int bar = MaxScrollY() > 0 ? ScrollbarWidthPx() : 0;
-  return {Bounds.X, Bounds.Y, std::max(0, Bounds.W - bar), Bounds.H};
-}
-
-void UGuiCheckList::DrawScrollbar(IUGuiRenderer &renderer)
-{
-  if (!Theme || MaxScrollY() <= 0)
-  {
-    return;
-  }
-  const GuiRect track = ScrollbarTrackRect();
-  renderer.DrawFilledRect(track, Theme->ButtonNormal);
-  renderer.DrawFilledRect(ScrollbarThumbRect(), Theme->ButtonHover);
-  renderer.DrawBorderRect(track, Theme->PanelBorder, Theme->BorderThickness);
-}
-
-GuiScrollbarMetrics UGuiCheckList::BuildScrollbarMetrics() const
-{
-  GuiScrollbarMetrics metrics;
-  metrics.Track = ScrollbarTrackRect();
-  metrics.Thumb = ScrollbarThumbRect();
-  metrics.ViewportH = Bounds.H;
-  metrics.MaxScroll = MaxScrollY();
-  metrics.ScrollY = ScrollOffsetPx;
-  return metrics;
-}
+void UGuiCheckList::EnsureFocusedVisible() { EnsureIndexVisible(FocusedIndex); }
 
 void UGuiCheckList::Draw(IUGuiRenderer &renderer)
 {
@@ -365,31 +196,14 @@ void UGuiCheckList::Draw(IUGuiRenderer &renderer)
 
 bool UGuiCheckList::OnMouseDown(const GuiMouseEvent &event)
 {
-  if (!Visible || !Enabled)
+  if (!Visible || !Enabled || event.Button != GuiMouseButton::Left)
   {
     return false;
   }
-  if (event.Button != GuiMouseButton::Left)
+  if (HandleScrollbarMouseDown(event))
   {
-    return false;
-  }
-
-  const GuiScrollbarMetrics metrics = BuildScrollbarMetrics();
-  const GuiScrollbarHit hit =
-      ScrollbarController.HitTest(metrics, event.X, event.Y);
-  if (hit == GuiScrollbarHit::Thumb)
-  {
-    ScrollbarController.BeginThumbDrag(metrics, event.Y);
     return true;
   }
-  if (hit == GuiScrollbarHit::TrackAbove || hit == GuiScrollbarHit::TrackBelow)
-  {
-    ScrollOffsetPx =
-        ScrollbarController.ScrollFromTrackClick(metrics, hit, event.Y);
-    ClampScroll();
-    return true;
-  }
-
   if (!ListAreaRect().Contains(event.X, event.Y))
   {
     return false;
@@ -403,36 +217,17 @@ bool UGuiCheckList::OnMouseDown(const GuiMouseEvent &event)
       MaxScrollY() <= 0 || (event.X - Bounds.X) <= reorderZoneW;
   DragStartY = event.Y;
   DragStartScroll = ScrollOffsetPx;
-  const int localY = event.Y - Bounds.Y + ScrollOffsetPx;
-  PendingToggleIndex = localY / RowHeight;
-  if (PendingToggleIndex < 0 ||
-      PendingToggleIndex >= static_cast<int>(Items.size()))
-  {
-    PendingToggleIndex = -1;
-  }
+  PendingToggleIndex = RowIndexAtY(event.Y);
   return true;
 }
 
 bool UGuiCheckList::OnMouseMove(const GuiMouseEvent &event)
 {
-  if (ScrollbarController.IsDragging())
+  if (HandleScrollbarMouseMove(event))
   {
-    const GuiScrollbarMetrics metrics = BuildScrollbarMetrics();
-    ScrollOffsetPx = ScrollbarController.ScrollFromThumbDrag(metrics, event.Y);
-    ClampScroll();
     return true;
   }
-  if (ListAreaRect().Contains(event.X, event.Y))
-  {
-    const int localY = event.Y - Bounds.Y + ScrollOffsetPx;
-    const int idx = localY / RowHeight;
-    HoverIndex =
-        (idx >= 0 && idx < static_cast<int>(Items.size())) ? idx : -1;
-  }
-  else
-  {
-    HoverIndex = -1;
-  }
+  UpdateHoverIndex(event.X, event.Y);
   if (!DragActive)
   {
     return HoverIndex >= 0;
@@ -472,16 +267,10 @@ bool UGuiCheckList::OnMouseMove(const GuiMouseEvent &event)
   return ListAreaRect().Contains(event.X, event.Y);
 }
 
-void UGuiCheckList::OnMouseLeave()
-{
-  HoverIndex = -1;
-}
-
 bool UGuiCheckList::OnMouseUp(const GuiMouseEvent &event)
 {
-  if (ScrollbarController.IsDragging())
+  if (HandleScrollbarMouseUp())
   {
-    ScrollbarController.EndDrag();
     return true;
   }
   if (!DragActive)
@@ -588,31 +377,6 @@ bool UGuiCheckList::OnKey(const GuiKeyEvent &event)
     return true;
   }
   return UGuiWidget::OnKey(event);
-}
-
-bool UGuiCheckList::OnScroll(const GuiScrollEvent &event)
-{
-  if (!Visible || Bounds.H <= 0 || MaxScrollY() <= 0)
-  {
-    return false;
-  }
-  const int before = ScrollOffsetPx;
-  ScrollOffsetPx -= static_cast<int>(event.Yoffset * RowHeight);
-  ClampScroll();
-  return ScrollOffsetPx != before;
-}
-
-bool UGuiCheckList::ScrollAtPoint(int x, int y, const GuiScrollEvent &event)
-{
-  if (!Visible)
-  {
-    return false;
-  }
-  if (!ListAreaRect().Contains(x, y) && !ScrollbarTrackRect().Contains(x, y))
-  {
-    return false;
-  }
-  return OnScroll(event);
 }
 
 } // namespace cutum
