@@ -46,7 +46,8 @@ void AppendAssetFingerprint(std::ostringstream &out,
 UCreatureIconCache::UCreatureIconCache(
     std::shared_ptr<UCreaturePreviewRenderer> preview,
     std::shared_ptr<UInventoryIconService> iconService)
-    : Preview(std::move(preview)), IconService(std::move(iconService))
+    : UGuiOffscreenIconCacheBase(std::move(iconService)),
+      Preview(std::move(preview))
 {
 }
 
@@ -85,11 +86,8 @@ void UCreatureIconCache::ClearRenderedIcons()
   RebuildWarmupList();
   SpeciesCache.clear();
   SkinCache.clear();
-  if (IconService)
-  {
-    IconService->InvalidateKind("creature");
-    IconService->InvalidateKind("skin");
-  }
+  InvalidateDiskKind("creature");
+  InvalidateDiskKind("skin");
 }
 
 void UCreatureIconCache::Shutdown()
@@ -119,10 +117,9 @@ CreatureIconCacheStorage UCreatureIconCache::InspectOwnedStorage() const noexcep
 
 GLuint UCreatureIconCache::GetOrCreateSpeciesIcon(const std::string &speciesId)
 {
-  const auto it = SpeciesCache.find(speciesId);
-  if (it != SpeciesCache.end())
+  if (const GLuint existing = FindCachedTexture(SpeciesCache, speciesId))
   {
-    return it->second.Get();
+    return existing;
   }
   if (!Preview)
   {
@@ -130,14 +127,11 @@ GLuint UCreatureIconCache::GetOrCreateSpeciesIcon(const std::string &speciesId)
   }
 
   const std::string fingerprint = BuildSpeciesFingerprint(speciesId);
-  if (IconService && !fingerprint.empty())
+  GLuint cachedTex = 0;
+  if (TryLoadDiskCachedIcon("creature", speciesId, "", fingerprint, kIconSize,
+                            cachedTex))
   {
-    GLuint cachedTex = 0;
-    if (IconService->TryLoadIconTexture("creature", speciesId, "", fingerprint,
-                                        kIconSize, cachedTex))
-    {
-      return SpeciesCache.try_emplace(speciesId, UGlTextureOwner(cachedTex)).first->second.Get();
-    }
+    return EmplaceTexture(SpeciesCache, speciesId, UGlTextureOwner(cachedTex));
   }
 
   // Prefer rendered icon from current 3D model so slot preview stays aligned
@@ -149,7 +143,8 @@ GLuint UCreatureIconCache::GetOrCreateSpeciesIcon(const std::string &speciesId)
   {
     if (const GLuint direct = Preview->TryGetDirectSpeciesIcon(speciesId))
     {
-      return SpeciesCache.try_emplace(speciesId, UGlTextureOwner::Borrow(direct)).first->second.Get();
+      return EmplaceTexture(SpeciesCache, speciesId,
+                            UGlTextureOwner::Borrow(direct));
     }
   }
   if (!rendered)
@@ -166,21 +161,19 @@ GLuint UCreatureIconCache::GetOrCreateSpeciesIcon(const std::string &speciesId)
   }
   if (!texture.Get())
     return 0;
-  const auto tex = SpeciesCache.try_emplace(speciesId, std::move(texture)).first->second.Get();
-  if (rendered && IconService && !fingerprint.empty())
+  const auto tex = EmplaceTexture(SpeciesCache, speciesId, std::move(texture));
+  if (rendered)
   {
-    IconService->StoreIconTexture("creature", speciesId, "", fingerprint,
-                                  kIconSize, tex);
+    StoreDiskCachedIcon("creature", speciesId, "", fingerprint, kIconSize, tex);
   }
   return tex;
 }
 
 GLuint UCreatureIconCache::GetOrCreateSkinIcon(const std::string &skinId)
 {
-  const auto it = SkinCache.find(skinId);
-  if (it != SkinCache.end())
+  if (const GLuint existing = FindCachedTexture(SkinCache, skinId))
   {
-    return it->second.Get();
+    return existing;
   }
   if (!Preview)
   {
@@ -188,14 +181,11 @@ GLuint UCreatureIconCache::GetOrCreateSkinIcon(const std::string &skinId)
   }
 
   const std::string fingerprint = BuildSkinFingerprint(skinId);
-  if (IconService && !fingerprint.empty())
+  GLuint cachedTex = 0;
+  if (TryLoadDiskCachedIcon("skin", skinId, "", fingerprint, kIconSize,
+                            cachedTex))
   {
-    GLuint cachedTex = 0;
-    if (IconService->TryLoadIconTexture("skin", skinId, "", fingerprint,
-                                        kIconSize, cachedTex))
-    {
-      return SkinCache.try_emplace(skinId, UGlTextureOwner(cachedTex)).first->second.Get();
-    }
+    return EmplaceTexture(SkinCache, skinId, UGlTextureOwner(cachedTex));
   }
 
   UGlTextureOwner rendered;
@@ -212,12 +202,8 @@ GLuint UCreatureIconCache::GetOrCreateSkinIcon(const std::string &skinId)
   }
   if (rendered.Get())
   {
-    const auto tex = SkinCache.try_emplace(skinId, std::move(rendered)).first->second.Get();
-    if (IconService && !fingerprint.empty())
-    {
-      IconService->StoreIconTexture("skin", skinId, "", fingerprint, kIconSize,
-                                    tex);
-    }
+    const auto tex = EmplaceTexture(SkinCache, skinId, std::move(rendered));
+    StoreDiskCachedIcon("skin", skinId, "", fingerprint, kIconSize, tex);
     return tex;
   }
 
@@ -226,7 +212,8 @@ GLuint UCreatureIconCache::GetOrCreateSkinIcon(const std::string &skinId)
     const GLuint existing = textures->GetTexture("skin/" + skinId + "/diffuse");
     if (existing != 0)
     {
-      return SkinCache.try_emplace(skinId, UGlTextureOwner::Borrow(existing)).first->second.Get();
+      return EmplaceTexture(SkinCache, skinId,
+                            UGlTextureOwner::Borrow(existing));
     }
   }
 
@@ -241,7 +228,7 @@ GLuint UCreatureIconCache::GetOrCreateSkinIcon(const std::string &skinId)
   UGlTextureOwner texture(Preview->CreateSolidColorTexture(kIconSize, color.r, color.g, color.b, color.a));
   if (!texture.Get())
     return 0;
-  return SkinCache.try_emplace(skinId, std::move(texture)).first->second.Get();
+  return EmplaceTexture(SkinCache, skinId, std::move(texture));
 }
 
 std::string UCreatureIconCache::BuildSpeciesFingerprint(
@@ -329,20 +316,12 @@ GLuint UCreatureIconCache::GetSkinIcon(const std::string &skinId)
 
 void UCreatureIconCache::WarmupNext(size_t count)
 {
-  for (size_t i = 0; i < count; ++i)
-  {
-    if (!Warmup.RunFront([this](const std::string &key) {
-          if (key.rfind("skin:", 0) == 0)
-            GetOrCreateSkinIcon(key.substr(5));
-          else
-            GetOrCreateSpeciesIcon(key);
-        }))
-      break;
-  }
-  if (IconService)
-  {
-    IconService->FlushManifest();
-  }
+  RunWarmupBatch(Warmup, count, [this](const std::string &key) {
+    if (key.rfind("skin:", 0) == 0)
+      GetOrCreateSkinIcon(key.substr(5));
+    else
+      GetOrCreateSpeciesIcon(key);
+  });
 }
 
 } // namespace cutum

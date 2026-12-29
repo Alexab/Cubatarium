@@ -1,6 +1,7 @@
 #ifndef OBJECT_ICON_CACHE_H
 #define OBJECT_ICON_CACHE_H
 
+#include "Gui/Cache/GuiOffscreenIconCacheBase.h"
 #include "Gui/Cache/IconWarmupQueue.h"
 #include "Gui/Preview/PreviewRenderResources.h"
 #include "Render/Textures/GlTextureOwner.h"
@@ -32,7 +33,7 @@ struct ObjectIconStorage
   bool present{}, bindingsMatch{}, supported{}, atlasFallback{}, shaderPresent{}, servicePresent{};
 };
 
-class UObjectIconCache
+class UObjectIconCache : protected UGuiOffscreenIconCacheBase
 {
 public:
   UObjectIconCache(std::shared_ptr<UObjectLibrary> objects,
@@ -78,7 +79,6 @@ private:
   std::shared_ptr<UTextureCubeStorage> Textures;
   std::shared_ptr<UBlockDefinitionStorage> BlockDefs;
   std::shared_ptr<UShaderManager> ShaderManager;
-  std::shared_ptr<UInventoryIconService> IconService;
   std::shared_ptr<class UShaderProgram> Shader;
 
   std::unordered_map<std::string, UGlTextureOwner> Cache;
