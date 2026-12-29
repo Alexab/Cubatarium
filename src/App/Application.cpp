@@ -785,7 +785,7 @@ void UApplication::ToggleItemLab()
   EnterInGameInputState();
   if (auto *actor = World->GetControlledCreature())
   {
-    UWorldItemSystem::Instance().CancelCharge(*actor);
+    World->GetItemSystem().CancelCharge(*actor);
   }
   auto screen = std::make_unique<UItemLabScreen>(
       Core->GetItemDefinitionStorage(), ShaderManager,

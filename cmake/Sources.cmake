@@ -32,6 +32,8 @@ set(SOURCES
     src/Items/ItemVisualState.cpp
     src/Items/ItemSurfaceRenderer.cpp
     src/World/Items/WorldItemSystem.cpp
+    src/World/Items/WorldItemPhysics.cpp
+    src/World/Items/WorldItemActions.cpp
     src/Items/ItemToolInfluenceProvider.cpp
     src/Creatures/Influence/InfluenceHitMath.cpp
     src/Creatures/Influence/BareHandToolInfluenceProvider.cpp
@@ -142,6 +144,10 @@ set(SOURCES
     src/World/Core/WorldCooperativeOps.cpp
     src/World/Core/WorldLoadDiagnostics.cpp
     src/World/Environment/WorldEnvironment.cpp
+    src/World/Environment/CreatureAppearanceCache.cpp
+    src/World/Environment/CreatureRegistry.cpp
+    src/World/Environment/CreaturePopulationController.cpp
+    src/World/Environment/CreaturePersistence.cpp
     src/World/Environment/EnvironmentConfig.cpp
     src/World/View/WorldViewSettings.cpp
     src/World/View/ViewRayMath.cpp
@@ -216,6 +222,7 @@ set(SOURCES
     src/Render/Engine/UnderwaterFogPass.cpp
     src/Render/Engine/SkyGradientPass.cpp
     src/Render/Engine/CreatureDrawPass.cpp
+    src/Render/Engine/WorldItemDrawPass.cpp
     src/Creatures/Diagnostics/CreaturePassTimingProbe.cpp
     src/Render/Engine/RenderMeshSink.cpp
     src/Render/Engine/GreedyGpuBackend.cpp

@@ -161,7 +161,7 @@ void UApplication::RunOwnershipUiQa(const std::string &path)
   auto &inv = actor->GetInventory();
   auto savedInv = inv;
   const auto savedMode = World->GetGameMode();
-  auto &physics = UWorldItemSystem::Instance();
+  auto &physics = World->GetItemSystem();
   const auto position = actor->GetBodyOrigin();
   const auto savedInventoryKey = Ui.InventoryKey;
   const auto savedPaletteKey = Ui.PaletteKey;

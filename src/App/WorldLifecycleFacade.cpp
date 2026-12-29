@@ -341,7 +341,7 @@ void UWorldLifecycleFacade::CreateNewWorldWithCurrentSettings(
                                  std::to_string(deps.Config.WorldSeed));
   try
   {
-    UWorldItemSystem::Instance().Clear();
+    deps.World->GetItemSystem().Clear();
     USurvivalSystems::Instance().Clear();
     deps.World->Create(newWorldName);
     deps.World->ApplyEnvironmentConfig(deps.Config.DefaultEnvironmentConfig,
@@ -383,7 +383,7 @@ void UWorldLifecycleFacade::LoadWorld(const WorldLifecycleDeps &deps,
       throw std::runtime_error("The saved world folder is unavailable.");
     }
     deps.ActiveWorldFolder = deps.Core.WorldFolderPath(world_name);
-    UWorldItemSystem::Instance().Clear();
+    deps.World->GetItemSystem().Clear();
     USurvivalSystems::Instance().Clear();
     deps.World->Load(deps.ActiveWorldFolder.string());
     deps.Core.ApplyRuntimeStreamingToWorld();

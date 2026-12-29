@@ -190,7 +190,7 @@ bool USurvivalSystems::Use(UWorld &w, UCreature &actor,
         reason = "Fleece is regrowing";
         return true;
       }
-      UWorldItemSystem::Instance().SpawnStack(
+      w.GetItemSystem().SpawnStack(
           c->GetBodyOrigin() + glm::vec3(0, .5f, 0), Entry("wool", 3),
           DomainForMode(w.GetGameMode()));
       Sheared.push_back({*target, 300});
@@ -211,9 +211,9 @@ bool USurvivalSystems::Use(UWorld &w, UCreature &actor,
         reason = "Harvest failed";
         return true;
       }
-      UWorldItemSystem::Instance().SpawnStack(glm::vec3(hit->blockPos),
-                                              Entry("plant_fiber", 2),
-                                              DomainForMode(w.GetGameMode()));
+      w.GetItemSystem().SpawnStack(glm::vec3(hit->blockPos),
+                                   Entry("plant_fiber", 2),
+                                   DomainForMode(w.GetGameMode()));
     }
     else
     {
@@ -351,8 +351,8 @@ void USurvivalSystems::BlockDrops(UWorld &w, glm::ivec3 p,
   }
   else if (id == "wheat" || id == "cu_crop_ripe")
   {
-    UWorldItemSystem::Instance().Spawn(glm::vec3(p), "seeds", 2, false,
-                                       DomainForMode(w.GetGameMode()));
+    w.GetItemSystem().Spawn(glm::vec3(p), "seeds", 2, false,
+                            DomainForMode(w.GetGameMode()));
     drop = "grain";
     count = 3;
     block = false;
@@ -367,16 +367,16 @@ void USurvivalSystems::BlockDrops(UWorld &w, glm::ivec3 p,
   {
     drop = "plant_fiber";
     block = false;
-    UWorldItemSystem::Instance().Spawn(glm::vec3(p), "seeds", 1, false,
-                                       DomainForMode(w.GetGameMode()));
+    w.GetItemSystem().Spawn(glm::vec3(p), "seeds", 1, false,
+                            DomainForMode(w.GetGameMode()));
   }
   else if (id.find("leaves") != std::string::npos)
   {
     drop = "plant_fiber";
     block = false;
   }
-  UWorldItemSystem::Instance().Spawn(glm::vec3(p), drop, count, block,
-                                     DomainForMode(w.GetGameMode()));
+  w.GetItemSystem().Spawn(glm::vec3(p), drop, count, block,
+                          DomainForMode(w.GetGameMode()));
 }
 void USurvivalSystems::Tick(UWorld &w, float dt)
 {

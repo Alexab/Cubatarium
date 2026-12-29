@@ -42,6 +42,14 @@ struct SceneLightSample
   bool IsReady() const { return packed.has_value(); }
 };
 
+/// Normalized (sky, block) light pair in [0, 1] from a packed light byte.
+inline glm::vec2 UnpackSceneLightNormalized(uint8_t packed)
+{
+  const float sky = static_cast<float>(packed & 0x0F) / 15.0f;
+  const float block = static_cast<float>((packed >> 4) & 0x0F) / 15.0f;
+  return glm::vec2(sky, block);
+}
+
 /// Block cell whose light a creature or world item takes: the cell holding the
 /// body centre (blocks are centred on integers, so floor(x + 0.5)), or the one
 /// above it when that cell is solid.

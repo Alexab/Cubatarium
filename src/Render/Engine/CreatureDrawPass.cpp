@@ -1,4 +1,5 @@
 #include "Render/Engine/CreatureDrawPass.h"
+#include "Render/Engine/WorldItemDrawPass.h"
 #include "Render/Diagnostics/CreatureDrawAudit.h"
 #include "Render/Engine/CarrierBodyCapture.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
@@ -524,8 +525,8 @@ void UCreatureDrawPass::DrawItemSurface(const ItemDrawRequest &request,
   bool rounded_cell_solid = false;
   if (request.LightSamplePosition && ItemLocalLight)
   {
-    const auto own_light = world.RequestItemDrawLight(
-        *request.LightSamplePosition);
+    const auto own_light = UWorldItemDrawPass::RequestDrawLight(
+        world, *request.LightSamplePosition);
     sample_cell = own_light.Cell;
     rounded_cell_solid = own_light.RoundedCellSolid;
     own_sample = own_light.Sample;
@@ -1348,10 +1349,10 @@ void UCreatureDrawPass::FlushDrawQueue(IUWorldRenderReadModel &world,
     IUWorldRenderReadModel &World;
   } sink(*this, engine, world);
   TimingProbe.BeginGpuDraw();
-  world.DrawWorldItems(engine.GetCreatureDrawQueue(), viewProj,
-                       engine.GetRenderSettings().FrustumCulling,
-                       ItemFrameProfile.CameraPosition, ItemDrawDistance,
-                       ItemLocalLight);
+  UWorldItemDrawPass::Draw(world, engine.GetCreatureDrawQueue(), viewProj,
+                           engine.GetRenderSettings().FrustumCulling,
+                           ItemFrameProfile.CameraPosition, ItemDrawDistance,
+                           ItemLocalLight);
   if (auto *audit = UHeldLegacyCarrierDrawAuditScope::Current; audit && audit->Occlusion)
     CheckCarrierBodyKeys(*audit->Occlusion, Queue.InspectRequests());
   if (auto *audit = ULegacyPhysicalCargoDrawAuditScope::Current)

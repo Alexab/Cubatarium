@@ -350,7 +350,7 @@ void UInventorySessionService::DiscardInventory(
   {
     return;
   }
-  auto &physics = UWorldItemSystem::Instance();
+  auto &physics = world->GetItemSystem();
   if (!physics.CanActivate() || !physics.ReserveDrops(1))
   {
     feedback.Emit("Physical body budget is busy");

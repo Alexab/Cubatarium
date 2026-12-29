@@ -742,7 +742,7 @@ void UBlockInputController::HandleRightRelease(const BlockInputContext &ctx)
         PlayerAimRay aim;
         if (e && e->Id == DrawingBow && ctx.World->GetPlayerAimRay(aim) &&
             !c->CarryHandCount)
-          UWorldItemSystem::Instance().FireArrow(
+          ctx.World->GetItemSystem().FireArrow(
               *ctx.World, *c, aim.Eye,
               ctx.World->GetPlayerAimDirectionFromEye(aim), c->BowCharge);
         c->BowCharge = 0;

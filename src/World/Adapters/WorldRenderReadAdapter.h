@@ -73,8 +73,7 @@ public:
   SceneLightSample RequestSceneLightSample(glm::ivec3 cell,
                                            SceneLightConsumer consumer,
                                            uint64_t consumer_identity) override;
-  WorldItemDrawLight RequestItemDrawLight(glm::vec3 position,
-                                          uint64_t instance) override;
+  bool IsPhysicalLightingEnabled() const override;
 
   bool HasBreakSession() const override;
   std::optional<glm::ivec3> GetBreakSessionBlockPos() const override;
@@ -97,8 +96,12 @@ public:
   const WorldMovementDiagnostics &GetMovementDiagnostics() const override;
 
   const UCreature *GetControlledCreature() const override;
+  const UCreature *GetCreature(CreatureId id) const override;
   CreatureId GetControlledCreatureId() const override;
   uint64_t GetCreatureGeneration() const override;
+  const UWorldItemSystem *GetWorldItemSystem() const override;
+  PhysicalProfile
+  GetItemPhysicalProfile(const InventoryEntryRef &stack) const override;
   const CreatureDefinition *
   GetCreatureDefinition(const std::string &typeId) const override;
   const UItemDefinitionStorage *GetItemDefinitionStorage() const override;
@@ -111,9 +114,6 @@ public:
   std::optional<float> QueryGroundFeetYUnder(int gx, int gz,
                                              float refFeetY) const override;
   void ForEachCreature(const std::function<void(UCreature &)> &fn) override;
-  void DrawWorldItems(CreatureDrawQueue &queue, const glm::mat4 &viewProj,
-                      bool frustum_culling, glm::vec3 camera,
-                      float max_distance, bool local_light) override;
   bool ResolveCarryContacts(const UCreature &actor, glm::vec3 &right,
                             glm::vec3 &left) override;
 

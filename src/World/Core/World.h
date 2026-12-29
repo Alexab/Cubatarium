@@ -1770,6 +1770,19 @@ public:
     CreatureEcologyEnabled = enabled;
   }
   bool IsCreatureEcologyEnabled() const { return CreatureEcologyEnabled; }
+  UWorldEnvironment &Creatures() { return Environment; }
+  const UWorldEnvironment &Creatures() const { return Environment; }
+  UCreatureActivityDirector &GetCreatureActivityDirector()
+  {
+    return Environment.GetActivityDirector();
+  }
+  const UCreatureActivityDirector &GetCreatureActivityDirector() const
+  {
+    return Environment.GetActivityDirector();
+  }
+  class UWorldItemSystem &GetItemSystem();
+  const class UWorldItemSystem &GetItemSystem() const;
+
   UCreatureEcology &GetCreatureEcology()
   {
     return Environment.GetCreatureEcology();
@@ -2000,6 +2013,7 @@ private:
   std::map<std::string, std::shared_ptr<UUser>> Users;
 
   UWorldEnvironment Environment;
+  std::unique_ptr<class UWorldItemSystem> ItemSystem;
 
   std::shared_ptr<UTextureCubeStorage> TextureCubeInstance;
   std::unique_ptr<UWorldViewBinding> ViewBinding;
