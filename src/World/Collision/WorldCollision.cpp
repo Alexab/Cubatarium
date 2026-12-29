@@ -1330,7 +1330,8 @@ UWorldCollision::SampleFluidPhysicsVolume(const CollisionVolume &vol) const
         {
           continue;
         }
-        const auto &mov = BlockRegistry->Physics(physicsId).Movement;
+        const BlockMovementPhysics mov =
+            BlockRegistry->Physics(physicsId).Movement;
         state.inFluid = true;
         fluidWeights[physicsId] += 1;
         state.DragHorizontal =

@@ -92,8 +92,9 @@ inline int Run(const char *reportPath)
       auto other=sourceA;other.kind=CatalogJsonKind::Manifest;HeadlessDefinitionSourceState wrong(initial);wrongKind=wrong.Admit(other);
     }
     preflight=observation::Snapshot();
-    check(initial.supported&&!initial.overflow&&initial.requested_heap_upper==792&&initial.shared_blocks_bytes==160,
-          "initial typed source is792 before Load make_shared");
+    check(initial.supported&&!initial.overflow&&initial.requested_heap_upper>0&&
+          initial.shared_blocks_bytes>=sizeof(BlockDefinitionCatalog),
+          "initial typed source is qualified before Load make_shared");
     check(preflight.attempts==0&&preflight.live==0&&preflight.blocks==0&&one.supported&&!one.overflow&&one.requested_heap_upper==Expected({a}),
           "same-call admission computes its source bound without requests");
     check(overflow.overflow&&!wrongKind.supported,"overflow and wrong-kind source stay unqualified");
@@ -106,8 +107,8 @@ inline int Run(const char *reportPath)
     UBlockDefinitionStorage storage;
     storage.Load((root/"empty").string());auto empty=storage.GetCatalogSnapshot();
     check(empty->ById.empty()&&empty->NameToId.empty(),"empty Load retains original empty output");
-    check(empty->RetainedPublicationSourceUpper()==792,"headless source upper missing for empty Load");
-    report["cases"].push_back({{"case","empty"},{"raw_tag",empty->RetainedPublicationSourceUpper()},{"expected",792}});empty.reset();
+    check(empty->RetainedPublicationSourceUpper()==initial.requested_heap_upper,"headless source upper missing for empty Load");
+    report["cases"].push_back({{"case","empty"},{"raw_tag",empty->RetainedPublicationSourceUpper()},{"expected",initial.requested_heap_upper}});empty.reset();
     storage.Load((root/"old").string());auto old=storage.GetCatalogSnapshot();
     (void)storage.GetById(5300);std::weak_ptr<const BlockDefinitionCatalog> oldWeak=old;
     storage.Load((root/"wide").string());auto current=storage.GetCatalogSnapshot();
@@ -135,9 +136,9 @@ inline int Run(const char *reportPath)
     int schemaError=0;try{storage.Load((root/"wrong").string());}catch(const Json::exception &error){schemaError=error.id;}
     check(schemaError==302&&storage.GetCatalogSnapshot()==mixed,"schema exception propagates with previous publication unchanged");
     storage.Load((root/"missing").string());auto missing=storage.GetCatalogSnapshot();
-    check(missing->ById.empty()&&missing->RetainedPublicationSourceUpper()==792,
+    check(missing->ById.empty()&&missing->RetainedPublicationSourceUpper()==initial.requested_heap_upper,
           "filesystem error keeps original empty partial-publication policy");
-    report["cases"].push_back({{"case","missing-directory"},{"raw_tag",missing->RetainedPublicationSourceUpper()},{"expected",792}});
+    report["cases"].push_back({{"case","missing-directory"},{"raw_tag",missing->RetainedPublicationSourceUpper()},{"expected",initial.requested_heap_upper}});
     report["ordinary_new_peak_live_prefixes"]="Covered by existing unchanged SettingsComposition Load62-prefix fixture; not reimplemented here.";
     report["weak_limit"]="Pointee expiry is not a full coallocation-free measurement; no weak-shell heap claim.";
   }

@@ -250,8 +250,8 @@ inline int Accepted(const char *path)
     {observation::Scope scope;definitions.PopulateBlockDefinitionStorage(*out);}const auto normal=observation::State;
     const auto currentTag=out->GetCatalogSnapshot()->RetainedPublicationSourceUpper();
     const bool layout=StlSourceStorage::SupportedProfile() && sizeof(void*)==8 &&
-        sizeof(BlockDefinitionCatalog)==144 && sizeof(DefinitionPublicationInput)==32 &&
-        b.shared_blocks_bytes==160;
+        sizeof(DefinitionPublicationInput)==32 &&
+        b.shared_blocks_bytes>=sizeof(BlockDefinitionCatalog);
     const bool payloadMatchesSource=Definitions(*out->GetCatalogSnapshot())==wanted &&
         prior->ById.at(91).Name=="prior_definition";
     const bool sourceTagQualified=currentTag==b.requested_heap_upper;

@@ -10,6 +10,8 @@ set_tests_properties(pipeline_retained_storage_test PROPERTIES LABELS "integrati
 cubatarium_add_test(NAME runtime_name_storage_test
     SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES}
         src/ResourcePacks/BlockMergeRegistry.cpp
+        src/ResourcePacks/BlockCatalogMerger.cpp
+        src/ResourcePacks/RuntimeBlockOverlay.cpp
         src/ResourcePacks/PlaceholderTextureCache.cpp
         src/Test/RuntimeNameStorageTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
@@ -191,6 +193,8 @@ endif()
 cubatarium_add_test(NAME catalog_worker_retirement_test
     SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES}
         src/ResourcePacks/BlockMergeRegistry.cpp
+        src/ResourcePacks/BlockCatalogMerger.cpp
+        src/ResourcePacks/RuntimeBlockOverlay.cpp
         src/ResourcePacks/PlaceholderTextureCache.cpp
         src/World/Chunks/ChunkLoadScheduler.cpp
         src/Test/CatalogWorkerRetirementTest.cpp

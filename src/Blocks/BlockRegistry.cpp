@@ -1,11 +1,11 @@
 #include "Blocks/BlockRegistry.h"
-#include "Core/Memory/StlSourceStorage.h"
+#include "Blocks/BlockCatalogQueries.h"
 #include "Blocks/BlockDefinitionStorage.h"
-#include "Render/Textures/TextureCube.h"
-#include "ResourcePacks/BlockMergeRegistry.h"
-#include "World/Physics/FluidPermeabilityUtil.h"
+#include "Core/Memory/StlSourceStorage.h"
+#include "Diagnostics/MemoryAccounting/CatalogNameBuffer.h"
 #include "World/Physics/MaterialReactionRulesRegistry.h"
 #include <algorithm>
+#include <atomic>
 
 namespace cutum
 {
@@ -13,23 +13,31 @@ namespace cutum
 namespace
 {
 
-const BlockDefinition *
-FindDefinition(const std::shared_ptr<const BlockDefinitionCatalog> &catalog,
-               BlockId id)
+std::atomic<const BlockTextureLookupHooks *> gTextureLookupHooks{nullptr};
+std::atomic<const BlockMergeLookupHooks *> gMergeLookupHooks{nullptr};
+
+using RegistryName =
+    CatalogNameBuffer::Local<CatalogNameBuffer::Source::Registry>;
+
+RegistryName &CallingRegistryName() noexcept
 {
-  if (!catalog)
-  {
-    return nullptr;
-  }
-  const auto it = catalog->ById.find(id);
-  if (it != catalog->ById.end())
-  {
-    return &it->second;
-  }
-  return nullptr;
+  thread_local RegistryName name;
+  return name;
 }
 
 } // namespace
+
+void UBlockRegistry::RegisterTextureLookupHooks(
+    const BlockTextureLookupHooks *hooks) noexcept
+{
+  gTextureLookupHooks.store(hooks, std::memory_order_release);
+}
+
+void UBlockRegistry::RegisterMergeLookupHooks(
+    const BlockMergeLookupHooks *hooks) noexcept
+{
+  gMergeLookupHooks.store(hooks, std::memory_order_release);
+}
 
 UBlockRegistry::UBlockRegistry(
     std::shared_ptr<UTextureCubeStorage> textures,
@@ -43,220 +51,296 @@ UBlockRegistry::UBlockRegistry(
 void UBlockRegistry::SetMergeRegistry(
     std::shared_ptr<UBlockMergeRegistry> merge_registry)
 {
+  std::unique_lock lock(MapsMutex);
   MergeRegistry = std::move(merge_registry);
-  RebuildMaps();
+  RebuildMapsLocked();
 }
 
 void UBlockRegistry::SetDefinitions(
     std::shared_ptr<UBlockDefinitionStorage> definitions)
 {
   std::unique_lock lock(MapsMutex);
+  std::unique_lock defLock(DefinitionsMutex);
   Definitions = std::move(definitions);
-  if (Maps.revision) ++Maps.revision;
+  if (Maps.revision)
+  {
+    ++Maps.revision;
+  }
 }
 
 void UBlockRegistry::Reload() { RebuildMaps(); }
 
+const UBlockDefinitionStorage *UBlockRegistry::GetDefinitions() const
+{
+  std::shared_lock lock(DefinitionsMutex);
+  return Definitions.get();
+}
+
+std::shared_ptr<UBlockDefinitionStorage>
+UBlockRegistry::GetDefinitionsShared() const
+{
+  std::shared_lock lock(DefinitionsMutex);
+  return Definitions;
+}
+
+std::shared_ptr<UBlockMergeRegistry>
+UBlockRegistry::GetMergeRegistrySnapshot() const
+{
+  std::shared_lock lock(MapsMutex);
+  return MergeRegistry;
+}
+
 void UBlockRegistry::RebuildMaps()
 {
   std::unique_lock lock(MapsMutex);
+  RebuildMapsLocked();
+}
+
+void UBlockRegistry::RebuildMapsLocked()
+{
   // An interrupted rebuild leaves no usable declaration until a full retry.
-  if (Maps.revision) ++Maps.revision;
-  Maps.identity=0;
+  if (Maps.revision)
+  {
+    ++Maps.revision;
+  }
+  Maps.identity = 0;
   NameToId.clear();
   IdToName.clear();
   StlSourceStorage strings;
-  const auto install=[&](const std::string &name,BlockId id) {
-    const auto inserted=NameToId.insert_or_assign(name,id);
-    if (inserted.second) strings.Text(inserted.first->first);
-    auto &reverse=IdToName[id];
+  const auto install = [&](const std::string &name, BlockId id)
+  {
+    const auto inserted = NameToId.insert_or_assign(name, id);
+    if (inserted.second)
+    {
+      strings.Text(inserted.first->first);
+    }
+    auto &reverse = IdToName[id];
     StlSourceStorage prior;
     prior.Text(reverse);
-    if (prior.bytes.overflow || prior.bytes.requested>strings.bytes.requested)
-      strings.bytes.supported=false;
-    else strings.bytes.requested-=prior.bytes.requested;
-    reverse=name;
+    if (prior.bytes.overflow ||
+        prior.bytes.requested > strings.bytes.requested)
+    {
+      strings.bytes.supported = false;
+    }
+    else
+    {
+      strings.bytes.requested -= prior.bytes.requested;
+    }
+    reverse = name;
     strings.Text(reverse);
   };
-  const auto finish=[&] {
-    StlSourceStorage tables,token;
+  const auto finish = [&]
+  {
+    StlSourceStorage tables;
+    StlSourceStorage token;
     tables.Hash(NameToId);
     tables.Hash(IdToName);
     token.SharedObject<const unsigned char>();
-    if (!strings.bytes.supported || strings.bytes.overflow || !tables.bytes.supported ||
-        tables.bytes.overflow || !token.bytes.supported || token.bytes.overflow) return;
-    Maps={Maps.revision,reinterpret_cast<uintptr_t>(LifetimeIdentity.get()),
-          tables.bytes.requested,strings.bytes.requested,token.bytes.requested};
+    if (!strings.bytes.supported || strings.bytes.overflow ||
+        !tables.bytes.supported || tables.bytes.overflow ||
+        !token.bytes.supported || token.bytes.overflow)
+    {
+      return;
+    }
+    Maps = {Maps.revision, reinterpret_cast<uintptr_t>(LifetimeIdentity.get()),
+            tables.bytes.requested, strings.bytes.requested,
+            token.bytes.requested};
   };
-#ifndef CUTUM_PHYSICS_LIGHT_REGISTRY
+
   if (MergeRegistry)
   {
-    const auto name_to_id = MergeRegistry->SnapshotNameToId();
-    for (const auto &entry : name_to_id)
+    if (const auto *hooks = gMergeLookupHooks.load(std::memory_order_acquire);
+        hooks && hooks->SnapshotNameToId)
     {
-      install(entry.first,entry.second);
-    }
-    return finish();
-  }
-#endif
-  if (Definitions)
-  {
-    const auto catalog = Definitions->GetCatalogSnapshot();
-    for (const auto &entry : catalog->ById)
-    {
-      install(entry.second.Name,entry.first);
+      const auto nameToId = hooks->SnapshotNameToId(MergeRegistry.get());
+      for (const auto &entry : nameToId)
+      {
+        install(entry.first, entry.second);
+      }
+      return finish();
     }
   }
-#ifndef CUTUM_PHYSICS_LIGHT_REGISTRY
-  if (!Textures)
+
+  std::shared_ptr<UBlockDefinitionStorage> definitions;
   {
-    return finish();
+    std::shared_lock defLock(DefinitionsMutex);
+    definitions = Definitions;
   }
-  for (const auto &entry : Textures->GetTextures())
+  if (definitions)
   {
-    const auto &cube = entry.second;
-    const BlockId Id = static_cast<BlockId>(cube.GetTypeId());
-    if (Id == BLOCK_AIR)
+    const auto catalog = definitions->GetCatalogSnapshot();
+    if (catalog)
     {
-      continue;
+      for (const auto &entry : catalog->ById)
+      {
+        install(entry.second.Name, entry.first);
+      }
     }
-    install(cube.GetName(),Id);
   }
-#endif
+
+  if (Textures)
+  {
+    if (const auto *hooks = gTextureLookupHooks.load(std::memory_order_acquire);
+        hooks && hooks->ForEachEntry)
+    {
+      struct InstallContext
+      {
+        decltype(install) *InstallFn;
+      };
+      InstallContext ctx{&install};
+      hooks->ForEachEntry(
+          Textures.get(),
+          [](void *rawCtx, const std::string &name, BlockId id)
+          {
+            auto *typed = static_cast<InstallContext *>(rawCtx);
+            (*typed->InstallFn)(name, id);
+          },
+          &ctx);
+    }
+  }
   finish();
 }
 
 std::shared_ptr<const BlockDefinitionCatalog>
 UBlockRegistry::GetDefinitionsCatalogSnapshot() const
 {
+  std::shared_lock lock(DefinitionsMutex);
   return Definitions ? Definitions->GetCatalogSnapshot() : nullptr;
+}
+
+BlockId UBlockRegistry::ResolveTypeNameImpl(const std::string &name,
+                                            bool allowSynthetic) const
+{
+  if (const auto merge = GetMergeRegistrySnapshot())
+  {
+    if (const auto *hooks = gMergeLookupHooks.load(std::memory_order_acquire))
+    {
+      if (allowSynthetic && hooks->ResolveName)
+      {
+        return hooks->ResolveName(merge.get(), name);
+      }
+      if (!allowSynthetic && hooks->LookupBlockName)
+      {
+        return hooks->LookupBlockName(merge.get(), name);
+      }
+    }
+  }
+  {
+    std::shared_lock defLock(DefinitionsMutex);
+    if (Definitions)
+    {
+      if (const BlockDefinitionCatalog *catalog = Definitions->GetCatalogFast())
+      {
+        const auto nameIt = catalog->NameToId.find(name);
+        if (nameIt != catalog->NameToId.end())
+        {
+          return nameIt->second;
+        }
+      }
+    }
+  }
+  {
+    std::shared_lock lock(MapsMutex);
+    const auto it = NameToId.find(name);
+    if (it != NameToId.end())
+    {
+      return it->second;
+    }
+  }
+  if (Textures)
+  {
+    if (const auto *hooks = gTextureLookupHooks.load(std::memory_order_acquire);
+        hooks && hooks->LookupTypeIdByName)
+    {
+      const BlockId id = hooks->LookupTypeIdByName(Textures.get(), name);
+      if (id != BLOCK_AIR)
+      {
+        return id;
+      }
+    }
+  }
+  return BLOCK_AIR;
 }
 
 BlockId UBlockRegistry::GetPackBlockIdByTypeName(const std::string &Name) const
 {
-#ifndef CUTUM_PHYSICS_LIGHT_REGISTRY
-  if (MergeRegistry)
-  {
-    return MergeRegistry->LookupBlockName(Name);
-  }
-#endif
-  if (Definitions)
-  {
-    const auto catalog = Definitions->GetCatalogSnapshot();
-    const auto name_it = catalog->NameToId.find(Name);
-    if (name_it != catalog->NameToId.end())
-    {
-      return name_it->second;
-    }
-  }
-  {
-    std::shared_lock lock(MapsMutex);
-    const auto it = NameToId.find(Name);
-    if (it != NameToId.end())
-    {
-      return it->second;
-    }
-  }
-#ifndef CUTUM_PHYSICS_LIGHT_REGISTRY
-  if (Textures)
-  {
-    const size_t Id = Textures->GetTypeIdByName(Name);
-    if (Id != 0)
-    {
-      return static_cast<BlockId>(Id);
-    }
-  }
-#endif
-  return BLOCK_AIR;
+  return ResolveTypeNameImpl(Name, false);
 }
 
 BlockId UBlockRegistry::GetIdByTypeName(const std::string &Name) const
 {
-#ifndef CUTUM_PHYSICS_LIGHT_REGISTRY
-  if (MergeRegistry)
-  {
-    return MergeRegistry->ResolveName(Name);
-  }
-#endif
-  if (Definitions)
-  {
-    const auto catalog = Definitions->GetCatalogSnapshot();
-    const auto name_it = catalog->NameToId.find(Name);
-    if (name_it != catalog->NameToId.end())
-    {
-      return name_it->second;
-    }
-  }
-  {
-    std::shared_lock lock(MapsMutex);
-    const auto it = NameToId.find(Name);
-    if (it != NameToId.end())
-    {
-      return it->second;
-    }
-  }
-#ifndef CUTUM_PHYSICS_LIGHT_REGISTRY
-  if (Textures)
-  {
-    const size_t Id = Textures->GetTypeIdByName(Name);
-    if (Id != 0)
-    {
-      return static_cast<BlockId>(Id);
-    }
-  }
-#endif
-  return BLOCK_AIR;
-}
-
-namespace
-{
-using RegistryName=CatalogNameBuffer::Local<CatalogNameBuffer::Source::Registry>;
-RegistryName &CallingRegistryName() noexcept {thread_local RegistryName name;return name;}
+  return ResolveTypeNameImpl(Name, true);
 }
 
 std::string &UBlockRegistry::ThreadNameKeep()
-{return CallingRegistryName().Value();}
+{
+  return CallingRegistryName().Value();
+}
 
 const std::string &UBlockRegistry::GetThreadNameForCensus()
-{return ThreadNameKeep();}
+{
+  return ThreadNameKeep();
+}
 
-RuntimeTextInputSourceSnapshot UBlockRegistry::GetCallingThreadNameInputSourceSnapshot() noexcept
+RuntimeTextInputSourceSnapshot
+UBlockRegistry::GetCallingThreadNameInputSourceSnapshot() noexcept
 {
   static std::atomic<uint64_t> clock{0};
-  static thread_local const uint64_t incarnation=IssueRuntimeTextThreadIncarnation(clock);
-  const auto &name=ThreadNameKeep();auto out=ReadRuntimeLabelInputSource(name);
+  static thread_local const uint64_t incarnation =
+      IssueRuntimeTextThreadIncarnation(clock);
+  const auto &name = ThreadNameKeep();
+  auto out = ReadRuntimeLabelInputSource(name);
   // The actual merge lookup first copies into its own calling-thread string,
   // then the registry copies that value. Both backings survive the query.
-  const auto merge=UBlockMergeRegistry::GetCallingThreadNameInputSourceSnapshot();
-  out.requests[0]=merge.payload.requested;NameStorageAdd(out.payload,merge.payload.requested);
-  out.payload.supported=out.payload.supported&&merge.payload.supported;
-  out.payload.overflow=out.payload.overflow||merge.payload.overflow;
-  out.identity=reinterpret_cast<uintptr_t>(&name);out.incarnation=incarnation;
-  out.payload.supported=out.payload.supported&&incarnation!=0;return out;
+  RuntimeTextInputSourceSnapshot merge{};
+  if (const auto *hooks = gMergeLookupHooks.load(std::memory_order_acquire);
+      hooks && hooks->GetCallingThreadNameSnapshot)
+  {
+    merge = hooks->GetCallingThreadNameSnapshot();
+  }
+  else
+  {
+    static const std::string empty;
+    merge = ReadRuntimeLabelInputSource(empty);
+  }
+  out.requests[0] = merge.payload.requested;
+  NameStorageAdd(out.payload, merge.payload.requested);
+  out.payload.supported = out.payload.supported && merge.payload.supported;
+  out.payload.overflow = out.payload.overflow || merge.payload.overflow;
+  out.identity = reinterpret_cast<uintptr_t>(&name);
+  out.incarnation = incarnation;
+  out.payload.supported = out.payload.supported && incarnation != 0;
+  return out;
 }
 
 void UBlockRegistry::ReleaseThreadName() noexcept
-{CallingRegistryName().Clear();}
+{
+  CallingRegistryName().Clear();
+}
 
 const std::string &UBlockRegistry::GetTypeNameById(BlockId Id) const
 {
   static const std::string empty;
-  auto &cached_name=CallingRegistryName();
-#ifndef CUTUM_PHYSICS_LIGHT_REGISTRY
-  if (MergeRegistry)
+  auto &cachedName = CallingRegistryName();
+  if (const auto merge = GetMergeRegistrySnapshot())
   {
-    if (const std::string *name = MergeRegistry->GetTypeNameById(Id))
+    if (const auto *hooks = gMergeLookupHooks.load(std::memory_order_acquire);
+        hooks && hooks->GetTypeNameById)
     {
-      return cached_name.Assign(*name);
+      if (const std::string *name = hooks->GetTypeNameById(merge.get(), Id))
+      {
+        return cachedName.Assign(*name);
+      }
     }
   }
-#endif
-  if (Definitions)
   {
-    const auto catalog = Definitions->GetCatalogSnapshot();
-    if (const BlockDefinition *def = FindDefinition(catalog, Id))
+    std::shared_lock defLock(DefinitionsMutex);
+    if (Definitions)
     {
-      return cached_name.Assign(def->Name);
+      if (const BlockDefinition *def = Definitions->GetByIdFast(Id))
+      {
+        return cachedName.Assign(def->Name);
+      }
     }
   }
   {
@@ -267,33 +351,32 @@ const std::string &UBlockRegistry::GetTypeNameById(BlockId Id) const
       return it->second;
     }
   }
-#ifndef CUTUM_PHYSICS_LIGHT_REGISTRY
   if (Textures)
   {
-    const auto texIt = Textures->GetTextures().find(static_cast<size_t>(Id));
-    if (texIt != Textures->GetTextures().end())
+    if (const auto *hooks = gTextureLookupHooks.load(std::memory_order_acquire);
+        hooks && hooks->FindNameById)
     {
-      return texIt->second.GetName();
+      if (const std::string *name = hooks->FindNameById(Textures.get(), Id))
+      {
+        return *name;
+      }
     }
   }
-#endif
   return empty;
 }
 
-const BlockPhysicsProfile &UBlockRegistry::Physics(BlockId Id) const
+BlockPhysicsProfile UBlockRegistry::Physics(BlockId Id) const
 {
   if (Id == BLOCK_AIR)
   {
     return SolidDefault;
   }
+  std::shared_lock defLock(DefinitionsMutex);
   if (Definitions)
   {
-    const auto catalog = Definitions->GetCatalogSnapshot();
-    if (const BlockDefinition *def = FindDefinition(catalog, Id))
+    if (const BlockDefinition *def = Definitions->GetByIdFast(Id))
     {
-      thread_local BlockPhysicsProfile cached_physics;
-      cached_physics = def->Physics;
-      return cached_physics;
+      return def->Physics;
     }
   }
   return SolidDefault;
@@ -305,71 +388,82 @@ bool UBlockRegistry::BlocksMovement(BlockId Id) const
   {
     return false;
   }
-  return Physics(Id).Movement.Occupancy >= 1.0f;
+  std::shared_lock defLock(DefinitionsMutex);
+  if (Definitions)
+  {
+    return CatalogBlocksMovement(Definitions->GetCatalogFast(), Id);
+  }
+  return true;
 }
 
 bool UBlockRegistry::IsSolid(BlockId Id) const { return BlocksMovement(Id); }
 
 bool UBlockRegistry::IsFallingBlock(BlockId Id) const
 {
+  if (Id == BLOCK_AIR)
+  {
+    return false;
+  }
+  std::shared_lock defLock(DefinitionsMutex);
   if (Definitions)
   {
-    const auto catalog = Definitions->GetCatalogSnapshot();
-    if (const BlockDefinition *def = FindDefinition(catalog, Id))
-    {
-      return def->Physics.Falling;
-    }
+    return CatalogIsFallingBlock(Definitions->GetCatalogFast(), Id);
   }
   return false;
 }
 
 bool UBlockRegistry::IsLiquid(BlockId Id) const
 {
+  if (Id == BLOCK_AIR)
+  {
+    return false;
+  }
+  std::shared_lock defLock(DefinitionsMutex);
   if (Definitions)
   {
-    const auto catalog = Definitions->GetCatalogSnapshot();
-    if (const BlockDefinition *def = FindDefinition(catalog, Id))
-    {
-      return def->Physics.IsLiquid;
-    }
+    return CatalogIsLiquid(Definitions->GetCatalogFast(), Id);
   }
   return false;
 }
 
 bool UBlockRegistry::IsFloodable(BlockId Id) const
 {
+  if (Id == BLOCK_AIR)
+  {
+    return false;
+  }
+  std::shared_lock defLock(DefinitionsMutex);
   if (Definitions)
   {
-    const auto catalog = Definitions->GetCatalogSnapshot();
-    if (const BlockDefinition *def = FindDefinition(catalog, Id))
-    {
-      return def->Physics.Floodable;
-    }
+    return CatalogIsFloodable(Definitions->GetCatalogFast(), Id);
   }
   return false;
 }
 
 bool UBlockRegistry::IsFluidPermeable(BlockId Id) const
 {
+  if (Id == BLOCK_AIR)
+  {
+    return false;
+  }
+  std::shared_lock defLock(DefinitionsMutex);
   if (Definitions)
   {
-    const auto catalog = Definitions->GetCatalogSnapshot();
-    const BlockDefinition *def = FindDefinition(catalog, Id);
-    return IsFluidPermeableFromDefinition(
-        Id, def, def != nullptr && def->Physics.IsLiquid);
+    return CatalogIsFluidPermeable(Definitions->GetCatalogFast(), Id);
   }
   return false;
 }
 
 bool UBlockRegistry::IsFlammable(BlockId Id) const
 {
+  if (Id == BLOCK_AIR)
+  {
+    return false;
+  }
+  std::shared_lock defLock(DefinitionsMutex);
   if (Definitions)
   {
-    const auto catalog = Definitions->GetCatalogSnapshot();
-    if (const BlockDefinition *def = FindDefinition(catalog, Id))
-    {
-      return def->Physics.Flammable;
-    }
+    return CatalogIsFlammable(Definitions->GetCatalogFast(), Id);
   }
   return false;
 }
@@ -385,10 +479,10 @@ bool UBlockRegistry::IsFireBlock(BlockId Id) const
 
 float UBlockRegistry::GetLiquidViscosity(BlockId Id) const
 {
+  std::shared_lock defLock(DefinitionsMutex);
   if (Definitions)
   {
-    const auto catalog = Definitions->GetCatalogSnapshot();
-    if (const BlockDefinition *def = FindDefinition(catalog, Id))
+    if (const BlockDefinition *def = Definitions->GetByIdFast(Id))
     {
       return std::max(1.0f, def->Physics.LiquidViscosity);
     }
@@ -402,60 +496,50 @@ bool UBlockRegistry::IsTransparent(BlockId Id) const
   {
     return true;
   }
+  std::shared_lock defLock(DefinitionsMutex);
   if (Definitions)
   {
-    const auto catalog = Definitions->GetCatalogSnapshot();
-    if (const BlockDefinition *def = FindDefinition(catalog, Id))
-    {
-      return def->Render.Transparent;
-    }
+    return CatalogIsTransparent(Definitions->GetCatalogFast(), Id);
   }
   return false;
 }
 
 BlockRenderStyle UBlockRegistry::GetRenderStyle(BlockId Id) const
 {
+  std::shared_lock defLock(DefinitionsMutex);
   if (Definitions)
   {
-    const auto catalog = Definitions->GetCatalogSnapshot();
-    if (const BlockDefinition *def = FindDefinition(catalog, Id))
-    {
-      return def->Render.Style;
-    }
+    return CatalogGetRenderStyle(Definitions->GetCatalogFast(), Id);
   }
   return BlockRenderStyle::UCube;
 }
 
-const FluidViewProfile *UBlockRegistry::GetFluidView(BlockId Id) const
+std::optional<FluidViewProfile> UBlockRegistry::GetFluidView(BlockId Id) const
 {
+  std::shared_lock defLock(DefinitionsMutex);
   if (Definitions)
   {
-    const auto catalog = Definitions->GetCatalogSnapshot();
-    if (const BlockDefinition *def = FindDefinition(catalog, Id))
+    if (const BlockDefinition *def = Definitions->GetByIdFast(Id))
     {
       if (def->Render.Style == BlockRenderStyle::Fluid ||
           def->Render.Style == BlockRenderStyle::Cross ||
           def->Render.FluidView.OverlayAlpha > 0.0f)
       {
-        thread_local FluidViewProfile cached_view;
-        cached_view = def->Render.FluidView;
-        return &cached_view;
+        return def->Render.FluidView;
       }
     }
   }
-  return nullptr;
+  return std::nullopt;
 }
 
-const BlockAnimationSpec &UBlockRegistry::Animation(BlockId Id) const
+BlockAnimationSpec UBlockRegistry::Animation(BlockId Id) const
 {
+  std::shared_lock defLock(DefinitionsMutex);
   if (Definitions)
   {
-    const auto catalog = Definitions->GetCatalogSnapshot();
-    if (const BlockDefinition *def = FindDefinition(catalog, Id))
+    if (const BlockDefinition *def = Definitions->GetByIdFast(Id))
     {
-      thread_local BlockAnimationSpec cached_animation;
-      cached_animation = def->Animation;
-      return cached_animation;
+      return def->Animation;
     }
   }
   return DefaultAnimation;
@@ -467,27 +551,24 @@ int UBlockRegistry::GetLightEmission(BlockId Id) const
   {
     return 0;
   }
+  std::shared_lock defLock(DefinitionsMutex);
   if (Definitions)
   {
-    if (const BlockDefinition *def = Definitions->GetById(Id))
-    {
-      return std::clamp(def->Lighting.Emission, 0, 15);
-    }
+    return CatalogGetLightEmission(Definitions->GetCatalogFast(), Id);
   }
   return 0;
 }
 
 uint32_t UBlockRegistry::GetBlockAtlasTexture(BlockId id) const
 {
-#ifndef CUTUM_PHYSICS_LIGHT_REGISTRY
   if (Textures)
   {
-    const auto &map = Textures->GetTextures();
-    auto it = map.find(size_t(id));
-    if (it != map.end())
-      return it->second.GetTexture();
+    if (const auto *hooks = gTextureLookupHooks.load(std::memory_order_acquire);
+        hooks && hooks->GetAtlasTexture)
+    {
+      return hooks->GetAtlasTexture(Textures.get(), id);
+    }
   }
-#endif
   return 0;
 }
 
@@ -502,25 +583,25 @@ bool UBlockRegistry::HasRenderableTexture(BlockId Id) const
   {
     return false;
   }
-#ifndef CUTUM_PHYSICS_LIGHT_REGISTRY
   if (Textures)
   {
-    const auto &map = Textures->GetTextures();
-    const auto it = map.find(static_cast<size_t>(Id));
-    return it != map.end() && it->second.GetTextureId() != 0;
+    if (const auto *hooks = gTextureLookupHooks.load(std::memory_order_acquire);
+        hooks && hooks->HasLoadedGpuTexture)
+    {
+      return hooks->HasLoadedGpuTexture(Textures.get(), Id);
+    }
   }
-  if (MergeRegistry)
+  if (const auto merge = GetMergeRegistrySnapshot())
   {
-    if (MergeRegistry->HasBlockId(Id))
+    if (const auto *hooks = gMergeLookupHooks.load(std::memory_order_acquire);
+        hooks && hooks->HasBlockId && hooks->HasBlockId(merge.get(), Id))
     {
       return true;
     }
   }
-#endif
-  if (Definitions)
   {
-    const auto catalog = Definitions->GetCatalogSnapshot();
-    if (FindDefinition(catalog, Id) != nullptr)
+    std::shared_lock defLock(DefinitionsMutex);
+    if (Definitions && Definitions->GetByIdFast(Id) != nullptr)
     {
       return true;
     }

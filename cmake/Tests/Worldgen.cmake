@@ -216,10 +216,13 @@ cubatarium_add_test(NAME worldgen_scatter_block_resolve_test
         src/World/Objects/ObjectLibrary.cpp
         src/Blocks/BlockRegistry.cpp
         src/ResourcePacks/BlockMergeRegistry.cpp
+        src/ResourcePacks/BlockCatalogMerger.cpp
+        src/ResourcePacks/RuntimeBlockOverlay.cpp
         src/ResourcePacks/ResourcePack.cpp
         src/ResourcePacks/PlaceholderTextureCache.cpp
         src/Render/Textures/TextureBase.cpp
         src/Render/Textures/TextureCube.cpp
+        src/Render/Textures/BlockTextureLookup.cpp
         src/World/Physics/MaterialReactionRulesRegistry.cpp
         src/Core/Memory/StbiImageCodec.cpp
         src/WorldGen/Core/WorldGenSets.cpp

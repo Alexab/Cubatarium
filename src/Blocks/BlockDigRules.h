@@ -1,7 +1,7 @@
 #ifndef BLOCKDIGRULES_H
 #define BLOCKDIGRULES_H
 
-#include "Game/WorldGameMode.h"
+#include "Core/Settings/WorldGameMode.h"
 #include <algorithm>
 #include <cmath>
 
