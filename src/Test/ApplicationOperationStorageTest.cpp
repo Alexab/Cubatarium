@@ -569,11 +569,10 @@ int main(int argc,char **argv){
         }
         ResourcePackSelection GetDefaultResourcePackSelection() const override {return {{pack},{},pack};}
         void LoadSelectedWorld(const std::string &name) override {++calls;loaded=name;}
-        void CreateNewWorldWithSettings(const ProceduralSettings &,const ResourcePackSelection &packs,
-            const WorldViewSettings &,WorldGameMode,WorldDifficulty) override
+        void CreateNewWorld(const NewWorldRequest &request) override
         {
           ++calls;
-          if (packs.Primary.size()==1 && packs.WorldgenOwner==packs.Primary.front()) created=packs.WorldgenOwner;
+          if (request.Selection.Primary.size()==1 && request.Selection.WorldgenOwner==request.Selection.Primary.front()) created=request.Selection.WorldgenOwner;
         }
       } app;
       auto &gui=app.GetGui();

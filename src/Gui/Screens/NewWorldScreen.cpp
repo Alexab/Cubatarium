@@ -99,8 +99,13 @@ UNewWorldScreen::~UNewWorldScreen() = default;
 
 void CreateWorldMenuAction::operator()() const
 {
-  owner->CreateNewWorldWithSettings(settings, packs, view, gameMode,
-                                    difficulty);
+  NewWorldRequest request;
+  request.Settings = settings;
+  request.Selection = packs;
+  request.View = view;
+  request.GameMode = gameMode;
+  request.Difficulty = difficulty;
+  owner->CreateNewWorld(request);
 }
 
 void UNewWorldScreen::OnCreate()

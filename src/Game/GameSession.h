@@ -99,7 +99,7 @@ public:
                   InventoryMode mode) const;
   /// Cheap change signature of the controlled creature's storage, for
   /// per-frame UI caches (e.g. owned-group emptiness). 0 when no creature.
-  size_t GetInventorySignature() const;
+  size_t GetInventorySignature() const override;
   bool CanAssignToHotbar(const InventoryEntryRef &entry, size_t barIndex,
                          size_t slotIndex) const override;
   bool AssignToHotbar(const InventoryEntryRef &entry, size_t barIndex,

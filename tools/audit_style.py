@@ -64,7 +64,6 @@ GRANDFATHERED_LONG_FUNCTIONS = {
     "src/Render/Engine/GeometryEngine.cpp::UGeometryEngine::DrawCubeGeometry": 451,
     "src/World/Persistence/WorldPersistence.cpp::UWorldPersistence::TickAsyncChunkIo": 447,
     "src/World/Persistence/WorldPersistence.cpp::UWorldPersistence::FinalizeAsyncTerrainColumnLoad": 421,
-    "src/App/Input/InputRouter.cpp::UInputRouter::RouteKey": 411,
     "src/World/Core/World.cpp::UWorld::CountVisibleBlackFocusMeshes": 407,
     "src/World/Core/RuntimeTuning.cpp::URuntimeTuning::LoadStreamingTuneFile": 405,
     "src/WorldGen/Core/PipelineChunkPopulator.cpp::UPipelineChunkPopulator::Populate": 383,

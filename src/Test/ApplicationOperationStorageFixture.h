@@ -22,7 +22,7 @@ struct ApplicationOperationSourceProbe {
   static UDeathScreen &BuildDeath(UApplication &app)
   {
     app.BuildDeathOverlay();
-    return *app.DeathScreen;
+    return *app.Overlays.Death();
   }
   static void UpdateDeath(UApplication &app) { app.UpdateDeathOverlay(); }
   static void SetGameState(UApplication &app) { app.State = AppState::InGame; }
@@ -31,8 +31,8 @@ struct ApplicationOperationSourceProbe {
     auto screen = std::make_unique<UCraftingScreen>(app.GameSession.get(), app.World.get(), nullptr);
     screen->OnAttach(app.GetGui());
     screen->Build(app.GetGui());
-    app.CraftingScreen = std::move(screen);
-    return *app.CraftingScreen;
+    app.Overlays.SetCraftingScreen(std::move(screen));
+    return *app.Overlays.Crafting();
   }
   static UAnvilScreen &BuildAnvil(UApplication &app, IUGuiIconSource *icons)
   {
@@ -40,8 +40,8 @@ struct ApplicationOperationSourceProbe {
     screen->OnAttach(app.GetGui());
     screen->Build(app.GetGui());
     app.CloseAnvilScreen();
-    app.AnvilScreen = std::move(screen);
-    return *app.AnvilScreen;
+    app.Overlays.SetAnvilScreen(std::move(screen));
+    return *app.Overlays.Anvil();
   }
   static UWorldGenPaletteScreen &OpenWorldGen(UApplication &app, IUContentCatalog &catalog,
                                                UContentPreviewRenderer *preview = nullptr)
@@ -50,24 +50,24 @@ struct ApplicationOperationSourceProbe {
     auto screen = std::make_unique<UWorldGenPaletteScreen>(app.World.get(), &catalog, nullptr, preview);
     screen->OnAttach(app.GetGui());
     screen->Build(app.GetGui());
-    app.WorldGenScreen = std::move(screen);
-    app.WorldGenOpen = true;
-    app.WorldGenScreen->SetVisible(true);
-    return *app.WorldGenScreen;
+    app.Overlays.SetWorldGenScreen(std::move(screen));
+    app.Overlays.SetOpen(OverlayId::WorldGen, true);
+    app.Overlays.WorldGen()->SetVisible(true);
+    return *app.Overlays.WorldGen();
   }
   static void CloseWorldGen(UApplication &app) { app.CloseWorldGenScreen(); }
   static UWorldGenPaletteScreen &BuildOwnedWorldGen(UApplication &app)
   {
     app.BuildWorldGenOverlay();
-    return *app.WorldGenScreen;
+    return *app.Overlays.WorldGen();
   }
   static void RetireWorldGen(UApplication &app)
   {
     app.CloseWorldGenScreen();
-    app.WorldGenScreen.reset();
+    app.Overlays.ResetWorldGenScreen();
   }
   static bool IsInGame(const UApplication &app) { return app.State == AppState::InGame; }
-  static void RetireDeath(UApplication &app) { app.DeathScreen.reset(); }
+  static void RetireDeath(UApplication &app) { app.Overlays.ResetDeathScreen(); }
   static void DetachProgress(UApplication &app)
   {
     app.ProgressScreen = nullptr;

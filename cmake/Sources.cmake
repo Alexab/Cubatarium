@@ -320,6 +320,14 @@ set(SOURCES
     src/Render/Engine/ShaderManager.cpp
     src/Render/Engine/TextRenderer.cpp
     src/App/Application.cpp
+    src/App/ApplicationCursorController.cpp
+    src/App/ApplicationDiagnostics.cpp
+    src/App/ApplicationWorldOps.cpp
+    src/App/EnterGameWarmupCoordinator.cpp
+    src/App/FpViewmodelController.cpp
+    src/App/InventoryDragController.cpp
+    src/App/OverlayManager.cpp
+    src/App/WorldAudioBridge.cpp
     src/App/Navigation/ScreenNavigator.cpp
     src/App/Input/InputRouter.cpp
     src/App/WorldOperationRunner.cpp

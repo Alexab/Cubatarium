@@ -220,3 +220,20 @@ add_test(NAME autosave_controller_unit_test
     COMMAND $<TARGET_FILE:autosave_controller_unit_test>)
 set_tests_properties(autosave_controller_unit_test
     PROPERTIES LABELS "unit;app")
+
+if(TARGET CubatariumObjects_world_core)
+  cubatarium_add_test(NAME application_controllers_test
+      SOURCES
+          src/Test/ApplicationControllersTest.cpp
+      LIBRARIES CubatariumCompileConfig ${CUBATARIUM_STATIC_LIBS}
+      WIN32_LIBRARIES dbghelp)
+  foreach(_source_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
+    if(NOT _source_group STREQUAL "src")
+      target_sources(application_controllers_test PRIVATE $<TARGET_OBJECTS:CubatariumObjects_${_source_group}>)
+    endif()
+  endforeach()
+  add_test(NAME application_controllers_test
+      COMMAND $<TARGET_FILE:application_controllers_test>)
+  set_tests_properties(application_controllers_test
+      PROPERTIES LABELS "unit;app")
+endif()

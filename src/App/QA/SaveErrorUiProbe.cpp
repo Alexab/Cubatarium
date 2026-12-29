@@ -59,13 +59,11 @@ void RunSaveErrorUiProbe(UApplication &application, UCore &core,
   const auto previous_merge = core.BlockMergeRegistryInstance;
   const auto previous_state = application.State;
   const auto previous_session = application.WorldSessionActive;
-  const auto previous_console = application.ConsoleOpen;
-  const auto previous_palette = application.PaletteOpen;
+  const auto previous_overlays = application.Overlays.CaptureProbeSnapshot();
   const auto previous_cursor = application.FreeCursor;
-  const auto previous_suppress = application.SuppressConsoleToggleChar;
   const auto previous_menu = application.MainMenuScreen;
   const auto previous_progress = application.ProgressScreen;
-  const auto previous_subview = application.MenuSubview;
+  const auto previous_subview = application.ActiveMenuSubview;
   const auto previous_quit = application.QuitRequested;
   const auto previous_sink = application.ProgressSink;
   auto previous_gui = std::move(application.GuiContext);
@@ -94,13 +92,11 @@ void RunSaveErrorUiProbe(UApplication &application, UCore &core,
               core.BlockMergeRegistryInstance = previous_merge;
               application.State = previous_state;
               application.WorldSessionActive = previous_session;
-              application.ConsoleOpen = previous_console;
-              application.PaletteOpen = previous_palette;
+              application.Overlays.RestoreProbeSnapshot(previous_overlays);
               application.FreeCursor = previous_cursor;
-              application.SuppressConsoleToggleChar = previous_suppress;
               application.MainMenuScreen = previous_menu;
               application.ProgressScreen = previous_progress;
-              application.MenuSubview = previous_subview;
+              application.ActiveMenuSubview = previous_subview;
               application.QuitRequested = previous_quit;
               application.ProgressSink = previous_sink;
               if (application.Window)
