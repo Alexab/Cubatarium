@@ -140,8 +140,10 @@ def _target_module(inc: str) -> str | None:
     return top if top in KNOWN_MODULES else None
 
 
-def _is_forbidden_dag_include(src_module: str, inc: str) -> str | None:
+def _is_forbidden_dag_include(src_module: str, inc: str, rel_posix: str = "") -> str | None:
     dst = _target_module(inc)
+    if rel_posix.startswith("src/World/IO/") and inc.startswith("World/Persistence/"):
+        return "World/IO must not include World/Persistence (break Persistence <-> IO cycle)"
     if src_module == "Core":
         if dst and dst not in ("Core", "ThirdParty"):
             return "Core must not include upper modules"
@@ -287,7 +289,7 @@ def scan_dag_layer_rules() -> list[dict[str, str | int]]:
                 if not match:
                     continue
                 inc = match.group(1)
-                reason = _is_forbidden_dag_include(mod, inc)
+                reason = _is_forbidden_dag_include(mod, inc, rel)
                 if not reason:
                     continue
                 if (rel, inc) in DAG_ALLOWLIST:
