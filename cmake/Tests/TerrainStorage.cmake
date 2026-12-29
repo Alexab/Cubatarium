@@ -34,9 +34,12 @@ cubatarium_add_test(NAME chunk_streamer_committed_column_test
 
 cubatarium_add_test(NAME negative_height_storage_test
     SOURCES
+        src/Diagnostics/MemoryAccounting/AsyncChunkIoAccounting.cpp
         src/World/IO/AsyncChunkIO.cpp
         src/World/Lighting/ChunkRelightSnapshot.cpp
+        src/World/IO/ChunkCodec.cpp
         src/World/IO/ChunkStorageService.cpp
+        src/World/IO/DiskChunkIndex.cpp
         src/Blocks/BlockRegistry.cpp
         src/World/Physics/MaterialReactionRules.cpp
         src/World/Physics/MaterialReactionRulesRegistry.cpp
@@ -47,9 +50,12 @@ cubatarium_add_test(NAME negative_height_storage_test
 # storage format refusal, block id table, worker exception reporting.
 cubatarium_add_test(NAME save_integrity_test
     SOURCES
+        src/Diagnostics/MemoryAccounting/AsyncChunkIoAccounting.cpp
         src/World/IO/AsyncChunkIO.cpp
         src/World/Lighting/ChunkRelightSnapshot.cpp
+        src/World/IO/ChunkCodec.cpp
         src/World/IO/ChunkStorageService.cpp
+        src/World/IO/DiskChunkIndex.cpp
         src/Blocks/BlockRegistry.cpp
         src/World/Physics/MaterialReactionRules.cpp
         src/World/Physics/MaterialReactionRulesRegistry.cpp

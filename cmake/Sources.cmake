@@ -287,8 +287,11 @@ set(SOURCES
     src/Render/Mesh/FluidSurfaceColumnSlice.cpp
     src/World/Chunks/ChunkStreamer.cpp
     src/World/Chunks/ChunkLoadScheduler.cpp
+    src/Diagnostics/MemoryAccounting/AsyncChunkIoAccounting.cpp
     src/World/IO/AsyncChunkIO.cpp
+    src/World/IO/ChunkCodec.cpp
     src/World/IO/ChunkStorageService.cpp
+    src/World/IO/DiskChunkIndex.cpp
     src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
     src/Render/Mesh/MeshCaptureStore.cpp
     src/Render/Mesh/MeshCaptureWorker.cpp
