@@ -4,13 +4,13 @@
 namespace cutum
 {
 
-class UApplication;
+class IUApplicationState;
 
 /// Menu and screen transitions (extracted from UApplication).
 class UScreenNavigator
 {
 public:
-  explicit UScreenNavigator(UApplication *application);
+  explicit UScreenNavigator(IUApplicationState *application);
 
   void ShowMainMenu();
   void ShowSettings();
@@ -23,7 +23,7 @@ public:
   void CloseWorldGenOverlay();
 
 private:
-  UApplication *Application;
+  IUApplicationState *Application;
 };
 
 } // namespace cutum

@@ -6,6 +6,7 @@
 #include "Game/WorldGameMode.h"
 #include "ResourcePacks/ResourcePackResolver.h"
 #include "World/View/WorldViewSettings.h"
+#include "WorldGen/Core/ProceduralSettings.h"
 #include <functional>
 #include <string>
 #include <vector>
@@ -15,8 +16,16 @@ namespace cutum
 
 struct AppSettingsSnapshot;
 struct AudioSettings;
-struct ProceduralSettings;
 struct InstalledPackInfo;
+
+struct NewWorldRequest
+{
+  ProceduralSettings Settings;
+  ResourcePackSelection Selection;
+  WorldViewSettings View;
+  WorldGameMode GameMode{WorldGameMode::Creative};
+  WorldDifficulty Difficulty{WorldDifficulty::Normal};
+};
 
 class IUGuiMenuHost
 {
@@ -34,25 +43,7 @@ public:
   SaveAppAndTemplateSettings(const AppSettingsSnapshot &app,
                              const ProceduralSettings &procedural) = 0;
 
-  virtual void CreateNewWorldWithSettings(
-      const ProceduralSettings &settings,
-      const std::vector<std::string> &resourcePacksEnabled) = 0;
-  virtual void
-  CreateNewWorldWithSettings(const ProceduralSettings &settings,
-                             const ResourcePackSelection &selection) = 0;
-  virtual void
-  CreateNewWorldWithSettings(const ProceduralSettings &settings,
-                             const ResourcePackSelection &selection,
-                             const WorldViewSettings &view) = 0;
-  virtual void
-  CreateNewWorldWithSettings(const ProceduralSettings &settings,
-                             const ResourcePackSelection &selection,
-                             const WorldViewSettings &view,
-                             WorldGameMode gameMode) = 0;
-  virtual void CreateNewWorldWithSettings(
-      const ProceduralSettings &settings,
-      const ResourcePackSelection &selection, const WorldViewSettings &view,
-      WorldGameMode gameMode, WorldDifficulty difficulty) = 0;
+  virtual void CreateNewWorld(const NewWorldRequest &request) = 0;
   virtual void LoadSelectedWorld(const std::string &worldName) = 0;
   virtual void RefreshWorldList() = 0;
   virtual const std::vector<std::string> &GetWorldNames() const = 0;
