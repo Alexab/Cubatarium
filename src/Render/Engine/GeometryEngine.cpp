@@ -1577,7 +1577,7 @@ void UGeometryEngine::SetBlockAnimUniforms(
   int frame = 0;
   if (FrameCount > 1 && WorldInstance)
   {
-    const BlockAnimationSpec &anim =
+    const BlockAnimationSpec anim =
         WorldRenderReadModel->GetBlockRegistry().Animation(blockId);
     const int frametimeTicks = std::max(1, anim.FrametimeTicks);
     const float frameDuration = static_cast<float>(frametimeTicks) / 20.0f;

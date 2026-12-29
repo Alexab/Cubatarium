@@ -231,6 +231,8 @@ public:
   }
 
 private:
+  friend class UBlockCatalogMerger;
+  friend class URuntimeBlockOverlay;
   friend struct MutableMergeRebuildSource;
   static MutableMergeSourceCertificate InitialMutableSource() noexcept;
   void InvalidateMutableSource() noexcept {MutableSource.known=false;MutableSource.kind=MutableMergeSourceCertificate::Kind::Unfed;}

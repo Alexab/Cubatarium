@@ -17241,7 +17241,7 @@ bool UWorld::IsFoliageFluidBlock(BlockId id) const
   {
     return false;
   }
-  const auto &mov = BlockRegistry->Physics(id).Movement;
+  const BlockMovementPhysics mov = BlockRegistry->Physics(id).Movement;
   return mov.Occupancy < 1.0f && mov.SinkSpeed == 0.0f &&
          mov.RiseSpeed == 0.0f && mov.DragHorizontal == 0.0f;
 }

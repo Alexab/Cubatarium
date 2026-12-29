@@ -100,12 +100,8 @@ ALLOWLIST_CPP: set[tuple[str, str]] = {
     ("src/World/Streaming/ChunkEmergeCoordinator.cpp", "Render/Mesh/MeshCaptureWorker.h"),
 }
 
-# Burn-down allowlist for upper-layer DAG rules (to be burned down in P4.1).
-DAG_ALLOWLIST: set[tuple[str, str]] = {
-    # Blocks legacy edges (P4.1 burn-down)
-    ("src/Blocks/BlockDigRules.h", "Game/WorldGameMode.h"),
-    ("src/Blocks/BlockRegistry.cpp", "Render/Textures/TextureCube.h"),
-}
+# Burn-down allowlist for upper-layer DAG rules; reduced to 0 in P4.1.
+DAG_ALLOWLIST: set[tuple[str, str]] = set()
 
 KNOWN_MODULES = {
     "Activity",

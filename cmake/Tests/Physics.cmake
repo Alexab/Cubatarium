@@ -156,7 +156,8 @@ cubatarium_add_test(NAME falling_blocks_stability_test
 set(PHYSICS_REGISTRY_TEST_SOURCES
     src/Blocks/BlockRegistry.cpp
     src/Render/Textures/TextureBase.cpp
-    src/Render/Textures/TextureCube.cpp)
+    src/Render/Textures/TextureCube.cpp
+    src/Render/Textures/BlockTextureLookup.cpp)
 
 cubatarium_add_test(NAME fluid_state_pack_test
     SOURCES

@@ -218,6 +218,16 @@ cubatarium_add_test(NAME block_catalog_queries_test
         src/Test/BlockCatalogQueriesTest.cpp
     LIBRARIES glm::glm)
 
+cubatarium_add_test(NAME block_registry_concurrency_parity_test
+    SOURCES
+        src/Blocks/BlockRegistry.cpp
+        src/World/Physics/MaterialReactionRulesRegistry.cpp
+        src/Test/BlockRegistryConcurrencyParityTest.cpp
+    LIBRARIES cubatarium_content glm::glm nlohmann_json::nlohmann_json Threads::Threads)
+add_test(NAME block_registry_concurrency_parity_test
+    COMMAND $<TARGET_FILE:block_registry_concurrency_parity_test>)
+set_tests_properties(block_registry_concurrency_parity_test PROPERTIES LABELS "unit")
+
 cubatarium_add_test(NAME mesh_inputs_catalog_test
     SOURCES
         src/Test/MeshInputsCatalogTest.cpp

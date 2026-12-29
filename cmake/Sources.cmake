@@ -123,6 +123,7 @@ set(SOURCES
     src/World/Objects/ObjectLibrary.cpp
     src/Render/Textures/TextureBase.cpp
     src/Render/Textures/TextureCube.cpp
+    src/Render/Textures/BlockTextureLookup.cpp
     src/Creatures/Player/User.cpp
     src/Render/Engine/ViewEngine.cpp
     src/World/Core/World.cpp
@@ -260,6 +261,8 @@ set(SOURCES
     src/ResourcePacks/ResourcePack.cpp
     src/ResourcePacks/ResourcePackResolver.cpp
     src/ResourcePacks/BlockMergeRegistry.cpp
+    src/ResourcePacks/BlockCatalogMerger.cpp
+    src/ResourcePacks/RuntimeBlockOverlay.cpp
     src/ResourcePacks/PlaceholderTextureCache.cpp
     src/ResourcePacks/CreaturePackMerge.cpp
     src/Render/Engine/AnimationClock.cpp

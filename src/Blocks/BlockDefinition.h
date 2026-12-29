@@ -120,8 +120,19 @@ struct ParsedBlockJson
   bool Valid{false};
 };
 
+struct BlockJsonParseOptions
+{
+  bool UseStablePackId{false};
+  bool AllowUnboundedId{false};
+  bool RequireTextures{true};
+  bool AllowReservedName{false};
+  bool ApplyCrossPassabilityFallback{true};
+};
+
 bool IsReservedBlockName(const std::string &name);
 
+ParsedBlockJson ParseBlockFromJson(const nlohmann::json &j,
+                                   const BlockJsonParseOptions &options);
 ParsedBlockJson ParseBlockFromJson(const nlohmann::json &j,
                                    bool useStablePackId = false);
 
