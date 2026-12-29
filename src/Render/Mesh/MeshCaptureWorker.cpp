@@ -4,9 +4,12 @@
 namespace cutum
 {
 
-UMeshCaptureWorker::UMeshCaptureWorker(std::size_t thread_count)
+UMeshCaptureWorker::UMeshCaptureWorker(
+    std::size_t thread_count, std::shared_ptr<USharedCpuJobPool> shared_pool)
 {
-  Pool = std::make_unique<UJobThreadPool>(thread_count > 0 ? thread_count : 1);
+  const std::size_t cap = thread_count > 0 ? thread_count : 1;
+  Pool = std::make_unique<UJobThreadPool>(
+      std::move(shared_pool), JobPriority::MeshCapture, cap, "MeshCapture");
 }
 
 UMeshCaptureWorker::~UMeshCaptureWorker() { Shutdown(); }

@@ -1,5 +1,6 @@
 #ifndef WORLD_ITEM_SYSTEM_H
 #define WORLD_ITEM_SYSTEM_H
+
 #include "Game/Inventory/InventoryDomain.h"
 #include "Game/Inventory/InventoryTypes.h"
 #include "Game/Physics/ThrowMath.h"
@@ -11,12 +12,14 @@
 #include <string>
 #include <unordered_set>
 #include <vector>
+
 namespace cutum
 {
+
 class UWorld;
 class UCreature;
-class CreatureDrawQueue;
 struct PlayerAimRay;
+
 struct WorldItem
 {
   int id{0};
@@ -34,41 +37,57 @@ struct WorldItem
   InventoryDomain ActionDomain{InventoryDomain::Survival},
       CarrierDomain{InventoryDomain::Survival};
 };
+
 struct WorldItemDrawLight
 {
   glm::ivec3 Cell{};
   bool RoundedCellSolid{false};
   SceneLightSample Sample;
 };
+
+/// World-owned physical item and carried-entity store. Simulation steps live in
+/// UWorldItemPhysics, actor interactions live in UWorldItemActions, and visual
+/// submission/culling lives in UWorldItemDrawPass.
 class UWorldItemSystem
 {
+  friend class UWorldItemPhysics;
+  friend class UWorldItemActions;
+
 public:
   /// Arrow gravity (unchanged); thrown items use ThrowTuning::ItemGravity.
   static constexpr float Gravity = -20.0f;
+
   /// Signed gravity for a flying body: arrows keep -20, items -ItemGravity.
   static float FlightGravity(const WorldItem &item)
   {
     const ThrowTuning &t = GetThrowTuning();
     return -(item.arrow ? t.ArrowGravity : t.ItemGravity);
   }
-  static UWorldItemSystem &Instance();
+
   int Spawn(const glm::vec3 &position, const std::string &itemId, int count,
             bool isBlock, InventoryDomain domain = InventoryDomain::Survival);
   int SpawnStack(glm::vec3 position, InventoryEntryRef stack,
                  InventoryDomain domain = InventoryDomain::Survival,
                  uint64_t thrower = 0);
   void HandleDeath(UWorld &world, UCreature &creature);
+
   std::optional<InventoryDomain> DamageDomain;
+
   struct DamageScope
   {
-    std::optional<InventoryDomain> previous;
-    DamageScope(std::optional<InventoryDomain> domain)
-        : previous(Instance().DamageDomain)
+    UWorldItemSystem &System;
+    std::optional<InventoryDomain> Previous;
+
+    DamageScope(UWorldItemSystem &system,
+                std::optional<InventoryDomain> domain)
+        : System(system), Previous(system.DamageDomain)
     {
-      Instance().DamageDomain = domain;
+      System.DamageDomain = domain;
     }
-    ~DamageScope() { Instance().DamageDomain = previous; }
+
+    ~DamageScope() { System.DamageDomain = Previous; }
   };
+
   void ReconcileOwnership(UWorld &world);
   void ReleaseCarrier(UWorld &world, uint64_t carrier);
   bool ReserveDrops(size_t count);
@@ -76,22 +95,22 @@ public:
                      const InventoryEntryRef &entry, std::string &reason);
   bool CanActivate() const { return Items.size() < 512; }
   void Tick(UWorld &world, float dt);
-  static WorldItemDrawLight RequestDrawLight(UWorld &world, glm::vec3 position,
-                                             uint64_t instance = 0);
-  void Draw(UWorld &world, CreatureDrawQueue &queue, const glm::mat4 &viewProj,
-            bool frustum_culling, glm::vec3 camera, float max_distance,
-            bool local_light);
   void Clear();
   const std::string &GetFeedback() const { return Feedback; }
+
   size_t Count() const
   {
     return Items.size() + Pending.size() + Dormant.size();
   }
   const std::vector<WorldItem> &GetActiveItems() const { return Items; }
+  const std::vector<WorldItem> &GetDormantItems() const { return Dormant; }
+  const std::vector<WorldItem> &GetPendingItems() const { return Pending; }
+
   /// Potential loose-item draw consumers, including sleeping saved bodies.
   /// Read-only: callers must not mutate item storage from this callback.
   void ForEachRenderItemMotion(
       const std::function<void(glm::vec3, glm::vec3, float)> &visit) const;
+
   std::vector<WorldItem> GetItems() const
   {
     auto rows = Items;
@@ -99,8 +118,11 @@ public:
     rows.insert(rows.end(), Pending.begin(), Pending.end());
     return rows;
   }
-  PhysicalProfile Profile(UWorld &world, const InventoryEntryRef &stack) const;
-  PhysicalProfile Profile(UWorld &world, const UCreature &creature) const;
+
+  PhysicalProfile Profile(const UWorld &world,
+                          const InventoryEntryRef &stack) const;
+  PhysicalProfile Profile(const UWorld &world, const UCreature &creature) const;
+
   bool Grab(UWorld &world, UCreature &actor, glm::vec3 eye, glm::vec3 direction,
             std::string &reason);
   /// Grab along the shared aim ray; GrabReach is measured from `ray.Eye`.
@@ -116,27 +138,20 @@ public:
   bool HasCargo(uint64_t carrier) const;
   bool FireArrow(UWorld &world, UCreature &actor, glm::vec3 eye,
                  glm::vec3 direction, float charge);
+
   void Serialize(nlohmann::json &root) const;
   void Deserialize(const nlohmann::json &root);
 
+  static nlohmann::json SerializeBody(const WorldItem &item);
+  static std::string PickupDisplayName(const UWorld &world,
+                                       const InventoryEntryRef &stack);
+
 private:
-  struct Hit
-  {
-    float time{1.f};
-    glm::vec3 normal{};
-    uint64_t creature{0};
-    bool found{false}, ready{true};
-  };
-  Hit Sweep(UWorld &world, glm::vec3 position, glm::vec3 delta, glm::vec3 half,
-            uint64_t skip, uint64_t exclude, float dt,
-            uint64_t contact = 0) const;
-  void MoveHeldCargo(UWorld &world, WorldItem &item, glm::vec3 desired,
-                     float dt);
-  void Settle(UWorld &world, WorldItem &item);
   int Add(WorldItem item);
-  void CoalesceDormant(UWorld &world);
-  void Step(UWorld &world, float dt);
-  std::vector<WorldItem> Items, Pending, Dormant;
+
+  std::vector<WorldItem> Items;
+  std::vector<WorldItem> Pending;
+  std::vector<WorldItem> Dormant;
   nlohmann::json PhysicalRecovery = nlohmann::json::array();
   std::unordered_set<uint64_t> Deaths;
   int NextId{1};
@@ -145,7 +160,10 @@ private:
   float SleepProbeClock{0.f};
   float Accumulator{0.f};
   float MaxTargetSpeed{0.f};
-  bool Ticking{false}, DormantDirty{true};
+  bool Ticking{false};
+  bool DormantDirty{true};
 };
+
 } // namespace cutum
+
 #endif

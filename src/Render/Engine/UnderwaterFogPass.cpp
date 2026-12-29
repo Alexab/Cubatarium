@@ -218,7 +218,7 @@ void UUnderwaterFogPass::Update(IUWorldRenderReadModel &world,
   const BlockId lava_id = registry.GetIdByTypeName("lava");
   if (water_id != BLOCK_AIR)
   {
-    if (const FluidViewProfile *fv = registry.GetFluidView(water_id))
+    if (const auto fv = registry.GetFluidView(water_id))
     {
       UnderwaterFogColors[1] = fv->FogColor;
       UnderwaterFogStart = fv->FogStart;
@@ -229,14 +229,14 @@ void UUnderwaterFogPass::Update(IUWorldRenderReadModel &world,
   }
   if (lava_id != BLOCK_AIR)
   {
-    if (const FluidViewProfile *fv = registry.GetFluidView(lava_id))
+    if (const auto fv = registry.GetFluidView(lava_id))
     {
       UnderwaterFogColors[2] = fv->FogColor;
     }
   }
   if (camera_submerged && eye_fluid != BLOCK_AIR)
   {
-    if (const FluidViewProfile *fv = registry.GetFluidView(eye_fluid))
+    if (const auto fv = registry.GetFluidView(eye_fluid))
     {
       UnderwaterFogColor = fv->FogColor;
       UnderwaterFogStart = fv->FogStart;
@@ -285,7 +285,7 @@ void UUnderwaterFogPass::Update(IUWorldRenderReadModel &world,
   {
     const bool use_global_fluid_fog =
         cutum::ShouldUseGlobalUnderwaterFog(camera_submerged, map_ready) && !physicalMedium;
-    if (const FluidViewProfile *fv = registry.GetFluidView(eye_fluid))
+    if (const auto fv = registry.GetFluidView(eye_fluid))
     {
       if (registry.GetRenderStyle(eye_fluid) == BlockRenderStyle::Fluid)
       {
@@ -336,7 +336,7 @@ void UUnderwaterFogPass::Update(IUWorldRenderReadModel &world,
     }
     else if (use_global_fluid_fog)
     {
-      if (const FluidViewProfile *fv = registry.GetFluidView(eye_fluid))
+      if (const auto fv = registry.GetFluidView(eye_fluid))
       {
         if (registry.GetRenderStyle(eye_fluid) == BlockRenderStyle::Fluid)
         {
@@ -376,7 +376,7 @@ void UUnderwaterFogPass::Update(IUWorldRenderReadModel &world,
 
   if (fluid.inFluid)
   {
-    if (const FluidViewProfile *fv = registry.GetFluidView(fluid.dominantFluid))
+    if (const auto fv = registry.GetFluidView(fluid.dominantFluid))
     {
       if (fv->OverlayAlpha > 0.01f &&
           registry.GetRenderStyle(fluid.dominantFluid) ==

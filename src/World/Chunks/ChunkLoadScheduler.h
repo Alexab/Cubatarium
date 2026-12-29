@@ -123,8 +123,10 @@ public:
   using ColumnMeshDirtyFn =
       std::function<void(glm::ivec3 groundCoord, int minY, int maxY)>;
 
-  UChunkLoadScheduler(IUChunkPopulator &populator,
-                      UChunkGenerationRegistry &tokens, bool trackBufferRequests = false);
+  UChunkLoadScheduler(
+      IUChunkPopulator &populator, UChunkGenerationRegistry &tokens,
+      bool trackBufferRequests = false,
+      std::shared_ptr<USharedCpuJobPool> sharedPool = nullptr);
 
   void SetMarkDirtyFn(MarkChunkDirtyFn fn);
   void SetColumnMeshDirtyFn(ColumnMeshDirtyFn fn);

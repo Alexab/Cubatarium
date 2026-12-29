@@ -214,6 +214,10 @@ public:
   void Blocks(const std::shared_ptr<const BlockDefinitionCatalog> &blocks) {
     if(!Shared(CatalogObjectKind::Blocks,blocks)) return;
     Map(blocks->ById);Map(blocks->NameToId);
+    Vector(blocks->DenseById);
+    Vector(blocks->FastFlags.Flags);
+    Vector(blocks->FastFlags.Emission);
+    Vector(blocks->FastFlags.RenderStyle);
     for(const auto &entry:blocks->ById) Definition(entry.second);
     for(const auto &entry:blocks->NameToId) Text(entry.first);
   }

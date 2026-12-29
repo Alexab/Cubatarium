@@ -21,7 +21,7 @@ inline bool ResolveCarryContacts(UWorld &world, const UCreature &actor,
   if (actor.CarryHandCount <= 0)
     return false;
   const auto axis = CarrierRight(actor);
-  for (const auto &body : UWorldItemSystem::Instance().GetActiveItems())
+  for (const auto &body : world.GetItemSystem().GetActiveItems())
     if (body.carrierId == actor.GetId())
     {
       const float width = glm::dot(glm::abs(axis), body.physical.size) * .5f *
@@ -52,7 +52,7 @@ inline bool ResolveCarryContacts(UWorld &world, const UCreature &actor,
         WornEquipmentDrawer::CarriedContacts(
             body.stack.Id, axis,
             definition ? definition->Visual.GroundScale : 1.f,
-            actor.CarryHandCount, right, left);
+            actor.CarryHandCount, right, left, items);
       }
       right += body.position;
       left += body.position;

@@ -107,39 +107,6 @@ set(WORLDGEN_FLUID_CHUNK_TEST_SOURCES
     src/Core/Memory/StbiImageCodec.cpp
     src/World/Objects/ObjectLibrary.cpp
     src/World/Physics/FluidSpreadSystem.cpp
-    src/WorldGen/Core/ProceduralSettings.cpp
-    src/WorldGen/Core/WorldSeedParser.cpp
-    src/WorldGen/Core/WorldGeneratorRegistry.cpp
-    src/WorldGen/Core/WorldGenSets.cpp
-    src/WorldGen/Core/WorldGenContext.cpp
-    src/WorldGen/Core/BlockWorldColumnWriter.cpp
-    src/WorldGen/Core/IUWorldGenPipeline.cpp
-    src/WorldGen/Stages/WorldGenStages.cpp
-    src/WorldGen/Stages/MudflowErosion.cpp
-    src/WorldGen/Stages/DensityTerrainFill.cpp
-    src/WorldGen/Sampling/OverworldHeightSampler.cpp
-    src/WorldGen/Sampling/ClimateSampler.cpp
-    src/WorldGen/Sampling/TerrainClimateMapper.cpp
-    src/WorldGen/Sampling/DensityRouter.cpp
-    src/WorldGen/Sampling/DensityFieldSampler.cpp
-    src/WorldGen/Sampling/AquiferSampler.cpp
-    src/WorldGen/Pipelines/ComposableWorldGenerator.cpp
-    src/WorldGen/Pipelines/WorldGenStageRunner.cpp
-    src/WorldGen/Pipelines/ColumnGenerationService.cpp
-    src/WorldGen/Sampling/BiomeSampler.cpp
-    src/WorldGen/Sampling/ColumnSample.cpp
-    src/WorldGen/Sampling/CoarseHeightCache.cpp
-    src/WorldGen/Features/CaveCarver.cpp
-    src/WorldGen/Features/CaveDepthBand.cpp
-    src/WorldGen/Features/RavineCarver.cpp
-    src/WorldGen/Features/ValleyCarver.cpp
-    src/WorldGen/Features/LakeCarver.cpp
-    src/WorldGen/Features/OreVeinPlacer.cpp
-    src/WorldGen/Features/ObjectPlacementConstraints.cpp
-    src/WorldGen/Features/ObjectFeaturePlacer.cpp
-    src/WorldGen/Features/BuiltinWorldGenFeatures.cpp
-    src/WorldGen/Core/PipelineChunkPopulator.cpp
-    src/WorldGen/Core/ProceduralWorldGenFactory.cpp
     src/Core/Platform/Log.cpp)
 
 cubatarium_add_test(NAME fluid_worldgen_chunk_test
@@ -147,7 +114,7 @@ cubatarium_add_test(NAME fluid_worldgen_chunk_test
         ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES}
         src/Test/FluidWorldGenChunkTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog)
+    LIBRARIES cubatarium_worldgen cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog)
 if(WIN32)
   target_link_libraries(fluid_worldgen_chunk_test dbghelp)
 endif()

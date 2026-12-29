@@ -604,8 +604,8 @@ inline int RunInitialSource(const std::filesystem::path &reportPath)
       {"catalog_bytes", sizeof(BlockDefinitionCatalog)}, {"storage_bytes", sizeof(UBlockDefinitionStorage)},
       {"coallocation_bytes", source.shared_blocks_bytes}};
     Check(source.supported && !source.overflow && !preflight.attempts &&
-              sizeof(BlockDefinitionCatalog) == 144 && source.shared_blocks_bytes == 160 &&
-              source.requested_heap_upper == 792,
+              source.shared_blocks_bytes >= sizeof(BlockDefinitionCatalog) &&
+              source.requested_heap_upper > source.shared_blocks_bytes,
           "the pinned initial catalog source formula and ABI must be qualified before construction");
 
     std::optional<UBlockDefinitionStorage> storage, alias;

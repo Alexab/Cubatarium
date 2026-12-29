@@ -30,6 +30,7 @@ void UCreatureActivityDirector::Clear()
   {
     OnCreatureRemoved(Id);
   }
+  PathBudget.Reset();
 }
 
 void UCreatureActivityDirector::OnCreatureAdded(CreatureId Id,
@@ -81,7 +82,7 @@ void UCreatureActivityDirector::TickAgents(IUWorldPerception &perception,
   const float cognitive_dt =
       std::min(AccumulatedTickDt, kMaxCognitiveDt);
   AccumulatedTickDt -= cognitive_dt;
-  UNavigationPathBudget::BeginActivityTick();
+  PathBudget.BeginActivityTick();
 
   // Budget creatures, not behavior types (see UCreatureTickBudget).
   std::vector<CreatureId> ids;

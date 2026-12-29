@@ -8,7 +8,7 @@
 #include "Creatures/Visual/CreaturePartMeshData.h"
 #include "Creatures/Visual/CreatureRenderStats.h"
 #include "Creatures/Visual/Gltf/CreatureGltfTypes.h"
-#include "Items/ItemSurfaceRenderer.h"
+#include "Render/Items/ItemSurfaceRenderer.h"
 #include "Render/Engine/CaveFog.h"
 #include "Render/Engine/CreatureLightCache.h"
 #include "Render/Engine/ShaderManager.h"
@@ -58,6 +58,10 @@ public:
 
   /// Precomputed distance-fog factor (0..1) for the next draw calls.
   void SetActiveFog(float fogFactor) { ActiveFog = fogFactor; }
+
+  /// When true, skip TP wield on possessed creatures (FP viewmodel owns it).
+  void SetHidePossessedWield(bool hide) { HidePossessedWield = hide; }
+  bool GetHidePossessedWield() const { return HidePossessedWield; }
 
   const CreatureRenderStats &GetStats() const { return Stats; }
   CreatureDrawQueue &GetDrawQueue() { return Queue; }
@@ -122,6 +126,7 @@ private:
   GLuint creatureBillboardVAO{0};
   GLuint creatureBillboardVBO{0};
   GLuint creatureBillboardEBO{0};
+  bool HidePossessedWield{false};
   std::shared_ptr<UShaderProgram> creatureShader;
   std::shared_ptr<UShaderProgram> creatureSkinnedShader;
   CreatureRenderStats Stats;

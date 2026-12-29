@@ -9,7 +9,7 @@
 #include "Creatures/Visual/CreatureRootTransform.h"
 #include "Creatures/Visual/WornEquipmentDrawer.h"
 #include "Creatures/Visual/Gltf/CreatureGltfLoader.h"
-#include "Items/ItemGltfTextureCache.h"
+#include "Render/Items/ItemGltfTextureCache.h"
 #include "Core/Platform/IUPlatformPaths.h"
 #include "Pose/BoneSkeleton/BoneSkeletonPoseEngine.h"
 #include "Gpu/GlIncludes.h"

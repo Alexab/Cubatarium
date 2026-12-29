@@ -126,7 +126,9 @@ public:
   // Pinned Windows Release allocator requests for the named stock CPU
   // geometry containers during one running job before result admission.
   static NameStorageEnvelope StockCpuGeometryWorkingStorageUpper() noexcept;
-  explicit UAsyncMeshBuilder(std::size_t thread_count = 0);
+  explicit UAsyncMeshBuilder(
+      std::size_t thread_count = 0,
+      std::shared_ptr<USharedCpuJobPool> shared_pool = nullptr);
 
   void
   SetRenderDemandStore(std::shared_ptr<const UChunkRenderDemandStore> store)

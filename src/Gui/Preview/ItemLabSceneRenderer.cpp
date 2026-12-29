@@ -10,11 +10,11 @@
 #include "Gui/Preview/ItemLabOverlayRenderer.h"
 #include "Gui/Preview/ItemPreviewRenderer.h"
 #include "Gui/Preview/PreviewRenderResources.h"
-#include "Items/FpViewmodelRenderer.h"
+#include "Render/Items/FpViewmodelRenderer.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemDrawRequest.h"
 #include "Items/ItemInspectionSource.h"
-#include "Items/ItemSurfaceRenderer.h"
+#include "Render/Items/ItemSurfaceRenderer.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/GlStateScope.h"
@@ -106,6 +106,7 @@ UItemLabSceneRenderer::UItemLabSceneRenderer(
 {
   Creature = std::make_unique<UCreaturePreviewRenderer>(
       species, skins, creatureTextures, shaders);
+  Creature->SetItemDefinitions(Items.get());
   Fp = std::make_unique<UFpViewmodelRenderer>(Items, blocks, textures,
                                               creatureTextures, shaders);
   Surface = std::make_unique<ItemSurfaceRenderer>();
@@ -216,12 +217,6 @@ unsigned UItemLabSceneRenderer::Render(
     }
   } restoreScissor{scissor};
   UItemInspectionScope inspection({id, path, asset});
-  struct RestoreDefinitions
-  {
-    const UItemDefinitionStorage *Previous;
-    ~RestoreDefinitions() { WornEquipmentDrawer::SetItemDefinitions(Previous); }
-  } restore{WornEquipmentDrawer::ItemDefinitions()};
-  WornEquipmentDrawer::SetItemDefinitions(Items.get());
   HumanAppearance human;
   human.bodyVariant = p.Female ? "female" : "male";
   if (p.Scene == 2 || p.Scene == 4)
@@ -351,7 +346,7 @@ unsigned UItemLabSceneRenderer::Render(
         queue, id, vp,
         glm::translate(glm::mat4(1),
                        glm::vec3(0, def->Physical.size.y * .5f, 0)),
-        def->Physical.size, 0, true, p.Inputs);
+        def->Physical.size, 0, true, p.Inputs, 0, Items.get());
     UStudioSink sink(*Surface);
     sink.Profile.CameraPosition = eye;
     sink.Profile.InspectionMode = p.Mode;

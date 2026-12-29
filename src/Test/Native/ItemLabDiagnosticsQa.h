@@ -1,7 +1,7 @@
 #pragma once
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Screens/ItemLabScreen.h"
-#include "Items/ItemGltfTextureCache.h"
+#include "Render/Items/ItemGltfTextureCache.h"
 #include "Items/ItemLabDiagnostics.h"
 #include "Test/Native/PlayerWindowCapture.h"
 #include <fstream>

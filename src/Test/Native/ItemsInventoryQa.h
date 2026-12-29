@@ -30,7 +30,7 @@ inline void RunItemsInventoryQa(UWorld &world, const std::string &path)
   auto camera = world.GetCurrentUserCamera();
   if (!actor || !camera)
     return;
-  auto &physics = UWorldItemSystem::Instance();
+  auto &physics = world.GetItemSystem();
   auto &survival = USurvivalSystems::Instance();
   nlohmann::json report;
   report["checks"] = nlohmann::json::array();
@@ -827,7 +827,7 @@ inline void TickItemsCarryVisualQa(UWorld &world, float elapsed)
   auto camera = world.GetCurrentUserCamera();
   if (!actor || !camera)
     return;
-  auto &physics = UWorldItemSystem::Instance();
+  auto &physics = world.GetItemSystem();
   int phase = std::min(5, int(elapsed / 6.f));
   float time = elapsed - phase * 6.f;
   if (last != phase)

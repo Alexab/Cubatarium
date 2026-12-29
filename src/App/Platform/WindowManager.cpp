@@ -25,7 +25,7 @@
 #include "Game/WorldGameMode.h"
 #include "Gpu/RenderBackendCaps.h"
 #include "Gui/Core/GuiMetrics.h"
-#include "Items/ItemGltfTextureCache.h"
+#include "Render/Items/ItemGltfTextureCache.h"
 #include "Render/Camera/Camera.h"
 #include "Render/Diagnostics/WestTransparentContextGuard.h"
 #include "Render/Engine/DynamicMeshStorage.h"

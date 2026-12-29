@@ -7,7 +7,7 @@
 #include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 #include "Gpu/GlIncludes.h"
 #include "Gui/Preview/PreviewRendererStorage.h"
-#include "Items/ItemSurfaceRenderer.h"
+#include "Render/Items/ItemSurfaceRenderer.h"
 #include "Render/Engine/RenderImageStorage.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Pipeline/GlStateMask.h"

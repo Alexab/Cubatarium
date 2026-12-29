@@ -2,9 +2,10 @@
 #include "Creatures/Core/CreatureBounds.h"
 #include "Creatures/Core/CreatureFacing.h"
 #include "Creatures/Core/CreatureFeetSnap.h"
+#include "Creatures/Core/CreatureIntentExecutor.h"
+#include "Creatures/Core/IUCreatureWorldQuery.h"
 #include "Creatures/Definition/CreatureDefinition.h"
 #include "Creatures/Environment/CreatureEnvironment.h"
-#include "Creatures/Influence/StatusEffectSystem.h"
 #include "Creatures/Locomotion/CreatureMotor.h"
 #include "Creatures/Player/PlayerCapsule.h"
 #include "Creatures/Visual/CreaturePartMeshData.h"
@@ -12,7 +13,6 @@
 #include "World/Core/BlockWorld.h"
 #include "World/Core/FluidColumnSurfaceQuery.h"
 #include "World/Core/World.h"
-#include "World/Diagnostics/CreatureMovementDiagnostics.h"
 #include "World/Math/GridMath.h"
 #include <algorithm>
 #include <cmath>
@@ -313,419 +313,136 @@ void UCreature::RebuildLocomotionFactsFromController(
   FinalizeLocomotionFacts(LocomotionFacts, caps, input, WalkCycleHz, dt);
 }
 
+namespace
+{
+
+class UWorldCreatureQueryAdapter final : public IUCreatureWorldQuery
+{
+public:
+  explicit UWorldCreatureQueryAdapter(UWorld &world)
+      : World(world), MutableWorld(&world)
+  {
+  }
+  explicit UWorldCreatureQueryAdapter(const UWorld &world)
+      : World(world), MutableWorld(nullptr)
+  {
+  }
+
+  const CreatureDefinition *
+  GetCreatureDefinition(const std::string &typeId) const override
+  {
+    return World.GetCreatureDefinition(typeId);
+  }
+
+  bool IsCreatureHabitatSurvivalEnabled() const override
+  {
+    return World.IsCreatureHabitatSurvivalEnabled();
+  }
+
+  bool IsStepUpEnabled() const override { return World.IsStepUpEnabled(); }
+
+  bool IsCameraInsideFluid(const glm::vec3 &pos) const override
+  {
+    return World.IsCameraInsideFluid(pos);
+  }
+
+  bool HasBodySupport(const CollisionVolume &vol) const override
+  {
+    return World.HasBodySupport(vol);
+  }
+
+  bool DepenetrateBlockBodyXZ(glm::vec3 &bodyOrigin,
+                              const glm::vec3 &size) const override
+  {
+    return World.DepenetrateBlockBodyXZ(bodyOrigin, size);
+  }
+
+  bool CheckBlockCollisionVolume(const CollisionVolume &vol) const override
+  {
+    return World.CheckBlockCollisionVolume(vol);
+  }
+
+  bool CheckCreatureCollisionVolume(const CollisionVolume &vol,
+                                    CreatureId ignoreId) const override
+  {
+    return World.CheckCreatureCollisionVolume(vol, ignoreId);
+  }
+
+  SampledFluidState
+  SampleFluidPhysicsVolume(const CollisionVolume &vol) const override
+  {
+    return World.SampleFluidPhysicsVolume(vol);
+  }
+
+  EnvironmentSample
+  ProbeEnvironmentMemoized(const glm::vec3 &bodyOrigin,
+                           const glm::vec3 &size) const override
+  {
+    return ProbeEnvironmentAtMemoized(World, bodyOrigin, size);
+  }
+
+  bool HabitatAllowsMovementAt(CreatureHabitat habitat,
+                               const glm::vec3 &bodyOrigin,
+                               const glm::vec3 &size,
+                               float maxClimbDropBlocks) const override
+  {
+    return cutum::HabitatAllowsMovementAt(World, habitat, bodyOrigin, size,
+                                          maxClimbDropBlocks);
+  }
+
+  glm::vec3 ResolveTerrestrialMobMovement(const glm::vec3 &bodyOrigin,
+                                          const glm::vec3 &xzMove,
+                                          const glm::vec3 &size, CreatureId id,
+                                          float maxClimb,
+                                          float maxDrop) const override
+  {
+    return cutum::ResolveTerrestrialMobMovement(World, bodyOrigin, xzMove, size,
+                                                id, maxClimb, maxDrop);
+  }
+
+  void ApplyMotorStep(glm::vec3 &eye, UCreatureLocomotionController &locomotion,
+                      const CreatureInput &verticalInput, const glm::vec3 &wish,
+                      float speed, float dt, CreatureId id,
+                      bool stepUp) override
+  {
+    if (!MutableWorld)
+    {
+      return;
+    }
+    ApplyCreatureMotorStep(*MutableWorld, eye, locomotion, verticalInput, wish,
+                           speed, dt, id, stepUp);
+  }
+
+  void SyncFeetFromLocomotion(UCreature &creature,
+                              glm::vec3 &eyeAfterLocomotion) const override
+  {
+    creature.SyncFeetFromLocomotion(World, eyeAfterLocomotion);
+  }
+
+  void RebuildLocomotionFacts(
+      UCreature &creature, const CreatureLocomotionRawInput &rawInput,
+      const CreatureLocomotionCapabilities &caps) const override
+  {
+    creature.RebuildLocomotionFacts(rawInput, caps, &World);
+  }
+
+private:
+  const UWorld &World;
+  UWorld *MutableWorld;
+};
+
+} // namespace
+
 void UCreature::ExecuteIntent(UWorld &world, float dt)
 {
-  const glm::vec3 bodyOriginBefore = BodyOrigin;
-  const glm::vec3 diagIntentDir = Intent.moveDirWorld;
-  const float diagIntentSpeed = Intent.moveSpeed;
-
-  if (Possessed)
-  {
-    if (Intent.clearOnApply)
-    {
-      ClearIntent();
-    }
-    return;
-  }
-
-  const CreatureDefinition *def = world.GetCreatureDefinition(TypeId);
-  const CreatureHabitat habitat =
-      def ? def->habitat : CreatureHabitat::Terrestrial;
-  const bool perching = habitat == CreatureHabitat::Aerial && Intent.land;
-  const bool airMobility =
-      !perching && (habitat == CreatureHabitat::Aerial ||
-                    Locomotion.GetMode() == CreatureMovementMode::Flying);
-
-  // Cheap idle path: skip motor/habitat when grounded with zero wish.
-  if (TryIdleIntentFastPath(world, dt, bodyOriginBefore, habitat, airMobility))
-  {
-    return;
-  }
-
-  UpdateMovementModeForHabitat(habitat, airMobility);
-  Locomotion.SetHoldFlight(habitat == CreatureHabitat::Aerial && !perching &&
-                           world.IsCreatureHabitatSurvivalEnabled());
-
-  glm::vec3 wish = Intent.moveDirWorld;
-  float speed = Intent.moveSpeed;
-  ShapeMovementWishAndSpeed(world, habitat, airMobility, wish, speed);
-  CreatureInput verticalInput;
-  // Amphibious creatures (penguin, seal) swim up while their head is under
-  // water or while they push into the bank, the way the player holds jump:
-  // walking mode only sinks in water, so they used to walk the lake floor
-  // and, unable to climb the bank from there, never come back out. The
-  // controller jumps (or boosts a swimmer out) only on a press, so on the
-  // bottom and at the bank the key is re-pressed every other frame.
-  // A land animal in water does the same: it used to walk the bottom.
-  bool amphibiousSwimUp = false;
-  if (habitat == CreatureHabitat::Amphibious ||
-      (habitat == CreatureHabitat::Terrestrial && LocomotionFacts.inFluid &&
-       world.IsCreatureHabitatSurvivalEnabled()))
-  {
-    const bool headUnder = world.IsCameraInsideFluid(GetLocomotionEye());
-    const bool bankBlocked = LocomotionFacts.inFluid && speed > 0.1f &&
-                             LocomotionFacts.horizontalSpeed < 0.3f * speed;
-    if (headUnder || bankBlocked)
-    {
-      const bool needPress = Locomotion.IsOnGround() || bankBlocked;
-      amphibiousSwimUp = needPress ? !SwimUpHeldLastFrame : true;
-    }
-  }
-  SwimUpHeldLastFrame = amphibiousSwimUp;
-  verticalInput.jumpHeld = Intent.wantJump || amphibiousSwimUp;
-
-  if (Intent.hopHeight > 0.0f && Locomotion.IsOnGround())
-  {
-    Locomotion.Hop(Intent.hopHeight);
-    Intent.hopHeight = 0.0f;
-  }
-
-  glm::vec3 eye = GetLocomotionEye();
-  const UCreatureLocomotionController locomotionBefore = Locomotion;
-  RunMotorStep(world, eye, verticalInput, wish, speed, dt);
-
-  EnforceHabitatAfterMove(world, habitat, bodyOriginBefore, locomotionBefore,
-                          diagIntentDir, diagIntentSpeed, wish);
-
-  ApplyIdleFluidSink(world, habitat, wish, dt, verticalInput);
-
-  FaceTravelDirection(bodyOriginBefore, wish);
-  UpdateFootprintOrientation(world);
-
-  if (Intent.clearOnApply)
-  {
-    ClearIntent();
-  }
-
-  FinishIntentFrame(world, dt, bodyOriginBefore, diagIntentDir,
-                    diagIntentSpeed);
-}
-
-bool UCreature::TryIdleIntentFastPath(UWorld &world, float dt,
-                                      const glm::vec3 &bodyOriginBefore,
-                                      CreatureHabitat habitat, bool airMobility)
-{
-  const bool idle_intent = glm::length(Intent.moveDirWorld) < 1e-4f &&
-                           Intent.moveSpeed < 1e-4f && !Intent.wantJump &&
-                           Intent.hopHeight <= 0.0f;
-  if (!idle_intent || !Locomotion.IsOnGround() || airMobility ||
-      habitat == CreatureHabitat::Aquatic || habitat == CreatureHabitat::Lava ||
-      LocomotionFacts.inFluid)
-  {
-    return false;
-  }
-  // Revalidate the support the controller last saw: blocks under an idle
-  // body can be removed by the player, and the fast path skips the motor,
-  // so gravity would never re-engage (runtime issue 1). Falls through to
-  // the full motor (gravity) when the ground is gone.
-  {
-    const CollisionVolume supportVol =
-        CollisionVolumeFromBody(BodyOrigin, Bounds.profile.restSizeBlocks);
-    if (!world.HasBodySupport(supportVol))
-    {
-      Locomotion.BreakGroundSupport();
-      return false;
-    }
-  }
-  if (Intent.clearOnApply)
-  {
-    ClearIntent();
-  }
-  CreatureLocomotionRawInput rawInput;
-  rawInput.locomotion = &Locomotion;
-  rawInput.bodyOriginBefore = bodyOriginBefore;
-  rawInput.bodyOriginAfter = BodyOrigin;
-  rawInput.dt = dt;
-  RebuildLocomotionFacts(rawInput, Locomotion.GetCapabilities(), &world);
-  LastBodyOrigin = BodyOrigin;
-  return true;
-}
-
-void UCreature::UpdateMovementModeForHabitat(CreatureHabitat habitat,
-                                             bool airMobility)
-{
-  const bool perching = habitat == CreatureHabitat::Aerial && Intent.land;
-  if ((habitat == CreatureHabitat::Aerial && !perching) ||
-      (Locomotion.GetCapabilities().canFly && airMobility))
-  {
-    Locomotion.SetMode(CreatureMovementMode::Flying);
-  }
-  else if (Locomotion.GetMode() == CreatureMovementMode::Flying &&
-           (habitat != CreatureHabitat::Aerial || perching))
-  {
-    Locomotion.SetMode(CreatureMovementMode::Walking);
-  }
-}
-
-void UCreature::ShapeMovementWishAndSpeed(const UWorld &world,
-                                          CreatureHabitat habitat,
-                                          bool airMobility, glm::vec3 &wish,
-                                          float &speed)
-{
-  {
-    const float agi =
-        0.75f + static_cast<float>(Attributes.agility) / 40.f; // ~1.0 at 10
-    const float fatiguePenalty =
-        Vitals.maxFatigue > 0.f
-            ? (1.f - 0.4f * (Vitals.fatigue / Vitals.maxFatigue))
-            : 1.f;
-    speed *= agi * std::max(0.4f, fatiguePenalty);
-  }
-  speed *= StatusEffectSystem::GetMoveSpeedMultiplier(*this);
-  if (habitat == CreatureHabitat::Terrestrial && !airMobility)
-  {
-    wish.y = 0.0f;
-  }
-  else if (habitat == CreatureHabitat::Amphibious && !airMobility)
-  {
-    const EnvironmentSample env = ProbeEnvironmentAtMemoized(
-        world, BodyOrigin, Bounds.profile.restSizeBlocks);
-    if (!env.inWater)
-    {
-      wish.y = 0.0f;
-    }
-  }
-
-  if (wish.y > 0.0f && Locomotion.GetCapabilities().neutralBuoyancy &&
-      !world.IsCameraInsideFluid(GetLocomotionEye()))
-  {
-    // At the surface: swim along it instead of climbing out.
-    wish.y = 0.0f;
-  }
-
-  const float wishLen = glm::length(wish);
-  if (wishLen > 1e-4f)
-  {
-    wish /= wishLen;
-  }
-  else
-  {
-    wish = glm::vec3(0.0f);
-    speed = 0.0f;
-  }
-}
-
-void UCreature::RunMotorStep(UWorld &world, glm::vec3 &eye,
-                             const CreatureInput &verticalInput,
-                             const glm::vec3 &wish, float speed, float dt)
-{
-  ApplyCreatureMotorStep(world, eye, Locomotion, verticalInput, wish, speed, dt,
-                         Id, world.IsStepUpEnabled());
-  SyncFeetFromLocomotion(world, eye);
-  SyncBoundsFromStance();
-  // Corner / lip traps: motor axis resolve can leave AABB intersecting solids.
-  {
-    const glm::vec3 size = Bounds.profile.restSizeBlocks;
-    if (world.DepenetrateBlockBodyXZ(BodyOrigin, size))
-    {
-      eye = GetLocomotionEye();
-      // Keep feet anchored after XZ nudge so next-frame step-up stays eligible.
-      Locomotion.SyncFeetAnchorFromView(BodyOrigin.y, true);
-    }
-  }
-}
-
-void UCreature::EnforceHabitatAfterMove(
-    UWorld &world, CreatureHabitat habitat, const glm::vec3 &bodyOriginBefore,
-    const UCreatureLocomotionController &locomotionBefore,
-    const glm::vec3 &diagIntentDir, float diagIntentSpeed,
-    const glm::vec3 &wish)
-{
-  if (glm::length(wish) <= 1e-4f)
-  {
-    return;
-  }
-  const glm::vec3 size = Bounds.profile.restSizeBlocks;
-  const float maxClimbDrop = Locomotion.GetCapabilities().jumpHeightBlocks;
-  if (HabitatAllowsMovementAt(world, habitat, BodyOrigin, size, maxClimbDrop))
-  {
-    return;
-  }
-
-  // A creature out of its element may still DESCEND: a mob falling from a
-  // high spawn (or an aquatic hovering above the sea) used to have every
-  // move - including the fall - reverted AND its feet re-anchored at the
-  // stuck position, pinning it mid-air forever. Accept strictly descending
-  // post-motor positions (gravity always carries a creature toward valid
-  // habitat); level and ascending moves stay gated.
-  // The descent is accepted ONLY from an already-invalid position: a valid
-  // fox stepping down a bank into a pond used to sail through this gate —
-  // every descent was accepted unconditionally, so wading into water was
-  // never reverted until the mob was wet (runtime issue: foxes crossing
-  // lakes). Flyers do not fall, so they get no descent pass: a wasp gliding
-  // down into water was accepted here and then pinned on the bottom, every
-  // move out being "level or ascending".
-  if (habitat != CreatureHabitat::Aerial &&
-      BodyOrigin.y < bodyOriginBefore.y - 1.0e-4f &&
-      !HabitatAllowsMovementAt(world, habitat, bodyOriginBefore, size,
-                               maxClimbDrop))
-  {
-    Locomotion.SyncFeetAnchorFromView(BodyOrigin.y, true);
-    SyncBoundsFromStance();
-    return;
-  }
-  // An amphibious creature rising out of the water (swim-up, hop onto the
-  // bank) is briefly neither in water nor on ground. Reverting that rise
-  // restored the rising motor state too, so the same move was retried and
-  // rejected every frame: the creature froze at the surface. Gravity or the
-  // bank takes it from here.
-  if (habitat == CreatureHabitat::Amphibious &&
-      BodyOrigin.y > bodyOriginBefore.y + 1.0e-4f &&
-      ProbeEnvironmentAtMemoized(world, bodyOriginBefore, size).inWater)
-  {
-    Locomotion.SyncFeetAnchorFromView(BodyOrigin.y, true);
-    SyncBoundsFromStance();
-    return;
-  }
-  // Already out of its element before this move: a move cannot make that
-  // worse, and rejecting it froze the creature where it was trapped.
-  if (!HabitatAllowsMovementAt(world, habitat, bodyOriginBefore, size,
-                               maxClimbDrop))
-  {
-    Locomotion.SyncFeetAnchorFromView(BodyOrigin.y, true);
-    SyncBoundsFromStance();
-    return;
-  }
-
-  const glm::vec3 attempted = BodyOrigin;
-  const glm::vec2 xzTravel(attempted.x - bodyOriginBefore.x,
-                           attempted.z - bodyOriginBefore.z);
-  bool accepted = false;
-  if (habitat == CreatureHabitat::Terrestrial &&
-      glm::dot(xzTravel, xzTravel) > 1e-10f)
-  {
-    // Keep XZ travel; re-snap feet within jumpHeight instead of full revert.
-    const glm::vec3 recovered = ResolveTerrestrialMobMovement(
-        world, bodyOriginBefore, glm::vec3(xzTravel.x, 0.0f, xzTravel.y), size,
-        Id, maxClimbDrop, maxClimbDrop);
-    if (HabitatAllowsMovementAt(world, habitat, recovered, size,
-                                maxClimbDrop) &&
-        glm::dot(glm::vec2(recovered.x - bodyOriginBefore.x,
-                           recovered.z - bodyOriginBefore.z),
-                 glm::vec2(recovered.x - bodyOriginBefore.x,
-                           recovered.z - bodyOriginBefore.z)) > 1e-10f)
-    {
-      BodyOrigin = recovered;
-      accepted = true;
-    }
-    else
-    {
-      glm::vec3 kept(attempted.x, bodyOriginBefore.y, attempted.z);
-      if (HabitatAllowsMovementAt(world, habitat, kept, size, maxClimbDrop))
-      {
-        BodyOrigin = kept;
-        accepted = true;
-      }
-    }
-  }
-  if (!accepted)
-  {
-    if (UCreatureMovementDiagnostics::IsEnabled())
-    {
-      CreatureMovementDiagRecord rec;
-      rec.event = "habitat_reject";
-      rec.creatureId = Id;
-      rec.typeId = TypeId;
-      rec.habitat = ToString(habitat);
-      rec.body = attempted;
-      rec.intentDir = diagIntentDir;
-      rec.intentSpeed = diagIntentSpeed;
-      rec.travel = attempted - bodyOriginBefore;
-      rec.reason = "habitat_allows_false";
-      UCreatureMovementDiagnostics::Record(rec);
-    }
-    BodyOrigin = bodyOriginBefore;
-    // The move did not happen, so neither did the motor's view of it: the
-    // body stayed put while the controller kept "falling" off the rejected
-    // spot, and gravity grew to -50 over seconds of standing still.
-    Locomotion = locomotionBefore;
-  }
-  Locomotion.SyncFeetAnchorFromView(BodyOrigin.y, true);
-  SyncBoundsFromStance();
-}
-
-void UCreature::ApplyIdleFluidSink(UWorld &world, CreatureHabitat habitat,
-                                   const glm::vec3 &wish, float dt,
-                                   const CreatureInput &verticalInput)
-{
-  if (Possessed)
-  {
-    return;
-  }
-  // Amphibious creatures float (they swim up, see ExecuteIntent).
-  if ((habitat != CreatureHabitat::Aquatic &&
-       habitat != CreatureHabitat::Lava) ||
-      Locomotion.GetCapabilities().neutralBuoyancy ||
-      glm::length(wish) >= 1e-4f || dt <= 1e-6f)
-  {
-    return;
-  }
-  const SampledFluidState fluid =
-      world.SampleFluidPhysicsVolume(GetCollisionVolume());
-  if (fluid.inFluid)
-  {
-    const float sink = fluid.SinkSpeed * dt * 0.2f;
-    glm::vec3 sinkEye = GetLocomotionEye();
-    ApplyCreatureMotorStep(world, sinkEye, Locomotion, verticalInput,
-                           glm::vec3(0.0f, -1.0f, 0.0f), sink / dt, dt, Id,
-                           false);
-    SyncFeetFromLocomotion(world, sinkEye);
-  }
-}
-
-void UCreature::FaceTravelDirection(const glm::vec3 &bodyOriginBefore,
-                                    const glm::vec3 &wish)
-{
-  if (Possessed)
-  {
-    return;
-  }
-  // Face travel only — intent yaw with zero travel looks like spinning in
-  // place — and only travel that agrees with the wish (not pushes).
-  const glm::vec3 xzDelta = BodyOrigin - bodyOriginBefore;
-  if (const std::optional<glm::vec2> face = FacingDirectionFromMove(
-          glm::vec2(xzDelta.x, xzDelta.z), glm::vec2(wish.x, wish.z)))
-  {
-    const glm::vec2 faceDir = *face;
-    // Pure facing: the visual adds the model yaw offset when drawing (adding
-    // it here too turned any species with a non-zero offset twice).
-    Yaw = ModelYawFromDirection(faceDir.x, faceDir.y);
-    if (Yaw > 180.0f)
-    {
-      Yaw -= 360.0f;
-    }
-    else if (Yaw <= -180.0f)
-    {
-      Yaw += 360.0f;
-    }
-    Pitch = 0.0f;
-  }
+  UWorldCreatureQueryAdapter query(world);
+  UCreatureIntentExecutor::Execute(*this, query, dt);
 }
 
 void UCreature::UpdateFootprintOrientation(const UWorld &world)
 {
-  if (PlayerCharacter || Possessed)
-  {
-    return;
-  }
-  const glm::vec3 rest = Bounds.profile.restSizeBlocks;
-  if (std::abs(rest.x - rest.z) < 0.05f ||
-      WantsSwappedFootprint(Yaw, FootprintSwapped) == FootprintSwapped)
-  {
-    return;
-  }
-  const glm::vec3 turned = SwapFootprintXZ(rest);
-  const CollisionVolume vol = CollisionVolumeFromBody(BodyOrigin, turned);
-  if (world.CheckBlockCollisionVolume(vol) ||
-      world.CheckCreatureCollisionVolume(vol, Id))
-  {
-    // No room to turn the box here (corridor, against a wall, a neighbour
-    // alongside): keep the old orientation and try again on a later frame.
-    // Turning into a neighbour got the body pushed back, it then faced the
-    // push and turned back: a per-frame swap/push loop (Run/Walk flapping).
-    return;
-  }
-  SwapFootprintSizes();
+  UWorldCreatureQueryAdapter query(world);
+  UCreatureIntentExecutor::UpdateFootprintOrientation(*this, query);
 }
 
 void UCreature::SwapFootprintSizes()
@@ -750,39 +467,6 @@ void UCreature::ApplyFootprintSwapForLoad(bool swapped)
   {
     SwapFootprintSizes();
   }
-}
-
-void UCreature::FinishIntentFrame(UWorld &world, float dt,
-                                  const glm::vec3 &bodyOriginBefore,
-                                  const glm::vec3 &diagIntentDir,
-                                  float diagIntentSpeed)
-{
-  CreatureLocomotionRawInput rawInput;
-  rawInput.locomotion = &Locomotion;
-  rawInput.bodyOriginBefore = bodyOriginBefore;
-  rawInput.bodyOriginAfter = BodyOrigin;
-  rawInput.dt = dt;
-  RebuildLocomotionFacts(rawInput, Locomotion.GetCapabilities(), &world);
-  if (UCreatureMovementDiagnostics::IsEnabled() &&
-      glm::length(diagIntentDir) > 1e-4f)
-  {
-    CreatureMovementDiagRecord rec;
-    rec.event = glm::length(rawInput.bodyOriginAfter -
-                            rawInput.bodyOriginBefore) < 1e-5f
-                    ? "blocked"
-                    : "intent";
-    rec.creatureId = Id;
-    rec.typeId = TypeId;
-    rec.body = BodyOrigin;
-    rec.intentDir = diagIntentDir;
-    rec.intentSpeed = diagIntentSpeed;
-    rec.travel = BodyOrigin - bodyOriginBefore;
-    rec.onGround = LocomotionFacts.onGround;
-    rec.inFluid = LocomotionFacts.inFluid;
-    rec.reason = rec.event == "blocked" ? "zero_travel" : "exec_frame";
-    UCreatureMovementDiagnostics::Record(rec);
-  }
-  LastBodyOrigin = BodyOrigin;
 }
 
 } // namespace cutum

@@ -151,7 +151,9 @@ bool UWorldStreaming::PrepareChunkScheduler(UWorld &world)
     auto populator=std::make_unique<UPipelineChunkPopulator>(
         *world.BlockRegistry,world.ObjectLibrary,world.WorldgenOwnerPackId);
     auto scheduler = std::make_unique<UChunkLoadScheduler>(
-        *populator, ChunkGenTokens, IsEnvironmentFlagEnabled("CUBATARIUM_WORLD_MEMORY_PHASES"));
+        *populator, ChunkGenTokens,
+        IsEnvironmentFlagEnabled("CUBATARIUM_WORLD_MEMORY_PHASES"),
+        world.EnsureSharedCpuJobPool());
     ChunkPopulator=std::move(populator);
     ChunkScheduler=std::move(scheduler);
   } catch(const std::bad_alloc &) { return false; }

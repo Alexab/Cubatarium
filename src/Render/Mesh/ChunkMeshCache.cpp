@@ -6687,7 +6687,10 @@ void UChunkMeshCache::EnsureAsyncBuilder()
 {
   if (!AsyncBuilder)
   {
-    AsyncBuilder = std::make_unique<UAsyncMeshBuilder>();
+    std::shared_ptr<USharedCpuJobPool> sharedPool =
+        SharedPoolProvider ? SharedPoolProvider(SharedPoolProviderCtx)
+                           : nullptr;
+    AsyncBuilder = std::make_unique<UAsyncMeshBuilder>(0, std::move(sharedPool));
     AsyncBuilder->SetRenderDemandStore(RenderDemandStore);
   }
   if (AsyncBuilder && MesherBackend)
@@ -6700,7 +6703,11 @@ void UChunkMeshCache::EnsureCaptureWorker()
 {
   if (!CaptureWorker)
   {
-    CaptureWorker = std::make_unique<UMeshCaptureWorker>(1);
+    std::shared_ptr<USharedCpuJobPool> sharedPool =
+        SharedPoolProvider ? SharedPoolProvider(SharedPoolProviderCtx)
+                           : nullptr;
+    CaptureWorker =
+        std::make_unique<UMeshCaptureWorker>(1, std::move(sharedPool));
   }
 }
 

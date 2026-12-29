@@ -29,7 +29,7 @@ void TestWorldRoundTrip(const fs::path &root)
     world->SetCreatureDefinitionStorage(defs);
     return world;
   };
-  auto &physics = UWorldItemSystem::Instance();
+  UWorldItemSystem physics;
   const Json body = {{"id",16},{"kind",0},{"instance",4001},{"count",2},{"item","sand"},
                      {"position",{1,2,3}},{"velocity",{0,0,0}},{"size",{1,1,1}}};
   Json stored = {{"world_physical_v2",Json::array({body})}};

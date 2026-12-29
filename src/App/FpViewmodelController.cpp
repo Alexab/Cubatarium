@@ -7,7 +7,7 @@
 #include "Creatures/Visual/CarryPresentation.h"
 #include "Creatures/Visual/CreatureAppearance.h"
 #include "Creatures/Visual/CreatureVisual.h"
-#include "Items/FpViewmodelRenderer.h"
+#include "Render/Items/FpViewmodelRenderer.h"
 #include "Items/ItemPresentationMath.h"
 #include "Render/Camera/Camera.h"
 #include "Render/Camera/CameraPerspective.h"

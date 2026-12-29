@@ -308,7 +308,7 @@ bool UWorld::SetControlledCreature(CreatureId id)
     return false;
   if (auto *previous = GetControlledCreature();
       previous && previous->GetId() != id)
-    UWorldItemSystem::Instance().ReleaseCarrier(*this, previous->GetId());
+    GetItemSystem().ReleaseCarrier(*this, previous->GetId());
   const auto result = Environment.SetControlledCreature(id);
   if (result)
     if (auto *creature = GetControlledCreature())
@@ -359,7 +359,7 @@ void UWorld::RemoveCreature(CreatureId id)
 {
   if (auto *creature = GetCreature(id);
       creature && creature->GetVitals().health <= 0)
-    UWorldItemSystem::Instance().HandleDeath(*this, *creature);
+    GetItemSystem().HandleDeath(*this, *creature);
   Environment.RemoveCreature(id);
 }
 

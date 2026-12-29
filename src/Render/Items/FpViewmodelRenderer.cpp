@@ -1,4 +1,4 @@
-#include "Items/FpViewmodelRenderer.h"
+#include "Render/Items/FpViewmodelRenderer.h"
 #include "Render/Diagnostics/FpViewmodelMaterialAudit.h"
 #include "Core/Json/JsonVec.h"
 
@@ -17,16 +17,16 @@
 #include "Creatures/Visual/Gltf/CreatureGltfTypes.h"
 #include "Game/Inventory/InventoryTypes.h"
 #include "Items/ItemDefinitionStorage.h"
-#include "Items/ItemGltfTextureCache.h"
+#include "Render/Items/ItemGltfTextureCache.h"
 #include "Items/ItemInspectionSource.h"
 #include "Items/ItemPresentationMath.h"
 #include "Items/ItemSurfaceFieldObservation.h"
-#include "Items/ItemSurfaceRenderer.h"
+#include "Render/Items/ItemSurfaceRenderer.h"
 #include "Items/ItemVisualDefaults.h"
-#include "Items/LegacyVisualAssetCache.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Gpu/GlIncludes.h"
+#include "Render/Items/LegacyGltfMeshCache.h"
 #include "Render/Pipeline/GlStateMask.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include "Render/Textures/TextureCube.h"
@@ -52,24 +52,11 @@ namespace cutum
 namespace
 {
 
-LegacyVisualAssetCache<CreatureGltfMeshAsset> &ViewmodelGltfAssets()
-{
-  static LegacyVisualAssetCache<CreatureGltfMeshAsset> cache;
-  return cache;
-}
-
 void ObserveFpHeldCubeIssue(FpHeldBlockAudit &audit);
 
 constexpr float kFovDeg = 72.0f;
 constexpr float kNear = 0.05f;
 constexpr float kFar = 10.0f;
-constexpr float kInertiaBaseX = 0.12f;
-constexpr float kInertiaBaseY = -0.08f;
-constexpr float kInertiaAmpX = 0.035f;
-constexpr float kInertiaAmpY = 0.05f;
-constexpr float kSwingSpeed = 3.5f;
-constexpr float kBobSpeedScale = 2.0f;
-constexpr float kPi = 3.14159265358979323846f;
 
 const glm::vec3 kEye{0.f, 0.0f, 0.0f};
 const glm::vec3 kTarget{0.05f, -0.15f, -1.0f};
@@ -127,20 +114,6 @@ glm::vec3 ToolJsonSizeToArm(const glm::vec3 &sz)
   const float c = std::abs(std::cos(lean));
   const float sn = std::abs(std::sin(lean));
   return {base.x, base.y * c + base.z * sn, base.y * sn + base.z * c};
-}
-
-float UnwrapDeltaDeg(float from, float to)
-{
-  float d = to - from;
-  while (d > 180.f)
-  {
-    d -= 360.f;
-  }
-  while (d < -180.f)
-  {
-    d += 360.f;
-  }
-  return d;
 }
 
 struct FaceUvPixels
@@ -259,9 +232,11 @@ void UFpViewmodelRenderer::InspectActorGpuBuffers(TerrainGpuBufferCensus &out) c
     SurfaceRenderer->InspectGpuBuffers(out, Role::ViewmodelSurfaceVertices, Role::ViewmodelSurfaceIndices);
 }
 
-void UFpViewmodelRenderer::InspectLegacyVisualAssets(VisualAssetCensus &census)
+void UFpViewmodelRenderer::InspectLegacyVisualAssets(VisualAssetCensus &)
 {
-  ViewmodelGltfAssets().Inspect(census, VisualAssetOwner::Viewmodel);
+  // Legacy indexed glTF meshes are cached in SharedLegacyGltfAssets(), which
+  // is inspected once by WornEquipmentDrawer::InspectVisualAssets to avoid
+  // double-counting cache storage across callers.
 }
 
 UFpViewmodelRenderer::~UFpViewmodelRenderer() { Shutdown(); }
@@ -286,8 +261,7 @@ bool UFpViewmodelRenderer::Initialize()
   SleeveTex = SolidTex(55, 70, 110);
   MetalTex = SolidTex(180, 185, 195);
   WoodTex = SolidTex(158, 107, 56);
-  Motion.WieldOffsetX = kInertiaBaseX;
-  Motion.WieldOffsetY = kInertiaBaseY;
+  Motion.ResetInertia();
   SurfaceRenderer = std::make_unique<ItemSurfaceRenderer>();
   if (!SurfaceRenderer->Initialize(*ShaderManager))
     return false;
@@ -337,6 +311,7 @@ void UFpViewmodelRenderer::Shutdown()
   Shader.reset();
   ArmSource.reset();
   ArmRequestSeen = false;
+  ResolvedItemAssets.clear();
 }
 
 namespace
@@ -610,331 +585,108 @@ UFpViewmodelRenderer::ArmPartsLeft() const
 void UFpViewmodelRenderer::Update(float dt, float cameraYawDeg,
                                   float cameraPitchDeg, float moveSpeedHint)
 {
-  FrameDt = std::clamp(dt, 0.f, .1f);
-  BowPoseAdvanced = false;
-  if (dt < 0.f)
-  {
-    dt = 0.f;
-  }
-  Motion.BobPhase += dt * (1.5f + moveSpeedHint * kBobSpeedScale);
-  BobX = 0.008f * std::sin(Motion.BobPhase);
-  BobY = 0.006f * std::sin(Motion.BobPhase * 2.f);
-
-  if (!Motion.HaveLastAngles)
-  {
-    Motion.LastYaw = cameraYawDeg;
-    Motion.LastPitch = cameraPitchDeg;
-    Motion.HaveLastAngles = true;
-    Motion.WieldOffsetX = kInertiaBaseX;
-    Motion.WieldOffsetY = kInertiaBaseY;
-  }
-  else
-  {
-    const float dYaw = UnwrapDeltaDeg(Motion.LastYaw, cameraYawDeg);
-    const float dPitch = cameraPitchDeg - Motion.LastPitch;
-    const float velX = std::fabs(dYaw) / std::max(dt, 0.001f) * 0.01f;
-    const float velY = std::fabs(dPitch) / std::max(dt, 0.001f);
-    const float gapX = std::fabs(kInertiaBaseX - Motion.WieldOffsetX);
-    const float gapY = std::fabs(kInertiaBaseY - Motion.WieldOffsetY);
-    if (velX > 1.f || velY > 1.f)
-    {
-      if (velX > 1.f)
-      {
-        const float acc = 0.12f * (velX - gapX * 0.1f) * 0.001f;
-        Motion.WieldOffsetX += (dYaw < 0.f) ? acc : -acc;
-        Motion.WieldOffsetX =
-            std::clamp(Motion.WieldOffsetX, kInertiaBaseX - kInertiaAmpX * 0.5f,
-                       kInertiaBaseX + kInertiaAmpX * 0.5f);
-      }
-      if (velY > 1.f)
-      {
-        const float acc = 0.12f * (velY - gapY * 0.1f) * 0.001f;
-        Motion.WieldOffsetY += (dPitch > 0.f) ? acc : -acc;
-        Motion.WieldOffsetY =
-            std::clamp(Motion.WieldOffsetY, kInertiaBaseY - kInertiaAmpY * 0.5f,
-                       kInertiaBaseY + kInertiaAmpY * 0.5f);
-      }
-    }
-    else
-    {
-      const float decX = 0.35f * dt * 0.05f;
-      const float decY = 0.25f * dt * 0.05f;
-      if (Motion.WieldOffsetX > kInertiaBaseX)
-      {
-        Motion.WieldOffsetX =
-            std::max(kInertiaBaseX, Motion.WieldOffsetX - decX);
-      }
-      else
-      {
-        Motion.WieldOffsetX =
-            std::min(kInertiaBaseX, Motion.WieldOffsetX + decX);
-      }
-      if (Motion.WieldOffsetY > kInertiaBaseY)
-      {
-        Motion.WieldOffsetY =
-            std::max(kInertiaBaseY, Motion.WieldOffsetY - decY);
-      }
-      else
-      {
-        Motion.WieldOffsetY =
-            std::min(kInertiaBaseY, Motion.WieldOffsetY + decY);
-      }
-    }
-    Motion.LastYaw = cameraYawDeg;
-    Motion.LastPitch = cameraPitchDeg;
-  }
-
-  if (Motion.Anim.T >= 0.f && !Motion.Anim.Holding)
-  {
-    const float dur = std::max(0.05f, Motion.Anim.Duration);
-    Motion.Anim.T += dt / dur;
-    if (Motion.Anim.T >= 1.f)
-    {
-      if (Motion.Anim.HoldAtEnd)
-      {
-        Motion.Anim.T = 1.f;
-        Motion.Anim.Holding = true;
-      }
-      else
-      {
-        Motion.Anim.T = -1.f;
-        Motion.Anim.HaveSnapshot = false;
-        Motion.DigButton = -1;
-      }
-    }
-  }
-  else if (Motion.DigAnim >= 0.f && Motion.Anim.T < 0.f)
-  {
-    Motion.DigAnim += dt * kSwingSpeed;
-    if (Motion.DigAnim >= 1.f)
-    {
-      Motion.DigAnim = -1.f;
-      Motion.DigButton = -1;
-    }
-  }
-}
-
-void UFpViewmodelRenderer::BeginPresetAnim(const std::string &presetId,
-                                           bool holdAtEnd)
-{
-  Motion.Anim.PresetId = presetId;
-  Motion.Anim.T = 0.f;
-  Motion.Anim.Holding = false;
-  Motion.Anim.HoldAtEnd = holdAtEnd;
-  Motion.Anim.HaveSnapshot = false;
-  Motion.Anim.Duration = 0.28f;
-  if (Items)
-  {
-    if (const ItemVisualPreset *p = Items->VisualPresets().Get(presetId))
-    {
-      Motion.Anim.Snapshot = *p;
-      Motion.Anim.HaveSnapshot = true;
-      Motion.Anim.Duration = std::max(0.05f, p->Duration);
-      Motion.Anim.HoldAtEnd = holdAtEnd || p->HoldAtEnd;
-    }
-  }
+  Motion.Update(dt, cameraYawDeg, cameraPitchDeg, moveSpeedHint);
 }
 
 void UFpViewmodelRenderer::NotifySwing(FpSwingKind kind)
 {
-  // Place always restarts; Dig/Melee ignored while a one-shot swing plays.
-  if (kind != FpSwingKind::Place && Motion.Anim.T >= 0.f &&
-      !Motion.Anim.Holding)
-  {
-    return;
-  }
-  Motion.DigButton = (kind == FpSwingKind::Place) ? 1 : 0;
-  Motion.DigAnim = 0.f;
-  std::string preset = "dig_tool";
-  if (Items && !Motion.ActiveItemHint.empty())
-  {
-    if (const ItemDefinition *def = Items->Get(Motion.ActiveItemHint))
-    {
-      preset = DefaultSwingPreset(*def, kind);
-    }
-  }
-  else if (kind == FpSwingKind::Place)
-  {
-    preset = "place_block";
-  }
-  else if (kind == FpSwingKind::Melee)
-  {
-    preset = "slash_weapon";
-  }
-  BeginPresetAnim(preset, false);
+  Motion.NotifySwing(kind, Items.get());
 }
 
 void UFpViewmodelRenderer::NotifyUseVisual(const std::string &presetId,
                                            bool holdAtEnd)
 {
-  if (presetId.empty())
-  {
-    return;
-  }
-  BeginPresetAnim(presetId, holdAtEnd);
+  Motion.NotifyUseVisual(presetId, holdAtEnd, Items.get());
 }
 
 void UFpViewmodelRenderer::ClearHeldVisual()
 {
-  EndUseVisual();
-  BowPoseInitialized = false;
-  BowPoseAdvanced = false;
-  BowPoseWeight = 0;
-  HasBowSupport = false;
-  BowPoseKey.clear();
+  Motion.ClearHeldVisual();
 }
+
 void UFpViewmodelRenderer::EndUseVisual()
 {
-  Motion.Anim.T = -1.f;
-  Motion.Anim.Holding = false;
-  Motion.Anim.HaveSnapshot = false;
-  Motion.DigAnim = -1.f;
-  Motion.DigButton = -1;
+  Motion.EndUseVisual();
 }
 
 void UFpViewmodelRenderer::SetActiveItemHint(const std::string &itemId)
 {
-  Motion.ActiveItemHint = itemId;
+  Motion.SetActiveItemHint(itemId);
 }
 
 FpToolMotionAudit UFpViewmodelRenderer::InspectToolMotionForQa() const noexcept
 {
-  FpToolMotionAudit audit;
-  audit.ActiveItem = Motion.ActiveItemHint;
-  audit.PresetId = Motion.Anim.PresetId;
-  audit.Snapshot = Motion.Anim.HaveSnapshot ? &Motion.Anim.Snapshot : nullptr;
-  audit.WieldOffset = {Motion.WieldOffsetX, Motion.WieldOffsetY};
-  audit.Bob = {BobX, BobY};
-  audit.LastAngles = {Motion.LastYaw, Motion.LastPitch};
-  audit.BobPhase = Motion.BobPhase;
-  audit.Animation = Motion.Anim.T;
-  audit.Duration = Motion.Anim.Duration;
-  audit.Dig = Motion.DigAnim;
-  audit.FrameDt = FrameDt;
-  audit.DigButton = Motion.DigButton;
-  audit.HaveLastAngles = Motion.HaveLastAngles;
-  audit.HoldAtEnd = Motion.Anim.HoldAtEnd;
-  audit.Holding = Motion.Anim.Holding;
-  return audit;
-}
-
-float UFpViewmodelRenderer::SampleEasing(float t, ItemVisualEasing easing) const
-{
-  t = std::clamp(t, 0.f, 1.f);
-  switch (easing)
-  {
-  case ItemVisualEasing::Linear:
-    return t;
-  case ItemVisualEasing::Smoothstep:
-    return t * t * (3.f - 2.f * t);
-  case ItemVisualEasing::SinPi:
-  default:
-    return std::sin(t * kPi);
-  }
-}
-
-void UFpViewmodelRenderer::ApplyPresetToOffsets(const ItemVisualArmKeys &arm,
-                                                float eased, float &ox,
-                                                float &oy, float &oz,
-                                                glm::mat4 &swing) const
-{
-  auto lerp2 = [eased](const float v[2], bool has)
-  { return has ? (v[0] + (v[1] - v[0]) * eased) : 0.f; };
-  if (arm.HasTx)
-  {
-    ox += lerp2(arm.Tx, true);
-  }
-  if (arm.HasTy)
-  {
-    oy += lerp2(arm.Ty, true);
-  }
-  if (arm.HasTz)
-  {
-    oz += lerp2(arm.Tz, true);
-  }
-  const float rx = glm::radians(lerp2(arm.RxDeg, arm.HasRx));
-  const float ry = glm::radians(lerp2(arm.RyDeg, arm.HasRy));
-  const float rz = glm::radians(lerp2(arm.RzDeg, arm.HasRz));
-  glm::quat punch = glm::quat(1.f, 0.f, 0.f, 0.f);
-  if (arm.HasRx)
-  {
-    punch = glm::angleAxis(rx, glm::vec3(1.f, 0.f, 0.f)) * punch;
-  }
-  if (arm.HasRy)
-  {
-    punch = glm::angleAxis(ry, glm::vec3(0.f, 1.f, 0.f)) * punch;
-  }
-  if (arm.HasRz)
-  {
-    punch = glm::angleAxis(rz, glm::vec3(0.f, 0.f, 1.f)) * punch;
-  }
-  swing = glm::mat4_cast(punch);
+  return Motion.InspectToolMotionForQa();
 }
 
 glm::mat4 UFpViewmodelRenderer::BuildRootMatrix(bool mirrorX) const
 {
-  float ox = (mirrorX ? -Motion.WieldOffsetX : Motion.WieldOffsetX) +
-             (mirrorX ? -BobX : BobX);
-  float oy = Motion.WieldOffsetY + BobY;
-  float oz = 0.f;
-  glm::mat4 swing(1.f);
-  const ItemVisualPreset *heldPreset = nullptr;
-  if (DrawingUseHeld && DrawingUsePhase > 0 && Items && !mirrorX)
-    if (const auto *definition = Items->Get(Motion.ActiveItemHint))
-    {
-      const bool drink = definition->Use.Action == ItemUseActionKind::Drink;
-      if (drink || definition->Use.Action == ItemUseActionKind::Eat)
-        heldPreset = Items->VisualPresets().Get(
-            DefaultUsePreset(*definition, drink ? "drink" : "eat"));
-    }
-  if (heldPreset)
-  {
-    // Raise during the first third, then hold until release. A one-shot sin(pi)
-    // preset would otherwise lower the item before its authoritative duration.
-    const float raised = std::clamp(DrawingUsePhase * 3.f, 0.f, 1.f);
-    const float eased = raised * raised * (3.f - 2.f * raised);
-    ApplyPresetToOffsets(heldPreset->Arm, eased, ox, oy, oz, swing);
-  }
-  else if (!DrawingAuthoredBow && Motion.Anim.T >= 0.f && !mirrorX &&
-           Motion.Anim.HaveSnapshot)
-  {
-    const float eased =
-        SampleEasing(Motion.Anim.T, Motion.Anim.Snapshot.Easing);
-    ApplyPresetToOffsets(Motion.Anim.Snapshot.Arm, eased, ox, oy, oz, swing);
-  }
-  else if (!DrawingAuthoredBow && Motion.DigAnim >= 0.f && !mirrorX)
-  {
-    const float f = Motion.DigAnim;
-    ox += -0.10f * std::sin(std::pow(f, 0.8f) * kPi);
-    oy += 0.05f * std::sin(f * 1.8f * kPi);
-    oz += 0.025f;
-    const float t = std::sin(f * kPi);
-    const glm::quat idle = glm::quat(1.f, 0.f, 0.f, 0.f);
-    const glm::quat punch =
-        glm::angleAxis(glm::radians(-35.f * t), glm::vec3(1.f, 0.f, 0.f)) *
-        glm::angleAxis(glm::radians(20.f * t), glm::vec3(0.f, 1.f, 0.f));
-    swing = glm::mat4_cast(glm::slerp(idle, punch, t));
-  }
+  return Motion.BuildRootMatrix(mirrorX, DrawingUseHeld, DrawingUsePhase,
+                                DrawingAuthoredBow, Items.get());
+}
 
-  // Idle: local -Y в†’ camera forward (-Z). Shoulder sits below the frame
-  // so the arm enters from the bottom edge (MC/Luanti FP framing). Small yaw so
-  // left/right hands share nearly the same depth.
-  // Held socket uses local -Z for "above palm" after this orient.
-  const glm::quat orient =
-      glm::angleAxis(glm::radians(88.f), glm::vec3(1.f, 0.f, 0.f)) *
-      glm::angleAxis(glm::radians(mirrorX ? -6.f : 6.f),
-                     glm::vec3(0.f, 1.f, 0.f));
-  const float basex = (mirrorX ? -0.40f : 0.40f) + ox;
-  const float basey = -0.78f + oy;
-  const float basez = -0.30f + oz;
-  glm::mat4 root =
-      glm::translate(glm::mat4(1.f), glm::vec3(basex, basey, basez)) *
-      glm::mat4_cast(orient) * swing;
-  if (mirrorX)
+UFpViewmodelRenderer::ResolvedFpItemAsset
+UFpViewmodelRenderer::ResolveFpItemAsset(const std::string &itemId,
+                                         uint64_t revision,
+                                         bool &outIsInspection)
+{
+  outIsInspection = false;
+  if (!Items || itemId.empty())
   {
-    root = root * glm::scale(glm::mat4(1.f), glm::vec3(-1.f, 1.f, 1.f));
+    return {};
   }
-  return root;
+  const auto *def = Items->Get(itemId);
+  IUPlatformPaths *paths = IUPlatformPaths::TryGet();
+  if (!paths || !def)
+  {
+    return {};
+  }
+  if (const auto *inspection = FindItemInspectionSource(itemId))
+  {
+    outIsInspection = true;
+    ResolvedFpItemAsset live;
+    live.AbsGltf = inspection->Path;
+    live.Surface = inspection->Asset;
+    live.HasGltf = true;
+    live.HasDirectGltfExtension =
+        inspection->Path.extension() == ".gltf" ||
+        std::filesystem::path(def->ModelPath).extension() == ".gltf";
+    return live;
+  }
+  if (const auto it = ResolvedItemAssets.find(itemId);
+      it != ResolvedItemAssets.end())
+  {
+    return it->second;
+  }
+  ResolvedFpItemAsset entry;
+  std::string gltfRel = def->ModelPath;
+  const std::filesystem::path rawPath(gltfRel);
+  entry.HasDirectGltfExtension = rawPath.extension() == ".gltf";
+  std::string extension = rawPath.extension().string();
+  std::transform(extension.begin(), extension.end(), extension.begin(),
+                 [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  const bool isGltf = extension == ".gltf" || extension == ".glb";
+  if (!isGltf)
+  {
+    const std::filesystem::path sibling =
+        std::filesystem::path("models/items") / itemId / "model.gltf";
+    if (paths->AssetExists(sibling.generic_string()))
+    {
+      gltfRel = sibling.generic_string();
+      entry.HasGltf = true;
+    }
+  }
+  else if (paths->AssetExists(gltfRel))
+  {
+    entry.HasGltf = true;
+  }
+  if (entry.HasGltf)
+  {
+    entry.AbsGltf = paths->AssetRoot() / gltfRel;
+    entry.Surface = FindItemSurfaceAsset(entry.AbsGltf, revision);
+  }
+  ResolvedItemAssets.emplace(itemId, entry);
+  return entry;
 }
 
 void UFpViewmodelRenderer::DrawParts(UShaderProgram &program,
@@ -1164,14 +916,15 @@ glm::mat4 UFpViewmodelRenderer::PoseBowModel(const ItemRenderAsset &asset,
                                              const glm::vec3 &socket,
                                              const glm::vec3 &grip, float scale)
 {
-  if (DrawingLeftArm || !ItemHasSupportGrip(asset) || BowPoseWeight <= 0)
+  const float bowWeight = Motion.GetBowPoseWeight();
+  if (DrawingLeftArm || !ItemHasSupportGrip(asset) || bowWeight <= 0.f)
     return modelWorld;
   const auto palm = glm::vec3(armWorld * glm::vec4(socket, 1));
   const auto rest = glm::quat_cast(ItemAimRotation(modelWorld));
   const auto aim = glm::quat_cast(DrawingCameraFrame *
                                   ItemEulerMatrix(asset.Grip.FpAimEulerDeg));
   const auto posed = glm::translate(glm::mat4(1), palm) *
-                     glm::mat4_cast(glm::slerp(rest, aim, BowPoseWeight)) *
+                     glm::mat4_cast(glm::slerp(rest, aim, bowWeight)) *
                      glm::scale(glm::mat4(1), glm::vec3(scale)) *
                      glm::translate(glm::mat4(1), -grip);
   if (DrawingBowCharge > 0)
@@ -1194,49 +947,30 @@ bool UFpViewmodelRenderer::TryDrawGltfHeld(const InventoryEntryRef &entry,
     return false;
   }
   const auto *def = Items->Get(itemId);
-  IUPlatformPaths *paths = IUPlatformPaths::TryGet();
-  if (!paths || !def)
+  if (!def)
   {
     return false;
   }
 
-  const auto *inspection = FindItemInspectionSource(itemId);
-  std::string gltfRel =
-      inspection ? inspection->Path.generic_string() : def->ModelPath;
-  auto extension = std::filesystem::path(gltfRel).extension().string();
-  std::transform(extension.begin(), extension.end(), extension.begin(),
-                 [](unsigned char c) { return char(std::tolower(c)); });
-  const bool isGltf = extension == ".gltf" || extension == ".glb";
-  if (!isGltf)
-  {
-    const std::filesystem::path sibling =
-        std::filesystem::path("models/items") / itemId / "model.gltf";
-    if (paths->AssetExists(sibling.generic_string()))
-    {
-      gltfRel = sibling.generic_string();
-    }
-    else
-    {
-      return false;
-    }
-  }
-  else if (!inspection && !paths->AssetExists(gltfRel))
+  bool isInspection = false;
+  const ResolvedFpItemAsset resolved = ResolveFpItemAsset(
+      itemId, UItemDefinitionStorage::ContentRevision(), isInspection);
+  if (!resolved.HasGltf)
   {
     return false;
   }
-
-  const std::filesystem::path absGltf = paths->AssetRoot() / gltfRel;
-  const auto surface =
-      inspection ? inspection->Asset
-                 : FindItemSurfaceAsset(
-                       absGltf, UItemDefinitionStorage::ContentRevision());
+  const std::filesystem::path &absGltf = resolved.AbsGltf;
+  const auto &surface = resolved.Surface;
 
   std::shared_ptr<CreatureGltfMeshAsset> asset;
   if (!surface)
-    asset = ViewmodelGltfAssets().Get(itemId, [&]()
+  {
+    const std::string cacheKey = absGltf.generic_string();
+    asset = SharedLegacyGltfAssets().Get(cacheKey, [&]()
     {
       return CreatureGltfLoader::LoadFromFile(absGltf.string());
     });
+  }
   if (!surface && (!asset || asset->primitives.empty()))
   {
     return false;
@@ -1372,7 +1106,7 @@ bool UFpViewmodelRenderer::TryDrawGltfHeld(const InventoryEntryRef &entry,
                      glm::inverse(DrawingViewProjection) * mvpBase, socket,
                      gripCenter, fitScale * kToolWieldScale * wieldScale);
     mvp = DrawingViewProjection * modelWorld;
-    auto *field = ActiveAudit && !DrawingLeftArm && !inspection
+    auto *field = ActiveAudit && !DrawingLeftArm && !isInspection
                       ? ActiveAudit->MainHandField
                       : nullptr;
     if (field)
@@ -1847,6 +1581,7 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
   {
     if (SurfaceRenderer)
       SurfaceRenderer->Clear();
+    ResolvedItemAssets.clear();
     SurfaceRevision = revision;
   }
   if (params.Active && !params.Active->empty &&
@@ -1880,38 +1615,18 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
   if (bowEquipped)
     bowKey += ":" + std::to_string(params.ActorId) + ":" +
               std::to_string(params.WorldGeneration);
-  if (bowKey != BowPoseKey)
-  {
-    BowPoseKey = bowKey;
-    BowPoseInitialized = false;
-    HasBowSupport = false;
-    BowPoseWeight = 0;
-  }
   DrawingBowCharge = bowEquipped ? std::clamp(params.BowCharge, 0.f, 1.f) : 0.f;
-  const float bowTarget = DrawingBowCharge > 0 ? 1.f : 0.f;
-  if (!bowEquipped)
-    BowPoseWeight = 0;
-  else if (!BowPoseInitialized)
-    BowPoseWeight = bowTarget;
-  else if (!BowPoseAdvanced)
-    BowPoseWeight =
-        glm::mix(BowPoseWeight, bowTarget, 1.f - std::exp(-FrameDt / .05f));
-  if (std::abs(BowPoseWeight - bowTarget) < .0001f)
-    BowPoseWeight = bowTarget;
-  BowPoseInitialized = true;
-  BowPoseAdvanced = true;
+  const float bowPoseWeight =
+      Motion.AdvanceBowPose(bowEquipped, bowKey, DrawingBowCharge);
   DrawingBowSupport = false;
   DrawingAuthoredBow = false;
-  if (bowEquipped && BowPoseWeight > 0)
+  if (bowEquipped && bowPoseWeight > 0.f)
   {
-    const auto *inspection = FindItemInspectionSource(params.Active->Id);
-    auto *paths = IUPlatformPaths::TryGet();
-    const auto asset =
-        inspection ? inspection->Asset
-        : paths    ? FindItemSurfaceAsset(
-                         paths->AssetRoot() / heldDefinition->ModelPath, revision)
-                   : nullptr;
-    DrawingAuthoredBow = asset && ItemHasSupportGrip(*asset);
+    bool isInspection = false;
+    const ResolvedFpItemAsset resolved =
+        ResolveFpItemAsset(params.Active->Id, revision, isInspection);
+    DrawingAuthoredBow =
+        resolved.Surface && ItemHasSupportGrip(*resolved.Surface);
   }
   DrawingUsePhase = params.ItemUsePhase;
   DrawingUseHeld = params.ItemUseHeld;
@@ -1975,17 +1690,17 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
     witness.Geometry = ArmSource ? ArmSource->geometry.identifier : std::string{};
     witness.Appearance = params.Appearance ? params.Appearance->appearanceKey : std::string{};
     witness.Backend = params.Definition ? params.Definition->visual.backend : std::string{};
-    witness.WieldOffset = {Motion.WieldOffsetX, Motion.WieldOffsetY};
-    witness.Bob = {BobX, BobY};
-    witness.BobPhase = Motion.BobPhase;
-    witness.Animation = Motion.Anim.T;
-    witness.Dig = Motion.DigAnim;
+    witness.WieldOffset = Motion.GetWieldOffset();
+    witness.Bob = Motion.GetBob();
+    witness.BobPhase = Motion.GetBobPhase();
+    witness.Animation = Motion.GetAnimationT();
+    witness.Dig = Motion.GetDigAnim();
     witness.UsePhase = DrawingUsePhase;
     witness.BowCharge = DrawingBowCharge;
-    witness.BowWeight = BowPoseWeight;
+    witness.BowWeight = bowPoseWeight;
     witness.ThrowCharge = params.ThrowCharge;
     witness.CarryHands = params.CarryHands;
-    witness.HasAnimation = Motion.Anim.HaveSnapshot;
+    witness.HasAnimation = Motion.HasAnimSnapshot();
     witness.UseHeld = DrawingUseHeld;
     witness.OffhandActive = params.Offhand && !params.Offhand->empty;
     witness.AuthoredBow = DrawingAuthoredBow;
@@ -2032,19 +1747,12 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
     if (!entry || entry->empty || entry->broken ||
         entry->kind != InventoryEntryKind::Item || !Items)
       return root;
-    const auto *definition = Items->Get(entry->Id);
-    auto *paths = IUPlatformPaths::TryGet();
-    if (!definition || !paths ||
-        std::filesystem::path(definition->ModelPath).extension() != ".gltf")
+    bool isInspection = false;
+    const ResolvedFpItemAsset resolved =
+        ResolveFpItemAsset(entry->Id, revision, isInspection);
+    if (!resolved.HasDirectGltfExtension || !resolved.Surface)
       return root;
-    const auto *inspection = FindItemInspectionSource(entry->Id);
-    const auto asset =
-        inspection ? inspection->Asset
-                   : FindItemSurfaceAsset(
-                         paths->AssetRoot() / definition->ModelPath, revision);
-    if (!asset)
-      return root;
-    return ApplyItemHandProfile(root, socket, asset->Grip, left,
+    return ApplyItemHandProfile(root, socket, resolved.Surface->Grip, left,
                                 DrawingUsePhase);
   };
   rootR = handProfile(rootR, socketR, params.Active, false);
@@ -2053,9 +1761,9 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
                            glm::vec3(-.12f, .28f + params.ThrowCharge * .12f,
                                      -.10f + params.ThrowCharge * .08f)) *
             rootR;
-  if (BowPoseWeight > 0)
+  if (bowPoseWeight > 0.f)
   {
-    rootR = glm::translate(rootR, glm::vec3(-.1f, .08f, 0) * BowPoseWeight);
+    rootR = glm::translate(rootR, glm::vec3(-.1f, .08f, 0) * bowPoseWeight);
     if (DrawingAuthoredBow)
     {
       // Keep the bow arm outside the string's return path. Rotating around
@@ -2063,7 +1771,7 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
       // through a forearm parallel to the arrow.
       const auto palm = glm::vec3(rootR * glm::vec4(socketR, 1));
       rootR = glm::translate(glm::mat4(1), palm) *
-              glm::rotate(glm::mat4(1), glm::radians(35.f * BowPoseWeight),
+              glm::rotate(glm::mat4(1), glm::radians(35.f * bowPoseWeight),
                           glm::vec3(0, 1, 0)) *
               glm::translate(glm::mat4(1), -palm) * rootR;
     }
@@ -2077,23 +1785,24 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
   DrawHeld(params.Active, socketR, pv * rootR, params.LightLegacyWorldItem);
   if (DrawingBowSupport)
   {
-    BowSupportPoint = DrawingBowSupportPoint;
-    HasBowSupport = true;
+    Motion.SetBowSupportPoint(DrawingBowSupportPoint);
   }
 
   glm::mat4 rootL = BuildRootMatrix(true);
   rootL = handProfile(rootL, socketL, params.Offhand, true);
-  if (BowPoseWeight > 0 && !DrawingAuthoredBow)
-    rootL = glm::translate(rootL, glm::vec3(.10f, .10f, -.18f) * BowPoseWeight);
+  if (bowPoseWeight > 0.f && !DrawingAuthoredBow)
+    rootL = glm::translate(rootL, glm::vec3(.10f, .10f, -.18f) * bowPoseWeight);
   if (params.CarryHands == 2)
     rootL = glm::translate(glm::mat4(1),
                            glm::vec3(.12f, .28f + params.ThrowCharge * .12f,
                                      -.10f + params.ThrowCharge * .08f)) *
             rootL;
-  if (BowPoseWeight > 0 && HasBowSupport && params.CarryHands == 0)
+  if (bowPoseWeight > 0.f && Motion.HasBowSupportPoint() &&
+      params.CarryHands == 0)
   {
+    const auto bowSupportPoint = Motion.GetBowSupportPoint();
     const auto palm = glm::vec3(rootL * glm::vec4(socketL, 1));
-    const auto target = glm::mix(palm, BowSupportPoint, BowPoseWeight);
+    const auto target = glm::mix(palm, bowSupportPoint, bowPoseWeight);
     const auto shoulder = glm::vec3(rootL[3]);
     const auto turn =
         glm::mat4_cast(ItemTurnBetween(palm - shoulder, target - shoulder));
@@ -2105,8 +1814,8 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
     if (ActiveAudit)
     {
       ActiveAudit->BowSupport = true;
-      ActiveAudit->BowPoseWeight = BowPoseWeight;
-      ActiveAudit->BowSupportTarget = BowSupportPoint;
+      ActiveAudit->BowPoseWeight = bowPoseWeight;
+      ActiveAudit->BowSupportTarget = bowSupportPoint;
       ActiveAudit->BowSupportPalm = glm::vec3(rootL * glm::vec4(socketL, 1));
     }
   }
@@ -2116,7 +1825,7 @@ void UFpViewmodelRenderer::DrawWorldOverlay(const FpViewmodelDrawParams &params)
   // A typed right-hand item can unbind its program before the left arm.
   Shader->Use();
   drawArm(pv * rootL, true);
-  if (BowPoseWeight <= .001f)
+  if (bowPoseWeight <= .001f)
     DrawHeld(params.Offhand, socketL, pv * rootL, params.LightLegacyWorldItem);
 
   if (toolOcclusion && toolOcclusion->RecordDepth)

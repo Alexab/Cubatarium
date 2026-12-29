@@ -8,8 +8,11 @@ namespace cutum
 std::size_t ComputeWorkerThreadCount(const JobPoolKind kind,
                                      const std::size_t overrideCount)
 {
-  const std::size_t pool_cap =
-      kind == JobPoolKind::MeshBuild ? kMaxMeshBuildWorkers : kMaxWorkersPerPool;
+  const std::size_t pool_cap = kind == JobPoolKind::MeshBuild
+                                   ? kMaxMeshBuildWorkers
+                               : kind == JobPoolKind::SharedCpu
+                                   ? kMaxSharedCpuWorkers
+                                   : kMaxWorkersPerPool;
   if (overrideCount > 0)
   {
     return std::max<std::size_t>(1, std::min(overrideCount, pool_cap));
@@ -20,6 +23,8 @@ std::size_t ComputeWorkerThreadCount(const JobPoolKind kind,
 
   switch (kind)
   {
+  case JobPoolKind::SharedCpu:
+    return std::max<std::size_t>(2, std::min(budget, kMaxSharedCpuWorkers));
   case JobPoolKind::CoopGeneration:
     return std::max<std::size_t>(2, std::min(budget, kMaxWorkersPerPool));
   case JobPoolKind::MeshBuild:

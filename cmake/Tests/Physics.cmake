@@ -30,7 +30,7 @@ cubatarium_add_test(NAME capture_token_validation_test
 set(PHYSICS_FLUID_SIM_SOURCES
     src/World/Physics/FluidSpreadSystem.cpp)
 
-set(PHYSICS_LIGHT_REGISTRY_DEF CUTUM_PHYSICS_LIGHT_REGISTRY)
+set(PHYSICS_LIGHT_REGISTRY_DEF)
 
 set(PHYSICS_COLLISION_UNIT_SOURCES
     ${PHYSICS_BLOCKWORLD_TEST_SOURCES}
@@ -156,7 +156,8 @@ cubatarium_add_test(NAME falling_blocks_stability_test
 set(PHYSICS_REGISTRY_TEST_SOURCES
     src/Blocks/BlockRegistry.cpp
     src/Render/Textures/TextureBase.cpp
-    src/Render/Textures/TextureCube.cpp)
+    src/Render/Textures/TextureCube.cpp
+    src/Render/Textures/BlockTextureLookup.cpp)
 
 cubatarium_add_test(NAME fluid_state_pack_test
     SOURCES

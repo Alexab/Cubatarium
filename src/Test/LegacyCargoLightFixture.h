@@ -120,15 +120,10 @@ inline void Run(const fs::path &root, const fs::path &report_path, Json &report)
     const auto *item = items.Get("raw_meat");
     Require(item && !FindItemSurfaceAsset(item->ModelPath, UItemDefinitionStorage::ContentRevision()),
             "cargo item remains actual legacy with no modern override");
-    auto &physics = UWorldItemSystem::Instance();
-    Require(physics.Count() == 0, "cargo fixture starts with no physical bodies");
     UWorld world(MakePhysicsTestTextureStorage(), nullptr);
-    struct Restore
-    {
-      const UItemDefinitionStorage *Prior;
-      ~Restore() { UWorldItemSystem::Instance().Clear(); WornEquipmentDrawer::SetItemDefinitions(Prior); }
-    } restore{WornEquipmentDrawer::ItemDefinitions()};
-    WornEquipmentDrawer::SetItemDefinitions(&items);
+    auto &physics = world.GetItemSystem();
+    Require(physics.Count() == 0, "cargo fixture starts with no physical bodies");
+    UWorldRenderReadAdapter worldRead(world);
     world.SetItemDefinitionStorage(&items);
     auto definitions = std::make_shared<UBlockDefinitionStorage>();
     BlockDefinition stone;
@@ -216,7 +211,7 @@ inline void Run(const fs::path &root, const fs::path &report_path, Json &report)
     {
       CreatureDrawQueue queue;
       const auto before = trace.Events.size();
-      physics.Draw(world, queue, matrix, true, camera, distance, true);
+      UWorldItemDrawPass::Draw(worldRead, queue, matrix, true, camera, distance, true);
       const bool passed = queue.Size() == expectedRequests && trace.Events.size() == before && !hasDemand();
       result["rows"].push_back({{"name", name}, {"queue_requests", queue.Size()},
           {"provider_requests", trace.Events.size() - before}, {"demand", hasDemand()}, {"passed", passed}});
@@ -250,7 +245,7 @@ inline void Run(const fs::path &root, const fs::path &report_path, Json &report)
         {"ordinary_grab", true}, {"position", Vec(position)}, {"expected_cell", Cell(cell)},
         {"world_epoch", epoch}, {"frame_epoch", frame}, {"expected_light", {0.f, 0.f}}, {"queue", Json::array()}};
     CreatureDrawQueue queue;
-    physics.Draw(world, queue, vp, true, position, 40.f, true);
+    UWorldItemDrawPass::Draw(worldRead, queue, vp, true, position, 40.f, true);
     for (const auto &request : queue.InspectRequests())
       row["queue"].push_back({{"kind", static_cast<int>(request.Kind)}, {"light", Pair(request.Light)},
           {"mesh_hash", request.SkeletalMesh ? request.SkeletalMesh->GpuHash : 0},

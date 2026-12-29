@@ -4,6 +4,7 @@
 #include "Activity/CreatureActivityTypes.h"
 #include "Creatures/Player/PlayerCapsule.h"
 #include "World/Chunks/ChunkManager.h"
+#include "World/Collision/IUCreatureCollisionQuery.h"
 #include "World/Core/FluidColumnSurfaceQuery.h"
 #include "World/Math/BlockTypes.h"
 #include "World/Math/CollisionVolume.h"
@@ -21,7 +22,6 @@ struct PhysicsTelemetry;
 
 class UBlockRegistry;
 class UBlockWorld;
-class UWorldEnvironment;
 
 struct BlockPlacementResolve
 {
@@ -49,8 +49,9 @@ struct SampledFluidState
 class UWorldCollision
 {
 public:
-  explicit UWorldCollision(UBlockWorld &blockWorld,
-                           UWorldEnvironment *environment = nullptr);
+  explicit UWorldCollision(
+      UBlockWorld &blockWorld,
+      const IUCreatureCollisionQuery *creatureQuery = nullptr);
 
   void SetBlockRegistry(UBlockRegistry *registry) { BlockRegistry = registry; }
   void SetEntityCollisionEnabled(bool enabled)
@@ -167,7 +168,7 @@ private:
   uint64_t QueryChunkOccupancyMask(glm::ivec3 chunk_coord) const;
   bool MayContainSolid(const CollisionVolume &vol) const;
   UBlockWorld &BlockWorld;
-  UWorldEnvironment *Environment{nullptr};
+  const IUCreatureCollisionQuery *CreatureQuery{nullptr};
   UBlockRegistry *BlockRegistry{nullptr};
   PhysicsTelemetry *Telemetry{nullptr};
   bool EntityCollisionEnabled{true};

@@ -6,6 +6,7 @@
 #include "WorldGen/Sampling/TerrainClimateMapper.h"
 #include "WorldGen/Core/Noise.h"
 #include "WorldGen/Core/WorldGenContext.h"
+#include "WorldGen/Core/WorldGenPack.h"
 #include "WorldGen/Sampling/ClimateSampler.h"
 #include <algorithm>
 #include <cmath>
@@ -14,6 +15,31 @@
 
 namespace cutum
 {
+
+ValleyParams BuildValleyParams(const PackValleysConfig &pack,
+                               int worldgenProfileVersion)
+{
+  ValleyParams params;
+  if (pack.Loaded)
+  {
+    params.enabled = pack.Enabled;
+    params.maxDepth = pack.MaxDepth;
+    params.widthSigma = pack.WidthSigma;
+    params.aquaticDepthScale = pack.AquaticDepthScale;
+    params.riverNoiseScale = pack.RiverNoiseScale;
+    params.fillWater = pack.FillWater;
+    params.waterMinStrength = pack.WaterMinStrength;
+    params.waterMinMoisture = pack.WaterMinMoisture;
+    params.waterSurfaceDepth = pack.WaterSurfaceDepth;
+    params.maxWaterElevationAboveSea = pack.WaterMaxElevationAboveSea;
+  }
+  if (worldgenProfileVersion >= 3)
+  {
+    params.lowlandOnly = true;
+    params.warpBlocks = 36.0f;
+  }
+  return params;
+}
 
 namespace
 {

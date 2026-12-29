@@ -53,10 +53,10 @@ public:
       valid = false;
       return;
     }
-    const auto &environment = world.Environment;
-    scratch.Text(environment.AppearanceKeyScratch);
-    table.Hash(environment.CreatureAppearanceCache);
-    for (const auto &[key, source] : environment.CreatureAppearanceCache)
+    const auto &cache = world.Environment.AppearanceCache;
+    scratch.Text(cache.AppearanceKeyScratch);
+    table.Hash(cache.Entries);
+    for (const auto &[key, source] : cache.Entries)
     {
       ++entries;
       table.Text(key);

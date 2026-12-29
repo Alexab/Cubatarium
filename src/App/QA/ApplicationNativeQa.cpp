@@ -24,10 +24,10 @@
 #include "Gui/Screens/CreativePaletteScreen.h"
 #include "Gui/Screens/ItemLabScreen.h"
 #include "Gui/Screens/PlayerWindowScreen.h"
-#include "Items/FpViewmodelRenderer.h"
+#include "Render/Items/FpViewmodelRenderer.h"
 #include "Items/ItemDefinitionStorage.h"
-#include "Items/ItemGltfTextureCache.h"
-#include "Items/ItemSurfaceRenderer.h"
+#include "Render/Items/ItemGltfTextureCache.h"
+#include "Render/Items/ItemSurfaceRenderer.h"
 #include "Items/LegacyHeldCarrierDrawAudit.h"
 #include "Items/LegacyPhysicalCargoDrawAudit.h"
 #include "Items/NaturalWornBodyFieldAudit.h"
@@ -161,7 +161,7 @@ void UApplication::RunOwnershipUiQa(const std::string &path)
   auto &inv = actor->GetInventory();
   auto savedInv = inv;
   const auto savedMode = World->GetGameMode();
-  auto &physics = UWorldItemSystem::Instance();
+  auto &physics = World->GetItemSystem();
   const auto position = actor->GetBodyOrigin();
   const auto savedInventoryKey = Ui.InventoryKey;
   const auto savedPaletteKey = Ui.PaletteKey;

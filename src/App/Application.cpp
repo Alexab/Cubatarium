@@ -161,6 +161,10 @@ void UApplication::InitializePreviewAndIconRenderers()
         World->GetCreatureDefinitionStorage(),
         World->GetSkinDefinitionStorage(), Core->GetCreatureTextureStorage(),
         ShaderManager);
+    if (auto items = Core->GetItemDefinitionStorage())
+    {
+      creaturePreview->SetItemDefinitions(items.get());
+    }
     if (!creaturePreview->Initialize())
     {
       creaturePreview.reset();
@@ -785,7 +789,7 @@ void UApplication::ToggleItemLab()
   EnterInGameInputState();
   if (auto *actor = World->GetControlledCreature())
   {
-    UWorldItemSystem::Instance().CancelCharge(*actor);
+    World->GetItemSystem().CancelCharge(*actor);
   }
   auto screen = std::make_unique<UItemLabScreen>(
       Core->GetItemDefinitionStorage(), ShaderManager,
@@ -1074,16 +1078,9 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
     const auto equipmentSetupBegin = std::chrono::high_resolution_clock::now();
     const WorldViewSettings &view = World->GetViewSettings();
     const auto camera = World->GetCurrentUserCamera();
-    WornEquipmentDrawer::SetHidePossessedWield(
+    Geometry->SetHidePossessedWield(
         ShouldDrawFpViewmodel(view) && camera &&
         camera->GetPerspective() == CameraPerspective::FirstPerson);
-    if (Core)
-    {
-      if (auto items = Core->GetItemDefinitionStorage())
-      {
-        WornEquipmentDrawer::SetItemDefinitions(items.get());
-      }
-    }
     World->SetLastRenderEquipmentSetupMs(
         std::chrono::duration<double, std::milli>(
             std::chrono::high_resolution_clock::now() - equipmentSetupBegin)
@@ -1095,7 +1092,7 @@ void UApplication::RenderFrame(int width, int height, double viewDuration)
         std::chrono::duration<double, std::milli>(
             std::chrono::high_resolution_clock::now() - geometryPaintBegin)
             .count());
-    WornEquipmentDrawer::SetHidePossessedWield(false);
+    Geometry->SetHidePossessedWield(false);
   }
 
   const auto fpViewmodelBegin = std::chrono::high_resolution_clock::now();

@@ -14,6 +14,7 @@ set(SOURCES
     src/Creatures/Locomotion/CreatureMotor.cpp
     src/Creatures/Locomotion/CreatureLocomotionFacts.cpp
     src/Creatures/Core/Creature.cpp
+    src/Creatures/Core/CreatureIntentExecutor.cpp
     src/Creatures/Core/UCreatureFactory.cpp
     src/Creatures/Spawning/UCreatureSpawnPlanner.cpp
     src/Creatures/Core/CreatureInventory.cpp
@@ -25,13 +26,17 @@ set(SOURCES
     src/Creatures/Stats/CreatureVitalsSystem.cpp
     src/Creatures/Combat/CreatureCombat.cpp
     src/Items/ItemUseRegistry.cpp
-    src/Items/FpViewmodelRenderer.cpp
-    src/Items/ItemGltfTextureCache.cpp
+    src/Items/FpMotionController.cpp
     src/Items/ItemRenderAsset.cpp
     src/Items/ItemLabDiagnostics.cpp
     src/Items/ItemVisualState.cpp
-    src/Items/ItemSurfaceRenderer.cpp
+    src/Render/Items/FpViewmodelRenderer.cpp
+    src/Render/Items/ItemGltfTextureCache.cpp
+    src/Render/Items/ItemSurfaceRenderer.cpp
+    src/Render/Items/LegacyGltfMeshCache.cpp
     src/World/Items/WorldItemSystem.cpp
+    src/World/Items/WorldItemPhysics.cpp
+    src/World/Items/WorldItemActions.cpp
     src/Items/ItemToolInfluenceProvider.cpp
     src/Creatures/Influence/InfluenceHitMath.cpp
     src/Creatures/Influence/BareHandToolInfluenceProvider.cpp
@@ -123,9 +128,11 @@ set(SOURCES
     src/World/Objects/ObjectLibrary.cpp
     src/Render/Textures/TextureBase.cpp
     src/Render/Textures/TextureCube.cpp
+    src/Render/Textures/BlockTextureLookup.cpp
     src/Creatures/Player/User.cpp
     src/Render/Engine/ViewEngine.cpp
     src/World/Core/World.cpp
+    src/World/Atmosphere/WorldAtmosphere.cpp
     src/World/Core/WorldOwnedStorage.cpp
     src/App/WorldMemberCallbackStorage.cpp
     src/Diagnostics/MemoryAccounting/RootStorageSource.cpp
@@ -140,6 +147,10 @@ set(SOURCES
     src/World/Core/WorldCooperativeOps.cpp
     src/World/Core/WorldLoadDiagnostics.cpp
     src/World/Environment/WorldEnvironment.cpp
+    src/World/Environment/CreatureAppearanceCache.cpp
+    src/World/Environment/CreatureRegistry.cpp
+    src/World/Environment/CreaturePopulationController.cpp
+    src/World/Environment/CreaturePersistence.cpp
     src/World/Environment/EnvironmentConfig.cpp
     src/World/View/WorldViewSettings.cpp
     src/World/View/ViewRayMath.cpp
@@ -156,6 +167,7 @@ set(SOURCES
     src/World/Lighting/LightingSeedBackendFactory.cpp
     src/World/Persistence/WorldPersistence.cpp
     src/World/Streaming/WorldStreaming.cpp
+    src/World/Streaming/WorldStreamingPhase.cpp
     src/World/Streaming/DirectTerrainWorldSource.cpp
     src/World/Streaming/MemoryBudgetController.cpp
     src/World/Streaming/ChunkEmergeCoordinator.cpp
@@ -163,8 +175,9 @@ set(SOURCES
     src/World/Streaming/ColumnFlowExecutor.cpp
     src/World/Streaming/ColumnRecordCoordinator.cpp
     src/World/Streaming/EnterVisualGate.cpp
-    src/World/Physics/WorldMovementPhysicsService.cpp
+    src/World/Physics/WorldSimulationTick.cpp
     src/World/Physics/WorldBlockPhysicsService.cpp
+    src/World/Interaction/WorldAimService.cpp
     src/World/Interaction/BlockBreakService.cpp
     src/World/Interaction/BlockPlacementService.cpp
     src/World/Physics/WorldChunkDirtyService.cpp
@@ -212,6 +225,7 @@ set(SOURCES
     src/Render/Engine/UnderwaterFogPass.cpp
     src/Render/Engine/SkyGradientPass.cpp
     src/Render/Engine/CreatureDrawPass.cpp
+    src/Render/Engine/WorldItemDrawPass.cpp
     src/Creatures/Diagnostics/CreaturePassTimingProbe.cpp
     src/Render/Engine/RenderMeshSink.cpp
     src/Render/Engine/GreedyGpuBackend.cpp
@@ -260,44 +274,11 @@ set(SOURCES
     src/ResourcePacks/ResourcePack.cpp
     src/ResourcePacks/ResourcePackResolver.cpp
     src/ResourcePacks/BlockMergeRegistry.cpp
+    src/ResourcePacks/BlockCatalogMerger.cpp
+    src/ResourcePacks/RuntimeBlockOverlay.cpp
     src/ResourcePacks/PlaceholderTextureCache.cpp
     src/ResourcePacks/CreaturePackMerge.cpp
     src/Render/Engine/AnimationClock.cpp
-    src/WorldGen/Core/ProceduralSettings.cpp
-    src/WorldGen/Core/ProceduralConfigIO.cpp
-    src/WorldGen/Core/WorldSeedParser.cpp
-    src/WorldGen/Core/WorldGeneratorRegistry.cpp
-    src/WorldGen/Core/WorldGenSets.cpp
-    src/WorldGen/Core/WorldGenContentReload.cpp
-    src/WorldGen/Core/WorldGenContext.cpp
-    src/WorldGen/Core/BlockWorldColumnWriter.cpp
-    src/WorldGen/Core/IUWorldGenPipeline.cpp
-    src/WorldGen/Stages/WorldGenStages.cpp
-    src/WorldGen/Stages/MudflowErosion.cpp
-    src/WorldGen/Stages/DensityTerrainFill.cpp
-    src/WorldGen/Sampling/OverworldHeightSampler.cpp
-    src/WorldGen/Sampling/ClimateSampler.cpp
-    src/WorldGen/Sampling/TerrainClimateMapper.cpp
-    src/WorldGen/Sampling/DensityRouter.cpp
-    src/WorldGen/Sampling/DensityFieldSampler.cpp
-    src/WorldGen/Sampling/AquiferSampler.cpp
-    src/WorldGen/Pipelines/ComposableWorldGenerator.cpp
-    src/WorldGen/Pipelines/WorldGenStageRunner.cpp
-    src/WorldGen/Pipelines/ColumnGenerationService.cpp
-    src/WorldGen/Sampling/BiomeSampler.cpp
-    src/WorldGen/Sampling/ColumnSample.cpp
-    src/WorldGen/Sampling/CoarseHeightCache.cpp
-    src/WorldGen/Features/CaveCarver.cpp
-    src/WorldGen/Features/CaveDepthBand.cpp
-    src/WorldGen/Features/RavineCarver.cpp
-    src/WorldGen/Features/ValleyCarver.cpp
-    src/WorldGen/Features/LakeCarver.cpp
-    src/WorldGen/Features/OreVeinPlacer.cpp
-    src/WorldGen/Features/ObjectPlacementConstraints.cpp
-    src/WorldGen/Features/ObjectFeaturePlacer.cpp
-    src/WorldGen/Features/BuiltinWorldGenFeatures.cpp
-    src/WorldGen/Core/PipelineChunkPopulator.cpp
-    src/WorldGen/Core/ProceduralWorldGenFactory.cpp
     src/World/Raycast/BlockRaycast.cpp
     src/World/Raycast/OpaqueVoxelRayTrace.cpp
     src/Render/Mesh/ChunkDirtySet.cpp

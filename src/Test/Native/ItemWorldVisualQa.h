@@ -11,11 +11,11 @@
 #include "Creatures/Visual/CreaturePartMeshData.h"
 #include "Creatures/Visual/CreatureVisual.h"
 #include "Creatures/Visual/WornEquipmentDrawer.h"
-#include "Items/FpViewmodelRenderer.h"
+#include "Render/Items/FpViewmodelRenderer.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemDrawRequest.h"
 #include "Items/ItemSurfaceFieldObservation.h"
-#include "Items/ItemSurfaceRenderer.h"
+#include "Render/Items/ItemSurfaceRenderer.h"
 #include "Items/LegacyHeldCarrierDrawAudit.h"
 #include "Items/LegacyLooseItemDrawAudit.h"
 #include "Items/LegacyPhysicalCargoDrawAudit.h"
@@ -300,7 +300,7 @@ public:
     }
     else if (ObserveLegacyLoose && Subject == "item" && Stage == 0 && BodyId > 0)
     {
-      const auto bodies = UWorldItemSystem::Instance().GetItems();
+      const auto bodies = world.GetItemSystem().GetItems();
       const auto body = std::find_if(bodies.begin(), bodies.end(),
                                      [&](const auto &item) { return item.id == BodyId; });
       if (body != bodies.end())
@@ -1104,7 +1104,7 @@ public:
     const int light =
         chunk ? int(chunk->GetLightPackedLocal(cell - coord * CHUNK_SIZE)) : -1;
 
-    const auto bodies = UWorldItemSystem::Instance().GetItems();
+    const auto bodies = world.GetItemSystem().GetItems();
     const auto matchingBody =
         std::find_if(bodies.begin(), bodies.end(),
                     [&](const auto &body)
@@ -1125,7 +1125,7 @@ public:
          {"active_item", active ? active->Id : std::string{}},
          {"subject", Subject},
          {"creature_id", CargoCreature},
-         {"physical_bodies", UWorldItemSystem::Instance().Count()},
+         {"physical_bodies", world.GetItemSystem().Count()},
          {"matching_body", bodyPresent},
          {"stage", Interaction.empty() ? "static" : StageName()},
          {"carry_hands", actor->CarryHandCount},
@@ -2460,7 +2460,7 @@ private:
   {
     auto *actor = world.GetControlledCreature();
     const auto &inv = actor->GetInventory();
-    const auto bodies = UWorldItemSystem::Instance().GetItems();
+    const auto bodies = world.GetItemSystem().GetItems();
     int units = 0;
     auto inspect = [&](const InventoryEntryRef &e)
     {
@@ -2480,7 +2480,7 @@ private:
       inspect(body.stack);
     Require(units == 1, "exactly one finite unit across inventory and world");
     const bool held = Stage == 1 || Stage == 2 || Stage == 4 || Stage == 5;
-    Require(UWorldItemSystem::Instance().HasCargo(actor->GetId()) == held,
+    Require(world.GetItemSystem().HasCargo(actor->GetId()) == held,
             "expected ownership of hands");
     if (held)
       Require(actor->CarryHandCount > 0, "hand occupancy supplied by gameplay");
@@ -2547,7 +2547,7 @@ private:
                   3 - (finiteCost ? 1 : 0),
               "bow spends ammunition exactly once and respects mode policy");
       size_t arrows = 0;
-      for (const auto &body : UWorldItemSystem::Instance().GetItems())
+      for (const auto &body : world.GetItemSystem().GetItems())
         if (!body.creatureId && body.stack.Id == definition->Ranged.AmmoId)
           arrows += size_t(body.stack.count);
       Require(arrows == (Stage >= 5 ? 1u : 0u),
@@ -2585,7 +2585,7 @@ private:
       Require(rendered, "active item is drawn during real use input");
     }
   }
-  bool AdvanceUse()
+  bool AdvanceUse(UWorld &world)
   {
 #if defined(__ANDROID__)
     throw std::runtime_error(
@@ -2623,7 +2623,7 @@ private:
       if (Original.Id == "wood_bow")
       {
         bool launched = false;
-        for (const auto &body : UWorldItemSystem::Instance().GetItems())
+        for (const auto &body : world.GetItemSystem().GetItems())
           launched |= body.arrow && body.flying && body.throwerId != 0;
         Require(
             launched,
@@ -2679,7 +2679,7 @@ private:
     if (Interaction == "utility")
       return AdvanceUtility(app);
     if (Interaction == "use")
-      return AdvanceUse();
+      return AdvanceUse(world);
     auto *actor = world.GetControlledCreature();
     auto camera = world.GetCurrentUserCamera();
     auto key = [&](int code, int action = GLFW_PRESS)
@@ -2704,7 +2704,7 @@ private:
       key(GLFW_KEY_V);
     else if (Stage == 3)
     {
-      const auto bodies = UWorldItemSystem::Instance().GetItems();
+      const auto bodies = world.GetItemSystem().GetItems();
       auto body = std::find_if(bodies.begin(), bodies.end(),
                                [&](const auto &b) { return b.id == BodyId; });
       glm::vec3 center;
@@ -2737,7 +2737,7 @@ private:
       key(GLFW_KEY_V);
       if (RequireLegacyPhysicalCargo)
       {
-        const auto after = UWorldItemSystem::Instance().GetItems();
+        const auto after = world.GetItemSystem().GetItems();
         const auto grabbed = std::find_if(after.begin(), after.end(),
                                           [&](const auto &entry) { return entry.id == BodyId; });
         if (grabbed != after.end())
@@ -2750,7 +2750,7 @@ private:
     else if (Stage == 5)
     {
       key(GLFW_KEY_R, GLFW_RELEASE);
-      const auto bodies = UWorldItemSystem::Instance().GetItems();
+      const auto bodies = world.GetItemSystem().GetItems();
       const auto body =
           std::find_if(bodies.begin(), bodies.end(),
                        [&](const auto &b) { return b.id == BodyId; });
@@ -2762,7 +2762,7 @@ private:
     if (Stage == 7)
       return false;
     if (Stage == 0 || Stage == 3)
-      for (const auto &body : UWorldItemSystem::Instance().GetItems())
+      for (const auto &body : world.GetItemSystem().GetItems())
         if (body.carrierId == actor->GetId())
           BodyId = body.id;
     ++Stage;
@@ -2883,7 +2883,7 @@ private:
       {
         int fiber = actor->GetInventory().Count(InventoryEntryKind::Item,
                                                 "plant_fiber");
-        for (const auto &body : UWorldItemSystem::Instance().GetItems())
+        for (const auto &body : world.GetItemSystem().GetItems())
           if (!body.creatureId && body.stack.Id == "plant_fiber")
             fiber += body.stack.count;
         Require(world.GetBlockWorld().GetBlock(UtilityPosition) == BLOCK_AIR &&
@@ -2921,7 +2921,7 @@ private:
   {
     if (CargoCreature)
       world.RemoveCreature(CargoCreature);
-    auto &physics = UWorldItemSystem::Instance();
+    auto &physics = world.GetItemSystem();
     physics.Clear();
     auto *actor = world.GetControlledCreature();
     actor->CarryHandCount = 0;
@@ -2952,12 +2952,12 @@ private:
     auto *actor = world.GetControlledCreature();
     const auto *target = world.GetCreature(CargoCreature);
     const bool held = Stage == 1 || Stage == 2 || Stage == 4 || Stage == 5;
-    Require(UWorldItemSystem::Instance().HasCargo(actor->GetId()) == held,
+    Require(world.GetItemSystem().HasCargo(actor->GetId()) == held,
             "creature hand ownership follows the routed input");
     int seeds = actor->GetInventory().Count(InventoryEntryKind::Item, "seeds");
     if (target)
       seeds += target->GetInventory().Count(InventoryEntryKind::Item, "seeds");
-    for (const auto &body : UWorldItemSystem::Instance().GetItems())
+    for (const auto &body : world.GetItemSystem().GetItems())
       if (!body.creatureId && body.stack.Id == "seeds")
         seeds += body.stack.count;
     Require(seeds == 1,
@@ -3040,7 +3040,7 @@ private:
     }
     inv.Insert(entry);
     inv.SetActiveSlot(0, 0);
-    auto &physics = UWorldItemSystem::Instance();
+    auto &physics = world.GetItemSystem();
     physics.Clear();
     if (RequireNaturalWorn || RequireNaturalLegacyWorn)
     {

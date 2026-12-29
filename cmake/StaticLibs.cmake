@@ -7,6 +7,7 @@ set(CUBATARIUM_CORE_SOURCES
     src/Core/Jobs/JobThreadPool.cpp
     src/Core/Jobs/JobThreadBudget.cpp
     src/Core/Jobs/PipelineAdmission.cpp
+    src/Core/Jobs/SharedCpuJobPool.cpp
     src/Core/Progress/LatestProgressSink.cpp
     src/Core/Memory/ProcessMemorySampler.cpp
     src/Core/Platform/GameDataRoot.cpp
@@ -37,6 +38,9 @@ set(CUBATARIUM_CONTENT_SOURCES
     src/WorldGen/Core/WorldGenStageMask.cpp
     src/WorldGen/Core/WorldGenRefs.cpp
     src/WorldGen/Core/WorldGenPack.cpp
+    src/WorldGen/Core/WorldGenPackLoader.cpp
+    src/WorldGen/Core/WorldGenBiomeLoader.cpp
+    src/WorldGen/Core/BiomeMapImage.cpp
     src/WorldGen/Core/WorldGenContentPin.cpp
     src/WorldGen/Core/WorldGenContentPinTls.cpp
     src/WorldGen/Core/WorldGenBlockResolver.cpp
@@ -70,6 +74,56 @@ set(CUBATARIUM_WORLD_DATA_SOURCES
     src/World/Physics/FluidTransformSim.cpp
     src/World/Physics/LiquidDebugTrace.cpp
     src/World/Physics/FluidUpdateSet.cpp
+)
+
+set(CUBATARIUM_WORLDGEN_SOURCES
+    src/WorldGen/Core/ProceduralSettings.cpp
+    src/WorldGen/Core/ProceduralConfigIO.cpp
+    src/WorldGen/Core/WorldSeedParser.cpp
+    src/WorldGen/Core/WorldGeneratorRegistry.cpp
+    src/WorldGen/Core/WorldGenSets.cpp
+    src/WorldGen/Core/WorldGenContentReload.cpp
+    src/WorldGen/Core/WorldGenContext.cpp
+    src/WorldGen/Core/BlockWorldColumnWriter.cpp
+    src/WorldGen/Core/IUWorldGenPipeline.cpp
+    src/WorldGen/Core/PipelineChunkPopulator.cpp
+    src/WorldGen/Core/PipelineChunkPopulatorDiagnostics.cpp
+    src/WorldGen/Core/PipelineFloraRanks.cpp
+    src/WorldGen/Core/ProceduralWorldGenFactory.cpp
+    src/WorldGen/Stages/WorldGenStages.cpp
+    src/WorldGen/Stages/GeologyStage.cpp
+    src/WorldGen/Stages/FluidShoreSealer.cpp
+    src/WorldGen/Stages/MudflowErosion.cpp
+    src/WorldGen/Stages/DensityTerrainFill.cpp
+    src/WorldGen/Sampling/OverworldHeightSampler.cpp
+    src/WorldGen/Sampling/ClimateSampler.cpp
+    src/WorldGen/Sampling/TerrainClimateMapper.cpp
+    src/WorldGen/Sampling/DensityRouter.cpp
+    src/WorldGen/Sampling/DensityFieldSampler.cpp
+    src/WorldGen/Sampling/AquiferSampler.cpp
+    src/WorldGen/Sampling/BiomeSampler.cpp
+    src/WorldGen/Sampling/SurfaceHeightRefiner.cpp
+    src/WorldGen/Sampling/BiomeSurfacePalette.cpp
+    src/WorldGen/Sampling/ImageBiomeSource.cpp
+    src/WorldGen/Sampling/ColumnSample.cpp
+    src/WorldGen/Sampling/CoarseHeightCache.cpp
+    src/WorldGen/Pipelines/ComposableWorldGenerator.cpp
+    src/WorldGen/Pipelines/WorldGenStageRunner.cpp
+    src/WorldGen/Pipelines/ColumnGenerationService.cpp
+    src/WorldGen/Features/CaveCarver.cpp
+    src/WorldGen/Features/CaveDepthBand.cpp
+    src/WorldGen/Features/RavineCarver.cpp
+    src/WorldGen/Features/ValleyCarver.cpp
+    src/WorldGen/Features/LakeCarver.cpp
+    src/WorldGen/Features/OreVeinPlacer.cpp
+    src/WorldGen/Features/ObjectPlacementConstraints.cpp
+    src/WorldGen/Features/ObjectFeaturePlacer.cpp
+    src/WorldGen/Features/ObjectFeatureDiagnostics.cpp
+    src/WorldGen/Features/ProceduralTreeBuilder.cpp
+    src/WorldGen/Features/ProceduralShrubBuilder.cpp
+    src/WorldGen/Features/CaveFeaturePlacer.cpp
+    src/WorldGen/Features/ObjectPoolEvaluator.cpp
+    src/WorldGen/Features/BuiltinWorldGenFeatures.cpp
 )
 
 set(CUBATARIUM_AUDIO_SOURCES
@@ -222,6 +276,16 @@ target_link_libraries(cubatarium_world_data PUBLIC
     nlohmann_json::nlohmann_json
 )
 
+add_library(cubatarium_worldgen STATIC ${CUBATARIUM_WORLDGEN_SOURCES})
+target_include_directories(cubatarium_worldgen PUBLIC ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(cubatarium_worldgen PUBLIC
+    cubatarium_core
+    cubatarium_content
+    cubatarium_world_data
+    glm::glm
+    nlohmann_json::nlohmann_json
+)
+
 add_library(cubatarium_audio STATIC ${CUBATARIUM_AUDIO_SOURCES})
 target_include_directories(cubatarium_audio PUBLIC ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(cubatarium_audio PUBLIC
@@ -289,6 +353,7 @@ set(CUBATARIUM_STATIC_LIBS
     cubatarium_game
     cubatarium_gui
     cubatarium_audio
+    cubatarium_worldgen
     cubatarium_world_data
     cubatarium_content
     cubatarium_gpu

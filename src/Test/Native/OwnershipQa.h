@@ -17,7 +17,7 @@ inline void CheckOwnershipDeathAndRecovery(UWorld &world,
   auto *actor = world.GetControlledCreature();
   auto camera = world.GetCurrentUserCamera();
   auto &inv = actor->GetInventory();
-  auto &physics = UWorldItemSystem::Instance();
+  auto &physics = world.GetItemSystem();
   const auto feet = actor->GetBodyOrigin();
   auto check = [&](const std::string &name, bool ok)
   { report["checks"].push_back({{"name", name}, {"passed", ok}}); };
@@ -137,7 +137,7 @@ inline void RunOwnershipQa(UWorld &world, UGameSession &session,
   auto camera = world.GetCurrentUserCamera();
   if (!actor || !camera)
     throw std::runtime_error("Ownership QA needs actor and camera");
-  auto &physics = UWorldItemSystem::Instance();
+  auto &physics = world.GetItemSystem();
   auto &inv = actor->GetInventory();
   auto oldInv = inv;
   const auto oldMode = world.GetGameMode();

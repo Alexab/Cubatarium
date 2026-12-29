@@ -4,7 +4,7 @@
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Visual/CreatureRenderStats.h"
 #include "Items/ItemDefinitionStorage.h"
-#include "Items/ItemGltfTextureCache.h"
+#include "Render/Items/ItemGltfTextureCache.h"
 #include "Items/ItemRenderAsset.h"
 #include "Render/Camera/Camera.h"
 #include "Gpu/GlIncludes.h"
@@ -82,7 +82,7 @@ public:
       Allowed.insert(ArmorIds.begin(), ArmorIds.end());
     }
     RemoveOthers(world);
-    UWorldItemSystem::Instance().Clear();
+    world.GetItemSystem().Clear();
     world.SetGameMode(WorldGameMode::Creative);
     world.SetTimeOfDayNormalized(.35f);
     world.SetTimeFrozen(true);
@@ -132,7 +132,7 @@ public:
         const auto position =
             glm::vec3(Origin) +
             glm::vec3((i % 16 - 7.5f) * .7f, .7f, 5.f + (i / 16) * .7f);
-        if (!UWorldItemSystem::Instance().SpawnStack(
+        if (!world.GetItemSystem().SpawnStack(
                 position, Entry(Ids[size_t(i) % Ids.size()]),
                 InventoryDomain::Creative))
           throw std::runtime_error("Cannot create all 512 benchmark bodies");
@@ -254,7 +254,7 @@ public:
     }
     size_t flying = 0, arrows = 0;
     if (Scene == "moving")
-      for (const auto &body : UWorldItemSystem::Instance().GetActiveItems())
+      for (const auto &body : world.GetItemSystem().GetActiveItems())
       {
         flying += body.flying;
         arrows += body.flying && body.arrow;
@@ -271,7 +271,7 @@ public:
                       {"app_ms", world.GetLastAppUpdateMs()},
                       {"draw_calls", stats.CreatureDrawCalls},
                       {"creatures_drawn", stats.CreaturesDrawn},
-                      {"bodies", UWorldItemSystem::Instance().Count()}});
+                      {"bodies", world.GetItemSystem().Count()}});
     if (TraceFp)
     {
       Frames.back()["fp_cpu_ms"] = FpCpuMs;
@@ -279,7 +279,7 @@ public:
     }
     MinDrawn = std::min(MinDrawn, stats.CreaturesDrawn);
     BodiesValid = BodiesValid &&
-                  UWorldItemSystem::Instance().Count() ==
+                  world.GetItemSystem().Count() ==
                       ((Scene == "drops" || Scene == "moving") ? 512u : 0u);
     if (Seconds(MeasureStart) < MeasureSeconds || Frames.size() < 120)
       return;
@@ -365,7 +365,7 @@ private:
   }
   void LaunchMovingFixture(UWorld &world)
   {
-    auto &physics = UWorldItemSystem::Instance();
+    auto &physics = world.GetItemSystem();
     nlohmann::json snapshot;
     physics.Serialize(snapshot);
     auto &rows = snapshot.at("world_physical_v2");

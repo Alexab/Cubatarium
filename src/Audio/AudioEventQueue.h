@@ -4,21 +4,20 @@
 
 #include <atomic>
 #include <condition_variable>
+#include <cstddef>
 #include <cstdint>
-#include <deque>
 #include <mutex>
 #include <vector>
 
 namespace cutum
 {
 
-/// Bounded MPMC ring for audio events with condvar wake.
+/// Bounded MPMC ring buffer for audio events with condvar wake.
 ///
-/// Producers (game thread) call Post() — try-push without waiting; when the
-/// ring is full the oldest event is evicted (footsteps are worth losing, a
-/// stalled frame is not). The consumer (audio director thread) calls
-/// DrainWait() which wakes immediately on a post so action sounds start
-/// within ~1–10 ms, or after @p timeoutMs for housekeeping ticks.
+/// Storage is allocated once in the constructor. Producers (game thread) call
+/// Post() without allocating or waiting; when the ring is full the oldest event
+/// is evicted in place. The consumer (audio director thread) calls DrainWait()
+/// which wakes immediately on a post or after @p timeoutMs for housekeeping.
 class UAudioEventQueue
 {
 public:
@@ -31,13 +30,17 @@ public:
   bool DrainWait(std::vector<UAudioEvent> &out, std::uint32_t timeoutMs);
 
   /// Total events evicted by overflow since construction (telemetry).
-  std::uint64_t DiscardedOverflow() const { return DiscardedCount; }
+  std::uint64_t DiscardedOverflow() const
+  {
+    return DiscardedCount.load(std::memory_order_relaxed);
+  }
 
-  std::size_t Capacity() const { return Capacity_; }
+  std::size_t Capacity() const { return Ring.size(); }
 
 private:
-  std::size_t Capacity_;
-  std::deque<UAudioEvent> Items;
+  std::vector<UAudioEvent> Ring;
+  std::size_t Head{0};
+  std::size_t Count{0};
   mutable std::mutex Mutex;
   std::condition_variable WakeCv;
   std::atomic<std::uint64_t> DiscardedCount{0};

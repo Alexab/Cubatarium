@@ -2,7 +2,7 @@
 
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Game/Inventory/InventoryTypes.h"
-#include "Items/FpViewmodelRenderer.h"
+#include "Render/Items/FpViewmodelRenderer.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Textures/TextureCube.h"
 #include "ResourcePacks/BlockMergeRegistry.h"

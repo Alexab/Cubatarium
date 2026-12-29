@@ -383,9 +383,15 @@ std::optional<UAsyncRelightBuilder::DispatchStorage> UAsyncRelightBuilder::Inspe
   return out;
 }
 
-UAsyncRelightBuilder::UAsyncRelightBuilder(std::size_t thread_count)
-    : WorkerCount(static_cast<int>(ResolveRelightWorkerCount(thread_count))),
-      Pool(ResolveRelightWorkerCount(thread_count), "Relight")
+UAsyncRelightBuilder::UAsyncRelightBuilder(
+    std::size_t thread_count, std::shared_ptr<USharedCpuJobPool> shared_pool)
+    : WorkerCount(static_cast<int>(
+          shared_pool
+              ? std::min(ResolveRelightWorkerCount(thread_count),
+                         shared_pool->GetWorkerCount())
+              : ResolveRelightWorkerCount(thread_count))),
+      Pool(std::move(shared_pool), JobPriority::Relight,
+           ResolveRelightWorkerCount(thread_count), "Relight")
 {
   const int slots = URuntimeTuning::Get().RelightCompletedSlots;
   const std::size_t cap =

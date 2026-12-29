@@ -210,6 +210,10 @@ public:
   {
     return CreatureDraw_.GetDrawQueue();
   }
+  void SetHidePossessedWield(bool hide)
+  {
+    CreatureDraw_.SetHidePossessedWield(hide);
+  }
   std::shared_ptr<UShaderManager> GetShaderManager() const
   {
     return shaderManager;

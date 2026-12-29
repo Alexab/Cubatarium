@@ -100,12 +100,8 @@ ALLOWLIST_CPP: set[tuple[str, str]] = {
     ("src/World/Streaming/ChunkEmergeCoordinator.cpp", "Render/Mesh/MeshCaptureWorker.h"),
 }
 
-# Burn-down allowlist for upper-layer DAG rules (to be burned down in P4.1).
-DAG_ALLOWLIST: set[tuple[str, str]] = {
-    # Blocks legacy edges (P4.1 burn-down)
-    ("src/Blocks/BlockDigRules.h", "Game/WorldGameMode.h"),
-    ("src/Blocks/BlockRegistry.cpp", "Render/Textures/TextureCube.h"),
-}
+# Burn-down allowlist for upper-layer DAG rules; reduced to 0 in P4.1.
+DAG_ALLOWLIST: set[tuple[str, str]] = set()
 
 KNOWN_MODULES = {
     "Activity",
@@ -158,6 +154,9 @@ def _is_forbidden_dag_include(src_module: str, inc: str) -> str | None:
     elif src_module == "Blocks":
         if dst in ("App", "Render", "Game", "Creatures", "WorldGen", "Gui"):
             return f"Blocks must not include {dst}"
+    elif src_module == "Items":
+        if dst in ("Render", "Gpu", "App", "Gui"):
+            return f"Items must not include {dst}"
     elif src_module == "Content":
         if dst in ("App", "Gui"):
             return f"Content must not include {dst}"
@@ -265,6 +264,7 @@ def scan_dag_layer_rules() -> list[dict[str, str | int]]:
         "ThirdParty",
         "Gpu",
         "Blocks",
+        "Items",
         "Content",
         "WorldGen",
         "World",

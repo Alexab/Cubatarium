@@ -349,14 +349,26 @@ public:
   static void ApplyPackRavineDefaults(ProceduralSettings &settings,
                                       bool preserveUserFields = false);
   static const BiomeHeightProfile *HeightProfileFor(const std::string &biomeId);
+  static const BiomeHeightProfile *HeightProfileFor(const WorldGenPack &pack,
+                                                    const std::string &biomeId);
   static const BiomePackDefinition *
   BiomeDefinitionFor(const std::string &biomeId);
+  static const BiomePackDefinition *
+  BiomeDefinitionFor(const WorldGenPack &pack, const std::string &biomeId);
   static float FeatureWeightMultiplier(const std::string &biomeId,
+                                       const std::string &prefabName);
+  static float FeatureWeightMultiplier(const WorldGenPack &pack,
+                                       const std::string &biomeId,
                                        const std::string &prefabName);
   static float SubBiomePoolWeightMultiplier(const std::string &biomeId,
                                             SubBiomeId subBiome,
                                             ObjectFeaturePool pool);
+  static float SubBiomePoolWeightMultiplier(const WorldGenPack &pack,
+                                            const std::string &biomeId,
+                                            SubBiomeId subBiome,
+                                            ObjectFeaturePool pool);
   static BiomeId BiomeAtImage(int worldX, int worldZ);
+  static BiomeId BiomeAtImage(const WorldGenPack &pack, int worldX, int worldZ);
 
 private:
   static std::shared_ptr<const WorldGenPack> &ThreadReadKeep();

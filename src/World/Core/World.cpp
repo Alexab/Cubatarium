@@ -94,7 +94,6 @@
 #include "World/Physics/PhysicsProfileFactory.h"
 #include "World/Physics/WorldBlockPhysicsService.h"
 #include "World/Physics/WorldChunkDirtyService.h"
-#include "World/Physics/WorldMovementPhysicsService.h"
 #include "World/Raycast/BlockRaycast.h"
 #include "World/Streaming/AntiFlickerPolicy.h"
 #include "World/Streaming/ChunkEmergeCoordinator.h"
@@ -383,86 +382,6 @@ namespace
 {
 
 constexpr float kMaxReasonablePlayerY = 512.0f;
-constexpr float kSecondsPerMinute = 60.0f;
-constexpr float kMinDayLengthMinutes = 1.0f;
-constexpr float kStarOrbitPeriodDays = 0.997f;
-constexpr float kStarOrbitPhase = 0.25f;
-
-float Clamp01(float value) { return std::clamp(value, 0.0f, 1.0f); }
-
-float Smoothstep(float edge0, float edge1, float x)
-{
-  if (edge1 <= edge0)
-  {
-    return x >= edge1 ? 1.0f : 0.0f;
-  }
-  const float t = std::clamp((x - edge0) / (edge1 - edge0), 0.0f, 1.0f);
-  return t * t * (3.0f - 2.0f * t);
-}
-
-float Wrap01(float value)
-{
-  if (!std::isfinite(value))
-  {
-    return 0.0f;
-  }
-  const float wrapped = std::fmod(value, 1.0f);
-  return wrapped < 0.0f ? wrapped + 1.0f : wrapped;
-}
-
-std::string NormalizeToken(std::string value)
-{
-  std::transform(value.begin(), value.end(), value.begin(), [](unsigned char ch)
-                 { return static_cast<char>(std::tolower(ch)); });
-  return value;
-}
-
-glm::mat3 BuildCelestialFrameRotation(float period_days, float phase,
-                                      float inclination_deg,
-                                      float longitude_deg, float time_norm)
-{
-  const float period = std::max(0.01f, period_days);
-  const float theta = (time_norm / period + phase) * 6.28318530718f;
-  const float c = std::cos(theta);
-  const float s = std::sin(theta);
-  // R_z(theta): XY phase (column-major)
-  const glm::mat3 R_phase(glm::vec3(c, s, 0.0f), glm::vec3(-s, c, 0.0f),
-                          glm::vec3(0.0f, 0.0f, 1.0f));
-  const float inc = glm::radians(inclination_deg);
-  const float cos_i = std::cos(inc);
-  const float sin_i = std::sin(inc);
-  // R_x(inclination)
-  const glm::mat3 R_inc(glm::vec3(1.0f, 0.0f, 0.0f),
-                        glm::vec3(0.0f, cos_i, sin_i),
-                        glm::vec3(0.0f, -sin_i, cos_i));
-  const float lon = glm::radians(longitude_deg);
-  const float cos_l = std::cos(lon);
-  const float sin_l = std::sin(lon);
-  // R_y(longitude)
-  const glm::mat3 R_lon(glm::vec3(cos_l, 0.0f, -sin_l),
-                        glm::vec3(0.0f, 1.0f, 0.0f),
-                        glm::vec3(sin_l, 0.0f, cos_l));
-  return R_lon * R_inc * R_phase;
-}
-
-glm::vec3 ComputeCelestialDirection(const UWorld::UCelestialBodyVisual &body,
-                                    float time_norm)
-{
-  const glm::mat3 R = BuildCelestialFrameRotation(
-      body.OrbitPeriodDays, body.OrbitPhase, body.OrbitInclinationDeg,
-      body.OrbitLongitudeDeg, time_norm);
-  glm::vec3 out = R * glm::vec3(1.0f, 0.0f, 0.0f);
-  if (!std::isfinite(out.x) || !std::isfinite(out.y) || !std::isfinite(out.z))
-  {
-    out = glm::vec3(0.0f, 1.0f, 0.0f);
-  }
-  const float len = glm::length(out);
-  if (len <= 1e-5f)
-  {
-    return glm::vec3(0.0f, 1.0f, 0.0f);
-  }
-  return out / len;
-}
 
 } // namespace
 
@@ -548,7 +467,8 @@ UWorld::UWorld(std::shared_ptr<UTextureCubeStorage> texture_cube,
       MeshService(std::make_unique<UWorldMeshService>()),
       Streaming(std::make_unique<UWorldStreaming>()),
       Persistence(std::make_unique<UWorldPersistence>(this)),
-      Environment(*this), Collision(BlockWorld, &Environment),
+      Environment(*this), ItemSystem(std::make_unique<UWorldItemSystem>()),
+      Collision(BlockWorld, &Environment),
       LightingPipeline(ULightingPipelineFactory::Create(LightingMode::Full))
 {
   ColumnRecords.BindBirthSource(this,&BlockWorld.GetChunkManager(),BlockWorld.GetChunkManager().GetInputRevisionIdentity(),&StreamingFrameEpoch);
@@ -559,6 +479,10 @@ UWorld::UWorld(std::shared_ptr<UTextureCubeStorage> texture_cube,
     Collision.SetBlockRegistry(BlockRegistry.get());
   }
   MeshService->GetCache().SetRepairGuardWorld(&BlockWorld);
+  MeshService->GetCache().SetSharedCpuJobPoolProvider(
+      [](void *ctx) -> std::shared_ptr<USharedCpuJobPool>
+      { return static_cast<UWorld *>(ctx)->EnsureSharedCpuJobPool(); },
+      this);
   BlockWorld.SetSavedColumnQuery([](const void *owner, glm::ivec3 column) {
     const auto &world = *static_cast<const UWorld *>(owner);
     const auto &folder = world.GetWorldFolderPath();
@@ -588,6 +512,10 @@ UWorld::~UWorld()
   GetColumnFlowExecutor().RetireWorld(this);
 }
 
+UWorldItemSystem &UWorld::GetItemSystem() { return *ItemSystem; }
+
+const UWorldItemSystem &UWorld::GetItemSystem() const { return *ItemSystem; }
+
 UChunkRenderDemandStore &UWorld::GetRenderDemandStore()
 {
   return MeshService->GetCache().GetRenderDemandStore();
@@ -596,972 +524,6 @@ UChunkRenderDemandStore &UWorld::GetRenderDemandStore()
 const UChunkRenderDemandStore &UWorld::GetRenderDemandStore() const
 {
   return MeshService->GetCache().GetRenderDemandStore();
-}
-
-std::string UWorld::WeatherTypeToString(WeatherType value)
-{
-  return WorldWeatherTypeToString(value);
-}
-
-bool UWorld::WeatherTypeFromString(const std::string &value, WeatherType &out)
-{
-  const std::string normalized = NormalizeToken(value);
-  if (normalized == "clear")
-  {
-    out = WeatherType::Clear;
-    return true;
-  }
-  if (normalized == "cloudy")
-  {
-    out = WeatherType::Cloudy;
-    return true;
-  }
-  if (normalized == "rain")
-  {
-    out = WeatherType::Rain;
-    return true;
-  }
-  if (normalized == "storm")
-  {
-    out = WeatherType::Storm;
-    return true;
-  }
-  if (normalized == "snow")
-  {
-    out = WeatherType::Snow;
-    return true;
-  }
-  return false;
-}
-
-void UWorld::SetTimeOfDayNormalized(float value)
-{
-  EnvironmentStateData.TimeOfDayNormalized = Wrap01(value);
-  UpdateCelestialLightingFactors();
-}
-
-void UWorld::UpdateCelestialLightingFactors()
-{
-  EnsureDefaultCelestialBodies();
-  float sun_day = 0.0f;
-  float moon_night = 0.0f;
-  for (UCelestialBodyVisual &body : EnvironmentStateData.CelestialBodies)
-  {
-    if (body.Id.empty())
-    {
-      body.Id = body.Type == CelestialBodyType::Moon ? "moon_auto" : "sun_auto";
-    }
-    body.DirectionWorld = ComputeCelestialDirection(
-        body, EnvironmentStateData.TimeOfDayNormalized);
-    const float elev = body.DirectionWorld.y;
-    const float above_horizon =
-        Smoothstep(0.0f, GetCelestialHorizonFade(), elev);
-    const float lit = above_horizon * std::max(body.Intensity, 0.0f);
-    if (body.Type == CelestialBodyType::Sun)
-    {
-      sun_day = std::max(sun_day, lit);
-    }
-    else
-    {
-      moon_night = std::max(moon_night, lit);
-    }
-  }
-  EnvironmentStateData.DayNightFactor = Clamp01(sun_day);
-  EnvironmentStateData.MoonNightFactor = Clamp01(moon_night);
-  const float night = 1.0f - EnvironmentStateData.DayNightFactor;
-  // Cloud occlusion belongs to the cloud compositing pass. Keep the stellar
-  // sphere's illumination independent from the weather at the camera.
-  const float auto_star_visibility = Clamp01(night);
-  EnvironmentStateData.StarVisibility =
-      EnvironmentStateData.StarVisibilityOverride >= 0.0f
-          ? Clamp01(EnvironmentStateData.StarVisibilityOverride)
-          : auto_star_visibility;
-
-  const UCelestialBodyVisual *primary_sun = nullptr;
-  for (const UCelestialBodyVisual &body : EnvironmentStateData.CelestialBodies)
-  {
-    if (body.Type == CelestialBodyType::Sun)
-    {
-      primary_sun = &body;
-      break;
-    }
-  }
-  if (primary_sun != nullptr)
-  {
-    EnvironmentStateData.StarOrbitInclinationDeg =
-        primary_sun->OrbitInclinationDeg;
-    EnvironmentStateData.StarOrbitLongitudeDeg = primary_sun->OrbitLongitudeDeg;
-  }
-  EnvironmentStateData.StarOrbitPeriodDays = kStarOrbitPeriodDays;
-  EnvironmentStateData.StarOrbitPhase = kStarOrbitPhase;
-  const glm::mat3 star_frame =
-      BuildCelestialFrameRotation(EnvironmentStateData.StarOrbitPeriodDays,
-                                  EnvironmentStateData.StarOrbitPhase,
-                                  EnvironmentStateData.StarOrbitInclinationDeg,
-                                  EnvironmentStateData.StarOrbitLongitudeDeg,
-                                  EnvironmentStateData.TimeOfDayNormalized);
-  EnvironmentStateData.StarCelestialInv = glm::transpose(star_frame);
-}
-
-void UWorld::AddTimeOfDayNormalized(float delta)
-{
-  SetTimeOfDayNormalized(EnvironmentStateData.TimeOfDayNormalized + delta);
-}
-
-void UWorld::SetDayLengthMinutes(float minutes)
-{
-  EnvironmentStateData.DayLengthMinutes =
-      std::max(kMinDayLengthMinutes, minutes);
-}
-
-void UWorld::SetWeather(WeatherType weather, float transitionSeconds)
-{
-  SetWeatherInternal(weather, transitionSeconds, true);
-}
-
-void UWorld::SetWeatherInternal(WeatherType weather, float transitionSeconds,
-                                bool manual_override)
-{
-  if (manual_override)
-  {
-    EnvironmentSettingsData.WeatherRuntime.ManualOverride = true;
-  }
-  if (weather == WeatherType::Clear)
-  {
-    EnvironmentStateData.CloudCoverageOverride = -1.0f;
-  }
-  EnvironmentStateData.TargetWeather = weather;
-  EnvironmentStateData.WeatherTransitionDurationSec =
-      std::max(0.0f, transitionSeconds);
-  EnvironmentStateData.WeatherTransitionSec = 0.0f;
-  if (EnvironmentStateData.Weather == weather ||
-      EnvironmentStateData.WeatherTransitionDurationSec <= 0.01f)
-  {
-    EnvironmentStateData.Weather = weather;
-    EnvironmentStateData.TargetWeather = weather;
-    EnvironmentStateData.WeatherTransitionSec =
-        EnvironmentStateData.WeatherTransitionDurationSec;
-  }
-}
-
-void UWorld::SetWeatherByName(const std::string &name, float transitionSeconds)
-{
-  WeatherType weather = WeatherType::Clear;
-  if (WeatherTypeFromString(name, weather))
-  {
-    SetWeather(weather, transitionSeconds);
-  }
-}
-
-std::string UWorld::GetWeatherName() const
-{
-  return WeatherTypeToString(EnvironmentStateData.Weather);
-}
-
-void UWorld::ApplyCelestialBodiesFromConfig()
-{
-  if (EnvironmentSettingsData.CelestialBodies.empty())
-  {
-    EnsureDefaultCelestialBodies();
-    SyncDefaultCelestialBodiesToConfig();
-    return;
-  }
-  EnvironmentStateData.CelestialBodies.clear();
-  for (const EnvironmentCelestialBodySpec &spec :
-       EnvironmentSettingsData.CelestialBodies)
-  {
-    UCelestialBodyVisual body;
-    body.Id = spec.Id;
-    const std::string type = NormalizeToken(spec.Type);
-    body.Type =
-        type == "moon" ? CelestialBodyType::Moon : CelestialBodyType::Sun;
-    body.Color = spec.Color;
-    body.Intensity = spec.Intensity;
-    body.AngularSizeDeg = spec.AngularSizeDeg;
-    body.OrbitInclinationDeg = spec.OrbitInclinationDeg;
-    body.OrbitPeriodDays = spec.OrbitPeriodDays;
-    body.OrbitPhase = spec.OrbitPhase;
-    body.OrbitLongitudeDeg = spec.OrbitLongitudeDeg;
-    EnvironmentStateData.CelestialBodies.push_back(body);
-  }
-  RefreshSkyVisualStateForRender();
-}
-
-void UWorld::SyncDefaultCelestialBodiesToConfig()
-{
-  EnvironmentSettingsData.CelestialBodies.clear();
-  for (const UCelestialBodyVisual &body : EnvironmentStateData.CelestialBodies)
-  {
-    EnvironmentCelestialBodySpec spec;
-    spec.Id = body.Id;
-    spec.Type = body.Type == CelestialBodyType::Moon ? "moon" : "sun";
-    spec.Color = body.Color;
-    spec.Intensity = body.Intensity;
-    spec.AngularSizeDeg = body.AngularSizeDeg;
-    spec.OrbitInclinationDeg = body.OrbitInclinationDeg;
-    spec.OrbitPeriodDays = body.OrbitPeriodDays;
-    spec.OrbitPhase = body.OrbitPhase;
-    spec.OrbitLongitudeDeg = body.OrbitLongitudeDeg;
-    EnvironmentSettingsData.CelestialBodies.push_back(spec);
-  }
-}
-
-void UWorld::ApplyEnvironmentConfig(const EnvironmentConfig &config,
-                                    bool reset_weather_runtime)
-{
-  EnvironmentSettingsData = config;
-  EnvironmentSettingsData.Validate();
-  SetTimeOfDayNormalized(EnvironmentSettingsData.TimeOfDay);
-  SetDayLengthMinutes(EnvironmentSettingsData.DayLengthMinutes);
-  SetLightingMinAmbient(EnvironmentSettingsData.MinAmbient);
-  ApplyCelestialBodiesFromConfig();
-  if (reset_weather_runtime)
-  {
-    WeatherAutoRuntime runtime;
-    runtime.Enabled = EnvironmentSettingsData.WeatherAuto.AutoChange;
-    EnvironmentSettingsData.WeatherRuntime = runtime;
-  }
-}
-
-float UWorld::GetCelestialHorizonFade() const
-{
-  return EnvironmentSettingsData.CelestialHorizonFade;
-}
-
-void UWorld::SetWeatherAutoEnabled(bool enabled)
-{
-  EnvironmentSettingsData.WeatherRuntime.Enabled = enabled;
-  EnvironmentSettingsData.WeatherAuto.AutoChange = enabled;
-  if (enabled)
-  {
-    EnvironmentSettingsData.WeatherRuntime.ManualOverride = false;
-    EnvironmentSettingsData.WeatherRuntime.EpisodeRemainingSec = 0.0f;
-  }
-}
-
-bool UWorld::IsWeatherAutoEnabled() const
-{
-  return EnvironmentSettingsData.WeatherAuto.AutoChange &&
-         EnvironmentSettingsData.WeatherRuntime.Enabled;
-}
-
-bool UWorld::HasRegionalWeather() const
-{
-  return IsWeatherAutoEnabled() &&
-         !EnvironmentSettingsData.WeatherRuntime.ManualOverride;
-}
-
-void UWorld::ClearWeatherManualOverride()
-{
-  EnvironmentSettingsData.WeatherRuntime.ManualOverride = false;
-  EnvironmentSettingsData.WeatherRuntime.EpisodeRemainingSec = 0.0f;
-}
-
-std::string UWorld::GetWeatherAutoStatusText() const
-{
-  const WeatherAutoSettings &settings = EnvironmentSettingsData.WeatherAuto;
-  const WeatherAutoRuntime &runtime = EnvironmentSettingsData.WeatherRuntime;
-  std::string mode = "none";
-  if (runtime.EpisodeMode == WeatherAutoEpisodeMode::Dry)
-  {
-    mode = "dry";
-  }
-  else if (runtime.EpisodeMode == WeatherAutoEpisodeMode::Precip)
-  {
-    mode = "precip";
-  }
-  return "auto=" + std::string(IsWeatherAutoEnabled() ? "on" : "off") +
-         " manual=" + (runtime.ManualOverride ? "yes" : "no") +
-         " dry/precip=" + std::to_string(settings.DryFraction).substr(0, 4) +
-         "/" + std::to_string(settings.PrecipFraction).substr(0, 4) +
-         " episode=" + mode + " remaining=" +
-         std::to_string(runtime.EpisodeRemainingSec).substr(0, 5) + "s" +
-         " weather=" + GetWeatherName();
-}
-
-void UWorld::TickWeatherAuto(float dtSeconds)
-{
-  UWeatherAutoController::Tick(*this, dtSeconds);
-}
-
-void UWorld::EnsureDefaultCelestialBodies()
-{
-  if (!EnvironmentStateData.CelestialBodies.empty())
-  {
-    return;
-  }
-  UCelestialBodyVisual sun_main;
-  sun_main.Id = "sun_main";
-  sun_main.Type = CelestialBodyType::Sun;
-  sun_main.Color = glm::vec3(1.0f, 0.94f, 0.82f);
-  sun_main.Intensity = 1.0f;
-  sun_main.AngularSizeDeg = 5.0f;
-  sun_main.OrbitInclinationDeg = 23.0f;
-  sun_main.OrbitPeriodDays = 1.0f;
-  sun_main.OrbitPhase = 0.0f;
-  sun_main.OrbitLongitudeDeg = 0.0f;
-
-  UCelestialBodyVisual sun_secondary = sun_main;
-  sun_secondary.Id = "sun_secondary";
-  sun_secondary.Color = glm::vec3(1.0f, 0.8f, 0.62f);
-  sun_secondary.Intensity = 0.52f;
-  sun_secondary.AngularSizeDeg = 3.8f;
-  sun_secondary.OrbitInclinationDeg = 37.0f;
-  sun_secondary.OrbitPeriodDays = 1.6f;
-  sun_secondary.OrbitPhase = 0.22f;
-  sun_secondary.OrbitLongitudeDeg = 48.0f;
-
-  UCelestialBodyVisual moon_main;
-  moon_main.Id = "moon_main";
-  moon_main.Type = CelestialBodyType::Moon;
-  moon_main.Color = glm::vec3(0.72f, 0.78f, 0.9f);
-  moon_main.Intensity = 0.35f;
-  moon_main.AngularSizeDeg = 4.2f;
-  moon_main.OrbitInclinationDeg = 18.0f;
-  moon_main.OrbitPeriodDays = 1.0f;
-  moon_main.OrbitPhase = 0.5f;
-  moon_main.OrbitLongitudeDeg = 8.0f;
-
-  UCelestialBodyVisual moon_secondary = moon_main;
-  moon_secondary.Id = "moon_secondary";
-  moon_secondary.Color = glm::vec3(0.64f, 0.72f, 0.88f);
-  moon_secondary.Intensity = 0.22f;
-  moon_secondary.AngularSizeDeg = 3.2f;
-  moon_secondary.OrbitInclinationDeg = 29.0f;
-  moon_secondary.OrbitPeriodDays = 1.9f;
-  moon_secondary.OrbitPhase = 0.08f;
-  moon_secondary.OrbitLongitudeDeg = -34.0f;
-
-  EnvironmentStateData.CelestialBodies = {sun_main, sun_secondary, moon_main,
-                                          moon_secondary};
-  RefreshSkyVisualStateForRender();
-}
-
-void UWorld::RefreshSkyVisualStateForRender()
-{
-  UpdateCelestialLightingFactors();
-  if (EnvironmentStateData.CloudCoverageOverride >= 0.0f)
-  {
-    EnvironmentStateData.CloudCoverage =
-        Clamp01(EnvironmentStateData.CloudCoverageOverride);
-  }
-}
-
-void UWorld::SetStarVisibility(float value)
-{
-  EnvironmentStateData.StarVisibilityOverride = Clamp01(value);
-  EnvironmentStateData.StarVisibility =
-      EnvironmentStateData.StarVisibilityOverride;
-}
-
-void UWorld::ResetCelestialBodies()
-{
-  EnvironmentStateData.CelestialBodies.clear();
-  EnsureDefaultCelestialBodies();
-}
-
-void UWorld::SetCloudCoverage(float value)
-{
-  EnvironmentStateData.CloudCoverageOverride = Clamp01(value);
-  EnvironmentStateData.CloudCoverage =
-      EnvironmentStateData.CloudCoverageOverride;
-}
-
-void UWorld::TickEnvironment(float dtSeconds)
-{
-  if (dtSeconds <= 0.0f || !std::isfinite(dtSeconds))
-  {
-    return;
-  }
-  EnvironmentSettingsData.WeatherRuntime.WeatherSimulationTimeSec +=
-      static_cast<double>(dtSeconds);
-
-  // Harness/diagnostics: pin the time of day (0..1, e.g. 0.25 = noon-ish for
-  // the default primary-sun orbit; 0.5 is near the horizon) so
-  // captured frames are comparable. In game use `time set <0..1>` and
-  // `time freeze`.
-  {
-    static const char *const fixed_time_env = std::getenv("CUBA_FIXED_TIME");
-    if (fixed_time_env && !FixedTimeApplied)
-    {
-      SetTimeOfDayNormalized(std::strtof(fixed_time_env, nullptr));
-      SetTimeFrozen(true);
-      FixedTimeApplied = true;
-    }
-  }
-
-  if (!EnvironmentStateData.TimeFrozen)
-  {
-    const float cycle_seconds =
-        std::max(kMinDayLengthMinutes, EnvironmentStateData.DayLengthMinutes) *
-        kSecondsPerMinute;
-    AddTimeOfDayNormalized(dtSeconds / std::max(1.0f, cycle_seconds));
-  }
-
-  const auto weather_to_cloudiness = [](WeatherType weather) -> float
-  {
-    switch (weather)
-    {
-    case WeatherType::Cloudy:
-      return 0.55f;
-    case WeatherType::Rain:
-      return 0.75f;
-    case WeatherType::Storm:
-      return 0.95f;
-    case WeatherType::Snow:
-      return 0.8f;
-    case WeatherType::Clear:
-    default:
-      return 0.1f;
-    }
-  };
-  const auto weather_to_precip = [](WeatherType weather) -> float
-  {
-    switch (weather)
-    {
-    case WeatherType::Rain:
-      return 0.6f;
-    case WeatherType::Storm:
-      return 1.0f;
-    case WeatherType::Snow:
-      return 0.55f;
-    case WeatherType::Cloudy:
-    case WeatherType::Clear:
-    default:
-      return 0.0f;
-    }
-  };
-  const auto weather_to_fog = [](WeatherType weather) -> float
-  {
-    switch (weather)
-    {
-    case WeatherType::Cloudy:
-      return 1.05f;
-    case WeatherType::Rain:
-      return 1.2f;
-    case WeatherType::Storm:
-      return 1.35f;
-    case WeatherType::Snow:
-      return 1.25f;
-    case WeatherType::Clear:
-    default:
-      return 1.0f;
-    }
-  };
-  const auto weather_to_wind = [](WeatherType weather) -> float
-  {
-    switch (weather)
-    {
-    case WeatherType::Storm:
-      return 1.0f;
-    case WeatherType::Rain:
-      return 0.65f;
-    case WeatherType::Cloudy:
-      return 0.45f;
-    case WeatherType::Snow:
-      return 0.35f;
-    case WeatherType::Clear:
-    default:
-      return 0.2f;
-    }
-  };
-
-  const bool transitioning =
-      EnvironmentStateData.Weather != EnvironmentStateData.TargetWeather;
-  if (transitioning &&
-      EnvironmentStateData.WeatherTransitionDurationSec > 0.01f)
-  {
-    EnvironmentStateData.WeatherTransitionSec += dtSeconds;
-    const float alpha =
-        Clamp01(EnvironmentStateData.WeatherTransitionSec /
-                EnvironmentStateData.WeatherTransitionDurationSec);
-    if (alpha >= 1.0f)
-    {
-      EnvironmentStateData.Weather = EnvironmentStateData.TargetWeather;
-      EnvironmentStateData.WeatherTransitionSec =
-          EnvironmentStateData.WeatherTransitionDurationSec;
-    }
-    const float from_cloud =
-        weather_to_cloudiness(EnvironmentStateData.Weather);
-    const float to_cloud =
-        weather_to_cloudiness(EnvironmentStateData.TargetWeather);
-    const float from_precip = weather_to_precip(EnvironmentStateData.Weather);
-    const float to_precip =
-        weather_to_precip(EnvironmentStateData.TargetWeather);
-    const float from_fog = weather_to_fog(EnvironmentStateData.Weather);
-    const float to_fog = weather_to_fog(EnvironmentStateData.TargetWeather);
-    const float from_wind = weather_to_wind(EnvironmentStateData.Weather);
-    const float to_wind = weather_to_wind(EnvironmentStateData.TargetWeather);
-
-    EnvironmentStateData.Cloudiness =
-        from_cloud + (to_cloud - from_cloud) * alpha;
-    EnvironmentStateData.PrecipitationIntensity =
-        from_precip + (to_precip - from_precip) * alpha;
-    EnvironmentStateData.WeatherFogMultiplier =
-        from_fog + (to_fog - from_fog) * alpha;
-    EnvironmentStateData.WindStrength =
-        from_wind + (to_wind - from_wind) * alpha;
-  }
-  else
-  {
-    EnvironmentStateData.Weather = EnvironmentStateData.TargetWeather;
-    EnvironmentStateData.Cloudiness =
-        weather_to_cloudiness(EnvironmentStateData.Weather);
-    EnvironmentStateData.PrecipitationIntensity =
-        weather_to_precip(EnvironmentStateData.Weather);
-    EnvironmentStateData.WeatherFogMultiplier =
-        weather_to_fog(EnvironmentStateData.Weather);
-    EnvironmentStateData.WindStrength =
-        weather_to_wind(EnvironmentStateData.Weather);
-  }
-
-  EnvironmentStateData.WeatherSkyAttenuation =
-      std::clamp(1.0f - EnvironmentStateData.Cloudiness * 0.28f, 0.65f, 1.0f);
-
-  const bool precip_active =
-      EnvironmentStateData.PrecipitationIntensity > 0.05f &&
-      (EnvironmentStateData.Weather == WeatherType::Rain ||
-       EnvironmentStateData.TargetWeather == WeatherType::Rain ||
-       EnvironmentStateData.Weather == WeatherType::Storm ||
-       EnvironmentStateData.TargetWeather == WeatherType::Storm ||
-       EnvironmentStateData.Weather == WeatherType::Snow ||
-       EnvironmentStateData.TargetWeather == WeatherType::Snow);
-  const float target_wetness =
-      precip_active ? EnvironmentStateData.PrecipitationIntensity * 0.85f
-                    : 0.0f;
-  const float wet_lerp =
-      std::clamp(dtSeconds * (precip_active ? 0.35f : 0.12f), 0.0f, 1.0f);
-  EnvironmentStateData.SurfaceWetness +=
-      (target_wetness - EnvironmentStateData.SurfaceWetness) * wet_lerp;
-  const float auto_cloud_coverage = std::clamp(
-      EnvironmentStateData.Cloudiness * 0.9f + target_wetness * 0.25f, 0.0f,
-      1.0f);
-  EnvironmentStateData.CloudCoverage =
-      EnvironmentStateData.CloudCoverageOverride >= 0.0f
-          ? Clamp01(EnvironmentStateData.CloudCoverageOverride)
-          : auto_cloud_coverage;
-  EnsureDefaultCelestialBodies();
-  UpdateCelestialLightingFactors();
-  WeatherAutoRuntime &weather_runtime = EnvironmentSettingsData.WeatherRuntime;
-  const bool weather_auto_enabled = IsWeatherAutoEnabled();
-  if (weather_auto_enabled)
-  {
-    weather_runtime.FieldAlgorithmVersion =
-        UWeatherFrontField::kAlgorithmVersion;
-    WeatherFrontFieldData.SetSeed(WorldSeed);
-    WeatherFrontFieldData.SetSimulationTimeSec(
-        weather_runtime.FieldSimulationTimeSec);
-    WeatherFrontFieldData.Tick(dtSeconds);
-    weather_runtime.FieldSimulationTimeSec =
-        WeatherFrontFieldData.GetSimulationTimeSec();
-  }
-  if (weather_auto_enabled && !weather_runtime.ManualOverride)
-  {
-    weather_runtime.EpisodeMode = WeatherAutoEpisodeMode::None;
-    weather_runtime.EpisodeRemainingSec = 0.0f;
-
-    glm::vec3 sample_position = SpawnPoint;
-    if (const UCreature *controlled = GetControlledCreature())
-    {
-      sample_position = controlled->GetBodyOrigin();
-    }
-    const WeatherSample local_weather = SampleWeatherAt(sample_position);
-    EnvironmentStateData.Cloudiness = local_weather.CloudCoverage;
-    EnvironmentStateData.CloudCoverage = local_weather.CloudCoverage;
-    EnvironmentStateData.PrecipitationIntensity =
-        local_weather.PrecipitationIntensity;
-    EnvironmentStateData.WindStrength = local_weather.WindStrength;
-    EnvironmentStateData.WindDirection = local_weather.WindDirection;
-    EnvironmentStateData.WeatherFogMultiplier = local_weather.FogFactor;
-    EnvironmentStateData.WeatherSkyAttenuation =
-        local_weather.SkyLightAttenuation;
-    const float wetness_lerp = std::clamp(dtSeconds * 0.25f, 0.0f, 1.0f);
-    EnvironmentStateData.SurfaceWetness +=
-        (local_weather.SurfaceWetness - EnvironmentStateData.SurfaceWetness) *
-        wetness_lerp;
-    if (local_weather.PrecipitationIntensity <= 0.05f)
-    {
-      EnvironmentStateData.Weather = WeatherType::Clear;
-    }
-    else if (local_weather.SnowFraction >= 0.5f)
-    {
-      EnvironmentStateData.Weather = WeatherType::Snow;
-    }
-    else
-    {
-      EnvironmentStateData.Weather = local_weather.WindStrength > 0.82f
-                                         ? WeatherType::Storm
-                                         : WeatherType::Rain;
-    }
-    EnvironmentStateData.TargetWeather = EnvironmentStateData.Weather;
-  }
-  else
-  {
-    TickWeatherAuto(dtSeconds);
-  }
-
-  const double weather_time =
-      EnvironmentSettingsData.WeatherRuntime.WeatherSimulationTimeSec;
-  if (weather_time - LastChunkWeatherUpdateSec >= 1.0)
-  {
-    glm::vec3 sample_position = SpawnPoint;
-    if (const UCreature *controlled = GetControlledCreature())
-    {
-      sample_position = controlled->GetBodyOrigin();
-    }
-    const WeatherSample weather = SampleWeatherAt(sample_position);
-    const glm::ivec3 column = UChunkManager::WorldToChunk(
-        glm::ivec3(static_cast<int>(std::floor(sample_position.x)), 0,
-                   static_cast<int>(std::floor(sample_position.z))));
-    const WorldVerticalProfile &vertical = BlockWorld.GetVerticalProfile();
-    const int min_chunk_y =
-        UChunkManager::WorldToChunk(glm::ivec3(0, vertical.MinY, 0)).y;
-    const int max_chunk_y =
-        UChunkManager::WorldToChunk(glm::ivec3(0, vertical.MaxY, 0)).y;
-    UChunkManager &chunks = BlockWorld.GetChunkManager();
-    for (int cy = min_chunk_y; cy <= max_chunk_y; ++cy)
-    {
-      UChunk *chunk = chunks.GetChunk(glm::ivec3(column.x, cy, column.z));
-      if (!chunk)
-      {
-        continue;
-      }
-      const double elapsed =
-          std::max(0.0, weather_time - chunk->GetWeatherLastUpdateSec());
-      const float time_constant =
-          weather.SurfaceWetness > chunk->GetSurfaceWetness() ? 3.0f : 8.0f;
-      const float blend = static_cast<float>(
-          1.0 - std::exp(-elapsed / static_cast<double>(time_constant)));
-      const float wetness =
-          chunk->GetSurfaceWetness() +
-          (weather.SurfaceWetness - chunk->GetSurfaceWetness()) *
-              std::clamp(blend, 0.0f, 1.0f);
-      chunk->SetWeatherState(wetness, weather_time);
-    }
-    LastChunkWeatherUpdateSec = weather_time;
-  }
-}
-
-std::string UWorld::DominantBiomeIdAt(const glm::vec3 &position) const
-{
-  const BiomeEnvironmentSample sample = SampleBiomeEnvironmentAt(position);
-  return BiomeIdToString(DominantBiome(sample.BiomeWeights));
-}
-
-UWorld::CaveBiomeIds UWorld::CaveBiomeAt(const glm::vec3 &position) const
-{
-  const int surface = SampleBiomeEnvironmentAt(position).SurfaceHeight;
-  if (position.y > static_cast<float>(surface - 5))
-  {
-    return {};
-  }
-  const auto &settings = GetProceduralSettings();
-  const UBiomeSampler sampler(settings.Seed, settings.Tuning,
-                              settings.WorldGenProfileVersion);
-  const glm::ivec3 cell(glm::floor(position));
-  return {sampler.At3DKey(cell.x, cell.y, cell.z, surface, settings.SeaLevel,
-                          settings.MaxHeight),
-          BiomeIdToString(sampler.At3D(cell.x, cell.y, cell.z, surface,
-                                       settings.SeaLevel,
-                                       settings.MaxHeight))};
-}
-
-bool UWorld::IsNightTime() const
-{
-  // 1.0 = full day, 0.0 = deep night (EnvironmentStateData.DayNightFactor).
-  return EnvironmentStateData.DayNightFactor < 0.5f;
-}
-
-BiomeEnvironmentSample
-UWorld::SampleBiomeEnvironmentAt(const glm::vec3 &position) const
-{
-  const int world_x = static_cast<int>(std::floor(position.x));
-  const int world_z = static_cast<int>(std::floor(position.z));
-  const std::shared_ptr<const WorldGenPack> pack = UWorldGenPack::GetSnapshot();
-  if (WeatherBiomeCachePackSnapshot != pack.get())
-  {
-    WeatherBiomeSampleCache.clear();
-    WeatherBiomeCachePackSnapshot = pack.get();
-    CachedWeatherBiomeSampleValid = false;
-  }
-  const uint64_t cache_key =
-      (static_cast<uint64_t>(static_cast<uint32_t>(world_x)) << 32) |
-      static_cast<uint32_t>(world_z);
-  const auto cached = WeatherBiomeSampleCache.find(cache_key);
-  if (cached != WeatherBiomeSampleCache.end())
-  {
-    CachedWeatherBiomeColumn = glm::ivec2(world_x, world_z);
-    CachedWeatherBiomeSample = cached->second;
-    CachedWeatherBiomeSampleAge = 0;
-    CachedWeatherBiomeSampleValid = true;
-    return cached->second;
-  }
-  if (CachedWeatherBiomeSampleValid &&
-      CachedWeatherBiomeColumn == glm::ivec2(world_x, world_z) &&
-      ++CachedWeatherBiomeSampleAge < 60)
-  {
-    return CachedWeatherBiomeSample;
-  }
-  CachedWeatherBiomeSampleAge = 0;
-  BiomeEnvironmentSample result;
-  result.SurfaceHeight = static_cast<int>(std::floor(position.y));
-  if (const std::optional<int> surface = FindHighestSolidY(world_x, world_z))
-  {
-    result.SurfaceHeight = *surface;
-  }
-
-  const ClimateSample climate =
-      SampleClimate(world_x, world_z, ProceduralTemplate.Seed);
-  result.Temperature = climate.temperature;
-  result.Moisture = climate.moisture;
-
-  if (pack && pack->BiomeMode == WorldGenBiomeMode::Image)
-  {
-    const BiomeId biome = UWorldGenPack::BiomeAtImage(world_x, world_z);
-    result.BiomeWeights.SetWeight(BiomeHandleForId(biome), 1.0f);
-  }
-  else
-  {
-    UBiomeSampler sampler(ProceduralTemplate.Seed, ProceduralTemplate.Tuning,
-                          ProceduralTemplate.WorldGenProfileVersion);
-    result.BiomeWeights = sampler.WeightsAt(
-        world_x, world_z, result.SurfaceHeight, ProceduralTemplate.SeaLevel,
-        ProceduralTemplate.MaxHeight);
-  }
-  result.BiomeWeights.Normalize();
-
-  float total_weight = 0.0f;
-  float temperature_offset = 0.0f;
-  float precipitation_multiplier = 0.0f;
-  float wind_exposure = 0.0f;
-  for (const BiomeBlendEntry &entry : result.BiomeWeights.entries)
-  {
-    if (entry.weight <= 0.0f)
-    {
-      continue;
-    }
-    const BiomeKey *key = pack && pack->BiomeRegistry
-                              ? pack->BiomeRegistry->Key(entry.biome)
-                              : nullptr;
-    const std::string biome_key = key ? *key : BiomeKeyForHandle(entry.biome);
-    BiomeWeatherProfile profile;
-    if (pack)
-    {
-      const auto definition = pack->Biomes.find(biome_key);
-      if (definition != pack->Biomes.end() &&
-          definition->second.Weather.Defined)
-      {
-        profile = definition->second.Weather;
-      }
-    }
-    if (!profile.Defined)
-    {
-      if (biome_key == "desert")
-      {
-        profile = {0.14f, 0.12f, 1.25f, true};
-      }
-      else if (biome_key == "savanna")
-      {
-        profile = {0.08f, 0.38f, 1.15f, true};
-      }
-      else if (biome_key == "tundra" || biome_key == "cold_steppe" ||
-               biome_key == "snowy_slopes" || biome_key == "jagged_peaks")
-      {
-        profile = {-0.16f, 0.9f, 1.1f, true};
-      }
-      else if (biome_key == "forest" || biome_key == "lush_caves")
-      {
-        profile = {0.0f, 1.15f, 0.8f, true};
-      }
-      else if (biome_key == "ocean")
-      {
-        profile = {0.0f, 1.1f, 1.2f, true};
-      }
-    }
-    temperature_offset += profile.TemperatureOffset * entry.weight;
-    precipitation_multiplier += profile.PrecipitationMultiplier * entry.weight;
-    wind_exposure += profile.WindExposure * entry.weight;
-    total_weight += entry.weight;
-  }
-  if (total_weight > 0.0f)
-  {
-    result.Temperature =
-        std::clamp(result.Temperature + temperature_offset, 0.0f, 1.0f);
-    result.PrecipitationMultiplier = precipitation_multiplier / total_weight;
-    result.WindExposure = wind_exposure / total_weight;
-  }
-  CachedWeatherBiomeColumn = glm::ivec2(world_x, world_z);
-  CachedWeatherBiomeSample = result;
-  CachedWeatherBiomeSampleValid = true;
-  if (WeatherBiomeSampleCache.size() >= 8192)
-  {
-    WeatherBiomeSampleCache.erase(WeatherBiomeSampleCache.begin());
-  }
-  WeatherBiomeSampleCache.emplace(cache_key, result);
-  return result;
-}
-
-WeatherSample UWorld::SampleWeatherAt(const glm::vec3 &position) const
-{
-  const WeatherAutoRuntime &runtime = EnvironmentSettingsData.WeatherRuntime;
-  if (IsWeatherAutoEnabled() && !runtime.ManualOverride)
-  {
-    UWeatherFrontField field(WorldSeed);
-    field.SetSimulationTimeSec(runtime.FieldSimulationTimeSec);
-    const BiomeEnvironmentSample biome = SampleBiomeEnvironmentAt(position);
-    const PackClimateConfig *climate = nullptr;
-    const std::shared_ptr<const WorldGenPack> pack =
-        UWorldGenPack::GetSnapshot();
-    if (pack)
-    {
-      climate = &pack->Climate;
-    }
-    const float lapse = climate ? climate->TemperatureLapsePerBlock : 0.00135f;
-    const WeatherAutoSettings &auto_settings =
-        EnvironmentSettingsData.WeatherAuto;
-    WeatherSample result = field.SampleAt(
-        position, biome, static_cast<float>(ProceduralTemplate.SeaLevel), lapse,
-        auto_settings.PrecipFraction, auto_settings.PrecipHeavyFraction,
-        auto_settings.MinPrecipMinutes, auto_settings.MinDryMinutes,
-        auto_settings.EpisodeMinMinutes, auto_settings.EpisodeMaxMinutes,
-        auto_settings.TransitionSeconds);
-    if (EnvironmentStateData.CloudCoverageOverride >= 0.0f)
-    {
-      result.CloudCoverage =
-          Clamp01(EnvironmentStateData.CloudCoverageOverride);
-      result.SkyLightAttenuation =
-          std::clamp(1.0f - result.CloudCoverage * 0.28f -
-                         result.PrecipitationIntensity * 0.12f,
-                     0.55f, 1.0f);
-    }
-    return result;
-  }
-
-  WeatherSample result;
-  result.CloudCoverage = EnvironmentStateData.CloudCoverage;
-  result.PrecipitationIntensity = EnvironmentStateData.PrecipitationIntensity;
-  result.SnowFraction =
-      EnvironmentStateData.Weather == WeatherType::Snow ||
-              EnvironmentStateData.TargetWeather == WeatherType::Snow
-          ? 1.0f
-          : 0.0f;
-  result.WindDirection = EnvironmentStateData.WindDirection;
-  result.WindStrength = EnvironmentStateData.WindStrength;
-  result.FogFactor = EnvironmentStateData.WeatherFogMultiplier;
-  result.SkyLightAttenuation = EnvironmentStateData.WeatherSkyAttenuation;
-  result.SurfaceWetness = EnvironmentStateData.SurfaceWetness;
-  return result;
-}
-
-double UWorld::GetWeatherSimulationTimeSec() const
-{
-  return EnvironmentSettingsData.WeatherRuntime.WeatherSimulationTimeSec;
-}
-
-void UWorld::UpdateChunkWeatherState(glm::ivec3 chunk_coord,
-                                     const WeatherSample &weather)
-{
-  const double weather_time = GetWeatherSimulationTimeSec();
-  if (!std::isfinite(weather_time) || weather_time < 1.0)
-  {
-    return;
-  }
-  UChunk *chunk = BlockWorld.GetChunkManager().GetChunk(chunk_coord);
-  if (!chunk)
-  {
-    return;
-  }
-  const double elapsed =
-      std::max(0.0, weather_time - chunk->GetWeatherLastUpdateSec());
-  if (elapsed < 1.0)
-  {
-    return;
-  }
-  const float target_wetness = std::clamp(weather.SurfaceWetness, 0.0f, 1.0f);
-  const float time_constant =
-      target_wetness > chunk->GetSurfaceWetness() ? 3.0f : 8.0f;
-  const float blend = static_cast<float>(
-      1.0 - std::exp(-elapsed / static_cast<double>(time_constant)));
-  const float wetness = chunk->GetSurfaceWetness() +
-                        (target_wetness - chunk->GetSurfaceWetness()) *
-                            std::clamp(blend, 0.0f, 1.0f);
-  chunk->SetWeatherState(wetness, weather_time);
-}
-
-UWorld::WeatherCoverageFieldRequest
-UWorld::MakeWeatherCoverageFieldRequest() const
-{
-  WeatherCoverageFieldRequest request;
-  request.seed = WorldSeed;
-  request.simulation_time_sec =
-      EnvironmentSettingsData.WeatherRuntime.FieldSimulationTimeSec;
-  if (EnvironmentStateData.CloudCoverageOverride >= 0.0f)
-  {
-    request.uniform = true;
-    request.uniform_value = static_cast<uint8_t>(std::clamp(
-        std::lround(Clamp01(EnvironmentStateData.CloudCoverageOverride) *
-                    255.0f),
-        0l, 255l));
-  }
-  else if (!IsWeatherAutoEnabled() ||
-           EnvironmentSettingsData.WeatherRuntime.ManualOverride)
-  {
-    request.uniform = true;
-    request.uniform_value = static_cast<uint8_t>(std::clamp(
-        std::lround(EnvironmentStateData.CloudCoverage * 255.0f), 0l, 255l));
-  }
-  return request;
-}
-
-void ComputeWeatherCoverageField(const WeatherCoverageFieldRequest &request,
-                                 const glm::vec2 &center, float world_size,
-                                 int resolution,
-                                 std::vector<uint8_t> &out_pixels)
-{
-  if (resolution <= 0 || !std::isfinite(world_size) || world_size <= 0.0f)
-  {
-    out_pixels.clear();
-    return;
-  }
-  out_pixels.resize(static_cast<size_t>(resolution) * resolution);
-  if (request.uniform)
-  {
-    std::fill(out_pixels.begin(), out_pixels.end(), request.uniform_value);
-    return;
-  }
-  UWeatherFrontField field(request.seed);
-  field.SetSimulationTimeSec(request.simulation_time_sec);
-  const float step = world_size / static_cast<float>(resolution);
-  const float half = world_size * 0.5f;
-  for (int y = 0; y < resolution; ++y)
-  {
-    for (int x = 0; x < resolution; ++x)
-    {
-      const glm::vec2 world_xz =
-          center + glm::vec2((static_cast<float>(x) + 0.5f) * step - half,
-                             (static_cast<float>(y) + 0.5f) * step - half);
-      const float coverage = field.SampleCloudCoverageAt(world_xz);
-      out_pixels[static_cast<size_t>(y) * resolution + x] =
-          static_cast<uint8_t>(
-              std::clamp(std::lround(coverage * 255.0f), 0l, 255l));
-    }
-  }
-}
-
-void UWorld::ComputeWeatherCoverageField(
-    const WeatherCoverageFieldRequest &request, const glm::vec2 &center,
-    float world_size, int resolution, std::vector<uint8_t> &out_pixels)
-{
-  cutum::ComputeWeatherCoverageField(request, center, world_size, resolution,
-                                     out_pixels);
-}
-
-void UWorld::BuildWeatherCoverageField(const glm::vec2 &center,
-                                       float world_size, int resolution,
-                                       std::vector<uint8_t> &out_pixels) const
-{
-  ComputeWeatherCoverageField(MakeWeatherCoverageFieldRequest(), center,
-                              world_size, resolution, out_pixels);
 }
 
 void UWorld::RebuildAllLightingDirtyMeshes()
@@ -9736,13 +8698,23 @@ RelightRequestAdmission UWorld::MakeRelightAdmission(const RelightJobSpec &input
   return out;
 }
 
+std::shared_ptr<USharedCpuJobPool> UWorld::EnsureSharedCpuJobPool()
+{
+  if (!SharedCpuPool)
+  {
+    SharedCpuPool = std::make_shared<USharedCpuJobPool>();
+  }
+  return SharedCpuPool;
+}
+
 void UWorld::EnsureAsyncRelightBuilder()
 {
   if (!AsyncRelight)
   {
     const std::size_t threads = static_cast<std::size_t>(
         std::clamp(ProceduralTemplate.RelightThreadCount, 1, 8));
-    AsyncRelight = std::make_unique<UAsyncRelightBuilder>(threads);
+    AsyncRelight = std::make_unique<UAsyncRelightBuilder>(
+        threads, EnsureSharedCpuJobPool());
   }
 }
 
@@ -11731,8 +10703,7 @@ void UWorld::SetTerrainParams(uint32_t Seed, const std::string &terrainType)
 void UWorld::SetProceduralSettings(const ProceduralSettings &settings,
                                    bool rebuildPipeline)
 {
-  CachedWeatherBiomeSampleValid = false;
-  WeatherBiomeSampleCache.clear();
+  Atmosphere.ClearBiomeSampleCache();
   ProceduralTemplate = settings;
   BlockWorld.SetVerticalProfile(settings.GetVerticalProfile());
   WorldSeed = settings.Seed;
@@ -12762,7 +11733,7 @@ void UWorld::MaintainRequiredWorldInputs(int data_budget,
           if (creature.GetId() == GetControlledCreatureId())
             request_object(creature.GetEyePosition(), velocity, options);
         });
-    UWorldItemSystem::Instance().ForEachRenderItemMotion(
+    GetItemSystem().ForEachRenderItemMotion(
         [&](glm::vec3 position, glm::vec3 velocity, float gravity)
         {
           LightSampleApproachOptions options;
@@ -17241,7 +16212,7 @@ bool UWorld::IsFoliageFluidBlock(BlockId id) const
   {
     return false;
   }
-  const auto &mov = BlockRegistry->Physics(id).Movement;
+  const BlockMovementPhysics mov = BlockRegistry->Physics(id).Movement;
   return mov.Occupancy < 1.0f && mov.SinkSpeed == 0.0f &&
          mov.RiseSpeed == 0.0f && mov.DragHorizontal == 0.0f;
 }
@@ -17389,7 +16360,6 @@ void UWorld::ConfigurePhysicsServices()
   BlockPhysicsService = std::make_unique<UWorldBlockPhysicsService>(BlockWorld);
   BlockWorld.GetChunkManager().OnTerrainRetired = [this](std::optional<glm::ivec3> section)
   { BlockPhysicsService->RetireBlockWork(section); };
-  MovementPhysicsService = std::make_unique<UWorldMovementPhysicsService>();
   BreakService = std::make_unique<UBlockBreakService>();
   ChunkDirtyService = std::make_unique<UWorldChunkDirtyService>();
   if (BlockPhysicsService)
@@ -17640,44 +16610,38 @@ void UWorld::DoMovement()
         std::chrono::duration<double, std::milli>(clock::now() - t0).count();
   }
   ++PhysicsTickCounter;
-  if (MovementPhysicsService)
+  using clock = std::chrono::high_resolution_clock;
+  const auto t_begin = clock::now();
+  SimulationTick.RunPhysicsFrame(*this);
+  const auto t_after_move = clock::now();
+
+  double block_ms = 0.0;
+  double drain_ms = 0.0;
+  if (BlockPhysicsService)
   {
-    using clock = std::chrono::high_resolution_clock;
-    const auto t_begin = clock::now();
-    MovementPhysicsService->TickMovement(*this);
-    const auto t_after_move = clock::now();
-
-    double block_ms = 0.0;
-    double drain_ms = 0.0;
-    if (BlockPhysicsService)
-    {
-      const auto tb = clock::now();
-      BlockPhysicsService->TickBlockPhysics(*this);
-      block_ms =
-          std::chrono::duration<double, std::milli>(clock::now() - tb).count();
-    }
-    if (ChunkDirtyService)
-    {
-      const auto tb = clock::now();
-      ChunkDirtyService->DrainRebuildQueues(*this);
-      drain_ms =
-          std::chrono::duration<double, std::milli>(clock::now() - tb).count();
-    }
-
-    const auto t_end = clock::now();
-    PhysicsTelemetryData.MovementStepMs =
-        std::chrono::duration<double, std::milli>(t_after_move - t_begin)
-            .count();
-    PhysicsTelemetryData.BlockStepMs = block_ms;
-    PhysicsTelemetryData.DrainStepMs = drain_ms;
-    PhysicsTelemetryData.SimulationStepsThisFrame = 1;
-    PhysicsTelemetryData.PhysicsStepMs =
-        std::chrono::duration<double, std::milli>(t_end - t_begin).count();
-    DurationDoMovementMks = static_cast<uint64_t>(
-        std::chrono::duration<double, std::micro>(t_end - t_begin).count());
-    return;
+    const auto tb = clock::now();
+    BlockPhysicsService->TickBlockPhysics(*this);
+    block_ms =
+        std::chrono::duration<double, std::milli>(clock::now() - tb).count();
   }
-  RunLegacyPhysicsFrame();
+  if (ChunkDirtyService)
+  {
+    const auto tb = clock::now();
+    ChunkDirtyService->DrainRebuildQueues(*this);
+    drain_ms =
+        std::chrono::duration<double, std::milli>(clock::now() - tb).count();
+  }
+
+  const auto t_end = clock::now();
+  PhysicsTelemetryData.MovementStepMs =
+      std::chrono::duration<double, std::milli>(t_after_move - t_begin).count();
+  PhysicsTelemetryData.BlockStepMs = block_ms;
+  PhysicsTelemetryData.DrainStepMs = drain_ms;
+  PhysicsTelemetryData.SimulationStepsThisFrame = 1;
+  PhysicsTelemetryData.PhysicsStepMs =
+      std::chrono::duration<double, std::milli>(t_end - t_begin).count();
+  FrameTimings.DurationDoMovementMks = static_cast<uint64_t>(
+      std::chrono::duration<double, std::micro>(t_end - t_begin).count());
 }
 
 void UWorld::SetWallFrameDelta(double seconds)
@@ -17688,10 +16652,11 @@ void UWorld::SetWallFrameDelta(double seconds)
 void UWorld::UpdateFrameHitchDiagnostics(double draw_scene_mks,
                                          double view_update_mks)
 {
-  DurationDrawSceneMks = static_cast<uint64_t>(draw_scene_mks);
-  DurationViewUpdateMks = static_cast<uint64_t>(view_update_mks);
+  FrameTimings.DurationDrawSceneMks = static_cast<uint64_t>(draw_scene_mks);
+  FrameTimings.DurationViewUpdateMks = static_cast<uint64_t>(view_update_mks);
   const double sim_ms =
-      (DurationDoMovementMks + view_update_mks + draw_scene_mks) / 1000.0;
+      (FrameTimings.DurationDoMovementMks + view_update_mks + draw_scene_mks) /
+      1000.0;
   const double wall_ms =
       WallFrameDeltaSec > 0.0 ? WallFrameDeltaSec * 1000.0 : sim_ms;
   const double frameMs = std::max(sim_ms, wall_ms);
@@ -17700,8 +16665,8 @@ void UWorld::UpdateFrameHitchDiagnostics(double draw_scene_mks,
                                MovementDiag.deltaTime > 0.1f;
   MovementDiag.simMs = sim_ms;
   PhysicsTelemetryData.SimMsPrev = sim_ms;
-  MovementDiag.swapWaitMs = LastSwapWaitMs;
-  MovementDiag.unaccountedMs = wall_ms - sim_ms - LastSwapWaitMs;
+  MovementDiag.swapWaitMs = FrameTimings.LastSwapWaitMs;
+  MovementDiag.unaccountedMs = wall_ms - sim_ms - FrameTimings.LastSwapWaitMs;
 }
 
 void UWorld::ResetMeshLoadDiagnostics()
@@ -17754,7 +16719,7 @@ size_t UWorld::GetRenderInstanceCount() const
 
 uint64_t UWorld::GetDurationDoMovementMks() const
 {
-  return DurationDoMovementMks;
+  return FrameTimings.DurationDoMovementMks;
 }
 
 void UWorld::InvalidateBlockMesh()

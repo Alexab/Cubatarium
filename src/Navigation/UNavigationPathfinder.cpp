@@ -1,11 +1,9 @@
 #include "Navigation/UNavigationPathfinder.h"
 #include "Navigation/NavigationPathBudget.h"
 #include "World/Math/GridMath.h"
+#include <algorithm>
 #include <cmath>
 #include <limits>
-#include <queue>
-#include <unordered_map>
-#include <unordered_set>
 
 namespace cutum
 {
@@ -13,46 +11,33 @@ namespace cutum
 namespace
 {
 
-struct NodeKey
+using NodeKey = UNavigationPathfinder::NodeKey;
+using NodeKeyHash = UNavigationPathfinder::NodeKeyHash;
+using OpenEntry = UNavigationPathfinder::OpenEntry;
+
+struct OpenCompare
 {
-  int x{0};
-  int ground_y{0};
-  int z{0};
-
-  bool operator==(const NodeKey &other) const
+  bool operator()(const OpenEntry &a, const OpenEntry &b) const
   {
-    return x == other.x && ground_y == other.ground_y && z == other.z;
-  }
-
-  bool operator!=(const NodeKey &other) const { return !(*this == other); }
-};
-
-struct NodeKeyHash
-{
-  size_t operator()(const NodeKey &key) const
-  {
-    const size_t hx = std::hash<int>()(key.x);
-    const size_t hy = std::hash<int>()(key.ground_y);
-    const size_t hz = std::hash<int>()(key.z);
-    return hx ^ (hy << 1) ^ (hz << 2);
+    return a.F > b.F;
   }
 };
 
 NodeKey ToKey(const NavigationStandNode &node)
 {
   NodeKey key;
-  key.x = node.x;
-  key.ground_y = node.ground_y;
-  key.z = node.z;
+  key.X = node.x;
+  key.GroundY = node.ground_y;
+  key.Z = node.z;
   return key;
 }
 
 NavigationStandNode ToNode(const NodeKey &key)
 {
   NavigationStandNode node;
-  node.x = key.x;
-  node.ground_y = key.ground_y;
-  node.z = key.z;
+  node.x = key.X;
+  node.ground_y = key.GroundY;
+  node.z = key.Z;
   return node;
 }
 
@@ -137,19 +122,19 @@ NavigationStandNode SnapStandNode(const IUWorldNavigation &navigation,
 
 float Heuristic(const NodeKey &a, const NodeKey &b)
 {
-  const float dx = static_cast<float>(a.x - b.x);
-  const float dy = static_cast<float>(a.ground_y - b.ground_y);
-  const float dz = static_cast<float>(a.z - b.z);
+  const float dx = static_cast<float>(a.X - b.X);
+  const float dy = static_cast<float>(a.GroundY - b.GroundY);
+  const float dz = static_cast<float>(a.Z - b.Z);
   return std::abs(dx) + std::abs(dz) + std::abs(dy) * 1.5f;
 }
 
 NavigationPath ReconstructPath(
     const NodeKey &start_key, const NodeKey &end_key,
     const std::unordered_map<NodeKey, NodeKey, NodeKeyHash> &came_from,
-    int max_waypoints, bool partial)
+    std::vector<NodeKey> &reversed, int max_waypoints, bool partial)
 {
   NavigationPath result;
-  std::vector<NodeKey> reversed;
+  reversed.clear();
   NodeKey walk = end_key;
   reversed.push_back(walk);
   while (walk != start_key)
@@ -168,6 +153,8 @@ NavigationPath ReconstructPath(
   {
     result.failReason = "partial";
   }
+  result.waypoints.reserve(
+      std::min(reversed.size(), static_cast<size_t>(max_waypoints)));
   for (auto it = reversed.rbegin(); it != reversed.rend(); ++it)
   {
     if (result.waypoints.size() >= static_cast<size_t>(max_waypoints))
@@ -183,10 +170,21 @@ NavigationPath ReconstructPath(
 
 NavigationPath UNavigationPathfinder::FindTerrestrialPath(
     const IUWorldNavigation &navigation, const glm::vec3 &start_body,
-    const glm::vec3 &goal_body, const NavigationQuery &query)
+    const glm::vec3 &goal_body, const NavigationQuery &query,
+    UNavigationPathBudget &budget)
+{
+  PathfindScratch scratch;
+  return FindTerrestrialPath(navigation, start_body, goal_body, query, budget,
+                             scratch);
+}
+
+NavigationPath UNavigationPathfinder::FindTerrestrialPath(
+    const IUWorldNavigation &navigation, const glm::vec3 &start_body,
+    const glm::vec3 &goal_body, const NavigationQuery &query,
+    UNavigationPathBudget &budget, PathfindScratch &scratch)
 {
   NavigationPath result;
-  if (!UNavigationPathBudget::HasRemainingBudget())
+  if (!budget.HasRemainingBudget())
   {
     result.failReason = "budget_exhausted";
     return result;
@@ -224,28 +222,18 @@ NavigationPath UNavigationPathfinder::FindTerrestrialPath(
     return result;
   }
 
-  struct OpenEntry
-  {
-    float f{0.0f};
-    NodeKey key;
-  };
-  struct OpenCompare
-  {
-    bool operator()(const OpenEntry &a, const OpenEntry &b) const
-    {
-      return a.f > b.f;
-    }
-  };
-
-  std::priority_queue<OpenEntry, std::vector<OpenEntry>, OpenCompare> open;
-  std::unordered_map<NodeKey, NodeKey, NodeKeyHash> came_from;
-  std::unordered_map<NodeKey, float, NodeKeyHash> g_score;
-  std::unordered_set<NodeKey, NodeKeyHash> closed;
+  scratch.Clear();
+  auto &open = scratch.OpenHeap;
+  auto &came_from = scratch.CameFrom;
+  auto &g_score = scratch.GScore;
+  auto &closed = scratch.Closed;
+  const OpenCompare open_cmp{};
 
   const auto push_open = [&](const NodeKey &key)
   {
     const float g = g_score[key];
-    open.push({g + Heuristic(key, goal_key), key});
+    open.push_back({g + Heuristic(key, goal_key), key});
+    std::push_heap(open.begin(), open.end(), open_cmp);
   };
 
   g_score[start_key] = 0.0f;
@@ -263,13 +251,14 @@ NavigationPath UNavigationPathfinder::FindTerrestrialPath(
 
   while (!open.empty() && expanded < local_max)
   {
-    const NodeKey current = open.top().key;
-    open.pop();
+    std::pop_heap(open.begin(), open.end(), open_cmp);
+    const NodeKey current = open.back().Key;
+    open.pop_back();
     if (closed.count(current) != 0)
     {
       continue;
     }
-    if (!UNavigationPathBudget::TryConsumeExpand())
+    if (!budget.TryConsumeExpand())
     {
       budget_cut = true;
       break;
@@ -288,8 +277,8 @@ NavigationPath UNavigationPathfinder::FindTerrestrialPath(
 
     if (current == goal_key)
     {
-      return ReconstructPath(start_key, current, came_from, kMaxWaypoints,
-                             false);
+      return ReconstructPath(start_key, current, came_from, scratch.Reversed,
+                             kMaxWaypoints, false);
     }
 
     const NavigationStandNode from = ToNode(current);
@@ -341,8 +330,9 @@ NavigationPath UNavigationPathfinder::FindTerrestrialPath(
   // Partial / closest path (MC-style): usable corridor toward goal.
   if (best_key != start_key)
   {
-    NavigationPath partial =
-        ReconstructPath(start_key, best_key, came_from, kMaxWaypoints, true);
+    NavigationPath partial = ReconstructPath(start_key, best_key, came_from,
+                                             scratch.Reversed, kMaxWaypoints,
+                                             true);
     if (partial.valid && partial.waypoints.size() >= 2)
     {
       return partial;

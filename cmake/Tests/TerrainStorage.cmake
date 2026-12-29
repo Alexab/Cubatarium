@@ -4,7 +4,6 @@ cubatarium_add_test(NAME terrain_column_util_test
         src/World/Physics/MaterialReactionRules.cpp
         src/World/Physics/MaterialReactionRulesRegistry.cpp
         src/Test/TerrainColumnUtilTest.cpp
-    DEFINITIONS CUTUM_PHYSICS_LIGHT_REGISTRY
     LIBRARIES cubatarium_world_data glm::glm)
 
 cubatarium_add_test(NAME chunk_residency_trace_test
@@ -31,7 +30,6 @@ cubatarium_add_test(NAME chunk_streamer_committed_column_test
         src/World/Physics/MaterialReactionRules.cpp
         src/World/Physics/MaterialReactionRulesRegistry.cpp
         src/Test/ChunkStreamerCommittedColumnTest.cpp
-    DEFINITIONS CUTUM_PHYSICS_LIGHT_REGISTRY
     LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json cubatarium_test_log_stub)
 
 cubatarium_add_test(NAME negative_height_storage_test
@@ -43,7 +41,6 @@ cubatarium_add_test(NAME negative_height_storage_test
         src/World/Physics/MaterialReactionRules.cpp
         src/World/Physics/MaterialReactionRulesRegistry.cpp
         src/Test/NegativeHeightStorageTest.cpp
-    DEFINITIONS CUTUM_PHYSICS_LIGHT_REGISTRY
     LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json Threads::Threads cubatarium_test_log_stub)
 
 # Stage 5 save integrity: atomic writer, column commit records, quarantine,
@@ -57,7 +54,6 @@ cubatarium_add_test(NAME save_integrity_test
         src/World/Physics/MaterialReactionRules.cpp
         src/World/Physics/MaterialReactionRulesRegistry.cpp
         src/Test/SaveIntegrityTest.cpp
-    DEFINITIONS CUTUM_PHYSICS_LIGHT_REGISTRY
     LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json Threads::Threads cubatarium_test_log_stub)
 
 cubatarium_add_test(NAME world_mesh_service_test
