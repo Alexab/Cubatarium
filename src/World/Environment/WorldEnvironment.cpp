@@ -288,6 +288,27 @@ bool UWorldEnvironment::AnyCreatureVolumeOverlapsExcluding(
   return false;
 }
 
+void UWorldEnvironment::QueryOverlappingNonPlayerCreatureVolumes(
+    const CollisionVolume &vol, CreatureId skipCreatureId,
+    CreatureId skipSecondId, std::vector<CreatureCollisionBox> &out) const
+{
+  out.clear();
+  for (const CreatureNeighborView &neighbor :
+       QueryCreatureNeighborsOverlappingVolume(vol, skipCreatureId))
+  {
+    if (neighbor.Id == skipSecondId)
+    {
+      continue;
+    }
+    const UCreature *other = GetCreature(neighbor.Id);
+    if (!other || other->IsPlayerCharacter())
+    {
+      continue;
+    }
+    out.push_back({neighbor.Id, other->GetCollisionVolume()});
+  }
+}
+
 std::optional<std::pair<CreatureId, float>>
 UWorldEnvironment::FindMountUnder(const glm::vec3 &feetPos,
                                   const glm::vec3 &halfExtents,

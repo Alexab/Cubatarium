@@ -15,6 +15,7 @@
 #include "Creatures/Spawning/CreatureLoadRecovery.h"
 #include "Creatures/Spawning/CreaturePopulationRules.h"
 #include "Creatures/Spawning/UCreatureSpawnPlanner.h"
+#include "World/Collision/IUCreatureCollisionQuery.h"
 #include "World/Environment/CreatureSpatialIndex.h"
 #include <functional>
 #include <map>
@@ -36,7 +37,7 @@ class UUser;
 class UCamera;
 struct ResolvedCreatureAppearance;
 
-class UWorldEnvironment
+class UWorldEnvironment : public IUCreatureCollisionQuery
 {
   friend class ActorStorageCensus;
 public:
@@ -64,7 +65,10 @@ public:
   UCreature *GetPlayerCreature();
   const UCreature *GetPlayerCreature() const;
 
-  CreatureId GetControlledCreatureId() const { return ControlledCreatureId; }
+  CreatureId GetControlledCreatureId() const override
+  {
+    return ControlledCreatureId;
+  }
   CreatureId GetPlayerCreatureId() const { return PlayerCreatureId; }
   void SetPlayerCreatureId(CreatureId id) { PlayerCreatureId = id; }
   void SetControlledCreatureId(CreatureId id) { ControlledCreatureId = id; }
@@ -85,7 +89,11 @@ public:
       const CollisionVolume &vol, CreatureId skip_id) const;
   bool AnyCreatureVolumeOverlapsExcluding(const CollisionVolume &vol,
                                           CreatureId skipA,
-                                          CreatureId skipB) const;
+                                          CreatureId skipB) const override;
+  void QueryOverlappingNonPlayerCreatureVolumes(
+      const CollisionVolume &vol, CreatureId skipCreatureId,
+      CreatureId skipSecondId,
+      std::vector<CreatureCollisionBox> &out) const override;
 
   /// Rider mount discovery (runtime issue 5): the creature whose back the
   /// given body stands on, if it is large enough to ride. Returns its id
@@ -170,7 +178,7 @@ public:
   }
 
   bool CheckCreatureCollisionVolume(const CollisionVolume &vol,
-                                    CreatureId skipCreatureId) const;
+                                    CreatureId skipCreatureId) const override;
 
   std::string ResolveAnimationTypeId(const UCreature &creature) const;
   const CreatureDefinition *GetCreatureDefinition(const std::string &typeId) const;

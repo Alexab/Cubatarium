@@ -4,7 +4,7 @@
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Math/FluidCellState.h"
-#include "World/Physics/FluidKindPresetUtil.h"
+#include "World/Physics/FluidClassification.h"
 #include "World/Physics/FluidPermeabilityUtil.h"
 
 namespace cutum
@@ -13,31 +13,6 @@ namespace cutum
 namespace
 {
 
-bool IsLiquidId(const UBlockDefinitionStorage &definitions, BlockId id)
-{
-  if (const BlockDefinition *def = definitions.GetById(id))
-  {
-    return def->Physics.IsLiquid;
-  }
-  return false;
-}
-
-bool IsFluidPermeableId(const UBlockDefinitionStorage &definitions, BlockId id)
-{
-  return IsFluidPermeableFromDefinition(id, definitions.GetById(id),
-                                        IsLiquidId(definitions, id));
-}
-
-bool IsWaterKind(const UBlockDefinitionStorage &definitions, BlockId id)
-{
-  return IsWaterFluidDefinition(definitions.GetById(id));
-}
-
-FluidKind FluidKindFromBlockId(const UBlockDefinitionStorage &definitions,
-                               BlockId id)
-{
-  return FluidKindFromDefinition(definitions.GetById(id));
-}
 
 // Missing chunks read as AIR, so a bare HasChunk guard both blocked fluid
 // from real air (known-air sections have no chunk object) and let it write
@@ -91,7 +66,7 @@ bool UFluidFillPolicy::CanReceiveFluid(const UBlockWorld &blockWorld,
     return true;
   }
   const BlockId id = blockWorld.GetBlock(pos);
-  if (IsFluidPermeableId(definitions, id))
+  if (IsFluidPermeableBlockId(definitions, id))
   {
     return true;
   }
@@ -111,7 +86,7 @@ bool UFluidFillPolicy::ShouldReplaceBlockWithFluid(
     return true;
   }
   const BlockId id = blockWorld.GetBlock(pos);
-  if (IsFluidPermeableId(definitions, id))
+  if (IsFluidPermeableBlockId(definitions, id))
   {
     return false;
   }
@@ -131,7 +106,7 @@ FluidCellState UFluidFillPolicy::StoredFluidStateForCell(
     return state;
   }
   const BlockId id = blockWorld.GetBlock(pos);
-  if (IsFluidPermeableId(definitions, id) && state.IsSource())
+  if (IsFluidPermeableBlockId(definitions, id) && state.IsSource())
   {
     FluidCellState flowing = FluidCellState::Flowing(1);
     if (state.HasExplicitKind())
