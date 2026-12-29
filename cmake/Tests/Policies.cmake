@@ -3,6 +3,12 @@ cubatarium_add_test(NAME job_admission_lifetime_test
     SOURCES
         src/Test/JobAdmissionLifetimeTest.cpp
     LIBRARIES cubatarium_core Threads::Threads)
+cubatarium_add_test(NAME job_thread_pool_stress_test
+    SOURCES
+        src/Test/JobThreadPoolStressTest.cpp
+    LIBRARIES cubatarium_core Threads::Threads)
+add_test(NAME job_thread_pool_stress_test COMMAND $<TARGET_FILE:job_thread_pool_stress_test>)
+set_tests_properties(job_thread_pool_stress_test PROPERTIES LABELS "unit;core" TIMEOUT 30)
 cubatarium_add_test(NAME chunk_input_stamp_test
     SOURCES
         src/Test/ChunkInputStampTest.cpp

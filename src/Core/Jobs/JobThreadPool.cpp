@@ -181,7 +181,7 @@ std::size_t UJobThreadPool::CancelPendingJobsIf(
   std::lock_guard<std::mutex> lock(QueueMutex);
   const auto before = Jobs.size();
   Jobs.erase(std::remove_if(Jobs.begin(), Jobs.end(),
-                            [&](const QueuedJob &job) { return cancel(job.tag); }),
+                            [&](const QueuedJob &job) { return cancel(job.Tag); }),
              Jobs.end());
   if (Jobs.empty() && ActiveJobs == 0) QueueCv.notify_all();
   return before - Jobs.size();
@@ -224,6 +224,15 @@ void UJobThreadPool::SetWorkerJobKindRegistrar(WorkerJobKindRegistrar registrar)
   WorkerJobKindRegistrarSlot().store(registrar, std::memory_order_release);
 }
 
+void UJobThreadPool::NotifyWorkerJobKind(const char *job_kind)
+{
+  if (const auto registrar =
+          WorkerJobKindRegistrarSlot().load(std::memory_order_acquire))
+  {
+    registrar(job_kind ? job_kind : "Worker");
+  }
+}
+
 void UJobThreadPool::ReportWorkerException(const char *job_kind, uint64_t job_tag,
                                            const char *what) noexcept
 {
@@ -263,22 +272,22 @@ void UJobThreadPool::WorkerLoop()
     }
     try
     {
-      job.run();
+      job.Run();
     }
     catch (const std::exception &error)
     {
       // Behaviour is unchanged (the rethrow still terminates the process),
       // but the job kind and message now reach the log first.
-      ReportWorkerException(WorkerJobKind.c_str(), job.tag, error.what());
+      ReportWorkerException(WorkerJobKind.c_str(), job.Tag, error.what());
       throw;
     }
     catch (...)
     {
-      ReportWorkerException(WorkerJobKind.c_str(), job.tag, "non-standard exception");
+      ReportWorkerException(WorkerJobKind.c_str(), job.Tag, "non-standard exception");
       throw;
     }
     // Idle includes release of closure-owned snapshot/work-slot credits.
-    job.run = {};
+    job.Run = {};
     {
       std::lock_guard<std::mutex> lock(QueueMutex);
       --ActiveJobs;
