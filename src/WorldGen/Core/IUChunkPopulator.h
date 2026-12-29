@@ -13,6 +13,8 @@
 #include <functional>
 #include <glm/glm.hpp>
 #include <memory>
+#include <mutex>
+#include <utility>
 #include <vector>
 
 namespace cutum
@@ -173,11 +175,37 @@ public:
   const std::string &GetQueuedInputOwnerLabel() const noexcept {return WorldgenOwnerPackId;}
 
 private:
+  struct FloraRankCache
+  {
+    static constexpr size_t kInlineCapacity = 128;
+
+    uint64_t MapRevision{0};
+    uintptr_t RegistryIdentity{0};
+    const void *DefinitionsPtr{nullptr};
+    uint64_t DefinitionsGeometryRevision{0};
+    const UObjectLibrary *ObjectsPtr{nullptr};
+    uint64_t ObjectsRevision{0};
+    const ObjectFeatureConfig *FeaturesPtr{nullptr};
+    uint64_t FeaturesSignature{0};
+    size_t Count{0};
+    bool Valid{false};
+    std::array<std::pair<BlockId, int>, kInlineCapacity> Entries{};
+  };
+
   GenerationQueuedInputSource ReadQueuedInputSourceImpl(const ChunkPopulateRequest &request,bool column_cave_gate) const noexcept;
+  bool TryCopyCachedFloraRanks(
+      UObjectLibrary *objects, const ObjectFeatureConfig *features,
+      std::array<std::pair<BlockId, int>, FloraRankCache::kInlineCapacity> &outEntries,
+      size_t &outCount) const;
+  void StoreCachedFloraRanks(
+      UObjectLibrary *objects, const ObjectFeatureConfig *features,
+      const std::pair<BlockId, int> *entries, size_t count) const;
   friend RuntimeTextInputSourceSnapshot ReadRuntimeTextInputSource(const UPipelineChunkPopulator &) noexcept;
   UBlockRegistry &Registry;
   UObjectLibrary *Objects;
   std::string WorldgenOwnerPackId;
+  mutable std::mutex FloraRankCacheMutex;
+  mutable FloraRankCache CachedFloraRanks;
 };
 
 /// Deterministic cross-chunk priorities for every worldgen feature voxel:

@@ -14,6 +14,7 @@ class UBlockWorld;
 class UBlockRegistry;
 class UObjectLibrary;
 struct ObjectFeatureConfig;
+struct WorldGenPack;
 
 /// World generation context: blocks and prefab placement only (no creatures).
 struct WorldGenContext
@@ -23,6 +24,7 @@ struct WorldGenContext
   ProceduralSettings Settings;
   UObjectLibrary *Objects{nullptr};
   const ObjectFeatureConfig *ObjectFeatures{nullptr};
+  const WorldGenPack *Pack{nullptr};
   std::string WorldgenOwnerPackId;
   /// Deterministic terrain height lookup for feature rules that need
   /// neighborhood context. Unlike reading World, this is independent of the
@@ -35,6 +37,7 @@ struct WorldGenContext
                   ProceduralSettings settings, UObjectLibrary *objects = nullptr);
 
   void ResolveBlockIds();
+  const WorldGenPack &ActivePack() const;
 
   using ColumnMeshDirtyFn =
       std::function<void(int world_x, int world_z, int min_y, int max_y)>;

@@ -266,41 +266,6 @@ set(SOURCES
     src/ResourcePacks/PlaceholderTextureCache.cpp
     src/ResourcePacks/CreaturePackMerge.cpp
     src/Render/Engine/AnimationClock.cpp
-    src/WorldGen/Core/ProceduralSettings.cpp
-    src/WorldGen/Core/ProceduralConfigIO.cpp
-    src/WorldGen/Core/WorldSeedParser.cpp
-    src/WorldGen/Core/WorldGeneratorRegistry.cpp
-    src/WorldGen/Core/WorldGenSets.cpp
-    src/WorldGen/Core/WorldGenContentReload.cpp
-    src/WorldGen/Core/WorldGenContext.cpp
-    src/WorldGen/Core/BlockWorldColumnWriter.cpp
-    src/WorldGen/Core/IUWorldGenPipeline.cpp
-    src/WorldGen/Stages/WorldGenStages.cpp
-    src/WorldGen/Stages/MudflowErosion.cpp
-    src/WorldGen/Stages/DensityTerrainFill.cpp
-    src/WorldGen/Sampling/OverworldHeightSampler.cpp
-    src/WorldGen/Sampling/ClimateSampler.cpp
-    src/WorldGen/Sampling/TerrainClimateMapper.cpp
-    src/WorldGen/Sampling/DensityRouter.cpp
-    src/WorldGen/Sampling/DensityFieldSampler.cpp
-    src/WorldGen/Sampling/AquiferSampler.cpp
-    src/WorldGen/Pipelines/ComposableWorldGenerator.cpp
-    src/WorldGen/Pipelines/WorldGenStageRunner.cpp
-    src/WorldGen/Pipelines/ColumnGenerationService.cpp
-    src/WorldGen/Sampling/BiomeSampler.cpp
-    src/WorldGen/Sampling/ColumnSample.cpp
-    src/WorldGen/Sampling/CoarseHeightCache.cpp
-    src/WorldGen/Features/CaveCarver.cpp
-    src/WorldGen/Features/CaveDepthBand.cpp
-    src/WorldGen/Features/RavineCarver.cpp
-    src/WorldGen/Features/ValleyCarver.cpp
-    src/WorldGen/Features/LakeCarver.cpp
-    src/WorldGen/Features/OreVeinPlacer.cpp
-    src/WorldGen/Features/ObjectPlacementConstraints.cpp
-    src/WorldGen/Features/ObjectFeaturePlacer.cpp
-    src/WorldGen/Features/BuiltinWorldGenFeatures.cpp
-    src/WorldGen/Core/PipelineChunkPopulator.cpp
-    src/WorldGen/Core/ProceduralWorldGenFactory.cpp
     src/World/Raycast/BlockRaycast.cpp
     src/World/Raycast/OpaqueVoxelRayTrace.cpp
     src/Render/Mesh/ChunkDirtySet.cpp

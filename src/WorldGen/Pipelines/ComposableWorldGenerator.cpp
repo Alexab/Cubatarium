@@ -100,14 +100,15 @@ UComposableWorldGenerator::UComposableWorldGenerator(
     WorldGenContext ctx, ComposableWorldGenConfig config)
     : IUWorldGenPipeline(std::move(ctx)), Config(ApplyPackPipelineMask(config)),
       StageMask(BuildWorldGenStageMask(Config, Ctx.Settings,
-                                       UWorldGenPack::Get().Pipeline))
+                                       Ctx.ActivePack().Pipeline))
 {
+  const WorldGenPack &activePack = Ctx.ActivePack();
   if (Config.Aquifers && Ctx.Settings.EnableCaves &&
       (Ctx.Settings.FillWater || Ctx.Settings.FillLava))
   {
     AquiferSampler.emplace(
         Ctx.Settings.Seed, Ctx.Settings.SeaLevel, Ctx.Settings.MaxHeight,
-        UWorldGenPack::AquifersConfig(), Ctx.Settings.MinHeight);
+        activePack.Aquifers, Ctx.Settings.MinHeight);
   }
   if (Config.TerrainMode == ComposableTerrainMode::Density3D)
   {
@@ -117,7 +118,7 @@ UComposableWorldGenerator::UComposableWorldGenerator(
     density_params.caveAmplitude =
         std::max(0.0f, DensityFieldCaveAmplitudeBlocks(
                            Ctx.Settings.Caves.densityCaveAmplitude));
-    const PackValleysConfig &valley_config = UWorldGenPack::ValleysConfig();
+    const PackValleysConfig &valley_config = activePack.Valleys;
     density_params.riversEnabled =
         Config.Valleys && Ctx.Settings.WorldGenProfileVersion >= 2 &&
         (Ctx.Settings.WorldGenProfileVersion >= 3 ||
@@ -145,7 +146,7 @@ UComposableWorldGenerator::UComposableWorldGenerator(
   {
     BiomeSampler.emplace(Ctx.Settings.Seed, Ctx.Settings.Tuning,
                          Ctx.Settings.WorldGenProfileVersion);
-    if (UWorldGenPack::Get().BiomeMode == WorldGenBiomeMode::Image)
+    if (activePack.BiomeMode == WorldGenBiomeMode::Image)
     {
       BiomeSource = std::make_unique<ImageMapBiomeSource>(*BiomeSampler);
     }
