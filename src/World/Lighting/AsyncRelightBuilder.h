@@ -35,7 +35,9 @@ class UAsyncRelightBuilder
 public:
   static constexpr std::size_t kMaxCompletedSlots = 128;
 
-  explicit UAsyncRelightBuilder(std::size_t thread_count = 2);
+  explicit UAsyncRelightBuilder(
+      std::size_t thread_count = 2,
+      std::shared_ptr<USharedCpuJobPool> shared_pool = nullptr);
 
   void Enqueue(UChunkRelightSnapshot snapshot, const UBlockRegistry &registry);
   AsyncRelightEnqueueTimings EnqueueJob(const UBlockWorld &world,

@@ -7,6 +7,7 @@ set(CUBATARIUM_CORE_SOURCES
     src/Core/Jobs/JobThreadPool.cpp
     src/Core/Jobs/JobThreadBudget.cpp
     src/Core/Jobs/PipelineAdmission.cpp
+    src/Core/Jobs/SharedCpuJobPool.cpp
     src/Core/Progress/LatestProgressSink.cpp
     src/Core/Memory/ProcessMemorySampler.cpp
     src/Core/Platform/GameDataRoot.cpp

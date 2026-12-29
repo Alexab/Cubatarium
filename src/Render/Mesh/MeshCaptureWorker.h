@@ -28,7 +28,9 @@ public:
   static constexpr bool kWorkerCaptureEnabled = false;
 #endif
 
-  explicit UMeshCaptureWorker(std::size_t thread_count = 1);
+  explicit UMeshCaptureWorker(
+      std::size_t thread_count = 1,
+      std::shared_ptr<USharedCpuJobPool> shared_pool = nullptr);
   ~UMeshCaptureWorker();
 
   UMeshCaptureWorker(const UMeshCaptureWorker &) = delete;

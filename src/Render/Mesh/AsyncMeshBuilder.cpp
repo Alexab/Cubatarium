@@ -144,9 +144,15 @@ NameStorageEnvelope UAsyncMeshBuilder::StockCpuGeometryWorkingStorageUpper() noe
   return storage.bytes;
 }
 
-UAsyncMeshBuilder::UAsyncMeshBuilder(std::size_t thread_count)
-    : WorkerCount(static_cast<int>(ResolveMeshWorkerCount(thread_count))),
-      Pool(ResolveMeshWorkerCount(thread_count), "MeshBuild")
+UAsyncMeshBuilder::UAsyncMeshBuilder(
+    std::size_t thread_count, std::shared_ptr<USharedCpuJobPool> shared_pool)
+    : WorkerCount(static_cast<int>(
+          shared_pool
+              ? std::min(ResolveMeshWorkerCount(thread_count),
+                         shared_pool->GetWorkerCount())
+              : ResolveMeshWorkerCount(thread_count))),
+      Pool(std::move(shared_pool), JobPriority::MeshBuild,
+           ResolveMeshWorkerCount(thread_count), "MeshBuild")
 {
   const int slots = URuntimeTuning::Get().MeshCompletedSlots;
   const std::size_t cap =

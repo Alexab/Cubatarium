@@ -207,12 +207,13 @@ private:
 
 } // namespace
 
-UChunkLoadScheduler::UChunkLoadScheduler(IUChunkPopulator &populator,
-                                         UChunkGenerationRegistry &tokens,
-                                         bool trackBufferRequests)
+UChunkLoadScheduler::UChunkLoadScheduler(
+    IUChunkPopulator &populator, UChunkGenerationRegistry &tokens,
+    bool trackBufferRequests, std::shared_ptr<USharedCpuJobPool> sharedPool)
     : BufferBudget(std::make_shared<UBufferAllocationBudget>(kBufferByteBudget, trackBufferRequests)),
       Populator(populator), Tokens(tokens),
-      Pool(ComputeWorkerThreadCount(JobPoolKind::ChunkGeneration),
+      Pool(std::move(sharedPool), JobPriority::ChunkGeneration,
+           ComputeWorkerThreadCount(JobPoolKind::ChunkGeneration),
            "ChunkGeneration")
 {
   // The retained-result lease covers queued/running/Ready/Tick owners, so

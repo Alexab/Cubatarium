@@ -31,30 +31,56 @@ public:
   std::size_t ResultPendingBytes() const;
   std::size_t GpuPendingBytes() const;
 
-  void SetSnapshotCap(std::size_t cap) { SnapshotCap = cap; }
-  void SetResultCap(std::size_t cap) { ResultCap = cap; }
-  void SetGpuCap(std::size_t cap) { GpuCap = cap; }
+  void SetSnapshotCap(std::size_t cap)
+  {
+    SnapshotCap.store(cap, std::memory_order_release);
+  }
+  void SetResultCap(std::size_t cap)
+  {
+    ResultCap.store(cap, std::memory_order_release);
+  }
+  void SetGpuCap(std::size_t cap)
+  {
+    GpuCap.store(cap, std::memory_order_release);
+  }
 
   /// Audit R12: shared concurrency envelope for mesh+relight+gen workers.
   /// Separate from byte caps; I/O and GPU byte slots remain independent.
   bool TryAcquireWorkSlot();
   void ReleaseWorkSlot();
-  void SetWorkSlotCap(std::size_t cap) { WorkSlotCap = cap; }
+  void SetWorkSlotCap(std::size_t cap)
+  {
+    WorkSlotCap.store(cap, std::memory_order_release);
+  }
   std::size_t WorkSlotsInUse() const
   {
     return WorkSlotsPending.load(std::memory_order_relaxed);
   }
+
   struct ReservationSnapshot
   {
-    size_t snapshot_bytes, result_bytes, gpu_pending_bytes, work_slots;
-    size_t snapshot_limit, result_limit, gpu_pending_limit, work_slot_limit;
+    std::size_t snapshot_bytes;
+    std::size_t result_bytes;
+    std::size_t gpu_pending_bytes;
+    std::size_t work_slots;
+    std::size_t snapshot_limit;
+    std::size_t result_limit;
+    std::size_t gpu_pending_limit;
+    std::size_t work_slot_limit;
   };
-  // For owner-thread checkpoints. Used counts are independent atomic reads;
-  // caps are configured separately from running jobs.
+
+  // For owner-thread checkpoints. Used counts and caps are independent atomic
+  // reads safe to observe concurrently with active worker submissions.
   ReservationSnapshot ReadReservations() const
   {
-    return {SnapshotPendingBytes(), ResultPendingBytes(), GpuPendingBytes(), WorkSlotsInUse(),
-            SnapshotCap, ResultCap, GpuCap, WorkSlotCap};
+    return {SnapshotPendingBytes(),
+            ResultPendingBytes(),
+            GpuPendingBytes(),
+            WorkSlotsInUse(),
+            SnapshotCap.load(std::memory_order_acquire),
+            ResultCap.load(std::memory_order_acquire),
+            GpuCap.load(std::memory_order_acquire),
+            WorkSlotCap.load(std::memory_order_acquire)};
   }
 
 private:
@@ -62,10 +88,10 @@ private:
   std::atomic<std::size_t> ResultPending{0};
   std::atomic<std::size_t> GpuPending{0};
   std::atomic<std::size_t> WorkSlotsPending{0};
-  std::size_t SnapshotCap{96 * 1024 * 1024};
-  std::size_t ResultCap{128 * 1024 * 1024};
-  std::size_t GpuCap{256 * 1024 * 1024};
-  std::size_t WorkSlotCap{8};
+  std::atomic<std::size_t> SnapshotCap{96 * 1024 * 1024};
+  std::atomic<std::size_t> ResultCap{128 * 1024 * 1024};
+  std::atomic<std::size_t> GpuCap{256 * 1024 * 1024};
+  std::atomic<std::size_t> WorkSlotCap{8};
 };
 
 enum class PipelineCreditKind : uint8_t
@@ -79,21 +105,22 @@ enum class PipelineCreditKind : uint8_t
 class UPipelineCreditGuard
 {
 public:
-  UPipelineCreditGuard(PipelineCreditKind kind, std::size_t bytes, bool acquired);
+  UPipelineCreditGuard(PipelineCreditKind kind, std::size_t bytes,
+                       bool acquired);
   ~UPipelineCreditGuard();
   UPipelineCreditGuard(const UPipelineCreditGuard &) = delete;
   UPipelineCreditGuard &operator=(const UPipelineCreditGuard &) = delete;
   UPipelineCreditGuard(UPipelineCreditGuard &&other) noexcept;
   UPipelineCreditGuard &operator=(UPipelineCreditGuard &&other) noexcept;
 
-  bool Held() const { return Held_; }
+  bool Held() const { return IsHeld; }
 
 private:
   void Release();
 
-  PipelineCreditKind Kind_{PipelineCreditKind::Snapshot};
-  std::size_t Bytes_{0};
-  bool Held_{false};
+  PipelineCreditKind Kind{PipelineCreditKind::Snapshot};
+  std::size_t Bytes{0};
+  bool IsHeld{false};
 };
 
 } // namespace cutum
