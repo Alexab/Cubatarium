@@ -335,7 +335,7 @@ void UMovementDiagnosticsRecorder::Update(
   world.MovementDiag.physicsBlockMs = physicsTelemetry.BlockStepMs;
   world.MovementDiag.physicsDrainMs = physicsTelemetry.DrainStepMs;
   world.MovementDiag.wallFrameMs = world.WallFrameDeltaSec * 1000.0;
-  world.MovementDiag.swapWaitMs = world.LastSwapWaitMs;
+  world.MovementDiag.swapWaitMs = world.GetLastSwapWaitMs();
   world.MovementDiag.simMs =
       world.MovementDiag.physicsStepMs +
       (world.GetDurationViewUpdateMks() / 1000.0) +
@@ -400,7 +400,7 @@ void UMovementDiagnosticsRecorder::Update(
   }
 
   const double sim_ms =
-      (world.DurationDoMovementMks +
+      (world.GetDurationDoMovementMks() +
        (world.GetViewCameraProvider()
             ? world.GetViewCameraProvider()->GetDurationUpdateMks()
             : 0.0)) /
