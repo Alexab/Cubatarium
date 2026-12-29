@@ -433,6 +433,14 @@ void UWorldMeshService::QueueMeshDependencyInvalidations(
   Cache.QueueMeshDependencyInvalidations(world, changed_input_chunks, cause);
 }
 
+void UWorldMeshService::QueueMeshDependencyInvalidationsForChunk(
+    const UBlockWorld &world, glm::ivec3 changed_input_chunk,
+    const char *cause)
+{
+  Cache.QueueMeshDependencyInvalidationsForChunk(world, changed_input_chunk,
+                                                 cause);
+}
+
 void UWorldMeshService::QueueMeshDependencyInvalidation(
     glm::ivec3 dependent_chunk)
 {

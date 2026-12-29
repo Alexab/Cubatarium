@@ -5126,6 +5126,16 @@ void UChunkMeshCache::QueueMeshDependencyInvalidations(
     const UBlockWorld &world,
     const std::vector<glm::ivec3> &changed_input_chunks, const char *cause)
 {
+  QueueMeshDependencyInvalidations(world, changed_input_chunks.data(),
+                                   changed_input_chunks.size(), cause);
+}
+
+void UChunkMeshCache::QueueMeshDependencyInvalidations(
+    const UBlockWorld &world, const glm::ivec3 *changed_input_chunks,
+    size_t count, const char *cause)
+{
+  if (!changed_input_chunks || count == 0)
+    return;
   const UChunkManager &chunks = world.GetChunkManager();
   // Relight and open-sky propagation change mesh light inputs without changing
   // voxel geometry. Keep that distinction through the coalescing queue so a
@@ -5184,8 +5194,9 @@ void UChunkMeshCache::QueueMeshDependencyInvalidations(
     }
     return false;
   };
-  for (const glm::ivec3 changed_coord : changed_input_chunks)
+  for (size_t changed_index = 0; changed_index < count; ++changed_index)
   {
+    const glm::ivec3 changed_coord = changed_input_chunks[changed_index];
     if (retain_open_sky_lifecycle)
     {
       UJobStageTrace::WatchOpenSkyLifecycleChunk(

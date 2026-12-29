@@ -747,6 +747,12 @@ void TestBlockInteractionServices()
 
 } // namespace
 
+namespace cutum_test
+{
+int RunWorldMetadataStoreTests();
+int RunAsyncTerrainIoSmTests();
+} // namespace cutum_test
+
 int main(int argc, char **argv)
 {
   std::string onlyCase;
@@ -774,6 +780,10 @@ int main(int argc, char **argv)
   runIf("world_environment_creatures", TestWorldEnvironmentCreatures);
   runIf("world_item_system", TestWorldItemSystem);
   runIf("block_interaction_services", TestBlockInteractionServices);
+  runIf("world_metadata_store",
+        []() { Failures += cutum_test::RunWorldMetadataStoreTests(); });
+  runIf("async_terrain_io_sm",
+        []() { Failures += cutum_test::RunAsyncTerrainIoSmTests(); });
 
   if (Failures != 0)
   {

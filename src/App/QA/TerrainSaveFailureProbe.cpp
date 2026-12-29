@@ -550,23 +550,22 @@ void RunTerrainSaveFailureProbe(UCore &core)
       require(flags.size() == 1 && flags[0].success && persistence.EnsureLightCacheSignatureCurrent(),
               "separate flag reservation survives completed delivery");
       const glm::ivec2 flagged(12, 19);
-      persistence.LightCompleteColumns.insert(flagged);
-      persistence.LightCompleteDirty = true;
-      ++persistence.LightCompleteRevision;
+      persistence.LightFlagStore.GetCompleteColumnsMutable().insert(flagged);
+      persistence.LightFlagStore.MarkDirtyForProbe();
       persistence.SaveColumnLightFlagsIfDirty();
-      require(!persistence.LightCompleteSaveInFlight && persistence.LightCompleteDirty &&
+      require(!persistence.LightFlagStore.IsSaveInFlight() && persistence.LightFlagStore.IsDirty() &&
                   io.GetOutstandingFlagSaveCount() == 1,
               "flag saturation leaves the newest world revision dirty before copying it");
       flags.clear();
       persistence.SaveColumnLightFlagsIfDirty();
-      require(persistence.LightCompleteSaveInFlight && io.WaitForColumnLightFlagsSaveIdleFor(5s),
+      require(persistence.LightFlagStore.IsSaveInFlight() && io.WaitForColumnLightFlagsSaveIdleFor(5s),
               "the next flag save accepts the retained revision");
       persistence.ProcessColumnLightFlagSaveResults();
-      require(!persistence.LightCompleteDirty && !persistence.LightCompleteSaveInFlight &&
+      require(!persistence.LightFlagStore.IsDirty() && !persistence.LightFlagStore.IsSaveInFlight() &&
                   io.GetOutstandingFlagSaveCount() == 0, "current flag revision ACK retires its reservation");
       persistence.LoadColumnLightFlags();
-      require(persistence.LightCompleteLoaded && persistence.LightCompleteColumns.count(flagged) &&
-                  persistence.LightCompleteSignature == persistence.CurrentLightCacheSignature(),
+      require(persistence.LightFlagStore.IsLoaded() && persistence.LightFlagStore.GetCompleteColumns().count(flagged) &&
+                  persistence.LightFlagStore.GetSignature() == persistence.CurrentLightCacheSignature(),
               "cold flag replay restores the deferred entry with the current signature");
       require(!persistence.IsColumnLightComplete(flagged),
               "a persisted flag alone does not certify live light coverage");
@@ -585,24 +584,24 @@ void RunTerrainSaveFailureProbe(UCore &core)
       std::vector<glm::ivec2> large_flags{flagged};
       for (int n = 0; n < 1024; ++n)
         large_flags.emplace_back(-1 - n, 23);
-      const auto grown_flags = EncodeColumnLightCache(std::move(large_flags), persistence.LightCompleteSignature).dump();
+      const auto grown_flags = EncodeColumnLightCache(std::move(large_flags), persistence.LightFlagStore.GetSignature()).dump();
       install_flags(grown_flags);
       persistence.LoadColumnLightFlags();
-      const auto grown_buckets = persistence.LightCompleteColumns.bucket_count();
+      const auto grown_buckets = persistence.LightFlagStore.GetCompleteColumns().bucket_count();
       StlSourceStorage grown_storage;
-      grown_storage.Hash(persistence.LightCompleteColumns);
-      require(persistence.LightCompleteColumns.size() == 1025 && persistence.LightCompleteColumns.count(flagged) &&
+      grown_storage.Hash(persistence.LightFlagStore.GetCompleteColumns());
+      require(persistence.LightFlagStore.GetCompleteColumns().size() == 1025 && persistence.LightFlagStore.GetCompleteColumns().count(flagged) &&
                   !persistence.IsColumnLightComplete(flagged) && grown_buckets >= 1025,
               "physical flags publish their set without granting live coverage");
       install_flags(grown_flags + '\0' + "trailing");
       persistence.LoadColumnLightFlags();
-      const auto reset_buckets = persistence.LightCompleteColumns.bucket_count();
-      require(persistence.LightCompleteColumns.empty() && persistence.LightCompleteSignature.empty() &&
+      const auto reset_buckets = persistence.LightFlagStore.GetCompleteColumns().bucket_count();
+      require(persistence.LightFlagStore.GetCompleteColumns().empty() && persistence.LightFlagStore.GetSignature().empty() &&
                   reset_buckets < grown_buckets,
               "a refused physical flag result retires the old set and its bucket high water");
       install_flags(committed_flags);
       persistence.LoadColumnLightFlags();
-      require(persistence.LightCompleteColumns.count(flagged) && !persistence.IsColumnLightComplete(flagged),
+      require(persistence.LightFlagStore.GetCompleteColumns().count(flagged) && !persistence.IsColumnLightComplete(flagged),
               "the original physical flags reload after refusal");
       report["flag_read_publication"] = {{"status", "PASS"}, {"published", 1025},
           {"grown_buckets", grown_buckets}, {"reset_buckets", reset_buckets},
