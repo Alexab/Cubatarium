@@ -48,7 +48,7 @@ void UGuiProgressBar::Update(double dt)
   UGuiWidget::Update(dt);
 }
 
-void UGuiProgressBar::Draw(UGuiRenderer &renderer)
+void UGuiProgressBar::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible || !Theme)
   {

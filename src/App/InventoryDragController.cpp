@@ -196,7 +196,7 @@ void UInventoryDragController::DrawDragGhost(const UGameSession *session,
   }
   const int size = gui->GetTheme().HotbarSlotSize;
   const GuiRect rect{CursorX - size / 2, CursorY - size / 2, size, size};
-  UGuiRenderer &renderer = gui->GetRenderer();
+  IUGuiRenderer &renderer = gui->GetRenderer();
   renderer.BeginFrame(width, height);
   renderer.DrawTexturedRect(rect, tex);
   renderer.EndFrame();

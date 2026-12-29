@@ -24,6 +24,7 @@
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiMetrics.h"
 #include "Gui/Interfaces/IUGuiClipboard.h"
+#include "Gui/Interfaces/IUDeathActions.h"
 #include "Gui/Interfaces/IUGuiMenuHost.h"
 #include "Gui/Screens/AnvilScreen.h"
 #include "Gui/Screens/CharacterSheetScreen.h"
@@ -81,7 +82,9 @@ struct MainMenuStorage;
 class UItemLabScreen;
 class UWorldResourcePacksScreen;
 
-class UApplication : public IUGuiMenuHost, public IUApplicationState
+class UApplication : public IUGuiMenuHost,
+                     public IUApplicationState,
+                     public IUDeathActions
 {
   friend struct ApplicationBlockCatalogCallback;
   friend struct ApplicationCreatureCatalogCallback;
@@ -94,7 +97,6 @@ class UApplication : public IUGuiMenuHost, public IUApplicationState
   friend struct ApplicationScheduleQuarantineTerrainAction;
   friend struct ApplicationShutdownCompleteAction;
   friend struct ApplicationOperationSourceProbe;
-  friend class UDeathScreen;
   friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
                                   UDesktopPlatformWindow &desktop);
 
@@ -315,6 +317,9 @@ public:
   void BeginWorldOperation(WorldRunnerRequest request,
                            std::function<void()> onComplete = nullptr);
   void OnWorldOperationFinished();
+  void RespawnPlayerFromDeathScreen() override;
+  void SpectateFromDeathScreen() override;
+  void ScheduleReturnFromDeathScreen() override;
 
 private:
   void InitializePreviewAndIconRenderers();
@@ -337,9 +342,6 @@ private:
   void CloseAnvilScreen();
   void CloseWorldGenScreen();
   void UpdateDeathOverlay();
-  void RespawnPlayerFromDeathScreen();
-  void SpectateFromDeathScreen();
-  void ScheduleReturnFromDeathScreen();
   void OnGameplayViewProjectionChanged();
   void EnterInGameInputState();
   bool UsesUiPointer() const;

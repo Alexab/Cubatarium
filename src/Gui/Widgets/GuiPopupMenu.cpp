@@ -142,7 +142,7 @@ bool UGuiPopupMenu::OnMouseDown(const GuiMouseEvent &event)
   return true;
 }
 
-void UGuiPopupMenu::Draw(UGuiRenderer &renderer)
+void UGuiPopupMenu::Draw(IUGuiRenderer &renderer)
 {
   if (!Open || !Visible || !Theme)
   {

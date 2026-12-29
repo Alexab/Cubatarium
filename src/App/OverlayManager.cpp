@@ -302,7 +302,11 @@ void UOverlayManager::OpenCrafting(UWorld *world)
   {
     return;
   }
-  CraftingScreen->SetWorld(world);
+  if (CraftingViewModel.GetWorld() != world)
+  {
+    CraftingViewModel.SetWorld(world);
+    CraftingScreen->ResetForWorldChange();
+  }
   SetOpen(OverlayId::Crafting, true);
   CloseOverlay(OverlayId::Anvil);
   CloseOverlay(OverlayId::Palette);
@@ -317,7 +321,11 @@ void UOverlayManager::OpenAnvil(UWorld *world)
   {
     return;
   }
-  AnvilScreen->SetWorld(world);
+  if (AnvilViewModel.GetWorld() != world)
+  {
+    AnvilViewModel.SetWorld(world);
+    AnvilScreen->ResetForWorldChange();
+  }
   SetOpen(OverlayId::Anvil, true);
   CloseOverlay(OverlayId::Crafting);
   CloseOverlay(OverlayId::Palette);
@@ -438,8 +446,9 @@ void UOverlayManager::BuildWorldGenOverlay(UWorld *world, UGameSession *session,
                                            IUGuiIconSource *icons,
                                            UContentPreviewRenderer *preview)
 {
+  WorldGenViewModel.SetWorld(world);
   auto screen = std::make_unique<UWorldGenPaletteScreen>(
-      world, &session->GetContentCatalog(), icons, preview);
+      &WorldGenViewModel, &session->GetContentCatalog(), icons, preview);
   screen->OnAttach(gui);
   screen->Build(gui);
   CloseOverlay(OverlayId::WorldGen);
@@ -562,13 +571,16 @@ void UOverlayManager::BuildAllInGameOverlays(
   palette->Build(gui);
   palette->SetVisible(false);
 
-  auto crafting = std::make_unique<UCraftingScreen>(session, world, icons);
+  CraftingViewModel.SetWorld(world);
+  auto crafting =
+      std::make_unique<UCraftingScreen>(&CraftingViewModel, icons);
   crafting->OnAttach(gui);
   crafting->Build(gui);
   CloseOverlay(OverlayId::Crafting);
   CraftingScreen = std::move(crafting);
 
-  auto anvil = std::make_unique<UAnvilScreen>(world, icons);
+  AnvilViewModel.SetWorld(world);
+  auto anvil = std::make_unique<UAnvilScreen>(&AnvilViewModel, icons);
   anvil->OnAttach(gui);
   anvil->Build(gui);
   CloseOverlay(OverlayId::Anvil);
@@ -816,7 +828,7 @@ UGuiWidget *UOverlayManager::GetPlayerWindowRoot() const
 
 UGuiWidget *UOverlayManager::RouteRootDown(UGuiWidget *root,
                                            const GuiMouseEvent &event,
-                                           UGuiRenderer &renderer)
+                                           IUGuiRenderer &renderer)
 {
   if (!root)
   {
@@ -866,7 +878,7 @@ UGuiWidget *UOverlayManager::RouteRootDown(UGuiWidget *root,
 }
 
 bool UOverlayManager::RoutePointerDown(const GuiMouseEvent &event,
-                                       UGuiRenderer &renderer)
+                                       IUGuiRenderer &renderer)
 {
   const int pointerIndex = NormalizePointer(event.PointerId);
   PressedWidget = nullptr;

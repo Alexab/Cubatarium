@@ -29,6 +29,9 @@ public:
   const std::string &GetPlaceholder() const { return Placeholder; }
   void SetOnEdited(std::function<void()> fn) { OnEdited = std::move(fn); }
   void SetOnSubmit(std::function<void()> fn) { OnSubmit = std::move(fn); }
+  const GuiTheme *GetTheme() const { return Theme; }
+  const std::function<void()> &GetOnEdited() const { return OnEdited; }
+  const std::function<void()> &GetOnSubmit() const { return OnSubmit; }
 
   void ClearSelection();
   bool HasSelection() const;
@@ -41,32 +44,30 @@ public:
 
   bool CanFocus() const override;
 
-  void Draw(UGuiRenderer &renderer) override;
+  void Draw(IUGuiRenderer &renderer) override;
   bool OnMouseDown(const GuiMouseEvent &event) override;
   bool OnMouseUp(const GuiMouseEvent &event) override;
   bool OnMouseMove(const GuiMouseEvent &event) override;
-  bool PointerDown(const GuiMouseEvent &event, UGuiRenderer &renderer);
-  bool PointerMove(const GuiMouseEvent &event, UGuiRenderer &renderer);
+  bool PointerDown(const GuiMouseEvent &event, IUGuiRenderer &renderer);
+  bool PointerMove(const GuiMouseEvent &event, IUGuiRenderer &renderer);
   bool OnKey(const GuiKeyEvent &event) override;
   bool OnChar(const GuiCharEvent &event) override;
 
   int GetPreferredHeight() const override;
 
 private:
-  friend class UNewWorldScreen;
-  friend class UConsoleScreen;
   size_t SelMin() const;
   size_t SelMax() const;
   void DeleteSelection();
   void InsertText(const std::string &text);
   void NotifyEdited();
-  size_t CaretIndexFromX(int mouseX, UGuiRenderer &renderer) const;
+  size_t CaretIndexFromX(int mouseX, IUGuiRenderer &renderer) const;
   int TextLeft() const;
   int TextPadding() const;
-  int TextTopY(UGuiRenderer &renderer) const;
-  int TextLineHeight(UGuiRenderer &renderer) const;
+  int TextTopY(IUGuiRenderer &renderer) const;
+  int TextLineHeight(IUGuiRenderer &renderer) const;
   GuiRect TextClipRect() const;
-  void EnsureCaretVisible(UGuiRenderer &renderer);
+  void EnsureCaretVisible(IUGuiRenderer &renderer);
 
   const GuiTheme *Theme;
   IUGuiClipboard *Clipboard{nullptr};

@@ -25,7 +25,7 @@ int UGuiSlot::DragThresholdPx() const
 int UGuiSlot::GetPreferredWidth() const { return SlotSizePx(); }
 int UGuiSlot::GetPreferredHeight() const { return SlotSizePx(); }
 
-void UGuiSlot::Draw(UGuiRenderer &renderer)
+void UGuiSlot::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible || !Theme)
   {

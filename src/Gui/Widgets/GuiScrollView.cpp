@@ -230,7 +230,7 @@ void UGuiScrollView::LayoutContent(int spacing, int Padding)
       Padding, kids);
 }
 
-void UGuiScrollView::DrawScrollbar(UGuiRenderer &renderer)
+void UGuiScrollView::DrawScrollbar(IUGuiRenderer &renderer)
 {
   if (!Theme || MaxScrollY() <= 0)
   {
@@ -253,7 +253,7 @@ GuiScrollbarMetrics UGuiScrollView::BuildScrollbarMetrics() const
   return metrics;
 }
 
-void UGuiScrollView::Draw(UGuiRenderer &renderer)
+void UGuiScrollView::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible || !Theme)
   {

@@ -131,7 +131,7 @@ inline Json CheckRows()
   Require(context.Initialize(std::make_shared<UShaderManager>(), {}), "crafting context initializes");
   const auto make = [&]
   {
-    auto screen = std::make_unique<UCraftingScreen>(nullptr, nullptr, nullptr);
+    auto screen = std::make_unique<UCraftingScreen>(nullptr, nullptr);
     screen->OnAttach(context);
     return screen;
   };

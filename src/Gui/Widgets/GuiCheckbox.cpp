@@ -32,7 +32,7 @@ bool UGuiCheckbox::Activate()
   return true;
 }
 
-void UGuiCheckbox::Draw(UGuiRenderer &renderer)
+void UGuiCheckbox::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible || !Theme)
   {

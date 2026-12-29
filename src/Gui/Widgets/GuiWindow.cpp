@@ -26,7 +26,7 @@ GuiRect UGuiWindow::GetClientArea() const
           std::max(0, Bounds.H - title_h)};
 }
 
-void UGuiWindow::Draw(UGuiRenderer &renderer)
+void UGuiWindow::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible || !Theme)
   {

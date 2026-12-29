@@ -5,6 +5,7 @@
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiRenderer.h"
 #include "Gui/Interfaces/IUGuiIconSource.h"
+#include "Gui/Interfaces/IUWorldGenPaletteViewModel.h"
 #include "Gui/Layout/DockedOverlayLayout.h"
 #include "Gui/Layout/GuiTooltipLayout.h"
 #include "Gui/Preview/ContentPreviewDock.h"
@@ -16,7 +17,6 @@
 #include "Gui/Widgets/GuiSlot.h"
 #include "Gui/Widgets/GuiTabBar.h"
 #include "ResourcePacks/BlockNameUtil.h"
-#include "World/Core/World.h"
 #include "WorldGen/Core/WorldGenSets.h"
 #include <algorithm>
 #include <climits>
@@ -134,11 +134,10 @@ public:
   const std::string TerrainSlot;
 };
 
-UWorldGenPaletteScreen::UWorldGenPaletteScreen(UWorld *world,
-                                               IUContentCatalog *catalog,
-                                               IUGuiIconSource *icons,
-                                               UContentPreviewRenderer *previewRenderer)
-    : World(world), Catalog(catalog), Icons(icons),
+UWorldGenPaletteScreen::UWorldGenPaletteScreen(
+    IUWorldGenPaletteViewModel *viewModel, IUContentCatalog *catalog,
+    IUGuiIconSource *icons, UContentPreviewRenderer *previewRenderer)
+    : ViewModel(viewModel), Catalog(catalog), Icons(icons),
       PreviewRenderer(previewRenderer)
 {
 }
@@ -207,8 +206,8 @@ void UWorldGenPaletteScreen::Build(UGuiContext &ctx)
   scroll->SetAfterScrollLayout(layoutGrid);
 
   auto primary = std::make_unique<UGuiButton>(theme, std::string(kAddObjectLabel));
-  primary->Label.reserve(std::max({kAddObjectLabel.size(), kChangeBlockLabel.size(),
-                                   kToggleOreLabel.size()}));
+  primary->ReserveLabel(std::max({kAddObjectLabel.size(), kChangeBlockLabel.size(),
+                                  kToggleOreLabel.size()}));
   primary->SetOnClick(ButtonAction<&UWorldGenPaletteScreen::ActivatePrimaryAction>{this});
 
   auto resetBtn =
@@ -363,9 +362,9 @@ void UWorldGenPaletteScreen::SyncPrimaryAction()
   PrimaryButton->SetVisible(action != PrimaryAction::None);
   switch (action)
   {
-  case PrimaryAction::AddObject: PrimaryButton->Label.assign(kAddObjectLabel); break;
-  case PrimaryAction::ChangeBlock: PrimaryButton->Label.assign(kChangeBlockLabel); break;
-  case PrimaryAction::ToggleOre: PrimaryButton->Label.assign(kToggleOreLabel); break;
+  case PrimaryAction::AddObject: PrimaryButton->AssignLabel(kAddObjectLabel); break;
+  case PrimaryAction::ChangeBlock: PrimaryButton->AssignLabel(kChangeBlockLabel); break;
+  case PrimaryAction::ToggleOre: PrimaryButton->AssignLabel(kToggleOreLabel); break;
   case PrimaryAction::None: break;
   }
 }
@@ -571,11 +570,11 @@ void UWorldGenPaletteScreen::SelectEntry(ContentKind kind, const std::string &id
 std::string
 UWorldGenPaletteScreen::StoredTerrainBlock(const std::string &slotName) const
 {
-  if (!World)
+  if (!ViewModel || !ViewModel->HasWorld())
   {
     return {};
   }
-  const auto &sets=static_cast<const UWorld&>(*World).GetWorldGenSets();
+  const auto &sets = ViewModel->GetWorldGenSets();
   const auto it = sets.Terrain.find(slotName);
   if (it == sets.Terrain.end())
   {
@@ -656,7 +655,8 @@ void UWorldGenPaletteScreen::SyncPreviewDock()
     PreviewDock->SetOnChange(ButtonAction<&UWorldGenPaletteScreen::OpenTerrainPicker>{this});
     return;
   }
-  if (ActiveTab == 2 && !SelectedOreSlot.empty() && World)
+  if (ActiveTab == 2 && !SelectedOreSlot.empty() && ViewModel &&
+      ViewModel->HasWorld())
   {
     const std::string blockId = SelectedOreSlot;
     PreviewDock->SetSelection(
@@ -743,9 +743,9 @@ void UWorldGenPaletteScreen::LayoutIconGrid(UGuiScrollView &scroll)
 std::unordered_map<std::string, WorldGenObjectSection> *
 UWorldGenPaletteScreen::ObjectPool(int tab) const
 {
-  if (!World)
+  if (!ViewModel || !ViewModel->HasWorld())
     return nullptr;
-  auto &sets = World->GetWorldGenSets();
+  auto &sets = ViewModel->GetWorldGenSetsMutable();
   switch (tab)
   {
   case 0: return &sets.VegetationSections;
@@ -758,7 +758,7 @@ UWorldGenPaletteScreen::ObjectPool(int tab) const
 
 void UWorldGenPaletteScreen::RebuildMainContent()
 {
-  if (!World)
+  if (!ViewModel || !ViewModel->HasWorld())
   {
     ContentDirty = false;
     return;
@@ -826,7 +826,7 @@ void UWorldGenPaletteScreen::RebuildMainContent()
   }
   else if (RequestedTab == 2)
   {
-    const auto &ores = static_cast<const UWorld&>(*World).GetWorldGenSets().Ores;
+    const auto &ores = ViewModel->GetWorldGenSets().Ores;
     const auto blocks = CollectCatalogEntries(ContentKind::Block);
     rows.reserve(std::size(kOreSlots));
     for (const char *name : kOreSlots)
@@ -870,7 +870,7 @@ void UWorldGenPaletteScreen::RebuildMainContent()
   ObjectPoolTabs->SetActiveTab(ObjectPoolTab);
   SectionTabs->SetTabs(std::move(sectionKeys), std::move(sectionEnabled));
   SectionTabs->SetActiveTab(SectionTab);
-  ContentScroll->Content().Children.swap(rows);
+  ContentScroll->Content().GetChildrenMutable().swap(rows);
   ContentScroll->SetScrollY(0);
   RelayoutPanel();
   ApplySlotSelection();
@@ -897,9 +897,10 @@ void UWorldGenPaletteScreen::OpenTerrainPicker()
 
 void UWorldGenPaletteScreen::ToggleOre()
 {
-  if (ActiveTab != 2 || !World || SelectedOreSlot.empty())
+  if (ActiveTab != 2 || !ViewModel || !ViewModel->HasWorld() ||
+      SelectedOreSlot.empty())
     return;
-  auto &ore = World->GetWorldGenSets().Ores[SelectedOreSlot];
+  auto &ore = ViewModel->GetWorldGenSetsMutable().Ores[SelectedOreSlot];
   ore.Enabled = !ore.Enabled;
   SaveSets();
   ContentDirty = true;
@@ -909,7 +910,8 @@ void UWorldGenPaletteScreen::PublishPicker()
 {
   if (RequestedPicker == PickerMode::None)
   {
-    std::vector<std::unique_ptr<UGuiWidget>>().swap(PickerScroll->Content().Children);
+    std::vector<std::unique_ptr<UGuiWidget>>().swap(
+        PickerScroll->Content().GetChildrenMutable());
     PickerDirty = false;
     return;
   }
@@ -934,10 +936,10 @@ void UWorldGenPaletteScreen::PublishPicker()
   if (rows.empty())
     rows.push_back(std::make_unique<UGuiLabel>(Theme, "No items in catalog"));
 
-  PickerTitleLabel->Text.swap(title);
+  PickerTitleLabel->SwapText(title);
   PickerTerrainSlot.swap(target);
   Picker = RequestedPicker;
-  PickerScroll->Content().Children.swap(rows);
+  PickerScroll->Content().GetChildrenMutable().swap(rows);
   PickerScroll->SetScrollY(0);
   PickerPanel->SetVisible(true);
   RelayoutPanel();
@@ -980,7 +982,7 @@ void UWorldGenPaletteScreen::ActivateSlot(const GridSlot &row)
 
 void UWorldGenPaletteScreen::OnPickerPick(const std::string &id)
 {
-  if (!World || id.empty())
+  if (!ViewModel || !ViewModel->HasWorld() || id.empty())
   {
     ClosePicker();
     return;
@@ -1011,7 +1013,9 @@ void UWorldGenPaletteScreen::OnPickerPick(const std::string &id)
     auto nextBlock = id;
     auto nextSelected = id;
     auto nextTerrain = PickerTerrainSlot;
-    auto &slot = World->GetWorldGenSets().Terrain.try_emplace(PickerTerrainSlot).first->second;
+    auto &slot = ViewModel->GetWorldGenSetsMutable()
+                     .Terrain.try_emplace(PickerTerrainSlot)
+                     .first->second;
     slot.Block.swap(nextBlock);
     SelectedTerrainSlot.swap(nextTerrain);
     SelectedEntryId.swap(nextSelected);
@@ -1043,23 +1047,23 @@ WorldGenPaletteGridStorage UWorldGenPaletteScreen::InspectGridStorage() const no
       }
       if (const auto *row = dynamic_cast<const GridSlot *>(child.get()))
       {
-        const auto source = InspectKnownOwnerCallback<SlotAction>(row->OnClick, this, storage.bytes.supported);
-        const auto *action = row->OnClick.target<SlotAction>();
+        const auto source = InspectKnownOwnerCallback<SlotAction>(row->GetOnClick(), this, storage.bytes.supported);
+        const auto *action = row->GetOnClick().target<SlotAction>();
         if (!source.supported || !action || action->Slot != row ||
-            row->PickerRow != picker || row->Theme != Theme ||
-            row->OnActivate || row->OnBeginDrag || !row->GetChildren().empty())
+            row->PickerRow != picker || row->GetTheme() != Theme ||
+            row->GetOnActivate() || row->GetOnBeginDrag() || !row->GetChildren().empty())
           storage.bytes.supported = false;
         storage.Add(sizeof(GridSlot));
         storage.Add(source.requests);
         storage.Text(row->Id);
         storage.Text(row->Tooltip);
         storage.Text(row->TerrainSlot);
-        storage.Text(row->Label);
-        storage.Text(row->CornerHint);
-        storage.Text(row->CountHint);
+        storage.Text(row->GetLabel());
+        storage.Text(row->GetCornerHint());
+        storage.Text(row->GetCountHint());
       }
       else if (const auto *hint = dynamic_cast<const UGuiLabel *>(child.get());
-               hint && typeid(*hint) == typeid(UGuiLabel) && hint->Theme == Theme &&
+               hint && typeid(*hint) == typeid(UGuiLabel) && hint->GetTheme() == Theme &&
                hint->GetChildren().empty())
       {
         storage.Add(sizeof(UGuiLabel));
@@ -1090,8 +1094,9 @@ WorldGenPaletteGridStorage UWorldGenPaletteScreen::InspectGridStorage() const no
 }
 
 WorldGenPaletteStorage UWorldGenPaletteScreen::InspectOwnedStorage(
-    const UGuiContext &context, const UWorld *world, const IUContentCatalog *catalog,
-    const IUGuiIconSource *icons, const UContentPreviewRenderer *preview) const noexcept
+    const UGuiContext &context, const IUWorldGenPaletteViewModel *viewModel,
+    const IUContentCatalog *catalog, const IUGuiIconSource *icons,
+    const UContentPreviewRenderer *preview) const noexcept
 {
   WorldGenPaletteStorage out;
   out.present = true;
@@ -1099,17 +1104,19 @@ WorldGenPaletteStorage UWorldGenPaletteScreen::InspectOwnedStorage(
   const auto *theme = &context.GetTheme();
   if (typeid(*this) != typeid(UWorldGenPaletteScreen) || !Built ||
       Context != &context || Theme != theme || Metrics.Theme != theme ||
-      !Renderer || Renderer != context.Renderer.get() || !world || World != world ||
-      !catalog || Catalog != catalog || Icons != icons || PreviewRenderer != preview ||
-      !Root || Root.get() != RootShell || typeid(*Root) != typeid(UGuiPanel) ||
-      RootShell->Theme != theme || Root->IsVisible() != Visible || !PreviewDock)
+      !Renderer || Renderer != context.GetRendererPtr() || !viewModel ||
+      ViewModel != viewModel || !catalog || Catalog != catalog ||
+      Icons != icons || PreviewRenderer != preview || !Root ||
+      Root.get() != RootShell || typeid(*Root) != typeid(UGuiPanel) ||
+      RootShell->GetTheme() != theme || Root->IsVisible() != Visible ||
+      !PreviewDock)
     return out;
 
   const auto matches = [theme](const auto &child, const auto *alias)
   {
     using Widget = std::remove_cv_t<std::remove_pointer_t<decltype(alias)>>;
     return child && child.get() == alias && typeid(*child) == typeid(Widget) &&
-           alias->Theme == theme;
+           alias->GetTheme() == theme;
   };
   const auto &outer = Root->GetChildren();
   if (outer.size() != 2 || !matches(outer[0], Panel) || !outer[1])
@@ -1125,7 +1132,7 @@ WorldGenPaletteStorage UWorldGenPaletteScreen::InspectOwnedStorage(
   if (picker.size() != 3 || !matches(picker[0], PickerTitleLabel) ||
       !matches(picker[1], PickerCloseButton) || !matches(picker[2], PickerScroll) ||
       PickerPanel->IsVisible() != (Picker != PickerMode::None) ||
-      ContentScroll->Content().Theme != theme || PickerScroll->Content().Theme != theme)
+      ContentScroll->Content().GetTheme() != theme || PickerScroll->Content().GetTheme() != theme)
     return out;
   for (std::size_t i = 0; i + 1 < main.size(); ++i)
     if (!main[i]->GetChildren().empty())
@@ -1148,22 +1155,22 @@ WorldGenPaletteStorage UWorldGenPaletteScreen::InspectOwnedStorage(
     callbacks.Add(snapshot.requests);
   };
   for (const auto *scroll : {ContentScroll, PickerScroll})
-    requiredAction(InspectKnownOwnerCallback<GridLayoutAction>(scroll->AfterScrollLayout, this, profile));
+    requiredAction(InspectKnownOwnerCallback<GridLayoutAction>(scroll->GetAfterScrollLayout(), this, profile));
   const auto tabAction = [&](const UGuiTabBar &bar, TabAction::Bar role)
   {
-    const auto *action = bar.OnTabChanged.target<TabAction>();
+    const auto *action = bar.GetOnTabChanged().target<TabAction>();
     actionsKnown &= action && action->bar == role;
-    requiredAction(InspectKnownOwnerCallback<TabAction>(bar.OnTabChanged, this, profile));
+    requiredAction(InspectKnownOwnerCallback<TabAction>(bar.GetOnTabChanged(), this, profile));
   };
   tabAction(*MainTabs, TabAction::Bar::Main);
   tabAction(*ObjectPoolTabs, TabAction::Bar::Pool);
   tabAction(*SectionTabs, TabAction::Bar::Section);
   requiredAction(InspectKnownOwnerCallback<ButtonAction<&UWorldGenPaletteScreen::ActivatePrimaryAction>>(
-      PrimaryButton->OnClick, this, profile));
+      PrimaryButton->GetOnClick(), this, profile));
   requiredAction(InspectKnownOwnerCallback<ButtonAction<&UWorldGenPaletteScreen::OnResetSection>>(
-      ResetButton->OnClick, this, profile));
+      ResetButton->GetOnClick(), this, profile));
   requiredAction(InspectKnownOwnerCallback<ButtonAction<&UWorldGenPaletteScreen::ClosePicker>>(
-      PickerCloseButton->OnClick, this, profile));
+      PickerCloseButton->GetOnClick(), this, profile));
   const auto &change = PreviewDock->OnChange;
   if (change)
   {
@@ -1228,22 +1235,22 @@ WorldGenPaletteStorage UWorldGenPaletteScreen::InspectOwnedStorage(
 
 void UWorldGenPaletteScreen::SaveSets()
 {
-  if (!World)
+  if (!ViewModel || !ViewModel->HasWorld())
   {
     return;
   }
-  World->SetWorldGenSets(static_cast<const UWorld&>(*World).GetWorldGenSets());
-  World->SaveWorldGenSetsToDisk();
+  ViewModel->SetWorldGenSets(ViewModel->GetWorldGenSets());
+  ViewModel->SaveWorldGenSetsToDisk();
 }
 
 void UWorldGenPaletteScreen::OnResetSection()
 {
-  if (!World)
+  if (!ViewModel || !ViewModel->HasWorld())
   {
     return;
   }
   WorldGenSets defaults = BuildDefaultWorldGenSets();
-  WorldGenSets sets = static_cast<const UWorld&>(*World).GetWorldGenSets();
+  WorldGenSets sets = ViewModel->GetWorldGenSets();
   if (ActiveTab == 0)
   {
     switch (ObjectPoolTab)
@@ -1272,7 +1279,7 @@ void UWorldGenPaletteScreen::OnResetSection()
   {
     sets.Ores.clear();
   }
-  World->SetWorldGenSets(std::move(sets));
+  ViewModel->SetWorldGenSets(std::move(sets));
   SaveSets();
   ContentDirty = true;
 }

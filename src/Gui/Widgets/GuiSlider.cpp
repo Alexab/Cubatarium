@@ -76,7 +76,7 @@ void UGuiSlider::ApplyValue(float value, bool notify)
   }
 }
 
-void UGuiSlider::Draw(UGuiRenderer &renderer)
+void UGuiSlider::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible || !Theme)
   {

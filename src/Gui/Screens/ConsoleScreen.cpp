@@ -1,9 +1,9 @@
 #include "Gui/Screens/ConsoleScreen.h"
 #include "Core/Memory/CallbackStorageSource.h"
 #include "Core/Memory/StlSourceStorage.h"
-#include "Game/GameSession.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiRenderer.h"
+#include "Gui/Interfaces/IUConsoleSession.h"
 #include "Gui/Widgets/GuiListView.h"
 #include "Gui/Widgets/GuiPanel.h"
 #include "Gui/Widgets/GuiPopupMenu.h"
@@ -18,7 +18,7 @@
 namespace cutum
 {
 
-UConsoleScreen::UConsoleScreen(UGameSession *session) : Session(session) {}
+UConsoleScreen::UConsoleScreen(IUConsoleSession *session) : Session(session) {}
 
 struct UConsoleScreen::EditedAction
 {
@@ -117,7 +117,7 @@ void UConsoleScreen::Build(UGuiContext &ctx)
 }
 
 ConsoleStorage UConsoleScreen::InspectOwnedStorage(const UGuiContext &context,
-                                                    const UGameSession *session,
+                                                    const IUConsoleSession *session,
                                                     const UGuiPopupMenu *popup) const noexcept
 {
   ConsoleStorage out;
@@ -132,12 +132,12 @@ ConsoleStorage UConsoleScreen::InspectOwnedStorage(const UGuiContext &context,
       children[0].get() != LogView || children[1].get() != Input ||
       typeid(*children[0]) != typeid(UGuiListView) || typeid(*children[1]) != typeid(UGuiTextInput) ||
       !LogView->GetChildren().empty() || !Input->GetChildren().empty() ||
-      panel.Theme != &ConsoleTheme || LogView->Theme != &ConsoleTheme || Input->Theme != &ConsoleTheme ||
-      Input->Clipboard != context.GetClipboard() || panel.IsVisible() != Visible)
+      panel.GetTheme() != &ConsoleTheme || LogView->GetTheme() != &ConsoleTheme || Input->GetTheme() != &ConsoleTheme ||
+      Input->GetClipboard() != context.GetClipboard() || panel.IsVisible() != Visible)
     return out;
   const auto &log = Session->GetChatLog();
   const auto &history = Session->GetCommandHistory();
-  out.borrowed_log = LogView->BorrowedItems == &log && !LogView->Items.capacity();
+  out.borrowed_log = LogView->GetBorrowedItems() == &log && !LogView->GetOwnedItems().capacity();
   out.bindings_match = out.borrowed_log;
   if (!out.bindings_match)
     return out;
@@ -157,28 +157,29 @@ ConsoleStorage UConsoleScreen::InspectOwnedStorage(const UGuiContext &context,
   history_path.Text(history.GetFilePath().native());
 
   const auto edited = InspectKnownOwnerCallback<EditedAction>(
-      Input->OnEdited, this, StlSourceStorage::SupportedProfile());
-  bool known = edited.supported && edited.present && !LogView->OnSelectionChanged &&
-               !LogView->AcceptKeyNavigation;
+      Input->GetOnEdited(), this, StlSourceStorage::SupportedProfile());
+  bool known = edited.supported && edited.present && !LogView->GetOnSelectionChanged() &&
+               !LogView->GetAcceptKeyNavigation();
   callbacks.Add(edited.requests);
   if (Popup)
   {
+    const auto &popupItems = Popup->GetItems();
     out.bindings_match = typeid(*Popup) == typeid(UGuiPopupMenu) &&
-        Popup->Theme == &context.GetTheme() && Popup->GetChildren().empty() &&
-        (Popup->Items.empty() || Popup->Items.size() == 4) &&
+        Popup->GetTheme() == &context.GetTheme() && Popup->GetChildren().empty() &&
+        (popupItems.empty() || popupItems.size() == 4) &&
         Popup->IsOpen() == Popup->IsVisible();
     if (!out.bindings_match)
       return out;
     out.popup_bytes = sizeof(UGuiPopupMenu);
-    popup_slots.Buffer(Popup->Items.capacity(), sizeof(GuiPopupMenuItem));
+    popup_slots.Buffer(popupItems.capacity(), sizeof(GuiPopupMenuItem));
     popup_slots.Buffer(Popup->GetChildren().capacity(), sizeof(std::unique_ptr<UGuiWidget>));
-    for (const auto &item : Popup->Items)
+    for (const auto &item : popupItems)
       popup_text.Text(item.label);
-    if (!Popup->Items.empty())
+    if (!popupItems.empty())
     {
       const auto action = [&](auto sample, size_t index) {
         const auto source = InspectKnownOwnerCallback<decltype(sample)>(
-            Popup->Items[index].Action, this, StlSourceStorage::SupportedProfile());
+            popupItems[index].Action, this, StlSourceStorage::SupportedProfile());
         callbacks.Add(source.requests);
         return source.supported && source.present;
       };
@@ -187,7 +188,7 @@ ConsoleStorage UConsoleScreen::InspectOwnedStorage(const UGuiContext &context,
       known &= action(PopupEditAction<&UGuiTextInput::CutSelectionToClipboard>{nullptr}, 2);
       known &= action(PopupEditAction<&UGuiTextInput::SelectAll>{nullptr}, 3);
     }
-    out.popup_entries = Popup->Items.size();
+    out.popup_entries = popupItems.size();
     out.popup_open = Popup->IsOpen();
   }
   out.visible = Visible;
@@ -390,7 +391,7 @@ void UConsoleScreen::OpenContextMenu(int x, int y)
 bool UConsoleScreen::IsPopupOpen() const { return Popup && Popup->IsOpen(); }
 
 bool UConsoleScreen::RouteMouseButton(const GuiMouseEvent &event,
-                                      UGuiRenderer &renderer)
+                                      IUGuiRenderer &renderer)
 {
   if (!Visible)
   {
@@ -432,7 +433,7 @@ bool UConsoleScreen::RouteMouseButton(const GuiMouseEvent &event,
 }
 
 bool UConsoleScreen::RouteMouseMove(const GuiMouseEvent &event,
-                                    UGuiRenderer &renderer)
+                                    IUGuiRenderer &renderer)
 {
   if (!Visible || !Input)
   {
@@ -465,7 +466,7 @@ void UConsoleScreen::SubmitCommand()
   }
   Session->GetCommandHistory().Append(line);
   Session->AddChatLine("> " + line);
-  const auto result = Session->GetCommandRegistry().ExecuteLine(line);
+  const auto result = Session->ExecuteCommandLine(line);
   Session->AddChatLine(result.text);
   Input->SetText("");
   HistoryBrowseFromEnd = -1;

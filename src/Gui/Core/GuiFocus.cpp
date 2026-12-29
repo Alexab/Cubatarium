@@ -61,7 +61,7 @@ bool FindScrollAndReveal(UGuiWidget *node, UGuiWidget *target)
 
 } // namespace
 
-void DrawWidgetFocusRing(UGuiRenderer &renderer, const GuiTheme &theme,
+void DrawWidgetFocusRing(IUGuiRenderer &renderer, const GuiTheme &theme,
                          const GuiRect &bounds)
 {
   if (bounds.W <= 0 || bounds.H <= 0)

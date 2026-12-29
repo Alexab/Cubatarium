@@ -31,7 +31,7 @@ public:
   UTouchControlPanel(const GuiTheme *theme, UTouchInputBridge *bridge)
       : UGuiPanel(theme), Bridge(bridge) {}
 
-  void Draw(UGuiRenderer &renderer) override
+  void Draw(IUGuiRenderer &renderer) override
   {
     UGuiPanel::Draw(renderer);
     const float progress = Bridge->BreakHoldProgress();
@@ -271,7 +271,7 @@ public:
     return true;
   }
 
-  void Draw(UGuiRenderer &renderer) override
+  void Draw(IUGuiRenderer &renderer) override
   {
     if (!Visible || !Theme)
     {
@@ -400,7 +400,7 @@ public:
     return OnLookMove(x, y);
   }
 
-  void Draw(UGuiRenderer &renderer) override
+  void Draw(IUGuiRenderer &renderer) override
   {
     if (!Visible || !Theme)
     {
@@ -783,7 +783,7 @@ GuiRect UGuiTouchControls::GetTopRightReservedRect() const
           TopRightReservedRect.W, TopRightReservedRect.H};
 }
 
-void UGuiTouchControls::RenderOverlay(UGuiRenderer &renderer)
+void UGuiTouchControls::RenderOverlay(IUGuiRenderer &renderer)
 {
   if (Root)
   {

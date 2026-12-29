@@ -28,7 +28,9 @@ struct ApplicationOperationSourceProbe {
   static void SetGameState(UApplication &app) { app.State = AppState::InGame; }
   static UCraftingScreen &BuildCrafting(UApplication &app)
   {
-    auto screen = std::make_unique<UCraftingScreen>(app.GameSession.get(), app.World.get(), nullptr);
+    app.Overlays.MutableCraftingVm().SetWorld(app.World.get());
+    auto screen = std::make_unique<UCraftingScreen>(
+        &app.Overlays.MutableCraftingVm(), nullptr);
     screen->OnAttach(app.GetGui());
     screen->Build(app.GetGui());
     app.Overlays.SetCraftingScreen(std::move(screen));
@@ -36,7 +38,9 @@ struct ApplicationOperationSourceProbe {
   }
   static UAnvilScreen &BuildAnvil(UApplication &app, IUGuiIconSource *icons)
   {
-    auto screen = std::make_unique<UAnvilScreen>(app.World.get(), icons);
+    app.Overlays.MutableAnvilVm().SetWorld(app.World.get());
+    auto screen =
+        std::make_unique<UAnvilScreen>(&app.Overlays.MutableAnvilVm(), icons);
     screen->OnAttach(app.GetGui());
     screen->Build(app.GetGui());
     app.CloseAnvilScreen();
@@ -47,7 +51,9 @@ struct ApplicationOperationSourceProbe {
                                                UContentPreviewRenderer *preview = nullptr)
   {
     app.CloseWorldGenScreen();
-    auto screen = std::make_unique<UWorldGenPaletteScreen>(app.World.get(), &catalog, nullptr, preview);
+    app.Overlays.MutableWorldGenVm().SetWorld(app.World.get());
+    auto screen = std::make_unique<UWorldGenPaletteScreen>(
+        &app.Overlays.MutableWorldGenVm(), &catalog, nullptr, preview);
     screen->OnAttach(app.GetGui());
     screen->Build(app.GetGui());
     app.Overlays.SetWorldGenScreen(std::move(screen));

@@ -12,6 +12,7 @@
 namespace cutum
 {
 
+class IUGuiRenderer;
 class UGuiRenderer;
 class UGuiInputRouter;
 class UGuiScreenBase;
@@ -39,6 +40,7 @@ public:
 
   bool Initialize(std::shared_ptr<UShaderManager> shaderManager,
                   std::shared_ptr<UTextRenderer> textRenderer);
+  bool InitializeWithExternalRenderer(IUGuiRenderer *renderer);
   void Shutdown();
 
   void SetScreen(std::unique_ptr<UGuiScreenBase> screen);
@@ -70,7 +72,11 @@ public:
   bool WantsCaptureKeyboard() const;
   void ClearInputState();
 
-  UGuiRenderer &GetRenderer() { return *Renderer; }
+  IUGuiRenderer &GetRenderer() { return *ActiveRenderer(); }
+  const IUGuiRenderer *GetRendererPtr() const noexcept
+  {
+    return ActiveRenderer();
+  }
   const GuiTheme &GetTheme() const { return Theme; }
   const GuiMetrics &GetMetrics() const { return Metrics; }
 
@@ -87,8 +93,7 @@ public:
   void ClearMetricsChangedListeners();
 
 private:
-  friend class UInGameHudScreen;
-  friend class UWorldGenPaletteScreen;
+  IUGuiRenderer *ActiveRenderer() const noexcept;
   void NotifyMetricsChanged();
   void UnbindScreenInput();
   void BindScreenInput();
@@ -102,6 +107,7 @@ private:
   IUGuiClipboard *Clipboard{nullptr};
   GuiTheme Theme;
   std::unique_ptr<UGuiRenderer> Renderer;
+  IUGuiRenderer *ExternalRenderer{nullptr};
   std::unique_ptr<UGuiInputRouter> InputRouter;
   std::unique_ptr<UGuiScreenBase> ActiveScreen;
   std::vector<MetricsChangedFn> MetricsListeners;

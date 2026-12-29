@@ -333,6 +333,7 @@ set(SOURCES
     src/App/WorldOperationRunner.cpp
     src/App/Platform/CursorCapture.cpp
     src/Game/GameSession.cpp
+    src/Game/GuiViewModels.cpp
     src/Game/CharacterSnapshotService.cpp
     src/Game/CommandSessionService.cpp
     src/Game/InventoryCatalogService.cpp

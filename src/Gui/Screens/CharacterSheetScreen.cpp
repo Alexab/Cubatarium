@@ -1,8 +1,5 @@
 #include "Gui/Screens/CharacterSheetScreen.h"
-#include "Creatures/Core/Creature.h"
-#include "Creatures/Player/User.h"
 #include "Creatures/Visual/WornEquipmentDrawer.h"
-#include "Game/GameSession.h"
 #include "Game/Inventory/SlotInteraction.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiKeyCodes.h"
@@ -23,15 +20,14 @@
 #include "Gui/Widgets/GuiTabBar.h"
 #include "Gui/Widgets/GuiTextInput.h"
 #include "Gui/Widgets/GuiWindow.h"
+#include "Items/ItemDefinition.h"
 #include "Items/ItemDefinitionStorage.h"
-#include "World/Core/World.h"
-#include "World/Items/WorldItemSystem.h"
-#include "World/Persistence/WorldPersistence.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
+#include <nlohmann/json.hpp>
 #include <sstream>
 #include <stdexcept>
 
@@ -84,9 +80,8 @@ void UCharacterSheetScreen::SetVisible(bool visible)
 {
   if (!visible && Widgets.Search)
     Widgets.Search->SetFocused(false);
-  if (!visible)
-    if (auto *session = dynamic_cast<UGameSession *>(Stats))
-      session->CancelDrag();
+  if (!visible && Stats)
+    Stats->CancelDrag();
   if (visible != Visible)
     EditingAppearance = Section == 3;
   Visible = visible;
@@ -159,49 +154,44 @@ void UCharacterSheetScreen::BuildEquipmentPanel(PageWidgets &page, UGuiPanel &bo
       slot->SetOnBeginDrag(
           [this, address, armorIndex]()
           {
-            auto *session = dynamic_cast<UGameSession *>(Stats);
-            if (!session)
+            if (!Stats)
             {
               return;
             }
-            const InventoryEntryRef entry =
-                session->GetArmorEntryRef(armorIndex);
+            const InventoryEntryRef entry = Stats->GetArmorEntryRef(armorIndex);
             if (!entry.empty)
             {
-              session->BeginDragFromSlot(address, entry);
+              Stats->BeginDragFromSlot(address, entry);
             }
           });
       slot->SetOnClick(
           [this, address, armorIndex]()
           {
-            auto *session = dynamic_cast<UGameSession *>(Stats);
-            if (!session)
+            if (!Stats)
             {
               return;
             }
-            const InventoryEntryRef entry =
-                session->GetArmorEntryRef(armorIndex);
+            const InventoryEntryRef entry = Stats->GetArmorEntryRef(armorIndex);
             if (entry.empty)
             {
               return;
             }
-            session->BeginDragFromSlot(address, entry);
+            Stats->BeginDragFromSlot(address, entry);
           });
       slot->SetOnActivate(
           [this, address, armorIndex](const GuiMouseEvent &event)
           {
-            auto *session = dynamic_cast<UGameSession *>(Stats);
-            if (!session)
+            if (!Stats)
               return;
-            const auto entry = session->GetArmorEntryRef(armorIndex);
+            const auto entry = Stats->GetArmorEntryRef(armorIndex);
             if (entry.empty)
               return;
-            session->BeginDragFromSlot(address, entry);
+            Stats->BeginDragFromSlot(address, entry);
             if (event.Mods & GuiKey::ModShift)
             {
               SlotAddress bag;
               bag.surface = SlotSurface::BackpackReturn;
-              session->DropOnSlot(bag);
+              Stats->DropOnSlot(bag);
             }
             RefreshLabels();
           });
@@ -218,57 +208,54 @@ void UCharacterSheetScreen::BuildEquipmentPanel(PageWidgets &page, UGuiPanel &bo
         slot->SetOnBeginDrag(
             [this]()
             {
-              auto *session = dynamic_cast<UGameSession *>(Stats);
-              if (!session)
+              if (!Stats)
               {
                 return;
               }
               SlotAddress address;
               address.surface = SlotSurface::Hotbar;
-              address.bar = session->GetActiveHotbarRow();
-              address.slot = session->GetSelectedSlot(address.bar);
+              address.bar = Stats->GetActiveHotbarRow();
+              address.slot = Stats->GetSelectedSlot(address.bar);
               const InventoryEntryRef entry =
-                  session->GetHotbarEntryRef(address.bar, address.slot);
+                  Stats->GetHotbarEntryRef(address.bar, address.slot);
               if (!entry.empty)
               {
-                session->BeginDragFromSlot(address, entry);
+                Stats->BeginDragFromSlot(address, entry);
               }
             });
         slot->SetOnClick(
             [this]()
             {
-              auto *session = dynamic_cast<UGameSession *>(Stats);
-              if (!session)
+              if (!Stats)
               {
                 return;
               }
               SlotAddress address;
               address.surface = SlotSurface::Hotbar;
-              address.bar = session->GetActiveHotbarRow();
-              address.slot = session->GetSelectedSlot(address.bar);
+              address.bar = Stats->GetActiveHotbarRow();
+              address.slot = Stats->GetSelectedSlot(address.bar);
               const InventoryEntryRef entry =
-                  session->GetHotbarEntryRef(address.bar, address.slot);
+                  Stats->GetHotbarEntryRef(address.bar, address.slot);
               if (!entry.empty)
               {
-                session->InventoryClick(address.bar * 10 + address.slot, false,
-                                        false, false);
+                Stats->InventoryClick(address.bar * 10 + address.slot, false,
+                                      false, false);
                 return;
               }
-              session->ApplyPendingAssignment(address.bar, address.slot);
+              Stats->ApplyPendingAssignment(address.bar, address.slot);
             });
         slot->SetOnActivate(
             [this](const GuiMouseEvent &event)
             {
-              auto *session = dynamic_cast<UGameSession *>(Stats);
-              if (!session)
+              if (!Stats)
                 return;
-              const auto row = session->GetActiveHotbarRow();
-              const auto index = row * 10 + session->GetSelectedSlot(row);
-              session->InventoryClick(index,
-                                      event.Button == GuiMouseButton::Right,
-                                      (event.Mods & GuiKey::ModShift) != 0,
-                                      event.ClickCount == 2 &&
-                                          event.Button == GuiMouseButton::Left);
+              const auto row = Stats->GetActiveHotbarRow();
+              const auto index = row * 10 + Stats->GetSelectedSlot(row);
+              Stats->InventoryClick(index,
+                                    event.Button == GuiMouseButton::Right,
+                                    (event.Mods & GuiKey::ModShift) != 0,
+                                    event.ClickCount == 2 &&
+                                        event.Button == GuiMouseButton::Left);
               RefreshLabels();
             });
       }
@@ -279,51 +266,48 @@ void UCharacterSheetScreen::BuildEquipmentPanel(PageWidgets &page, UGuiPanel &bo
         slot->SetOnBeginDrag(
             [this, address]()
             {
-              auto *session = dynamic_cast<UGameSession *>(Stats);
-              if (!session)
+              if (!Stats)
               {
                 return;
               }
-              const InventoryEntryRef entry = session->GetOffhandEntryRef();
+              const InventoryEntryRef entry = Stats->GetOffhandEntryRef();
               if (!entry.empty)
               {
-                session->BeginDragFromSlot(address, entry);
+                Stats->BeginDragFromSlot(address, entry);
               }
             });
         slot->SetOnClick(
             [this, address]()
             {
-              auto *session = dynamic_cast<UGameSession *>(Stats);
-              if (!session)
+              if (!Stats)
               {
                 return;
               }
-              const InventoryEntryRef entry = session->GetOffhandEntryRef();
+              const InventoryEntryRef entry = Stats->GetOffhandEntryRef();
               if (entry.empty)
               {
                 return;
               }
-              session->BeginDragFromSlot(address, entry);
+              Stats->BeginDragFromSlot(address, entry);
             });
       }
       if (i == 1)
         slot->SetOnActivate(
             [this](const GuiMouseEvent &event)
             {
-              auto *session = dynamic_cast<UGameSession *>(Stats);
-              if (!session)
+              if (!Stats)
                 return;
-              const auto entry = session->GetOffhandEntryRef();
+              const auto entry = Stats->GetOffhandEntryRef();
               if (entry.empty)
                 return;
               SlotAddress source;
               source.surface = SlotSurface::CharacterOffhand;
-              session->BeginDragFromSlot(source, entry);
+              Stats->BeginDragFromSlot(source, entry);
               if (event.Mods & GuiKey::ModShift)
               {
                 SlotAddress bag;
                 bag.surface = SlotSurface::BackpackReturn;
-                session->DropOnSlot(bag);
+                Stats->DropOnSlot(bag);
               }
               RefreshLabels();
             });
@@ -377,8 +361,8 @@ void UCharacterSheetScreen::Build(UGuiContext &ctx)
       {
         if (section == 4)
         {
-          if (auto *session = dynamic_cast<UGameSession *>(Stats))
-            session->OpenPlayerWindow(4);
+          if (Stats)
+            Stats->OpenPlayerWindow(4);
         }
         else
           SetSection(section);
@@ -399,8 +383,8 @@ void UCharacterSheetScreen::Build(UGuiContext &ctx)
           const auto size = Stats->GetCharacterRecoveryCount();
           RecoveryOffset = RecoveryOffset + 40 < size ? RecoveryOffset + 40 : 0;
         }
-        else if (auto *session = dynamic_cast<UGameSession *>(Stats))
-          session->SortInventory();
+        else if (Stats)
+          Stats->SortInventory();
         RefreshLabels();
       });
   body->AddChild(std::move(sort));
@@ -409,8 +393,8 @@ void UCharacterSheetScreen::Build(UGuiContext &ctx)
   page.DropButton->SetOnClick(
       [this]
       {
-        if (auto *session = dynamic_cast<UGameSession *>(Stats))
-          session->DiscardInventory();
+        if (Stats)
+          Stats->DiscardInventory();
         RefreshLabels();
       });
   body->AddChild(std::move(drop));
@@ -419,8 +403,8 @@ void UCharacterSheetScreen::Build(UGuiContext &ctx)
   remove->SetOnClick(
       [this]
       {
-        if (auto *session = dynamic_cast<UGameSession *>(Stats))
-          session->DeleteCreativeAssignment();
+        if (Stats)
+          Stats->DeleteCreativeAssignment();
         RefreshLabels();
       });
   body->AddChild(std::move(remove));
@@ -431,8 +415,8 @@ void UCharacterSheetScreen::Build(UGuiContext &ctx)
       {
         RecoveryMode = !RecoveryMode;
         RecoveryOffset = 0;
-        if (auto *session = dynamic_cast<UGameSession *>(Stats))
-          session->CancelDrag();
+        if (Stats)
+          Stats->CancelDrag();
         RefreshLabels();
       });
   body->AddChild(std::move(recovery));
@@ -503,32 +487,29 @@ void UCharacterSheetScreen::Build(UGuiContext &ctx)
           {
             if (RecoveryMode)
               return;
-            if (auto *session = dynamic_cast<UGameSession *>(Stats))
-              session->InventoryClick(i, false, false, false);
+            if (Stats)
+              Stats->InventoryClick(i, false, false, false);
           });
       slot->SetOnActivate(
           [this, i](const GuiMouseEvent &event)
           {
-            auto *session = dynamic_cast<UGameSession *>(Stats);
-            if (!session)
+            if (!Stats)
               return;
             if (RecoveryMode)
             {
-              session->RecoverInventory(RecoveryOffset + i);
+              Stats->RecoverInventory(RecoveryOffset + i);
               RefreshLabels();
               return;
             }
             if (event.Mods & GuiKey::ModControl)
             {
-              if (auto *actor = session->GetWorld()->GetControlledCreature())
-                if (auto *entry = actor->GetInventory().GetSlotMutable(i))
-                  entry->pinned = !entry->pinned;
+              Stats->ToggleInventorySlotPinned(i);
             }
             else
-              session->InventoryClick(i, event.Button == GuiMouseButton::Right,
-                                      (event.Mods & GuiKey::ModShift) != 0,
-                                      event.ClickCount == 2 &&
-                                          event.Button == GuiMouseButton::Left);
+              Stats->InventoryClick(i, event.Button == GuiMouseButton::Right,
+                                    (event.Mods & GuiKey::ModShift) != 0,
+                                    event.ClickCount == 2 &&
+                                        event.Button == GuiMouseButton::Left);
             RefreshLabels();
           });
       page.BagSlots[i] = slot.get();
@@ -615,8 +596,8 @@ void UCharacterSheetScreen::SetSection(int section)
     Widgets.Sections->SetActiveTab(Section);
   if (Widgets.Search)
     Widgets.Search->SetFocused(false);
-  if (auto *session = dynamic_cast<UGameSession *>(Stats))
-    session->CancelDrag();
+  if (Stats)
+    Stats->CancelDrag();
   Relayout();
   RefreshLabels();
 }
@@ -924,16 +905,14 @@ void UCharacterSheetScreen::RefreshLabels() try
       {
         GLuint tex = s.isBlock ? Icons->GetBlockIconTexture(s.itemId)
                                : Icons->GetItemIconTexture(s.itemId);
-        if (auto *session = dynamic_cast<UGameSession *>(Stats))
-          if (auto world = session->GetWorld())
-            if (const auto *actor = world->GetControlledCreature())
-            {
-              const auto *entry =
-                  i == 0 ? actor->GetInventory().GetActiveEntryRef()
-                         : &actor->GetInventory().GetEquippedOffhand();
-              if (entry)
-                tex = Icons->GetEntryIcon(*entry);
-            }
+        if (Stats)
+        {
+          const InventoryEntryRef entry =
+              i == 0 ? Stats->GetActiveHandEntryRef()
+                     : Stats->GetOffhandEntryRef();
+          if (!entry.empty)
+            tex = Icons->GetEntryIcon(entry);
+        }
         Widgets.ToolSlots[i]->SetIconTexture(tex);
         Widgets.ToolSlots[i]->SetWearProgress(s.wear);
         Widgets.ToolSlots[i]->SetBroken(s.broken);
@@ -1006,7 +985,7 @@ catch (const std::bad_alloc &)
 
 void UCharacterSheetScreen::RefreshStatusRows(const CharacterPageSnapshot &snap)
 {
-  auto &children = Widgets.StatsPanel->Children;
+  auto &children = Widgets.StatsPanel->GetChildrenMutable();
   const size_t count = FixedStatusRows + 1 + snap.effects.size();
   std::vector<std::pair<size_t, std::unique_ptr<UGuiLabel>>> changed;
   const auto stage = [&](size_t index, std::string text)
@@ -1076,83 +1055,51 @@ void UCharacterSheetScreen::RefreshTooltip(const CharacterPageSnapshot &snap)
                            : snap.slots[index];
       found = !hover.empty;
     }
-    auto *session = dynamic_cast<UGameSession *>(Stats);
-    auto world = session ? session->GetWorld() : nullptr;
-    if (!found && Widgets.DollPanel->IsVisible() && world)
-      if (auto *actor = world->GetControlledCreature())
-      {
-        for (size_t i = 0; i < Widgets.ArmorSlots.size(); ++i)
-          if (Widgets.ArmorSlots[i]->GetBounds().Contains(PointerX, PointerY))
-          {
-            hover = actor->GetInventory().GetEquippedArmor(i);
-            found = !hover.empty;
-          }
-        if (Widgets.ToolSlots[0]->GetBounds().Contains(PointerX, PointerY))
+    if (!found && Widgets.DollPanel->IsVisible() && Stats)
+    {
+      for (size_t i = 0; i < Widgets.ArmorSlots.size(); ++i)
+        if (Widgets.ArmorSlots[i]->GetBounds().Contains(PointerX, PointerY))
         {
-          auto *active = actor->GetInventory().GetActiveEntryRef();
-          if (active)
-          {
-            hover = *active;
-            found = !hover.empty;
-          }
-        }
-        if (Widgets.ToolSlots[1]->GetBounds().Contains(PointerX, PointerY))
-        {
-          hover = actor->GetInventory().GetEquippedOffhand();
+          hover = Stats->GetArmorEntryRef(i);
           found = !hover.empty;
         }
+      if (Widgets.ToolSlots[0]->GetBounds().Contains(PointerX, PointerY))
+      {
+        hover = Stats->GetActiveHandEntryRef();
+        found = !hover.empty;
       }
-    if (found && world)
+      if (Widgets.ToolSlots[1]->GetBounds().Contains(PointerX, PointerY))
+      {
+        hover = Stats->GetOffhandEntryRef();
+        found = !hover.empty;
+      }
+    }
+    const CharacterHoverInfo hoverInfo =
+        (found && Stats) ? Stats->QueryCharacterHoverInfo(hover)
+                         : CharacterHoverInfo{};
+    if (found && hoverInfo.HasWorld)
     {
-      auto *defs = world->GetItemDefinitionStorage();
-      auto *def = hover.kind == InventoryEntryKind::Item && defs
-                      ? defs->Get(hover.Id)
-                      : nullptr;
+      const ItemDefinition *def = hoverInfo.Definition;
       std::string text = BuildItemTooltipText(def ? def->DisplayName : hover.Id,
                                               def, hover.wear, hover.broken);
       text += "\nCount: " + (hover.IsCatalogReference()
                                  ? std::string("Unlimited")
                                  : std::to_string(hover.count));
-      std::string throwReason;
       if (hover.kind == InventoryEntryKind::Block ||
           hover.kind == InventoryEntryKind::Item)
-        text +=
-            UWorldItemSystem::Instance().CanThrow(*world, hover, throwReason)
-                ? "\nR: charge and throw"
-                : "\n" + throwReason;
+        text += hoverInfo.CanThrow ? "\nR: charge and throw"
+                                   : "\n" + hoverInfo.ThrowReason;
       if (!hover.contentsId.empty())
         text += "\n" + hover.contentsId + ": " +
                 std::to_string(hover.contentsUnits);
       if (def && !def->Armor.Slots.empty())
         text +=
             "\nFits: " + def->Armor.Slots.front() + " | Shift-click to equip";
-      if (def && !def->Armor.Slots.empty() && !hover.broken)
-        if (auto *actor = world->GetControlledCreature())
-        {
-          const char *names[] = {"head", "chest", "legs", "feet"};
-          for (size_t slot = 0; slot < 4; ++slot)
-            if (def->Armor.Slots.front() == names[slot])
-            {
-              auto trial = actor->GetInventory();
-              if (trial.EquipArmor(slot, hover, *defs))
-              {
-                const auto current = actor->GetArmorGroups().Get("fleshy");
-                const auto old =
-                    actor->GetInventory()
-                            .GetEquippedArmorGroups()
-                            .Ratings.count("fleshy")
-                        ? actor->GetInventory().GetEquippedArmorGroups().Get(
-                              "fleshy")
-                        : 100;
-                const auto next = trial.GetEquippedArmorGroups().Get("fleshy");
-                const int projected =
-                    old > 0 ? int(std::round(float(current) * next / old))
-                            : current;
-                text += "\nDamage taken: " + std::to_string(current) +
-                        "% -> ~" + std::to_string(projected) + "%";
-              }
-            }
-        }
+      if (hoverInfo.HasArmorComparison)
+      {
+        text += "\nDamage taken: " + std::to_string(hoverInfo.CurrentDamagePct) +
+                "% -> ~" + std::to_string(hoverInfo.ProjectedDamagePct) + "%";
+      }
       GuiRect tooltipArea{0, 0, ViewportW, ViewportH};
       if (Hosted)
       {
@@ -1231,13 +1178,13 @@ void UCharacterSheetScreen::RunInventoryQa(const std::string &path)
   OnMetricsChanged(Context->GetMetrics());
   OnViewportChanged(width, height);
   bool activeRowHandDrag = false;
-  if (auto *session = dynamic_cast<UGameSession *>(Stats))
-    if (auto *actor = session->GetWorld()->GetControlledCreature())
+  if (Stats)
+  {
+    size_t oldBar = 0, oldSlot = 0;
+    uint64_t expectedInstanceId = 0;
+    if (Stats->PrepareActiveRowHandDragQa(2, 1, oldBar, oldSlot,
+                                          expectedInstanceId))
     {
-      auto &inventory = actor->GetInventory();
-      const auto oldBar = inventory.GetActiveBarIndex(),
-                 oldSlot = inventory.GetActiveSlotIndex();
-      inventory.SetActiveSlot(2, 1);
       SetSection(1);
       RefreshLabels();
       auto bounds = Widgets.ToolSlots[0]->GetBounds();
@@ -1247,15 +1194,15 @@ void UCharacterSheetScreen::RunInventoryQa(const std::string &path)
       Widgets.ToolSlots[0]->OnMouseDown(event);
       event.X += 32;
       Widgets.ToolSlots[0]->OnMouseMove(event);
-      activeRowHandDrag = session->IsDragging() &&
-                          session->GetDrag().source.bar == 2 &&
-                          session->GetDrag().source.slot == 1 &&
-                          session->GetDrag().entry.instanceId ==
-                              inventory.GetSlot(21).instanceId;
-      session->CancelDrag();
+      const DragState *drag = Stats->GetActiveDrag();
+      activeRowHandDrag = Stats->IsDragging() && drag &&
+                          drag->source.bar == 2 && drag->source.slot == 1 &&
+                          drag->entry.instanceId == expectedInstanceId;
+      Stats->CancelDrag();
       Widgets.ToolSlots[0]->ClearPressState();
-      inventory.SetActiveSlot(oldBar, oldSlot);
+      Stats->RestoreActiveRowHandDragQa(oldBar, oldSlot);
     }
+  }
   report["active_row_hand_drag"] = activeRowHandDrag;
   passed = passed && activeRowHandDrag;
   SetSection(0);
@@ -1290,23 +1237,9 @@ void UCharacterSheetScreen::RunAppearanceQa(const std::string &reportPath)
   auto applied = Stats->GetCharacterLookSnapshot();
   const bool appliedOk = applied.humanAppearance.Key() == desired.Key() &&
                          applied.skinId == outfit;
-  bool userSaved = false;
-  if (auto *session = dynamic_cast<UGameSession *>(Stats))
-  {
-    const auto world = session->GetWorld();
-    const std::string path = reportPath + ".users.json";
-    UWorldPersistence persistence;
-    persistence.SaveUsers(*world, path);
-    nlohmann::json saved;
-    std::ifstream in(path);
-    in >> saved;
-    const auto &row = saved.at(world->GetCurrentUserName());
-    userSaved =
-        row.at("human_appearance").get<HumanAppearance>().Key() ==
-            desired.Key() &&
-        row.value("selected_skin_id", "") == outfit &&
-        world->GetCurrentUser()->GetHumanAppearance().Key() == desired.Key();
-  }
+  const bool userSaved =
+      Stats && Stats->SaveAndVerifyAppearanceQa(reportPath + ".users.json",
+                                                desired, outfit);
   if (Hosted)
     SetSection(3);
   else
@@ -1454,18 +1387,25 @@ void UCharacterSheetScreen::RenderCharacterPreview(const CharacterLookSnapshot &
     offId = off.itemId;
   wieldKey = mainId + "|" + offId;
 
-  if (auto *session = dynamic_cast<UGameSession *>(Stats))
-    if (auto world = session->GetWorld())
-      if (const auto *actor = world->GetControlledCreature())
-      {
-        const auto &inv = actor->GetInventory();
-        mainInputs = MakeItemVisualInputs(inv.GetActiveEntryRef());
-        offInputs = MakeItemVisualInputs(&inv.GetEquippedOffhand());
-        wieldKey += "|fill=" + std::to_string(mainInputs.ContentsUnits) + ":" +
-                    std::to_string(mainInputs.HasWater) + ":" +
-                    std::to_string(offInputs.ContentsUnits) + ":" +
-                    std::to_string(offInputs.HasWater);
-      }
+  if (Stats)
+  {
+    int mainUnits = 0;
+    bool mainWater = false;
+    int offUnits = 0;
+    bool offWater = false;
+    if (Stats->QueryEquippedToolVisual(false, mainUnits, mainWater) &&
+        Stats->QueryEquippedToolVisual(true, offUnits, offWater))
+    {
+      mainInputs.ContentsUnits = mainUnits;
+      mainInputs.HasWater = mainWater;
+      offInputs.ContentsUnits = offUnits;
+      offInputs.HasWater = offWater;
+      wieldKey += "|fill=" + std::to_string(mainInputs.ContentsUnits) + ":" +
+                  std::to_string(mainInputs.HasWater) + ":" +
+                  std::to_string(offInputs.ContentsUnits) + ":" +
+                  std::to_string(offInputs.HasWater);
+    }
+  }
   wieldKey +=
       "|revision=" + std::to_string(UItemDefinitionStorage::ContentRevision());
   const float yaw = Widgets.PreviewViewport->GetYaw();

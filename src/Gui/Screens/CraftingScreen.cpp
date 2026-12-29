@@ -2,26 +2,21 @@
 #include "Audio/AudioApi.h"
 #include "Core/Memory/CallbackStorageSource.h"
 #include "Core/Memory/StlSourceStorage.h"
-#include "Game/Survival/SurvivalSystems.h"
-#include "Gui/Widgets/GuiTabBar.h"
-#include "Gui/Widgets/GuiTextInput.h"
-#include "Items/ItemDefinitionStorage.h"
-#include <algorithm>
-#include <cctype>
-#include <cmath>
-
-#include "Creatures/Core/Creature.h"
-#include "Game/GameSession.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiTheme.h"
+#include "Gui/Interfaces/IUCraftingViewModel.h"
 #include "Gui/Interfaces/IUGuiIconSource.h"
 #include "Gui/Widgets/GuiButton.h"
 #include "Gui/Widgets/GuiLabel.h"
 #include "Gui/Widgets/GuiPanel.h"
 #include "Gui/Widgets/GuiScrollView.h"
 #include "Gui/Widgets/GuiSlot.h"
-#include "World/Core/World.h"
+#include "Gui/Widgets/GuiTabBar.h"
+#include "Gui/Widgets/GuiTextInput.h"
 
+#include <algorithm>
+#include <cctype>
+#include <cmath>
 #include <iterator>
 #include <memory>
 #include <new>
@@ -77,9 +72,9 @@ struct UCraftingScreen::RecipeAction
   void operator()() const { owner->StartRecipe(*Recipe); }
 };
 
-UCraftingScreen::UCraftingScreen(UGameSession *session, UWorld *world,
+UCraftingScreen::UCraftingScreen(IUCraftingViewModel *viewModel,
                                  IUGuiIconSource *icons)
-    : Session(session), World(world), Icons(icons)
+    : ViewModel(viewModel), Icons(icons)
 {
 }
 
@@ -151,7 +146,8 @@ void UCraftingScreen::Build(UGuiContext &ctx)
 
   auto *nextScroll = Scroll;
   if (Root)
-    panel->Children.push_back(std::move(Panel->Children.back()));
+    panel->GetChildrenMutable().push_back(
+        std::move(Panel->GetChildrenMutable().back()));
   else
   {
     auto scroll = std::make_unique<UGuiScrollView>(&theme);
@@ -177,16 +173,21 @@ void UCraftingScreen::OnViewportChanged(int width, int height)
   Relayout();
 }
 
-void UCraftingScreen::SetWorld(UWorld *world)
+void UCraftingScreen::ResetForWorldChange()
 {
-  if (World != world)
+  if (PendingRecipe)
+    StatusText.clear();
+  PendingRecipe = nullptr;
+  CraftRemaining = 0;
+  RowsDirty = true;
+}
+
+void UCraftingScreen::SetViewModel(IUCraftingViewModel *viewModel)
+{
+  if (ViewModel != viewModel)
   {
-    World = world;
-    if (PendingRecipe)
-      StatusText.clear();
-    PendingRecipe = nullptr;
-    CraftRemaining = 0;
-    RowsDirty = true;
+    ViewModel = viewModel;
+    ResetForWorldChange();
   }
 }
 
@@ -220,8 +221,9 @@ void UCraftingScreen::Update(double dt) try
 {
   if (PendingRecipe)
   {
-    auto *actor = World ? World->GetControlledCreature() : nullptr;
-    if (!actor || actor->GetId() != CraftOwner)
+    const bool sameActor = ViewModel && ViewModel->HasControlledActor() &&
+                           ViewModel->GetControlledActorId() == CraftOwner;
+    if (!sameActor)
     {
       PendingRecipe = nullptr;
       CraftRemaining = 0;
@@ -237,9 +239,8 @@ void UCraftingScreen::Update(double dt) try
             std::to_string(static_cast<long long>(recipe.Output.Count) * Batch) +
             " x " + recipe.Output.Id;
         std::string reason;
-        const bool ok = Recipes.TryCraftBatch(actor->GetInventory(), recipe, Batch,
-            USurvivalSystems::Instance().NearStation(*World, actor->GetBodyOrigin(), recipe.Station),
-            &reason);
+        const bool ok =
+            ViewModel->TryCraftBatch(Recipes, recipe, Batch, &reason);
         if (ok)
         {
           UAudioEvent done;
@@ -292,13 +293,12 @@ void UCraftingScreen::StartRecipe(const RecipeDefinition &recipe) try
 {
   if (!Visible)
     return;
-  if (!World)
+  if (!ViewModel || !ViewModel->HasActiveWorld())
   {
     StatusText = "No world";
     return;
   }
-  auto *actor = World->GetControlledCreature();
-  if (!actor)
+  if (!ViewModel->HasControlledActor())
   {
     StatusText = "No controlled creature";
     return;
@@ -309,17 +309,15 @@ void UCraftingScreen::StartRecipe(const RecipeDefinition &recipe) try
     return;
   }
   std::string reason;
-  auto &inventory = actor->GetInventory();
-  if (!Recipes.CanCraftBatch(inventory, recipe, Batch,
-      USurvivalSystems::Instance().NearStation(*World, actor->GetBodyOrigin(), recipe.Station),
-      &reason))
+  if (!ViewModel->CanCraftBatch(Recipes, recipe, Batch, &reason))
   {
     StatusText.swap(reason);
     return;
   }
   StatusText = "Processing " + recipe.Id;
-  CraftOwner = actor->GetId();
-  CraftRemaining = inventory.IsCreative() ? 0 : recipe.Seconds * Batch;
+  CraftOwner = ViewModel->GetControlledActorId();
+  CraftRemaining =
+      ViewModel->IsControlledActorCreative() ? 0 : recipe.Seconds * Batch;
   PendingRecipe = &recipe;
 }
 catch (const std::bad_alloc &)
@@ -366,8 +364,7 @@ void UCraftingScreen::RebuildList()
   const int height = std::max(slotSize + 12, Scaled(88));
   const auto &query = Search->GetText();
   const auto fold = [](unsigned char c) { return c == '_' ? ' ' : std::tolower(c); };
-  auto *actor = World ? World->GetControlledCreature() : nullptr;
-  const auto *items = World ? World->GetItemDefinitionStorage() : nullptr;
+  const bool hasActor = ViewModel && ViewModel->HasControlledActor();
   for (const RecipeDefinition &recipe : Recipes.GetRecipes())
   {
     if (Category > 0 && recipe.Category != CategoriesText[Category])
@@ -380,7 +377,7 @@ void UCraftingScreen::RebuildList()
     auto icon = std::make_unique<UGuiSlot>(Theme);
     if (recipe.Output.Count > 1)
       icon->SetCornerHint("x" + std::to_string(recipe.Output.Count));
-    row->ItemIcon = items && items->Get(recipe.Output.Id);
+    row->ItemIcon = ViewModel && ViewModel->IsItemId(recipe.Output.Id);
     row->Icon = icon.get();
     row->AddChild(std::move(icon));
 
@@ -407,9 +404,8 @@ void UCraftingScreen::RebuildList()
     }
 
     std::string unavailable = "No controlled creature";
-    const bool available = actor && Recipes.CanCraftBatch(actor->GetInventory(), recipe, Batch,
-        USurvivalSystems::Instance().NearStation(*World, actor->GetBodyOrigin(), recipe.Station),
-        &unavailable);
+    const bool available =
+        hasActor && ViewModel->CanCraftBatch(Recipes, recipe, Batch, &unavailable);
     label << "\n" << (available ? "Available" : unavailable);
     auto text = std::make_unique<UGuiLabel>(Theme, label.str());
     text->SetUseSecondaryColor(true);
@@ -423,7 +419,7 @@ void UCraftingScreen::RebuildList()
     rows.push_back(std::move(row));
   }
 
-  Scroll->Content().Children.swap(rows);
+  Scroll->Content().GetChildrenMutable().swap(rows);
   Scroll->LayoutContent();
 }
 
@@ -461,21 +457,22 @@ CraftingRowsStorage UCraftingScreen::InspectRowsStorage() const noexcept
         kids[2].get() != row.Button || typeid(*row.Icon) != typeid(UGuiSlot) ||
         typeid(*row.Text) != typeid(UGuiLabel) || typeid(*row.Button) != typeid(UGuiButton) ||
         !row.Icon->GetChildren().empty() || !row.Text->GetChildren().empty() ||
-        !row.Button->GetChildren().empty() || row.Icon->OnClick || row.Icon->OnActivate ||
-        row.Icon->OnBeginDrag)
+        !row.Button->GetChildren().empty() || row.Icon->GetOnClick() ||
+        row.Icon->GetOnActivate() || row.Icon->GetOnBeginDrag())
       return out;
-    const auto action = InspectKnownOwnerCallback<RecipeAction>(row.Button->OnClick, this, true);
+    const auto action = InspectKnownOwnerCallback<RecipeAction>(
+        row.Button->GetOnClick(), this, true);
     if (!action.present || !action.supported ||
-        row.Button->OnClick.target<RecipeAction>()->Recipe != &row.Recipe)
+        row.Button->GetOnClick().target<RecipeAction>()->Recipe != &row.Recipe)
       return out;
 
     widgets.Add(sizeof(RecipeRow) + sizeof(UGuiSlot) + sizeof(UGuiLabel) + sizeof(UGuiButton));
     children.Buffer(kids.capacity(), sizeof(std::unique_ptr<UGuiWidget>));
     for (const auto &kid : kids)
       children.Buffer(kid->GetChildren().capacity(), sizeof(std::unique_ptr<UGuiWidget>));
-    text.Text(row.Icon->Label);
-    text.Text(row.Icon->CornerHint);
-    text.Text(row.Icon->CountHint);
+    text.Text(row.Icon->GetLabel());
+    text.Text(row.Icon->GetCornerHint());
+    text.Text(row.Icon->GetCountHint());
     text.Text(row.Text->GetText());
     text.Text(row.Button->GetLabel());
     callbacks.Add(action.requests);

@@ -31,7 +31,7 @@ bool IsActivationKey(const GuiKeyEvent &event)
 }
 
 bool DispatchMouseDown(UGuiWidget *hit, const GuiMouseEvent &event,
-                       UGuiRenderer *renderer)
+                       IUGuiRenderer *renderer)
 {
   if (!hit)
   {
@@ -49,7 +49,7 @@ bool DispatchMouseDown(UGuiWidget *hit, const GuiMouseEvent &event,
 }
 
 bool DispatchMouseMove(UGuiWidget *widget, const GuiMouseEvent &event,
-                       UGuiRenderer *renderer)
+                       IUGuiRenderer *renderer)
 {
   if (!widget)
   {

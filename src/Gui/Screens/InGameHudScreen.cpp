@@ -1,26 +1,19 @@
 #include "Gui/Screens/InGameHudScreen.h"
 #include "Core/Memory/CallbackStorageSource.h"
 #include "Core/Memory/StlSourceStorage.h"
-#include "Creatures/Core/Creature.h"
-#include "Creatures/Influence/StatusEffectSystem.h"
-#include "Game/GameSession.h"
 #include "Game/Inventory/SlotInteraction.h"
 #include "Game/WorldGameMode.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiRenderer.h"
-#include "Gui/Interfaces/IUCharacterStatsViewModel.h"
 #include "Gui/Interfaces/IUGuiIconSource.h"
+#include "Gui/Interfaces/IUHudViewModel.h"
 #include "Gui/Layout/GuiLayout.h"
 #include "Gui/Layout/GuiTooltipLayout.h"
 #include "Gui/Widgets/GuiLabel.h"
 #include "Gui/Widgets/GuiPanel.h"
 #include "Gui/Widgets/GuiSlot.h"
 #include "Gui/Widgets/GuiWidget.h"
-#include "Items/ItemDefinitionStorage.h"
-#include "Render/Camera/Camera.h"
 #include "Version.h"
-#include "World/Core/World.h"
-#include "World/Items/WorldItemSystem.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -64,7 +57,7 @@ public:
     Fill = color;
   }
 
-  void Draw(UGuiRenderer &renderer) override
+  void Draw(IUGuiRenderer &renderer) override
   {
     if (!IsVisible())
       return;
@@ -112,7 +105,7 @@ struct UInGameHudScreen::DragSlotAction
   }
 };
 
-UInGameHudScreen::UInGameHudScreen(UGameSession *session, const GuiTheme *theme,
+UInGameHudScreen::UInGameHudScreen(IUHudViewModel *session, const GuiTheme *theme,
                                    IUGuiIconSource *icons)
     : Session(session), Theme(theme), Icons(icons)
 {
@@ -121,7 +114,7 @@ UInGameHudScreen::UInGameHudScreen(UGameSession *session, const GuiTheme *theme,
 UInGameHudScreen::~UInGameHudScreen() = default;
 
 InGameHudStorage UInGameHudScreen::InspectOwnedStorage(const UGuiContext &context,
-                                                       const UGameSession *session,
+                                                       const IUHudViewModel *session,
                                                        const IUGuiIconSource *icons) const noexcept
 {
   InGameHudStorage out;
@@ -132,9 +125,9 @@ InGameHudStorage UInGameHudScreen::InspectOwnedStorage(const UGuiContext &contex
 #endif
   if (typeid(*this) != typeid(UInGameHudScreen) || Context != &context ||
       context.GetScreen() == this || !Session || Session != session || Icons != icons ||
-      Theme != &context.GetTheme() || !Renderer || Renderer != context.Renderer.get() ||
+      Theme != &context.GetTheme() || !Renderer || Renderer != context.GetRendererPtr() ||
       !Root || Root.get() != RootPanel || typeid(*Root) != typeid(UGuiPanel) ||
-      RootPanel->Theme != Theme)
+      RootPanel->GetTheme() != Theme)
     return out;
   if (PrimarySlots.size() != (HotbarBuilt ? 10 : 0) ||
       SecondarySlots.size() != (HotbarBuilt ? 30 : 0) ||
@@ -156,7 +149,7 @@ InGameHudStorage UInGameHudScreen::InspectOwnedStorage(const UGuiContext &contex
     using Widget = std::remove_cv_t<std::remove_pointer_t<decltype(owner)>>;
     const auto &child = children[next++];
     if (!child || child.get() != owner || typeid(*child) != typeid(Widget) ||
-        owner->Theme != Theme || !child->GetChildren().empty())
+        owner->GetTheme() != Theme || !child->GetChildren().empty())
       return false;
     objects.Add(sizeof(Widget));
     slots.Buffer(child->GetChildren().capacity(), sizeof(std::unique_ptr<UGuiWidget>));
@@ -165,9 +158,9 @@ InGameHudStorage UInGameHudScreen::InspectOwnedStorage(const UGuiContext &contex
       text.Text(owner->GetText());
     else if constexpr (std::is_same_v<Widget, UGuiSlot>)
     {
-      text.Text(owner->Label);
-      text.Text(owner->CornerHint);
-      text.Text(owner->CountHint);
+      text.Text(owner->GetLabel());
+      text.Text(owner->GetCornerHint());
+      text.Text(owner->GetCountHint());
     }
     return true;
   };
@@ -183,12 +176,12 @@ InGameHudStorage UInGameHudScreen::InspectOwnedStorage(const UGuiContext &contex
         ++out.slots;
         out.visible_slots += slot->IsVisible();
         const auto select = InspectKnownOwnerCallback<SelectSlotAction>(
-            slot->OnClick, this, StlSourceStorage::SupportedProfile());
+            slot->GetOnClick(), this, StlSourceStorage::SupportedProfile());
         const auto drag = InspectKnownOwnerCallback<DragSlotAction>(
-            slot->OnBeginDrag, this, StlSourceStorage::SupportedProfile());
-        const auto *select_action = slot->OnClick.target<SelectSlotAction>();
-        const auto *drag_action = slot->OnBeginDrag.target<DragSlotAction>();
-        known_callbacks &= select.supported && drag.supported && !slot->OnActivate &&
+            slot->GetOnBeginDrag(), this, StlSourceStorage::SupportedProfile());
+        const auto *select_action = slot->GetOnClick().target<SelectSlotAction>();
+        const auto *drag_action = slot->GetOnBeginDrag().target<DragSlotAction>();
+        known_callbacks &= select.supported && drag.supported && !slot->GetOnActivate() &&
             select_action && select_action->bar == bar && select_action->index == index &&
             drag_action && drag_action->bar == bar && drag_action->index == index;
         out.callbacks += select.present + drag.present;
@@ -357,7 +350,7 @@ void UInGameHudScreen::RenderTouchControlsOverlay(UGuiContext &ctx, int width,
   {
     return;
   }
-  UGuiRenderer &renderer = ctx.GetRenderer();
+  IUGuiRenderer &renderer = ctx.GetRenderer();
   renderer.BeginFrame(width, height);
   TouchControls->RenderOverlay(renderer);
   renderer.EndFrame();
@@ -742,10 +735,7 @@ UInGameHudScreen::FormatHotbarTooltip(const HotbarSlotView &slot) const
   {
     return slot.label;
   }
-  const auto world = Session->GetWorld();
-  UItemDefinitionStorage *items =
-      world ? world->GetItemDefinitionStorage() : nullptr;
-  const ItemDefinition *def = items ? items->Get(slot.Id) : nullptr;
+  const ItemDefinition *def = Session->GetHudItemDefinition(slot.Id);
   return BuildItemTooltipText(slot.label, def, slot.wear, slot.broken);
 }
 
@@ -831,58 +821,45 @@ void UInGameHudScreen::UpdateModeBadge()
   ModeBadge->SetVisible(true);
   if (CarryHint)
   {
-    auto world = Session->GetWorld();
-    auto *actor = world ? world->GetControlledCreature() : nullptr;
-    auto camera = world ? world->GetCurrentUserCamera() : nullptr;
+    const HudCarryPrompt prompt = Session->QueryHudCarryPrompt();
     std::string text;
-    if (actor && camera)
+    if (prompt.CarryHandCount > 0)
     {
-      if (actor->CarryHandCount)
-        text = std::to_string(actor->CarryHandCount) +
-               Tr(" hand(s) occupied | Charge ") +
-               std::to_string(int(actor->ThrowCharge * 100)) + "% | " +
-               GrabHintKey + Tr(": place | Hold ") + ThrowHintKey +
-               Tr(": throw | Esc: cancel");
-      else if (actor->BowCharge > 0)
-        text = Tr("Bow charge ") + std::to_string(int(actor->BowCharge * 100)) +
-               Tr("% | Release right mouse to fire");
-      else if (const auto id = [&]() -> std::optional<CreatureId>
-               {
-                 // Same aim ray and grab reach as the grab key itself.
-                 PlayerAimRay aim;
-                 if (!world->GetPlayerAimRay(aim))
-                   return std::nullopt;
-                 return world->PickAimCreature(aim,
-                                               InteractionReach::GrabReach());
-               }())
-        if (auto *target = world->GetCreature(*id))
-        {
-          auto profile = UWorldItemSystem::Instance().Profile(*world, *target);
-          auto hands = CarryHands(
-              profile,
-              StatusEffectSystem::GetEffectiveAttributes(*actor).strength,
-              actor->GetCollisionSize().y);
-          text = hands ? (GrabHintKey + Tr(": grab ") + target->GetTypeId() + " (" +
-                          std::to_string(hands) + Tr(" hands)"))
-                       : Tr("Target is too heavy or too large");
-          switch (world->GetCreatureBonds().WhatUseDoes(*world, *actor, *target))
-          {
-          case UCreatureBonds::Offer::Feed:
-            text = Tr("Right click: feed | ") + text;
-            break;
-          case UCreatureBonds::Offer::TellToWait:
-            text = Tr("Right click: wait here | ") + text;
-            break;
-          case UCreatureBonds::Offer::TellToFollow:
-            text = Tr("Right click: follow me | ") + text;
-            break;
-          default:
-            break;
-          }
-        }
+      text = std::to_string(prompt.CarryHandCount) +
+             Tr(" hand(s) occupied | Charge ") +
+             std::to_string(prompt.ThrowChargePercent) + "% | " + GrabHintKey +
+             Tr(": place | Hold ") + ThrowHintKey + Tr(": throw | Esc: cancel");
     }
-    if (text.empty())
-      text = UWorldItemSystem::Instance().GetFeedback();
+    else if (prompt.BowChargePercent > 0)
+    {
+      text = Tr("Bow charge ") + std::to_string(prompt.BowChargePercent) +
+             Tr("% | Release right mouse to fire");
+    }
+    else if (prompt.HasTarget)
+    {
+      text = prompt.TargetHandsNeeded > 0
+                 ? (GrabHintKey + Tr(": grab ") + prompt.TargetTypeId + " (" +
+                    std::to_string(prompt.TargetHandsNeeded) + Tr(" hands)"))
+                 : Tr("Target is too heavy or too large");
+      switch (prompt.Offer)
+      {
+      case HudCarryPrompt::BondOffer::Feed:
+        text = Tr("Right click: feed | ") + text;
+        break;
+      case HudCarryPrompt::BondOffer::TellToWait:
+        text = Tr("Right click: wait here | ") + text;
+        break;
+      case HudCarryPrompt::BondOffer::TellToFollow:
+        text = Tr("Right click: follow me | ") + text;
+        break;
+      default:
+        break;
+      }
+    }
+    else
+    {
+      text = prompt.Feedback;
+    }
     CarryHint->SetText(text);
     CarryHint->SetVisible(!text.empty());
   }
@@ -943,8 +920,8 @@ void UInGameHudScreen::UpdateDebugInfo()
   {
     return;
   }
-  const auto world = Session->GetWorld();
-  if (!world)
+  const HudDebugSnapshot debug = Session->QueryHudDebugInfo();
+  if (!debug.HasWorld)
   {
     WorldNameInfo->SetVisible(false);
     CoordsInfo->SetVisible(false);
@@ -952,29 +929,26 @@ void UInGameHudScreen::UpdateDebugInfo()
     CoordsCached = false;
     return;
   }
-  const std::string &rawWorldName = world->GetWorldName();
-  const size_t worldHash = std::hash<std::string>{}(rawWorldName);
+  const size_t worldHash = std::hash<std::string_view>{}(debug.WorldName);
   if (!WorldNameCached || worldHash != LastWorldNameHash)
   {
     const std::string name =
-        std::filesystem::u8path(rawWorldName).filename().u8string();
+        std::filesystem::u8path(debug.WorldName).filename().u8string();
     WorldNameInfo->SetText(name);
     WorldNameInfo->SetVisible(!name.empty());
     LastWorldNameHash = worldHash;
     WorldNameCached = true;
   }
 
-  const auto camera = world->GetCurrentUserCamera();
-  if (!camera)
+  if (!debug.HasCamera)
   {
     CoordsInfo->SetVisible(false);
     CoordsCached = false;
     return;
   }
-  const glm::vec3 pos = camera->GetPosition();
-  const int cx = static_cast<int>(std::floor(pos.x));
-  const int cy = static_cast<int>(std::floor(pos.y));
-  const int cz = static_cast<int>(std::floor(pos.z));
+  const int cx = debug.CoordX;
+  const int cy = debug.CoordY;
+  const int cz = debug.CoordZ;
   if (!CoordsCached || cx != LastCoordX || cy != LastCoordY || cz != LastCoordZ)
   {
     char buf[96];
@@ -1087,9 +1061,7 @@ void UInGameHudScreen::UpdateVitalBars()
                         {.08f, .32f, .55f});
   FatigueLabel->SetValue(Tr("Fatigue"), vitals->fatigue, vitals->maxFatigue,
                          {.48f, .29f, .08f});
-  const auto world = Session->GetWorld();
-  const auto *actor = world ? world->GetControlledCreature() : nullptr;
-  if (actor && actor->GetLocomotionFacts().headSubmerged)
+  if (Session->IsControlledHeadSubmerged())
     BreathLabel->SetValue(Tr("Breath"), vitals->breath, vitals->maxBreath,
                           {.06f, .40f, .43f});
   else

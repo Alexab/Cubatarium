@@ -2,6 +2,7 @@
 #define ANVIL_SCREEN_H
 
 #include "Gui/Core/GuiScreenBase.h"
+#include "Gui/Interfaces/IUAnvilViewModel.h"
 
 #include <cstdint>
 #include <optional>
@@ -10,13 +11,11 @@
 namespace cutum
 {
 
-class UWorld;
 class IUGuiIconSource;
 class UGuiPanel;
 class UGuiLabel;
 class UGuiButton;
 class UGuiSlot;
-class UItemDefinitionStorage;
 struct GuiTheme;
 
 struct AnvilScreenStorage
@@ -30,7 +29,7 @@ struct AnvilScreenStorage
 class UAnvilScreen : public UGuiScreenBase
 {
 public:
-  UAnvilScreen(UWorld *world, IUGuiIconSource *icons);
+  UAnvilScreen(IUAnvilViewModel *viewModel, IUGuiIconSource *icons);
   ~UAnvilScreen() override;
 
   void Build(UGuiContext &ctx) override;
@@ -39,27 +38,24 @@ public:
 
   void SetVisible(bool visible);
   void Toggle();
-  void SetWorld(UWorld *world);
+  void SetViewModel(IUAnvilViewModel *viewModel);
+  void ResetForWorldChange();
 
   void OnViewportChanged(int width, int height) override;
-  AnvilScreenStorage InspectOwnedStorage(const UGuiContext &context, const UWorld *world,
+  AnvilScreenStorage InspectOwnedStorage(const UGuiContext &context,
+                                         const IUAnvilViewModel *viewModel,
                                          const IUGuiIconSource *icons) const noexcept;
 
 private:
   friend struct AnvilStorageProbe;
   struct RepairAction;
-  struct RepairRequest
-  {
-    uint64_t Actor{}, Instance{};
-    size_t Row{}, Slot{};
-  };
   enum class ItemDisplay { Initial, NoWorld, NoActor, NoItem, Item };
   void Refresh();
   void Relayout();
   void RequestRepair();
   void FinishRepair();
 
-  UWorld *World{nullptr};
+  IUAnvilViewModel *ViewModel{nullptr};
   IUGuiIconSource *Icons{nullptr};
 
   UGuiPanel *Panel{nullptr};
@@ -70,10 +66,10 @@ private:
   UGuiButton *RepairBtn{nullptr};
   const GuiTheme *Theme{nullptr};
   bool Visible{false};
-  std::optional<RepairRequest> PendingRepair;
+  std::optional<AnvilRepairTarget> PendingRepair;
   ItemDisplay Display{ItemDisplay::Initial};
   std::string DisplayedId;
-  const UItemDefinitionStorage *DisplayedDefinitions{};
+  const void *DisplayedDefinitions{};
   uint64_t DisplayedRevision{};
   float DisplayedWear{};
   bool DisplayedBroken{};
