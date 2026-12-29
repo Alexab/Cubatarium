@@ -1,22 +1,23 @@
 #ifndef GAME_SESSION_H
 #define GAME_SESSION_H
 
-#include "Commands/CommandRegistry.h"
-#include "Console/ConsoleCommandHistory.h"
 #include "Content/ContentTypeRegistry.h"
+#include "Content/IUContentCatalog.h"
+#include "Game/CharacterSnapshotService.h"
+#include "Game/CommandSessionService.h"
 #include "Game/Inventory/SlotInteraction.h"
+#include "Game/InventorySessionService.h"
 #include "Game/WorldDifficulty.h"
 #include "Game/WorldGameMode.h"
 #include "Gui/Interfaces/IUCharacterStatsViewModel.h"
-#include "Content/IUContentCatalog.h"
 #include "Gui/Interfaces/IUGameCommandContext.h"
 #include "Gui/Interfaces/IUGuiGameActions.h"
 #include "Gui/Interfaces/IUHotbarViewModel.h"
 #include "Gui/Interfaces/IUInventoryViewModel.h"
 #include <filesystem>
-#include <functional>
 #include <memory>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <vector>
 
@@ -41,7 +42,7 @@ public:
   void ReindexBlockCatalog(const IUGameContent &content);
   void RegisterCommands();
 
-  UCommandRegistry &GetCommandRegistry() { return UCommandRegistry; }
+  UCommandRegistry &GetCommandRegistry() { return Commands.GetRegistry(); }
   std::shared_ptr<UWorld> GetWorld() const { return World; }
   UContentTypeRegistry &GetContentCatalog() { return ContentCatalog; }
   IUContentCatalog &AsContentCatalog() { return ContentCatalog; }
@@ -60,34 +61,57 @@ public:
   size_t GetBarCount() const override;
   std::array<HotbarSlotView, 10> GetBarSlots(size_t barIndex) const override;
   size_t GetActiveHotbarRow() const;
-  // Use immediately on the UI thread. The creature or catalog owns the text.
   std::string_view GetControlledDisplayName() const;
   size_t GetSelectedSlot(size_t barIndex) const override;
   void SelectSlot(size_t barIndex, size_t slotIndex) override;
   bool AssignSlot(size_t barIndex, size_t slotIndex,
                   const InventoryEntryRef &entry) override;
-  void BeginPendingAssignment(const InventoryEntryRef &entry) override;
-  bool HasPendingAssignment() const override;
+  void BeginPendingAssignment(const InventoryEntryRef &entry) override
+  {
+    Inventory.BeginPendingAssignment(entry);
+  }
+  bool HasPendingAssignment() const override
+  {
+    return Inventory.HasPendingAssignment();
+  }
   bool ApplyPendingAssignment(size_t barIndex, size_t slotIndex) override;
-  void ClearPendingAssignment() override;
+  void ClearPendingAssignment() override
+  {
+    Inventory.ClearPendingAssignment();
+  }
 
   bool OnPrimaryHotbarKey(int slotIndex);
   void BeginDragFromSlot(const SlotAddress &source,
-                         const InventoryEntryRef &entry);
-  bool IsDragging() const;
-  const DragState &GetDrag() const { return Drag; }
+                         const InventoryEntryRef &entry)
+  {
+    Inventory.BeginDragFromSlot(World.get(), source, entry);
+  }
+  bool IsDragging() const { return Inventory.IsDragging(); }
+  const DragState &GetDrag() const { return Inventory.GetDrag(); }
   bool DropOnSlot(const SlotAddress &target, int units = -1);
   void InventoryClick(size_t slot, bool half, bool quick, bool collect);
   void DiscardInventory();
-  void DeleteCreativeAssignment();
+  void DeleteCreativeAssignment()
+  {
+    Inventory.DeleteCreativeAssignment(World.get());
+  }
   void OpenPlayerWindow(int section);
   bool PickBlockUnderCrosshair();
-  void SortInventory();
+  void SortInventory() { Inventory.SortInventory(World.get()); }
   void RecoverInventory(size_t index = static_cast<size_t>(-1));
-  void CancelDrag();
-  InventoryEntryRef GetHotbarEntryRef(size_t barIndex, size_t slotIndex) const;
-  InventoryEntryRef GetArmorEntryRef(size_t armorSlot) const;
-  InventoryEntryRef GetOffhandEntryRef() const;
+  void CancelDrag() { Inventory.CancelDrag(); }
+  InventoryEntryRef GetHotbarEntryRef(size_t barIndex, size_t slotIndex) const
+  {
+    return Inventory.GetHotbarEntryRef(World.get(), barIndex, slotIndex);
+  }
+  InventoryEntryRef GetArmorEntryRef(size_t armorSlot) const
+  {
+    return Inventory.GetArmorEntryRef(World.get(), armorSlot);
+  }
+  InventoryEntryRef GetOffhandEntryRef() const
+  {
+    return Inventory.GetOffhandEntryRef(World.get());
+  }
 
   std::vector<InventoryGroupView> GetGroups(ContentKind tab) const override;
   std::vector<InventoryEntryView>
@@ -97,8 +121,6 @@ public:
                                              InventoryMode mode) const;
   bool HasEntries(ContentKind tab, const std::string &groupId,
                   InventoryMode mode) const;
-  /// Cheap change signature of the controlled creature's storage, for
-  /// per-frame UI caches (e.g. owned-group emptiness). 0 when no creature.
   size_t GetInventorySignature() const override;
   bool CanAssignToHotbar(const InventoryEntryRef &entry, size_t barIndex,
                          size_t slotIndex) const override;
@@ -118,39 +140,48 @@ public:
   WorldDifficulty GetWorldDifficulty() const override;
   CharacterStatsSnapshot GetCharacterStatsSnapshot() const override;
   CharacterLookSnapshot GetCharacterLookSnapshot() const override;
-  CharacterPageSnapshot GetCharacterPageSnapshot(size_t start, size_t count) const override;
+  CharacterPageSnapshot GetCharacterPageSnapshot(size_t start,
+                                                 size_t count) const override;
   size_t GetCharacterRecoveryCount() const override;
   std::optional<CreatureVitals> GetControlledVitals() const;
   bool ApplyHumanAppearance(const HumanAppearance &,
                             const std::string &) override;
 
-  CommandResult Execute(const std::vector<std::string> &args) override;
-  void AddChatLine(const std::string &line) override;
-  const std::vector<std::string> &GetChatLog() const { return ChatLog; }
+  CommandResult Execute(const std::vector<std::string> &args) override
+  {
+    return Commands.Execute(args);
+  }
+  void AddChatLine(const std::string &line) override
+  {
+    Commands.AddChatLine(line);
+  }
+  const std::vector<std::string> &GetChatLog() const
+  {
+    return Commands.GetChatLog();
+  }
 
-  UConsoleCommandHistory &GetCommandHistory() { return CommandHistory; }
+  UConsoleCommandHistory &GetCommandHistory() { return Commands.GetHistory(); }
   const UConsoleCommandHistory &GetCommandHistory() const
   {
-    return CommandHistory;
+    return Commands.GetHistory();
   }
-  void InitCommandHistory(const std::filesystem::path &filePath);
-  void SaveCommandHistory();
+  void InitCommandHistory(const std::filesystem::path &filePath)
+  {
+    Commands.InitHistory(filePath);
+  }
+  void SaveCommandHistory() { Commands.SaveHistory(); }
 
 private:
-  std::vector<InventoryGroupView> GetGroups(ContentKind tab,
-                                            InventoryMode mode) const;
+  SessionFeedbackSink MakeFeedbackSink() const;
 
   UApplication *Application;
   std::shared_ptr<UWorld> World;
-  UCommandRegistry UCommandRegistry;
   UContentTypeRegistry ContentCatalog;
-  std::vector<std::string> ChatLog;
-  UConsoleCommandHistory CommandHistory;
+  UInventorySessionService Inventory;
+  UCommandSessionService Commands;
   bool CheatCreativeInventory{false};
   WorldGameMode ActiveWorldGameMode{WorldGameMode::Creative};
   WorldDifficulty ActiveWorldDifficulty{WorldDifficulty::Normal};
-  std::optional<InventoryEntryRef> PendingAssignment;
-  DragState Drag;
 };
 
 } // namespace cutum

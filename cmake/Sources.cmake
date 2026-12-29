@@ -333,9 +333,18 @@ set(SOURCES
     src/App/WorldOperationRunner.cpp
     src/App/Platform/CursorCapture.cpp
     src/Game/GameSession.cpp
+    src/Game/CharacterSnapshotService.cpp
+    src/Game/CommandSessionService.cpp
+    src/Game/InventoryCatalogService.cpp
+    src/Game/InventorySessionService.cpp
+    src/Game/InventoryTransferService.cpp
     src/Game/CreatureVisualQaSpawner.cpp
     src/Content/ContentTypeRegistry.cpp
     src/Commands/WorldCommands.cpp
+    src/Commands/CreatureCommands.cpp
+    src/Commands/EnvironmentCommands.cpp
+    src/Commands/InventoryCommands.cpp
+    src/Commands/WorldGenCommands.cpp
     src/Gui/Core/GuiTheme.cpp
     src/Gui/Core/GuiScale.cpp
     src/Gui/Core/GuiMetrics.cpp

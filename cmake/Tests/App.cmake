@@ -236,4 +236,19 @@ if(TARGET CubatariumObjects_world_core)
       COMMAND $<TARGET_FILE:application_controllers_test>)
   set_tests_properties(application_controllers_test
       PROPERTIES LABELS "unit;app")
+
+  cubatarium_add_test(NAME world_commands_test
+      SOURCES
+          src/Test/WorldCommandsTest.cpp
+      LIBRARIES CubatariumCompileConfig ${CUBATARIUM_STATIC_LIBS}
+      WIN32_LIBRARIES dbghelp)
+  foreach(_source_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
+    if(NOT _source_group STREQUAL "src")
+      target_sources(world_commands_test PRIVATE $<TARGET_OBJECTS:CubatariumObjects_${_source_group}>)
+    endif()
+  endforeach()
+  add_test(NAME world_commands_test
+      COMMAND $<TARGET_FILE:world_commands_test>)
+  set_tests_properties(world_commands_test
+      PROPERTIES LABELS "unit;commands")
 endif()
