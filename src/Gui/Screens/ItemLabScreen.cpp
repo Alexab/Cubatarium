@@ -14,7 +14,7 @@
 #include "Gui/Widgets/GuiPreviewViewport.h"
 #include "Gui/Widgets/GuiTextInput.h"
 #include "Items/ItemDefinitionStorage.h"
-#include "Items/ItemGltfTextureCache.h"
+#include "Render/Items/ItemGltfTextureCache.h"
 #include "Items/ItemLabAssets.h"
 #include "Items/ItemRenderAsset.h"
 #include "Gpu/GlIncludes.h"

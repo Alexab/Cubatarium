@@ -1,9 +1,9 @@
 #include "Core/Memory/VisualCacheKeys.h"
-#include "Items/ItemSurfaceRenderer.h"
-#include "Items/ItemSurfaceUpload.h"
+#include "Render/Items/ItemSurfaceRenderer.h"
+#include "Render/Items/ItemSurfaceUpload.h"
 #include "Diagnostics/MemoryAccounting/VisualAssetCensus.h"
 
-#include "Items/ItemGltfTextureCache.h"
+#include "Render/Items/ItemGltfTextureCache.h"
 #include "Items/ItemSurfaceFieldObservation.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Core/Memory/StlSourceStorage.h"

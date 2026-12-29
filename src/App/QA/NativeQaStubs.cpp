@@ -3,7 +3,7 @@
 #include "Core/Platform/Log.h"
 #include "App/QA/ApplicationNativeQa.h"
 #include "App/QA/CreatureNativeQa.h"
-#include "Items/FpViewmodelRenderer.h"
+#include "Render/Items/FpViewmodelRenderer.h"
 #include "Render/Engine/GeometryEngine.h"
 #include "World/Core/World.h"
 #include <nlohmann/json.hpp>

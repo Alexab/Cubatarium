@@ -18,8 +18,8 @@
 #include "Gui/Screens/MainMenuScreen.h"
 #include "Gui/Screens/PlayerWindowScreen.h"
 #include "Gui/Screens/WorldGenPaletteScreen.h"
-#include "Items/FpViewmodelRenderer.h"
-#include "Items/ItemGltfTextureCache.h"
+#include "Render/Items/FpViewmodelRenderer.h"
+#include "Render/Items/ItemGltfTextureCache.h"
 #include "Render/Engine/TextRenderer.h"
 #include "World/Core/World.h"
 

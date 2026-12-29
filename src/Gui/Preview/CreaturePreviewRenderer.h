@@ -112,6 +112,14 @@ public:
   {
     TransparentBackground = enabled;
   }
+  void SetItemDefinitions(const UItemDefinitionStorage *items) noexcept
+  {
+    ItemDefinitions = items;
+  }
+  const UItemDefinitionStorage *GetItemDefinitions() const noexcept
+  {
+    return ItemDefinitions;
+  }
   void SetAnimationPreviewSpeedRatio(float ratio)
   {
     AnimationPreviewSpeedRatio =
@@ -246,6 +254,7 @@ private:
   std::shared_ptr<USkinDefinitionStorage> Skins;
   std::shared_ptr<UCreatureTextureStorage> Textures;
   std::shared_ptr<UShaderManager> ShaderManager;
+  const UItemDefinitionStorage *ItemDefinitions{nullptr};
   std::shared_ptr<class UShaderProgram> Shader;
   std::shared_ptr<class UShaderProgram> SkinnedShader;
   std::unique_ptr<ItemSurfaceRenderer> ItemRenderer;

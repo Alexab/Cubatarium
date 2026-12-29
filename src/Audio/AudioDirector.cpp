@@ -98,7 +98,9 @@ struct UAudioDirector::HousekeepingState
   std::string Context;
   /// Relative paths last seen under the music root.
   std::vector<std::string> ScannedFiles;
+  std::uint64_t ConsumedMusicScanGen{0};
   bool MusicScanned{false};
+  bool InitialScanRequested{false};
   float NextMusicScanSec{0.f};
   /// Open failed for every track; wait for the next scan instead of looping.
   bool MusicGiveUp{false};
@@ -417,6 +419,7 @@ UAudioDirector::~UAudioDirector()
   {
     Stop();
   }
+  StopMusicScanner();
   ResetHousekeeping();
 }
 
@@ -447,6 +450,7 @@ void UAudioDirector::Stop()
 {
   if (!Running.load())
   {
+    StopMusicScanner();
     return;
   }
   Running.store(false);
@@ -454,6 +458,7 @@ void UAudioDirector::Stop()
   {
     Worker.join();
   }
+  StopMusicScanner();
   ResetHousekeeping();
   UAudioApi::Bind(nullptr);
 }
@@ -662,6 +667,7 @@ void UAudioDirector::Run()
   const std::chrono::steady_clock::time_point start =
       std::chrono::steady_clock::now();
   std::vector<UAudioEvent> drained;
+  drained.reserve(Queue.Capacity());
   AudioCapture capture;
   Capture = &capture;
   NowSec = DeviceRetryCooldownSec = 0.f;
@@ -807,6 +813,17 @@ void UAudioDirector::TickMusic(const AudioAmbienceSnapshot &amb, float fadeStep)
   {
     return;
   }
+  // Consume completed background music directory scan without blocking on I/O.
+  {
+    std::lock_guard<std::mutex> lock(MusicScan.Mutex);
+    if (MusicScan.PublishedGeneration != Hk->ConsumedMusicScanGen)
+    {
+      Hk->ScannedFiles = MusicScan.PublishedFiles;
+      Hk->ConsumedMusicScanGen = MusicScan.PublishedGeneration;
+      Hk->MusicScanned = true;
+      Hk->NextMusicScanSec = NowSec + kMusicRescanSec;
+    }
+  }
   // Music never stands in for a biome bed: an empty context fades the
   // music bus out and leaves ambience running on its own bus.
   const std::string biomeId =
@@ -815,15 +832,14 @@ void UAudioDirector::TickMusic(const AudioAmbienceSnapshot &amb, float fadeStep)
   MusicSelection selection =
       MusicManifest.Select(Hk->ScannedFiles, biomeId, isNight);
   const bool contextChanged = selection.Context != Hk->Context;
-  const bool scanDue = !Hk->MusicScanned || NowSec >= Hk->NextMusicScanSec;
-  if ((contextChanged || !Hk->MusicScanned ||
+  const bool scanDue = !Hk->InitialScanRequested || NowSec >= Hk->NextMusicScanSec;
+  if ((contextChanged || !Hk->InitialScanRequested ||
        (selection.Files.empty() && scanDue)) &&
       (contextChanged || scanDue))
   {
-    Hk->ScannedFiles = ListMusicFiles(MusicRoot);
-    Hk->MusicScanned = true;
+    Hk->InitialScanRequested = true;
     Hk->NextMusicScanSec = NowSec + kMusicRescanSec;
-    selection = MusicManifest.Select(Hk->ScannedFiles, biomeId, isNight);
+    RequestMusicScan();
   }
   const bool selectionChanged =
       selection.Context != Hk->Context || selection.Files != Hk->Playlist;
@@ -1135,8 +1151,73 @@ void UAudioDirector::TickEmitters(const AudioAmbienceSnapshot &amb,
   }
 }
 
+void UAudioDirector::RequestMusicScan()
+{
+  std::lock_guard<std::mutex> lock(MusicScan.Mutex);
+  MusicScan.Root = MusicRoot;
+  if (!MusicScan.Thread.joinable())
+  {
+    MusicScan.StopRequested = false;
+    MusicScan.Thread = std::thread([this]() { RunMusicScanner(); });
+  }
+  MusicScan.ScanRequested = true;
+  MusicScan.Cv.notify_one();
+}
+
+void UAudioDirector::StopMusicScanner()
+{
+  {
+    std::lock_guard<std::mutex> lock(MusicScan.Mutex);
+    MusicScan.StopRequested = true;
+    MusicScan.ScanRequested = false;
+  }
+  MusicScan.Cv.notify_one();
+  if (MusicScan.Thread.joinable())
+  {
+    MusicScan.Thread.join();
+  }
+  std::lock_guard<std::mutex> lock(MusicScan.Mutex);
+  MusicScan.StopRequested = false;
+  MusicScan.ScanInFlight = false;
+}
+
+void UAudioDirector::RunMusicScanner()
+{
+  const NativeThreadStackOwner nativeStack(NativeThreadKind::Audio);
+  CubatariumSetWorkerJobKind("AudioMusicScanner");
+  for (;;)
+  {
+    std::filesystem::path rootToScan;
+    {
+      std::unique_lock<std::mutex> lock(MusicScan.Mutex);
+      MusicScan.Cv.wait(lock,
+                        [this]() {
+                          return MusicScan.StopRequested ||
+                                 MusicScan.ScanRequested;
+                        });
+      if (MusicScan.StopRequested)
+      {
+        return;
+      }
+      MusicScan.ScanRequested = false;
+      MusicScan.ScanInFlight = true;
+      rootToScan = MusicScan.Root;
+    }
+
+    std::vector<std::string> files = ListMusicFiles(rootToScan);
+
+    {
+      std::lock_guard<std::mutex> lock(MusicScan.Mutex);
+      MusicScan.PublishedFiles = std::move(files);
+      ++MusicScan.PublishedGeneration;
+      MusicScan.ScanInFlight = false;
+    }
+  }
+}
+
 void UAudioDirector::ResetHousekeeping()
 {
+  StopMusicScanner();
   if (Hk)
   {
     Hk->Music.FreeSlot(0);

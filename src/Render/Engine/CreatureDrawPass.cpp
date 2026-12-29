@@ -23,7 +23,7 @@
 #include "Creatures/Visual/RigidCreatureFieldAudit.h"
 #include "Creatures/Visual/SkinnedCreatureFieldAudit.h"
 #include "Items/ItemDefinitionStorage.h"
-#include "Items/EffectBillboardFieldAudit.h"
+#include "Render/Items/EffectBillboardFieldAudit.h"
 #include "Items/ItemDrawRequest.h"
 #include "Items/ItemPresentationMath.h"
 #include "Items/ItemSurfaceFieldObservation.h"
@@ -851,6 +851,7 @@ void UCreatureDrawPass::Render(IUWorldRenderReadModel &world,
   drawContext.Settings = &engine.GetRenderSettings();
   drawContext.CameraPosition = cameraPos;
   drawContext.Items = world.GetItemDefinitionStorage();
+  drawContext.HidePossessedWield = HidePossessedWield;
 
   // Creature visibility must not exceed world visibility: terrain fades out
   // at the distance-fog horizon, which the world can pull tighter than the

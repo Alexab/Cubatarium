@@ -419,15 +419,16 @@ void UCreatureVisualBoneSkeleton::SubmitDraw(const CreatureDrawContext &ctx,
     // defaults via id when the storage is absent).
     if (ctx.Queue)
     {
-      const BoneBoundsLookupFn bounds =
+      const auto bounds =
           [this](const std::string &name, glm::vec3 &low, glm::vec3 &high)
       { return GetBoneLocalBounds(name, low, high); };
       WornEquipmentDrawer::SubmitFromCreature(
-          *ctx.Queue, *PoseCreature, viewProj, bodyMat, boneLookup, bounds);
+          *ctx.Queue, *PoseCreature, viewProj, bodyMat, boneLookup, bounds,
+          ctx.Items);
       if (!ctx.SkipWieldedItems)
         WornEquipmentDrawer::SubmitWieldedFromCreature(
             *ctx.Queue, *PoseCreature, ctx.Items, viewProj, bodyMat, boneLookup,
-            bounds);
+            bounds, ctx.HidePossessedWield);
     }
   }
 }

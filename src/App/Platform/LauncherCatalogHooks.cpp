@@ -8,7 +8,7 @@
 #include "Gui/Preview/ContentPreviewRenderer.h"
 #include "Gui/Preview/ItemLabSceneRenderer.h"
 #include "Gui/Screens/ItemLabScreen.h"
-#include "Items/FpViewmodelRenderer.h"
+#include "Render/Items/FpViewmodelRenderer.h"
 #include "Render/Engine/GeometryEngine.h"
 #include "World/Core/World.h"
 #include "World/Lighting/LightFieldOwnerSource.h"

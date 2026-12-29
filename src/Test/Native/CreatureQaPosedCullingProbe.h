@@ -63,7 +63,7 @@ inline void ExportCreatureQaPosedCulling(UCreaturePreviewRenderer &preview,
   CreatureDrawContext ctx;
   ctx.Textures = preview.GetTextures();
   ctx.Settings = &settings;
-  ctx.Items = WornEquipmentDrawer::ItemDefinitions();
+  ctx.Items = preview.GetItemDefinitions();
   for (const auto &resource : resources)
   {
     const auto *def = preview.GetSpecies()->Get(resource.species);

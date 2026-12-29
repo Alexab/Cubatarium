@@ -4,7 +4,7 @@
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Visual/CreatureRenderStats.h"
 #include "Items/ItemDefinitionStorage.h"
-#include "Items/ItemGltfTextureCache.h"
+#include "Render/Items/ItemGltfTextureCache.h"
 #include "Items/ItemRenderAsset.h"
 #include "Render/Camera/Camera.h"
 #include "Gpu/GlIncludes.h"

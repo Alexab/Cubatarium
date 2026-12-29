@@ -9,10 +9,12 @@
 #include "Audio/SoundManifest.h"
 
 #include <atomic>
+#include <condition_variable>
 #include <cstdint>
 #include <filesystem>
 #include <mutex>
 #include <random>
+#include <string>
 #include <thread>
 #include <vector>
 
@@ -76,6 +78,11 @@ private:
   /// Positional loops of water, lava and fire near the listener.
   void TickEmitters(const AudioAmbienceSnapshot &amb, void *engine, float dt);
   void ResetHousekeeping();
+  /// Async music directory scanner — keeps recursive filesystem traversal off
+  /// the audio thread.
+  void RequestMusicScan();
+  void StopMusicScanner();
+  void RunMusicScanner();
 
   std::uint32_t ResolveEventSet(const UAudioEvent &event) const;
   /// Variation so repeated samples don't machine-gun (±10%).
@@ -104,6 +111,20 @@ private:
 
   /// Streaming music/loop voices + schedulers (audio thread only).
   HousekeepingState *Hk{nullptr};
+
+  struct MusicScanState
+  {
+    std::mutex Mutex;
+    std::condition_variable Cv;
+    std::thread Thread;
+    std::filesystem::path Root;
+    bool StopRequested{false};
+    bool ScanRequested{false};
+    bool ScanInFlight{false};
+    std::uint64_t PublishedGeneration{0};
+    std::vector<std::string> PublishedFiles;
+  };
+  MusicScanState MusicScan;
 
   /// Audio-thread clock (seconds since director start) for cooldowns.
   float NowSec{0.f};

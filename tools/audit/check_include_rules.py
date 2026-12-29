@@ -154,6 +154,9 @@ def _is_forbidden_dag_include(src_module: str, inc: str) -> str | None:
     elif src_module == "Blocks":
         if dst in ("App", "Render", "Game", "Creatures", "WorldGen", "Gui"):
             return f"Blocks must not include {dst}"
+    elif src_module == "Items":
+        if dst in ("Render", "Gpu", "App", "Gui"):
+            return f"Items must not include {dst}"
     elif src_module == "Content":
         if dst in ("App", "Gui"):
             return f"Content must not include {dst}"
@@ -261,6 +264,7 @@ def scan_dag_layer_rules() -> list[dict[str, str | int]]:
         "ThirdParty",
         "Gpu",
         "Blocks",
+        "Items",
         "Content",
         "WorldGen",
         "World",

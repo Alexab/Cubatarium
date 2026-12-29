@@ -12,7 +12,7 @@
 #include "Diagnostics/MeshAuditDiagnostics.h"
 #include "Gpu/TerrainGpuBuffers.h"
 #include "Items/ItemSurfaceFieldObservation.h"
-#include "Items/ItemSurfaceRenderer.h"
+#include "Render/Items/ItemSurfaceRenderer.h"
 #include "Render/Camera/Camera.h"
 #include "World/Core/World.h"
 #include "World/Lighting/LightPublicationObservation.h"

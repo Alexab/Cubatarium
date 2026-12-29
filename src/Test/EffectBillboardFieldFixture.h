@@ -1,7 +1,7 @@
 #pragma once
 
 #include "App/Platform/DesktopPlatformPaths.h"
-#include "Items/EffectBillboardFieldAudit.h"
+#include "Render/Items/EffectBillboardFieldAudit.h"
 #include "Test/LegacyLooseQueueFixture.h"
 #include "Test/Native/ItemFieldConsumerQa.h"
 #include <array>

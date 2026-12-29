@@ -5,7 +5,7 @@
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
 #include "Creatures/Visual/CreatureAppearance.h"
 #include "Creatures/Visual/BoneSkeleton/CreatureBoneSkeletonCache.h"
-#include "Items/FpViewmodelRenderer.h"
+#include "Render/Items/FpViewmodelRenderer.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemVisualDefaults.h"
 #include "Render/Pipeline/GlStateScope.h"

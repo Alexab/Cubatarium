@@ -7,7 +7,7 @@
 #include "Game/ModePolicy.h"
 #include "Game/Survival/SurvivalSystems.h"
 #include "Game/WorldGameMode.h"
-#include "Items/FpViewmodelRenderer.h"
+#include "Render/Items/FpViewmodelRenderer.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemUseRegistry.h"
 #include "Items/ItemVisualDefaults.h"

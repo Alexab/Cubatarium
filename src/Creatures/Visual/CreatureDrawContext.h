@@ -26,6 +26,8 @@ struct CreatureDrawContext
   bool ArmsOnly{
       false}; // Local carry uses the same posed world arms/depth as TP.
   bool SkipWieldedItems{false}; // Preview supplies its own item overlay.
+  /// When true, skip TP wield on possessed creatures (FP viewmodel owns it).
+  bool HidePossessedWield{false};
 };
 
 } // namespace cutum

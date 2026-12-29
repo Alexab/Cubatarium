@@ -5,7 +5,7 @@
 #include "Render/Mesh/MeshPublicationThreadState.h"
 #include "World/Core/WorldThreadState.h"
 #include "Items/ItemInspectionSource.h"
-#include "Items/ItemSurfaceRenderer.h"
+#include "Render/Items/ItemSurfaceRenderer.h"
 #include "World/Lighting/ChunkLighting.h"
 #include <list>
 

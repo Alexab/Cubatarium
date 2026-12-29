@@ -29,7 +29,7 @@
 #include "Gui/Preview/CreaturePreviewLayout.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemDrawRequest.h"
-#include "Items/ItemSurfaceRenderer.h"
+#include "Render/Items/ItemSurfaceRenderer.h"
 #include "Pose/CreaturePosePresenterRegistry.h"
 #include "Render/Engine/ShaderManager.h"
 
@@ -430,8 +430,8 @@ void UCreaturePreviewRenderer::SubmitBackendEquipment(
   // clearance). Re-evaluating the skeleton here used to leave overlays
   // below the body in phases where its feet needed a small lift.
   const glm::mat4 bodyMat(1.f);
-  const BoneMatrixLookupFn boneLookup = [&](const std::string &boneName,
-                                            glm::mat4 &out) -> bool
+  const auto boneLookup = [&](const std::string &boneName,
+                              glm::mat4 &out) -> bool
   {
     if (!visual.GetWorldBoneTransform(boneName, out))
       return false;
@@ -439,7 +439,7 @@ void UCreaturePreviewRenderer::SubmitBackendEquipment(
       AttachmentObserver(boneName, out);
     return true;
   };
-  const BoneBoundsLookupFn bounds =
+  const auto bounds =
       [&](const std::string &name, glm::vec3 &low, glm::vec3 &high)
   {
     if (!visual.GetBoneLocalBounds(name, low, high))
@@ -450,13 +450,13 @@ void UCreaturePreviewRenderer::SubmitBackendEquipment(
   };
   if (armor)
     WornEquipmentDrawer::SubmitPreview(queue, *armor, viewProj, bodyMat,
-                                       boneLookup, bounds);
+                                       boneLookup, bounds, ItemDefinitions);
   if ((mainItemId && !mainItemId->empty()) ||
       (offhandItemId && !offhandItemId->empty()))
     WornEquipmentDrawer::SubmitWieldedPreview(
         &queue, nullptr, mainItemId ? *mainItemId : std::string(),
         offhandItemId ? *offhandItemId : std::string(),
-        WornEquipmentDrawer::ItemDefinitions(), viewProj, bodyMat, boneLookup,
+        ItemDefinitions, viewProj, bodyMat, boneLookup,
         false, bounds,
         mainInputs ? *mainInputs
                    : MakeItemVisualInputs(
@@ -589,15 +589,14 @@ bool UCreaturePreviewRenderer::DrawSpeciesParts(
     previewCreature.SetHumanAppearance(*human);
   if (speciesId == "human")
   {
-    previewCreature.GetInventory().SetItemDefinitions(
-        WornEquipmentDrawer::ItemDefinitions());
+    previewCreature.GetInventory().SetItemDefinitions(ItemDefinitions);
     if (mainItemId && !mainItemId->empty())
       previewCreature.GetInventory().AssignToHotbar(
           0, 0, {InventoryEntryKind::Item, *mainItemId, 1, false});
     if (offhandItemId && !offhandItemId->empty())
       previewCreature.GetInventory().EquipOffhand(
           {InventoryEntryKind::Item, *offhandItemId, 1, false});
-    const auto *items = WornEquipmentDrawer::ItemDefinitions();
+    const auto *items = ItemDefinitions;
     const auto *item =
         items && mainItemId ? items->Get(*mainItemId) : nullptr;
     if (item && mainInputs)

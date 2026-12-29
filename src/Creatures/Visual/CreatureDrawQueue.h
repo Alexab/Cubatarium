@@ -4,7 +4,7 @@
 #include "Creatures/Visual/CreatureDrawClipBounds.h"
 #include "Creatures/Visual/CreatureDrawRequest.h"
 #include "Creatures/Visual/CreatureDrawSink.h"
-#include "Items/ItemDrawVisibility.h"
+#include "Render/Items/ItemDrawVisibility.h"
 #include <algorithm>
 #include <array>
 #include <vector>

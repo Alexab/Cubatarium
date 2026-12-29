@@ -15,7 +15,7 @@
 #include "Render/Engine/DynamicMeshStorage.h"
 #include "Creatures/Visual/WornEquipmentDrawer.h"
 #include "Game/Inventory/InventoryTypes.h"
-#include "Items/FpViewmodelRenderer.h"
+#include "Render/Items/FpViewmodelRenderer.h"
 #include "Items/ItemDrawRequest.h"
 #include "Render/Engine/CreatureDrawPass.h"
 #include "World/Adapters/WorldRenderReadAdapter.h"
@@ -298,7 +298,7 @@ inline nlohmann::json CheckQueueProducers(const std::filesystem::path &root,
   const auto bones = [](const std::string &, glm::mat4 &out) { out = glm::mat4(1.f); return true; };
   std::array<WornArmorPreviewSlot, kWornArmorSlotCount> slots{};
   slots[0].ItemId = "actor_fixture_triangle";
-  WornEquipmentDrawer::SubmitPreview(queue, slots, identity, identity, bones);
+  WornEquipmentDrawer::SubmitPreview(queue, slots, identity, identity, bones, {}, items);
   Require(v.size() == 7 && v[5].SkeletalMesh && v[5].SkeletalMesh == v[6].SkeletalMesh,
           "two worn attachments share one mesh");
   WornEquipmentDrawer::SubmitWieldedPreview(&queue, nullptr, "actor_fixture_quad", "bucket",
@@ -355,12 +355,6 @@ inline nlohmann::json Run(const std::filesystem::path &reportPath, UWorld &world
   }
   auto items = std::make_shared<UItemDefinitionStorage>();
   items->Load(root.string());
-  struct RestoreItems
-  {
-    const UItemDefinitionStorage *previous = WornEquipmentDrawer::ItemDefinitions();
-    ~RestoreItems() { WornEquipmentDrawer::SetItemDefinitions(previous); }
-  } restoreItems;
-  WornEquipmentDrawer::SetItemDefinitions(items.get());
 
   const UGlStateScope state(kGlMaskFpViewmodel3D);
   const auto producers = CheckQueueProducers(root, items.get());

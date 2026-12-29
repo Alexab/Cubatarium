@@ -9,12 +9,12 @@
 #include "Gui/Cache/InventoryIconService.h"
 #include "Gui/Preview/CreaturePreviewRenderer.h"
 #include "Gui/Preview/ItemPreviewRenderer.h"
-#include "Items/FpViewmodelRenderer.h"
+#include "Render/Items/FpViewmodelRenderer.h"
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ItemDrawRequest.h"
-#include "Items/ItemGltfTextureCache.h"
+#include "Render/Items/ItemGltfTextureCache.h"
 #include "Items/ItemPresentationMath.h"
-#include "Items/ItemSurfaceRenderer.h"
+#include "Render/Items/ItemSurfaceRenderer.h"
 #include "Items/ItemVisualDefaults.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Gpu/GlIncludes.h"
@@ -917,16 +917,16 @@ RunItemPresentationQa(const std::filesystem::path &path,
     GLboolean Scissor;
     ~Restore()
     {
-      WornEquipmentDrawer::SetItemDefinitions(Definitions);
+      Preview.SetItemDefinitions(Definitions);
       Preview.SetItemSurfaceObserver({});
       if (Scissor)
         glEnable(GL_SCISSOR_TEST);
       else
         glDisable(GL_SCISSOR_TEST);
     }
-  } restore{WornEquipmentDrawer::ItemDefinitions(), preview,
+  } restore{preview.GetItemDefinitions(), preview,
             glIsEnabled(GL_SCISSOR_TEST)};
-  WornEquipmentDrawer::SetItemDefinitions(&items);
+  preview.SetItemDefinitions(&items);
   nlohmann::json report = {
       {"passed", true},
       {"checks", nlohmann::json::array()},
@@ -1096,14 +1096,15 @@ RunItemPresentationQa(const std::filesystem::path &path,
                          glm::scale(glm::mat4(1), glm::vec3(.8f));
       const auto axis = glm::normalize(glm::vec3(-.8f, 0, .6f));
       WornEquipmentDrawer::SubmitCarried(queue, id, vp, model,
-                                         def->Physical.size, axis);
+                                         def->Physical.size, axis, 0, {}, 0,
+                                         &items);
       UItemQaSink sink(renderer);
       queue.Flush(sink);
       glm::vec3 right, left;
       check(id + " both carried contacts agree with observed draw transform",
             sink.Draws == 1 &&
                 WornEquipmentDrawer::CarriedContacts(id, axis, 1.f, 2, right,
-                                                     left) &&
+                                                     left, &items) &&
                 glm::distance(glm::vec3(model * glm::vec4(right, 1)),
                               glm::vec3(sink.Last.Model *
                                         glm::vec4(surface->Grip.CarryRightGrip,
@@ -1121,7 +1122,7 @@ RunItemPresentationQa(const std::filesystem::path &path,
           queue, id, vp,
           glm::translate(glm::mat4(1),
                          glm::vec3(0, def->Physical.size.y * .5f, 0)),
-          def->Physical.size, 0, true);
+          def->Physical.size, 0, true, {}, 0, &items);
       UItemQaSink sink(renderer);
       sink.Profile.CameraPosition = eye;
       sink.Profile.LightIntensity = ItemWorldLightIntensity(
