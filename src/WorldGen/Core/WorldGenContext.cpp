@@ -3,6 +3,7 @@
 
 #include "Blocks/BlockRegistry.h"
 #include "World/Core/BlockWorld.h"
+#include "WorldGen/Core/WorldGenPack.h"
 #include <algorithm>
 #include <iostream>
 
@@ -18,6 +19,11 @@ WorldGenContext::WorldGenContext(UBlockWorld &world, UBlockRegistry &registry,
     : World(world), Registry(registry), Settings(std::move(settings)),
       Objects(objects)
 {
+}
+
+const WorldGenPack &WorldGenContext::ActivePack() const
+{
+  return Pack ? *Pack : UWorldGenPack::Get();
 }
 
 void WorldGenContext::ResolveBlockIds()

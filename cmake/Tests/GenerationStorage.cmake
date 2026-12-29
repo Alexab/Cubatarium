@@ -2,7 +2,7 @@ if(CUBATARIUM_MSVC_DESKTOP)
 cubatarium_add_test(NAME pipeline_retained_storage_test
     SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES} src/Test/PipelineRetainedStorageTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
+    LIBRARIES cubatarium_worldgen cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
     WIN32_LIBRARIES dbghelp)
 add_test(NAME pipeline_retained_storage_test COMMAND $<TARGET_FILE:pipeline_retained_storage_test>
     ${CMAKE_CURRENT_BINARY_DIR}/pipeline-retained-storage.json)
@@ -15,7 +15,7 @@ cubatarium_add_test(NAME runtime_name_storage_test
         src/ResourcePacks/PlaceholderTextureCache.cpp
         src/Test/RuntimeNameStorageTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
+    LIBRARIES cubatarium_worldgen cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
     WIN32_LIBRARIES dbghelp)
 add_test(NAME runtime_name_storage_test COMMAND $<TARGET_FILE:runtime_name_storage_test>
     ${CMAKE_CURRENT_BINARY_DIR}/runtime-name-storage.json)
@@ -159,7 +159,7 @@ cubatarium_add_test(NAME worldgen_populate_parity_probe
         ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES}
         src/Test/WorldGenPopulateParityProbe.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog)
+    LIBRARIES cubatarium_worldgen cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog)
 if(WIN32)
   target_link_libraries(worldgen_populate_parity_probe dbghelp)
 endif()
@@ -167,7 +167,7 @@ endif()
 cubatarium_add_test(NAME worldgen_sets_source_envelope_test
     SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES} src/Test/WorldGenSetsSourceEnvelopeTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
+    LIBRARIES cubatarium_worldgen cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
     WIN32_LIBRARIES dbghelp)
 
 if(CUBATARIUM_MSVC_DESKTOP)
@@ -183,7 +183,7 @@ if(CUBATARIUM_MSVC_DESKTOP)
   cubatarium_add_test(NAME runtime_inline_source_test
       SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES} src/Test/RuntimeInlineSourceTest.cpp
       DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-      LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
+      LIBRARIES cubatarium_worldgen cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
       WIN32_LIBRARIES dbghelp)
   add_test(NAME runtime_inline_source_test COMMAND $<TARGET_FILE:runtime_inline_source_test>
       ${CMAKE_CURRENT_BINARY_DIR}/runtime-inline-source.json)
@@ -199,7 +199,7 @@ cubatarium_add_test(NAME catalog_worker_retirement_test
         src/World/Chunks/ChunkLoadScheduler.cpp
         src/Test/CatalogWorkerRetirementTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
+    LIBRARIES cubatarium_worldgen cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
     WIN32_LIBRARIES dbghelp)
 add_test(NAME catalog_runtime_domain_test
     COMMAND $<TARGET_FILE:catalog_worker_retirement_test> --runtime-domain
@@ -286,7 +286,7 @@ endif()
 cubatarium_add_test(NAME generation_column_source_test
     SOURCES ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES} src/Test/GenerationColumnSourceTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
+    LIBRARIES cubatarium_worldgen cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog
     WIN32_LIBRARIES dbghelp)
 
 # Both programs accept a report path. Keep their fixtures and receipts out
@@ -305,7 +305,7 @@ cubatarium_add_test(NAME worldgen_vegetation_placement_integration_test
         ${WORLDGEN_FLUID_CHUNK_TEST_SOURCES}
         src/Test/WorldGenVegetationPlacementIntegrationTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
-    LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog)
+    LIBRARIES cubatarium_worldgen cubatarium_world_data glm::glm nlohmann_json::nlohmann_json glog::glog)
 if(WIN32)
   target_link_libraries(worldgen_vegetation_placement_integration_test dbghelp)
 endif()

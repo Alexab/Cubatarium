@@ -2693,21 +2693,26 @@ int main(int argc, char **argv)
         escaped=std::move(local);
         local.AddWeight({9999},2);
         FluidTest::Expect(roomy->UsedBytes()==1+sizeof(cutum::BiomeBlendEntry)*
-            (escaped.entries.capacity()+local.entries.capacity()),kTestName,
+            (escaped.entries.HeapCapacity()+local.entries.HeapCapacity()),kTestName,
             "moved-from result allocator remains usable and retains original job");
       }
-      const size_t owned=escaped.entries.capacity()*sizeof(cutum::BiomeBlendEntry);
+      const size_t owned=escaped.entries.HeapCapacity()*sizeof(cutum::BiomeBlendEntry);
       FluidTest::Expect(!escaped_job.expired() && roomy->UsedBytes()==owned+1,kTestName,
           "returned biome blend retains exact allocation credit outside budget scope");
       auto copied=escaped;
-      FluidTest::Expect(roomy->UsedBytes()==1+owned+copied.entries.capacity()*sizeof(cutum::BiomeBlendEntry),
+      FluidTest::Expect(roomy->UsedBytes()==1+owned+copied.entries.HeapCapacity()*sizeof(cutum::BiomeBlendEntry),
           kTestName,"copy outside scope charges original owner and independent storage");
       auto other=std::make_shared<cutum::UBufferAllocationBudget>(1024*1024);
       auto other_peer=std::make_shared<cutum::BufferBudgetJob>(); other->Reserve(*other_peer,1);
       cutum::BiomeBlend target;
       {
         cutum::UBufferBudgetScope active({other,std::make_shared<cutum::BufferBudgetJob>()});
-        cutum::BiomeBlend initial; initial.AddWeight({42},7); target=std::move(initial);
+        cutum::BiomeBlend inlineOnly; inlineOnly.AddWeight({42},7);
+        FluidTest::Expect(other->UsedBytes()==1 && inlineOnly.entries.HeapCapacity()==0,
+            kTestName,"small biome blend stays inline without heap allocation");
+        cutum::BiomeBlend initial;
+        for(uint32_t n=0;n<20;++n) initial.AddWeight({42+n},7);
+        target=std::move(initial);
       }
       FluidTest::Expect(other->UsedBytes()>1,kTestName,"move target starts with distinct allocation owner");
       target=copied;

@@ -11,8 +11,8 @@
 #include "WorldGen/Features/ValleyCarver.h"
 #include "WorldGen/Stages/WorldGenStages.h"
 #include "WorldGen/Sampling/DensityFieldSampler.h"
+#include <array>
 #include <chrono>
-#include <unordered_map>
 
 namespace cutum
 {
@@ -77,26 +77,8 @@ void RunValleysStage(UComposableWorldGenerator &generator,
                      int world_z, PostTerrainState &)
 {
   WorldGenContext &ctx = generator.GetContext();
-  ValleyParams params;
-  const PackValleysConfig &pack = UWorldGenPack::ValleysConfig();
-  if (pack.Loaded)
-  {
-    params.enabled = pack.Enabled;
-    params.maxDepth = pack.MaxDepth;
-    params.widthSigma = pack.WidthSigma;
-    params.aquaticDepthScale = pack.AquaticDepthScale;
-    params.riverNoiseScale = pack.RiverNoiseScale;
-    params.fillWater = pack.FillWater;
-    params.waterMinStrength = pack.WaterMinStrength;
-    params.waterMinMoisture = pack.WaterMinMoisture;
-    params.waterSurfaceDepth = pack.WaterSurfaceDepth;
-    params.maxWaterElevationAboveSea = pack.WaterMaxElevationAboveSea;
-  }
-  if (ctx.Settings.WorldGenProfileVersion >= 3)
-  {
-    params.lowlandOnly = true;
-    params.warpBlocks = 36.0f;
-  }
+  const ValleyParams params = BuildValleyParams(
+      ctx.ActivePack().Valleys, ctx.Settings.WorldGenProfileVersion);
   const ValleySurfaceYCallback get_surface_y =
       [&generator](int hx, int hz) { return generator.SurfaceYAt(hx, hz); };
   CarveColumnValleys(ctx, world_x, world_z, sample.SurfaceY, ctx.Settings.Seed,
@@ -110,7 +92,7 @@ void RunLakesStage(UComposableWorldGenerator &generator,
 {
   WorldGenContext &ctx = generator.GetContext();
   LakeParams params;
-  const PackLakesConfig &pack = UWorldGenPack::LakesConfig();
+  const PackLakesConfig &pack = ctx.ActivePack().Lakes;
   if (pack.Loaded)
   {
     params.enabled = pack.Enabled;
@@ -230,25 +212,29 @@ void RunBuiltinStage(UComposableWorldGenerator &generator,
   }
 }
 
-const std::unordered_map<WorldGenStageId, PostTerrainStageFn> &StageFnMap()
+constexpr std::array<PostTerrainStageFn, WorldGenStageIdCount> BuildStageFnTable()
 {
-  static const std::unordered_map<WorldGenStageId, PostTerrainStageFn> map = {
-      {WorldGenStageId::Geology, RunGeologyStage},
-      {WorldGenStageId::Ravines, RunRavinesStage},
-      {WorldGenStageId::Valleys, RunValleysStage},
-      {WorldGenStageId::Lakes, RunLakesStage},
-      {WorldGenStageId::Caves, RunCavesStage},
-      {WorldGenStageId::Aquifers, RunAquifersStage},
-      {WorldGenStageId::CaveFeatures, RunCaveFeaturesStage},
-      {WorldGenStageId::Fluids, RunFluidsStage},
-      {WorldGenStageId::Ores, RunOresStage},
-      {WorldGenStageId::Vegetation, RunVegetationStage},
-      {WorldGenStageId::GroundCover, RunGroundCoverStage},
-      {WorldGenStageId::Decoration, RunDecorationStage},
-      {WorldGenStageId::Structures, RunStructuresStage},
-  };
-  return map;
+  std::array<PostTerrainStageFn, WorldGenStageIdCount> table{};
+  table[static_cast<size_t>(WorldGenStageId::Geology)] = RunGeologyStage;
+  table[static_cast<size_t>(WorldGenStageId::Ravines)] = RunRavinesStage;
+  table[static_cast<size_t>(WorldGenStageId::Valleys)] = RunValleysStage;
+  table[static_cast<size_t>(WorldGenStageId::Lakes)] = RunLakesStage;
+  table[static_cast<size_t>(WorldGenStageId::Caves)] = RunCavesStage;
+  table[static_cast<size_t>(WorldGenStageId::Aquifers)] = RunAquifersStage;
+  table[static_cast<size_t>(WorldGenStageId::CaveFeatures)] =
+      RunCaveFeaturesStage;
+  table[static_cast<size_t>(WorldGenStageId::Fluids)] = RunFluidsStage;
+  table[static_cast<size_t>(WorldGenStageId::Ores)] = RunOresStage;
+  table[static_cast<size_t>(WorldGenStageId::Vegetation)] = RunVegetationStage;
+  table[static_cast<size_t>(WorldGenStageId::GroundCover)] =
+      RunGroundCoverStage;
+  table[static_cast<size_t>(WorldGenStageId::Decoration)] = RunDecorationStage;
+  table[static_cast<size_t>(WorldGenStageId::Structures)] = RunStructuresStage;
+  return table;
 }
+
+constexpr std::array<PostTerrainStageFn, WorldGenStageIdCount> kStageFnTable =
+    BuildStageFnTable();
 
 void RunStage(UComposableWorldGenerator &generator,
               const ColumnSampleContext &sample, int world_x, int world_z,
@@ -259,17 +245,18 @@ void RunStage(UComposableWorldGenerator &generator,
     RunBuiltinStage(generator, sample, world_x, world_z, state, stage_id);
     return;
   }
-  const auto &map = StageFnMap();
-  const auto it = map.find(stage_id);
-  if (it != map.end())
+  const size_t idx = static_cast<size_t>(stage_id);
+  if (idx < kStageFnTable.size() && kStageFnTable[idx] != nullptr)
   {
-    it->second(generator, sample, world_x, world_z, state);
+    kStageFnTable[idx](generator, sample, world_x, world_z, state);
   }
 }
 
-const std::vector<WorldGenStageId> &ResolvedStageOrder()
+const std::vector<WorldGenStageId> &
+ResolvedStageOrder(const WorldGenPack *pack = nullptr)
 {
-  const WorldGenPackPipeline &pipeline = UWorldGenPack::Get().Pipeline;
+  const WorldGenPackPipeline &pipeline =
+      pack ? pack->Pipeline : UWorldGenPack::Get().Pipeline;
   if (pipeline.Loaded && !pipeline.StageOrder.empty())
   {
     return pipeline.StageOrder;
@@ -367,8 +354,9 @@ void RunPostTerrainStagesExcluding(
     std::array<double, WorldGenStageIdCount> *out_stage_ms)
 {
   const WorldGenStageMask &mask = generator.GetStageMask();
+  const WorldGenPack &pack = generator.GetContext().ActivePack();
   PostTerrainState state;
-  for (WorldGenStageId stage_id : ResolvedStageOrder())
+  for (WorldGenStageId stage_id : ResolvedStageOrder(&pack))
   {
     if ((skip_stage_mask & WorldGenStageSkipBit(stage_id)) != 0)
     {
