@@ -2,8 +2,7 @@
 #include "Blocks/BlockDefinitionStorage.h"
 #include "Blocks/BlockRegistry.h"
 #include "Creatures/Player/PlayerCapsule.h"
-#include "Test/WorldCollisionCreatureStubs.h"
-#include "World/Environment/WorldEnvironment.h"
+#include "World/Collision/IUCreatureCollisionQuery.h"
 #include "World/Collision/WorldCollision.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Math/GridMath.h"
@@ -290,14 +289,49 @@ int main()
          "scatter pit center target");
 
   // T9: creatures are solid for placement. A block may touch a creature's body
-  // but not overlap it. The environment is a zeroed stand-in: the stubbed
-  // creature queries never read it (controlled creature id stays 0).
+  // but not overlap it.
   {
-    alignas(16) static unsigned char env_storage[8192] = {};
-    auto *fake_env = reinterpret_cast<cutum::UWorldEnvironment *>(env_storage);
+    class UMockCreatureCollisionQuery : public cutum::IUCreatureCollisionQuery
+    {
+    public:
+      std::vector<cutum::CollisionVolume> Volumes;
+
+      cutum::CreatureId GetControlledCreatureId() const override { return 0; }
+
+      bool CheckCreatureCollisionVolume(const cutum::CollisionVolume &vol,
+                                        cutum::CreatureId) const override
+      {
+        for (const cutum::CollisionVolume &other : Volumes)
+        {
+          const glm::vec3 d = glm::abs(vol.center - other.center);
+          const glm::vec3 reach = vol.halfExtents + other.halfExtents;
+          if (d.x < reach.x && d.y < reach.y && d.z < reach.z)
+          {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      bool AnyCreatureVolumeOverlapsExcluding(
+          const cutum::CollisionVolume &vol, cutum::CreatureId skipA,
+          cutum::CreatureId) const override
+      {
+        return CheckCreatureCollisionVolume(vol, skipA);
+      }
+
+      void QueryOverlappingNonPlayerCreatureVolumes(
+          const cutum::CollisionVolume &, cutum::CreatureId, cutum::CreatureId,
+          std::vector<cutum::CreatureCollisionBox> &out) const override
+      {
+        out.clear();
+      }
+    };
+
+    UMockCreatureCollisionQuery mockCreatures;
     cutum::UBlockWorld creature_world;
     creature_world.SetFluidDefinitions(definitions.get());
-    cutum::UWorldCollision creature_collision(creature_world, fake_env);
+    cutum::UWorldCollision creature_collision(creature_world, &mockCreatures);
     creature_collision.SetBlockRegistry(&registry);
     BuildWall(creature_world, 5, 0, 1, 4);
     const auto free_resolve =
@@ -308,8 +342,7 @@ int main()
         cutum::BlockCenter(*free_resolve.place_block_pos);
     const glm::vec3 body_half(0.3f, 0.9f, 0.3f);
 
-    cutum::test::SetStubCreatureVolumes(
-        {cutum::CollisionVolume{target_center, body_half}});
+    mockCreatures.Volumes = {cutum::CollisionVolume{target_center, body_half}};
     const auto overlapped =
         creature_collision.ResolveBlockPlacement(wall_eye, wall_front, cap, 8.0f);
     Expect(!overlapped.place_block_pos.has_value(),
@@ -317,13 +350,12 @@ int main()
     Expect(overlapped.break_hit.has_value(),
            "breaking a block is unaffected by creatures");
 
-    cutum::test::SetStubCreatureVolumes({cutum::CollisionVolume{
-        target_center + glm::vec3(0.5f + body_half.x, 0.0f, 0.0f), body_half}});
+    mockCreatures.Volumes = {cutum::CollisionVolume{
+        target_center + glm::vec3(0.5f + body_half.x, 0.0f, 0.0f), body_half}};
     const auto touching =
         creature_collision.ResolveBlockPlacement(wall_eye, wall_front, cap, 8.0f);
     Expect(touching.place_block_pos.has_value(),
            "block may touch a creature without overlapping it");
-    cutum::test::SetStubCreatureVolumes({});
   }
 
   // T10: reach is a gate on the eye -> hit distance (first person).

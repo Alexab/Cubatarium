@@ -22,6 +22,11 @@ struct ResourceEconomyService
   static bool ConsumeOnPlace(WorldGameMode mode, UCreatureInventory &inv,
                              const InventoryEntryRef &activeEntry);
 
+  /// True when the inventory has at least `units` available in current mode.
+  static bool CanConsumeUnits(WorldGameMode mode, const UCreatureInventory &inv,
+                              InventoryEntryKind kind,
+                              const std::string &itemId, int units = 1);
+
   /// Atomically consumes real physical slots (active stack first). Creative
   /// bypasses costs; missing or insufficient stock is rejected without changes.
   static bool ConsumeUnits(WorldGameMode mode, UCreatureInventory &inv,

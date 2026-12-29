@@ -31,6 +31,30 @@ void PostPlaceAudio(UWorld &world, const glm::ivec3 &blockPos)
   UAudioApi::Post(audio);
 }
 
+/// Zero-copy trial for block/item placement consumption: validates availability
+/// on the active inventory without cloning UCreatureInventory, and commits the
+/// consumption in-place only after world placement succeeds.
+struct ActiveSlotsTrial
+{
+  WorldGameMode Mode;
+  UCreatureInventory &Inventory;
+  InventoryEntryKind Kind;
+  std::string Id;
+  int Units{1};
+
+  bool CanCommit() const
+  {
+    return ResourceEconomyService::CanConsumeUnits(Mode, Inventory, Kind, Id,
+                                                   Units);
+  }
+
+  bool Commit() const
+  {
+    return ResourceEconomyService::ConsumeUnits(Mode, Inventory, Kind, Id,
+                                                Units);
+  }
+};
+
 } // namespace
 
 bool UBlockPlacementService::AddObjectByView(UWorld &world,
@@ -80,13 +104,15 @@ bool UBlockPlacementService::AddObjectByView(UWorld &world,
   {
     return false;
   }
-  auto trial = controlled->GetInventory();
-  if (!ResourceEconomyService::ConsumeOnPlace(world.GetGameMode(), trial,
-                                              entryCopy))
+  const ActiveSlotsTrial trial{world.GetGameMode(), controlled->GetInventory(),
+                               entryCopy.kind, entryCopy.Id, 1};
+  if (!trial.CanCommit())
+  {
     return false;
+  }
   if (world.AddObject(blockType, BlockCenter(*resolved.place_block_pos)))
   {
-    controlled->GetInventory() = std::move(trial);
+    (void)trial.Commit();
     PostPlaceAudio(world, *resolved.place_block_pos);
     world.UpdateIntersection(position, front);
     return true;
@@ -109,9 +135,9 @@ bool UBlockPlacementService::PlaceBlockFromHeldItem(UWorld &world,
   if (!source || source->empty || source->kind != InventoryEntryKind::Item ||
       controlled->CarryHandCount > 0)
     return false;
-  auto trial = inventory;
-  if (!ResourceEconomyService::ConsumeUnits(
-          world.GetGameMode(), trial, InventoryEntryKind::Item, source->Id, 1))
+  const ActiveSlotsTrial trial{world.GetGameMode(), inventory,
+                               InventoryEntryKind::Item, source->Id, 1};
+  if (!trial.CanCommit())
     return false;
   PlayerCapsule cap = world.ViewBinding
                           ? world.ViewBinding->ResolvePlacementCapsule(world)
@@ -133,7 +159,7 @@ bool UBlockPlacementService::PlaceBlockFromHeldItem(UWorld &world,
   {
     return false;
   }
-  inventory = std::move(trial);
+  (void)trial.Commit();
   PostPlaceAudio(world, *resolved.place_block_pos);
   world.UpdateIntersection(position, front);
   return true;
@@ -194,5 +220,29 @@ bool UBlockPlacementService::PlaceActiveObjectByView(UWorld &world,
   }
   return false;
 }
+
+/// Zero-copy trial for block/item placement consumption: validates availability
+/// on the active inventory without cloning UCreatureInventory, and commits the
+/// consumption in-place only after world placement succeeds.
+struct ActiveSlotsTrial
+{
+  WorldGameMode Mode;
+  UCreatureInventory &Inventory;
+  InventoryEntryKind Kind;
+  std::string Id;
+  int Units{1};
+
+  bool CanCommit() const
+  {
+    return ResourceEconomyService::CanConsumeUnits(Mode, Inventory, Kind, Id,
+                                                   Units);
+  }
+
+  bool Commit() const
+  {
+    return ResourceEconomyService::ConsumeUnits(Mode, Inventory, Kind, Id,
+                                                Units);
+  }
+};
 
 } // namespace cutum

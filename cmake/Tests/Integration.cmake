@@ -14,9 +14,7 @@ cubatarium_add_test(NAME physics_profile_hash_test
 cubatarium_add_test(NAME collision_broadphase_subchunk_test
     SOURCES
         ${PHYSICS_COLLISION_UNIT_SOURCES}
-        src/Test/WorldCollisionCreatureStubs.cpp
         src/Test/CollisionBroadphaseSubchunkTest.cpp
-    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME collision_broadphase_subchunk_test
     COMMAND $<TARGET_FILE:collision_broadphase_subchunk_test>)
@@ -34,9 +32,7 @@ set_tests_properties(fluid_placement_test PROPERTIES LABELS "unit;blocks")
 cubatarium_add_test(NAME block_placement_raycast_test
     SOURCES
         ${PHYSICS_COLLISION_UNIT_SOURCES}
-        src/Test/WorldCollisionCreatureStubs.cpp
         src/Test/BlockPlacementRaycastTest.cpp
-    DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
     LIBRARIES cubatarium_world_data glm::glm nlohmann_json::nlohmann_json)
 add_test(NAME block_placement_raycast_test
     COMMAND $<TARGET_FILE:block_placement_raycast_test>)

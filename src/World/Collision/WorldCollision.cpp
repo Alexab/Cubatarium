@@ -1,12 +1,10 @@
 #include "World/Collision/WorldCollision.h"
 #include "Blocks/BlockRegistry.h"
-#include "Creatures/Core/Creature.h"
 #include "Creatures/Core/CreatureBounds.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Collision/VoxelDdaTraversal.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/RuntimeTuning.h"
-#include "World/Environment/WorldEnvironment.h"
 #include "World/Interaction/InteractionReach.h"
 #include "World/Math/BlockOverlapRange.h"
 #include "World/Math/CollisionVolume.h"
@@ -375,9 +373,9 @@ float DistanceToStepRiser(const glm::vec3 &eyePos, const glm::ivec3 &stepCell,
 
 } // namespace
 
-UWorldCollision::UWorldCollision(UBlockWorld &blockWorld,
-                                 UWorldEnvironment *environment)
-    : BlockWorld(blockWorld), Environment(environment)
+UWorldCollision::UWorldCollision(
+    UBlockWorld &blockWorld, const IUCreatureCollisionQuery *creatureQuery)
+    : BlockWorld(blockWorld), CreatureQuery(creatureQuery)
 {
 }
 
@@ -712,22 +710,16 @@ uint64_t UWorldCollision::QueryChunkOccupancyMask(glm::ivec3 chunk_coord) const
 bool UWorldCollision::CheckCreatureCollisionVolume(
     const CollisionVolume &vol, CreatureId skipCreatureId) const
 {
-#if defined(CUTUM_PHYSICS_LIGHT_REGISTRY)
-  (void)vol;
-  (void)skipCreatureId;
-  return false;
-#else
-  if (!Environment)
+  if (!CreatureQuery)
   {
     return false;
   }
   if (RiderMountId != 0 && RiderMountId != skipCreatureId)
   {
-    return Environment->AnyCreatureVolumeOverlapsExcluding(vol, skipCreatureId,
-                                                           RiderMountId);
+    return CreatureQuery->AnyCreatureVolumeOverlapsExcluding(
+        vol, skipCreatureId, RiderMountId);
   }
-  return Environment->CheckCreatureCollisionVolume(vol, skipCreatureId);
-#endif
+  return CreatureQuery->CheckCreatureCollisionVolume(vol, skipCreatureId);
 }
 
 bool UWorldCollision::CheckCollisionVolume(const CollisionVolume &vol,
@@ -827,7 +819,7 @@ bool UWorldCollision::DepenetrateCreatureBodyXZ(glm::vec3 &bodyOrigin,
                                                 const glm::vec3 &sizeBlocks,
                                                 CreatureId skipCreatureId) const
 {
-  if (!EntityCollisionEnabled || !Environment)
+  if (!EntityCollisionEnabled || !CreatureQuery)
   {
     return true;
   }
@@ -837,25 +829,16 @@ bool UWorldCollision::DepenetrateCreatureBodyXZ(glm::vec3 &bodyOrigin,
     return true;
   }
 
-  const std::vector<CreatureNeighborView> neighbors =
-      Environment->QueryCreatureNeighborsOverlappingVolume(self,
-                                                           skipCreatureId);
+  std::vector<CreatureCollisionBox> overlapping;
+  CreatureQuery->QueryOverlappingNonPlayerCreatureVolumes(
+      self, skipCreatureId, RiderMountId, overlapping);
   glm::vec3 push_sum(0.0f);
   int hits = 0;
-  for (const CreatureNeighborView &neighbor : neighbors)
+  for (const CreatureCollisionBox &other : overlapping)
   {
-    if (neighbor.Id == RiderMountId)
-    {
-      continue;
-    }
-    const UCreature *other = Environment->GetCreature(neighbor.Id);
-    if (!other || other->IsPlayerCharacter())
-    {
-      continue;
-    }
-    const CollisionVolume other_vol = other->GetCollisionVolume();
-    if (!AabbOverlap(self.center, self.halfExtents,
-                                   other_vol.center, other_vol.halfExtents))
+    const CollisionVolume &other_vol = other.Volume;
+    if (!AabbOverlap(self.center, self.halfExtents, other_vol.center,
+                     other_vol.halfExtents))
     {
       continue;
     }
@@ -873,7 +856,7 @@ bool UWorldCollision::DepenetrateCreatureBodyXZ(glm::vec3 &bodyOrigin,
     if (dist < 1e-4f)
     {
       const float ang =
-          static_cast<float>((skipCreatureId * 17 + neighbor.Id * 31) % 628) /
+          static_cast<float>((skipCreatureId * 17 + other.Id * 31) % 628) /
           100.0f;
       delta = glm::vec3(std::cos(ang), 0.0f, std::sin(ang));
       dist = 1.0f;
@@ -1046,7 +1029,8 @@ UWorldCollision::ProbeStepUp(const glm::vec3 &eyePos, const glm::vec3 &horiz,
   glm::ivec3 stepCell(0);
   if (!FindSteppableLedge(
           *this, BlockWorld, *BlockRegistry, eyePos, dir, cap,
-          Environment ? Environment->GetControlledCreatureId() : 0, stepCell))
+          CreatureQuery ? CreatureQuery->GetControlledCreatureId() : 0,
+          stepCell))
   {
     return probe;
   }
@@ -1083,7 +1067,8 @@ bool UWorldCollision::GetStepUpLanding(const glm::vec3 &eyePos,
   const glm::vec3 dir = horizFlat / horizLen;
   if (!FindSteppableLedge(
           *this, BlockWorld, *BlockRegistry, eyePos, dir, cap,
-          Environment ? Environment->GetControlledCreatureId() : 0, stepCell))
+          CreatureQuery ? CreatureQuery->GetControlledCreatureId() : 0,
+          stepCell))
   {
     return false;
   }
@@ -1169,14 +1154,14 @@ bool UWorldCollision::CanPlaceClassic(glm::ivec3 place_pos,
 
   // Creatures are solid: a block may touch one but not overlap its body. The
   // controlled (player) creature is covered by the capsule rule above.
-  if (Environment)
+  if (CreatureQuery)
   {
     constexpr float kTouchEpsilon = 0.02f;
     CollisionVolume block_vol;
     block_vol.center = BlockCenter(place_pos);
     block_vol.halfExtents = glm::vec3(0.5f - kTouchEpsilon);
-    if (Environment->CheckCreatureCollisionVolume(
-            block_vol, Environment->GetControlledCreatureId()))
+    if (CreatureQuery->CheckCreatureCollisionVolume(
+            block_vol, CreatureQuery->GetControlledCreatureId()))
     {
       return false;
     }
