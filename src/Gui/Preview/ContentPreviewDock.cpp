@@ -98,7 +98,7 @@ ContentPreviewDockStorage UContentPreviewDock::InspectHostedStorage(
 {
   ContentPreviewDockStorage out;
   if (Root || &panel != PanelShell || typeid(panel) != typeid(UGuiPanel) ||
-      Theme != &theme || Renderer != renderer || PanelShell->Theme != &theme)
+      Theme != &theme || Renderer != renderer || PanelShell->GetTheme() != &theme)
     return out;
 
   const auto &children = panel.GetChildren();
@@ -107,17 +107,17 @@ ContentPreviewDockStorage UContentPreviewDock::InspectHostedStorage(
     using Widget = std::remove_cv_t<std::remove_pointer_t<decltype(alias)>>;
     const auto *child = children[index].get();
     return child && child == alias && typeid(*child) == typeid(Widget) &&
-           alias->Theme == &theme && child->GetChildren().empty();
+           alias->GetTheme() == &theme && child->GetChildren().empty();
   };
   if (children.size() != 5 || !matches(0, TitleLabel) || !matches(1, PlaceholderLabel) ||
       !matches(2, Viewport) || !matches(3, HintLabel) || !matches(4, ChangeButton) ||
       ChangeButton->IsVisible() != bool(OnChange) ||
-      (Viewport->PreviewTexture && Viewport->PreviewTexture != PreviewTexture))
+      (Viewport->GetPreviewTexture() && Viewport->GetPreviewTexture() != PreviewTexture))
     return out;
 
   const bool profile = StlSourceStorage::SupportedProfile();
-  const auto rotate = InspectKnownOwnerCallback<RotateAction>(Viewport->OnRotationChanged, this, profile);
-  const auto change = InspectKnownOwnerCallback<ChangeAction>(ChangeButton->OnClick, this, profile);
+  const auto rotate = InspectKnownOwnerCallback<RotateAction>(Viewport->GetOnRotationChanged(), this, profile);
+  const auto change = InspectKnownOwnerCallback<ChangeAction>(ChangeButton->GetOnClick(), this, profile);
   StlSourceStorage storage;
   storage.Add(sizeof(*this) + sizeof(UGuiPanel) + 3 * sizeof(UGuiLabel) +
               sizeof(UGuiPreviewViewport) + sizeof(UGuiButton));

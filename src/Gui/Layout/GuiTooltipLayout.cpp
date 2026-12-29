@@ -38,7 +38,7 @@ int CountTooltipLines(const std::string &text)
 }
 
 int MeasureLongestLineWidth(const std::string &text, const GuiTheme &theme,
-                            UGuiRenderer *renderer)
+                            IUGuiRenderer *renderer)
 {
   int maxW = 0;
   size_t start = 0;
@@ -63,7 +63,7 @@ int MeasureLongestLineWidth(const std::string &text, const GuiTheme &theme,
 } // namespace
 
 int MeasureTooltipTextWidth(const std::string &text, const GuiTheme &theme,
-                            UGuiRenderer *renderer)
+                            IUGuiRenderer *renderer)
 {
   if (text.find('\n') != std::string::npos)
   {

@@ -9,7 +9,7 @@ namespace cutum
 struct GuiTheme;
 struct ItemDefinition;
 class UGuiLabel;
-class UGuiRenderer;
+class IUGuiRenderer;
 
 void LayoutTooltipNearPointer(UGuiLabel &label, const std::string &text,
                               int pointerX, int pointerY,
@@ -17,7 +17,7 @@ void LayoutTooltipNearPointer(UGuiLabel &label, const std::string &text,
                               int measuredTextWidth = -1);
 
 int MeasureTooltipTextWidth(const std::string &text, const GuiTheme &theme,
-                            UGuiRenderer *renderer);
+                            IUGuiRenderer *renderer);
 
 /// Append damage / dig / armor / durability lines under display name.
 std::string BuildItemTooltipText(const std::string &displayName,

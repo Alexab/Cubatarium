@@ -50,7 +50,7 @@ glm::vec4 UGuiButton::StateColor() const
   }
 }
 
-void UGuiButton::Draw(UGuiRenderer &renderer)
+void UGuiButton::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible || !Theme)
   {

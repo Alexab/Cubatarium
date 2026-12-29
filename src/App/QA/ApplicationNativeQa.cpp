@@ -153,6 +153,8 @@ bool CaptureWorldVisualQa(UWorld &world, UApplication &app,
 
 void UApplication::RunOwnershipUiQa(const std::string &path)
 {
+  auto *CharacterSheetScreen = Overlays.CharacterSheet();
+  auto *PaletteScreen = Overlays.Palette();
   if (!World || !GameSession || !CharacterSheetScreen || !PaletteScreen)
     throw std::runtime_error("Ownership UI fixture unavailable");
   auto *actor = World->GetControlledCreature();
@@ -185,15 +187,18 @@ void UApplication::RunOwnershipUiQa(const std::string &path)
     inv.SetItemDefinitions(World->GetItemDefinitionStorage());
     inv.SetCreative(mode == WorldGameMode::Creative);
     GameSession->CancelDrag();
-    PaletteOpen = false;
-    CharacterSheetOpen = false;
+    Overlays.SetOpen(OverlayId::Palette, false);
+    Overlays.SetOpen(OverlayId::CharacterSheet, false);
     PaletteScreen->SetVisible(false);
     CharacterSheetScreen->SetVisible(false);
     InputRouter.RouteKey(*this, GLFW_KEY_E, GLFW_PRESS, 0);
     check(mode == WorldGameMode::Creative ? "E opens Creative catalog"
                                           : "E opens Survival backpack",
-          mode == WorldGameMode::Creative ? PaletteOpen && !CharacterSheetOpen
-                                          : CharacterSheetOpen && !PaletteOpen);
+          mode == WorldGameMode::Creative
+              ? Overlays.IsOpen(OverlayId::Palette) &&
+                    !Overlays.IsOpen(OverlayId::CharacterSheet)
+              : Overlays.IsOpen(OverlayId::CharacterSheet) &&
+                    !Overlays.IsOpen(OverlayId::Palette));
     if (mode == WorldGameMode::Creative)
     {
       for (int frame = 0; frame < 24; ++frame)
@@ -228,15 +233,20 @@ void UApplication::RunOwnershipUiQa(const std::string &path)
     }
     InputRouter.RouteKey(*this, GLFW_KEY_B, GLFW_PRESS, 0);
     check("B respects mode and keeps a single player window",
-          mode == WorldGameMode::Creative ? PaletteOpen && !CharacterSheetOpen
-                                          : !PaletteOpen && CharacterSheetOpen);
+          mode == WorldGameMode::Creative
+              ? Overlays.IsOpen(OverlayId::Palette) &&
+                    !Overlays.IsOpen(OverlayId::CharacterSheet)
+              : !Overlays.IsOpen(OverlayId::Palette) &&
+                    Overlays.IsOpen(OverlayId::CharacterSheet));
     Ui.InventoryKey = "i";
-    PaletteOpen = false;
-    CharacterSheetOpen = false;
+    Overlays.SetOpen(OverlayId::Palette, false);
+    Overlays.SetOpen(OverlayId::CharacterSheet, false);
     PaletteScreen->SetVisible(false);
     CharacterSheetScreen->SetVisible(false);
     InputRouter.RouteKey(*this, GLFW_KEY_I, GLFW_PRESS, 0);
-    check("rebound inventory action works", PaletteOpen || CharacterSheetOpen);
+    check("rebound inventory action works",
+          Overlays.IsOpen(OverlayId::Palette) ||
+              Overlays.IsOpen(OverlayId::CharacterSheet));
     Ui.InventoryKey = "e";
     OpenPlayerWindow(1);
     InventoryEntryRef tool;
@@ -299,8 +309,8 @@ void UApplication::RunOwnershipUiQa(const std::string &path)
       WorldPosToBlock(camera->GetPosition() + camera->GetFront() * 2.f);
   const auto previous = World->GetBlockWorld().GetBlock(node);
   World->ReplaceBlockAt(node, "stone");
-  PaletteOpen = false;
-  CharacterSheetOpen = false;
+  Overlays.SetOpen(OverlayId::Palette, false);
+  Overlays.SetOpen(OverlayId::CharacterSheet, false);
   PaletteScreen->SetVisible(false);
   CharacterSheetScreen->SetVisible(false);
   InputRouter.RouteMouseButton(*this, GLFW_MOUSE_BUTTON_MIDDLE, true, 0, 0, 0);
@@ -321,9 +331,11 @@ void UApplication::RunOwnershipUiQa(const std::string &path)
   InputRouter.RouteKey(*this, GLFW_KEY_F8, GLFW_PRESS, GLFW_MOD_CONTROL);
   check("Esc opens the menu at once and keeps the session",
         State == AppState::MainMenu && HasWorldSession());
-  check("the menu blocks the item lab shortcut", !ItemLabOpen);
+  check("the menu blocks the item lab shortcut",
+        !Overlays.IsOpen(OverlayId::ItemLab));
   check("the menu blocks inventory, wheel and pick block",
-        !PaletteOpen && !CharacterSheetOpen &&
+        !Overlays.IsOpen(OverlayId::Palette) &&
+            !Overlays.IsOpen(OverlayId::CharacterSheet) &&
             inv.GetActiveBarIndex() == 1 && inv.GetActiveSlotIndex() == 3 &&
             inv.GetSlot(13).empty);
   InputRouter.RouteKey(*this, GLFW_KEY_ESCAPE, GLFW_PRESS, 0);
@@ -335,7 +347,7 @@ void UApplication::RunOwnershipUiQa(const std::string &path)
   Ui.DebugTools = false;
   InputRouter.RouteKey(*this, GLFW_KEY_F8, GLFW_PRESS, GLFW_MOD_CONTROL);
   check("survival blocks the item lab shortcut without debug tools",
-        !ItemLabOpen);
+        !Overlays.IsOpen(OverlayId::ItemLab));
   Ui.DebugTools = oldDebugTools;
   inv.Insert({InventoryEntryKind::Item, "apple", 2, false});
   inv.SetActiveSlot(0, 0);
@@ -363,6 +375,9 @@ void UApplication::RunOwnershipUiQa(const std::string &path)
 
 void UApplication::RunPlayerWindowQa(const std::string &path)
 {
+  auto *PlayerWindowScreen = Overlays.PlayerWindow();
+  auto *CharacterSheetScreen = Overlays.CharacterSheet();
+  auto *PaletteScreen = Overlays.Palette();
   const auto originalMode = World->GetGameMode();
   const auto originalScale = GuiContext->GetMetrics().Scale;
   const auto originalWidth = PlayerWindowScreen->GetViewportWidth();
@@ -422,9 +437,9 @@ void UApplication::RunPlayerWindowQa(const std::string &path)
         for (int section : {4, 0, 1, 2, 3, 0})
         {
           click(PlayerWindowScreen->GetTabBounds(section));
-          if (CharacterSheetOpen)
+          if (Overlays.IsOpen(OverlayId::CharacterSheet))
             CharacterSheetScreen->Update(0);
-          if (PaletteOpen)
+          if (Overlays.IsOpen(OverlayId::Palette))
             PaletteScreen->Update(0);
           PlayerWindowScreen->Update(0);
           const auto current = PlayerWindowScreen->GetLayout();
@@ -610,9 +625,10 @@ void UApplication::RunPlayerWindowQa(const std::string &path)
     const bool picked = PaletteScreen->PickGridSlot(gridX, gridY, held);
     const bool pressed = InputRouter.RouteMouseButton(
         *this, GLFW_MOUSE_BUTTON_LEFT, true, gridX, gridY, 0);
-    const bool captured = HasAnyOverlayCapture();
+    const bool captured = Overlays.HasAnyCapture();
     EnterInGameInputState();
-    const bool released = !HasAnyOverlayCapture() && !OverlayPressedWidget;
+    const bool released =
+        !Overlays.HasAnyCapture() && !Overlays.GetPressedWidget();
     OpenPlayerWindow(4);
     PaletteScreen->OpenWithMainTab(4);
     PaletteScreen->Update(0);
@@ -645,6 +661,7 @@ void UApplication::RunItemLabQa(const std::string &path)
   nlohmann::json before;
   World->GetControlledCreature()->GetInventory().SerializeToJson(before);
   InputRouter.RouteKey(*this, GLFW_KEY_F8, GLFW_PRESS, GLFW_MOD_CONTROL);
+  auto *ItemLabScreen = Overlays.ItemLab();
   if (!ItemLabScreen)
     throw std::runtime_error("Item Lab did not open");
   nlohmann::json report = {{"passed", true},
@@ -837,7 +854,8 @@ void UApplication::RunItemLabQa(const std::string &path)
   check("pointer switches inspection mode", ItemLabScreen->GetMode() == 1);
   InputRouter.RouteKey(*this, GLFW_KEY_ESCAPE, GLFW_PRESS, 0);
   check("Escape closes studio",
-        !ItemLabOpen && GuiContext->GetScreen() == nullptr);
+        !Overlays.IsOpen(OverlayId::ItemLab) &&
+            GuiContext->GetScreen() == nullptr);
   nlohmann::json after;
   World->GetControlledCreature()->GetInventory().SerializeToJson(after);
   check("studio preserves player property", before == after);
@@ -847,6 +865,8 @@ void UApplication::RunItemLabQa(const std::string &path)
 
 void UApplication::RunInventoryIconsQa(const std::string &path)
 {
+  auto *PlayerWindowScreen = Overlays.PlayerWindow();
+  auto *CharacterSheetScreen = Overlays.CharacterSheet();
   const auto originalMode = World->GetGameMode();
   auto &inventory = World->GetControlledCreature()->GetInventory();
   const auto originalInventory = inventory;
@@ -1194,7 +1214,8 @@ void UApplication::UpdateNativeItemsQa(double dt)
         for (const auto &id : ItemPerformanceQa->GetIds())
           IconSource->GetItemIconTexture(id);
         OpenPlayerWindow(4);
-        PaletteScreen->OpenWithMainTab(4);
+        if (auto *palette = Overlays.Palette())
+          palette->OpenWithMainTab(4);
       }
       if (ItemPerformanceQa->CatalogActive())
       {
@@ -1216,7 +1237,7 @@ void UApplication::UpdateNativeItemsQa(double dt)
       World->GetControlledCreature()->GetInventory().SerializeToJson(before);
       RunItemPresentationQa(path, Core->GetItemDefinitionStorage(),
                             *CreaturePreviewRenderer, ShaderManager,
-                            FpViewmodelRenderer.get());
+                            FpViewmodel.GetRenderer());
       World->GetControlledCreature()->GetInventory().SerializeToJson(after);
       std::ifstream input(path);
       nlohmann::json report;
@@ -1235,8 +1256,11 @@ void UApplication::UpdateNativeItemsQa(double dt)
       itemFieldQaDone = true;
       RunItemFieldConsumerQa(
           path, *World, Core->GetItemDefinitionStorage(),
-          *CreaturePreviewRenderer, ShaderManager, FpViewmodelRenderer.get(),
-          [&] { return ComputeFpItemLight(*World->GetControlledCreature()); });
+          *CreaturePreviewRenderer, ShaderManager, FpViewmodel.GetRenderer(),
+          [&] {
+            return FpViewmodel.ComputeFpItemLight(
+                *World, *World->GetControlledCreature());
+          });
     }
   static bool itemLabQaDone = false;
   static bool itemLabPreviewGpuQaDone = false;
@@ -1245,7 +1269,7 @@ void UApplication::UpdateNativeItemsQa(double dt)
     if (const char *path = qaEnv.ItemLabPreviewGpuQa; path && *path)
     {
       itemLabPreviewGpuQaDone = true;
-      RunItemLabPreviewGpuQa(*this, path, FpViewmodelRenderer.get(),
+      RunItemLabPreviewGpuQa(*this, path, FpViewmodel.GetRenderer(),
                              Core->GetItemDefinitionStorage().get());
     }
   if (!itemLabQaDone && World && World->GetControlledCreature())
@@ -1274,7 +1298,7 @@ void UApplication::UpdateNativeItemsQa(double dt)
       RunItemLabQa(path);
     }
   static bool playerWindowQaDone = false;
-  if (!playerWindowQaDone && PlayerWindowScreen && World &&
+  if (!playerWindowQaDone && Overlays.PlayerWindow() && World &&
       World->GetControlledCreature())
     if (const char *path = qaEnv.PlayerWindowQa; path && *path)
     {
@@ -1294,15 +1318,15 @@ void UApplication::UpdateNativeItemsQa(double dt)
       RunOwnershipQa(*World, *GameSession,
                      std::string(path) + ".ownership.json");
       GameSession->SyncToWorldGameMode(World->GetGameMode());
-      if (CharacterSheetScreen)
+      if (auto *sheet = Overlays.CharacterSheet())
       {
-        CharacterSheetScreen->RunInventoryQa(std::string(path) + ".ui.json");
+        sheet->RunInventoryQa(std::string(path) + ".ui.json");
         RunOwnershipUiQa(std::string(path) + ".ownership-ui.json");
         RunPlayerWindowQa(std::string(path) + ".player-window.json");
         RunInventoryIconsQa(std::string(path) + ".icons.json");
-        CharacterSheetOpen = true;
-        CharacterSheetScreen->SetSection(0);
-        CharacterSheetScreen->SetVisible(true);
+        Overlays.SetOpen(OverlayId::CharacterSheet, true);
+        sheet->SetSection(0);
+        sheet->SetVisible(true);
         SyncCursorVisibility();
       }
     }
@@ -1310,18 +1334,18 @@ void UApplication::UpdateNativeItemsQa(double dt)
   {
     static float visualTime = 0;
     visualTime += float(dt);
-    CharacterSheetOpen = false;
-    if (CharacterSheetScreen)
-      CharacterSheetScreen->SetVisible(false);
+    Overlays.SetOpen(OverlayId::CharacterSheet, false);
+    if (auto *sheet = Overlays.CharacterSheet())
+      sheet->SetVisible(false);
     MinimalOverlayForBench = false;
     TickItemsCarryVisualQa(*World, visualTime);
   }
-  else if (itemsQaDone && CharacterSheetScreen &&
+  else if (itemsQaDone && Overlays.CharacterSheet() &&
            !qaEnv.OwnershipCatalogVisualQa && qaEnv.ItemsInventoryQa)
   {
     static float qaTime = 0;
     qaTime += float(dt);
-    CharacterSheetScreen->SetSection(std::min(3, int(qaTime / 6.f)));
+    Overlays.CharacterSheet()->SetSection(std::min(3, int(qaTime / 6.f)));
   }
   if (itemsQaDone && World && qaEnv.OwnershipCatalogVisualQa)
   {
@@ -1356,8 +1380,8 @@ void UApplication::UpdateNativeItemsQa(double dt)
       if (phase < 2)
       {
         OpenPlayerWindow(4);
-        if (PaletteScreen)
-          PaletteScreen->OpenWithMainTab(phase == 0 ? 0 : 4);
+        if (auto *palette = Overlays.Palette())
+          palette->OpenWithMainTab(phase == 0 ? 0 : 4);
       }
       else
         OpenPlayerWindow(phase - 2);
@@ -1365,14 +1389,14 @@ void UApplication::UpdateNativeItemsQa(double dt)
     }
   }
   static bool appearanceUiQaDone = false;
-  if (!appearanceUiQaDone && CharacterSheetScreen && World &&
+  if (!appearanceUiQaDone && Overlays.CharacterSheet() && World &&
       World->GetControlledCreature())
   {
     if (const char *path = qaEnv.PlayerAppearanceUiQa)
     {
       appearanceUiQaDone = true;
-      CharacterSheetOpen = true;
-      CharacterSheetScreen->RunAppearanceQa(path);
+      Overlays.SetOpen(OverlayId::CharacterSheet, true);
+      Overlays.CharacterSheet()->RunAppearanceQa(path);
       SyncCursorVisibility();
     }
   }

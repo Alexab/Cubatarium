@@ -12,11 +12,15 @@ namespace
 void AppendHistoryEntry(std::vector<std::string> &entries, std::string line)
 {
   if (entries.size() == entries.capacity())
+  {
     entries.reserve(std::min(UConsoleCommandHistory::kMaxEntries,
                              std::max(size_t{1}, entries.size() * 2)));
+  }
   entries.push_back(std::move(line));
 }
 } // namespace
+
+UConsoleCommandHistory::~UConsoleCommandHistory() { FlushIfDirty(); }
 
 void UConsoleCommandHistory::SetFilePath(std::filesystem::path path)
 {
@@ -25,6 +29,7 @@ void UConsoleCommandHistory::SetFilePath(std::filesystem::path path)
 
 bool UConsoleCommandHistory::Load()
 {
+  Dirty = false;
   if (FilePath.empty())
   {
     History.clear();
@@ -39,12 +44,16 @@ bool UConsoleCommandHistory::Load()
   std::vector<std::string> entries;
   std::string line;
   size_t oldest = 0;
-  const auto finish_line = [&]()
+  const auto finishLine = [&]()
   {
     if (line.empty())
+    {
       return;
+    }
     if (entries.size() < kMaxEntries)
+    {
       AppendHistoryEntry(entries, std::move(line));
+    }
     else
     {
       entries[oldest] = std::move(line);
@@ -57,14 +66,23 @@ bool UConsoleCommandHistory::Load()
   {
     file.read(buffer.data(), buffer.size());
     for (std::streamsize i = 0; i < file.gcount(); ++i)
+    {
       if (buffer[static_cast<size_t>(i)] == '\n')
-        finish_line();
+      {
+        finishLine();
+      }
       else
-        AppendSanitizedConsoleByte(line, static_cast<unsigned char>(buffer[static_cast<size_t>(i)]));
+      {
+        AppendSanitizedConsoleByte(
+            line, static_cast<unsigned char>(buffer[static_cast<size_t>(i)]));
+      }
+    }
   } while (file);
   if (file.bad())
+  {
     return false;
-  finish_line();
+  }
+  finishLine();
   std::rotate(entries.begin(), entries.begin() + oldest, entries.end());
   History = std::move(entries);
   return true;
@@ -85,7 +103,21 @@ bool UConsoleCommandHistory::Save() const
   {
     file << entry << '\n';
   }
-  return static_cast<bool>(file);
+  const bool ok = static_cast<bool>(file);
+  if (ok)
+  {
+    Dirty = false;
+  }
+  return ok;
+}
+
+bool UConsoleCommandHistory::FlushIfDirty() const
+{
+  if (!Dirty)
+  {
+    return true;
+  }
+  return Save();
 }
 
 void UConsoleCommandHistory::Append(std::string line)
@@ -100,9 +132,11 @@ void UConsoleCommandHistory::Append(std::string line)
     return;
   }
   if (History.size() == kMaxEntries)
+  {
     History.erase(History.begin());
+  }
   AppendHistoryEntry(History, std::move(line));
-  Save();
+  Dirty = true;
 }
 
 std::string UConsoleCommandHistory::GetFromEnd(size_t indexFromEnd) const

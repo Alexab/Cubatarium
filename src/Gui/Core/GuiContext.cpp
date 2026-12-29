@@ -19,6 +19,12 @@ UGuiContext::UGuiContext() = default;
 
 UGuiContext::~UGuiContext() { Shutdown(); }
 
+IUGuiRenderer *UGuiContext::ActiveRenderer() const noexcept
+{
+  return ExternalRenderer ? ExternalRenderer
+                          : static_cast<IUGuiRenderer *>(Renderer.get());
+}
+
 bool UGuiContext::Initialize(std::shared_ptr<UShaderManager> shaderManager,
                              std::shared_ptr<UTextRenderer> textRenderer)
 {
@@ -35,9 +41,31 @@ bool UGuiContext::Initialize(std::shared_ptr<UShaderManager> shaderManager,
   UiScale = 1.f;
   Language = UiLanguage::English;
   Metrics = MakeGuiMetrics(UiScale, Theme);
+  ExternalRenderer = nullptr;
   Renderer = std::move(renderer);
   InputRouter = std::move(router);
   InputRouter->SetRenderer(Renderer.get());
+  BindScreenInput();
+  return true;
+}
+
+bool UGuiContext::InitializeWithExternalRenderer(IUGuiRenderer *renderer)
+{
+  if (!renderer)
+    return false;
+  auto router = std::make_unique<UGuiInputRouter>();
+  UnbindScreenInput();
+  if (InputRouter)
+    InputRouter->SetRenderer(nullptr);
+  Theme = DefaultGuiTheme();
+  BaseTheme = Theme;
+  UiScale = 1.f;
+  Language = UiLanguage::English;
+  Metrics = MakeGuiMetrics(UiScale, Theme);
+  Renderer.reset();
+  ExternalRenderer = renderer;
+  InputRouter = std::move(router);
+  InputRouter->SetRenderer(ExternalRenderer);
   BindScreenInput();
   return true;
 }
@@ -52,6 +80,7 @@ void UGuiContext::Shutdown()
     ActiveScreen->OnDetach();
     ActiveScreen.reset();
   }
+  ExternalRenderer = nullptr;
   Renderer.reset();
   Language = UiLanguage::English;
 }
@@ -157,14 +186,15 @@ GuiContextStorage UGuiContext::InspectOwnedStorage() const noexcept
     out.focus_entries = InputRouter->FocusOrder.size();
     out.focus_bytes = request(InputRouter->FocusOrder);
     out.root_bound = root && InputRouter->Root == root;
-    out.renderer_bound = Renderer && InputRouter->Renderer == Renderer.get();
+    const IUGuiRenderer *activeRenderer = ActiveRenderer();
+    out.renderer_bound = activeRenderer && InputRouter->Renderer == activeRenderer;
     out.has_focus = InputRouter->KeyboardFocus != nullptr;
     out.bindings_match &= InputRouter->Root == root &&
                           InputRouter->Screen == ActiveScreen.get() &&
-                          InputRouter->Renderer == Renderer.get();
+                          InputRouter->Renderer == activeRenderer;
   }
   else
-    out.bindings_match &= !Renderer && !ActiveScreen;
+    out.bindings_match &= !ActiveRenderer() && !ActiveScreen;
   if (Renderer)
   {
     out.renderer_bytes = sizeof(UGuiRenderer);
@@ -227,11 +257,12 @@ void UGuiContext::NotifyViewport(int WindowWidth, int WindowHeight,
 void UGuiContext::RenderWidgetTree(UGuiWidget &root, int WindowWidth,
                                    int WindowHeight, bool expandRootToViewport)
 {
-  if (!Renderer)
+  IUGuiRenderer *active = ActiveRenderer();
+  if (!active)
   {
     return;
   }
-  Renderer->BeginFrame(WindowWidth, WindowHeight);
+  active->BeginFrame(WindowWidth, WindowHeight);
   if (expandRootToViewport)
   {
     const GuiRect full{0, 0, WindowWidth, WindowHeight};
@@ -242,14 +273,14 @@ void UGuiContext::RenderWidgetTree(UGuiWidget &root, int WindowWidth,
   {
     root.UpdateLayout(root.GetBounds());
   }
-  root.Draw(*Renderer);
-  Renderer->EndFrame();
+  root.Draw(*active);
+  active->EndFrame();
 }
 
 void UGuiContext::Render(int WindowWidth, int WindowHeight, int insetLeft,
                          int insetTop, int insetRight, int insetBottom)
 {
-  if (!Renderer || !ActiveScreen || !ActiveScreen->GetRoot())
+  if (!ActiveRenderer() || !ActiveScreen || !ActiveScreen->GetRoot())
   {
     return;
   }
@@ -261,7 +292,7 @@ void UGuiContext::Render(int WindowWidth, int WindowHeight, int insetLeft,
 void UGuiContext::RenderOverlay(UGuiWidget &root, int WindowWidth,
                                 int WindowHeight, bool expandRootToViewport)
 {
-  if (!Renderer)
+  if (!ActiveRenderer())
   {
     return;
   }
@@ -343,9 +374,9 @@ void UGuiContext::ApplyUiScale(float scale)
   UiScale = scale;
   Theme = ScaleGuiTheme(BaseTheme, UiScale);
   Metrics = MakeGuiMetrics(UiScale, Theme);
-  if (Renderer)
+  if (IUGuiRenderer *active = ActiveRenderer())
   {
-    Renderer->SetTextScale(UiScale);
+    active->SetTextScale(UiScale);
   }
   NotifyMetricsChanged();
 }

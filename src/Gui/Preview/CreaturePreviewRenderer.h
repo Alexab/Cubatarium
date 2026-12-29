@@ -36,8 +36,15 @@ class IUCreatureVisual;
 struct ItemDrawRequest;
 struct ItemVisualInputs;
 class CreatureDrawQueue;
+class UCreature;
+class UCreaturePosePresenterRegistry;
+struct CreatureDefinition;
+struct CreatureDrawContext;
 struct CreatureGltfMeshAsset;
+struct CreatureLocomotionFacts;
+struct CreaturePoseParams;
 struct PreviewRendererStorage;
+struct ResolvedCreatureAppearance;
 
 /// One optional observation of an ordinary skinned preview issue.
 struct CreaturePreviewSkinnedAudit
@@ -214,6 +221,26 @@ private:
                         const HumanAppearance *human = nullptr,
                         const ItemVisualInputs *mainInputs = nullptr,
                         const ItemVisualInputs *offInputs = nullptr);
+  void ComputeBackendPreviewBounds(
+      bool isGltfBackend, const std::string &speciesId,
+      const std::string &skinId, const CreatureDefinition &def,
+      UCreature &previewCreature, const CreatureLocomotionFacts &facts,
+      const ResolvedCreatureAppearance &appearance, bool animateWalk,
+      IUCreatureVisual &visual, UCreaturePosePresenterRegistry &presenters,
+      const CreaturePoseParams &presented, const CreatureDrawContext &baseCtx,
+      float animTimeSec, glm::vec3 &previewSize, glm::vec3 &previewCenter,
+      bool &geometryFit);
+  void SubmitBackendEquipment(
+      CreatureDrawQueue &queue, const glm::mat4 &viewProj,
+      IUCreatureVisual &visual, UCreature &previewCreature,
+      const std::array<WornArmorPreviewSlot, kWornArmorSlotCount> *armor,
+      const std::string *mainItemId, const std::string *offhandItemId,
+      const ItemVisualInputs *mainInputs,
+      const ItemVisualInputs *offInputs) const;
+  bool DrawLegacySpeciesParts(const std::string &speciesId,
+                              const std::string &skinId,
+                              const CreatureDefinition &def, float yawDeg,
+                              float pitchDeg);
 
   std::shared_ptr<UCreatureDefinitionStorage> Species;
   std::shared_ptr<USkinDefinitionStorage> Skins;

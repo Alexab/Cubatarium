@@ -1,30 +1,26 @@
-#include "Core/StallTimer.h"
 #include "App/ResourcePackBootstrap.h"
-#include "Game/Physics/ThrowTuningIo.h"
-#include "App/PackRebuildCaller.h"
-#include "App/CatalogRebuildProfile.h"
-#include "Diagnostics/MemoryAccounting/CatalogLoaderCalls.h"
 #include "App/CatalogApplyEntry.h"
-#include <fstream>
-#include "Diagnostics/MemoryAccounting/WorldGenBuildLifetime.h"
-#include "Core/UiPump.h"
-
-#include <algorithm>
-#include <chrono>
-#include <cstdlib>
-#include <iostream>
-#include <unordered_set>
-
-#include <glm/glm.hpp>
-
+#include "App/CatalogRebuildProfile.h"
 #include "App/Core.h"
+#include "App/CoreDependencies.h"
 #include "App/CreatureQaAssetRoot.h"
-#include "Blocks/BlockDefinitionStorage.h"
-#include "Items/ItemDefinitionStorage.h"
-#include "Core/Platform/Log.h"
+#include "App/LegacyConfigAdapter.h"
+#include "App/PackRebuildCaller.h"
 #include "App/ResourcePackSelectionUtil.h"
+#include "Blocks/BlockDefinitionStorage.h"
 #include "Core/ColorUtil.h"
+#include "Core/Platform/Log.h"
+#include "Core/StallTimer.h"
+#include "Core/UiPump.h"
 #include "Creatures/Definition/CreatureDefinitionStorage.h"
+#include "Creatures/Definition/SkinDefinitionStorage.h"
+#include "Creatures/Visual/BoneSkeleton/CreatureBoneSkeletonCache.h"
+#include "Creatures/Visual/CreatureTextureStorage.h"
+#include "Creatures/Visual/Gltf/CreatureGltfCache.h"
+#include "Diagnostics/MemoryAccounting/CatalogLoaderCalls.h"
+#include "Diagnostics/MemoryAccounting/WorldGenBuildLifetime.h"
+#include "Game/Physics/ThrowTuningIo.h"
+#include "Items/ItemDefinitionStorage.h"
 #include "Render/Textures/TextureBase.h"
 #include "Render/Textures/TextureCube.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
@@ -33,6 +29,16 @@
 #include "World/Core/World.h"
 #include "World/Mesh/WorldMeshService.h"
 #include "World/Objects/ObjectLibrary.h"
+
+#include <algorithm>
+#include <chrono>
+#include <cstdlib>
+#include <fstream>
+#include <glm/glm.hpp>
+#include <iostream>
+#include <nlohmann/json.hpp>
+#include <sstream>
+#include <unordered_set>
 
 namespace cutum
 {
@@ -44,7 +50,8 @@ std::string FileStamp(const std::filesystem::path &path)
 {
   std::error_code ec;
   const auto time = std::filesystem::last_write_time(path, ec);
-  return ec ? std::string("?") : std::to_string(time.time_since_epoch().count());
+  return ec ? std::string("?")
+            : std::to_string(time.time_since_epoch().count());
 }
 
 std::string JoinIds(const std::vector<std::string> &ids)
@@ -58,8 +65,6 @@ std::string JoinIds(const std::vector<std::string> &ids)
   return out;
 }
 
-/// Cheap identity of a pack set: selection plus every resolved pack's root and
-/// the timestamps of its folder and manifest. Not a content hash on purpose.
 std::string PackSetKey(const ResourcePackSelection &selection,
                        const std::vector<ResourcePackManifest> &packs)
 {
@@ -138,52 +143,296 @@ bool ValidateMergedCatalog(const UBlockMergeRegistry &registry,
   return true;
 }
 
-} // namespace
-
-void UResourcePackBootstrap::InitPlaceholderCache(UCore &core)
+void WriteCatalogApplyEntryDiagnostics(const char *dir,
+                                       const CatalogApplyEntry &entry,
+                                       bool reuse, bool current, bool soleApply)
 {
-  const glm::vec3 bg = ParseHexColor(core.ResourcePacks.PlaceholderBackground,
-                                     glm::vec3(0.42f, 0.29f, 0.62f));
-  core.PlaceholderCacheInstance = std::make_shared<UPlaceholderTextureCache>(
-      core.ExeDir / ".placeholder_cache",
-      core.ResourcePacks.PlaceholderTileSize, bg,
-      static_cast<size_t>(core.ResourcePacks.PlaceholderCacheMaxEntries));
+  std::ofstream trace(std::filesystem::path(dir) / "apply-entry.txt",
+                      std::ios::app);
+  const auto &live = entry.live;
+  const auto &ext = entry.external;
+  const auto &cb = entry.callbackOwners;
+  std::ofstream callbacks(std::filesystem::path(dir) / "callback-owners.txt",
+                          std::ios::app);
+  callbacks << entry.builds.revision << ' ' << current << ' ' << cb.cells.size()
+            << ' ' << cb.memberBytes << ' ' << cb.generatorBytes << ' '
+            << cb.worldBytes << ' ' << cb.widgets.checked << ' '
+            << cb.widgets.total << ' ' << cb.actions.wrappers << ' '
+            << cb.actions.captured << ' ' << cb.actions.runner << ' '
+            << cb.actions.executing << ' ' << cb.actions.additional << ' '
+            << cb.total << '\n';
+  const auto &jobs = entry.producers;
+  const auto &domain = entry.domain;
+  std::ofstream owners(std::filesystem::path(dir) / "owner-domain.txt",
+                       std::ios::app);
+  owners << entry.builds.revision << ' ' << current << ' ' << jobs.generation
+         << ' ' << jobs.mesh << ' ' << jobs.capture << ' ' << jobs.relight
+         << ' ' << jobs.io << ' ' << domain.cooperative_workers << ' '
+         << domain.pool_workers << ' ' << domain.constructing_workers << ' '
+         << domain.calling_threads << ' ' << jobs.weakBytes << ' '
+         << entry.profile.registry_name_threads << ' '
+         << entry.profile.runtime_text_copies << ' ' << domain.shared_work_slots
+         << ' ' << domain.cooperative_scheduling_locals << ' '
+         << domain.mesh_completed_slots << ' ' << domain.relight_completed_slots
+         << ' ' << domain.save_receipts << ' ' << domain.cooperative_sessions
+         << ' ' << entry.total << '\n';
+  std::ofstream external(std::filesystem::path(dir) / "external.txt",
+                         std::ios::app);
+  external << entry.builds.revision << ' ' << ext.packs << ' ' << ext.features
+           << ' ' << ext.refs << ' ' << ext.registries << ' ' << ext.images
+           << ' ' << ext.diagnostics << ' ' << ext.documents << ' '
+           << live.retiredCount << ' ' << ext.parentAliases << ' '
+           << ext.detachedAliases << ' ' << live.Total() << '\n';
+  const auto &w = entry.wrappers;
+  std::ofstream wrappers(std::filesystem::path(dir) / "apply-wrappers.txt",
+                         std::ios::app);
+  wrappers << w.revision << ' ' << w.registry << ' ' << w.storages << ' '
+           << w.catalogs << ' ' << w.caches << ' ' << w.merge << ' ' << w.gpu
+           << ' ' << w.cacheUnit << ' ' << w.storageUnit << ' '
+           << w.independentBase << ' ' << w.Total(entry.domain.resource_roots)
+           << '\n';
+  std::ofstream versions(std::filesystem::path(dir) / "apply-live.txt",
+                         std::ios::app);
+  versions << reuse << ' ' << live.packs << ' ' << live.features << ' '
+           << live.refs << ' ' << live.factories << ' ' << live.diagnostics
+           << ' ' << live.registries << ' ' << live.images << ' '
+           << live.prefabCount << ' ' << live.retiredCount << ' '
+           << live.prefabFactory << ' ' << live.retiredPayload << ' '
+           << live.documents << ' ' << live.documentFactories << ' '
+           << live.libraryFactory << ' ' << live.Total() << '\n';
+  trace << static_cast<int>(entry.source) << ' ' << reuse << ' ' << soleApply
+        << ' ' << entry.builds.revision << ' ' << entry.threadEpoch << ' '
+        << entry.domain.worlds << ' ' << entry.total << ' ' << entry.callbacks
+        << ' ' << entry.profile.supplied_families << ' '
+        << entry.profile.runtime_history_known;
+  for (auto count : entry.slots)
+  {
+    trace << ' ' << count;
+  }
+  for (const auto &family : entry.profile.families)
+  {
+    trace << ' ' << family.requested_heap_upper;
+  }
+  trace << ' ' << entry.stage << ' ' << current << ' '
+        << entry.separateDefinition << ' ' << entry.definitions << ' '
+        << entry.gpuDefinition << ' ' << entry.otherDefinitions;
+  for (auto revision : entry.revisions)
+  {
+    trace << ' ' << revision;
+  }
+  trace << '\n';
 }
 
-void UResourcePackBootstrap::RebuildBlockTexturesFromMergeRegistry(UCore &core)
+void WritePackRebuildDiagnostics(
+    const char *dir, const CatalogApplyEntry &entry,
+    const PackRebuildCaller &caller,
+    const PackRebuildCaller::CallerProfile &profile,
+    const PackMergeTransition &transition,
+    const CatalogRebuildProfile &source,
+    const MergeRebuildOperationReceipt &operation,
+    const BlockMergeInputFamilySnapshot &primary,
+    const BlockMergeInputFamilySnapshot &worldgen,
+    const BlockMergeInputFamilySnapshot &successor,
+    const UBlockingWorkPump::Source &progress, size_t joined, bool ready,
+    bool returned, size_t qualified, size_t packCount,
+    const ForwardedPackInputs &outer)
+{
+  std::ofstream binding(std::filesystem::path(dir) / "rebuild-profile.txt",
+                        std::ios::app);
+  binding << source.rows << ' ' << source.families << ' ' << source.slots << ' '
+          << source.text << ' ' << source.world << ' ' << source.registry << ' '
+          << source.actual << ' ' << source.retained << ' ' << qualified << ' '
+          << entry.worldHistory.known << ' ' << entry.worldHistory.textUpper
+          << ' ' << entry.checkedRows << ' '
+          << entry.domain.constructing_workers << ' '
+          << entry.domain.calling_threads;
+  for (auto owner : entry.worldHistory.owners)
+  {
+    binding << ' ' << bool(owner);
+  }
+  binding << '\n';
+  std::ofstream history(std::filesystem::path(dir) / "merge-history.txt",
+                        std::ios::app);
+  history << entry.mergeOrigin.generation << ' ' << primary.current.generation
+          << ' ' << worldgen.current.generation << ' '
+          << successor.current.generation << ' ' << transition.payload << ' '
+          << transition.cacheBytes << ' ' << transition.familyUpper << ' '
+          << operation.entry_registry << ' ' << operation.cache_entry_peak
+          << ' ' << caller.completed << ' ' << transition.Committed(successor)
+          << ' ' << entry.wrappers.caches << ' ' << bool(transition.prior)
+          << ' ' << (transition.prior == transition.input) << '\n';
+  const auto &p = entry.publications;
+  const auto end = UBlockingWorkPump::ReadSource();
+  std::ofstream draw(std::filesystem::path(dir) / "pack-progress.txt",
+                     std::ios::app);
+  draw << progress.epoch << ' ' << end.epoch << ' ' << progress.bytes << ' '
+       << end.bytes << ' ' << progress.calls << ' ' << end.calls << ' '
+       << progress.frames << ' ' << end.frames << '\n';
+  std::ofstream preflight(std::filesystem::path(dir) / "pack-preflight.txt",
+                          std::ios::app);
+  preflight << profile.upper << ' ' << profile.before.total << ' '
+            << profile.distinct.total << ' ' << profile.live << ' '
+            << profile.wrappers << ' ' << profile.progress << ' '
+            << profile.library << ' ' << profile.gpu << ' '
+            << profile.independentCpu << ' ' << profile.definitions << ' '
+            << profile.callbacks << ' ' << profile.shared << '\n';
+  std::ofstream join(std::filesystem::path(dir) / "pack-join.txt",
+                     std::ios::app);
+  join << ready << ' ' << returned << ' ' << operation.coverage << ' '
+       << operation.Qualified() << ' ' << operation.QualifiedPrefix() << ' '
+       << profile.before.total << ' ' << p.library << ' ' << p.cpu << ' '
+       << p.gpu << ' ' << p.sharedBase << ' ' << entry.otherDefinitions << ' '
+       << entry.callbacks << ' ' << joined << '\n';
+  std::ofstream trace(std::filesystem::path(dir) / "pack-call.txt",
+                      std::ios::app);
+  trace << caller.Complete() << ' ' << operation.QualifiedManifest() << ' '
+        << operation.input_extra << ' ' << packCount;
+  for (const auto &row : caller.terms)
+  {
+    trace << ' ' << row.core << ' ' << row.borrowed << ' ' << row.local << ' '
+          << row.registry << ' ' << row.total << ' ' << row.alias << ' '
+          << row.world << ' ' << row.forwarded;
+  }
+  trace << ' ' << bool(outer.selection) << ' ' << bool(outer.ids) << ' '
+        << bool(outer.text);
+  trace << '\n';
+}
+
+struct PackConstructionAudit
+{
+  const CatalogApplyEntry &Start;
+  unsigned Boundaries{}, Prefabs{}, Rebinds{}, Textures{};
+  uint32_t Packs{}, Models{};
+  uint64_t RefreshEpoch{};
+  size_t WorkersAdded{};
+  bool Merged{}, Valid{}, Success{};
+
+  void Check()
+  {
+    Valid = Valid && Start.MatchesConstruction(false, Merged, Prefabs, Rebinds,
+                                               Textures, false, Packs, Models,
+                                               RefreshEpoch);
+  }
+
+  ~PackConstructionAudit() noexcept
+  {
+    try
+    {
+      const auto *dir = std::getenv("CUBA_CATALOG_ROOT_SOURCE");
+      if (!dir || !*dir)
+      {
+        return;
+      }
+      const bool idle = Start.MatchesConstruction(
+          false, Merged, Prefabs, Rebinds, Textures, true, Packs, Models,
+          RefreshEpoch);
+      const auto end = CatalogBuildLifetime::Read();
+      std::ofstream ingress(std::filesystem::path(dir) / "ingress.txt",
+                            std::ios::app);
+      ingress << Start.builds.revision << ' ' << Start.builds.candidateRevision
+              << ' ' << end.applyEntry << ' ' << end.applyExit << ' '
+              << end.candidateRevision << ' ' << end.depth << ' '
+              << end.conflicts - Start.builds.conflicts << ' '
+              << end.SameInterval(Start.builds) << ' ' << end.Idle();
+      for (size_t i = 0; i < end.candidates.size(); ++i)
+      {
+        ingress << ' ' << end.candidates[i] - Start.builds.candidates[i];
+      }
+      ingress << '\n';
+      std::ofstream trace(std::filesystem::path(dir) / "construction.txt",
+                          std::ios::app);
+      trace << Start.builds.revision << ' ' << Merged << ' ' << Boundaries
+            << ' ' << Prefabs << ' ' << Rebinds << ' ' << Textures << ' '
+            << Valid << ' ' << Success << ' ' << idle << ' ' << Packs << ' '
+            << Models;
+      for (size_t i = 0; i < end.started.size(); ++i)
+      {
+        trace << ' ' << end.started[i] - Start.builds.started[i];
+      }
+      trace << ' ' << end.revision - Start.builds.revision << ' '
+            << CatalogThreadLifetime::Read().epoch - Start.threadEpoch << ' '
+            << WorkersAdded << '\n';
+    }
+    catch (...)
+    {
+    }
+  }
+};
+
+} // namespace
+
+void UResourcePackBootstrap::InitPlaceholderCache(
+    const ResourcePackBootstrapDeps &deps)
+{
+  const glm::vec3 bg = ParseHexColor(deps.ResourcePacks.PlaceholderBackground,
+                                     glm::vec3(0.42f, 0.29f, 0.62f));
+  PlaceholderCache = std::make_shared<UPlaceholderTextureCache>(
+      deps.ExeDir / ".placeholder_cache",
+      deps.ResourcePacks.PlaceholderTileSize, bg,
+      static_cast<size_t>(deps.ResourcePacks.PlaceholderCacheMaxEntries));
+}
+
+void UResourcePackBootstrap::InitCreatureAndSkinAssets(
+    const ResourcePackBootstrapDeps &deps,
+    std::shared_ptr<UCreatureTextureStorage> &creatureTextures) const
+{
+  auto creatureDefinitions = std::make_shared<UCreatureDefinitionStorage>();
+  const auto creatureModels = CreatureModelsRoot(deps.WorkDir);
+  creatureDefinitions->Load((creatureModels / "creatures").string());
+  CreatureBoneSkeletonCache::Instance().SetCreaturesRoot(
+      (creatureModels / "creatures").string());
+  CreatureGltfCache::Instance().SetCreaturesRoot(
+      (creatureModels / "creatures").string());
+  deps.World->SetCreatureDefinitionStorage(creatureDefinitions);
+  StallStageMark("LoadConfig.creature-defs");
+
+  auto skinDefinitions = std::make_shared<USkinDefinitionStorage>();
+  skinDefinitions->Load((creatureModels / "skins").string());
+  deps.World->SetSkinDefinitionStorage(skinDefinitions);
+  StallStageMark("LoadConfig.skin-defs");
+
+  if (!creatureTextures)
+  {
+    creatureTextures = UCreatureTextureStorage::Create();
+  }
+  creatureTextures->LoadFromCreatureAndSkinRoots(
+      (creatureModels / "creatures").string(),
+      (creatureModels / "skins").string());
+  StallStageMark("LoadConfig.creature-textures");
+}
+
+void UResourcePackBootstrap::RebuildBlockTexturesFromMergeRegistry(
+    const ResourcePackBootstrapDeps &deps)
 {
   const CatalogBuildLifetime building(CatalogBuildLifetime::Kind::Textures);
-  if (!core.BlockMergeRegistryInstance || !core.BlockDefinitionsInstance ||
-      !core.TextureBaseStorageInstance || !core.TextureCubeStorageInstance)
+  if (!deps.BlockMergeRegistry || !deps.BlockDefinitions || !deps.TextureBase ||
+      !deps.TextureCube)
   {
     return;
   }
-  if (core.WorldInstance)
+  if (deps.World)
   {
-    // Timed wait — infinite WaitIdle deadlocks Create when a mesh worker is
-    // stuck or cancelled in-flight without completing.
-    (void)core.WorldInstance->GetMeshService().WaitForAsyncMeshIdleFor(
+    (void)deps.World->GetMeshService().WaitForAsyncMeshIdleFor(
         std::chrono::milliseconds(2000));
   }
   StallStageMark("rebuildtex.begin(wait mesh idle)");
-  core.BlockMergeRegistryInstance->PopulateBlockDefinitionStorage(
-      *core.BlockDefinitionsInstance);
+  deps.BlockMergeRegistry->PopulateBlockDefinitionStorage(
+      *deps.BlockDefinitions);
   StallStageMark("rebuildtex.PopulateBlockDefinitionStorage");
-  core.BlockMergeRegistryInstance->PopulateTextureBaseStorage(
-      *core.TextureBaseStorageInstance);
+  deps.BlockMergeRegistry->PopulateTextureBaseStorage(*deps.TextureBase);
   StallStageMark("rebuildtex.PopulateTextureBaseStorage");
-  core.TextureCubeStorageInstance->SetBlockDefinitions(
-      core.BlockDefinitionsInstance);
-  core.TextureCubeStorageInstance->BuildFromDescriptors(
-      core.BlockMergeRegistryInstance->GetCubeDescriptors());
+  deps.TextureCube->SetBlockDefinitions(deps.BlockDefinitions);
+  deps.TextureCube->BuildFromDescriptors(
+      deps.BlockMergeRegistry->GetCubeDescriptors());
   StallStageMark("rebuildtex.BuildFromDescriptors");
 }
 
 void UResourcePackBootstrap::PatchRuntimeBlockTextures(
-    UCore &core, const RuntimeOverlayFlushResult &flush)
+    const ResourcePackBootstrapDeps &deps,
+    const RuntimeOverlayFlushResult &flush)
 {
-  if (!core.BlockMergeRegistryInstance || !core.BlockDefinitionsInstance ||
-      !core.TextureBaseStorageInstance || !core.TextureCubeStorageInstance)
+  if (!deps.BlockMergeRegistry || !deps.BlockDefinitions || !deps.TextureBase ||
+      !deps.TextureCube)
   {
     return;
   }
@@ -191,101 +440,99 @@ void UResourcePackBootstrap::PatchRuntimeBlockTextures(
   {
     return;
   }
-  if (core.WorldInstance)
+  if (deps.World)
   {
-    (void)core.WorldInstance->GetMeshService().WaitForAsyncMeshIdleFor(
+    (void)deps.World->GetMeshService().WaitForAsyncMeshIdleFor(
         std::chrono::milliseconds(2000));
   }
-  core.BlockMergeRegistryInstance->PopulateBlockDefinitionStorage(
-      *core.BlockDefinitionsInstance);
+  deps.BlockMergeRegistry->PopulateBlockDefinitionStorage(
+      *deps.BlockDefinitions);
   if (!flush.PatchedDescriptors.empty())
   {
-    core.BlockMergeRegistryInstance->RegisterMissingTextureStems(
-        *core.TextureBaseStorageInstance, flush.PatchedDescriptors);
+    deps.BlockMergeRegistry->RegisterMissingTextureStems(
+        *deps.TextureBase, flush.PatchedDescriptors);
   }
-  core.TextureCubeStorageInstance->SetBlockDefinitions(
-      core.BlockDefinitionsInstance);
-  core.TextureCubeStorageInstance->PatchDescriptors(flush.PatchedDescriptors,
-                                                   flush.RemovedBlockIds);
+  deps.TextureCube->SetBlockDefinitions(deps.BlockDefinitions);
+  deps.TextureCube->PatchDescriptors(flush.PatchedDescriptors,
+                                     flush.RemovedBlockIds);
 }
 
 bool UResourcePackBootstrap::RegisterRuntimeBlock(
-    UCore &core, const BlockDefinition &def,
+    const ResourcePackBootstrapDeps &deps, const BlockDefinition &def,
     const std::array<std::string, 6> &textureStems)
 {
-  if (!core.BlockMergeRegistryInstance || !core.WorldInstance)
+  if (!deps.BlockMergeRegistry || !deps.World)
   {
     return false;
   }
   const BlockId id =
-      core.BlockMergeRegistryInstance->RegisterRuntimeBlock(def, textureStems);
-  core.RuntimeBlockFlushPending = true;
-  FlushRuntimeBlockOverlay(core);
+      deps.BlockMergeRegistry->RegisterRuntimeBlock(def, textureStems);
+  RuntimeBlockFlushPending = true;
+  FlushRuntimeBlockOverlay(deps);
   if (id == BLOCK_AIR &&
-      core.BlockMergeRegistryInstance->GetNameToId().count(def.Name) == 0)
+      deps.BlockMergeRegistry->GetNameToId().count(def.Name) == 0)
   {
     return false;
   }
-  const BlockId resolved =
-      core.BlockMergeRegistryInstance->ResolveName(def.Name);
-  if (resolved == BLOCK_AIR)
-  {
-    return false;
-  }
-  return true;
+  const BlockId resolved = deps.BlockMergeRegistry->ResolveName(def.Name);
+  return resolved != BLOCK_AIR;
 }
 
 BlockEmissionPublication UResourcePackBootstrap::SetRuntimeBlockEmission(
-    UCore &core, BlockId id, int emission)
+    const ResourcePackBootstrapDeps &deps, BlockId id, int emission)
 {
-  if (!core.WorldInstance || !core.BlockDefinitionsInstance ||
-      !core.BlockMergeRegistryInstance || core.RuntimeBlockBatchDepth > 0 ||
-      core.RuntimeBlockFlushPending)
+  if (!deps.World || !deps.BlockDefinitions || !deps.BlockMergeRegistry ||
+      RuntimeBlockBatchDepth > 0 || RuntimeBlockFlushPending)
   {
     BlockEmissionPublication refused;
     refused.Id = id;
     refused.Emission = emission;
     return refused;
   }
-  auto publication = core.BlockMergeRegistryInstance->UpdateCommittedRuntimeEmission(
-      *core.BlockDefinitionsInstance, id, emission);
+  auto publication = deps.BlockMergeRegistry->UpdateCommittedRuntimeEmission(
+      *deps.BlockDefinitions, id, emission);
   if (publication.Status == BlockEmissionPublicationStatus::Published)
-    core.WorldInstance->OnBlockRegistryEmissionChanged(publication);
+  {
+    deps.World->OnBlockRegistryEmissionChanged(publication);
+  }
   return publication;
 }
 
-void UResourcePackBootstrap::BeginRuntimeBlockBatch(UCore &core)
+void UResourcePackBootstrap::BeginRuntimeBlockBatch()
 {
-  ++core.RuntimeBlockBatchDepth;
+  ++RuntimeBlockBatchDepth;
 }
 
-void UResourcePackBootstrap::EndRuntimeBlockBatch(UCore &core)
+void UResourcePackBootstrap::EndRuntimeBlockBatch(
+    const ResourcePackBootstrapDeps &deps)
 {
-  core.RuntimeBlockBatchDepth = std::max(0, core.RuntimeBlockBatchDepth - 1);
-  FlushRuntimeBlockOverlay(core);
+  RuntimeBlockBatchDepth = std::max(0, RuntimeBlockBatchDepth - 1);
+  FlushRuntimeBlockOverlay(deps);
 }
 
-void UResourcePackBootstrap::FlushRuntimeBlockOverlay(UCore &core)
+void UResourcePackBootstrap::FlushRuntimeBlockOverlay(
+    const ResourcePackBootstrapDeps &deps)
 {
-  if (!core.RuntimeBlockFlushPending || core.RuntimeBlockBatchDepth > 0 ||
-      !core.BlockMergeRegistryInstance)
+  if (!RuntimeBlockFlushPending || RuntimeBlockBatchDepth > 0 ||
+      !deps.BlockMergeRegistry)
   {
     return;
   }
   const RuntimeOverlayFlushResult flush =
-      core.BlockMergeRegistryInstance->FlushRuntimeOverlay();
-  core.RuntimeBlockFlushPending = false;
-  PatchRuntimeBlockTextures(core, flush);
-  if (core.WorldInstance)
+      deps.BlockMergeRegistry->FlushRuntimeOverlay();
+  RuntimeBlockFlushPending = false;
+  PatchRuntimeBlockTextures(deps, flush);
+  if (deps.World)
   {
-    core.WorldInstance->OnBlockRegistryRuntimeOverlayChanged(&flush);
+    deps.World->OnBlockRegistryRuntimeOverlayChanged(&flush);
   }
 }
 
 std::vector<std::string> UResourcePackBootstrap::NormalizeEnabledPackIds(
-    const UCore &core, const std::vector<std::string> &requested) const
+    const ResourcePackBootstrapDeps &deps,
+    const std::vector<std::string> &requested) const
 {
-  const auto installed = core.ListInstalledResourcePacks();
+  const auto installed = deps.Core.ListInstalledResourcePacks();
   std::unordered_set<std::string> installedIds;
   for (const auto &pack : installed)
   {
@@ -314,7 +561,8 @@ std::vector<std::string> UResourcePackBootstrap::NormalizeEnabledPackIds(
 }
 
 bool UResourcePackBootstrap::ApplyResourcePacks(
-    UCore &core, const std::vector<std::string> &enabledIds)
+    const ResourcePackBootstrapDeps &deps,
+    const std::vector<std::string> &enabledIds)
 {
   ResourcePackSelection selection;
   selection.Primary = enabledIds;
@@ -322,80 +570,45 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
   {
     selection.WorldgenOwner = selection.Primary.front();
   }
-  return ApplyResourcePacks(core, selection, {nullptr, &enabledIds});
+  return ApplyResourcePacks(deps, selection, {nullptr, &enabledIds});
 }
 
 bool UResourcePackBootstrap::ApplyResourcePacks(
-    UCore &core, const ResourcePackSelection &selectionIn, ForwardedPackInputs outer)
+    const ResourcePackBootstrapDeps &deps,
+    const ResourcePackSelection &selectionIn, ForwardedPackInputs outer)
 {
-  const auto entry=CatalogApplyScope::Read(core);
-  // Declared before the Apply lifetime so the final check sees all local
-  // owners retired, including on an early return. Never log under merge lock.
-  struct Construction
-  {
-    const CatalogApplyEntry &start;
-    unsigned boundaries{}, prefabs{}, rebinds{}, textures{};
-    uint32_t packs{}, models{};
-    uint64_t refreshEpoch{};
-    size_t workersAdded{};
-    bool merged{}, valid{}, success{};
-    void Check()
-    {
-      valid=valid && start.MatchesConstruction(false,merged,prefabs,rebinds,textures,false,packs,models,refreshEpoch);
-    }
-    ~Construction() noexcept
-    {
-      try
-      {
-        const auto *dir=std::getenv("CUBA_CATALOG_ROOT_SOURCE");
-        if (!dir || !*dir) return;
-        const bool idle=start.MatchesConstruction(false,merged,prefabs,rebinds,textures,true,packs,models,refreshEpoch);
-        const auto end=CatalogBuildLifetime::Read();
-        std::ofstream ingress(std::filesystem::path(dir)/"ingress.txt",std::ios::app);
-        ingress << start.builds.revision << ' ' << start.builds.candidateRevision << ' '
-                << end.applyEntry << ' ' << end.applyExit << ' ' << end.candidateRevision << ' '
-                << end.depth << ' ' << end.conflicts-start.builds.conflicts << ' '
-                << end.SameInterval(start.builds) << ' ' << end.Idle();
-        for (size_t i=0;i<end.candidates.size();++i)
-          ingress << ' ' << end.candidates[i]-start.builds.candidates[i];
-        ingress << '\n';
-        std::ofstream trace(std::filesystem::path(dir)/"construction.txt",std::ios::app);
-        trace << start.builds.revision << ' ' << merged << ' ' << boundaries << ' '
-              << prefabs << ' ' << rebinds << ' ' << textures << ' ' << valid << ' '
-              << success << ' ' << idle << ' ' << packs << ' ' << models;
-        for (size_t i=0;i<end.started.size();++i)
-          trace << ' ' << end.started[i]-start.builds.started[i];
-        trace << ' ' << end.revision-start.builds.revision << ' '
-              << CatalogThreadLifetime::Read().epoch-start.threadEpoch << ' ' << workersAdded << '\n';
-      }
-      catch (...) {} // Diagnostics cannot change the result of applying packs.
-    }
-  } construction{entry};
+  const auto entry = CatalogApplyScope::Read(deps.Core);
+  PackConstructionAudit construction{entry};
   const CatalogBuildLifetime building(CatalogBuildLifetime::Kind::Apply);
-  const auto refresh=[&] {
+  const auto refresh = [&]
+  {
     CatalogRefreshPools before;
-    core.WorldInstance->GetMeshService().GetCache().InspectJobPools(before);
+    deps.World->GetMeshService().GetCache().InspectJobPools(before);
     CatalogLoaderCalls calls(CatalogLoaderCalls::Source::Pipeline);
-    core.WorldInstance->OnBlockRegistryChanged();
+    deps.World->OnBlockRegistryChanged();
     CatalogRefreshPools after;
-    core.WorldInstance->GetMeshService().GetCache().InspectJobPools(after);
-    if (after.Extends(before,entry.threadEpoch))
+    deps.World->GetMeshService().GetCache().InspectJobPools(after);
+    if (after.Extends(before, entry.threadEpoch))
     {
-      construction.refreshEpoch=after.threads.epoch;
-      construction.workersAdded=after.threads.workers-before.threads.workers;
+      construction.RefreshEpoch = after.threads.epoch;
+      construction.WorkersAdded = after.threads.workers - before.threads.workers;
     }
-    else construction.valid=false;
-    construction.packs=calls.Count();
-    construction.valid=construction.valid && calls.Known();
+    else
+    {
+      construction.Valid = false;
+    }
+    construction.Packs = calls.Count();
+    construction.Valid = construction.Valid && calls.Known();
     construction.Check();
   };
-  if (!core.BlockMergeRegistryInstance)
+
+  if (!deps.BlockMergeRegistry)
   {
     CubatariumLogError("Packs", "ApplyResourcePacks: no BlockMergeRegistry");
     return false;
   }
   ResourcePackSelection selection =
-      NormalizeResourcePackSelection(core, *this, selectionIn);
+      NormalizeResourcePackSelection(deps, *this, selectionIn);
   if (selection.Primary.empty())
   {
     CubatariumLogError("Packs", "ApplyResourcePacks: no packs available");
@@ -405,275 +618,203 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
 
   StallStageMark("packs.begin");
   UResourcePackResolver resolver;
-  const auto packs = resolver.Resolve(selection, core.WorkDir, core.ExeDir);
+  const auto packs = resolver.Resolve(selection, deps.WorkDir, deps.ExeDir);
   StallStageMark("packs.Resolve");
   if (packs.empty())
   {
     CubatariumLogError(
         "Packs",
-        "ApplyResourcePacks: no packs resolved workDir=" + core.WorkDir.string() +
-            " exeDir=" + core.ExeDir.string() + " primary0=" +
-            (selection.Primary.empty() ? std::string{} : selection.Primary.front()));
+        "ApplyResourcePacks: no packs resolved workDir=" +
+            deps.WorkDir.string() + " exeDir=" + deps.ExeDir.string() +
+            " primary0=" +
+            (selection.Primary.empty() ? std::string{}
+                                       : selection.Primary.front()));
     std::cerr << "UCore::ApplyResourcePacks: no packs resolved" << std::endl;
     return false;
   }
 
   const std::string key = PackSetKey(selection, packs);
-  static const bool force_reapply = std::getenv("CUBA_PACK_REAPPLY") != nullptr;
-  const bool reuse = !force_reapply && !LastAppliedKey.empty() && key == LastAppliedKey &&
-      !core.BlockMergeRegistryInstance->HasRuntimeOverlay() &&
-      !core.BlockMergeRegistryInstance->GetCubeDescriptors().empty();
-  const bool current=CatalogApplyScope::ResourcesCurrent(core,entry);
-  const bool soleApply=current && entry.SoleApply();
-  construction.valid=soleApply;
-  if (const auto *dir=std::getenv("CUBA_CATALOG_ROOT_SOURCE"); dir && *dir)
+  static const bool forceReapply = std::getenv("CUBA_PACK_REAPPLY") != nullptr;
+  const bool reuse = !forceReapply && !LastAppliedKey.empty() &&
+                     key == LastAppliedKey &&
+                     !deps.BlockMergeRegistry->HasRuntimeOverlay() &&
+                     !deps.BlockMergeRegistry->GetCubeDescriptors().empty();
+  const bool current = CatalogApplyScope::ResourcesCurrent(deps.Core, entry);
+  const bool soleApply = current && entry.SoleApply();
+  construction.Valid = soleApply;
+  if (const auto *dir = std::getenv("CUBA_CATALOG_ROOT_SOURCE"); dir && *dir)
   {
-    std::ofstream trace(std::filesystem::path(dir)/"apply-entry.txt",std::ios::app);
-    const auto &live=entry.live;
-    const auto &ext=entry.external;
-    const auto &cb=entry.callbackOwners;
-    std::ofstream callbacks(std::filesystem::path(dir)/"callback-owners.txt",std::ios::app);
-    callbacks << entry.builds.revision << ' ' << current << ' ' << cb.cells.size() << ' '
-              << cb.memberBytes << ' ' << cb.generatorBytes << ' ' << cb.worldBytes << ' '
-              << cb.widgets.checked << ' ' << cb.widgets.total << ' ' << cb.actions.wrappers << ' '
-              << cb.actions.captured << ' ' << cb.actions.runner << ' ' << cb.actions.executing << ' '
-              << cb.actions.additional << ' ' << cb.total << '\n';
-    const auto &jobs=entry.producers;
-    const auto &domain=entry.domain;
-    std::ofstream owners(std::filesystem::path(dir)/"owner-domain.txt",std::ios::app);
-    owners << entry.builds.revision << ' ' << current << ' ' << jobs.generation << ' ' << jobs.mesh
-           << ' ' << jobs.capture << ' ' << jobs.relight << ' ' << jobs.io << ' ' << domain.cooperative_workers
-           << ' ' << domain.pool_workers << ' ' << domain.constructing_workers << ' ' << domain.calling_threads
-           << ' ' << jobs.weakBytes << ' ' << entry.profile.registry_name_threads << ' '
-           << entry.profile.runtime_text_copies << ' ' << domain.shared_work_slots << ' '
-           << domain.cooperative_scheduling_locals << ' ' << domain.mesh_completed_slots << ' '
-           << domain.relight_completed_slots << ' ' << domain.save_receipts << ' '
-           << domain.cooperative_sessions << ' ' << entry.total << '\n';
-    std::ofstream external(std::filesystem::path(dir)/"external.txt",std::ios::app);
-    external << entry.builds.revision << ' ' << ext.packs << ' ' << ext.features << ' '
-             << ext.refs << ' ' << ext.registries << ' ' << ext.images << ' '
-             << ext.diagnostics << ' ' << ext.documents << ' ' << live.retiredCount << ' '
-             << ext.parentAliases << ' ' << ext.detachedAliases << ' ' << live.Total() << '\n';
-    const auto &w=entry.wrappers;
-    std::ofstream wrappers(std::filesystem::path(dir)/"apply-wrappers.txt",std::ios::app);
-    wrappers << w.revision << ' ' << w.registry << ' ' << w.storages << ' ' << w.catalogs << ' '
-             << w.caches << ' ' << w.merge << ' ' << w.gpu << ' ' << w.cacheUnit << ' '
-             << w.storageUnit << ' ' << w.independentBase << ' ' << w.Total(entry.domain.resource_roots) << '\n';
-    std::ofstream versions(std::filesystem::path(dir)/"apply-live.txt",std::ios::app);
-    versions << reuse << ' ' << live.packs << ' ' << live.features << ' ' << live.refs << ' '
-             << live.factories << ' ' << live.diagnostics << ' ' << live.registries << ' '
-             << live.images << ' ' << live.prefabCount << ' ' << live.retiredCount << ' '
-             << live.prefabFactory << ' ' << live.retiredPayload << ' ' << live.documents << ' '
-             << live.documentFactories << ' ' << live.libraryFactory << ' ' << live.Total() << '\n';
-    trace << static_cast<int>(entry.source) << ' ' << reuse << ' ' << soleApply << ' '
-          << entry.builds.revision << ' ' << entry.threadEpoch << ' ' << entry.domain.worlds
-          << ' ' << entry.total << ' ' << entry.callbacks << ' ' << entry.profile.supplied_families
-          << ' ' << entry.profile.runtime_history_known;
-    for (auto count:entry.slots) trace << ' ' << count;
-    for (const auto &family:entry.profile.families) trace << ' ' << family.requested_heap_upper;
-    trace << ' ' << entry.stage << ' ' << current << ' ' << entry.separateDefinition << ' '
-          << entry.definitions << ' ' << entry.gpuDefinition << ' ' << entry.otherDefinitions;
-    for (auto revision:entry.revisions) trace << ' ' << revision;
-    trace << '\n';
+    WriteCatalogApplyEntryDiagnostics(dir, entry, reuse, current, soleApply);
   }
   if (reuse)
   {
-    // Same packs as the last full apply: catalog, textures, prefabs, items and
-    // creature overlays are already current. Only re-announce to the world.
-    core.ActivePackSelection = selection;
-    core.ActiveResourcePacksEnabled = selection.AllIds();
-    if (core.WorldInstance)
+    ActivePackSelection = selection;
+    ActiveResourcePacksEnabled = selection.AllIds();
+    if (deps.World)
     {
-      core.WorldInstance->SetBlockMergeRegistry(core.BlockMergeRegistryInstance);
+      deps.World->SetBlockMergeRegistry(deps.BlockMergeRegistry);
       refresh();
-      core.WorldInstance->SetCatalogFingerprint(LastAppliedFingerprint);
+      deps.World->SetCatalogFingerprint(LastAppliedFingerprint);
     }
-    CubatariumLogInfo("Packs", "ApplyResourcePacks: unchanged pack set, reused");
+    CubatariumLogInfo("Packs",
+                      "ApplyResourcePacks: unchanged pack set, reused");
     StallStageMark("packs.reuse");
-    construction.success=true;
+    construction.Success = true;
     return true;
   }
 
-  // A full apply is starting: until it finishes, nothing may be reused.
   LastAppliedKey.clear();
-  if (!core.PlaceholderCacheInstance)
+  if (!PlaceholderCache)
   {
-    InitPlaceholderCache(core);
+    InitPlaceholderCache(deps);
   }
 
-  core.BlockMergeRegistryInstance->SetPrimaryPackIds(selection.Primary);
-  const auto primary=core.BlockMergeRegistryInstance->GetInputFamilySourceSnapshot();
-  core.BlockMergeRegistryInstance->SetWorldgenOwnerPackId(
-      selection.WorldgenOwner);
+  deps.BlockMergeRegistry->SetPrimaryPackIds(selection.Primary);
+  const auto primary = deps.BlockMergeRegistry->GetInputFamilySourceSnapshot();
+  deps.BlockMergeRegistry->SetWorldgenOwnerPackId(selection.WorldgenOwner);
   {
     std::optional<PackRebuildCaller::WorldPacks> world;
-    if (const auto *w = core.WorldInstance.get())
-      world.emplace(PackRebuildCaller::WorldPacks{w->GetResourcePacksEnabled(),
-          w->GetResourcePacksPrimary(), w->GetResourcePacksSecondary(),
-          w->GetWorldgenOwnerPackId(), w->GetCatalogFingerprint()});
-    PackRebuildCaller caller{core.ResourcePacks, core.ActiveResourcePacksEnabled,
-        core.PendingNewWorldResourcePacks, core.ActivePackSelection,
-        core.PendingNewWorldPackSelection, selectionIn, selection, LastAppliedKey,
-        LastAppliedFingerprint, key, outer, world ? &*world : nullptr};
-    const auto worldgen=core.BlockMergeRegistryInstance->GetInputFamilySourceSnapshot();
-    const auto transition=PackMergeTransition::Prepare(entry,
-        reinterpret_cast<uintptr_t>(core.BlockMergeRegistryInstance.get()),primary,worldgen,
-        reinterpret_cast<uintptr_t>(core.PlaceholderCacheInstance.get()),
-        core.PlaceholderCacheInstance->GetRetainedSourceSnapshot());
-    caller.transition=&transition;
+    if (const auto *w = deps.World.get())
+    {
+      world.emplace(PackRebuildCaller::WorldPacks{
+          w->GetResourcePacksEnabled(), w->GetResourcePacksPrimary(),
+          w->GetResourcePacksSecondary(), w->GetWorldgenOwnerPackId(),
+          w->GetCatalogFingerprint()});
+    }
+    PackRebuildCaller caller{deps.ResourcePacks,
+                             ActiveResourcePacksEnabled,
+                             deps.PendingNewWorldResourcePacks,
+                             ActivePackSelection,
+                             deps.PendingNewWorldPackSelection,
+                             selectionIn,
+                             selection,
+                             LastAppliedKey,
+                             LastAppliedFingerprint,
+                             key,
+                             outer,
+                             world ? &*world : nullptr};
+    const auto worldgen =
+        deps.BlockMergeRegistry->GetInputFamilySourceSnapshot();
+    const auto transition = PackMergeTransition::Prepare(
+        entry, reinterpret_cast<uintptr_t>(deps.BlockMergeRegistry.get()),
+        primary, worldgen, reinterpret_cast<uintptr_t>(PlaceholderCache.get()),
+        PlaceholderCache->GetRetainedSourceSnapshot());
+    caller.transition = &transition;
     const auto observer = caller.Observer(&entry);
-    const auto progress=UBlockingWorkPump::ReadSource();
-    const bool ready=transition.familyUpper && soleApply && entry.SoleApply() &&
-        CatalogApplyScope::ResourcesCurrent(core,entry);
-    const auto profile=ready ? caller.Prepare(entry,progress.bytes) : PackRebuildCaller::CallerProfile{};
-    const auto source=CatalogRebuildProfile::Prepare(entry,profile,transition,ready);
+    const auto progress = UBlockingWorkPump::ReadSource();
+    const bool ready = transition.familyUpper && soleApply &&
+                       entry.SoleApply() &&
+                       CatalogApplyScope::ResourcesCurrent(deps.Core, entry);
+    const auto profile =
+        ready ? caller.Prepare(entry, progress.bytes)
+              : PackRebuildCaller::CallerProfile{};
+    const auto source =
+        CatalogRebuildProfile::Prepare(entry, profile, transition, ready);
     MergeRebuildOperationReceipt operation;
-    core.BlockMergeRegistryInstance->Rebuild(
-        packs, core.PlaceholderCacheInstance,
-        core.ResourcePacks.PlaceholderTileSize, nullptr, &operation, &observer);
-    const auto successor=core.BlockMergeRegistryInstance->GetInputFamilySourceSnapshot();
-    const bool returned=ready && transition.Committed(successor) && operation.Qualified() &&
+    deps.BlockMergeRegistry->Rebuild(
+        packs, PlaceholderCache, deps.ResourcePacks.PlaceholderTileSize,
+        nullptr, &operation, &observer);
+    const auto successor =
+        deps.BlockMergeRegistry->GetInputFamilySourceSnapshot();
+    const bool returned =
+        ready && transition.Committed(successor) && operation.Qualified() &&
         progress.Current() && entry.MatchesApply(true) &&
-        CatalogApplyScope::ResourcesCurrent(core,entry);
-    const auto joined=returned ? caller.JoinedUpper(profile,entry,operation,progress.bytes) : 0;
-    construction.boundaries=caller.boundaries;
-    construction.merged=true;
-    const auto qualified=source.Complete(operation,joined);
-    construction.valid=qualified && caller.boundaries==4;
+        CatalogApplyScope::ResourcesCurrent(deps.Core, entry);
+    const auto joined =
+        returned ? caller.JoinedUpper(profile, entry, operation, progress.bytes)
+                 : 0;
+    construction.Boundaries = caller.boundaries;
+    construction.Merged = true;
+    const auto qualified = source.Complete(operation, joined);
+    construction.Valid = qualified && caller.boundaries == 4;
     if (const auto *dir = std::getenv("CUBA_CATALOG_ROOT_SOURCE"); dir && *dir)
     {
-      // Emit only after leaving the registry lock and both copy windows.
-      std::ofstream binding(std::filesystem::path(dir)/"rebuild-profile.txt",std::ios::app);
-      binding << source.rows << ' ' << source.families << ' ' << source.slots << ' ' << source.text
-              << ' ' << source.world << ' ' << source.registry << ' ' << source.actual << ' '
-              << source.retained << ' ' << qualified << ' ' << entry.worldHistory.known << ' '
-              << entry.worldHistory.textUpper << ' ' << entry.checkedRows << ' '
-              << entry.domain.constructing_workers << ' ' << entry.domain.calling_threads;
-      for (auto owner:entry.worldHistory.owners) binding << ' ' << bool(owner);
-      binding << '\n';
-      std::ofstream history(std::filesystem::path(dir)/"merge-history.txt",std::ios::app);
-      history << entry.mergeOrigin.generation << ' ' << primary.current.generation << ' '
-              << worldgen.current.generation << ' ' << successor.current.generation << ' '
-              << transition.payload << ' ' << transition.cacheBytes << ' ' << transition.familyUpper
-              << ' ' << operation.entry_registry << ' ' << operation.cache_entry_peak << ' '
-              << caller.completed << ' ' << transition.Committed(successor) << ' '
-              << entry.wrappers.caches << ' ' << bool(transition.prior) << ' '
-              << (transition.prior==transition.input) << '\n';
-      const auto &p=entry.publications;
-      const auto end=UBlockingWorkPump::ReadSource();
-      std::ofstream draw(std::filesystem::path(dir)/"pack-progress.txt",std::ios::app);
-      draw << progress.epoch << ' ' << end.epoch << ' ' << progress.bytes << ' ' << end.bytes
-           << ' ' << progress.calls << ' ' << end.calls << ' ' << progress.frames << ' ' << end.frames << '\n';
-      std::ofstream preflight(std::filesystem::path(dir)/"pack-preflight.txt",std::ios::app);
-      preflight << profile.upper << ' ' << profile.before.total << ' ' << profile.distinct.total
-                << ' ' << profile.live << ' ' << profile.wrappers << ' ' << profile.progress
-                << ' ' << profile.library << ' ' << profile.gpu << ' ' << profile.independentCpu
-                << ' ' << profile.definitions << ' ' << profile.callbacks << ' ' << profile.shared << '\n';
-      std::ofstream join(std::filesystem::path(dir)/"pack-join.txt",std::ios::app);
-      join << ready << ' ' << returned << ' ' << operation.coverage << ' ' << operation.Qualified()
-           << ' ' << operation.QualifiedPrefix() << ' ' << profile.before.total << ' ' << p.library
-           << ' ' << p.cpu << ' ' << p.gpu << ' ' << p.sharedBase << ' ' << entry.otherDefinitions
-           << ' ' << entry.callbacks << ' ' << joined << '\n';
-      std::ofstream trace(std::filesystem::path(dir) / "pack-call.txt", std::ios::app);
-      trace << caller.Complete() << ' ' << operation.QualifiedManifest() << ' '
-            << operation.input_extra << ' ' << packs.size();
-      for (const auto &row : caller.terms)
-        trace << ' ' << row.core << ' ' << row.borrowed << ' ' << row.local << ' '
-              << row.registry << ' ' << row.total << ' ' << row.alias << ' '
-              << row.world << ' ' << row.forwarded;
-      trace << ' ' << bool(outer.selection) << ' ' << bool(outer.ids) << ' ' << bool(outer.text);
-      trace << '\n';
+      WritePackRebuildDiagnostics(dir, entry, caller, profile, transition,
+                                  source, operation, primary, worldgen,
+                                  successor, progress, joined, ready, returned,
+                                  qualified, packs.size(), outer);
     }
   }
   StallStageMark("packs.MergeRegistry.Rebuild");
-  core.ActivePackSelection = selection;
-  core.ActiveResourcePacksEnabled = selection.AllIds();
+  ActivePackSelection = selection;
+  ActiveResourcePacksEnabled = selection.AllIds();
 
   {
-    const BlockId bark =
-        core.BlockMergeRegistryInstance->LookupBlockName("tree_bark");
+    const BlockId bark = deps.BlockMergeRegistry->LookupBlockName("tree_bark");
     CubatariumLogInfo(
         "Packs",
         "after Rebuild descriptors=" +
             std::to_string(
-                core.BlockMergeRegistryInstance->GetCubeDescriptors().size()) +
+                deps.BlockMergeRegistry->GetCubeDescriptors().size()) +
             " tree_bark_id=" + std::to_string(bark) +
-            " objectsPath=" + core.ObjectsPath.string());
+            " objectsPath=" + deps.ObjectsPath.string());
   }
 
-  // Refresh registry maps from the rebuilt merge catalog before loading
-  // prefabs — otherwise GetPackBlockIdByTypeName can miss names if the
-  // world registry was never rebound after MergeRegistry::Rebuild.
-  if (core.WorldInstance)
+  if (deps.World)
   {
-    core.WorldInstance->SetBlockMergeRegistry(core.BlockMergeRegistryInstance);
-    if (core.BlockDefinitionsInstance)
+    deps.World->SetBlockMergeRegistry(deps.BlockMergeRegistry);
+    if (deps.BlockDefinitions)
     {
-      core.BlockMergeRegistryInstance->PopulateBlockDefinitionStorage(
-          *core.BlockDefinitionsInstance);
-      core.WorldInstance->GetBlockRegistry().SetDefinitions(
-          core.BlockDefinitionsInstance);
+      deps.BlockMergeRegistry->PopulateBlockDefinitionStorage(
+          *deps.BlockDefinitions);
+      deps.World->GetBlockRegistry().SetDefinitions(deps.BlockDefinitions);
     }
-    core.WorldInstance->GetBlockRegistry().Reload();
-    const BlockId bark_via_registry =
-        core.WorldInstance->GetBlockRegistry().GetPackBlockIdByTypeName(
-            "tree_bark");
-    CubatariumLogInfo("Packs",
-                      "registry tree_bark_id=" +
-                          std::to_string(bark_via_registry));
+    deps.World->GetBlockRegistry().Reload();
+    const BlockId barkViaRegistry =
+        deps.World->GetBlockRegistry().GetPackBlockIdByTypeName("tree_bark");
+    CubatariumLogInfo("Packs", "registry tree_bark_id=" +
+                                   std::to_string(barkViaRegistry));
   }
 
   StallStageMark("packs.RegistryReload");
-  if (core.ObjectLibraryInstance && core.WorldInstance)
+  if (deps.ObjectLibrary && deps.World)
   {
-    core.ObjectLibraryInstance->LoadMerged(
-        core.ObjectsPath, packs, core.WorldInstance->GetBlockRegistry());
-    ++construction.prefabs;
+    deps.ObjectLibrary->LoadMerged(deps.ObjectsPath, packs,
+                                   deps.World->GetBlockRegistry());
+    ++construction.Prefabs;
     construction.Check();
-    core.ObjectLibraryInstance->RebindBlockIds(
-        core.WorldInstance->GetBlockRegistry());
-    ++construction.rebinds;
+    deps.ObjectLibrary->RebindBlockIds(deps.World->GetBlockRegistry());
+    ++construction.Rebinds;
     construction.Check();
-    if (!core.ObjectLibraryInstance->ValidateCriticalPrefabs())
+    if (!deps.ObjectLibrary->ValidateCriticalPrefabs())
     {
       CubatariumLogError(
           "Packs",
-          "ApplyResourcePacks: decoration prefabs failed validation objectsPath=" +
-              core.ObjectsPath.string() + " loadedObjects=" +
-              std::to_string(core.ObjectLibraryInstance->ListNames().size()));
+          "ApplyResourcePacks: decoration prefabs failed validation "
+          "objectsPath=" +
+              deps.ObjectsPath.string() + " loadedObjects=" +
+              std::to_string(deps.ObjectLibrary->ListNames().size()));
       std::cerr << "ApplyResourcePacks: decoration prefabs failed validation"
                 << std::endl;
       LastAppliedKey.clear();
       return false;
     }
-    core.WorldInstance->SetObjectLibrary(core.ObjectLibraryInstance.get());
+    deps.World->SetObjectLibrary(deps.ObjectLibrary.get());
   }
 
   StallStageMark("packs.ObjectLibrary");
-  if (core.ItemDefinitionsInstance)
+  if (deps.ItemDefinitions)
   {
-    const auto itemsPath = core.WorkDir / "content" / "items";
-    core.ItemDefinitionsInstance->Load(itemsPath.string());
+    const auto itemsPath = deps.WorkDir / "content" / "items";
+    deps.ItemDefinitions->Load(itemsPath.string());
     for (const auto &pack : packs)
     {
-      core.ItemDefinitionsInstance->LoadOverlay(
-          (pack.Root / "items").string());
+      deps.ItemDefinitions->LoadOverlay((pack.Root / "items").string());
     }
     const auto presetsPath =
-        core.WorkDir / "content" / "item_visual_presets.json";
-    core.ItemDefinitionsInstance->LoadVisualPresets(presetsPath.string());
+        deps.WorkDir / "content" / "item_visual_presets.json";
+    deps.ItemDefinitions->LoadVisualPresets(presetsPath.string());
     LoadThrowTuningFile(
-        (core.WorkDir / "content" / "physics" / "throw.json").string());
-    if (core.WorldInstance)
+        (deps.WorkDir / "content" / "physics" / "throw.json").string());
+    if (deps.World)
     {
-      core.WorldInstance->SetItemDefinitionStorage(
-          core.ItemDefinitionsInstance.get());
+      deps.World->SetItemDefinitionStorage(deps.ItemDefinitions.get());
     }
   }
 
   StallStageMark("packs.Items");
-  RebuildBlockTexturesFromMergeRegistry(core);
-  ++construction.textures;
+  RebuildBlockTexturesFromMergeRegistry(deps);
+  ++construction.Textures;
   construction.Check();
   StallStageMark("packs.RebuildTextures#1");
 
@@ -682,49 +823,44 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
   {
     std::cout << " [" << p.Id << "]";
   }
-  std::cout << " ("
-            << core.BlockMergeRegistryInstance->GetCubeDescriptors().size()
+  std::cout << " (" << deps.BlockMergeRegistry->GetCubeDescriptors().size()
             << " block types)" << std::endl;
 
-  if (core.WorldInstance)
+  if (deps.World)
   {
-    // The textures were just rebuilt from this very catalog. Rebuild them a
-    // second time only if the registry change actually replaced the block
-    // definitions (this used to run unconditionally and cost as much as the
-    // first pass).
-    const auto catalog_before =
-        core.BlockDefinitionsInstance->GetCatalogSnapshot();
+    const auto catalogBefore = deps.BlockDefinitions->GetCatalogSnapshot();
     refresh();
     StallStageMark("packs.OnBlockRegistryChanged");
-    if (core.BlockDefinitionsInstance->GetCatalogSnapshot() != catalog_before)
+    if (deps.BlockDefinitions->GetCatalogSnapshot() != catalogBefore)
     {
-      RebuildBlockTexturesFromMergeRegistry(core);
-      ++construction.textures;
+      RebuildBlockTexturesFromMergeRegistry(deps);
+      ++construction.Textures;
       construction.Check();
       StallStageMark("packs.RebuildTextures#2");
     }
   }
   {
     CatalogLoaderCalls calls(CatalogLoaderCalls::Source::Creature);
-    ReloadCreatureCatalog(core, packs);
-    construction.models=calls.Count();
-    construction.valid=construction.valid && calls.Known();
+    ReloadCreatureCatalog(deps, packs);
+    construction.Models = calls.Count();
+    construction.Valid = construction.Valid && calls.Known();
     construction.Check();
   }
   StallStageMark("packs.ReloadCreatureCatalog");
   std::string fingerprint;
-  if (core.BlockMergeRegistryInstance)
+  if (deps.BlockMergeRegistry)
   {
-    fingerprint = core.BlockMergeRegistryInstance->ComputeCatalogFingerprint();
-    if (core.WorldInstance)
+    fingerprint = deps.BlockMergeRegistry->ComputeCatalogFingerprint();
+    if (deps.World)
     {
-      core.WorldInstance->SetCatalogFingerprint(fingerprint);
+      deps.World->SetCatalogFingerprint(fingerprint);
     }
   }
 
-  if (!ValidateMergedCatalog(*core.BlockMergeRegistryInstance, selection))
+  if (!ValidateMergedCatalog(*deps.BlockMergeRegistry, selection))
   {
-    CubatariumLogError("Packs", "ApplyResourcePacks: ValidateMergedCatalog failed");
+    CubatariumLogError("Packs",
+                       "ApplyResourcePacks: ValidateMergedCatalog failed");
     LastAppliedKey.clear();
     return false;
   }
@@ -732,61 +868,159 @@ bool UResourcePackBootstrap::ApplyResourcePacks(
   LastAppliedFingerprint = fingerprint;
 
   StallStageMark("packs.Validate");
-  construction.success=true;
+  construction.Success = true;
   return true;
 }
 
 void UResourcePackBootstrap::ReloadCreatureCatalog(
-    UCore &core, const std::vector<ResourcePackManifest> &packs)
+    const ResourcePackBootstrapDeps &deps,
+    const std::vector<ResourcePackManifest> &packs)
 {
-  if (!core.WorldInstance || !core.CreatureTextureStorageInstance)
+  if (!deps.World || !deps.CreatureTextures)
   {
     return;
   }
-  auto defs = core.WorldInstance->GetCreatureDefinitionStorage();
+  auto defs = deps.World->GetCreatureDefinitionStorage();
   if (!defs)
   {
     return;
   }
   if (ApplyCreaturePackOverlays(
-      *defs, *core.CreatureTextureStorageInstance,
-      core.WorldInstance->GetSkinDefinitionStorage().get(),
-      CreatureModelsRoot(core.WorkDir) / "creatures", CreatureModelsRoot(core.WorkDir) / "skins",
-      packs))
-    core.WorldInstance->OnCreatureCatalogChanged();
+          *defs, *deps.CreatureTextures,
+          deps.World->GetSkinDefinitionStorage().get(),
+          CreatureModelsRoot(deps.WorkDir) / "creatures",
+          CreatureModelsRoot(deps.WorkDir) / "skins", packs))
+  {
+    deps.World->OnCreatureCatalogChanged();
+  }
 }
 
-void UResourcePackBootstrap::ApplyResourcePacksAfterWorldDataLoaded(UCore &core)
+void UResourcePackBootstrap::ApplyResourcePacksAfterWorldDataLoaded(
+    const ResourcePackBootstrapDeps &deps)
 {
   ResourcePackSelection selection;
-  selection.Primary = core.WorldInstance->GetResourcePacksPrimary();
-  selection.Secondary = core.WorldInstance->GetResourcePacksSecondary();
-  selection.WorldgenOwner = core.WorldInstance->GetWorldgenOwnerPackId();
+  selection.Primary = deps.World->GetResourcePacksPrimary();
+  selection.Secondary = deps.World->GetResourcePacksSecondary();
+  selection.WorldgenOwner = deps.World->GetWorldgenOwnerPackId();
   if (selection.Primary.empty())
   {
-    selection.Primary = core.WorldInstance->GetResourcePacksEnabled();
+    selection.Primary = deps.World->GetResourcePacksEnabled();
   }
   if (selection.Primary.empty())
   {
-    selection = core.GetDefaultResourcePackSelection();
-    core.WorldInstance->SetResourcePackSelection(
-        selection.Primary, selection.Secondary, selection.WorldgenOwner);
+    selection = deps.Core.GetDefaultResourcePackSelection();
+    deps.World->SetResourcePackSelection(selection.Primary, selection.Secondary,
+                                         selection.WorldgenOwner);
   }
-  const std::string storedFingerprint =
-      core.WorldInstance->GetCatalogFingerprint();
-  ApplyResourcePacks(core, selection, {nullptr, nullptr, &storedFingerprint});
-  if (core.BlockMergeRegistryInstance && !storedFingerprint.empty())
+  const std::string storedFingerprint = deps.World->GetCatalogFingerprint();
+  ApplyResourcePacks(deps, selection, {nullptr, nullptr, &storedFingerprint});
+  if (deps.BlockMergeRegistry && !storedFingerprint.empty())
   {
     const std::string currentFingerprint =
-        core.BlockMergeRegistryInstance->ComputeCatalogFingerprint();
+        deps.BlockMergeRegistry->ComputeCatalogFingerprint();
     if (storedFingerprint != currentFingerprint)
     {
       std::cerr << "WARNING: block catalog fingerprint mismatch for world '"
-                << core.WorldInstance->GetWorldName()
+                << deps.World->GetWorldName()
                 << "'. Blocks/textures may not match the saved terrain."
                 << std::endl;
     }
   }
+}
+
+ResourcePackSelection UResourcePackBootstrap::ResolveDefaultPackSelection(
+    const ResourcePacksConfig &packs)
+{
+  ResourcePackSelection selection;
+  if (!packs.DefaultPrimary.empty())
+  {
+    selection.Primary = packs.DefaultPrimary;
+    selection.Secondary = packs.DefaultSecondary;
+  }
+  else if (!packs.DefaultEnabled.empty())
+  {
+    selection.Primary = packs.DefaultEnabled;
+  }
+  else
+  {
+    selection = DefaultResourcePackSelection();
+  }
+  if (selection.WorldgenOwner.empty() && !selection.Primary.empty())
+  {
+    selection.WorldgenOwner = selection.Primary.front();
+  }
+  return selection;
+}
+
+std::vector<std::string> UResourcePackBootstrap::PeekWorldResourcePacks(
+    const std::filesystem::path &worldFolder)
+{
+  if (worldFolder.empty())
+  {
+    return {};
+  }
+  std::ifstream file(worldFolder / "world_data.json");
+  if (!file.is_open())
+  {
+    return {};
+  }
+  std::stringstream buffer;
+  buffer << file.rdbuf();
+  try
+  {
+    return ReadLegacyWorldEnabledPacks(nlohmann::json::parse(buffer.str()));
+  }
+  catch (const nlohmann::json::exception &e)
+  {
+    std::cerr << "PeekWorldResourcePacks: " << e.what() << std::endl;
+    return {};
+  }
+}
+
+ResourcePackSelection
+UResourcePackBootstrap::GetCurrentWorldPackSelection(const UWorld *world)
+{
+  ResourcePackSelection selection;
+  if (!world || world->GetWorldName().empty())
+  {
+    return selection;
+  }
+  selection.Primary = world->GetResourcePacksPrimary();
+  selection.Secondary = world->GetResourcePacksSecondary();
+  selection.WorldgenOwner = world->GetWorldgenOwnerPackId();
+  if (selection.Primary.empty())
+  {
+    selection.Primary = world->GetResourcePacksEnabled();
+  }
+  if (selection.WorldgenOwner.empty() && !selection.Primary.empty())
+  {
+    selection.WorldgenOwner = selection.Primary.front();
+  }
+  return selection;
+}
+
+bool UResourcePackBootstrap::ApplyResourcePacksInMemory(
+    const ResourcePackBootstrapDeps &deps,
+    const ResourcePackSelection &selectionIn)
+{
+  if (!deps.World || deps.World->GetWorldName().empty())
+  {
+    return false;
+  }
+  ResourcePackSelection selection = selectionIn;
+  if (selection.WorldgenOwner.empty() && !selection.Primary.empty())
+  {
+    selection.WorldgenOwner = selection.Primary.front();
+  }
+  const bool ok = ApplyResourcePacks(deps, selection, {&selectionIn});
+  ResourcePacksReady = ok;
+  if (!ok)
+  {
+    return false;
+  }
+  deps.World->SetResourcePackSelection(selection.Primary, selection.Secondary,
+                                       selection.WorldgenOwner);
+  return true;
 }
 
 } // namespace cutum

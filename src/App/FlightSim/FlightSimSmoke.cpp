@@ -1,3 +1,4 @@
+#include "App/EngineBootstrap.h"
 #include "App/Platform/AppRunner.h"
 #include "App/Application.h"
 #include "App/CatalogApplyEntry.h"
@@ -55,52 +56,28 @@ int RunEnterGameSmoke(IUPlatformPaths &paths, int in_game_frames)
 
   try
   {
-    IUPlatformPaths::SetGlobal(
-        std::shared_ptr<IUPlatformPaths>(&paths, [](IUPlatformPaths *) {}));
+    EngineBootstrapOptions bootOptions;
+    bootOptions.WindowWidth = 1280;
+    bootOptions.WindowHeight = 720;
+    bootOptions.CatalogDomainName = "enter-game-smoke";
 
-    auto texture_base_instance = std::make_shared<UTextureBaseStorage>();
-    auto texture_cube_instance =
-        std::make_shared<UTextureCubeStorage>(texture_base_instance);
-    auto block_definitions = std::make_shared<UBlockDefinitionStorage>();
-    auto object_library = std::make_shared<UObjectLibrary>();
-    auto item_definitions = std::make_shared<UItemDefinitionStorage>();
-    auto view_engine = std::make_shared<UViewEngine>();
-    auto world = std::make_shared<UWorld>(texture_cube_instance, view_engine);
-    auto text_renderer = std::make_shared<UTextRenderer>();
-    if (!text_renderer->Initialize(16))
+    EngineInstanceGraph graph;
+    std::string failedStage;
+    if (!UEngineBootstrap::BuildAndStartupInteractive(
+            window, paths, bootOptions, graph, nullptr, &failedStage))
     {
-      std::cerr << "enter-game-smoke: text renderer init failed" << std::endl;
-      return 1;
-    }
-    text_renderer->SetWindowSize(1280, 720);
-
-    auto geometry_engine = std::make_shared<UGeometryEngine>(
-        world, texture_base_instance, texture_cube_instance, text_renderer);
-    if (!geometry_engine->InitEngine())
-    {
-      std::cerr << "enter-game-smoke: geometry engine init failed" << std::endl;
+      std::cerr << "enter-game-smoke: "
+                << (failedStage == "text_renderer" ? "text renderer"
+                                                   : "geometry engine")
+                << " init failed" << std::endl;
       return 1;
     }
 
-    auto core = std::make_shared<UCore>(
-        texture_base_instance, texture_cube_instance, object_library,
-        item_definitions, world, geometry_engine, view_engine);
-    geometry_engine->SetGameContent(core.get());
-    texture_cube_instance->SetBlockDefinitions(block_definitions);
-    world->SetBlockDefinitionStorage(block_definitions);
-
-    window.SetInstances(core, world, geometry_engine, view_engine);
-    window.SetTextRenderer(text_renderer);
-
-    auto application = std::make_shared<UApplication>(
-        core, world, geometry_engine, view_engine, text_renderer,
-        geometry_engine->GetShaderManager(), block_definitions);
-    window.SetApplication(application);
-
-    const CatalogLauncherRootsView launcherRoots{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window};
-    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog,LauncherResourcesCurrent);
-    application->Startup(paths.ResolveWritable("config.json").string());
-    WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"enter-game-smoke","menu");
+    auto &core = graph.Core;
+    auto &world = graph.World;
+    auto &application = graph.Application;
+    const CatalogLauncherRootsView launcherRoots =
+        graph.MakeCatalogRootsView(&window);
     if (!application->StartupSucceeded())
     {
       std::cerr << "enter-game-smoke: startup failed" << std::endl;
@@ -226,54 +203,28 @@ int RunAutoloadLastWorld(IUPlatformPaths &paths,
   bool saw_load_failure = false;
   try
   {
-    IUPlatformPaths::SetGlobal(
-        std::shared_ptr<IUPlatformPaths>(&paths, [](IUPlatformPaths *) {}));
+    EngineBootstrapOptions bootOptions;
+    bootOptions.WindowWidth = 1280;
+    bootOptions.WindowHeight = 720;
+    bootOptions.CatalogDomainName = "autoload";
 
-    auto texture_base_instance = std::make_shared<UTextureBaseStorage>();
-    auto texture_cube_instance =
-        std::make_shared<UTextureCubeStorage>(texture_base_instance);
-    auto block_definitions = std::make_shared<UBlockDefinitionStorage>();
-    auto object_library = std::make_shared<UObjectLibrary>();
-    auto item_definitions = std::make_shared<UItemDefinitionStorage>();
-    auto view_engine = std::make_shared<UViewEngine>();
-    auto world = std::make_shared<UWorld>(texture_cube_instance, view_engine);
-    auto text_renderer = std::make_shared<UTextRenderer>();
-    if (!text_renderer->Initialize(16))
+    EngineInstanceGraph graph;
+    std::string failedStage;
+    if (!UEngineBootstrap::BuildAndStartupInteractive(
+            window, paths, bootOptions, graph, nullptr, &failedStage))
     {
-      std::cerr << "autoload-last-world: text renderer init failed"
-                << std::endl;
-      return 1;
-    }
-    text_renderer->SetWindowSize(1280, 720);
-
-    auto geometry_engine = std::make_shared<UGeometryEngine>(
-        world, texture_base_instance, texture_cube_instance, text_renderer);
-    if (!geometry_engine->InitEngine())
-    {
-      std::cerr << "autoload-last-world: geometry engine init failed"
-                << std::endl;
+      std::cerr << "autoload-last-world: "
+                << (failedStage == "text_renderer" ? "text renderer"
+                                                   : "geometry engine")
+                << " init failed" << std::endl;
       return 1;
     }
 
-    auto core = std::make_shared<UCore>(
-        texture_base_instance, texture_cube_instance, object_library,
-        item_definitions, world, geometry_engine, view_engine);
-    geometry_engine->SetGameContent(core.get());
-    texture_cube_instance->SetBlockDefinitions(block_definitions);
-    world->SetBlockDefinitionStorage(block_definitions);
-
-    window.SetInstances(core, world, geometry_engine, view_engine);
-    window.SetTextRenderer(text_renderer);
-
-    auto application = std::make_shared<UApplication>(
-        core, world, geometry_engine, view_engine, text_renderer,
-        geometry_engine->GetShaderManager(), block_definitions);
-    window.SetApplication(application);
-
-    const CatalogLauncherRootsView launcherRoots{block_definitions,texture_base_instance,texture_cube_instance,object_library,world,geometry_engine,&core,&application,&window};
-    const CatalogApplyScope catalogScope(*core,&launcherRoots,ReadLauncherCatalog,LauncherResourcesCurrent);
-    application->Startup(paths.ResolveWritable("config.json").string());
-    WriteCatalogRuntimeDomain(*core,*application,launcherRoots,"autoload","menu");
+    auto &core = graph.Core;
+    auto &world = graph.World;
+    auto &application = graph.Application;
+    const CatalogLauncherRootsView launcherRoots =
+        graph.MakeCatalogRootsView(&window);
     if (!application->StartupSucceeded())
     {
       std::cerr << "autoload-last-world: startup failed" << std::endl;

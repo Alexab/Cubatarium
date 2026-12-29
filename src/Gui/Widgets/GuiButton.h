@@ -5,6 +5,7 @@
 #include <functional>
 #include <glm/glm.hpp>
 #include <string>
+#include <string_view>
 
 namespace cutum
 {
@@ -28,7 +29,11 @@ public:
   {
     OnClick = std::move(handler);
   }
+  const std::function<void()> &GetOnClick() const { return OnClick; }
+  const GuiTheme *GetTheme() const { return Theme; }
   void SetLabel(const std::string &label) { Label = label; }
+  void AssignLabel(std::string_view label) { Label.assign(label); }
+  void ReserveLabel(size_t capacity) { Label.reserve(capacity); }
   const std::string &GetLabel() const { return Label; }
   void ClearPressState()
   {
@@ -40,7 +45,7 @@ public:
   bool CanFocus() const override;
   bool Activate() override;
 
-  void Draw(UGuiRenderer &renderer) override;
+  void Draw(IUGuiRenderer &renderer) override;
   bool OnMouseDown(const GuiMouseEvent &event) override;
   bool OnMouseUp(const GuiMouseEvent &event) override;
   bool OnMouseMove(const GuiMouseEvent &event) override;
@@ -49,15 +54,6 @@ public:
   int GetPreferredHeight() const override;
 
 private:
-  friend class UNewWorldScreen;
-  friend class UCraftingScreen;
-  friend class UWorldProgressScreen;
-  friend class UMainMenuScreen;
-  friend class ULoadWorldScreen;
-  friend class UDeathScreen;
-  friend class UAnvilScreen;
-  friend class UWorldGenPaletteScreen;
-  friend class UContentPreviewDock;
   glm::vec4 StateColor() const;
 
   const GuiTheme *Theme;

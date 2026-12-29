@@ -7,11 +7,12 @@
 namespace cutum
 {
 
-class UCore;
+struct ResourcePackBootstrapDeps;
 class UResourcePackBootstrap;
 
 ResourcePackSelection NormalizeResourcePackSelection(
-    const UCore &core, const UResourcePackBootstrap &bootstrap,
+    const ResourcePackBootstrapDeps &deps,
+    const UResourcePackBootstrap &bootstrap,
     const ResourcePackSelection &requested);
 
 } // namespace cutum

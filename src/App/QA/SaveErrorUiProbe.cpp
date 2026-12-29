@@ -54,18 +54,16 @@ void RunSaveErrorUiProbe(UApplication &application, UCore &core,
   const auto previous_folder = core.ActiveWorldFolder;
   const auto previous_world_directory = core.WorldPath;
   const auto previous_config_file = core.ConfigFilePath;
-  const auto previous_default_world = core.DefaultWorldName;
+  const auto previous_default_world = core.Config.DefaultWorldName;
   const auto previous_chooser = application.SaveFolderProbeChoice;
   const auto previous_merge = core.BlockMergeRegistryInstance;
   const auto previous_state = application.State;
   const auto previous_session = application.WorldSessionActive;
-  const auto previous_console = application.ConsoleOpen;
-  const auto previous_palette = application.PaletteOpen;
+  const auto previous_overlays = application.Overlays.CaptureProbeSnapshot();
   const auto previous_cursor = application.FreeCursor;
-  const auto previous_suppress = application.SuppressConsoleToggleChar;
   const auto previous_menu = application.MainMenuScreen;
   const auto previous_progress = application.ProgressScreen;
-  const auto previous_subview = application.MenuSubview;
+  const auto previous_subview = application.ActiveMenuSubview;
   const auto previous_quit = application.QuitRequested;
   const auto previous_sink = application.ProgressSink;
   auto previous_gui = std::move(application.GuiContext);
@@ -89,18 +87,16 @@ void RunSaveErrorUiProbe(UApplication &application, UCore &core,
               core.ActiveWorldFolder = previous_folder;
               core.WorldPath = previous_world_directory;
               core.ConfigFilePath = previous_config_file;
-              core.DefaultWorldName = previous_default_world;
+              core.Config.DefaultWorldName = previous_default_world;
               application.SaveFolderProbeChoice = previous_chooser;
               core.BlockMergeRegistryInstance = previous_merge;
               application.State = previous_state;
               application.WorldSessionActive = previous_session;
-              application.ConsoleOpen = previous_console;
-              application.PaletteOpen = previous_palette;
+              application.Overlays.RestoreProbeSnapshot(previous_overlays);
               application.FreeCursor = previous_cursor;
-              application.SuppressConsoleToggleChar = previous_suppress;
               application.MainMenuScreen = previous_menu;
               application.ProgressScreen = previous_progress;
-              application.MenuSubview = previous_subview;
+              application.ActiveMenuSubview = previous_subview;
               application.QuitRequested = previous_quit;
               application.ProgressSink = previous_sink;
               if (application.Window)
@@ -156,7 +152,7 @@ void RunSaveErrorUiProbe(UApplication &application, UCore &core,
     core.ActiveWorldFolder = source;
     core.WorldPath = worlds;
     core.ConfigFilePath = config;
-    core.DefaultWorldName = world_name;
+    core.Config.DefaultWorldName = world_name;
     core.BlockMergeRegistryInstance.reset();
     application.GuiContext = std::make_unique<UGuiContext>();
     require(application.GuiContext->Initialize(application.ShaderManager,
@@ -438,31 +434,22 @@ void RunSaveErrorUiProbe(UApplication &application, UCore &core,
     unsigned fault_count = 0;
     {
       auto &window = desktop.WindowManager;
+      auto &autosave = window.GetAutosaveController();
       require(window.Application.get() == &application && window.Core.get() == &core &&
-                  !window.AutosaveRequested && !window.AutosaveInProgress,
+                  !autosave.IsRequested() && !autosave.IsInProgress(),
               "save UI fixture requires the idle flight window manager");
       const auto previous_window_world = window.World;
-      const bool previous_autosave_enabled = window.AutosaveEnabled;
-      const auto previous_autosave_time = window.LastAutosaveTime;
-      const auto previous_retry_at = window.AutosaveRetryAt;
-      const bool previous_seen_in_game = window.SeenInGameForAutosave;
-      const auto previous_edit_hot_until = window.EditHotUntil;
+      const auto previous_autosave_state = autosave.CaptureState();
       auto previous_observer = std::move(storage.ObserveLightCapture);
       Restore restore_autosave{[&]()
                                 {
                                   storage.ObserveLightCapture = std::move(previous_observer);
                                   window.World = previous_window_world;
-                                  window.AutosaveEnabled = previous_autosave_enabled;
-                                  window.AutosaveRequested = false;
-                                  window.AutosaveInProgress = false;
-                                  window.LastAutosaveTime = previous_autosave_time;
-                                  window.AutosaveRetryAt = previous_retry_at;
-                                  window.SeenInGameForAutosave = previous_seen_in_game;
-                                  window.EditHotUntil = previous_edit_hot_until;
+                                  autosave.RestoreState(previous_autosave_state);
                                 }};
       window.World = world;
-      window.AutosaveEnabled = true;
-      window.EditHotUntil = {};
+      autosave.SetEnabled(true);
+      autosave.ClearEditHotUntil();
       const glm::ivec3 transient_cell(2, -62, 3);
       require(world->BlockWorld.GetBlock(transient_cell) == BLOCK_AIR &&
                   fs::create_directory(blocker),
@@ -476,29 +463,30 @@ void RunSaveErrorUiProbe(UApplication &application, UCore &core,
         ++capture_attempts;
       };
 
-      window.SeenInGameForAutosave = false;
+      autosave.ResetSeenInGame();
       const auto entered = std::chrono::steady_clock::now();
       const auto interval = std::chrono::duration_cast<std::chrono::steady_clock::duration>(
-          std::chrono::duration<double>(window.KAutosaveIntervalSec));
-      window.TickAutosaveTimer(entered);
-      window.TickAutosaveTimer(entered + interval - std::chrono::milliseconds(1));
-      require(!window.AutosaveRequested, "autosave timer does not request early");
+          std::chrono::duration<double>(UAutosaveController::KAutosaveIntervalSec));
+      UFrameLoopCoordinator::TickEngineAutosaveTimer(autosave, &core, world.get(), &application, entered);
+      UFrameLoopCoordinator::TickEngineAutosaveTimer(autosave, &core, world.get(), &application,
+                         entered + interval - std::chrono::milliseconds(1));
+      require(!autosave.IsRequested(), "autosave timer does not request early");
       const auto expired = entered + interval;
-      window.TickAutosaveTimer(expired);
-      require(window.AutosaveRequested, "autosave timer owns the expired request");
+      UFrameLoopCoordinator::TickEngineAutosaveTimer(autosave, &core, world.get(), &application, expired);
+      require(autosave.IsRequested(), "autosave timer owns the expired request");
       report["autosave_timer_expired"] = true;
       const auto run_autosave = [&](std::chrono::steady_clock::time_point now)
       {
-        window.TickBudgetedAutosave(now);
-        require(window.AutosaveInProgress && !window.AutosaveRequested &&
+        UFrameLoopCoordinator::TickEngineBudgetedAutosave(autosave, &core, world.get(), &application, now);
+        require(autosave.IsInProgress() && !autosave.IsRequested() &&
                     world->HasActiveCooperativeOperation(),
                 "window manager started the queued autosave");
         const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(12);
-        while (window.AutosaveInProgress)
+        while (autosave.IsInProgress())
         {
           require(std::chrono::steady_clock::now() < deadline,
                   "save UI autosave operation bound");
-          window.TickBudgetedAutosave(now);
+          UFrameLoopCoordinator::TickEngineBudgetedAutosave(autosave, &core, world.get(), &application, now);
           std::this_thread::yield();
         }
       };
@@ -506,7 +494,7 @@ void RunSaveErrorUiProbe(UApplication &application, UCore &core,
       const auto transient_error = world->GetCooperativeSaveErrorCode();
       UBlockWorld disk_before_retry;
       require(transient_error && !SaveFailureNeedsNewLocation(transient_error) &&
-                  window.AutosaveRequested && capture_attempts == 1 &&
+                  autosave.IsRequested() && capture_attempts == 1 &&
                   application.State == AppState::InGame && !application.ProgressScreen &&
                   !application.QuitRequested && world->ModifiedChunks.count(floor) &&
                   storage.LoadTerrainColumn(column, disk_before_retry, source.string(),
@@ -516,13 +504,14 @@ void RunSaveErrorUiProbe(UApplication &application, UCore &core,
       require(fs::remove(blocker / "owned-blocker") && fs::remove(blocker),
               "save UI removes its temporary autosave blocker");
       const auto retry_at = expired + kSaveRetryDelay;
-      window.TickBudgetedAutosave(retry_at - std::chrono::milliseconds(1));
-      require(window.AutosaveRequested && !window.AutosaveInProgress && capture_attempts == 1,
+      UFrameLoopCoordinator::TickEngineBudgetedAutosave(autosave, &core, world.get(), &application,
+                                retry_at - std::chrono::milliseconds(1));
+      require(autosave.IsRequested() && !autosave.IsInProgress() && capture_attempts == 1,
               "temporary autosave observes its retry delay");
       run_autosave(retry_at);
       UBlockWorld disk_after_retry;
       require(world->GetCooperativeSaveError().empty() && world->ModifiedChunks.empty() &&
-                  !window.AutosaveRequested && capture_attempts == 2 &&
+                  !autosave.IsRequested() && capture_attempts == 2 &&
                   application.State == AppState::InGame && !application.ProgressScreen &&
                   storage.LoadTerrainColumn(column, disk_after_retry, source.string(),
                                             *world->BlockRegistry, -17, -64) > 0 &&
@@ -542,10 +531,10 @@ void RunSaveErrorUiProbe(UApplication &application, UCore &core,
         ++fault_count;
         throw std::system_error(disk_full, "injected disk-full during autosave terrain capture");
       };
-      window.TickAutosaveTimer(retry_at + interval);
-      require(window.AutosaveRequested, "autosave timer queues the next regular attempt");
+      UFrameLoopCoordinator::TickEngineAutosaveTimer(autosave, &core, world.get(), &application, retry_at + interval);
+      require(autosave.IsRequested(), "autosave timer queues the next regular attempt");
       run_autosave(retry_at + interval);
-      require(!window.AutosaveRequested && !world->HasActiveCooperativeOperation() &&
+      require(!autosave.IsRequested() && !world->HasActiveCooperativeOperation() &&
                   fault_count == 1 && world->GetCooperativeSaveErrorCode() == disk_full,
               "window manager completed autosave with the injected disk-full code");
     }

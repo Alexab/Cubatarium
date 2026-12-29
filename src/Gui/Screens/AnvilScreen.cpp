@@ -1,10 +1,7 @@
 #include "Gui/Screens/AnvilScreen.h"
 #include "Core/Memory/CallbackStorageSource.h"
 #include "Core/Memory/StlSourceStorage.h"
-#include "Game/Survival/SurvivalSystems.h"
 
-#include "Creatures/Core/Creature.h"
-#include "Creatures/Core/CreatureInventory.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiTheme.h"
 #include "Gui/Interfaces/IUGuiIconSource.h"
@@ -12,9 +9,9 @@
 #include "Gui/Widgets/GuiLabel.h"
 #include "Gui/Widgets/GuiPanel.h"
 #include "Gui/Widgets/GuiSlot.h"
-#include "Items/ItemDefinitionStorage.h"
-#include "World/Core/World.h"
+#include "Items/ItemDefinition.h"
 
+#include <algorithm>
 #include <memory>
 #include <new>
 #include <type_traits>
@@ -57,8 +54,8 @@ std::string FormatItem(const InventoryEntryRef &entry, const ItemDefinition *def
 }
 } // namespace
 
-UAnvilScreen::UAnvilScreen(UWorld *world, IUGuiIconSource *icons)
-    : World(world), Icons(icons)
+UAnvilScreen::UAnvilScreen(IUAnvilViewModel *viewModel, IUGuiIconSource *icons)
+    : ViewModel(viewModel), Icons(icons)
 {
 }
 
@@ -119,11 +116,8 @@ void UAnvilScreen::OnViewportChanged(int width, int height)
   Relayout();
 }
 
-void UAnvilScreen::SetWorld(UWorld *world)
+void UAnvilScreen::ResetForWorldChange()
 {
-  if (World == world)
-    return;
-  World = world;
   PendingRepair.reset();
   Display = ItemDisplay::Initial;
   DisplayedDefinitions = nullptr;
@@ -131,7 +125,15 @@ void UAnvilScreen::SetWorld(UWorld *world)
   if (ItemSlot)
     ItemSlot->SetIconTexture(0);
   if (Status)
-    Status->Text.clear();
+    Status->ClearText();
+}
+
+void UAnvilScreen::SetViewModel(IUAnvilViewModel *viewModel)
+{
+  if (ViewModel == viewModel)
+    return;
+  ViewModel = viewModel;
+  ResetForWorldChange();
 }
 
 void UAnvilScreen::SetVisible(bool visible)
@@ -207,12 +209,16 @@ void UAnvilScreen::Refresh()
 {
   if (!ItemSlot || !ItemLabel)
     return;
-  const auto *actor = World ? World->GetControlledCreature() : nullptr;
-  const auto *entry = actor ? actor->GetInventory().GetActiveEntryRef() : nullptr;
-  const auto next = !World ? ItemDisplay::NoWorld
-                  : !actor ? ItemDisplay::NoActor
-                  : !entry || entry->kind != InventoryEntryKind::Item ? ItemDisplay::NoItem
-                  : ItemDisplay::Item;
+  const AnvilActiveItemSnapshot snap =
+      ViewModel ? ViewModel->QueryActiveItem() : AnvilActiveItemSnapshot{};
+  const auto next = snap.Display == AnvilActiveItemSnapshot::State::NoWorld
+                        ? ItemDisplay::NoWorld
+                    : snap.Display == AnvilActiveItemSnapshot::State::NoActor
+                        ? ItemDisplay::NoActor
+                    : snap.Display == AnvilActiveItemSnapshot::State::NoItem ||
+                              !snap.Entry
+                        ? ItemDisplay::NoItem
+                        : ItemDisplay::Item;
   if (next != ItemDisplay::Item)
   {
     if (next == Display)
@@ -220,7 +226,7 @@ void UAnvilScreen::Refresh()
     std::string text = next == ItemDisplay::NoWorld ? "No world"
                      : next == ItemDisplay::NoActor ? "No controlled creature"
                      : "Hold a repairable item";
-    ItemLabel->Text.swap(text);
+    ItemLabel->SwapText(text);
     std::string{}.swap(DisplayedId);
     DisplayedDefinitions = nullptr;
     DisplayedWear = 0.f;
@@ -232,23 +238,24 @@ void UAnvilScreen::Refresh()
     return;
   }
 
-  const auto *definitions = World->GetItemDefinitionStorage();
-  const auto revision = UItemDefinitionStorage::ContentRevision();
-  if (Display == ItemDisplay::Item && DisplayedDefinitions == definitions &&
-      DisplayedRevision == revision && DisplayedId == entry->Id &&
-      DisplayedWear == entry->wear && DisplayedBroken == entry->broken)
+  const InventoryEntryRef *entry = snap.Entry;
+  if (Display == ItemDisplay::Item &&
+      DisplayedDefinitions == snap.DefinitionsToken &&
+      DisplayedRevision == snap.DefinitionsRevision &&
+      DisplayedId == entry->Id && DisplayedWear == entry->wear &&
+      DisplayedBroken == entry->broken)
   {
     ItemSlot->SetIconTexture(Icons ? Icons->GetEntryIcon(*entry) : 0);
     return;
   }
 
   auto id = entry->Id;
-  auto label = FormatItem(*entry, definitions ? definitions->Get(id) : nullptr);
+  auto label = FormatItem(*entry, snap.Definition);
   const auto texture = Icons ? Icons->GetEntryIcon(*entry) : 0;
-  ItemLabel->Text.swap(label);
+  ItemLabel->SwapText(label);
   DisplayedId.swap(id);
-  DisplayedDefinitions = definitions;
-  DisplayedRevision = revision;
+  DisplayedDefinitions = snap.DefinitionsToken;
+  DisplayedRevision = snap.DefinitionsRevision;
   DisplayedWear = entry->wear;
   DisplayedBroken = entry->broken;
   ItemSlot->SetIconTexture(texture);
@@ -261,21 +268,18 @@ void UAnvilScreen::RequestRepair() try
 {
   if (!Visible || !Status || PendingRepair)
     return;
-  if (!World)
+  if (!ViewModel || !ViewModel->HasActiveWorld())
   {
     Status->SetText("No world");
     return;
   }
-  const auto *actor = World->GetControlledCreature();
-  if (!actor || !World->GetItemDefinitionStorage())
+  const AnvilRepairTarget target = ViewModel->CaptureRepairTarget();
+  if (!target.Valid)
   {
     Status->SetText("Cannot repair");
     return;
   }
-  const auto &inventory = actor->GetInventory();
-  const auto *entry = inventory.GetActiveEntryRef();
-  PendingRepair = RepairRequest{actor->GetId(), entry ? entry->instanceId : 0,
-                                inventory.GetActiveBarIndex(), inventory.GetActiveSlotIndex()};
+  PendingRepair = target;
   FinishRepair();
   Refresh();
 }
@@ -289,50 +293,23 @@ void UAnvilScreen::FinishRepair()
   if (!PendingRepair)
     return;
   const auto request = *PendingRepair;
-  auto *actor = World ? World->GetControlledCreature() : nullptr;
-  auto *items = World ? World->GetItemDefinitionStorage() : nullptr;
-  std::string result;
-  if (!actor || !items || actor->GetId() != request.Actor)
-    result = "Cannot repair";
-  else
-  {
-    auto &inventory = actor->GetInventory();
-    const auto *entry = inventory.GetActiveEntryRef();
-    if ((entry ? entry->instanceId : 0) != request.Instance ||
-        inventory.GetActiveBarIndex() != request.Row ||
-        inventory.GetActiveSlotIndex() != request.Slot)
-      result = "repair_source_changed";
-    else
-    {
-      const auto &stations = USurvivalSystems::Instance();
-      const auto position = actor->GetBodyOrigin();
-      if (!stations.NearStation(*World, position, "anvil") &&
-          !stations.NearStation(*World, position, "anvil_slightly_damaged") &&
-          !stations.NearStation(*World, position, "anvil_very_damaged"))
-        result = "Requires nearby anvil";
-      else
-      {
-        result = "Repaired";
-        std::string reason;
-        if (!inventory.RepairActive(*items, reason))
-          result.swap(reason);
-      }
-    }
-  }
+  std::string result =
+      ViewModel ? ViewModel->ExecuteRepair(request) : std::string("Cannot repair");
   PendingRepair.reset();
-  Status->Text.swap(result);
+  Status->SwapText(result);
 }
 
 AnvilScreenStorage UAnvilScreen::InspectOwnedStorage(
-    const UGuiContext &context, const UWorld *world, const IUGuiIconSource *icons) const noexcept
+    const UGuiContext &context, const IUAnvilViewModel *viewModel,
+    const IUGuiIconSource *icons) const noexcept
 {
   AnvilScreenStorage out;
   out.pending = PendingRepair.has_value();
   const auto *theme = &context.GetTheme();
-  if (typeid(*this) != typeid(UAnvilScreen) || Context != &context || World != world ||
-      Icons != icons || Theme != theme || !Root || Root.get() != Panel ||
-      typeid(*Root) != typeid(UGuiPanel) || Panel->Theme != theme ||
-      Panel->IsVisible() != Visible)
+  if (typeid(*this) != typeid(UAnvilScreen) || Context != &context ||
+      ViewModel != viewModel || Icons != icons || Theme != theme || !Root ||
+      Root.get() != Panel || typeid(*Root) != typeid(UGuiPanel) ||
+      Panel->GetTheme() != theme || Panel->IsVisible() != Visible)
     return out;
 
   const auto &children = Panel->GetChildren();
@@ -340,16 +317,18 @@ AnvilScreenStorage UAnvilScreen::InspectOwnedStorage(
   {
     using Widget = std::remove_cv_t<std::remove_pointer_t<decltype(alias)>>;
     return child && child.get() == alias && typeid(*child) == typeid(Widget) &&
-           child->GetChildren().empty() && alias->Theme == theme;
+           child->GetChildren().empty() && alias->GetTheme() == theme;
   };
-  if (children.size() != 5 || !matches(children[0], Title) || !matches(children[1], ItemSlot) ||
-      !matches(children[2], ItemLabel) || !matches(children[3], Status) ||
-      !matches(children[4], RepairBtn) || ItemSlot->OnClick || ItemSlot->OnActivate ||
-      ItemSlot->OnBeginDrag)
+  if (children.size() != 5 || !matches(children[0], Title) ||
+      !matches(children[1], ItemSlot) || !matches(children[2], ItemLabel) ||
+      !matches(children[3], Status) || !matches(children[4], RepairBtn) ||
+      ItemSlot->GetOnClick() || ItemSlot->GetOnActivate() ||
+      ItemSlot->GetOnBeginDrag())
     return out;
 
   const bool profile = StlSourceStorage::SupportedProfile();
-  const auto action = InspectKnownOwnerCallback<RepairAction>(RepairBtn->OnClick, this, profile);
+  const auto action = InspectKnownOwnerCallback<RepairAction>(
+      RepairBtn->GetOnClick(), this, profile);
   StlSourceStorage backing, text, total;
   backing.Buffer(children.capacity(), sizeof(std::unique_ptr<UGuiWidget>));
   for (const auto &child : children)
@@ -357,9 +336,9 @@ AnvilScreenStorage UAnvilScreen::InspectOwnedStorage(
   for (const auto *label : {Title, ItemLabel, Status})
     text.Text(label->GetText());
   text.Text(RepairBtn->GetLabel());
-  text.Text(ItemSlot->Label);
-  text.Text(ItemSlot->CornerHint);
-  text.Text(ItemSlot->CountHint);
+  text.Text(ItemSlot->GetLabel());
+  text.Text(ItemSlot->GetCornerHint());
+  text.Text(ItemSlot->GetCountHint());
   text.Text(DisplayedId);
   out.screenBytes = sizeof(*this);
   out.widgets = 1 + children.size();

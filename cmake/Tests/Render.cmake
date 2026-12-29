@@ -90,6 +90,7 @@ cubatarium_add_test(NAME gui_widgets_behavior_test
         src/Gui/Core/GuiTheme.cpp
         src/Gui/Layout/GuiLayout.cpp
         src/Gui/Widgets/GuiButton.cpp
+        src/Gui/Widgets/GuiScrollableListBase.cpp
         src/Gui/Widgets/GuiCheckList.cpp
         src/Gui/Widgets/GuiCheckbox.cpp
         src/Gui/Widgets/GuiDialogFrame.cpp

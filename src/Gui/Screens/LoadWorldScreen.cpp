@@ -107,18 +107,28 @@ bool ULoadWorldScreen::InspectCallbacks(const UGuiContext &ctx, const IUGuiMenuH
       !child(*BodyPanel, 0, 3, List) || !child(*BodyPanel, 1, 3, PackSubtitle) ||
       !child(*BodyPanel, 2, 3, EmptyLabel)) return false;
   const auto &frame = *DialogFrame;
-  if (frame.FixedBody != BodyPanel || frame.Scroll || frame.TabBar || !frame.ScrollPages.empty() ||
-      !frame.ScrollPageMeasureFns.empty() || !frame.ScrollPageLayoutFns.empty() ||
-      frame.FooterButtons.size() != 2 || frame.FooterButtons[0] != LoadBtn ||
-      !child(frame, 2, 3, frame.FooterButtons[1]) || List->BorrowedItems) return false;
-  const auto *cancel = frame.FooterButtons[1];
+  if (frame.GetFixedBody() != BodyPanel || frame.GetScrollView() ||
+      frame.GetTabBar() || !frame.GetScrollPages().empty() ||
+      !frame.GetScrollPageMeasureFns().empty() ||
+      !frame.GetScrollPageLayoutFns().empty() ||
+      frame.GetFooterButtons().size() != 2 ||
+      frame.GetFooterButtons()[0] != LoadBtn ||
+      !child(frame, 2, 3, frame.GetFooterButtons()[1]) ||
+      List->GetBorrowedItems())
+    return false;
+  const auto *cancel = frame.GetFooterButtons()[1];
   if (!List->GetChildren().empty() || !PackSubtitle->GetChildren().empty() ||
       !EmptyLabel->GetChildren().empty() || !LoadBtn->GetChildren().empty() ||
-      !cancel->GetChildren().empty()) return false;
-  const auto select = InspectKnownOwnerCallback<Selection>(List->OnSelectionChanged, this, true);
-  const auto activate = InspectKnownOwnerCallback<Activate>(List->OnItemActivated, this, true);
-  const auto load = InspectKnownOwnerCallback<Load>(LoadBtn->OnClick, this, true);
-  const auto back = InspectKnownOwnerCallback<Cancel>(cancel->OnClick, this, true);
+      !cancel->GetChildren().empty())
+    return false;
+  const auto select = InspectKnownOwnerCallback<Selection>(
+      List->GetOnSelectionChanged(), this, true);
+  const auto activate = InspectKnownOwnerCallback<Activate>(
+      List->GetOnItemActivated(), this, true);
+  const auto load =
+      InspectKnownOwnerCallback<Load>(LoadBtn->GetOnClick(), this, true);
+  const auto back =
+      InspectKnownOwnerCallback<Cancel>(cancel->GetOnClick(), this, true);
   if (!select.supported || !select.present || !activate.supported || !activate.present ||
       !load.supported || !load.present || !back.supported || !back.present) return false;
   bytes = select.requests + activate.requests + load.requests + back.requests;

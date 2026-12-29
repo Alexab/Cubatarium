@@ -165,7 +165,7 @@ GuiRect UGuiTextInput::TextClipRect() const
   return Bounds.Inset(TextPadding());
 }
 
-int UGuiTextInput::TextLineHeight(UGuiRenderer &renderer) const
+int UGuiTextInput::TextLineHeight(IUGuiRenderer &renderer) const
 {
   const int measured = renderer.MeasureTextHeight("Ag");
   if (measured > 0)
@@ -175,7 +175,7 @@ int UGuiTextInput::TextLineHeight(UGuiRenderer &renderer) const
   return Theme ? Theme->FontSizeBody : 16;
 }
 
-int UGuiTextInput::TextTopY(UGuiRenderer &renderer) const
+int UGuiTextInput::TextTopY(IUGuiRenderer &renderer) const
 {
   const int lineH = TextLineHeight(renderer);
   return Bounds.Y + std::max(0, (Bounds.H - lineH) / 2);
@@ -247,7 +247,7 @@ void UGuiTextInput::InsertText(const std::string &text)
   NotifyEdited();
 }
 
-size_t UGuiTextInput::CaretIndexFromX(int mouseX, UGuiRenderer &renderer) const
+size_t UGuiTextInput::CaretIndexFromX(int mouseX, IUGuiRenderer &renderer) const
 {
   const int left = TextLeft() - ScrollX;
   const int relX = mouseX - left;
@@ -271,7 +271,7 @@ size_t UGuiTextInput::CaretIndexFromX(int mouseX, UGuiRenderer &renderer) const
   return Buffer.size();
 }
 
-void UGuiTextInput::EnsureCaretVisible(UGuiRenderer &renderer)
+void UGuiTextInput::EnsureCaretVisible(IUGuiRenderer &renderer)
 {
   const GuiRect clip = TextClipRect();
   if (clip.W <= 0)
@@ -397,7 +397,7 @@ bool UGuiTextInput::HandleEditShortcut(const GuiKeyEvent &event)
   return false;
 }
 
-void UGuiTextInput::Draw(UGuiRenderer &renderer)
+void UGuiTextInput::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible || !Theme)
   {
@@ -444,7 +444,7 @@ void UGuiTextInput::Draw(UGuiRenderer &renderer)
 }
 
 bool UGuiTextInput::PointerDown(const GuiMouseEvent &event,
-                                UGuiRenderer &renderer)
+                                IUGuiRenderer &renderer)
 {
   if (!Visible || !Enabled || event.Button != GuiMouseButton::Left ||
       !Bounds.Contains(event.X, event.Y))
@@ -463,7 +463,7 @@ bool UGuiTextInput::PointerDown(const GuiMouseEvent &event,
 }
 
 bool UGuiTextInput::PointerMove(const GuiMouseEvent &event,
-                                UGuiRenderer &renderer)
+                                IUGuiRenderer &renderer)
 {
   if (!DraggingSelection || !Focused)
   {

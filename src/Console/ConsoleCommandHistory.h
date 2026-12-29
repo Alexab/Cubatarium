@@ -13,9 +13,19 @@ class UConsoleCommandHistory
 public:
   static constexpr size_t kMaxEntries = 100;
 
+  UConsoleCommandHistory() = default;
+  ~UConsoleCommandHistory();
+  UConsoleCommandHistory(const UConsoleCommandHistory &) = delete;
+  UConsoleCommandHistory &operator=(const UConsoleCommandHistory &) = delete;
+  UConsoleCommandHistory(UConsoleCommandHistory &&) noexcept = default;
+  UConsoleCommandHistory &
+  operator=(UConsoleCommandHistory &&) noexcept = default;
+
   void SetFilePath(std::filesystem::path path);
   bool Load();
   bool Save() const;
+  bool FlushIfDirty() const;
+  bool IsDirty() const noexcept { return Dirty; }
 
   void Append(std::string line);
   const std::vector<std::string> &Entries() const { return History; }
@@ -27,6 +37,7 @@ public:
 private:
   std::filesystem::path FilePath;
   std::vector<std::string> History;
+  mutable bool Dirty{false};
 };
 
 } // namespace cutum

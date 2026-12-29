@@ -22,14 +22,19 @@ public:
   float GetYaw() const { return Yaw; }
   float GetPitch() const { return Pitch; }
   void SetAngles(float yaw, float pitch);
+  const GuiTheme *GetTheme() const { return Theme; }
+  GLuint GetPreviewTexture() const { return PreviewTexture; }
+  const std::function<void(float, float)> &GetOnRotationChanged() const
+  {
+    return OnRotationChanged;
+  }
 
-  void Draw(UGuiRenderer &renderer) override;
+  void Draw(IUGuiRenderer &renderer) override;
   bool OnMouseDown(const GuiMouseEvent &event) override;
   bool OnMouseUp(const GuiMouseEvent &event) override;
   bool OnMouseMove(const GuiMouseEvent &event) override;
 
 private:
-  friend class UContentPreviewDock;
   const GuiTheme *Theme;
   GLuint PreviewTexture{0};
   bool Dragging{false};

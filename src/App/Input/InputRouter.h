@@ -6,25 +6,33 @@
 namespace cutum
 {
 
-class UApplication;
+class IUApplicationState;
 
-enum class PlayerItemAction { Grab, BeginThrow, ReleaseThrow, CancelThrow, DropOne };
+enum class PlayerItemAction
+{
+  Grab,
+  BeginThrow,
+  ReleaseThrow,
+  CancelThrow,
+  DropOne
+};
 
 /// GLFW input routing (extracted from UApplication).
 class UInputRouter
 {
 public:
-  static bool RouteItemAction(UApplication &app, PlayerItemAction action);
-  static void ToggleInventory(UApplication &app);
-  static bool RoutePhysicalActions(UApplication &app, int key, int action);
+  static bool RouteItemAction(IUApplicationState &app, PlayerItemAction action);
+  static void ToggleInventory(IUApplicationState &app);
+  static bool RoutePhysicalActions(IUApplicationState &app, int key,
+                                   int action);
   static GuiKeyEvent MakeGuiKeyEvent(int key, int action, int mods);
 
-  bool RouteKey(UApplication &app, int key, int action, int mods);
-  bool RouteChar(UApplication &app, unsigned int codepoint);
-  bool RouteMouseButton(UApplication &app, int button, bool pressed, int x,
-                        int y, int pointer_id);
-  bool RouteMouseMove(UApplication &app, int x, int y, int pointer_id);
-  bool RouteScroll(UApplication &app, double xoffset, double yoffset,
+  bool RouteKey(IUApplicationState &app, int key, int action, int mods);
+  bool RouteChar(IUApplicationState &app, unsigned int codepoint);
+  bool RouteMouseButton(IUApplicationState &app, int button, bool pressed,
+                        int x, int y, int pointer_id);
+  bool RouteMouseMove(IUApplicationState &app, int x, int y, int pointer_id);
+  bool RouteScroll(IUApplicationState &app, double xoffset, double yoffset,
                    int mouse_x, int mouse_y);
 };
 

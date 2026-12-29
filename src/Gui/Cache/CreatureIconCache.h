@@ -1,6 +1,7 @@
 #ifndef CREATURE_ICON_CACHE_H
 #define CREATURE_ICON_CACHE_H
 
+#include "Gui/Cache/GuiOffscreenIconCacheBase.h"
 #include "Gui/Cache/IconCacheStorage.h"
 #include "Gui/Cache/IconWarmupQueue.h"
 #include "Render/Textures/GlTextureOwner.h"
@@ -17,7 +18,7 @@ namespace cutum
 class UCreaturePreviewRenderer;
 class UInventoryIconService;
 
-class UCreatureIconCache
+class UCreatureIconCache : protected UGuiOffscreenIconCacheBase
 {
 public:
   explicit UCreatureIconCache(
@@ -44,7 +45,6 @@ private:
   std::string BuildSkinFingerprint(const std::string &skinId) const;
 
   std::shared_ptr<UCreaturePreviewRenderer> Preview;
-  std::shared_ptr<UInventoryIconService> IconService;
 
   std::unordered_map<std::string, UGlTextureOwner> SpeciesCache;
   std::unordered_map<std::string, UGlTextureOwner> SkinCache;

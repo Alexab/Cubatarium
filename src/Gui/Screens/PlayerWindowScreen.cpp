@@ -1,9 +1,9 @@
 #include "Gui/Screens/PlayerWindowScreen.h"
 #include "Core/Memory/CallbackStorageSource.h"
 #include "Core/Memory/StlSourceStorage.h"
-#include "Game/GameSession.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Interfaces/IUGuiIconSource.h"
+#include "Gui/Interfaces/IUPlayerWindowSession.h"
 #include "Gui/Screens/CharacterSheetScreen.h"
 #include "Gui/Screens/CreativePaletteScreen.h"
 #include "Gui/Widgets/GuiSlot.h"
@@ -21,7 +21,7 @@ class UPlayerSectionHost : public UGuiWidget
 public:
   UGuiScreenBase *Page{nullptr};
   UGuiWidget *GetPageRoot() const { return Page ? Page->GetRoot() : nullptr; }
-  void Draw(UGuiRenderer &r) override
+  void Draw(IUGuiRenderer &r) override
   {
     if (auto *root = GetPageRoot())
       root->Draw(r);
@@ -122,7 +122,7 @@ struct UPlayerWindowScreen::SlotDragAction
   }
 };
 
-UPlayerWindowScreen::UPlayerWindowScreen(UGameSession *session,
+UPlayerWindowScreen::UPlayerWindowScreen(IUPlayerWindowSession *session,
                                          UCharacterSheetScreen *character,
                                          UCreativePaletteScreen *catalog,
                                          IUGuiIconSource *icons)
@@ -178,7 +178,7 @@ void UPlayerWindowScreen::Build(UGuiContext &ctx)
 }
 
 PlayerWindowStorage UPlayerWindowScreen::InspectOwnedStorage(
-    const UGuiContext &context, const UGameSession *session,
+    const UGuiContext &context, const IUPlayerWindowSession *session,
     const UCharacterSheetScreen *character, const UCreativePaletteScreen *catalog,
     const IUGuiIconSource *icons) const noexcept
 {
@@ -195,14 +195,14 @@ PlayerWindowStorage UPlayerWindowScreen::InspectOwnedStorage(
   const auto &root = static_cast<const UGuiPanel &>(*Root);
   const auto &outer = root.GetChildren();
   const auto *theme = &context.GetTheme();
-  if (root.Theme != theme || outer.size() != 1 || !outer[0] || outer[0].get() != Window ||
-      typeid(*outer[0]) != typeid(UGuiWindow) || Window->Theme != theme)
+  if (root.GetTheme() != theme || outer.size() != 1 || !outer[0] || outer[0].get() != Window ||
+      typeid(*outer[0]) != typeid(UGuiWindow) || Window->GetTheme() != theme)
     return out;
   const auto &children = Window->GetChildren();
   const auto *expectedPage = Section == 4 ? static_cast<const UGuiScreenBase *>(catalog) : character;
   if (children.size() != 2 + Slots.size() || !children[0] || children[0].get() != Tabs ||
-      typeid(*children[0]) != typeid(UGuiTabBar) || Tabs->Theme != theme ||
-      Tabs->Labels.size() != Sections.size() || Tabs->Enabled.size() != Sections.size() ||
+      typeid(*children[0]) != typeid(UGuiTabBar) || Tabs->GetTheme() != theme ||
+      Tabs->GetTabLabels().size() != Sections.size() || Tabs->GetEnabledTabs().size() != Sections.size() ||
       Tabs->GetActiveTab() != TabForSection(Section) || !children[1] || children[1].get() != Host ||
       typeid(*children[1]) != typeid(UPlayerSectionHost) || Host->Page != expectedPage ||
       !expectedPage->GetRoot() ||
@@ -212,7 +212,7 @@ PlayerWindowStorage UPlayerWindowScreen::InspectOwnedStorage(
   {
     const auto &child = children[2 + i];
     if (!child || child.get() != Slots[i] || typeid(*child) != typeid(UGuiSlot) ||
-        Slots[i]->Theme != theme || !child->GetChildren().empty())
+        Slots[i]->GetTheme() != theme || !child->GetChildren().empty())
       return out;
   }
   out.bindings_match = true;
@@ -229,29 +229,29 @@ PlayerWindowStorage UPlayerWindowScreen::InspectOwnedStorage(
   countChildren(*Window);
   for (const auto &child : children)
     countChildren(*child);
-  tabBacking.Buffer(Tabs->Labels.capacity(), sizeof(std::string));
+  tabBacking.Buffer(Tabs->GetTabLabels().capacity(), sizeof(std::string));
   // MSVC vector<bool> reports its allocated word capacity in bits.
-  tabBacking.Buffer(Tabs->Enabled.capacity() / CHAR_BIT, 1);
-  text.Text(Window->Title);
-  for (const auto &label : Tabs->Labels)
+  tabBacking.Buffer(Tabs->GetEnabledTabs().capacity() / CHAR_BIT, 1);
+  text.Text(Window->GetTitle());
+  for (const auto &label : Tabs->GetTabLabels())
     text.Text(label);
   const bool profile = StlSourceStorage::SupportedProfile();
-  const auto tab = InspectKnownOwnerCallback<TabAction>(Tabs->OnTabChanged, this, profile);
+  const auto tab = InspectKnownOwnerCallback<TabAction>(Tabs->GetOnTabChanged(), this, profile);
   bool known = tab.supported && tab.present;
   out.callbacks = tab.present;
   callbacks.Add(tab.requests);
   for (size_t i = 0; i < Slots.size(); ++i)
   {
     const auto &slot = *Slots[i];
-    text.Text(slot.Label);
-    text.Text(slot.CornerHint);
-    text.Text(slot.CountHint);
-    const auto click = InspectKnownOwnerCallback<SlotClickAction>(slot.OnClick, this, profile);
-    const auto drag = InspectKnownOwnerCallback<SlotDragAction>(slot.OnBeginDrag, this, profile);
-    known &= click.supported && click.present && slot.OnClick.target<SlotClickAction>()->slot == i &&
-             drag.supported && drag.present && slot.OnBeginDrag.target<SlotDragAction>()->slot == i &&
-             !slot.OnActivate;
-    out.callbacks += size_t(click.present) + size_t(drag.present) + size_t(bool(slot.OnActivate));
+    text.Text(slot.GetLabel());
+    text.Text(slot.GetCornerHint());
+    text.Text(slot.GetCountHint());
+    const auto click = InspectKnownOwnerCallback<SlotClickAction>(slot.GetOnClick(), this, profile);
+    const auto drag = InspectKnownOwnerCallback<SlotDragAction>(slot.GetOnBeginDrag(), this, profile);
+    known &= click.supported && click.present && slot.GetOnClick().target<SlotClickAction>()->slot == i &&
+             drag.supported && drag.present && slot.GetOnBeginDrag().target<SlotDragAction>()->slot == i &&
+             !slot.GetOnActivate();
+    out.callbacks += size_t(click.present) + size_t(drag.present) + size_t(bool(slot.GetOnActivate()));
     callbacks.Add(click.requests);
     callbacks.Add(drag.requests);
   }

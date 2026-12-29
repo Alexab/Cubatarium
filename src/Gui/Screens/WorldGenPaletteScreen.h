@@ -14,7 +14,7 @@
 namespace cutum
 {
 
-class UWorld;
+class IUWorldGenPaletteViewModel;
 class IUGuiIconSource;
 class UContentPreviewRenderer;
 class UContentPreviewDock;
@@ -23,7 +23,7 @@ class UGuiPanel;
 class UGuiLabel;
 class UGuiButton;
 class UGuiScrollView;
-class UGuiRenderer;
+class IUGuiRenderer;
 struct GuiTheme;
 
 struct WorldGenPaletteGridStorage
@@ -46,8 +46,8 @@ struct WorldGenPaletteStorage
 class UWorldGenPaletteScreen : public UGuiScreenBase
 {
 public:
-  UWorldGenPaletteScreen(UWorld *world, IUContentCatalog *catalog,
-                         IUGuiIconSource *icons,
+  UWorldGenPaletteScreen(IUWorldGenPaletteViewModel *viewModel,
+                         IUContentCatalog *catalog, IUGuiIconSource *icons,
                          UContentPreviewRenderer *previewRenderer);
   ~UWorldGenPaletteScreen();
 
@@ -63,8 +63,9 @@ public:
   void RenderPreview();
   WorldGenPaletteGridStorage InspectGridStorage() const noexcept;
   WorldGenPaletteStorage InspectOwnedStorage(
-      const UGuiContext &context, const UWorld *world, const IUContentCatalog *catalog,
-      const IUGuiIconSource *icons, const UContentPreviewRenderer *preview) const noexcept;
+      const UGuiContext &context, const IUWorldGenPaletteViewModel *viewModel,
+      const IUContentCatalog *catalog, const IUGuiIconSource *icons,
+      const UContentPreviewRenderer *preview) const noexcept;
 
 private:
   friend struct WorldGenPaletteStorageProbe;
@@ -111,7 +112,7 @@ private:
   void SyncPreviewDock();
   void ApplySlotSelection();
 
-  UWorld *World{nullptr};
+  IUWorldGenPaletteViewModel *ViewModel{nullptr};
   IUContentCatalog *Catalog{nullptr};
   IUGuiIconSource *Icons{nullptr};
   UContentPreviewRenderer *PreviewRenderer{nullptr};
@@ -130,7 +131,7 @@ private:
   UGuiButton *PickerCloseButton{nullptr};
   UGuiLabel *PickerTitleLabel{nullptr};
   UGuiLabel *TooltipLabel{nullptr};
-  UGuiRenderer *Renderer{nullptr};
+  IUGuiRenderer *Renderer{nullptr};
   const GuiTheme *Theme{nullptr};
   int PointerX{-1};
   int PointerY{-1};

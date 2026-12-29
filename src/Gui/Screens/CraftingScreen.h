@@ -10,8 +10,7 @@
 namespace cutum
 {
 
-class UGameSession;
-class UWorld;
+class IUCraftingViewModel;
 class IUGuiIconSource;
 class UGuiScrollView;
 class UGuiPanel;
@@ -32,7 +31,7 @@ struct CraftingRowsStorage
 class UCraftingScreen : public UGuiScreenBase
 {
 public:
-  UCraftingScreen(UGameSession *session, UWorld *world, IUGuiIconSource *icons);
+  UCraftingScreen(IUCraftingViewModel *viewModel, IUGuiIconSource *icons);
   ~UCraftingScreen() override;
 
   bool RouteTextKey(const GuiKeyEvent &);
@@ -44,7 +43,8 @@ public:
 
   void SetVisible(bool visible);
   void Toggle();
-  void SetWorld(UWorld *world);
+  void SetViewModel(IUCraftingViewModel *viewModel);
+  void ResetForWorldChange();
   void SetPointerPressed(bool pressed) { PointerPressed = pressed; }
 
   void OnViewportChanged(int width, int height) override;
@@ -60,8 +60,7 @@ private:
   void Relayout();
   void RefreshRecipeIcons();
 
-  UGameSession *Session{nullptr};
-  UWorld *World{nullptr};
+  IUCraftingViewModel *ViewModel{nullptr};
   IUGuiIconSource *Icons{nullptr};
   URecipeRegistry Recipes;
   bool RecipesLoaded{false};

@@ -9,7 +9,7 @@
 namespace cutum
 {
 
-class UGuiRenderer;
+class IUGuiRenderer;
 
 class UGuiWidget
 {
@@ -42,7 +42,7 @@ public:
 
   virtual void UpdateLayout(const GuiRect &parentClientArea);
   virtual void Update(double dt);
-  virtual void Draw(UGuiRenderer &renderer);
+  virtual void Draw(IUGuiRenderer &renderer);
 
   /// Tab-stop widget (buttons, inputs, checkboxes, lists, …).
   virtual bool CanFocus() const { return false; }
@@ -56,6 +56,10 @@ public:
   /// Deepest focusable widget at point (for mouse focus).
   virtual UGuiWidget *HitTestFocusable(int x, int y);
   const std::vector<std::unique_ptr<UGuiWidget>> &GetChildren() const
+  {
+    return Children;
+  }
+  std::vector<std::unique_ptr<UGuiWidget>> &GetChildrenMutable()
   {
     return Children;
   }
@@ -79,10 +83,6 @@ public:
   virtual bool OnScroll(const GuiScrollEvent &event);
 
 protected:
-  friend class UCharacterSheetScreen;
-  friend class UCraftingScreen;
-  friend class UCreativePaletteScreen;
-  friend class UWorldGenPaletteScreen;
   GuiRect Bounds{0, 0, 100, 32};
   bool Visible{true};
   bool Enabled{true};

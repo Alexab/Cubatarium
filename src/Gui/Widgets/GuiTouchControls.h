@@ -44,11 +44,12 @@ public:
   void ReleaseAllCaptures();
   bool HitTestTopRightReserved(int x, int y) const;
   GuiRect GetTopRightReservedRect() const;
-  void RenderOverlay(class UGuiRenderer &renderer);
+  void RenderOverlay(class IUGuiRenderer &renderer);
   ~UGuiTouchControls();
 
 private:
   bool IsoControlsEnabled() const;
+  void ResyncActiveJoystick();
 
   const GuiTheme *Theme{nullptr};
   UTouchInputBridge *Bridge{nullptr};

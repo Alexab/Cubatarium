@@ -1,104 +1,18 @@
 #include "Gui/Widgets/GuiListView.h"
 #include "Gui/Core/GuiFocus.h"
-#include "Gui/Core/GuiListScrollMixin.h"
-#include "Gui/Core/GuiRenderer.h"
-#include "Gui/Core/GuiScrollbarController.h"
-#include "Gui/Core/GuiTheme.h"
-#include "Gui/Core/GuiTypes.h"
-
 #include "Gui/Core/GuiKeyCodes.h"
+#include "Gui/Core/GuiRenderer.h"
+#include "Gui/Core/GuiTheme.h"
+
 #include <algorithm>
+#include <cstdlib>
 
 namespace cutum
 {
 
-namespace
+UGuiListView::UGuiListView(const GuiTheme *theme)
+    : UGuiScrollableListBase(theme)
 {
-
-int ComputeListRowHeight(const GuiTheme *theme)
-{
-  return theme ? theme->FontSizeBody + std::max(4, theme->Padding / 2) : 20;
-}
-
-} // namespace
-
-UGuiListView::UGuiListView(const GuiTheme *theme) : Theme(theme)
-{
-  RowHeight = ComputeListRowHeight(Theme);
-  ApplyMinimumBounds();
-}
-
-int UGuiListView::ScrollbarWidthPx() const
-{
-  return Theme ? Theme->ScrollbarWidth : 10;
-}
-
-int UGuiListView::TouchSlopPx() const
-{
-  return Theme ? Theme->TouchDragSlopPx : 14;
-}
-
-void UGuiListView::SetVisibleRowCount(int rows)
-{
-  VisibleRowCount = std::max(1, rows);
-  ApplyMinimumBounds();
-}
-
-int UGuiListView::MinHeight() const
-{
-  const int rowH = ComputeListRowHeight(Theme);
-  return std::max(rowH, VisibleRowCount * rowH);
-}
-
-void UGuiListView::ApplyMinimumBounds()
-{
-  const int minH = MinHeight();
-  if (HasLayoutBounds)
-  {
-    LayoutBounds.H = std::max(LayoutBounds.H, minH);
-    Bounds = LayoutBounds;
-    return;
-  }
-  if (Bounds.H < minH)
-  {
-    Bounds.H = minH;
-  }
-  if (Bounds.W < 1)
-  {
-    Bounds.W = 1;
-  }
-}
-
-void UGuiListView::SetBounds(const GuiRect &bounds)
-{
-  RowHeight = ComputeListRowHeight(Theme);
-  GuiRect b = bounds;
-  const int minH = MinHeight();
-  if (b.H < minH)
-  {
-    b.H = minH;
-  }
-  b.W = std::max(1, b.W);
-  UGuiWidget::SetBounds(b);
-  LayoutBounds = b;
-  HasLayoutBounds = true;
-}
-
-void UGuiListView::UpdateLayout(const GuiRect &parentClientArea)
-{
-  (void)parentClientArea;
-  ApplyMinimumBounds();
-}
-
-int UGuiListView::GetPreferredHeight() const { return MinHeight(); }
-
-bool UGuiListView::ConsumesScrollDragAt(int x, int y) const
-{
-  if (!Visible || MaxScrollY() <= 0)
-  {
-    return false;
-  }
-  return ListAreaRect().Contains(x, y) || ScrollbarTrackRect().Contains(x, y);
 }
 
 void UGuiListView::SetItems(std::vector<std::string> items)
@@ -171,38 +85,9 @@ void UGuiListView::RevealFocused()
   }
 }
 
-int UGuiListView::ContentHeight() const
-{
-  return static_cast<int>(CurrentItems().size()) * RowHeight;
-}
-
-int UGuiListView::MaxScrollY() const
-{
-  return GuiListScrollMixin::MaxScrollY(ContentHeight(), Bounds.H);
-}
-
-void UGuiListView::ClampScroll()
-{
-  GuiListScrollMixin::ClampScroll(ScrollOffsetPx, MaxScrollY());
-}
-
-void UGuiListView::ScrollToEnd()
-{
-  ScrollOffsetPx = MaxScrollY();
-  ClampScroll();
-}
-
 void UGuiListView::EnsureSelectedVisible()
 {
-  if (SelectedIndex < 0 || CurrentItems().empty())
-  {
-    return;
-  }
-  const int rowTop = SelectedIndex * RowHeight;
-  const int rowBottom = rowTop + RowHeight;
-  GuiListScrollMixin::ScrollRowIntoView(rowTop, rowBottom, Bounds.H,
-                                        ScrollOffsetPx);
-  ClampScroll();
+  EnsureIndexVisible(SelectedIndex);
 }
 
 void UGuiListView::ApplySelectionScrollPolicy()
@@ -223,63 +108,7 @@ void UGuiListView::ApplySelectionScrollPolicy()
   }
 }
 
-GuiRect UGuiListView::ScrollbarTrackRect() const
-{
-  return GuiListScrollMixin::ScrollbarTrackRect(Bounds, ScrollbarWidthPx(),
-                                                MaxScrollY());
-}
-
-GuiRect UGuiListView::ScrollbarThumbRect() const
-{
-  const GuiRect track = ScrollbarTrackRect();
-  if (track.H <= 0)
-  {
-    return track;
-  }
-  const int contentH = ContentHeight();
-  const float ratio =
-      static_cast<float>(Bounds.H) / static_cast<float>(contentH);
-  const int thumbH = std::max(16, static_cast<int>(track.H * ratio));
-  const int maxScroll = MaxScrollY();
-  if (maxScroll > 0)
-  {
-    const int thumbY =
-        track.Y + (ScrollOffsetPx * (track.H - thumbH)) / maxScroll;
-    return {track.X + 1, thumbY, track.W - 2, thumbH};
-  }
-  return {track.X + 1, track.Y, track.W - 2, thumbH};
-}
-
-GuiRect UGuiListView::ListAreaRect() const
-{
-  const int bar = MaxScrollY() > 0 ? ScrollbarWidthPx() : 0;
-  return {Bounds.X, Bounds.Y, std::max(0, Bounds.W - bar), Bounds.H};
-}
-
-void UGuiListView::DrawScrollbar(UGuiRenderer &renderer)
-{
-  if (!Theme || MaxScrollY() <= 0)
-  {
-    return;
-  }
-  const GuiRect track = ScrollbarTrackRect();
-  renderer.DrawFilledRect(track, Theme->ButtonNormal);
-  renderer.DrawFilledRect(ScrollbarThumbRect(), Theme->ButtonHover);
-  renderer.DrawBorderRect(track, Theme->PanelBorder, Theme->BorderThickness);
-}
-
-GuiScrollbarMetrics UGuiListView::BuildScrollbarMetrics() const
-{
-  GuiScrollbarMetrics metrics;
-  metrics.Track = ScrollbarTrackRect();
-  metrics.Thumb = ScrollbarThumbRect();
-  metrics.ViewportH = Bounds.H;
-  metrics.MaxScroll = MaxScrollY();
-  metrics.ScrollY = ScrollOffsetPx;
-  return metrics;
-}
-
-void UGuiListView::Draw(UGuiRenderer &renderer)
+void UGuiListView::Draw(IUGuiRenderer &renderer)
 {
   if (!Visible || !Theme)
   {
@@ -326,23 +155,10 @@ bool UGuiListView::OnMouseDown(const GuiMouseEvent &event)
   {
     return false;
   }
-
-  const GuiScrollbarMetrics metrics = BuildScrollbarMetrics();
-  const GuiScrollbarHit hit =
-      ScrollbarController.HitTest(metrics, event.X, event.Y);
-  if (hit == GuiScrollbarHit::Thumb)
+  if (HandleScrollbarMouseDown(event))
   {
-    ScrollbarController.BeginThumbDrag(metrics, event.Y);
     return true;
   }
-  if (hit == GuiScrollbarHit::TrackAbove || hit == GuiScrollbarHit::TrackBelow)
-  {
-    ScrollOffsetPx =
-        ScrollbarController.ScrollFromTrackClick(metrics, hit, event.Y);
-    ClampScroll();
-    return true;
-  }
-
   if (!ListAreaRect().Contains(event.X, event.Y))
   {
     return false;
@@ -351,37 +167,18 @@ bool UGuiListView::OnMouseDown(const GuiMouseEvent &event)
   DragMoved = false;
   DragStartY = event.Y;
   DragStartScroll = ScrollOffsetPx;
-  const int localY = event.Y - Bounds.Y + ScrollOffsetPx;
-  PendingSelectIndex = localY / RowHeight;
-  if (PendingSelectIndex < 0 ||
-      PendingSelectIndex >= static_cast<int>(CurrentItems().size()))
-  {
-    PendingSelectIndex = -1;
-  }
+  PendingSelectIndex = RowIndexAtY(event.Y);
   PendingDoubleClick = event.ClickCount >= 2 && PendingSelectIndex >= 0;
   return true;
 }
 
 bool UGuiListView::OnMouseMove(const GuiMouseEvent &event)
 {
-  if (ScrollbarController.IsDragging())
+  if (HandleScrollbarMouseMove(event))
   {
-    const GuiScrollbarMetrics metrics = BuildScrollbarMetrics();
-    ScrollOffsetPx = ScrollbarController.ScrollFromThumbDrag(metrics, event.Y);
-    ClampScroll();
     return true;
   }
-  if (ListAreaRect().Contains(event.X, event.Y))
-  {
-    const int localY = event.Y - Bounds.Y + ScrollOffsetPx;
-    const int idx = localY / RowHeight;
-    HoverIndex =
-        (idx >= 0 && idx < static_cast<int>(CurrentItems().size())) ? idx : -1;
-  }
-  else
-  {
-    HoverIndex = -1;
-  }
+  UpdateHoverIndex(event.X, event.Y);
   if (!DragActive)
   {
     return HoverIndex >= 0;
@@ -400,16 +197,10 @@ bool UGuiListView::OnMouseMove(const GuiMouseEvent &event)
   return ListAreaRect().Contains(event.X, event.Y);
 }
 
-void UGuiListView::OnMouseLeave()
-{
-  HoverIndex = -1;
-}
-
 bool UGuiListView::OnMouseUp(const GuiMouseEvent &event)
 {
-  if (ScrollbarController.IsDragging())
+  if (HandleScrollbarMouseUp())
   {
-    ScrollbarController.EndDrag();
     return true;
   }
   if (!DragActive)
@@ -500,31 +291,6 @@ bool UGuiListView::OnKey(const GuiKeyEvent &event)
     return true;
   }
   return UGuiWidget::OnKey(event);
-}
-
-bool UGuiListView::OnScroll(const GuiScrollEvent &event)
-{
-  if (!Visible || Bounds.H <= 0 || MaxScrollY() <= 0)
-  {
-    return false;
-  }
-  const int before = ScrollOffsetPx;
-  ScrollOffsetPx -= static_cast<int>(event.Yoffset * RowHeight);
-  ClampScroll();
-  return ScrollOffsetPx != before;
-}
-
-bool UGuiListView::ScrollAtPoint(int x, int y, const GuiScrollEvent &event)
-{
-  if (!Visible)
-  {
-    return false;
-  }
-  if (!ListAreaRect().Contains(x, y) && !ScrollbarTrackRect().Contains(x, y))
-  {
-    return false;
-  }
-  return OnScroll(event);
 }
 
 } // namespace cutum

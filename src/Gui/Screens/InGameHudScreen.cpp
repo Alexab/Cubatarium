@@ -1,30 +1,19 @@
 #include "Gui/Screens/InGameHudScreen.h"
 #include "Core/Memory/CallbackStorageSource.h"
 #include "Core/Memory/StlSourceStorage.h"
-#include "Creatures/Core/Creature.h"
-#include "Creatures/Influence/StatusEffectSystem.h"
-#include "Game/GameSession.h"
 #include "Game/Inventory/SlotInteraction.h"
 #include "Game/WorldGameMode.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiRenderer.h"
-#include "Gui/Interfaces/IUCharacterStatsViewModel.h"
 #include "Gui/Interfaces/IUGuiIconSource.h"
-#include "Gui/Layout/GuiLayout.h"
-#include "Gui/Layout/GuiTooltipLayout.h"
+#include "Gui/Interfaces/IUHudViewModel.h"
 #include "Gui/Widgets/GuiLabel.h"
 #include "Gui/Widgets/GuiPanel.h"
 #include "Gui/Widgets/GuiSlot.h"
 #include "Gui/Widgets/GuiWidget.h"
-#include "Items/ItemDefinitionStorage.h"
-#include "Render/Camera/Camera.h"
-#include "Version.h"
-#include "World/Core/World.h"
-#include "World/Items/WorldItemSystem.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
-#include <filesystem>
 #include <type_traits>
 #include <typeinfo>
 
@@ -64,7 +53,7 @@ public:
     Fill = color;
   }
 
-  void Draw(UGuiRenderer &renderer) override
+  void Draw(IUGuiRenderer &renderer) override
   {
     if (!IsVisible())
       return;
@@ -112,7 +101,7 @@ struct UInGameHudScreen::DragSlotAction
   }
 };
 
-UInGameHudScreen::UInGameHudScreen(UGameSession *session, const GuiTheme *theme,
+UInGameHudScreen::UInGameHudScreen(IUHudViewModel *session, const GuiTheme *theme,
                                    IUGuiIconSource *icons)
     : Session(session), Theme(theme), Icons(icons)
 {
@@ -121,7 +110,7 @@ UInGameHudScreen::UInGameHudScreen(UGameSession *session, const GuiTheme *theme,
 UInGameHudScreen::~UInGameHudScreen() = default;
 
 InGameHudStorage UInGameHudScreen::InspectOwnedStorage(const UGuiContext &context,
-                                                       const UGameSession *session,
+                                                       const IUHudViewModel *session,
                                                        const IUGuiIconSource *icons) const noexcept
 {
   InGameHudStorage out;
@@ -132,9 +121,9 @@ InGameHudStorage UInGameHudScreen::InspectOwnedStorage(const UGuiContext &contex
 #endif
   if (typeid(*this) != typeid(UInGameHudScreen) || Context != &context ||
       context.GetScreen() == this || !Session || Session != session || Icons != icons ||
-      Theme != &context.GetTheme() || !Renderer || Renderer != context.Renderer.get() ||
+      Theme != &context.GetTheme() || !Renderer || Renderer != context.GetRendererPtr() ||
       !Root || Root.get() != RootPanel || typeid(*Root) != typeid(UGuiPanel) ||
-      RootPanel->Theme != Theme)
+      RootPanel->GetTheme() != Theme)
     return out;
   if (PrimarySlots.size() != (HotbarBuilt ? 10 : 0) ||
       SecondarySlots.size() != (HotbarBuilt ? 30 : 0) ||
@@ -156,7 +145,7 @@ InGameHudStorage UInGameHudScreen::InspectOwnedStorage(const UGuiContext &contex
     using Widget = std::remove_cv_t<std::remove_pointer_t<decltype(owner)>>;
     const auto &child = children[next++];
     if (!child || child.get() != owner || typeid(*child) != typeid(Widget) ||
-        owner->Theme != Theme || !child->GetChildren().empty())
+        owner->GetTheme() != Theme || !child->GetChildren().empty())
       return false;
     objects.Add(sizeof(Widget));
     slots.Buffer(child->GetChildren().capacity(), sizeof(std::unique_ptr<UGuiWidget>));
@@ -165,9 +154,9 @@ InGameHudStorage UInGameHudScreen::InspectOwnedStorage(const UGuiContext &contex
       text.Text(owner->GetText());
     else if constexpr (std::is_same_v<Widget, UGuiSlot>)
     {
-      text.Text(owner->Label);
-      text.Text(owner->CornerHint);
-      text.Text(owner->CountHint);
+      text.Text(owner->GetLabel());
+      text.Text(owner->GetCornerHint());
+      text.Text(owner->GetCountHint());
     }
     return true;
   };
@@ -183,12 +172,12 @@ InGameHudStorage UInGameHudScreen::InspectOwnedStorage(const UGuiContext &contex
         ++out.slots;
         out.visible_slots += slot->IsVisible();
         const auto select = InspectKnownOwnerCallback<SelectSlotAction>(
-            slot->OnClick, this, StlSourceStorage::SupportedProfile());
+            slot->GetOnClick(), this, StlSourceStorage::SupportedProfile());
         const auto drag = InspectKnownOwnerCallback<DragSlotAction>(
-            slot->OnBeginDrag, this, StlSourceStorage::SupportedProfile());
-        const auto *select_action = slot->OnClick.target<SelectSlotAction>();
-        const auto *drag_action = slot->OnBeginDrag.target<DragSlotAction>();
-        known_callbacks &= select.supported && drag.supported && !slot->OnActivate &&
+            slot->GetOnBeginDrag(), this, StlSourceStorage::SupportedProfile());
+        const auto *select_action = slot->GetOnClick().target<SelectSlotAction>();
+        const auto *drag_action = slot->GetOnBeginDrag().target<DragSlotAction>();
+        known_callbacks &= select.supported && drag.supported && !slot->GetOnActivate() &&
             select_action && select_action->bar == bar && select_action->index == index &&
             drag_action && drag_action->bar == bar && drag_action->index == index;
         out.callbacks += select.present + drag.present;
@@ -240,7 +229,7 @@ bool UInGameHudScreen::PickSlot(int x, int y, SlotAddress &out)
     return false;
   }
   EnsureHotbarWidgets();
-  LayoutHotbar();
+  LayoutIfDirty();
 
   UGuiWidget *hit = RootPanel->HitTest(x, y);
   if (!hit)
@@ -285,6 +274,18 @@ void UInGameHudScreen::Build(UGuiContext &ctx)
   HealthLabel = SatietyLabel = ThirstLabel = FatigueLabel = BreathLabel = nullptr;
   WorldNameInfo = VersionInfo = CoordsInfo = nullptr;
   HotbarBuilt = VitalsBuilt = ModeBadgeBuilt = DebugInfoBuilt = false;
+  LayoutDirty = true;
+  LastLayoutW = LastLayoutH = 0;
+  LastLayoutOffsetX = LastLayoutOffsetY = 0;
+  LastThemeSlotSize = LastThemeFontSize = LastThemePadding = 0;
+  LastLayoutBarCount = 0;
+  LastSlotSignature = LastIconSignature = LastTooltipSignature = 0;
+  SlotsSyncedOnce = IconsSyncedOnce = AnySlotMissingIcon = false;
+  TooltipSyncedOnce = false;
+  LastTooltipPointerX = LastTooltipPointerY = -2;
+  LastTooltipGameMode = -1;
+  LastWorldNameHash = 0;
+  WorldNameCached = CoordsCached = false;
 #if defined(__ANDROID__)
   if (TouchControls)
   {
@@ -345,7 +346,7 @@ void UInGameHudScreen::RenderTouchControlsOverlay(UGuiContext &ctx, int width,
   {
     return;
   }
-  UGuiRenderer &renderer = ctx.GetRenderer();
+  IUGuiRenderer &renderer = ctx.GetRenderer();
   renderer.BeginFrame(width, height);
   TouchControls->RenderOverlay(renderer);
   renderer.EndFrame();
@@ -362,8 +363,17 @@ void UInGameHudScreen::ReleaseTouchCaptures()
 
 void UInGameHudScreen::OnViewportChanged(int width, int height)
 {
+  const int prevW = ViewportW;
+  const int prevH = ViewportH;
+  const int prevOx = GetContentOffsetX();
+  const int prevOy = GetContentOffsetY();
   UGuiScreenBase::OnViewportChanged(width, height);
-  LayoutHotbar();
+  if (ViewportW != prevW || ViewportH != prevH ||
+      GetContentOffsetX() != prevOx || GetContentOffsetY() != prevOy)
+  {
+    LayoutDirty = true;
+  }
+  LayoutIfDirty();
 #if defined(__ANDROID__)
   if (TouchControls)
   {
@@ -371,6 +381,52 @@ void UInGameHudScreen::OnViewportChanged(int width, int height)
                           GetContentOffsetY());
   }
 #endif
+}
+
+void UInGameHudScreen::OnMetricsChanged(const GuiMetrics &metrics)
+{
+  UGuiScreenBase::OnMetricsChanged(metrics);
+  LayoutDirty = true;
+}
+
+bool UInGameHudScreen::NeedsLayoutRefresh() const
+{
+  if (!Theme || !Session)
+  {
+    return false;
+  }
+  return LayoutDirty || ViewportW != LastLayoutW || ViewportH != LastLayoutH ||
+         GetContentOffsetX() != LastLayoutOffsetX ||
+         GetContentOffsetY() != LastLayoutOffsetY ||
+         Session->GetBarCount() != LastLayoutBarCount ||
+         Theme->HotbarSlotSize != LastThemeSlotSize ||
+         Theme->FontSizeBody != LastThemeFontSize ||
+         Theme->Padding != LastThemePadding;
+}
+
+void UInGameHudScreen::LayoutIfDirty()
+{
+  if (!HotbarBuilt || !NeedsLayoutRefresh())
+  {
+    return;
+  }
+  LayoutHotbar();
+  LayoutVitals();
+  LayoutModeBadge();
+  LayoutDebugInfo();
+  if (VitalsBuilt && ModeBadgeBuilt && DebugInfoBuilt)
+  {
+    LastLayoutW = ViewportW;
+    LastLayoutH = ViewportH;
+    LastLayoutOffsetX = GetContentOffsetX();
+    LastLayoutOffsetY = GetContentOffsetY();
+    LastLayoutBarCount = Session->GetBarCount();
+    LastThemeSlotSize = Theme->HotbarSlotSize;
+    LastThemeFontSize = Theme->FontSizeBody;
+    LastThemePadding = Theme->Padding;
+    LayoutDirty = false;
+  }
+  ++LayoutPassCount;
 }
 
 void UInGameHudScreen::SetPointerPosition(int x, int y)
@@ -420,7 +476,8 @@ void UInGameHudScreen::EnsureHotbarWidgets()
   Tooltip = tooltip;
   HotbarDivider = hotbar_divider;
   HotbarBuilt = true;
-  LayoutHotbar();
+  LayoutDirty = true;
+  LayoutIfDirty();
 }
 
 void UInGameHudScreen::LayoutHotbar()
@@ -499,127 +556,6 @@ void UInGameHudScreen::LayoutHotbar()
   }
 }
 
-UGuiSlot &UInGameHudScreen::HotbarSlot(size_t bar, size_t index) const
-{
-  return *(bar == 0 ? PrimarySlots[index] : SecondarySlots[(bar - 1) * 10 + index]);
-}
-
-void UInGameHudScreen::UpdateSlotData()
-{
-  for (size_t bar = 0; bar < 4; ++bar)
-  {
-    const auto entries = Session->GetBarSlots(bar);
-    for (size_t i = 0; i < entries.size(); ++i)
-    {
-      auto &slot = HotbarSlot(bar, i);
-      slot.SetLabel(entries[i].label);
-      slot.SetCountHint(entries[i].CountLabel);
-      slot.SetSelected(entries[i].selected);
-    }
-  }
-}
-
-void UInGameHudScreen::SyncSlotIcons()
-{
-  if (!HotbarBuilt || !Session || !Icons)
-    return;
-  for (size_t bar = 0; bar < 4; ++bar)
-  {
-    const auto entries = Session->GetBarSlots(bar);
-    for (size_t i = 0; i < entries.size(); ++i)
-    {
-      const auto &entry = entries[i];
-      const auto texture = entry.Entry.empty ? Icons->GetEntryIcon(entry.entryKind, entry.Id)
-                                            : Icons->GetEntryIcon(entry.Entry);
-      auto &slot = HotbarSlot(bar, i);
-      const bool item = entry.entryKind == InventoryEntryKind::Item;
-      slot.SetIconTexture(texture);
-      slot.SetWearProgress(item ? entry.wear : 0.f);
-      slot.SetBroken(item && entry.broken);
-    }
-  }
-}
-
-void UInGameHudScreen::UpdateTooltips()
-{
-  if (!Session || !Tooltip || !Theme)
-  {
-    return;
-  }
-
-  const GuiRect viewport{GetContentOffsetX(), GetContentOffsetY(), ViewportW,
-                         ViewportH};
-  auto positionTip = [&](const std::string &text, int tipX, int tipY)
-  {
-    if (text.empty())
-    {
-      Tooltip->SetVisible(false);
-      return;
-    }
-    const int textW = MeasureTooltipTextWidth(text, *Theme, Renderer);
-    LayoutTooltipNearPointer(*Tooltip, text, tipX, tipY, viewport, *Theme,
-                             textW);
-  };
-
-  if (PointerX >= 0 && PointerY >= 0 && RootPanel)
-  {
-    if (UGuiWidget *hit = RootPanel->HitTest(PointerX, PointerY))
-    {
-      if (ModeBadge && hit == ModeBadge)
-      {
-        const bool survival =
-            Session->GetWorldGameMode() == WorldGameMode::Survival;
-        positionTip(survival ? Tr("Survival - gather, craft, manage vitals")
-                             : Tr("Creative - unlimited blocks, fly, no vitals"),
-                    PointerX, PointerY);
-        return;
-      }
-      for (size_t bar = 0; bar < 4; ++bar)
-        for (size_t index = 0; index < 10; ++index)
-        {
-          if (hit != &HotbarSlot(bar, index))
-            continue;
-          const auto entries = Session->GetBarSlots(bar);
-          if (!entries[index].label.empty())
-          {
-            positionTip(FormatHotbarTooltip(entries[index]), PointerX, PointerY);
-            return;
-          }
-          break;
-        }
-    }
-  }
-
-  for (size_t bar = 0; bar < 2; ++bar)
-  {
-    const auto entries = Session->GetBarSlots(bar);
-    const size_t index = Session->GetSelectedSlot(bar);
-    if (index < entries.size() && !entries[index].label.empty())
-    {
-      const auto &bounds = HotbarSlot(bar, index).GetBounds();
-      positionTip(FormatHotbarTooltip(entries[index]), bounds.X + bounds.W / 2,
-                  bounds.Y + bounds.H / 2);
-      return;
-    }
-  }
-
-  Tooltip->SetVisible(false);
-}
-
-std::string
-UInGameHudScreen::FormatHotbarTooltip(const HotbarSlotView &slot) const
-{
-  if (slot.entryKind != InventoryEntryKind::Item || slot.Id.empty() || !Session)
-  {
-    return slot.label;
-  }
-  const auto world = Session->GetWorld();
-  UItemDefinitionStorage *items =
-      world ? world->GetItemDefinitionStorage() : nullptr;
-  const ItemDefinition *def = items ? items->Get(slot.Id) : nullptr;
-  return BuildItemTooltipText(slot.label, def, slot.wear, slot.broken);
-}
-
 void UInGameHudScreen::Update(double dt)
 {
   if (!RootPanel || !Session || !Theme)
@@ -630,16 +566,14 @@ void UInGameHudScreen::Update(double dt)
   EnsureVitalWidgets();
   EnsureModeBadge();
   EnsureDebugInfoWidgets();
-  LayoutHotbar();
-  LayoutVitals();
-  LayoutModeBadge();
-  LayoutDebugInfo();
+  LayoutIfDirty();
   UpdateDebugInfo();
-  UpdateSlotData();
+  const size_t slotsSignature = ComputeHudSlotsSignature();
+  UpdateSlotData(slotsSignature);
   DamageFlashSeconds = std::max(0.f, DamageFlashSeconds - float(dt));
   UpdateVitalBars();
   UpdateModeBadge();
-  UpdateTooltips();
+  UpdateTooltips(slotsSignature);
 #if defined(__ANDROID__)
   if (TouchControls)
   {
@@ -647,200 +581,6 @@ void UInGameHudScreen::Update(double dt)
                           GetContentOffsetY());
   }
 #endif
-}
-
-void UInGameHudScreen::EnsureModeBadge()
-{
-  if (ModeBadgeBuilt || !RootPanel || !Theme)
-  {
-    return;
-  }
-  auto badge = std::make_unique<UGuiLabel>(Theme, "");
-  badge->SetDrawBackground(true);
-  badge->SetTextAlign(GuiTextAlign::Center);
-  badge->SetVisible(true);
-  auto hint = std::make_unique<UGuiLabel>(Theme, "");
-  hint->SetTextAlign(GuiTextAlign::Center);
-  hint->SetDrawBackground(true);
-  auto *mode_badge = badge.get();
-  auto *carry_hint = hint.get();
-  std::array<std::unique_ptr<UGuiLabel>, 2> labels{std::move(badge), std::move(hint)};
-  AttachHudGroup(*RootPanel, labels);
-  ModeBadge = mode_badge;
-  CarryHint = carry_hint;
-  ModeBadgeBuilt = true;
-}
-
-void UInGameHudScreen::LayoutModeBadge()
-{
-  if (!ModeBadgeBuilt || !Theme || !ModeBadge)
-  {
-    return;
-  }
-  const int line = Theme->FontSizeBody + Theme->Padding;
-  const int pad = Theme->Padding;
-  const int w = std::max(Theme->FontSizeBody * 8, 88);
-  const int x = GetContentOffsetX() + ViewportW - pad - w;
-  const int y = pad + GetContentOffsetY();
-  ModeBadge->SetBounds({x, y, w, line});
-  if (CarryHint)
-    CarryHint->SetBounds({GetContentOffsetX() + ViewportW / 6,
-                          GetContentOffsetY() + ViewportH -
-                              Theme->HotbarSlotSize -
-                              std::max(Theme->HotbarMarginBottom,
-                                       Theme->FontSizeBody + pad * 3) -
-                              line * 2,
-                          ViewportW * 2 / 3, line * 2});
-}
-
-void UInGameHudScreen::UpdateModeBadge()
-{
-  if (!ModeBadgeBuilt || !ModeBadge || !Session)
-  {
-    return;
-  }
-  const bool survival = Session->GetWorldGameMode() == WorldGameMode::Survival;
-  ModeBadge->SetText(survival ? Tr("Survival") : Tr("Creative"));
-  ModeBadge->SetVisible(true);
-  if (CarryHint)
-  {
-    auto world = Session->GetWorld();
-    auto *actor = world ? world->GetControlledCreature() : nullptr;
-    auto camera = world ? world->GetCurrentUserCamera() : nullptr;
-    std::string text;
-    if (actor && camera)
-    {
-      if (actor->CarryHandCount)
-        text = std::to_string(actor->CarryHandCount) +
-               Tr(" hand(s) occupied | Charge ") +
-               std::to_string(int(actor->ThrowCharge * 100)) + "% | " +
-               GrabHintKey + Tr(": place | Hold ") + ThrowHintKey +
-               Tr(": throw | Esc: cancel");
-      else if (actor->BowCharge > 0)
-        text = Tr("Bow charge ") + std::to_string(int(actor->BowCharge * 100)) +
-               Tr("% | Release right mouse to fire");
-      else if (const auto id = [&]() -> std::optional<CreatureId>
-               {
-                 // Same aim ray and grab reach as the grab key itself.
-                 PlayerAimRay aim;
-                 if (!world->GetPlayerAimRay(aim))
-                   return std::nullopt;
-                 return world->PickAimCreature(aim,
-                                               InteractionReach::GrabReach());
-               }())
-        if (auto *target = world->GetCreature(*id))
-        {
-          auto profile = UWorldItemSystem::Instance().Profile(*world, *target);
-          auto hands = CarryHands(
-              profile,
-              StatusEffectSystem::GetEffectiveAttributes(*actor).strength,
-              actor->GetCollisionSize().y);
-          text = hands ? (GrabHintKey + Tr(": grab ") + target->GetTypeId() + " (" +
-                          std::to_string(hands) + Tr(" hands)"))
-                       : Tr("Target is too heavy or too large");
-          switch (world->GetCreatureBonds().WhatUseDoes(*world, *actor, *target))
-          {
-          case UCreatureBonds::Offer::Feed:
-            text = Tr("Right click: feed | ") + text;
-            break;
-          case UCreatureBonds::Offer::TellToWait:
-            text = Tr("Right click: wait here | ") + text;
-            break;
-          case UCreatureBonds::Offer::TellToFollow:
-            text = Tr("Right click: follow me | ") + text;
-            break;
-          default:
-            break;
-          }
-        }
-    }
-    if (text.empty())
-      text = UWorldItemSystem::Instance().GetFeedback();
-    CarryHint->SetText(text);
-    CarryHint->SetVisible(!text.empty());
-  }
-}
-
-void UInGameHudScreen::EnsureDebugInfoWidgets()
-{
-  if (DebugInfoBuilt || !RootPanel || !Theme)
-  {
-    return;
-  }
-  auto makeBadge = [this](bool alignRight)
-  {
-    auto lab = std::make_unique<UGuiLabel>(Theme, "");
-    lab->SetInfoBadgeStyle(true, alignRight);
-    return lab;
-  };
-  std::array<std::unique_ptr<UGuiLabel>, 3> labels{makeBadge(false), makeBadge(false), makeBadge(true)};
-  labels[1]->SetText(kCubatariumVersion);
-  const std::array<UGuiLabel *, 3> aliases{labels[0].get(), labels[1].get(), labels[2].get()};
-  AttachHudGroup(*RootPanel, labels);
-  WorldNameInfo = aliases[0];
-  VersionInfo = aliases[1];
-  CoordsInfo = aliases[2];
-  DebugInfoBuilt = true;
-}
-
-void UInGameHudScreen::LayoutDebugInfo()
-{
-  if (!DebugInfoBuilt || !Theme || !Session)
-  {
-    return;
-  }
-  const int line = Theme->FontSizeBody + Theme->Padding;
-  const int pad = Theme->Padding;
-  const int ox = GetContentOffsetX();
-  const int oy = GetContentOffsetY();
-  const int w = std::min(std::max(Theme->FontSizeBody * 24, 360),
-                         std::max(1, ViewportW / 2 - pad));
-  WorldNameInfo->SetBounds({ox + pad, oy + pad, w, line});
-  VersionInfo->SetBounds({ox + pad, oy + ViewportH - pad - line, w, line});
-
-  // Keep clear of the secondary hotbar column in the bottom-right corner.
-  int right = ox + ViewportW - pad;
-  if (Session->GetBarCount() > 1)
-  {
-    const int slotSize = Theme->HotbarSlotSize;
-    right = ox + ViewportW - Theme->HotbarSecondaryMarginRight - slotSize - pad;
-  }
-  const int coordinateWidth = std::min(w, std::max(1, ViewportW / 3 - pad));
-  CoordsInfo->SetBounds({right - coordinateWidth, oy + ViewportH - pad - line,
-                         coordinateWidth, line});
-}
-
-void UInGameHudScreen::UpdateDebugInfo()
-{
-  if (!DebugInfoBuilt || !Session)
-  {
-    return;
-  }
-  const auto world = Session->GetWorld();
-  if (!world)
-  {
-    WorldNameInfo->SetVisible(false);
-    CoordsInfo->SetVisible(false);
-    return;
-  }
-  const std::string name =
-      std::filesystem::u8path(world->GetWorldName()).filename().u8string();
-  WorldNameInfo->SetText(name);
-  WorldNameInfo->SetVisible(!name.empty());
-
-  const auto camera = world->GetCurrentUserCamera();
-  if (!camera)
-  {
-    CoordsInfo->SetVisible(false);
-    return;
-  }
-  const glm::vec3 pos = camera->GetPosition();
-  char buf[96];
-  std::snprintf(
-      buf, sizeof(buf), "X %d  Y %d  Z %d", static_cast<int>(std::floor(pos.x)),
-      static_cast<int>(std::floor(pos.y)), static_cast<int>(std::floor(pos.z)));
-  CoordsInfo->SetText(buf);
-  CoordsInfo->SetVisible(true);
 }
 
 void UInGameHudScreen::EnsureVitalWidgets()
@@ -942,9 +682,7 @@ void UInGameHudScreen::UpdateVitalBars()
                         {.08f, .32f, .55f});
   FatigueLabel->SetValue(Tr("Fatigue"), vitals->fatigue, vitals->maxFatigue,
                          {.48f, .29f, .08f});
-  const auto world = Session->GetWorld();
-  const auto *actor = world ? world->GetControlledCreature() : nullptr;
-  if (actor && actor->GetLocomotionFacts().headSubmerged)
+  if (Session->IsControlledHeadSubmerged())
     BreathLabel->SetValue(Tr("Breath"), vitals->breath, vitals->maxBreath,
                           {.06f, .40f, .43f});
   else

@@ -9,6 +9,7 @@ set(CUBATARIUM_CORE_SOURCES
     src/Core/Jobs/PipelineAdmission.cpp
     src/Core/Progress/LatestProgressSink.cpp
     src/Core/Memory/ProcessMemorySampler.cpp
+    src/Core/Platform/GameDataRoot.cpp
     src/Core/Platform/WorkerJobKind.cpp
 )
 
@@ -90,6 +91,107 @@ set(CUBATARIUM_GPU_SOURCES
     src/Gpu/ComputeProgram.cpp
 )
 
+set(CUBATARIUM_GUI_SOURCES
+    src/Gui/Batch/UiQuadBatch.cpp
+    src/Gui/Batch/UiTexturedQuadBatch.cpp
+    src/Gui/Cache/CreatureIconCache.cpp
+    src/Gui/Cache/GuiOffscreenIconCacheBase.cpp
+    src/Gui/Cache/InventoryIconService.cpp
+    src/Gui/Cache/ItemIconCache.cpp
+    src/Gui/Cache/ObjectIconCache.cpp
+    src/Gui/Core/GuiContext.cpp
+    src/Gui/Core/GuiFocus.cpp
+    src/Gui/Core/GuiIconSource.cpp
+    src/Gui/Core/GuiInputRouter.cpp
+    src/Gui/Core/GuiMetrics.cpp
+    src/Gui/Core/GuiRenderer.cpp
+    src/Gui/Core/GuiScale.cpp
+    src/Gui/Core/GuiScreenBase.cpp
+    src/Gui/Core/GuiScrollbarController.cpp
+    src/Gui/Core/GuiTheme.cpp
+    src/Gui/Layout/DockedOverlayLayout.cpp
+    src/Gui/Layout/GuiLayout.cpp
+    src/Gui/Layout/GuiTooltipLayout.cpp
+    src/Gui/Preview/ContentPreviewDock.cpp
+    src/Gui/Preview/ContentPreviewRenderer.cpp
+    src/Gui/Preview/CreaturePreviewDraw.cpp
+    src/Gui/Preview/CreaturePreviewLayout.cpp
+    src/Gui/Preview/CreaturePreviewRenderer.cpp
+    src/Gui/Preview/ItemLabOverlayRenderer.cpp
+    src/Gui/Preview/ItemLabSceneRenderer.cpp
+    src/Gui/Preview/ItemPreviewMeshDraw.cpp
+    src/Gui/Preview/ItemPreviewRenderer.cpp
+    src/Gui/Preview/ObjectPreviewLayout.cpp
+    src/Gui/Screens/AnvilScreen.cpp
+    src/Gui/Screens/CharacterSheetQa.cpp
+    src/Gui/Screens/CharacterSheetRefresh.cpp
+    src/Gui/Screens/CharacterSheetScreen.cpp
+    src/Gui/Screens/ConsoleScreen.cpp
+    src/Gui/Screens/CraftingScreen.cpp
+    src/Gui/Screens/CreativePaletteGrid.cpp
+    src/Gui/Screens/CreativePaletteScreen.cpp
+    src/Gui/Screens/DeathScreen.cpp
+    src/Gui/Screens/InGameHudScreen.cpp
+    src/Gui/Screens/InGameHudStatus.cpp
+    src/Gui/Screens/ItemLabScreen.cpp
+    src/Gui/Screens/LoadWorldScreen.cpp
+    src/Gui/Screens/MainMenuScreen.cpp
+    src/Gui/Screens/NewWorldScreen.cpp
+    src/Gui/Screens/NewWorldScreenInspect.cpp
+    src/Gui/Screens/PlayerWindowScreen.cpp
+    src/Gui/Screens/SettingsScreen.cpp
+    src/Gui/Screens/SettingsScreenLayout.cpp
+    src/Gui/Screens/SettingsScreenTabs.cpp
+    src/Gui/Screens/WorldGenPaletteContent.cpp
+    src/Gui/Screens/WorldGenPaletteScreen.cpp
+    src/Gui/Screens/WorldProgressScreen.cpp
+    src/Gui/Screens/WorldResourcePacksScreen.cpp
+    src/Gui/Widgets/GuiButton.cpp
+    src/Gui/Widgets/GuiCheckbox.cpp
+    src/Gui/Widgets/GuiCheckList.cpp
+    src/Gui/Widgets/GuiDialogFrame.cpp
+    src/Gui/Widgets/GuiLabel.cpp
+    src/Gui/Widgets/GuiListView.cpp
+    src/Gui/Widgets/GuiPanel.cpp
+    src/Gui/Widgets/GuiPopupMenu.cpp
+    src/Gui/Widgets/GuiPreviewViewport.cpp
+    src/Gui/Widgets/GuiProgressBar.cpp
+    src/Gui/Widgets/GuiScrollableListBase.cpp
+    src/Gui/Widgets/GuiScrollView.cpp
+    src/Gui/Widgets/GuiSlider.cpp
+    src/Gui/Widgets/GuiSliderField.cpp
+    src/Gui/Widgets/GuiSlot.cpp
+    src/Gui/Widgets/GuiTabBar.cpp
+    src/Gui/Widgets/GuiTextInput.cpp
+    src/Gui/Widgets/GuiWidget.cpp
+    src/Gui/Widgets/GuiWindow.cpp
+    src/Gui/Widgets/ResourcePackPickerForm.cpp
+    src/Gui/Widgets/WorldGenSettingsForm.cpp
+    src/Gui/Widgets/WorldGenSettingsFormBuild.cpp
+    src/Gui/Widgets/WorldGenSettingsFormLayout.cpp
+    src/Gui/Widgets/WorldViewSettingsForm.cpp
+)
+if(ANDROID)
+    list(APPEND CUBATARIUM_GUI_SOURCES
+        src/Gui/Widgets/GuiTouchControls.cpp
+        src/Gui/Widgets/GuiTouchControlsLayout.cpp
+    )
+endif()
+
+set(CUBATARIUM_GAME_SOURCES
+    src/Game/CharacterSnapshotService.cpp
+    src/Game/CommandSessionService.cpp
+    src/Game/CreatureVisualQaSpawner.cpp
+    src/Game/GameSession.cpp
+    src/Game/GuiViewModels.cpp
+    src/Game/Interaction/BlockInputController.cpp
+    src/Game/Interaction/PlayerInteractionRouter.cpp
+    src/Game/InventoryCatalogService.cpp
+    src/Game/InventorySessionService.cpp
+    src/Game/InventoryTransferService.cpp
+    src/Game/Survival/SurvivalSystems.cpp
+)
+
 add_library(cubatarium_core STATIC ${CUBATARIUM_CORE_SOURCES})
 target_include_directories(cubatarium_core PUBLIC ${CMAKE_SOURCE_DIR}/src)
 
@@ -136,12 +238,61 @@ elseif(UNIX)
     target_link_libraries(cubatarium_audio PUBLIC Threads::Threads ${CMAKE_DL_LIBS} m)
 endif()
 
-set(CUBATARIUM_STATIC_LIBS
+add_library(cubatarium_gui STATIC ${CUBATARIUM_GUI_SOURCES})
+add_dependencies(cubatarium_gui cubatarium_version)
+target_include_directories(cubatarium_gui PUBLIC
+    ${CMAKE_SOURCE_DIR}/src
+    ${CUBATARIUM_GENERATED_DIR}
+)
+target_link_libraries(cubatarium_gui PUBLIC
     cubatarium_core
     cubatarium_gpu
     cubatarium_content
     cubatarium_world_data
     cubatarium_audio
+    glm::glm
+    nlohmann_json::nlohmann_json
+    glog::glog
+)
+if(ANDROID)
+    target_compile_definitions(cubatarium_gui PRIVATE CUBATARIUM_GLES=1)
+    target_link_libraries(cubatarium_gui PUBLIC freetype)
+else()
+    target_link_libraries(cubatarium_gui PUBLIC glfw Freetype::Freetype)
+    if(WIN32)
+        target_compile_definitions(cubatarium_gui PRIVATE WIN32 GLEW_STATIC)
+    endif()
+endif()
+
+add_library(cubatarium_game STATIC ${CUBATARIUM_GAME_SOURCES})
+target_include_directories(cubatarium_game PUBLIC ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(cubatarium_game PUBLIC
+    cubatarium_core
+    cubatarium_gpu
+    cubatarium_content
+    cubatarium_world_data
+    cubatarium_audio
+    glm::glm
+    nlohmann_json::nlohmann_json
+    glog::glog
+)
+if(ANDROID)
+    target_compile_definitions(cubatarium_game PRIVATE CUBATARIUM_GLES=1)
+else()
+    target_link_libraries(cubatarium_game PUBLIC glfw)
+    if(WIN32)
+        target_compile_definitions(cubatarium_game PRIVATE WIN32 GLEW_STATIC)
+    endif()
+endif()
+
+set(CUBATARIUM_STATIC_LIBS
+    cubatarium_game
+    cubatarium_gui
+    cubatarium_audio
+    cubatarium_world_data
+    cubatarium_content
+    cubatarium_gpu
+    cubatarium_core
 )
 
 foreach(_static_lib IN LISTS CUBATARIUM_STATIC_LIBS)

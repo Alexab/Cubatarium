@@ -1,9 +1,9 @@
 #include "Gui/Screens/DeathScreen.h"
-#include "App/Application.h"
 #include "Core/Memory/CallbackStorageSource.h"
 #include "Core/Memory/StlSourceStorage.h"
 #include "Gui/Core/GuiContext.h"
 #include "Gui/Core/GuiTheme.h"
+#include "Gui/Interfaces/IUDeathActions.h"
 #include "Gui/Widgets/GuiButton.h"
 #include "Gui/Widgets/GuiLabel.h"
 #include "Gui/Widgets/GuiPanel.h"
@@ -13,14 +13,14 @@
 namespace cutum
 {
 
-template<void (UApplication::*Action)()>
+template<void (IUDeathActions::*Action)()>
 struct UDeathScreen::ButtonAction
 {
-  UApplication *owner;
+  IUDeathActions *owner;
   void operator()() const { (owner->*Action)(); }
 };
 
-UDeathScreen::UDeathScreen(UApplication &application) : Application(application) {}
+UDeathScreen::UDeathScreen(IUDeathActions &actions) : Actions(actions) {}
 
 void UDeathScreen::Build(UGuiContext &ctx)
 {
@@ -36,12 +36,12 @@ void UDeathScreen::Build(UGuiContext &ctx)
   cause->SetUseSecondaryColor(true);
   auto respawn = std::make_unique<UGuiButton>(theme, Tr("Respawn"));
   respawn->SetVisible(!Hardcore);
-  respawn->SetOnClick(ButtonAction<&UApplication::RespawnPlayerFromDeathScreen>{&Application});
+  respawn->SetOnClick(ButtonAction<&IUDeathActions::RespawnPlayerFromDeathScreen>{&Actions});
   auto spectate = std::make_unique<UGuiButton>(theme, Tr("Spectate"));
-  spectate->SetOnClick(ButtonAction<&UApplication::SpectateFromDeathScreen>{&Application});
+  spectate->SetOnClick(ButtonAction<&IUDeathActions::SpectateFromDeathScreen>{&Actions});
   auto returnToMenu = std::make_unique<UGuiButton>(theme, Tr("Return to Menu"));
   returnToMenu->SetVisible(Hardcore);
-  returnToMenu->SetOnClick(ButtonAction<&UApplication::ScheduleReturnFromDeathScreen>{&Application});
+  returnToMenu->SetOnClick(ButtonAction<&IUDeathActions::ScheduleReturnFromDeathScreen>{&Actions});
 
   auto *nextTitle = static_cast<UGuiLabel *>(panel->AddChild(std::move(title)));
   auto *nextCause = static_cast<UGuiLabel *>(panel->AddChild(std::move(cause)));
@@ -59,15 +59,15 @@ void UDeathScreen::Build(UGuiContext &ctx)
 }
 
 DeathScreenStorage UDeathScreen::InspectOwnedStorage(const UGuiContext &context,
-                                                     const UApplication &application) const noexcept
+                                                     const IUDeathActions &actions) const noexcept
 {
   DeathScreenStorage out;
   out.present = true;
   out.visible = Visible;
   out.hardcore = Hardcore;
-  if (typeid(*this) != typeid(UDeathScreen) || &Application != &application ||
+  if (typeid(*this) != typeid(UDeathScreen) || &Actions != &actions ||
       Context != &context || !Root || Root.get() != Panel ||
-      typeid(*Root) != typeid(UGuiPanel) || Panel->Theme != &context.GetTheme())
+      typeid(*Root) != typeid(UGuiPanel) || Panel->GetTheme() != &context.GetTheme())
     return out;
 
   const auto &children = Panel->GetChildren();
@@ -77,7 +77,7 @@ DeathScreenStorage UDeathScreen::InspectOwnedStorage(const UGuiContext &context,
   const auto matches = [theme](const auto &child, const auto *alias) {
     using Widget = std::remove_cv_t<std::remove_pointer_t<decltype(alias)>>;
     return child && child.get() == alias && typeid(*child) == typeid(Widget) &&
-           child->GetChildren().empty() && alias->Theme == theme;
+           child->GetChildren().empty() && alias->GetTheme() == theme;
   };
   out.bindings_match = Visible == Panel->IsVisible() &&
       matches(children[0], Title) && matches(children[1], CauseLabel) &&
@@ -101,12 +101,12 @@ DeathScreenStorage UDeathScreen::InspectOwnedStorage(const UGuiContext &context,
     text.Text(button->GetLabel());
 
   const bool profile = StlSourceStorage::SupportedProfile();
-  const auto respawn = InspectKnownOwnerCallback<ButtonAction<&UApplication::RespawnPlayerFromDeathScreen>>(
-      RespawnBtn->OnClick, &application, profile);
-  const auto spectate = InspectKnownOwnerCallback<ButtonAction<&UApplication::SpectateFromDeathScreen>>(
-      SpectateBtn->OnClick, &application, profile);
-  const auto menu = InspectKnownOwnerCallback<ButtonAction<&UApplication::ScheduleReturnFromDeathScreen>>(
-      ReturnToMenuBtn->OnClick, &application, profile);
+  const auto respawn = InspectKnownOwnerCallback<ButtonAction<&IUDeathActions::RespawnPlayerFromDeathScreen>>(
+      RespawnBtn->GetOnClick(), &actions, profile);
+  const auto spectate = InspectKnownOwnerCallback<ButtonAction<&IUDeathActions::SpectateFromDeathScreen>>(
+      SpectateBtn->GetOnClick(), &actions, profile);
+  const auto menu = InspectKnownOwnerCallback<ButtonAction<&IUDeathActions::ScheduleReturnFromDeathScreen>>(
+      ReturnToMenuBtn->GetOnClick(), &actions, profile);
   out.callback_present = {respawn.present, spectate.present, menu.present};
   out.callback_supported = {respawn.supported && respawn.present, spectate.supported && spectate.present,
                             menu.supported && menu.present};

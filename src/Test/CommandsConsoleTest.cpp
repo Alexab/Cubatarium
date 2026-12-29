@@ -139,6 +139,9 @@ void TestConsoleHistory(cutum::test::Expectations &expect)
     history.Append("help");
     history.Append("help");
     expect(history.Size() == 1, "consecutive duplicate skipped");
+    expect(history.IsDirty(), "Append marks history dirty without sync disk IO");
+    expect(!std::filesystem::exists(file_path),
+           "Append defers disk write until Save or destructor");
 
     for (size_t i = 0; i < UConsoleCommandHistory::kMaxEntries + 15; ++i)
     {
@@ -153,6 +156,9 @@ void TestConsoleHistory(cutum::test::Expectations &expect)
     expect(history.GetFromEnd(UConsoleCommandHistory::kMaxEntries).empty(),
            "GetFromEnd out of range returns empty");
   }
+
+  expect(std::filesystem::exists(file_path),
+         "destructor flushes dirty history to disk");
 
   {
     UConsoleCommandHistory reloaded;

@@ -16,7 +16,7 @@ namespace cutum
 {
 
 class IUContentCatalog;
-class UGameSession;
+class IUPaletteSession;
 class IUGuiIconSource;
 class UContentPreviewRenderer;
 class UContentPreviewDock;
@@ -26,7 +26,7 @@ class UGuiPanel;
 class UGuiSlot;
 class UGuiLabel;
 class UGuiButton;
-class UGuiRenderer;
+class IUGuiRenderer;
 struct GuiTheme;
 
 struct PaletteGridStorage
@@ -40,7 +40,7 @@ struct PaletteGridStorage
 class UCreativePaletteScreen : public UGuiScreenBase
 {
 public:
-  UCreativePaletteScreen(IUContentCatalog *catalog, UGameSession *session,
+  UCreativePaletteScreen(IUContentCatalog *catalog, IUPaletteSession *session,
                          IUGuiIconSource *icons,
                          UContentPreviewRenderer *previewRenderer);
   ~UCreativePaletteScreen();
@@ -81,7 +81,7 @@ public:
   void SetPointerPressed(bool pressed);
   void RenderPreview();
   PaletteGridStorage InspectGridStorage(const IUContentCatalog &catalog,
-                                        const UGameSession &session) const noexcept;
+                                        const IUPaletteSession &session) const noexcept;
 
 private:
   friend struct PaletteGridSourceProbe;
@@ -124,7 +124,7 @@ private:
   };
 
   IUContentCatalog *Catalog{nullptr};
-  UGameSession *Session{nullptr};
+  IUPaletteSession *Session{nullptr};
   IUGuiIconSource *Icons{nullptr};
   UContentPreviewRenderer *PreviewRenderer{nullptr};
   std::unique_ptr<UContentPreviewDock> PreviewDock;
@@ -140,7 +140,7 @@ private:
   UGuiLabel *UsageHintLabel{nullptr};
   UGuiLabel *HotbarStripLabel{nullptr};
   UGuiPanel *HotbarStripDivider{nullptr};
-  UGuiRenderer *Renderer{nullptr};
+  IUGuiRenderer *Renderer{nullptr};
   // The scroll content owns the published prefix of widgets for these rows.
   std::vector<InventoryEntryView> GridViews;
   ContentKind GridKind{ContentKind::Block};

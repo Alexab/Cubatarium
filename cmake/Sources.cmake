@@ -31,7 +31,6 @@ set(SOURCES
     src/Items/ItemLabDiagnostics.cpp
     src/Items/ItemVisualState.cpp
     src/Items/ItemSurfaceRenderer.cpp
-    src/Game/Survival/SurvivalSystems.cpp
     src/World/Items/WorldItemSystem.cpp
     src/Items/ItemToolInfluenceProvider.cpp
     src/Creatures/Influence/InfluenceHitMath.cpp
@@ -107,6 +106,10 @@ set(SOURCES
     src/Pose/BoneSkeleton/SkeletalAnimationProfiles.cpp
     src/Pose/BoneSkeleton/BoneSkeletonPoseEngine.cpp
     src/App/Core.cpp
+    src/App/ConfigStore.cpp
+    src/App/AutosaveController.cpp
+    src/App/EngineBootstrap.cpp
+    src/App/FrameLoopCoordinator.cpp
     src/App/RuntimeTuningConfig.cpp
     src/App/WorldLifecycleFacade.cpp
     src/App/ResourcePackBootstrap.cpp
@@ -115,8 +118,6 @@ set(SOURCES
     src/Core/Settings/RenderSettings.cpp
     src/Core/Settings/GraphicsQualityProfile.cpp
     src/App/Settings/UiSettings.cpp
-    src/Game/Interaction/BlockInputController.cpp
-    src/Game/Interaction/PlayerInteractionRouter.cpp
     src/Render/Primitives/Cube.cpp
     src/Render/Primitives/CubeGL.cpp
     src/World/Objects/ObjectLibrary.cpp
@@ -316,85 +317,30 @@ set(SOURCES
     src/Render/Engine/ShaderManager.cpp
     src/Render/Engine/TextRenderer.cpp
     src/App/Application.cpp
+    src/App/ApplicationCursorController.cpp
+    src/App/ApplicationDiagnostics.cpp
+    src/App/ApplicationWorldOps.cpp
+    src/App/EnterGameWarmupCoordinator.cpp
+    src/App/FpViewmodelController.cpp
+    src/App/InventoryDragController.cpp
+    src/App/OverlayManager.cpp
+    src/App/WorldAudioBridge.cpp
     src/App/Navigation/ScreenNavigator.cpp
     src/App/Input/InputRouter.cpp
     src/App/WorldOperationRunner.cpp
     src/App/Platform/CursorCapture.cpp
-    src/Game/GameSession.cpp
-    src/Game/CreatureVisualQaSpawner.cpp
     src/Content/ContentTypeRegistry.cpp
     src/Commands/WorldCommands.cpp
-    src/Gui/Core/GuiTheme.cpp
-    src/Gui/Core/GuiScale.cpp
-    src/Gui/Core/GuiMetrics.cpp
-    src/Gui/Core/GuiRenderer.cpp
-    src/Gui/Batch/UiQuadBatch.cpp
-    src/Gui/Batch/UiTexturedQuadBatch.cpp
-    src/Gui/Core/GuiIconSource.cpp
-    src/Gui/Preview/ContentPreviewRenderer.cpp
-    src/Gui/Preview/ItemPreviewRenderer.cpp
-    src/Gui/Preview/ItemLabSceneRenderer.cpp
-    src/Gui/Preview/ItemLabOverlayRenderer.cpp
-    src/Gui/Screens/ItemLabScreen.cpp
-    src/Gui/Preview/CreaturePreviewRenderer.cpp
-    src/Gui/Preview/CreaturePreviewLayout.cpp
-    src/Gui/Preview/ObjectPreviewLayout.cpp
-    src/Gui/Preview/ContentPreviewDock.cpp
-    src/Gui/Layout/DockedOverlayLayout.cpp
-    src/Gui/Cache/InventoryIconService.cpp
-    src/Gui/Cache/ObjectIconCache.cpp
-    src/Gui/Cache/ItemIconCache.cpp
-    src/Gui/Cache/CreatureIconCache.cpp
-    src/Gui/Core/GuiInputRouter.cpp
-    src/Gui/Core/GuiFocus.cpp
-    src/Gui/Core/GuiContext.cpp
-    src/Gui/Core/GuiScreenBase.cpp
-    src/Gui/Layout/GuiLayout.cpp
-    src/Gui/Layout/GuiTooltipLayout.cpp
-    src/Gui/Core/GuiScrollbarController.cpp
-    src/Gui/Widgets/GuiWidget.cpp
-    src/Gui/Widgets/GuiPanel.cpp
-    src/Gui/Widgets/GuiButton.cpp
-    src/Gui/Widgets/GuiLabel.cpp
-    src/Gui/Widgets/GuiProgressBar.cpp
-    src/Gui/Widgets/GuiSlider.cpp
-    src/Gui/Widgets/GuiSliderField.cpp
-    src/Gui/Widgets/GuiTextInput.cpp
-    src/Gui/Widgets/GuiPopupMenu.cpp
-    src/Gui/Widgets/GuiListView.cpp
-    src/Gui/Widgets/GuiCheckList.cpp
-    src/Gui/Widgets/GuiTabBar.cpp
-    src/Gui/Widgets/GuiScrollView.cpp
-    src/Gui/Widgets/GuiDialogFrame.cpp
-    src/Gui/Widgets/GuiWindow.cpp
-    src/Gui/Widgets/GuiSlot.cpp
-    src/Gui/Widgets/GuiPreviewViewport.cpp
-    src/Gui/Widgets/GuiCheckbox.cpp
-    src/Gui/Widgets/WorldGenSettingsForm.cpp
-    src/Gui/Widgets/WorldViewSettingsForm.cpp
-    src/Gui/Widgets/ResourcePackPickerForm.cpp
-    src/Gui/Screens/MainMenuScreen.cpp
-    src/Gui/Screens/SettingsScreen.cpp
-    src/Gui/Screens/NewWorldScreen.cpp
-    src/Gui/Screens/LoadWorldScreen.cpp
-    src/Gui/Screens/WorldResourcePacksScreen.cpp
-    src/Gui/Screens/InGameHudScreen.cpp
-    src/Gui/Screens/ConsoleScreen.cpp
-    src/Gui/Screens/PlayerWindowScreen.cpp
-    src/Gui/Screens/CharacterSheetScreen.cpp
-    src/Gui/Screens/CreativePaletteScreen.cpp
-    src/Gui/Screens/DeathScreen.cpp
-    src/Gui/Screens/CraftingScreen.cpp
-    src/Gui/Screens/AnvilScreen.cpp
-    src/Gui/Screens/WorldGenPaletteScreen.cpp
-    src/Gui/Screens/WorldProgressScreen.cpp
+    src/Commands/CreatureCommands.cpp
+    src/Commands/EnvironmentCommands.cpp
+    src/Commands/InventoryCommands.cpp
+    src/Commands/WorldGenCommands.cpp
     src/App/Platform/AppRunner.cpp
     src/App/Platform/LauncherCatalogHooks.cpp
     src/App/ApplicationOperationStorage.cpp
     src/App/StoredApplicationActions.cpp
     src/App/Diagnostics/DiagnosticFlightController.cpp
     src/App/Platform/DesktopPlatformPaths.cpp
-    src/Core/Platform/GameDataRoot.cpp
     src/App/Platform/DesktopPlatformWindow.cpp
     src/Core/Platform/IUPlatformPaths.cpp
     src/Core/Platform/Log.cpp
@@ -403,6 +349,7 @@ set(SOURCES
 if(NOT ANDROID)
     list(APPEND SOURCES
         src/App/Diagnostics/FlightCaptureService.cpp
+        src/App/Platform/WindowFlightDiagnostics.cpp
         src/App/FlightSim/FlightSimProbes.cpp
         src/App/FlightSim/FlightSimReport.cpp
         src/App/FlightSim/FlightSimRunner.cpp

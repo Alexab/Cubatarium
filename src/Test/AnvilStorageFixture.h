@@ -127,10 +127,11 @@ public:
 
 inline size_t CheckPublication(UGuiContext &context, UWorld &world, TestIcons &icons)
 {
+  UWorldAnvilViewModel vm(&world);
   size_t refusals = 0;
   for (size_t cutoff = 0; ; ++cutoff)
   {
-    auto screen = std::make_unique<UAnvilScreen>(&world, &icons);
+    auto screen = std::make_unique<UAnvilScreen>(&vm, &icons);
     screen->OnAttach(context);
     screen->Build(context);
     screen->SetVisible(true);
@@ -151,7 +152,7 @@ inline size_t CheckPublication(UGuiContext &context, UWorld &world, TestIcons &i
     }
     const auto before = observation::State.attempts;
     observation::State.fail_after = before;
-    const auto storage = screen->InspectOwnedStorage(context, &world, &icons);
+    const auto storage = screen->InspectOwnedStorage(context, &vm, &icons);
     screen->Update(0);
     Require(storage.supported && storage.widgets == 6 && !storage.callbackBytes &&
                 storage.requested - storage.screenBytes == observation::State.live &&
@@ -256,7 +257,7 @@ inline Json Run()
   screen.Update(0);
   Require(!Probe::Pending(screen) && Snapshot(inventory) == repaired,
           "release after reopening does not run a retired button action");
-  screen.SetWorld(nullptr);
+  screen.SetViewModel(nullptr);
   Require(!Probe::Icon(screen), "world replacement retires the borrowed icon before a refresh");
   screen.Update(0);
   Require(Probe::Description(screen) == "No world" && !Probe::Icon(screen),

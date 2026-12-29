@@ -7,6 +7,7 @@
 #include "Creatures/Stats/CreatureAttributes.h"
 #include "Creatures/Stats/CreatureVitals.h"
 #include "Game/Inventory/InventoryTypes.h"
+#include "Game/Inventory/SlotInteraction.h"
 #include "Game/WorldDifficulty.h"
 #include "Game/WorldGameMode.h"
 #include <algorithm>
@@ -19,6 +20,19 @@
 
 namespace cutum
 {
+
+struct ItemDefinition;
+
+struct CharacterHoverInfo
+{
+  bool HasWorld{false};
+  const ItemDefinition *Definition{nullptr};
+  bool CanThrow{false};
+  std::string ThrowReason;
+  bool HasArmorComparison{false};
+  int CurrentDamagePct{0};
+  int ProjectedDamagePct{0};
+};
 
 struct CharacterLookSnapshot
 {
@@ -102,6 +116,71 @@ public:
   }
   virtual WorldGameMode GetWorldGameMode() const = 0;
   virtual WorldDifficulty GetWorldDifficulty() const = 0;
+
+  virtual void CancelDrag() {}
+  virtual bool IsDragging() const { return false; }
+  virtual const DragState *GetActiveDrag() const { return nullptr; }
+  virtual size_t GetActiveHotbarRow() const { return 0; }
+  virtual size_t GetSelectedSlot(size_t /*barIndex*/) const { return 0; }
+  virtual InventoryEntryRef GetHotbarEntryRef(size_t /*barIndex*/,
+                                              size_t /*slotIndex*/) const
+  {
+    return {};
+  }
+  virtual InventoryEntryRef GetArmorEntryRef(size_t /*armorSlot*/) const
+  {
+    return {};
+  }
+  virtual InventoryEntryRef GetOffhandEntryRef() const { return {}; }
+  virtual InventoryEntryRef GetActiveHandEntryRef() const { return {}; }
+  virtual void BeginDragFromSlot(const SlotAddress & /*source*/,
+                                 const InventoryEntryRef & /*entry*/)
+  {
+  }
+  virtual bool DropOnSlot(const SlotAddress & /*target*/, int /*units*/ = -1)
+  {
+    return false;
+  }
+  virtual bool ApplyPendingAssignment(size_t /*barIndex*/, size_t /*slotIndex*/)
+  {
+    return false;
+  }
+  virtual void InventoryClick(size_t /*slot*/, bool /*half*/, bool /*quick*/,
+                              bool /*collect*/)
+  {
+  }
+  virtual void ToggleInventorySlotPinned(size_t /*slot*/) {}
+  virtual void OpenPlayerWindow(int /*section*/) {}
+  virtual void SortInventory() {}
+  virtual void DiscardInventory() {}
+  virtual void DeleteCreativeAssignment() {}
+  virtual void RecoverInventory(size_t /*index*/) {}
+  virtual CharacterHoverInfo
+  QueryCharacterHoverInfo(const InventoryEntryRef & /*hover*/) const
+  {
+    return {};
+  }
+  virtual bool QueryEquippedToolVisual(bool /*offhand*/, int & /*contentsUnits*/,
+                                       bool & /*hasWater*/) const
+  {
+    return false;
+  }
+  virtual bool PrepareActiveRowHandDragQa(size_t /*bar*/, size_t /*slot*/,
+                                          size_t & /*oldBar*/,
+                                          size_t & /*oldSlot*/,
+                                          uint64_t & /*expectedInstanceId*/)
+  {
+    return false;
+  }
+  virtual void RestoreActiveRowHandDragQa(size_t /*oldBar*/, size_t /*oldSlot*/)
+  {
+  }
+  virtual bool SaveAndVerifyAppearanceQa(const std::string & /*usersJsonPath*/,
+                                         const HumanAppearance & /*desired*/,
+                                         const std::string & /*outfit*/) const
+  {
+    return false;
+  }
 };
 
 } // namespace cutum

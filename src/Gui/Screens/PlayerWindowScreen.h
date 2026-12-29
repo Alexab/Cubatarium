@@ -5,7 +5,7 @@
 #include <array>
 namespace cutum
 {
-class UGameSession;
+class IUPlayerWindowSession;
 class UCharacterSheetScreen;
 class UCreativePaletteScreen;
 class IUGuiIconSource;
@@ -24,7 +24,7 @@ struct PlayerWindowStorage
 class UPlayerWindowScreen : public UGuiScreenBase
 {
 public:
-  UPlayerWindowScreen(UGameSession *session, UCharacterSheetScreen *character,
+  UPlayerWindowScreen(IUPlayerWindowSession *session, UCharacterSheetScreen *character,
                       UCreativePaletteScreen *catalog, IUGuiIconSource *icons);
   void Build(UGuiContext &ctx) override;
   void Update(double dt) override;
@@ -38,7 +38,7 @@ public:
   const PlayerWindowLayout &GetLayout() const { return Layout; }
   int GetSection() const { return Section; }
   PlayerWindowStorage InspectOwnedStorage(const UGuiContext &context,
-                                         const UGameSession *session,
+                                         const IUPlayerWindowSession *session,
                                          const UCharacterSheetScreen *character,
                                          const UCreativePaletteScreen *catalog,
                                          const IUGuiIconSource *icons) const noexcept;
@@ -48,7 +48,7 @@ private:
   struct SlotClickAction;
   struct SlotDragAction;
   void Relayout();
-  UGameSession *Session;
+  IUPlayerWindowSession *Session;
   UCharacterSheetScreen *Character;
   UCreativePaletteScreen *Catalog;
   IUGuiIconSource *Icons;

@@ -27,14 +27,15 @@ public:
   void OpenAt(int x, int y, int viewportW, int viewportH);
   void Close();
   bool IsOpen() const { return Open; }
+  const GuiTheme *GetTheme() const { return Theme; }
+  const std::vector<GuiPopupMenuItem> &GetItems() const { return Items; }
 
-  void Draw(UGuiRenderer &renderer) override;
+  void Draw(IUGuiRenderer &renderer) override;
   bool OnMouseDown(const GuiMouseEvent &event) override;
   bool OnMouseMove(const GuiMouseEvent &event) override;
   UGuiWidget *HitTest(int x, int y) override;
 
 private:
-  friend class UConsoleScreen;
   int ItemIndexAt(int x, int y) const;
   int ItemHeight() const;
   int MenuWidth(int viewportW) const;

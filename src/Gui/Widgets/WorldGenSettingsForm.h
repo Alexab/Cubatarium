@@ -53,8 +53,30 @@ public:
                                 const GuiGridSpec &spec) const;
   void LayoutAdvancedGrid(const GuiRect &area, const GuiGridSpec &spec) const;
 
+  const std::function<void()> &GetOnLayoutChanged() const
+  {
+    return OnLayoutChanged;
+  }
+  bool IsResetPresetButton(const UGuiButton *button) const
+  {
+    return button && button == ResetPresetButton;
+  }
+  bool IsCaveStyleList(const UGuiListView *list) const
+  {
+    return list && list == CaveStyleList;
+  }
+  bool IsOwnedCallbackList(const UGuiListView *list) const
+  {
+    return list && (list == GeneratorList || list == PresetList ||
+                    list == WorldGenPackList || list == TerrainBackendList);
+  }
+  bool IsTerrainQualityHintCheckbox(const UGuiCheckbox *box) const
+  {
+    return box && (box == UnifiedHeightFieldBox || box == AnalyticValleysBox ||
+                   box == MudflowErosionBox || box == DensityRefineParityBox);
+  }
+
 private:
-  friend class UNewWorldScreen;
   const char *Tr(const char *label) const;
   void AddBasicWidgetsTo(UGuiPanel &panel);
   void AddAdvancedWidgetsTo(UGuiPanel &panel);
