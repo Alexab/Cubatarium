@@ -252,7 +252,7 @@ HudCarryPrompt QueryHudCarryPrompt(UWorld *world)
       {
         if (UCreature *target = world->GetCreature(*id))
         {
-          auto profile = UWorldItemSystem::Instance().Profile(*world, *target);
+          auto profile = world->GetItemSystem().Profile(*world, *target);
           out.HasTarget = true;
           out.TargetTypeId = target->GetTypeId();
           out.TargetHandsNeeded = CarryHands(
@@ -278,7 +278,7 @@ HudCarryPrompt QueryHudCarryPrompt(UWorld *world)
       }
     }
   }
-  out.Feedback = UWorldItemSystem::Instance().GetFeedback();
+  out.Feedback = world->GetItemSystem().GetFeedback();
   return out;
 }
 
@@ -333,7 +333,7 @@ CharacterHoverInfo QueryCharacterHoverInfo(UWorld *world,
       hover.kind == InventoryEntryKind::Item)
   {
     out.CanThrow =
-        UWorldItemSystem::Instance().CanThrow(*world, hover, out.ThrowReason);
+        world->GetItemSystem().CanThrow(*world, hover, out.ThrowReason);
   }
   if (out.Definition && !out.Definition->Armor.Slots.empty() && !hover.broken &&
       defs)

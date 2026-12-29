@@ -168,7 +168,7 @@ void InfluenceApplier::ApplyImpact(UWorld &world, uint64_t id, uint64_t thrower,
                                    float damage, glm::vec3 hitFrom,
                                    std::optional<InventoryDomain> domain)
 {
-  UWorldItemSystem::DamageScope damageScope(domain);
+  UWorldItemSystem::DamageScope damageScope(world.GetItemSystem(), domain);
   auto *target = world.GetCreature(id);
   if (!target || damage <= 0.f)
     return;

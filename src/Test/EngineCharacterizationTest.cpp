@@ -19,6 +19,9 @@
 #include "World/Environment/EnvironmentConfig.h"
 #include "World/Interaction/BlockBreakService.h"
 #include "World/Interaction/BlockPlacementService.h"
+#include "Creatures/Visual/CreatureDrawQueue.h"
+#include "Render/Engine/WorldItemDrawPass.h"
+#include "World/Adapters/WorldRenderReadAdapter.h"
 #include "World/Items/WorldItemSystem.h"
 #include "World/Objects/ObjectLibrary.h"
 
@@ -613,7 +616,7 @@ void TestWorldEnvironmentCreatures()
 void TestWorldItemSystem()
 {
   HeadlessHarness h;
-  auto &items = UWorldItemSystem::Instance();
+  auto &items = h.World->GetItemSystem();
   items.Clear();
   Check(items.Count() == 0, "WorldItemSystem starts empty after Clear");
   Check(items.CanActivate(), "CanActivate true when empty");
@@ -669,6 +672,26 @@ void TestWorldItemSystem()
   Check(items.Count() == 0, "Clear empties active & dormant items");
   items.Deserialize(serialized);
   Check(items.Count() == 2, "Deserialize restores both loose items");
+
+  // Two distinct UWorld instances own isolated UWorldItemSystem stores.
+  HeadlessHarness isolated;
+  Check(isolated.World->GetItemSystem().Count() == 0,
+        "Second UWorld has an isolated empty UWorldItemSystem");
+
+  // Pre-submit distance & frustum culling in UWorldItemDrawPass rejects far and
+  // off-screen items before SubmitLoose touches GL or submits queue entries.
+  {
+    auto &cullItems = isolated.World->GetItemSystem();
+    cullItems.Spawn(glm::vec3(100.0f, 3.0f, 0.0f), "stone", 1, true);
+    cullItems.Spawn(glm::vec3(20.0f, 3.0f, 0.0f), "stone", 1, true);
+    cutum::UWorldRenderReadAdapter readModel(*isolated.World);
+    cutum::CreatureDrawQueue queue;
+    const glm::vec3 eye(0.0f, 3.0f, 0.0f);
+    const glm::mat4 vp = glm::translate(glm::mat4(1.0f), -eye);
+    cutum::UWorldItemDrawPass::Draw(readModel, queue, vp, true, eye, 40.0f, false);
+    Check(queue.Size() == 0 && queue.InspectSources().pushed == 0,
+          "Pre-submit culling drops distance- and frustum-culled items before submission");
+  }
   items.Clear();
 }
 

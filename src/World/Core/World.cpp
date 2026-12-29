@@ -467,7 +467,8 @@ UWorld::UWorld(std::shared_ptr<UTextureCubeStorage> texture_cube,
       MeshService(std::make_unique<UWorldMeshService>()),
       Streaming(std::make_unique<UWorldStreaming>()),
       Persistence(std::make_unique<UWorldPersistence>(this)),
-      Environment(*this), Collision(BlockWorld, &Environment),
+      Environment(*this), ItemSystem(std::make_unique<UWorldItemSystem>()),
+      Collision(BlockWorld, &Environment),
       LightingPipeline(ULightingPipelineFactory::Create(LightingMode::Full))
 {
   ColumnRecords.BindBirthSource(this,&BlockWorld.GetChunkManager(),BlockWorld.GetChunkManager().GetInputRevisionIdentity(),&StreamingFrameEpoch);
@@ -506,6 +507,10 @@ UWorld::~UWorld()
 {
   GetColumnFlowExecutor().RetireWorld(this);
 }
+
+UWorldItemSystem &UWorld::GetItemSystem() { return *ItemSystem; }
+
+const UWorldItemSystem &UWorld::GetItemSystem() const { return *ItemSystem; }
 
 UChunkRenderDemandStore &UWorld::GetRenderDemandStore()
 {
@@ -11714,7 +11719,7 @@ void UWorld::MaintainRequiredWorldInputs(int data_budget,
           if (creature.GetId() == GetControlledCreatureId())
             request_object(creature.GetEyePosition(), velocity, options);
         });
-    UWorldItemSystem::Instance().ForEachRenderItemMotion(
+    GetItemSystem().ForEachRenderItemMotion(
         [&](glm::vec3 position, glm::vec3 velocity, float gravity)
         {
           LightSampleApproachOptions options;

@@ -2037,7 +2037,7 @@ try
       world.Environment.LoadCreatures(FolderPath + "/creatures.json", &plan.creatures);
     world.LinkUsersToPlayerCreatures();
     world.RefreshBlockRegistry();
-    UWorldItemSystem::Instance().ReconcileOwnership(world);
+    world.GetItemSystem().ReconcileOwnership(world);
     PublishOwnershipRepair(FolderPath, plan);
     if (plan.recovery)
       CubatariumLogInfo("Load", "ownership_recovered backup=" + plan.backup.string());

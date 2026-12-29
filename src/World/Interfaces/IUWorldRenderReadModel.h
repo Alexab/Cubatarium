@@ -104,8 +104,7 @@ public:
   virtual SceneLightSample
   RequestSceneLightSample(glm::ivec3 cell, SceneLightConsumer consumer,
                           uint64_t consumer_identity = 0) = 0;
-  virtual WorldItemDrawLight RequestItemDrawLight(glm::vec3 position,
-                                                  uint64_t instance = 0) = 0;
+  virtual bool IsPhysicalLightingEnabled() const = 0;
 
   // Interaction, HUD, diagnostics read-only views
   virtual bool HasBreakSession() const = 0;
@@ -130,8 +129,12 @@ public:
 
   // Creatures & world items presentation read-only access
   virtual const UCreature *GetControlledCreature() const = 0;
+  virtual const UCreature *GetCreature(CreatureId id) const = 0;
   virtual CreatureId GetControlledCreatureId() const = 0;
   virtual uint64_t GetCreatureGeneration() const = 0;
+  virtual const UWorldItemSystem *GetWorldItemSystem() const = 0;
+  virtual PhysicalProfile
+  GetItemPhysicalProfile(const InventoryEntryRef &stack) const = 0;
   virtual const CreatureDefinition *
   GetCreatureDefinition(const std::string &typeId) const = 0;
   virtual const UItemDefinitionStorage *GetItemDefinitionStorage() const = 0;
@@ -144,10 +147,6 @@ public:
                                                      float refFeetY) const = 0;
   virtual void
   ForEachCreature(const std::function<void(UCreature &)> &fn) = 0;
-  virtual void DrawWorldItems(CreatureDrawQueue &queue,
-                              const glm::mat4 &viewProj, bool frustum_culling,
-                              glm::vec3 camera, float max_distance,
-                              bool local_light) = 0;
   virtual bool ResolveCarryContacts(const UCreature &actor, glm::vec3 &right,
                                     glm::vec3 &left) = 0;
 

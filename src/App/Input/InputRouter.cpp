@@ -363,7 +363,7 @@ bool UInputRouter::RouteItemAction(IUApplicationState &app,
   {
     return false;
   }
-  auto &physics = UWorldItemSystem::Instance();
+  auto &physics = world->GetItemSystem();
   auto *session = app.GetGameSessionPtr();
   const bool blocked = app.GetOverlays().IsAnyOpen() || world->IsPlayerDead() ||
                        (session && session->IsDragging());

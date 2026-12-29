@@ -36,10 +36,10 @@ public:
   ScopedProbeSystem &operator=(const ScopedProbeSystem &) = delete;
 };
 
-inline Json SharedSystemsState()
+inline Json SharedSystemsState(const UWorld &world)
 {
   Json state = Json::object();
-  UWorldItemSystem::Instance().Serialize(state);
+  world.GetItemSystem().Serialize(state);
   USurvivalSystems::Instance().Serialize(state);
   return state;
 }
@@ -137,7 +137,7 @@ inline void ExportCreatureQaSaveProbe(UCore &core, UWorld &world,
   std::filesystem::create_directories(folder);
   const auto *controlled = world.GetControlledCreature();
   const Json controlledBefore = controlled ? State(*controlled) : Json();
-  const Json systemsBefore = SharedSystemsState();
+  const Json systemsBefore = SharedSystemsState(world);
   Json worldBefore = Json::object();
   world.ForEachCreature([&](const UCreature &c)
                         { worldBefore[std::to_string(c.GetId())] = State(c); });
@@ -169,7 +169,7 @@ inline void ExportCreatureQaSaveProbe(UCore &core, UWorld &world,
   bool passed = true;
   for (const bool legacy : {true, false})
   {
-    ScopedProbeSystem itemScope(UWorldItemSystem::Instance());
+    ScopedProbeSystem itemScope(world.GetItemSystem());
     ScopedProbeSystem survivalScope(USurvivalSystems::Instance());
     const std::string prefix = legacy ? "legacy" : "v2";
     UWorldEnvironment first(world), second(world);
@@ -332,7 +332,7 @@ inline void ExportCreatureQaSaveProbe(UCore &core, UWorld &world,
   world.ForEachCreature([&](const UCreature &c)
                         { worldAfter[std::to_string(c.GetId())] = State(c); });
   report["world_actors_unchanged"] = worldBefore == worldAfter;
-  report["world_systems_unchanged"] = systemsBefore == SharedSystemsState();
+  report["world_systems_unchanged"] = systemsBefore == SharedSystemsState(world);
   report["world_physical_count"] = systemsBefore.at("world_physical_v2").size();
   report["world_actor_count"] = worldBefore.size();
   report["passed"] = passed &&

@@ -94,7 +94,7 @@ bool UBlockBreakService::Complete(UWorld &world)
   }
   const bool drops = !blockTypeName.empty() &&
                      ModePolicy::DropsBlocksOnBreak(world.GetGameMode());
-  if (drops && !UWorldItemSystem::Instance().ReserveDrops(3))
+  if (drops && !world.GetItemSystem().ReserveDrops(3))
     return false;
   world.GetPhysicsTelemetryMutable().BreakCompleteN++;
   const auto material = world.ResolveAudioMaterialAt(pos);

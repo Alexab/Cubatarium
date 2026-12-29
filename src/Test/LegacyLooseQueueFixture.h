@@ -15,6 +15,8 @@
 #include "Test/PhysicsTestWorldFixture.h"
 #include "World/Core/World.h"
 #include "World/Diagnostics/JobStageTrace.h"
+#include "Render/Engine/WorldItemDrawPass.h"
+#include "World/Adapters/WorldRenderReadAdapter.h"
 #include "World/Items/WorldItemSystem.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "World/Lighting/LightUtil.h"
@@ -195,20 +197,20 @@ inline void RunLegacyLooseQueueControls(nlohmann::json &report,
   const auto armor = assets / "queue-control-definitions";
   WriteArmorDefinition(armor, raw->ModelPath);
   items.LoadOverlay(armor.string());
-  auto &physics = UWorldItemSystem::Instance();
-  Require(physics.Count() == 0, "standalone queue fixture starts with no physical bodies");
   struct RestoreFixture
   {
     const UItemDefinitionStorage *PriorItems;
     ~RestoreFixture()
     {
-      UWorldItemSystem::Instance().Clear();
       WornEquipmentDrawer::SetItemDefinitions(PriorItems);
     }
   } restore{WornEquipmentDrawer::ItemDefinitions()};
   WornEquipmentDrawer::SetItemDefinitions(&items);
 
   UWorld world(MakePhysicsTestTextureStorage(), nullptr);
+  auto &physics = world.GetItemSystem();
+  Require(physics.Count() == 0, "standalone queue fixture starts with no physical bodies");
+  UWorldRenderReadAdapter worldRead(world);
   world.SetItemDefinitionStorage(&items);
   auto definitions = std::make_shared<UBlockDefinitionStorage>();
   BlockDefinition stone;
@@ -371,7 +373,7 @@ inline void RunLegacyLooseQueueControls(nlohmann::json &report,
   Require(!demand.HasLightSampleDemand(visibleCoord, worldEpoch, frameEpoch) &&
               !demand.HasLightSampleDemand(culledCoord, worldEpoch, frameEpoch),
           "both demand slots start without a presentation lease");
-  physics.Draw(world, queue, vp, true, eye, 40.f, true);
+  UWorldItemDrawPass::Draw(worldRead, queue, vp, true, eye, 40.f, true);
   const auto visibleEvents = trace.Count(visibleInstance);
   const auto culledEvents = trace.Count(culledInstance);
   const bool visibleDemand = demand.HasLightSampleDemand(visibleCoord, worldEpoch, frameEpoch);

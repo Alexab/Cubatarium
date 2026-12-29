@@ -94,7 +94,7 @@ void EmitCreatureMotionAudio(UWorld &world, UCreature &creature, float dt)
     event.MaterialId = world.ResolveAudioMaterialAt(cell);
     // Include carried equipment in the same mass model as world interaction.
     const float mass =
-        UWorldItemSystem::Instance().Profile(world, creature).mass;
+        world.GetItemSystem().Profile(world, creature).mass;
     event.Strength = std::clamp(std::pow(mass / 14.f, .08f), .72f, 1.18f);
   }
   switch (facts.state)
@@ -303,7 +303,7 @@ void UWorldSimulationTick::RunPhysicsFrame(UWorld &world)
           .count();
 
   const auto tAi = clock_t::now();
-  UNavigationPathBudget::SetExpandsPerTick(
+  world.GetCreatureActivityDirector().GetPathBudget().SetExpandsPerTick(
       creatureLoad == CreatureFrameLoad::Hitch
           ? UNavigationPathBudget::kMinSearchExpands
           : (streamingRed ? 100 : 256));
@@ -320,7 +320,7 @@ void UWorldSimulationTick::RunPhysicsFrame(UWorld &world)
       std::chrono::duration<double, std::milli>(clock_t::now() - tEnv).count();
 
   USurvivalSystems::Instance().Tick(world, creatureDt);
-  UWorldItemSystem::Instance().Tick(world, creatureDt);
+  world.GetItemSystem().Tick(world, creatureDt);
 
   TickNpcCreatureIntents(world, creatureDt, creatureLoad, mount.MountId,
                          mount.OriginBefore, mount.YawBefore);
@@ -759,7 +759,7 @@ void UWorld::SetGameMode(WorldGameMode mode)
   }
   if (auto *actor = GetControlledCreature())
   {
-    UWorldItemSystem::Instance().ReleaseCarrier(*this, actor->GetId());
+    GetItemSystem().ReleaseCarrier(*this, actor->GetId());
     actor->GetInventory().SetCreative(mode == WorldGameMode::Creative);
   }
   GameMode = mode;

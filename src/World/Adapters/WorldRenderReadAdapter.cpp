@@ -4,6 +4,7 @@
 #include "Creatures/Visual/CarryPresentation.h"
 #include "World/Core/World.h"
 #include "World/Items/WorldItemSystem.h"
+#include "World/Lighting/IULightingPipeline.h"
 #include "World/Mesh/WorldMeshService.h"
 
 namespace cutum
@@ -328,14 +329,10 @@ SceneLightSample UWorldRenderReadAdapter::RequestSceneLightSample(
                       : SceneLightSample{};
 }
 
-WorldItemDrawLight
-UWorldRenderReadAdapter::RequestItemDrawLight(glm::vec3 position,
-                                              uint64_t instance)
+bool UWorldRenderReadAdapter::IsPhysicalLightingEnabled() const
 {
-  return MutableWorld
-             ? UWorldItemSystem::RequestDrawLight(*MutableWorld, position,
-                                                  instance)
-             : WorldItemDrawLight{};
+  return ConstWorld &&
+         ConstWorld->GetLightingPipeline().GetMode() != LightingMode::Flat;
 }
 
 bool UWorldRenderReadAdapter::HasBreakSession() const
@@ -444,6 +441,11 @@ const UCreature *UWorldRenderReadAdapter::GetControlledCreature() const
   return ConstWorld ? ConstWorld->GetControlledCreature() : nullptr;
 }
 
+const UCreature *UWorldRenderReadAdapter::GetCreature(CreatureId id) const
+{
+  return ConstWorld ? ConstWorld->GetCreature(id) : nullptr;
+}
+
 CreatureId UWorldRenderReadAdapter::GetControlledCreatureId() const
 {
   return ConstWorld ? ConstWorld->GetControlledCreatureId() : 0;
@@ -452,6 +454,18 @@ CreatureId UWorldRenderReadAdapter::GetControlledCreatureId() const
 uint64_t UWorldRenderReadAdapter::GetCreatureGeneration() const
 {
   return ConstWorld ? ConstWorld->GetCreatureGeneration() : 0;
+}
+
+const UWorldItemSystem *UWorldRenderReadAdapter::GetWorldItemSystem() const
+{
+  return ConstWorld ? &ConstWorld->GetItemSystem() : nullptr;
+}
+
+PhysicalProfile UWorldRenderReadAdapter::GetItemPhysicalProfile(
+    const InventoryEntryRef &stack) const
+{
+  return ConstWorld ? ConstWorld->GetItemSystem().Profile(*ConstWorld, stack)
+                    : PhysicalProfile{};
 }
 
 const CreatureDefinition *
@@ -501,21 +515,6 @@ void UWorldRenderReadAdapter::ForEachCreature(
   if (MutableWorld)
   {
     MutableWorld->ForEachCreature(fn);
-  }
-}
-
-void UWorldRenderReadAdapter::DrawWorldItems(CreatureDrawQueue &queue,
-                                             const glm::mat4 &viewProj,
-                                             bool frustum_culling,
-                                             glm::vec3 camera,
-                                             float max_distance,
-                                             bool local_light)
-{
-  if (MutableWorld)
-  {
-    UWorldItemSystem::Instance().Draw(*MutableWorld, queue, viewProj,
-                                      frustum_culling, camera, max_distance,
-                                      local_light);
   }
 }
 

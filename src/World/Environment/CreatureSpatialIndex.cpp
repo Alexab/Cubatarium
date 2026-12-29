@@ -22,35 +22,22 @@ UCreatureSpatialIndex::CellForPosition(const glm::vec3 &origin)
   return key;
 }
 
-void UCreatureSpatialIndex::GatherCellsForVolume(const CollisionVolume &vol,
-                                                  std::vector<CellKey> &out_cells)
+UCreatureSpatialIndex::CellRange
+UCreatureSpatialIndex::ComputeCellRangeForVolume(const CollisionVolume &vol)
 {
   // Every cell (2x2 blocks) covering the body's block range plus one block
   // of margin, per axis. Inserts and queries use the same rule, so two
-  // overlapping AABBs always share a cell. This used to sample
-  // (2r+1)^2 blocks with r from the larger half extent on both axes and
-  // dedupe each sample linearly (a whale: 225 samples x ~64 compares).
-  out_cells.clear();
+  // overlapping AABBs always share a cell.
   const glm::ivec3 center = WorldPosToBlock(vol.center);
   const int radiusX = static_cast<int>(std::ceil(vol.halfExtents.x)) + 1;
   const int radiusZ = static_cast<int>(std::ceil(vol.halfExtents.z)) + 1;
   // Same mapping as CellForPosition (arithmetic shift floors negatives).
-  const int cellMinX = (center.x - radiusX) >> 1;
-  const int cellMaxX = (center.x + radiusX) >> 1;
-  const int cellMinZ = (center.z - radiusZ) >> 1;
-  const int cellMaxZ = (center.z + radiusZ) >> 1;
-  out_cells.reserve(static_cast<size_t>((cellMaxX - cellMinX + 1) *
-                                        (cellMaxZ - cellMinZ + 1)));
-  for (int x = cellMinX; x <= cellMaxX; ++x)
-  {
-    for (int z = cellMinZ; z <= cellMaxZ; ++z)
-    {
-      CellKey key;
-      key.x = x;
-      key.z = z;
-      out_cells.push_back(key);
-    }
-  }
+  CellRange range;
+  range.MinX = (center.x - radiusX) >> 1;
+  range.MaxX = (center.x + radiusX) >> 1;
+  range.MinZ = (center.z - radiusZ) >> 1;
+  range.MaxZ = (center.z + radiusZ) >> 1;
+  return range;
 }
 
 void UCreatureSpatialIndex::RemoveEntryFromCells(const Entry &entry)
@@ -58,23 +45,26 @@ void UCreatureSpatialIndex::RemoveEntryFromCells(const Entry &entry)
   CollisionVolume vol;
   vol.center = entry.volCenter;
   vol.halfExtents = entry.halfExtents;
-  std::vector<CellKey> keys;
-  GatherCellsForVolume(vol, keys);
-  for (const CellKey &key : keys)
+  const CellRange range = ComputeCellRangeForVolume(vol);
+  for (int x = range.MinX; x <= range.MaxX; ++x)
   {
-    const auto it = Cells.find(key);
-    if (it == Cells.end())
+    for (int z = range.MinZ; z <= range.MaxZ; ++z)
     {
-      continue;
-    }
-    auto &bucket = it->second;
-    bucket.erase(std::remove_if(bucket.begin(), bucket.end(),
-                                [&](const Entry &candidate)
-                                { return candidate.Id == entry.Id; }),
-                 bucket.end());
-    if (bucket.empty())
-    {
-      Cells.erase(it);
+      const CellKey key{x, z};
+      const auto it = Cells.find(key);
+      if (it == Cells.end())
+      {
+        continue;
+      }
+      auto &bucket = it->second;
+      bucket.erase(std::remove_if(bucket.begin(), bucket.end(),
+                                  [&](const Entry &candidate)
+                                  { return candidate.Id == entry.Id; }),
+                   bucket.end());
+      if (bucket.empty())
+      {
+        Cells.erase(it);
+      }
     }
   }
 }
@@ -87,11 +77,13 @@ void UCreatureSpatialIndex::InsertEntryIntoCells(const Entry &entry)
   CollisionVolume vol;
   vol.center = entry.volCenter;
   vol.halfExtents = entry.halfExtents;
-  std::vector<CellKey> keys;
-  GatherCellsForVolume(vol, keys);
-  for (const CellKey &key : keys)
+  const CellRange range = ComputeCellRangeForVolume(vol);
+  for (int x = range.MinX; x <= range.MaxX; ++x)
   {
-    Cells[key].push_back(entry);
+    for (int z = range.MinZ; z <= range.MaxZ; ++z)
+    {
+      Cells[CellKey{x, z}].push_back(entry);
+    }
   }
 }
 
@@ -135,18 +127,22 @@ void UCreatureSpatialIndex::Remove(CreatureId id)
   Tracked.erase(tracked_it);
 }
 
-void UCreatureSpatialIndex::PruneExcept(const std::unordered_set<CreatureId> &alive)
+void UCreatureSpatialIndex::PruneExcept(
+    const std::unordered_set<CreatureId> &alive)
 {
-  std::vector<CreatureId> stale;
-  stale.reserve(Tracked.size());
+  StaleScratch.clear();
+  if (StaleScratch.capacity() < Tracked.size())
+  {
+    StaleScratch.reserve(Tracked.size());
+  }
   for (const auto &entry : Tracked)
   {
     if (alive.find(entry.first) == alive.end())
     {
-      stale.push_back(entry.first);
+      StaleScratch.push_back(entry.first);
     }
   }
-  for (const CreatureId id : stale)
+  for (const CreatureId id : StaleScratch)
   {
     Remove(id);
   }
@@ -159,7 +155,8 @@ void UCreatureSpatialIndex::Rebuild(
   Clear();
   enumerator(
       [this](CreatureId id, const glm::vec3 &origin,
-             const glm::vec3 &half_extents) { Upsert(id, origin, half_extents); });
+             const glm::vec3 &half_extents)
+      { Upsert(id, origin, half_extents); });
 }
 
 std::vector<CreatureId>
@@ -169,7 +166,7 @@ UCreatureSpatialIndex::QueryRadius(const glm::vec3 &center, float radius,
   std::vector<CreatureId> out;
   // Entries occupy every cell their AABB touches, so a query walking
   // neighboring cells can meet the same entry twice — report each once.
-  std::vector<CreatureId> seen;
+  SeenScratch.clear();
   const float radius_sq = radius * radius;
   const int cell_radius = static_cast<int>(std::ceil(radius / 2.0f)) + 1;
   const CellKey center_cell = CellForPosition(center);
@@ -186,7 +183,8 @@ UCreatureSpatialIndex::QueryRadius(const glm::vec3 &center, float radius,
       for (const Entry &entry : it->second)
       {
         if (entry.Id == skip_id ||
-            std::find(seen.begin(), seen.end(), entry.Id) != seen.end())
+            std::find(SeenScratch.begin(), SeenScratch.end(), entry.Id) !=
+                SeenScratch.end())
         {
           continue;
         }
@@ -194,7 +192,7 @@ UCreatureSpatialIndex::QueryRadius(const glm::vec3 &center, float radius,
         const float dist_sq = delta.x * delta.x + delta.z * delta.z;
         if (dist_sq <= radius_sq)
         {
-          seen.push_back(entry.Id);
+          SeenScratch.push_back(entry.Id);
           out.push_back(entry.Id);
         }
       }
@@ -208,7 +206,7 @@ UCreatureSpatialIndex::QueryNeighbors(const glm::vec3 &center, float radius,
                                       CreatureId skip_id) const
 {
   std::vector<CreatureNeighborView> out;
-  std::vector<CreatureId> seen;
+  SeenScratch.clear();
   const float radius_sq = radius * radius;
   const int cell_radius = static_cast<int>(std::ceil(radius / 2.0f)) + 1;
   const CellKey center_cell = CellForPosition(center);
@@ -225,7 +223,8 @@ UCreatureSpatialIndex::QueryNeighbors(const glm::vec3 &center, float radius,
       for (const Entry &entry : it->second)
       {
         if (entry.Id == skip_id ||
-            std::find(seen.begin(), seen.end(), entry.Id) != seen.end())
+            std::find(SeenScratch.begin(), SeenScratch.end(), entry.Id) !=
+                SeenScratch.end())
         {
           continue;
         }
@@ -236,7 +235,7 @@ UCreatureSpatialIndex::QueryNeighbors(const glm::vec3 &center, float radius,
           CreatureNeighborView neighbor;
           neighbor.Id = entry.Id;
           neighbor.bodyOrigin = entry.bodyOrigin;
-          seen.push_back(entry.Id);
+          SeenScratch.push_back(entry.Id);
           out.push_back(neighbor);
         }
       }
@@ -250,31 +249,34 @@ UCreatureSpatialIndex::QueryNeighborsOverlappingVolume(
     const CollisionVolume &vol, CreatureId skip_id) const
 {
   std::vector<CreatureNeighborView> out;
-  std::vector<CreatureId> seen;
-  std::vector<CellKey> keys;
-  GatherCellsForVolume(vol, keys);
-  for (const CellKey &key : keys)
+  SeenScratch.clear();
+  const CellRange range = ComputeCellRangeForVolume(vol);
+  for (int x = range.MinX; x <= range.MaxX; ++x)
   {
-    const auto it = Cells.find(key);
-    if (it == Cells.end())
+    for (int z = range.MinZ; z <= range.MaxZ; ++z)
     {
-      continue;
-    }
-    for (const Entry &entry : it->second)
-    {
-      if (entry.Id == skip_id ||
-          std::find(seen.begin(), seen.end(), entry.Id) != seen.end())
+      const auto it = Cells.find(CellKey{x, z});
+      if (it == Cells.end())
       {
         continue;
       }
-      if (AabbOverlap(vol.center, vol.halfExtents, entry.volCenter,
-                      entry.halfExtents))
+      for (const Entry &entry : it->second)
       {
-        CreatureNeighborView neighbor;
-        neighbor.Id = entry.Id;
-        neighbor.bodyOrigin = entry.bodyOrigin;
-        seen.push_back(entry.Id);
-        out.push_back(neighbor);
+        if (entry.Id == skip_id ||
+            std::find(SeenScratch.begin(), SeenScratch.end(), entry.Id) !=
+                SeenScratch.end())
+        {
+          continue;
+        }
+        if (AabbOverlap(vol.center, vol.halfExtents, entry.volCenter,
+                        entry.halfExtents))
+        {
+          CreatureNeighborView neighbor;
+          neighbor.Id = entry.Id;
+          neighbor.bodyOrigin = entry.bodyOrigin;
+          SeenScratch.push_back(entry.Id);
+          out.push_back(neighbor);
+        }
       }
     }
   }
@@ -282,27 +284,29 @@ UCreatureSpatialIndex::QueryNeighborsOverlappingVolume(
 }
 
 bool UCreatureSpatialIndex::AnyCreatureVolumeOverlaps(const CollisionVolume &vol,
-                                                    CreatureId skip_id) const
+                                                      CreatureId skip_id) const
 {
-  std::vector<CellKey> keys;
-  GatherCellsForVolume(vol, keys);
-  for (const CellKey &key : keys)
+  const CellRange range = ComputeCellRangeForVolume(vol);
+  for (int x = range.MinX; x <= range.MaxX; ++x)
   {
-    const auto it = Cells.find(key);
-    if (it == Cells.end())
+    for (int z = range.MinZ; z <= range.MaxZ; ++z)
     {
-      continue;
-    }
-    for (const Entry &entry : it->second)
-    {
-      if (entry.Id == skip_id)
+      const auto it = Cells.find(CellKey{x, z});
+      if (it == Cells.end())
       {
         continue;
       }
-      if (AabbOverlap(vol.center, vol.halfExtents, entry.volCenter,
-                      entry.halfExtents))
+      for (const Entry &entry : it->second)
       {
-        return true;
+        if (entry.Id == skip_id)
+        {
+          continue;
+        }
+        if (AabbOverlap(vol.center, vol.halfExtents, entry.volCenter,
+                        entry.halfExtents))
+        {
+          return true;
+        }
       }
     }
   }

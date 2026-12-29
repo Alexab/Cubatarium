@@ -15,10 +15,8 @@
 #include "World/Math/BlockOverlapRange.h"
 #include "World/Math/FluidCellState.h"
 #include "World/Math/GridMath.h"
-#include "World/Physics/FluidKindPresetUtil.h"
+#include "World/Physics/FluidClassification.h"
 #include "World/Physics/FluidPermeabilityUtil.h"
-#include <chrono>
-#include <unordered_map>
 #include "World/Raycast/BlockRaycast.h"
 #include <algorithm>
 #include <cmath>
@@ -59,51 +57,30 @@ enum class FluidKind : uint8_t
 
 FluidKind ClassifyFluidBlock(const UBlockRegistry &registry, BlockId id)
 {
-  // Fluid identity by name/render style, memoized per block id: the raw
-  // string find used to run inside every probe of every scanned block
-  // (audit S9). World sim is single-threaded; a benign recompute race
-  // yields the same value.
-  static std::unordered_map<const void *,
-                            std::unordered_map<BlockId, FluidKind>>
-      cache;
-  auto &perRegistry = cache[&registry];
-  if (const auto it = perRegistry.find(id); it != perRegistry.end())
+  if (!IsPassableBlock(registry, id))
   {
-    return it->second;
+    return FluidKind::None;
   }
-  FluidKind kind = FluidKind::None;
-  if (IsPassableBlock(registry, id))
+  const BlockDefinition *def =
+      registry.GetDefinitions() ? registry.GetDefinitions()->GetByIdFast(id)
+                                : nullptr;
+  if (def && def->Physics.IsLiquid)
   {
-    // W6.6 (water audit E-6): physics-preset first (the sim's own classifier,
-    // FluidKindFromDefinition) — the name-substring heuristic stays only as
-    // a fallback for definition-less ids.
-    const BlockDefinition *def =
-        registry.GetDefinitions() ? registry.GetDefinitions()->GetById(id)
-                                  : nullptr;
-    if (def && def->Physics.IsLiquid)
-    {
-      // Map the sim's preset kind onto the local habitat enum (same values,
-      // distinct types).
-      const cutum::FluidKind preset = FluidKindFromDefinition(def);
-      kind = preset == cutum::FluidKind::Lava ? FluidKind::Lava
-                                              : FluidKind::Water;
-    }
-    else
-    {
-      const std::string &name = registry.GetTypeNameById(id);
-      if (name.find("lava") != std::string::npos)
-      {
-        kind = FluidKind::Lava;
-      }
-      else if (registry.GetRenderStyle(id) == BlockRenderStyle::Fluid ||
-               name.find("water") != std::string::npos)
-      {
-        kind = FluidKind::Water;
-      }
-    }
+    const cutum::FluidKind preset = FluidKindFromDefinition(def);
+    return preset == cutum::FluidKind::Lava ? FluidKind::Lava
+                                            : FluidKind::Water;
   }
-  perRegistry[id] = kind;
-  return kind;
+  const std::string &name = registry.GetTypeNameById(id);
+  if (name.find("lava") != std::string::npos)
+  {
+    return FluidKind::Lava;
+  }
+  if (registry.GetRenderStyle(id) == BlockRenderStyle::Fluid ||
+      name.find("water") != std::string::npos)
+  {
+    return FluidKind::Water;
+  }
+  return FluidKind::None;
 }
 
 bool IsLavaBlock(const UBlockRegistry &registry, BlockId id)
@@ -304,49 +281,6 @@ bool HasAerialClearance(const UWorld &world, const CollisionVolume &vol,
   return !registry.BlocksMovement(world.GetBlockWorld().GetBlock(cell));
 }
 
-// Position-quantized memo for the environment probe (audit M2): the
-// O(r^3) volume scan used to run per creature per physics frame from
-// vitals, movement habitat gates and locomotion facts. Entries expire
-// after kProbeTtlSec, so block and fluid changes surface within that
-// bound; spawn-time decisions keep reading fresh (ForSpawn uses its own
-// clearance, aerial delegates here with at most one TTL of staleness).
-struct ProbeMemoKey
-{
-  int32_t x{0}, y{0}, z{0};
-  int32_t sx{0}, sy{0}, sz{0};
-  bool operator==(const ProbeMemoKey &o) const
-  {
-    return x == o.x && y == o.y && z == o.z && sx == o.sx && sy == o.sy &&
-           sz == o.sz;
-  }
-};
-
-struct ProbeMemoKeyHash
-{
-  size_t operator()(const ProbeMemoKey &k) const
-  {
-    size_t h = 1469598103934665603ull;
-    for (int32_t v : {k.x, k.y, k.z, k.sx, k.sy, k.sz})
-    {
-      h ^= static_cast<uint32_t>(v);
-      h *= 1099511628211ull;
-    }
-    return h;
-  }
-};
-
-constexpr float kProbeTtlSec = 0.2f;
-constexpr size_t kProbeMemoMaxEntries = 8192;
-std::unordered_map<ProbeMemoKey, std::pair<EnvironmentSample,
-                                           std::chrono::steady_clock::time_point>,
-                   ProbeMemoKeyHash>
-    gProbeMemo;
-
-int32_t QuantizeProbeCoord(float v)
-{
-  return static_cast<int32_t>(std::floor(v * 4.0f));
-}
-
 EnvironmentSample ProbeEnvironmentAtEx(const UWorld &world,
                                        const glm::vec3 &bodyOrigin,
                                        const glm::vec3 &sizeBlocks,
@@ -386,29 +320,9 @@ EnvironmentSample ProbeEnvironmentAtMemoized(const UWorld &world,
                                              const glm::vec3 &bodyOrigin,
                                              const glm::vec3 &sizeBlocks)
 {
-  const ProbeMemoKey key{QuantizeProbeCoord(bodyOrigin.x),
-                         QuantizeProbeCoord(bodyOrigin.y),
-                         QuantizeProbeCoord(bodyOrigin.z),
-                         QuantizeProbeCoord(sizeBlocks.x),
-                         QuantizeProbeCoord(sizeBlocks.y),
-                         QuantizeProbeCoord(sizeBlocks.z)};
-  const auto now = std::chrono::steady_clock::now();
-  if (const auto it = gProbeMemo.find(key); it != gProbeMemo.end())
-  {
-    if (std::chrono::duration<float>(now - it->second.second).count() <
-        kProbeTtlSec)
-    {
-      return it->second.first;
-    }
-  }
-  const EnvironmentSample sample =
-      ProbeEnvironmentAtEx(world, bodyOrigin, sizeBlocks, 1.0f);
-  if (gProbeMemo.size() >= kProbeMemoMaxEntries)
-  {
-    gProbeMemo.clear();
-  }
-  gProbeMemo[key] = {sample, now};
-  return sample;
+  return world.Creatures().GetRegistry().ProbeEnvironmentMemoized(
+      bodyOrigin, sizeBlocks,
+      [&]() { return ProbeEnvironmentAtEx(world, bodyOrigin, sizeBlocks, 1.0f); });
 }
 
 float ResolveViewerEyeHeight(const UWorld &world)
