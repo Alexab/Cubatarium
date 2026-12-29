@@ -89,6 +89,7 @@ class UCore;
 class UApplication;
 class UDesktopPlatformWindow;
 class UChunkMeshCache;
+class ULitApplyInstaller;
 class UWorld;
 struct ColumnWorldRecordDomain;
 // The driver holds both owners, and this invocation never survives Tick.
@@ -1179,6 +1180,7 @@ public:
   {
     return Persistence.get();
   }
+  ULitApplyInstaller &GetLitApplyInstaller();
   const std::string &GetWorldFolderPath() const;
   void SetWorldFolderPath(const std::string &path);
   bool IsStreamingEnabled() const;
@@ -1887,6 +1889,7 @@ private:
   friend class UWorldPersistence;
   friend class UWorldMetadataStore;
   friend class UChunkEmergeCoordinator;
+  friend class ULitApplyInstaller;
 
   bool CheckPositionFree(const glm::vec3 &position, float size = 1.0) const;
   std::optional<glm::vec3>
@@ -2294,6 +2297,7 @@ private:
   std::unique_ptr<class UWorldBlockPhysicsService> BlockPhysicsService;
   UWorldSimulationTick SimulationTick;
   std::unique_ptr<class UWorldChunkDirtyService> ChunkDirtyService;
+  std::unique_ptr<ULitApplyInstaller> LitApplyInstaller;
 
   friend class UWorldChunkDirtyService;
   friend class UWorldFluidFacade;

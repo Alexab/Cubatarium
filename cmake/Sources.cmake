@@ -136,7 +136,6 @@ set(SOURCES
     src/World/Core/WorldOwnedStorage.cpp
     src/App/WorldMemberCallbackStorage.cpp
     src/Diagnostics/MemoryAccounting/RootStorageSource.cpp
-    src/World/Core/MarkRelitInstall.cpp
     src/World/Adapters/WorldRenderReadAdapter.cpp
     src/World/Core/WorldViewBinding.cpp
     src/World/Diagnostics/CreatureTickTrace.cpp
@@ -160,6 +159,7 @@ set(SOURCES
     src/World/Lighting/ChunkLighting.cpp
     src/World/Lighting/ChunkRelightSnapshot.cpp
     src/World/Lighting/ChunkRelightSolver.cpp
+    src/World/Lighting/LitApplyInstaller.cpp
     src/World/Lighting/AsyncRelightBuilder.cpp
     src/World/Lighting/FullLightingPipeline.cpp
     src/World/Lighting/FlatLightingPipeline.cpp

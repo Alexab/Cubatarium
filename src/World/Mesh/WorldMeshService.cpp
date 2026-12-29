@@ -5,6 +5,7 @@
 #include "Render/Camera/Frustum.h"
 #include "Render/Mesh/GpuMeshPipeline.h"
 #include "Render/Mesh/GreedyMesher.h"
+#include "Render/Mesh/MeshCaptureWorker.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
@@ -462,6 +463,11 @@ void UWorldMeshService::PrefetchMeshCapture(const UBlockWorld &world,
                                             glm::ivec3 chunk_coord)
 {
   Cache.PrefetchMeshCapture(world, chunk_coord);
+}
+
+bool UWorldMeshService::IsWorkerCaptureEnabled() const noexcept
+{
+  return UMeshCaptureWorker::kWorkerCaptureEnabled;
 }
 
 void UWorldMeshService::PumpCaptureWorkerCommits()

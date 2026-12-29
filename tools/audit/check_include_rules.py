@@ -93,7 +93,6 @@ ALLOWLIST_H: set[tuple[str, str]] = set()
 
 # Legacy .cpp World->Render violations; burn down entries, never add new ones.
 ALLOWLIST_CPP: set[tuple[str, str]] = {
-    ("src/World/Core/MarkRelitInstall.cpp", "Render/Mesh/MeshCaptureWorker.h"),
     ("src/World/Core/World.cpp", "Render/Backend/RenderBackendFactory.h"),
     ("src/World/Diagnostics/BlockInspectDiagnostics.cpp", "Render/Engine/GeometryEngine.h"),
     ("src/World/Streaming/ChunkEmergeCoordinator.cpp", "Render/Mesh/GpuMeshPipeline.h"),

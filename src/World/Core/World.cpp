@@ -76,6 +76,7 @@
 #include "World/Lighting/LightChangeSet.h"
 #include "World/Lighting/LightSampleApproach.h"
 #include "World/Lighting/LightingPipelineFactory.h"
+#include "World/Lighting/LitApplyInstaller.h"
 #include "World/Lighting/RelightInputValidation.h"
 #include "World/Lighting/RelightResultInstall.h"
 #include "World/Lighting/SceneLightRefresh.h"

@@ -751,6 +751,7 @@ namespace cutum_test
 {
 int RunWorldMetadataStoreTests();
 int RunAsyncTerrainIoSmTests();
+int RunMarkRelitRealTests();
 } // namespace cutum_test
 
 int main(int argc, char **argv)
@@ -784,6 +785,8 @@ int main(int argc, char **argv)
         []() { Failures += cutum_test::RunWorldMetadataStoreTests(); });
   runIf("async_terrain_io_sm",
         []() { Failures += cutum_test::RunAsyncTerrainIoSmTests(); });
+  runIf("mark_relit_real",
+        []() { Failures += cutum_test::RunMarkRelitRealTests(); });
 
   if (Failures != 0)
   {
