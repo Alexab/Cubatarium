@@ -29,6 +29,7 @@ if(NOT ANDROID AND NOT CUBATARIUM_GLES)
   add_executable(gpu_relight_snapshot_driver_test
     ${PHYSICS_MATERIAL_UNIT_SOURCES}
     src/World/Lighting/ChunkRelightSnapshot.cpp
+    src/World/Lighting/ChunkRelightSolver.cpp
     src/World/Lighting/ChunkLighting.cpp
     src/World/Lighting/FullLightingPipeline.cpp
     src/World/Lighting/GpuLightTransport.cpp

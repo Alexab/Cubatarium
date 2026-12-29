@@ -37,6 +37,7 @@ cubatarium_add_test(NAME negative_height_storage_test
         src/Diagnostics/MemoryAccounting/AsyncChunkIoAccounting.cpp
         src/World/IO/AsyncChunkIO.cpp
         src/World/Lighting/ChunkRelightSnapshot.cpp
+        src/World/Lighting/ChunkRelightSolver.cpp
         src/World/IO/ChunkCodec.cpp
         src/World/IO/ChunkStorageService.cpp
         src/World/IO/DiskChunkIndex.cpp
@@ -53,6 +54,7 @@ cubatarium_add_test(NAME save_integrity_test
         src/Diagnostics/MemoryAccounting/AsyncChunkIoAccounting.cpp
         src/World/IO/AsyncChunkIO.cpp
         src/World/Lighting/ChunkRelightSnapshot.cpp
+        src/World/Lighting/ChunkRelightSolver.cpp
         src/World/IO/ChunkCodec.cpp
         src/World/IO/ChunkStorageService.cpp
         src/World/IO/DiskChunkIndex.cpp

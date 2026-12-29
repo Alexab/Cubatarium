@@ -4,6 +4,7 @@ cubatarium_add_test(NAME chunk_lighting_propagation_test
         src/World/Lighting/ChunkLighting.cpp
         src/World/Lighting/FullLightingPipeline.cpp
         src/World/Lighting/ChunkRelightSnapshot.cpp
+        src/World/Lighting/ChunkRelightSolver.cpp
         src/Test/GpuBlocklightFloodHostStub.cpp
         src/Test/GpuSkylightSeedHostStub.cpp
         src/Test/ChunkLightingPropagationTest.cpp
@@ -21,6 +22,7 @@ cubatarium_add_test(NAME chunk_bulk_blocklight_test
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
         src/World/Lighting/ChunkLighting.cpp
         src/World/Lighting/ChunkRelightSnapshot.cpp
+        src/World/Lighting/ChunkRelightSolver.cpp
         src/Test/GpuBlocklightFloodHostStub.cpp
         src/Test/GpuSkylightSeedHostStub.cpp
         src/Test/ChunkBulkBlockLightTest.cpp

@@ -159,6 +159,7 @@ set(SOURCES
     src/World/Environment/WeatherField.cpp
     src/World/Lighting/ChunkLighting.cpp
     src/World/Lighting/ChunkRelightSnapshot.cpp
+    src/World/Lighting/ChunkRelightSolver.cpp
     src/World/Lighting/AsyncRelightBuilder.cpp
     src/World/Lighting/FullLightingPipeline.cpp
     src/World/Lighting/FlatLightingPipeline.cpp
