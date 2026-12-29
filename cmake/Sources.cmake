@@ -127,6 +127,7 @@ set(SOURCES
     src/Creatures/Player/User.cpp
     src/Render/Engine/ViewEngine.cpp
     src/World/Core/World.cpp
+    src/World/Atmosphere/WorldAtmosphere.cpp
     src/World/Core/WorldOwnedStorage.cpp
     src/App/WorldMemberCallbackStorage.cpp
     src/Diagnostics/MemoryAccounting/RootStorageSource.cpp
@@ -157,6 +158,7 @@ set(SOURCES
     src/World/Lighting/LightingSeedBackendFactory.cpp
     src/World/Persistence/WorldPersistence.cpp
     src/World/Streaming/WorldStreaming.cpp
+    src/World/Streaming/WorldStreamingPhase.cpp
     src/World/Streaming/DirectTerrainWorldSource.cpp
     src/World/Streaming/MemoryBudgetController.cpp
     src/World/Streaming/ChunkEmergeCoordinator.cpp
@@ -164,8 +166,9 @@ set(SOURCES
     src/World/Streaming/ColumnFlowExecutor.cpp
     src/World/Streaming/ColumnRecordCoordinator.cpp
     src/World/Streaming/EnterVisualGate.cpp
-    src/World/Physics/WorldMovementPhysicsService.cpp
+    src/World/Physics/WorldSimulationTick.cpp
     src/World/Physics/WorldBlockPhysicsService.cpp
+    src/World/Interaction/WorldAimService.cpp
     src/World/Interaction/BlockBreakService.cpp
     src/World/Interaction/BlockPlacementService.cpp
     src/World/Physics/WorldChunkDirtyService.cpp

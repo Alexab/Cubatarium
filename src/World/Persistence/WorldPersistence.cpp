@@ -7705,23 +7705,25 @@ void UWorldPersistence::LoadWorldData(UWorld &world,
       }
       if (env.contains("star_visibility"))
       {
-        world.EnvironmentStateData.StarVisibility =
+        world.GetAtmosphere().GetStateMutable().StarVisibility =
             std::clamp(env.value("star_visibility", 0.0f), 0.0f, 1.0f);
       }
       if (env.contains("cloud_coverage"))
       {
-        world.EnvironmentStateData.CloudCoverage =
+        world.GetAtmosphere().GetStateMutable().CloudCoverage =
             std::clamp(env.value("cloud_coverage", 0.2f), 0.0f, 1.0f);
       }
       if (env.contains("star_visibility_override"))
       {
-        world.EnvironmentStateData.StarVisibilityOverride = std::clamp(
-            env.value("star_visibility_override", -1.0f), -1.0f, 1.0f);
+        world.GetAtmosphere().GetStateMutable().StarVisibilityOverride =
+            std::clamp(env.value("star_visibility_override", -1.0f), -1.0f,
+                       1.0f);
       }
       if (env.contains("cloud_coverage_override"))
       {
-        world.EnvironmentStateData.CloudCoverageOverride = std::clamp(
-            env.value("cloud_coverage_override", -1.0f), -1.0f, 1.0f);
+        world.GetAtmosphere().GetStateMutable().CloudCoverageOverride =
+            std::clamp(env.value("cloud_coverage_override", -1.0f), -1.0f,
+                       1.0f);
       }
       world.EnsureDefaultCelestialBodies();
     }
@@ -7926,7 +7928,7 @@ void UWorldPersistence::SaveWorldData(UWorld &world,
   {
     world.SetViewSettings(camera->CaptureWorldViewSettings());
   }
-  world.SyncDefaultCelestialBodiesToConfig();
+  world.GetAtmosphere().SyncDefaultCelestialBodiesToConfig();
   EnvironmentConfig config = world.GetEnvironmentConfig();
   config.TimeOfDay = world.GetEnvironmentState().TimeOfDayNormalized;
   config.DayLengthMinutes = world.GetEnvironmentState().DayLengthMinutes;

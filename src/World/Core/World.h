@@ -22,7 +22,9 @@
 #include "World/Chunks/StreamingAltitudePolicy.h"
 #include "World/Collision/WorldCollision.h"
 #include "World/Core/BlockCountTracker.h"
+#include "World/Atmosphere/WorldAtmosphere.h"
 #include "World/Atmosphere/WorldAtmosphereTypes.h"
+#include "World/Diagnostics/FramePhaseTimings.h"
 #include "World/Diagnostics/WorldMovementDiagnostics.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/NoSurfaceCacheEntry.h"
@@ -40,6 +42,7 @@
 #include "World/Math/GridMath.h"
 #include "World/Physics/PhysicsProfile.h"
 #include "World/Physics/PhysicsTelemetry.h"
+#include "World/Physics/WorldSimulationTick.h"
 #include "World/Streaming/ColumnEmergeState.h"
 #include "World/Streaming/ColumnRecord.h"
 #include "World/Streaming/EnterSessionPhase.h"
@@ -227,7 +230,6 @@ class UWorldStreaming;
 struct FastGenerationExitObservation;
 class UChunkEmergeCoordinator;
 class UWorldBlockPhysicsService;
-class UWorldMovementPhysicsService;
 class UWorldChunkDirtyService;
 struct BlockUpdateQueueStats;
 struct FluidUpdateSetStats;
@@ -932,24 +934,6 @@ public:
   void RunLegacyPhysicsFrame();
   /// Era14: streaming/mesh phase outside locomotion (TD-ARCH-040).
   void TickWorldStreamingPhase(WorldEarlyFluidMedium fluidMedium = {});
-
-  // RunLegacyPhysicsFrame stages (audit phase 6): streaming collision
-  // readiness, controlled-body camera sync, NPC intents, controlled
-  // influence, vitals/status.
-  void EnsureCollisionRingReadiness(
-      const std::shared_ptr<IUWorldCameraView> &camera,
-      const glm::ivec3 &feetBlock);
-  void UpdateCollisionReadinessGate(
-      const std::shared_ptr<IUWorldCameraView> &camera,
-      const glm::ivec3 &feetBlock, bool hasFeetBlock);
-  bool SyncControlledBodyFromCamera(
-      UCreature *controlled,
-      const std::shared_ptr<IUWorldCameraView> &camera);
-  void
-  TickNpcCreatureIntents(float dt, CreatureFrameLoad load, CreatureId mountId = 0,
-                         const glm::vec3 &mountOriginBefore = glm::vec3(0.f));
-  void ResolveControlledCreatureInfluence(float dt);
-  void TickSurvivalSystems(float dt);
   void UpdateIntersection(const glm::vec3 &position, const glm::vec3 &front);
   void UpdateStreaming();
   size_t GetRenderInstanceCount() const;
@@ -994,57 +978,101 @@ public:
   glm::vec3 GetPlayerAimDirectionFromEye(const PlayerAimRay &ray,
                                          float maxDistance = 96.0f) const;
 
+  const FramePhaseTimings &GetFrameTimings() const { return FrameTimings; }
+  FramePhaseTimings &GetFrameTimingsMutable() { return FrameTimings; }
   uint64_t GetDurationDoMovementMks() const;
-  uint64_t GetDurationDrawSceneMks() const { return DurationDrawSceneMks; }
-  uint64_t GetDurationViewUpdateMks() const { return DurationViewUpdateMks; }
+  uint64_t GetDurationDrawSceneMks() const
+  {
+    return FrameTimings.DurationDrawSceneMks;
+  }
+  uint64_t GetDurationViewUpdateMks() const
+  {
+    return FrameTimings.DurationViewUpdateMks;
+  }
   void SetWallFrameDelta(double seconds);
   double GetWallFrameDelta() const { return WallFrameDeltaSec; }
-  void SetLastSwapWaitMs(double ms) { LastSwapWaitMs = ms; }
-  double GetLastSwapWaitMs() const { return LastSwapWaitMs; }
+  void SetLastSwapWaitMs(double ms) { FrameTimings.LastSwapWaitMs = ms; }
+  double GetLastSwapWaitMs() const { return FrameTimings.LastSwapWaitMs; }
 
   /// Per-frame phase timings (ms) for unaccounted breakdown in
   /// FramePerfMonitor.
-  void SetLastInputMs(double ms) { LastInputMs = ms; }
-  void SetLastAppUpdateMs(double ms) { LastAppUpdateMs = ms; }
-  void SetLastWorldTickMs(double ms) { LastWorldTickMs = ms; }
-  void SetLastPrepareFrameMs(double ms) { LastPrepareFrameMs = ms; }
-  void SetLastRenderWindowSetupMs(double ms) { LastRenderWindowSetupMs = ms; }
-  void SetLastRenderFrameSetupMs(double ms) { LastRenderFrameSetupMs = ms; }
+  void SetLastInputMs(double ms) { FrameTimings.LastInputMs = ms; }
+  void SetLastAppUpdateMs(double ms) { FrameTimings.LastAppUpdateMs = ms; }
+  void SetLastWorldTickMs(double ms) { FrameTimings.LastWorldTickMs = ms; }
+  void SetLastPrepareFrameMs(double ms)
+  {
+    FrameTimings.LastPrepareFrameMs = ms;
+  }
+  void SetLastRenderWindowSetupMs(double ms)
+  {
+    FrameTimings.LastRenderWindowSetupMs = ms;
+  }
+  void SetLastRenderFrameSetupMs(double ms)
+  {
+    FrameTimings.LastRenderFrameSetupMs = ms;
+  }
   void SetLastRenderEquipmentSetupMs(double ms)
   {
-    LastRenderEquipmentSetupMs = ms;
+    FrameTimings.LastRenderEquipmentSetupMs = ms;
   }
-  void SetLastGeometryPaintMs(double ms) { LastGeometryPaintMs = ms; }
-  void SetLastFpViewmodelMs(double ms) { LastFpViewmodelMs = ms; }
-  void SetLastPostSceneMs(double ms) { LastPostSceneMs = ms; }
-  void SetLastGuiOverlayMs(double ms) { LastGuiOverlayMs = ms; }
-  void SetLastAutosaveMs(double ms) { LastAutosaveMs = ms; }
-  double GetLastAutosaveMs() const { return LastAutosaveMs; }
-  void SetLastRenderTotalMs(double ms) { LastRenderTotalMs = ms; }
-  double GetLastRenderTotalMs() const { return LastRenderTotalMs; }
-  double GetLastInputMs() const { return LastInputMs; }
-  double GetLastAppUpdateMs() const { return LastAppUpdateMs; }
-  double GetLastWorldTickMs() const { return LastWorldTickMs; }
-  double GetLastPrepareFrameMs() const { return LastPrepareFrameMs; }
-  double GetLastRenderWindowSetupMs() const { return LastRenderWindowSetupMs; }
-  double GetLastRenderFrameSetupMs() const { return LastRenderFrameSetupMs; }
+  void SetLastGeometryPaintMs(double ms)
+  {
+    FrameTimings.LastGeometryPaintMs = ms;
+  }
+  void SetLastFpViewmodelMs(double ms) { FrameTimings.LastFpViewmodelMs = ms; }
+  void SetLastPostSceneMs(double ms) { FrameTimings.LastPostSceneMs = ms; }
+  void SetLastGuiOverlayMs(double ms) { FrameTimings.LastGuiOverlayMs = ms; }
+  void SetLastAutosaveMs(double ms) { FrameTimings.LastAutosaveMs = ms; }
+  double GetLastAutosaveMs() const { return FrameTimings.LastAutosaveMs; }
+  void SetLastRenderTotalMs(double ms) { FrameTimings.LastRenderTotalMs = ms; }
+  double GetLastRenderTotalMs() const { return FrameTimings.LastRenderTotalMs; }
+  double GetLastInputMs() const { return FrameTimings.LastInputMs; }
+  double GetLastAppUpdateMs() const { return FrameTimings.LastAppUpdateMs; }
+  double GetLastWorldTickMs() const { return FrameTimings.LastWorldTickMs; }
+  double GetLastPrepareFrameMs() const
+  {
+    return FrameTimings.LastPrepareFrameMs;
+  }
+  double GetLastRenderWindowSetupMs() const
+  {
+    return FrameTimings.LastRenderWindowSetupMs;
+  }
+  double GetLastRenderFrameSetupMs() const
+  {
+    return FrameTimings.LastRenderFrameSetupMs;
+  }
   double GetLastRenderEquipmentSetupMs() const
   {
-    return LastRenderEquipmentSetupMs;
+    return FrameTimings.LastRenderEquipmentSetupMs;
   }
-  double GetLastGeometryPaintMs() const { return LastGeometryPaintMs; }
-  double GetLastFpViewmodelMs() const { return LastFpViewmodelMs; }
-  double GetLastPostSceneMs() const { return LastPostSceneMs; }
-  double GetLastGuiOverlayMs() const { return LastGuiOverlayMs; }
+  double GetLastGeometryPaintMs() const
+  {
+    return FrameTimings.LastGeometryPaintMs;
+  }
+  double GetLastFpViewmodelMs() const { return FrameTimings.LastFpViewmodelMs; }
+  double GetLastPostSceneMs() const { return FrameTimings.LastPostSceneMs; }
+  double GetLastGuiOverlayMs() const { return FrameTimings.LastGuiOverlayMs; }
 
-  void SetLastFluidMapCpuMs(double ms) { LastFluidMapCpuMs = ms; }
-  void SetLastFluidMapGpuMs(double ms) { LastFluidMapGpuMs = ms; }
-  void SetLastFluidMapDirtyChunks(int n) { LastFluidMapDirtyChunks = n; }
-  void SetLastFluidMapFullRebuild(bool v) { LastFluidMapFullRebuild = v; }
-  double GetLastFluidMapCpuMs() const { return LastFluidMapCpuMs; }
-  double GetLastFluidMapGpuMs() const { return LastFluidMapGpuMs; }
-  int GetLastFluidMapDirtyChunks() const { return LastFluidMapDirtyChunks; }
-  bool GetLastFluidMapFullRebuild() const { return LastFluidMapFullRebuild; }
+  void SetLastFluidMapCpuMs(double ms) { FrameTimings.LastFluidMapCpuMs = ms; }
+  void SetLastFluidMapGpuMs(double ms) { FrameTimings.LastFluidMapGpuMs = ms; }
+  void SetLastFluidMapDirtyChunks(int n)
+  {
+    FrameTimings.LastFluidMapDirtyChunks = n;
+  }
+  void SetLastFluidMapFullRebuild(bool v)
+  {
+    FrameTimings.LastFluidMapFullRebuild = v;
+  }
+  double GetLastFluidMapCpuMs() const { return FrameTimings.LastFluidMapCpuMs; }
+  double GetLastFluidMapGpuMs() const { return FrameTimings.LastFluidMapGpuMs; }
+  int GetLastFluidMapDirtyChunks() const
+  {
+    return FrameTimings.LastFluidMapDirtyChunks;
+  }
+  bool GetLastFluidMapFullRebuild() const
+  {
+    return FrameTimings.LastFluidMapFullRebuild;
+  }
 
   void SetPhysicsProfile(PhysicsProfile profile);
   PhysicsProfile GetPhysicsProfile() const { return ActivePhysicsProfile; }
@@ -1189,9 +1217,11 @@ public:
   ComputeWeatherCoverageField(const WeatherCoverageFieldRequest &request,
                               const glm::vec2 &center, float world_size,
                               int resolution, std::vector<uint8_t> &out_pixels);
+  UWorldAtmosphere &GetAtmosphere() { return Atmosphere; }
+  const UWorldAtmosphere &GetAtmosphere() const { return Atmosphere; }
   const EnvironmentState &GetEnvironmentState() const
   {
-    return EnvironmentStateData;
+    return Atmosphere.GetState();
   }
   const LightingSettings &GetLightingSettings() const
   {
@@ -1204,7 +1234,7 @@ public:
                                            uint64_t consumer_identity = 0);
   void SetTimeOfDayNormalized(float value);
   void AddTimeOfDayNormalized(float delta);
-  void SetTimeFrozen(bool frozen) { EnvironmentStateData.TimeFrozen = frozen; }
+  void SetTimeFrozen(bool frozen) { Atmosphere.SetTimeFrozen(frozen); }
   void SetDayLengthMinutes(float minutes);
   void SetWeather(WeatherType weather, float transitionSeconds = 45.0f);
   void SetWeatherByName(const std::string &name,
@@ -1215,11 +1245,11 @@ public:
                               bool reset_weather_runtime = true);
   const EnvironmentConfig &GetEnvironmentConfig() const
   {
-    return EnvironmentSettingsData;
+    return Atmosphere.GetConfig();
   }
   EnvironmentConfig &GetEnvironmentConfigMutable()
   {
-    return EnvironmentSettingsData;
+    return Atmosphere.GetConfigMutable();
   }
   const WorldViewSettings &GetViewSettings() const { return ViewSettings; }
   void SetViewSettings(const WorldViewSettings &settings)
@@ -1303,8 +1333,14 @@ public:
     CooperativeBulkGenerating = value;
   }
   bool IsCooperativeBulkGenerating() const { return CooperativeBulkGenerating; }
-  void SetLastMovementFrameMs(double ms) { LastMovementFrameMs = ms; }
-  double GetLastMovementFrameMs() const { return LastMovementFrameMs; }
+  void SetLastMovementFrameMs(double ms)
+  {
+    FrameTimings.LastMovementFrameMs = ms;
+  }
+  double GetLastMovementFrameMs() const
+  {
+    return FrameTimings.LastMovementFrameMs;
+  }
   float GetLastMovementSpeed() const { return LastMovementSpeed; }
   void UpdateMotionState(float speed, float dt_sec);
   double GetTimeSinceMotionSec() const { return TimeSinceMotionSec; }
@@ -1774,6 +1810,8 @@ public:
   void ClearCreaturesAndUsers();
 
   friend class UWorldViewBinding;
+  friend class UWorldAimService;
+  friend class UWorldSimulationTick;
   friend class ActorStorageCensus;
   friend class UMovementDiagnosticsRecorder;
   friend class UBlockPlacementService;
@@ -1928,9 +1966,6 @@ private:
   void SaveMovementDiagnostics(const std::string &file_name) const;
   void ResetMeshLoadDiagnostics();
   void TickMeshLoadDiagnostics();
-  void ApplyCelestialBodiesFromConfig();
-  void SyncDefaultCelestialBodiesToConfig();
-  void TickWeatherAuto(float dtSeconds);
 
   std::string WorldName;
   /// Read before anything sets it when a world folder has no metadata.
@@ -1990,24 +2025,13 @@ private:
   bool StepUpEnabled{true};
   bool FoliageClimbEnabled{true};
   RenderSettings Render;
-  EnvironmentState EnvironmentStateData;
-  UWeatherFrontField WeatherFrontFieldData;
-  double LastChunkWeatherUpdateSec{-1.0};
-  mutable bool CachedWeatherBiomeSampleValid{false};
-  mutable glm::ivec2 CachedWeatherBiomeColumn{0};
-  mutable uint32_t CachedWeatherBiomeSampleAge{0};
-  mutable BiomeEnvironmentSample CachedWeatherBiomeSample;
-  mutable std::unordered_map<uint64_t, BiomeEnvironmentSample>
-      WeatherBiomeSampleCache;
-  mutable const void *WeatherBiomeCachePackSnapshot{nullptr};
-  EnvironmentConfig EnvironmentSettingsData;
+  UWorldAtmosphere Atmosphere;
   WorldViewSettings ViewSettings;
   LightingSettings LightingSettingsData;
   bool LightingRelightDeferred{false};
   bool SuppressRelightSeamDirty{false};
   bool LightingSkylightBulkComplete{false};
   bool CooperativeBulkGenerating{false};
-  double LastMovementFrameMs{0.0};
   int PlayerRelightMeshBurstFrames{0};
   int EnterGameMeshBurstFrames{0};
   int EnterGameWarmupMissingGreedy{0};
@@ -2117,7 +2141,6 @@ private:
   /// Dynamic fog end margin (pull-in boost); 0 → RenderSettings default.
   int EffectiveFogEndMarginBlocks{0};
   float PresentedFogHorizonBlocks{-1.0f};
-  bool FixedTimeApplied{false};
   float PresentedFogStartBlocks{-1.0f};
   /// Hole/unfinished debt while near fluid / sea — fog A+B boost.
   bool NearWaterUnfinishedFog{false};
@@ -2146,32 +2169,12 @@ private:
   mutable std::unique_ptr<WorldDiagnosticState> DiagnosticState;
   bool FlightSimBreakRequested{false};
 
-  uint64_t DurationDoMovementMks;
-  uint64_t DurationDrawSceneMks{0};
-  uint64_t DurationViewUpdateMks{0};
-  double LastSwapWaitMs{0.0};
-  double LastInputMs{0.0};
-  double LastAppUpdateMs{0.0};
-  double LastWorldTickMs{0.0};
-  double LastPrepareFrameMs{0.0};
+  FramePhaseTimings FrameTimings;
   std::unique_ptr<SceneLightRefresh> SceneLightRefreshBeforePaint;
   bool BlockEmissionRefreshPending{false}, DrainingBlockEmissionRefresh{false};
   bool BlockEmissionRefreshSweepStarted{false}, BlockEmissionRefreshSweepUnsettled{false};
   uint64_t BlockEmissionRefreshGeometryRevision{0};
   std::optional<glm::ivec3> BlockEmissionRefreshCursor;
-  double LastRenderWindowSetupMs{0.0};
-  double LastRenderFrameSetupMs{0.0};
-  double LastRenderEquipmentSetupMs{0.0};
-  double LastGeometryPaintMs{0.0};
-  double LastFpViewmodelMs{0.0};
-  double LastPostSceneMs{0.0};
-  double LastGuiOverlayMs{0.0};
-  double LastAutosaveMs{0.0};
-  double LastRenderTotalMs{0.0};
-  double LastFluidMapCpuMs{0.0};
-  double LastFluidMapGpuMs{0.0};
-  int LastFluidMapDirtyChunks{0};
-  bool LastFluidMapFullRebuild{false};
   MovementDiagnostics MovementDiag;
   std::vector<MovementDiagnostics> MovementDiagHistory;
   std::unique_ptr<UWorldCooperativeSession> CoopSession;
@@ -2257,7 +2260,7 @@ private:
   double WallFrameDeltaSec{0.0};
   uint64_t PhysicsEventOrderCounter{0};
   std::unique_ptr<class UWorldBlockPhysicsService> BlockPhysicsService;
-  std::unique_ptr<class UWorldMovementPhysicsService> MovementPhysicsService;
+  UWorldSimulationTick SimulationTick;
   std::unique_ptr<class UWorldChunkDirtyService> ChunkDirtyService;
 
   friend class UWorldChunkDirtyService;

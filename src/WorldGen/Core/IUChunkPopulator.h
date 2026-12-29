@@ -167,6 +167,11 @@ class UPipelineChunkPopulator : public IUChunkPopulator
 public:
   UPipelineChunkPopulator(UBlockRegistry &registry, UObjectLibrary *prefabs,
                           std::string worldgenOwnerPackId);
+  UPipelineChunkPopulator(const UPipelineChunkPopulator &other)
+      : Registry(other.Registry), Objects(other.Objects),
+        WorldgenOwnerPackId(other.WorldgenOwnerPackId)
+  {
+  }
 
   ChunkPopulateResult Populate(const ChunkPopulateRequest &request) override;
   GenerationQueuedInputSource ReadQueuedInputSource(const ChunkPopulateRequest &request) const noexcept override;

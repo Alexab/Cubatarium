@@ -43,6 +43,7 @@ namespace cutum
 class UColumnFlowExecutor;
 
 class UWorld;
+struct WorldEarlyFluidMedium;
 struct RelightJobSpec;
 struct ColumnRetryProducerBound;
 struct FastGenerationExitObservation;
@@ -124,6 +125,7 @@ public:
 
   void TickAsyncChunkSystems(UWorld &world);
   void TickMeshEmerge(UWorld &world);
+  void TickStreamingPhase(UWorld &world, WorldEarlyFluidMedium fluidMedium);
   void QueueLoadedTerrainPhysics(UWorld &world, glm::ivec3 column,
                                  int highest_disk_cy);
   void QuiesceBackgroundWork(UWorld &world,
@@ -402,6 +404,7 @@ private:
     /// SoftDefer witness retarget baseline (was function-static).
     uint64_t last_softdefer_witness_retarget{0};
   } RefreshProbe{};
+  double StreamHitchEma{0.0};
 };
 
 } // namespace cutum
