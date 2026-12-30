@@ -518,6 +518,7 @@ if(WIN32)
 endif()
 
 include(cmake/Tests/Policies.cmake)
+include(cmake/Tests/Microbench.cmake)
 include(cmake/Tests/Registry.cmake)
 
 # Stage 0 visual-stability gate (docs: AGENTS.md). Tests that protect the
