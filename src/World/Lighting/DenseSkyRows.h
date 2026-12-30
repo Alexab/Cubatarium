@@ -10,8 +10,9 @@
 
 namespace cutum
 {
-// Only the synchronous physics edit call opts in. Workers and manual
-// player edits continue to use their selected lighting pipeline.
+// Synchronous physics and player block-edit relights opt into trimmed dense sky
+// rows so tall mountain columns do not fall back to sparse CPU BFS. Direct
+// snapshot callers and async workers retain their explicitly selected transport.
 class ScopedPhysicsLight
 {
 public:
@@ -19,6 +20,20 @@ public:
   ~ScopedPhysicsLight() { active = previous; }
   ScopedPhysicsLight(const ScopedPhysicsLight &) = delete;
   ScopedPhysicsLight &operator=(const ScopedPhysicsLight &) = delete;
+  static bool Active() { return active; }
+
+private:
+  static inline thread_local bool active = false;
+  bool previous{active};
+};
+
+class ScopedEditFastLight
+{
+public:
+  ScopedEditFastLight() { active = true; }
+  ~ScopedEditFastLight() { active = previous; }
+  ScopedEditFastLight(const ScopedEditFastLight &) = delete;
+  ScopedEditFastLight &operator=(const ScopedEditFastLight &) = delete;
   static bool Active() { return active; }
 
 private:
