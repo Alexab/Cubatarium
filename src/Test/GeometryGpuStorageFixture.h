@@ -21,7 +21,7 @@ struct GeometryGpuStorageProbe
   }
   static GLuint InstanceStore(UGeometryEngine &engine, bool face)
   {
-    return face ? engine.instanceBlockVBO : engine.instanceVBO;
+    return face ? engine.instanceBlockVBO.Id() : engine.instanceVBO.Id();
   }
   static constexpr std::array Initializers{
       &UGeometryEngine::InitCubeBuffers, &UGeometryEngine::InitFaceQuadBuffers,

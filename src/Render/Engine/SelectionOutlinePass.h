@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Gpu/GlIncludes.h"
+#include "Gpu/GlHandle.h"
 #include <glm/glm.hpp>
 #include <memory>
 
@@ -37,12 +37,12 @@ public:
       UBlockCrackOverlayPass &blockCrackPass);
 
 private:
-  GLuint outlineVAO{0};
-  GLuint outlineVBO{0};
-  GLuint outlineEBO{0};
-  GLuint outlineHaloVAO{0};
-  GLuint outlineHaloVBO{0};
-  GLuint outlineHaloEBO{0};
+  UGlVao outlineVAO;
+  UGlBuffer outlineVBO;
+  UGlBuffer outlineEBO;
+  UGlVao outlineHaloVAO;
+  UGlBuffer outlineHaloVBO;
+  UGlBuffer outlineHaloEBO;
 };
 
 } // namespace cutum

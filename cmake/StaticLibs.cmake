@@ -143,6 +143,7 @@ set(CUBATARIUM_GPU_SOURCES
     src/Gpu/RenderBackendCaps.cpp
     src/Gpu/RenderBackendCapsProbe.cpp
     src/Gpu/ComputeProgram.cpp
+    src/Gpu/GlHandle.cpp
 )
 
 set(CUBATARIUM_GUI_SOURCES

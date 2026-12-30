@@ -201,6 +201,7 @@ set(SOURCES
     src/App/Platform/WindowManager.cpp
     src/App/Platform/SampleProfiler.cpp
     src/Render/Engine/GeometryEngine.cpp
+    src/Render/Engine/TerrainRenderPass.cpp
     src/Render/Engine/SelectionOutlinePass.cpp
     src/Render/Engine/LegacyHudPass.cpp
     src/Render/Engine/BiomeDebugOverlayPass.cpp
