@@ -212,6 +212,7 @@ set(SOURCES
     src/Diagnostics/RenderProbes/GeometryPixelProbes.cpp
     src/Diagnostics/RenderProbes/GeometryTransparentAndFrustumProbes.cpp
     src/Render/Engine/FluidSurfaceMap.cpp
+    src/Render/Engine/FluidMedium3DPager.cpp
     src/Render/Engine/UnderwaterFogPass.cpp
     src/Render/Engine/SkyGradientPass.cpp
     src/Render/Engine/CreatureDrawPass.cpp
@@ -244,6 +245,8 @@ set(SOURCES
     src/World/Lighting/GpuBlocklightFlood.cpp
     src/World/Lighting/GpuLightTransport.cpp
     src/Render/Engine/MdiVertexPoolStore.cpp
+    src/Render/Engine/MdiCullDiagnostics.cpp
+    src/Render/Engine/GpuCompactCuller.cpp
     src/Render/Engine/DistanceFog.cpp
     src/Render/Engine/HorizonFogColor.cpp
     src/Render/Pipeline/GlStateScope.cpp
@@ -272,6 +275,7 @@ set(SOURCES
     src/World/Raycast/BlockRaycast.cpp
     src/World/Raycast/OpaqueVoxelRayTrace.cpp
     src/Render/Mesh/ChunkDirtySet.cpp
+    src/Render/Mesh/ChunkDirtySetRanking.cpp
     src/Render/Mesh/ChunkMeshCache.cpp
     src/Render/Mesh/ChunkMeshFluidSlices.cpp
     src/Render/Mesh/ChunkVisibilityIndex.cpp
