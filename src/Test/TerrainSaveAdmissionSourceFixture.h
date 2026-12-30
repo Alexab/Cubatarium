@@ -96,7 +96,7 @@ struct TerrainSaveAdmissionSourceProbe
     const auto owners=CatalogWorkerSources::Read(std::array<const UWorld *,2>{&world,&world});
     Require(owners && owners->worlds==1 && owners->receipt_limit==s.receipt_limit &&
             owners->receipts==s.receipts && owners->receipt_catalogs==s.receipts &&
-            owners->signatures==size_t(bool(p.LightSignatureCatalog)),"R06 catalog owners match save slots");
+            owners->signatures==size_t(bool(p.LightFlagStore.GetSignatureCatalog())),"R06 catalog owners match save slots");
     const auto domain=owners->Domain();
     Require(domain && BoundCatalogOwnerSource(*domain).save_catalog_slots==257+owners->sessions,
             "R06 receipt capacity is independent of physical writes");

@@ -143,9 +143,23 @@ def _is_forbidden_dag_include(src_module: str, inc: str, rel_posix: str = "") ->
     dst = _target_module(inc)
     if rel_posix.startswith("src/World/IO/") and inc.startswith("World/Persistence/"):
         return "World/IO must not include World/Persistence (break Persistence <-> IO cycle)"
+    if rel_posix == "src/World/Persistence/WorldPersistence.h":
+        if inc.startswith("World/Streaming/"):
+            return f"WorldPersistence.h must not include {inc} (break Persistence <-> Streaming header cycle)"
     if rel_posix == "src/World/Persistence/WorldPersistence.cpp":
         if dst in ("Creatures", "Game", "WorldGen") or inc.startswith("World/View/"):
             return f"WorldPersistence.cpp must not include {inc} (metadata belongs in WorldMetadataStore)"
+        if inc in (
+            "World/Streaming/ChunkRenderDemand.h",
+            "World/Streaming/ColumnFlowScheduler.h",
+            "World/Streaming/EnterVisualWarmupPolicy.h",
+            "World/Streaming/NearFovWorkPriority.h",
+            "World/Streaming/RelightCaptureQueue.h",
+            "World/Streaming/RelightFifoPolicy.h",
+            "World/Streaming/RequiredWorldDomain.h",
+            "World/Streaming/SoftDeferEmptyPolicy.h",
+        ):
+            return f"WorldPersistence.cpp must not include {inc} (relight queue belongs in World/Lighting/TerrainRelightQueue)"
     if src_module == "Core":
         if dst and dst not in ("Core", "ThirdParty"):
             return "Core must not include upper modules"

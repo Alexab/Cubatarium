@@ -2348,15 +2348,6 @@ void ColumnRelightInstallDomain::Witness::Examine(
 }
 
 // Thin UWorld forwarding delegates -> UAsyncRelightDriver.
-UAsyncRelightDriver &UWorld::GetAsyncRelightDriver() const
-{
-  if (!AsyncRelightDriver)
-  {
-    AsyncRelightDriver = std::make_unique<UAsyncRelightDriver>();
-  }
-  return *AsyncRelightDriver;
-}
-
 void UWorld::ApplyEditFastRelight(
     const std::vector<glm::ivec3> &block_positions,
     PhysicsEditInvalidations *batch)

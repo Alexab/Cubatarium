@@ -1478,15 +1478,6 @@ void ULitApplyInstaller::MarkRelitChunksForMesh(
   }
 }
 
-ULitApplyInstaller &UWorld::GetLitApplyInstaller()
-{
-  if (!LitApplyInstaller)
-  {
-    LitApplyInstaller = std::make_unique<ULitApplyInstaller>();
-  }
-  return *LitApplyInstaller;
-}
-
 void UWorld::ExecuteLitApplyPlan(const LitApplyPlan &plan,
                                  const glm::ivec2 &column,
                                  const glm::ivec3 &ground, bool finalize_gate,

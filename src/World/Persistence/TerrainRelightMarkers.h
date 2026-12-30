@@ -199,6 +199,7 @@ private:
 #endif
   }
   friend class UWorldPersistence;
+  friend class UTerrainRelightQueue;
   ColumnCountAdmissionState Admissions;
 };
 } // namespace cutum

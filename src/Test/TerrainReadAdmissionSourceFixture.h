@@ -22,7 +22,7 @@ struct TerrainReadAdmissionSourceProbe
   static size_t PendingRestoreCount(const UWorld &world)
   {return world.Persistence->PendingSectionLightRestores.Size();}
   static bool PrioritizeMetadataRelight(UWorld &world,glm::ivec3 center,int radius)
-  {return world.Persistence->PrioritizeNearestTerrainColumnRelight(world,center,radius,96,true);}
+  {return world.Persistence->GetRelightQueue().PrioritizeNearestTerrainColumnRelight(world,center,radius,96,true);}
   struct Gate {
     std::atomic<size_t> entered{0};std::atomic<bool> release{false};
     void Run(){++entered;const auto end=Clock::now()+std::chrono::seconds(15);

@@ -15,10 +15,9 @@
 #include "World/IO/TerrainSliceLoad.h"
 #include "World/IO/ColumnSaveReceipt.h"
 #include "World/Lighting/SectionLightRestoreQueue.h"
+#include "World/Lighting/TerrainRelightQueue.h"
 #include "World/Persistence/ColumnLightFlagStore.h"
 #include "World/Persistence/WorldMetadataStore.h"
-#include "World/Persistence/TerrainRelightMarkers.h"
-#include "World/Persistence/TerrainRelightQueueSizes.h"
 #include "World/Persistence/TerrainReadAdmissionSource.h"
 #include "World/Persistence/TerrainSaveAdmissionSource.h"
 #include "World/Persistence/TerrainIoInstallSource.h"
@@ -28,7 +27,6 @@
 #include "World/Persistence/DeferredColumnAdmissionSource.h"
 #include "World/Persistence/MarkerColumnAdmissionSource.h"
 #include "World/Persistence/ColumnMetadataProducerBound.h"
-#include "World/Streaming/ColumnRetirementOrder.h"
 #include <array>
 #include <atomic>
 #include <chrono>
@@ -133,22 +131,16 @@ public:
     out.Io(AsyncChunkIo.get());out.BlockCatalog(LightFlagStore.GetSignatureCatalog());
     for(const auto &entry:UnloadSaveReceipts)out.BlockCatalog(entry.second.catalog);
   }
-  struct TerrainColumnRelightQueueInfo
-  {
-    bool keyed{false};
-    bool priority{false};
-    bool in_deque{false};
-    bool deferred_visible{false};
-    bool deferred_far{false};
-    bool boundary_dependency{false};
-    bool y_band_defined{false};
-    int queue_index{-1};
-    int queue_size{0};
-    int min_world_y{0};
-    int max_world_y{-1};
-  };
+  using TerrainColumnRelightQueueInfo = cutum::TerrainColumnRelightQueueInfo;
+  using RelightQueueStorage = cutum::RelightQueueStorage;
 
   explicit UWorldPersistence(UWorld *world_context = nullptr);
+
+  UTerrainRelightQueue &GetRelightQueue() noexcept { return RelightQueue; }
+  const UTerrainRelightQueue &GetRelightQueue() const noexcept
+  {
+    return RelightQueue;
+  }
 
   static bool HasPersistedTerrainOnDisk(const std::string &world_folder_path);
 
@@ -257,11 +249,6 @@ public:
   bool IsMarkerColumnAdmissionSourceCurrent(const UWorld &world,const MarkerColumnAdmissionSource &source) const noexcept;
   bool IsDeferredColumnAdmissionSourceCurrent(const UWorld &world,const DeferredColumnAdmissionSource &source) const noexcept;
 
-  // Retained allocator requests only. Container shells belong to the world layout.
-  struct RelightQueueStorage {
-    size_t fifo{}, keys{}, visible{}, deferred{}, markers{}, retained_upper{};
-    size_t deferred_node{}, marker_node{}, key_buckets{}, visible_buckets{};
-  };
   std::optional<RelightQueueStorage> ReadRelightQueueStorage(
       const UWorld &world, const ColumnMetadataQueueBound &queue,
       const DeferredColumnAdmissionSource &deferred,
@@ -269,16 +256,15 @@ public:
   TerrainRelightQueueSizes GetTerrainRelightQueueSizes() const;
   const ColumnHistoryWindow &GetDeferredHistoryWindow() const
   {
-    return DeferredFarRelightRetirement.GetHistoryWindow();
+    return RelightQueue.GetDeferredHistoryWindow();
   }
   const ColumnHistoryWindow &GetMarkerHistoryWindow() const
   {
-    return RelightMarkers.GetHistoryWindow();
+    return RelightQueue.GetMarkerHistoryWindow();
   }
   void ResetTerrainHistoryWindows()
   {
-    DeferredFarRelightRetirement.ResetHistoryWindow(DeferredFarRelightColumns.size());
-    RelightMarkers.ResetHistoryWindow();
+    RelightQueue.ResetTerrainHistoryWindows();
   }
   bool IsTerrainColumnRelightQueued(glm::ivec2 world_block_key) const;
   /// Drop queued/deferred visual relight debt for a column being evicted.
@@ -397,10 +383,6 @@ private:
   bool ReadFailureRecoverySaveRequested{false};
   void ObserveReadFailureSaveProbe(UWorld &world, glm::ivec3 ground,
                                    uint64_t demand_id);
-  void TraceDeniedRelightAdmission(glm::ivec2 ground_xz, int min_y, int max_y,
-                                   UWorld *world_context, const char *producer,
-                                   int fifo_n, int horiz, glm::ivec2 key,
-                                   bool priority);
   struct TerrainReadOrder
   {
     int focus{0}, min_cy{0}, max_cy{-1}, below{-1}, above{0};
@@ -464,21 +446,6 @@ private:
   void FinalizeAsyncTerrainColumnLoad(UWorld &world, glm::ivec3 ground_coord,
                                       PendingAsyncColumnLoadState &state);
   std::size_t DrainPendingSectionLightRestores(UWorld &world);
-  void EnqueueTerrainColumnRelightImpl(int world_x, int world_z, bool priority,
-                                       int min_y, int max_y,
-                                       bool visible_admission,
-                                       const char *producer = nullptr,
-                                       UWorld *world_context = nullptr);
-  void PreserveRelightFifoVictimAsDeferred(glm::ivec2 world_block_key,
-                                           bool priority,
-                                           const char *reason = nullptr);
-  int EvictFarthestTerrainRelight(
-      glm::ivec3 focus_ground, int farther_than,
-      const std::vector<glm::ivec2> &protected_columns, const char *reason);
-  bool PrioritizeNearestTerrainColumnRelight(UWorld &world,
-                                             glm::ivec3 focus_ground,
-                                             int radius_chunks, int scan_cap,
-                                             bool async_capture);
   void ProcessColumnLightFlagSaveResults(
       double *queue_mutex_wait_ms = nullptr,
       double *queue_mutex_held_ms = nullptr,
@@ -513,35 +480,7 @@ private:
     std::chrono::steady_clock::time_point retryAfter{};
   };
   std::unordered_map<glm::ivec3, UnloadSaveReceipt, IVec3Hash> UnloadSaveReceipts;
-  std::deque<glm::ivec2> PendingTerrainColumnRelights;
-  std::deque<glm::ivec2> PendingTerrainColumnRelightsPriority;
-  std::unordered_set<glm::ivec2, IVec2Hash> PendingTerrainColumnRelightKeys;
-  UTerrainRelightMarkers RelightMarkers;
-  /// Bounded exact draw-gate targets kept outside the shared FIFO until the
-  /// capture dequeue can promote one directly to the head.
-  std::unordered_map<glm::ivec2, glm::ivec2, IVec2Hash>
-      DeferredVisibleDrawGateRelightYBands;
-  bool HasQueuedTerrainRelightOwner(glm::ivec2 world_key) const;
-  int EraseTerrainRelightMarkers(glm::ivec2 world_key);
-  int RetireTerrainRelightColumnState(glm::ivec2 world_block_key, const char *reason);
-  bool HasTerrainRelightCaptureInput(const UWorld &world, glm::ivec2 column, bool async_capture) const;
-  struct DeferredFarRelightEntry
-  {
-    glm::ivec2 y_band;
-    bool priority{false};
-    std::chrono::steady_clock::time_point first_deferred_at{};
-  };
-  struct StoredDeferredFarRelight : DeferredFarRelightEntry
-  {
-    UColumnRetirementOrder::Link retirement;
-  };
-  std::map<glm::ivec2, StoredDeferredFarRelight, RelightColumnLess>
-      DeferredFarRelightColumns;
-  UColumnRetirementOrder DeferredFarRelightRetirement;
-  DeferredColumnAdmissionState DeferredColumnAdmissions;
-  std::chrono::steady_clock::time_point LastDeferredFarAgeServiceAttemptAt{};
-  glm::ivec2 LastDeferredFarAgeServiceWorldKey{};
-  bool LastDeferredFarAgeServiceWorldKeyValid{false};
+  UTerrainRelightQueue RelightQueue;
   /// Columns whose disk lightmap is trusted (lighting_complete).
   UColumnLightFlagStore LightFlagStore;
   SectionLightRestoreQueue PendingSectionLightRestores;
@@ -549,19 +488,6 @@ private:
   const std::string &CurrentLightCacheSignature() const;
   bool EnsureLightCacheSignatureCurrent();
   std::string WorldFolderPath;
-  bool RelightFifoPinValid{false};
-  int RelightFifoPinCx{0};
-  int RelightFifoPinCz{0};
-  bool RelightFifoTrimFocusValid{false};
-  int RelightFifoTrimFocusCx{0};
-  int RelightFifoTrimFocusCz{0};
-  int RelightFifoOverflowDroppedN{0};
-  int RelightFifoPinSavedN{0};
-  int RelightFifoPriorityInsertN{0};
-  int RelightFifoProtectBlockN{0};
-  /// I10-B1: last-frame miss context for EnqueueTerrainColumnRelight pin boost.
-  int RelightEnqueueMissHoriz_{-1};
-  int RelightEnqueueWitnessHoldN_{0};
 };
 
 } // namespace cutum

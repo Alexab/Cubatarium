@@ -161,6 +161,8 @@ set(SOURCES
     src/World/Lighting/ChunkRelightSolver.cpp
     src/World/Lighting/LitApplyInstaller.cpp
     src/World/Lighting/AsyncRelightDriver.cpp
+    src/World/Lighting/TerrainRelightQueue.cpp
+    src/World/Lighting/TerrainRelightCoordinator.cpp
     src/World/Lighting/AsyncRelightBuilder.cpp
     src/World/Lighting/FullLightingPipeline.cpp
     src/World/Lighting/FlatLightingPipeline.cpp

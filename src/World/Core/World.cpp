@@ -70,6 +70,7 @@
 #include "World/Items/WorldItemSystem.h"
 #include "World/Lighting/AsyncRelightBuilder.h"
 #include "World/Lighting/AsyncRelightDriver.h"
+#include "World/Lighting/TerrainRelightCoordinator.h"
 #include "World/Lighting/ChunkLighting.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "World/Lighting/ColumnRelightInputs.h"
