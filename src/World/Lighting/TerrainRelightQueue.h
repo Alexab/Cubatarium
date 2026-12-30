@@ -274,6 +274,10 @@ private:
   bool DrainOneColumn(UWorld &world, int max_bg_columns, DrainContext &ctx,
                       RelightCapturePass<glm::ivec2> &capture_pass,
                       int &skipped_inflight);
+  bool EraseKeyFromDeques(glm::ivec2 key);
+  bool TryMoveQueuedKeyToPriorityFront(glm::ivec2 key);
+  void EnsureKeyAtPriorityFront(UWorld &world, glm::ivec2 key, int max_y,
+                                const char *producer);
 
   std::deque<glm::ivec2> PendingTerrainColumnRelights;
   std::deque<glm::ivec2> PendingTerrainColumnRelightsPriority;

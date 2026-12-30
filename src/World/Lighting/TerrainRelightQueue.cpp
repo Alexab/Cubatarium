@@ -721,56 +721,34 @@ bool UTerrainRelightQueue::EnqueueVisibleRelight(
 
   const auto prioritize_visible_repair = [&]()
   {
-    auto remove_key = [&](std::deque<glm::ivec2> &queue)
-    {
-      const auto it = std::find(queue.begin(), queue.end(), key);
-      if (it != queue.end())
-      {
-        queue.erase(it);
-      }
-    };
-    remove_key(PendingTerrainColumnRelights);
-    remove_key(PendingTerrainColumnRelightsPriority);
-
-    // Preserve the active miss witness at the front, including when it was
-    // still in the far deque. Exact renderer rejects follow it immediately,
-    // ahead of generic focus work that can otherwise starve visible repair.
     const glm::ivec2 pin_key(RelightFifoPinCx * CHUNK_SIZE,
                              RelightFifoPinCz * CHUNK_SIZE);
     if (RelightFifoPinValid && pin_key == key)
     {
+      if (!PendingTerrainColumnRelightsPriority.empty() &&
+          PendingTerrainColumnRelightsPriority.front() == key)
+      {
+        return;
+      }
+      EraseKeyFromDeques(key);
       PendingTerrainColumnRelightsPriority.push_front(key);
       return;
     }
+
     bool pin_front = false;
     if (RelightFifoPinValid && pin_key != key &&
         PendingTerrainColumnRelightKeys.count(pin_key) != 0)
     {
-      auto pin_it =
-          std::find(PendingTerrainColumnRelightsPriority.begin(),
-                    PendingTerrainColumnRelightsPriority.end(), pin_key);
-      if (pin_it == PendingTerrainColumnRelightsPriority.end())
-      {
-        pin_it = std::find(PendingTerrainColumnRelights.begin(),
-                           PendingTerrainColumnRelights.end(), pin_key);
-        if (pin_it != PendingTerrainColumnRelights.end())
-        {
-          PendingTerrainColumnRelights.erase(pin_it);
-          PendingTerrainColumnRelightsPriority.push_front(pin_key);
-          pin_front = true;
-        }
-      }
-      else
-      {
-        if (pin_it != PendingTerrainColumnRelightsPriority.begin())
-        {
-          PendingTerrainColumnRelightsPriority.erase(pin_it);
-          PendingTerrainColumnRelightsPriority.push_front(pin_key);
-        }
-        pin_front = true;
-      }
+      pin_front = TryMoveQueuedKeyToPriorityFront(pin_key);
     }
 
+    const size_t target_index = pin_front ? 1u : 0u;
+    if (PendingTerrainColumnRelightsPriority.size() > target_index &&
+        PendingTerrainColumnRelightsPriority[target_index] == key)
+    {
+      return;
+    }
+    EraseKeyFromDeques(key);
     auto insert_it = PendingTerrainColumnRelightsPriority.begin();
     if (pin_front)
     {
@@ -1644,6 +1622,10 @@ void UTerrainRelightQueue::PromoteTerrainColumnRelight(glm::ivec2 world_block_ke
     ++RelightFifoProtectBlockN;
     return;
   }
+  if (PendingTerrainColumnRelightKeys.count(world_block_key) == 0)
+  {
+    return;
+  }
   for (const glm::ivec2 &queued : PendingTerrainColumnRelightsPriority)
   {
     if (queued == world_block_key)
@@ -1661,9 +1643,85 @@ void UTerrainRelightQueue::PromoteTerrainColumnRelight(glm::ivec2 world_block_ke
   }
   // Keys-without-deque ghost: Drain used to re-Enqueue in-flight columns and
   // leave Keys set with no FIFO entry — pending_light then stuck forever.
-  if (PendingTerrainColumnRelightKeys.count(world_block_key) != 0)
+  PendingTerrainColumnRelightsPriority.push_back(world_block_key);
+}
+
+bool UTerrainRelightQueue::EraseKeyFromDeques(glm::ivec2 key)
+{
+  const auto prio_it =
+      std::find(PendingTerrainColumnRelightsPriority.begin(),
+                PendingTerrainColumnRelightsPriority.end(), key);
+  if (prio_it != PendingTerrainColumnRelightsPriority.end())
   {
-    PendingTerrainColumnRelightsPriority.push_back(world_block_key);
+    PendingTerrainColumnRelightsPriority.erase(prio_it);
+    return true;
+  }
+  const auto far_it = std::find(PendingTerrainColumnRelights.begin(),
+                                PendingTerrainColumnRelights.end(), key);
+  if (far_it != PendingTerrainColumnRelights.end())
+  {
+    PendingTerrainColumnRelights.erase(far_it);
+    return true;
+  }
+  return false;
+}
+
+bool UTerrainRelightQueue::TryMoveQueuedKeyToPriorityFront(glm::ivec2 key)
+{
+  auto &prio = PendingTerrainColumnRelightsPriority;
+  if (!prio.empty() && prio.front() == key)
+  {
+    return true;
+  }
+  if (PendingTerrainColumnRelightKeys.count(key) == 0)
+  {
+    return false;
+  }
+  const auto prio_it = std::find(prio.begin(), prio.end(), key);
+  if (prio_it != prio.end())
+  {
+    prio.erase(prio_it);
+    prio.push_front(key);
+    return true;
+  }
+  auto &far = PendingTerrainColumnRelights;
+  const auto far_it = std::find(far.begin(), far.end(), key);
+  if (far_it != far.end())
+  {
+    far.erase(far_it);
+    prio.push_front(key);
+    return true;
+  }
+  return false;
+}
+
+void UTerrainRelightQueue::EnsureKeyAtPriorityFront(UWorld &world,
+                                                    glm::ivec2 key, int max_y,
+                                                    const char *producer)
+{
+  if (TryMoveQueuedKeyToPriorityFront(key))
+  {
+    return;
+  }
+  EnqueueTerrainColumnRelight(key.x, key.y, /*priority=*/true,
+                              world.ProceduralTemplate.MinHeight, max_y,
+                              producer, &world);
+  auto &prio = PendingTerrainColumnRelightsPriority;
+  if (!prio.empty() && prio.front() == key)
+  {
+    return;
+  }
+  if (!prio.empty() && prio.back() == key)
+  {
+    prio.pop_back();
+    prio.push_front(key);
+    return;
+  }
+  const auto again = std::find(prio.begin(), prio.end(), key);
+  if (again != prio.end())
+  {
+    prio.erase(again);
+    prio.push_front(key);
   }
 }
 
@@ -1676,13 +1734,6 @@ bool UTerrainRelightQueue::PrioritizeTerrainColumnRelight(
     return false;
   }
 
-  const auto erase_key = [](std::deque<glm::ivec2> &queue, glm::ivec2 key)
-  {
-    const auto it = std::find(queue.begin(), queue.end(), key);
-    if (it != queue.end())
-      queue.erase(it);
-  };
-
   const glm::ivec2 pin_key(RelightFifoPinCx * CHUNK_SIZE,
                            RelightFifoPinCz * CHUNK_SIZE);
   const bool target_is_pin = RelightFifoPinValid && pin_key == world_block_key;
@@ -1693,13 +1744,19 @@ bool UTerrainRelightQueue::PrioritizeTerrainColumnRelight(
   {
     // Move the witness itself. Removing the target here instead would leave
     // an extra copy of the pin in the FIFO on every promotion.
-    erase_key(PendingTerrainColumnRelightsPriority, pin_key);
-    erase_key(PendingTerrainColumnRelights, pin_key);
-    PendingTerrainColumnRelightsPriority.push_front(pin_key);
+    if (!TryMoveQueuedKeyToPriorityFront(pin_key))
+    {
+      PendingTerrainColumnRelightsPriority.push_front(pin_key);
+    }
   }
 
-  erase_key(PendingTerrainColumnRelightsPriority, world_block_key);
-  erase_key(PendingTerrainColumnRelights, world_block_key);
+  const size_t target_index = (pin_queued && !target_is_pin) ? 1u : 0u;
+  if (PendingTerrainColumnRelightsPriority.size() > target_index &&
+      PendingTerrainColumnRelightsPriority[target_index] == world_block_key)
+  {
+    return true;
+  }
+  EraseKeyFromDeques(world_block_key);
   auto insert_at = PendingTerrainColumnRelightsPriority.begin();
   if (pin_queued && !target_is_pin)
   {
@@ -2200,62 +2257,34 @@ void UTerrainRelightQueue::PrepareDrainPriorityAndPins(UWorld &world,
     const glm::ivec2 hole_key(soft_defer_hole.x * CHUNK_SIZE,
                               soft_defer_hole.z * CHUNK_SIZE);
     const glm::ivec2 hole_xz(soft_defer_hole.x, soft_defer_hole.z);
-    auto &prio = PendingTerrainColumnRelightsPriority;
-    auto &far = PendingTerrainColumnRelights;
-    const auto prio_it = std::find(prio.begin(), prio.end(), hole_key);
-    if (prio_it != prio.end())
+    if (!TryMoveQueuedKeyToPriorityFront(hole_key))
     {
-      if (prio_it != prio.begin())
+      // Era40: force Enqueue for miss/SoftDefer hole even if not yet in FIFO
+      // (PendingLight, or SoftDefer-empty HasGreedy∧!Drawable).
+      bool undrawn = false;
+      if (world.MeshService)
       {
-        prio.erase(prio_it);
-        prio.push_front(hole_key);
-      }
-    }
-    else
-    {
-      const auto far_it = std::find(far.begin(), far.end(), hole_key);
-      if (far_it != far.end())
-      {
-        far.erase(far_it);
-        prio.push_front(hole_key);
-      }
-      else
-      {
-        // Era40: force Enqueue for miss/SoftDefer hole even if not yet in FIFO
-        // (PendingLight, or SoftDefer-empty HasGreedy∧!Drawable).
-        bool undrawn = false;
-        if (world.MeshService)
+        const int min_cy_hole =
+            FloorDiv(world.ProceduralTemplate.MinHeight, CHUNK_SIZE);
+        const int max_cy_hole = FloorDiv(max_y, CHUNK_SIZE);
+        for (int cy = min_cy_hole; cy <= max_cy_hole; ++cy)
         {
-          const int min_cy_hole =
-              FloorDiv(world.ProceduralTemplate.MinHeight, CHUNK_SIZE);
-          const int max_cy_hole = FloorDiv(max_y, CHUNK_SIZE);
-          for (int cy = min_cy_hole; cy <= max_cy_hole; ++cy)
+          const glm::ivec3 coord(soft_defer_hole.x, cy, soft_defer_hole.z);
+          if (world.MeshService->HasGreedyMesh(coord) &&
+              !world.MeshService->HasDrawableGreedyMesh(coord))
           {
-            const glm::ivec3 coord(soft_defer_hole.x, cy, soft_defer_hole.z);
-            if (world.MeshService->HasGreedyMesh(coord) &&
-                !world.MeshService->HasDrawableGreedyMesh(coord))
-            {
-              undrawn = true;
-              break;
-            }
+            undrawn = true;
+            break;
           }
         }
-        const bool pending_or_void =
-            world.IsPendingLightBeforeMesh(hole_xz) || undrawn;
-        if (ShouldForceMissColumnFifoEnqueue(/*miss=*/true, pending_or_void,
-                                             /*already_in_fifo=*/false,
-                                             phys_pin.RelightWitnessHoldN / 60))
-        {
-          EnqueueTerrainColumnRelight(hole_key.x, hole_key.y, /*priority=*/true,
-                                      world.ProceduralTemplate.MinHeight, max_y,
-                                      __FUNCTION__, &world);
-          const auto again = std::find(prio.begin(), prio.end(), hole_key);
-          if (again != prio.end() && again != prio.begin())
-          {
-            prio.erase(again);
-            prio.push_front(hole_key);
-          }
-        }
+      }
+      const bool pending_or_void =
+          world.IsPendingLightBeforeMesh(hole_xz) || undrawn;
+      if (ShouldForceMissColumnFifoEnqueue(/*miss=*/true, pending_or_void,
+                                           /*already_in_fifo=*/false,
+                                           phys_pin.RelightWitnessHoldN / 60))
+      {
+        EnsureKeyAtPriorityFront(world, hole_key, max_y, __FUNCTION__);
       }
     }
   }
@@ -2274,38 +2303,7 @@ void UTerrainRelightQueue::PrepareDrainPriorityAndPins(UWorld &world,
       const glm::ivec2 nearest = pending_cols.front();
       const glm::ivec2 nearest_key(nearest.x * CHUNK_SIZE,
                                    nearest.y * CHUNK_SIZE);
-      auto &prio = PendingTerrainColumnRelightsPriority;
-      auto &far = PendingTerrainColumnRelights;
-      const auto prio_it = std::find(prio.begin(), prio.end(), nearest_key);
-      if (prio_it != prio.end())
-      {
-        if (prio_it != prio.begin())
-        {
-          prio.erase(prio_it);
-          prio.push_front(nearest_key);
-        }
-      }
-      else
-      {
-        const auto far_it = std::find(far.begin(), far.end(), nearest_key);
-        if (far_it != far.end())
-        {
-          far.erase(far_it);
-          prio.push_front(nearest_key);
-        }
-        else
-        {
-          EnqueueTerrainColumnRelight(
-              nearest_key.x, nearest_key.y, /*priority=*/true,
-              world.ProceduralTemplate.MinHeight, max_y, __FUNCTION__, &world);
-          const auto again = std::find(prio.begin(), prio.end(), nearest_key);
-          if (again != prio.end() && again != prio.begin())
-          {
-            prio.erase(again);
-            prio.push_front(nearest_key);
-          }
-        }
-      }
+      EnsureKeyAtPriorityFront(world, nearest_key, max_y, __FUNCTION__);
     }
   }
 
@@ -2361,36 +2359,9 @@ void UTerrainRelightQueue::PinNearEmptyAndMissColumns(UWorld &world,
   // PendingLight columns so Capture clears lit gate before hinterland trees.
   if (world.MeshService)
   {
-    auto &prio = PendingTerrainColumnRelightsPriority;
-    auto &far = PendingTerrainColumnRelights;
     auto pin_key = [&](glm::ivec2 nearest_key)
     {
-      const auto prio_it = std::find(prio.begin(), prio.end(), nearest_key);
-      if (prio_it != prio.end())
-      {
-        if (prio_it != prio.begin())
-        {
-          prio.erase(prio_it);
-          prio.push_front(nearest_key);
-        }
-        return;
-      }
-      const auto far_it = std::find(far.begin(), far.end(), nearest_key);
-      if (far_it != far.end())
-      {
-        far.erase(far_it);
-        prio.push_front(nearest_key);
-        return;
-      }
-      EnqueueTerrainColumnRelight(
-          nearest_key.x, nearest_key.y, /*priority=*/true,
-          world.ProceduralTemplate.MinHeight, max_y, __FUNCTION__, &world);
-      const auto again = std::find(prio.begin(), prio.end(), nearest_key);
-      if (again != prio.end() && again != prio.begin())
-      {
-        prio.erase(again);
-        prio.push_front(nearest_key);
-      }
+      EnsureKeyAtPriorityFront(world, nearest_key, max_y, __FUNCTION__);
     };
     const int pin_max_horiz = RelightMissPinMaxHoriz();
     const int min_cy_pin =
@@ -4188,15 +4159,23 @@ int UTerrainRelightQueue::RetireTerrainRelightColumnState(glm::ivec2 world_block
 int UTerrainRelightQueue::CancelTerrainColumnRelight(glm::ivec2 world_block_key)
 {
   world_block_key = RelightColumnOrigin(world_block_key);
-  const auto remove_from_queue = [&](std::deque<glm::ivec2> &queue)
+  int deque_removed = 0;
+  if (PendingTerrainColumnRelightKeys.count(world_block_key) != 0)
   {
-    const auto before = queue.size();
-    queue.erase(std::remove(queue.begin(), queue.end(), world_block_key), queue.end());
-    return static_cast<int>(before - queue.size());
-  };
-  const int priority_removed = remove_from_queue(PendingTerrainColumnRelightsPriority);
-  const int ordinary_removed = remove_from_queue(PendingTerrainColumnRelights);
-  const int removed = priority_removed + ordinary_removed +
+    const auto remove_from_queue = [&](std::deque<glm::ivec2> &queue)
+    {
+      const auto before = queue.size();
+      queue.erase(std::remove(queue.begin(), queue.end(), world_block_key),
+                  queue.end());
+      return static_cast<int>(before - queue.size());
+    };
+    deque_removed = remove_from_queue(PendingTerrainColumnRelightsPriority);
+    if (deque_removed == 0)
+    {
+      deque_removed = remove_from_queue(PendingTerrainColumnRelights);
+    }
+  }
+  const int removed = deque_removed +
       RetireTerrainRelightColumnState(world_block_key, "column_evicted");
   if (removed > 0 && IsEnvironmentFlagEnabled("CUBATARIUM_RELIGHT_AUDIT"))
   {
@@ -4231,29 +4210,32 @@ UTerrainRelightQueue::GetTerrainColumnRelightQueueInfo(
     out.max_world_y = far_it->second.y_band.y;
   }
 
-  auto find_position = [&](const std::deque<glm::ivec2> &queue) -> int
+  if (out.keyed)
   {
-    const auto it = std::find(queue.begin(), queue.end(), world_block_key);
-    return it == queue.end() ? -1 : static_cast<int>(it - queue.begin());
-  };
-  const int priority_index =
-      find_position(PendingTerrainColumnRelightsPriority);
-  if (priority_index >= 0)
-  {
-    out.priority = true;
-    out.in_deque = true;
-    out.queue_index = priority_index;
-    out.queue_size =
-        static_cast<int>(PendingTerrainColumnRelightsPriority.size());
-  }
-  else
-  {
-    const int far_index = find_position(PendingTerrainColumnRelights);
-    if (far_index >= 0)
+    auto find_position = [&](const std::deque<glm::ivec2> &queue) -> int
     {
+      const auto it = std::find(queue.begin(), queue.end(), world_block_key);
+      return it == queue.end() ? -1 : static_cast<int>(it - queue.begin());
+    };
+    const int priority_index =
+        find_position(PendingTerrainColumnRelightsPriority);
+    if (priority_index >= 0)
+    {
+      out.priority = true;
       out.in_deque = true;
-      out.queue_index = far_index;
-      out.queue_size = static_cast<int>(PendingTerrainColumnRelights.size());
+      out.queue_index = priority_index;
+      out.queue_size =
+          static_cast<int>(PendingTerrainColumnRelightsPriority.size());
+    }
+    else
+    {
+      const int far_index = find_position(PendingTerrainColumnRelights);
+      if (far_index >= 0)
+      {
+        out.in_deque = true;
+        out.queue_index = far_index;
+        out.queue_size = static_cast<int>(PendingTerrainColumnRelights.size());
+      }
     }
   }
 
