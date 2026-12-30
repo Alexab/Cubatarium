@@ -273,6 +273,12 @@ set(SOURCES
     src/World/Raycast/OpaqueVoxelRayTrace.cpp
     src/Render/Mesh/ChunkDirtySet.cpp
     src/Render/Mesh/ChunkMeshCache.cpp
+    src/Render/Mesh/ChunkMeshFluidSlices.cpp
+    src/Render/Mesh/ChunkVisibilityIndex.cpp
+    src/Render/Mesh/MeshCaptureCoordinator.cpp
+    src/Render/Mesh/ChunkMeshQueriesAndEviction.cpp
+    src/Render/Mesh/ChunkMeshInvalidationAndLight.cpp
+    src/Render/Mesh/ChunkMeshDrainAndSync.cpp
     src/Render/Mesh/ChunkMeshRevisionRegistry.cpp
     src/Render/Mesh/FluidSurfaceColumnSlice.cpp
     src/World/Chunks/ChunkStreamer.cpp
