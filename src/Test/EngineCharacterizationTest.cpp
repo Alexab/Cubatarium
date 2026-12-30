@@ -758,6 +758,7 @@ int RunMultiWorldIsolationTests();
 int RunFogPullInTests();
 int RunSoftDeferEmptyTests();
 int RunFaceDebtRepairTests();
+int RunWorldReadinessUnloadTests();
 } // namespace cutum_test
 
 int main(int argc, char **argv)
@@ -805,6 +806,8 @@ int main(int argc, char **argv)
         []() { Failures += cutum_test::RunSoftDeferEmptyTests(); });
   runIf("face_debt_repair",
         []() { Failures += cutum_test::RunFaceDebtRepairTests(); });
+  runIf("world_readiness_unload",
+        []() { Failures += cutum_test::RunWorldReadinessUnloadTests(); });
 
   if (Failures != 0)
   {
