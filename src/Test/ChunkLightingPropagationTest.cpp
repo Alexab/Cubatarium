@@ -710,30 +710,50 @@ static void TestTallPhysicsSkylight()
     Expect(manual.transport == Transport::CpuFallback &&
                manual.transport_fallback_reason == "snapshot_dense_domain_over_budget",
            "manual relight retains the full-volume limit");
-    ScopedPhysicsLight physics;
-    const auto actual = snapshot.Compute(*registry, no_gpu);
-    Expect(reference.inputs_complete && actual.inputs_complete &&
-               actual.chunks.size() == targets.size() && reference.chunks.size() == targets.size() &&
-               ValidateRelightInputs(actual, world, registry->GetDefinitionsCatalogSnapshot(), true) ==
-                   RelightInputValidation::Current,
-           "the full set of outputs and input stamps survives trimming");
-    bool side_lit = false;
-    for (size_t i = 0; i < reference.chunks.size(); ++i)
     {
-      const auto &a = reference.chunks[i], &b = actual.chunks[i];
-      Expect(a.coord == b.coord && a.light_packed == b.light_packed &&
-                 a.padded_light->cells == b.padded_light->cells,
-             "tall physics relight matches the sparse solver including padding");
-      if (a.coord == glm::ivec3(-1, 1, 0))
-        side_lit = (b.light_packed[UChunk::LocalIndex({15, 14, 0})] & 15) > 0;
+      ScopedPhysicsLight physics;
+      const auto actual = snapshot.Compute(*registry, no_gpu);
+      Expect(reference.inputs_complete && actual.inputs_complete &&
+                 actual.chunks.size() == targets.size() && reference.chunks.size() == targets.size() &&
+                 ValidateRelightInputs(actual, world, registry->GetDefinitionsCatalogSnapshot(), true) ==
+                     RelightInputValidation::Current,
+             "the full set of outputs and input stamps survives trimming");
+      bool side_lit = false;
+      for (size_t i = 0; i < reference.chunks.size(); ++i)
+      {
+        const auto &a = reference.chunks[i], &b = actual.chunks[i];
+        Expect(a.coord == b.coord && a.light_packed == b.light_packed &&
+                   a.padded_light->cells == b.padded_light->cells,
+               "tall physics relight matches the sparse solver including padding");
+        if (a.coord == glm::ivec3(-1, 1, 0))
+          side_lit = (b.light_packed[UChunk::LocalIndex({15, 14, 0})] & 15) > 0;
+      }
+      Expect(side_lit, "the first dark section receives light from the adjacent opening");
+      Expect(timing.phases.physics_light_over_budget == 1 &&
+                 timing.phases.sky_rows_trimmed == size_t(expect_rows) &&
+                 timing.phases.sky_rows == size_t(expect_rows),
+             "flight timing counts only the physics attempt and successful row solves");
+      Expect(actual.transport == (expect_rows ? Transport::Cpu : Transport::CpuFallback),
+             "only a bounded sky-only physics band may use dense rows");
     }
-    Expect(side_lit, "the first dark section receives light from the adjacent opening");
-    Expect(timing.phases.physics_light_over_budget == 1 &&
-               timing.phases.sky_rows_trimmed == size_t(expect_rows) &&
-               timing.phases.sky_rows == size_t(expect_rows),
-           "flight timing counts only the physics attempt and successful row solves");
-    Expect(actual.transport == (expect_rows ? Transport::Cpu : Transport::CpuFallback),
-           "only a bounded sky-only physics band may use dense rows");
+    {
+      flight_timing::Scope edit_timing(true);
+      ScopedEditFastLight edit_scope;
+      const auto edit_actual = snapshot.Compute(*registry, no_gpu);
+      Expect(edit_actual.transport ==
+                     (expect_rows ? Transport::Cpu : Transport::CpuFallback) &&
+                 edit_timing.phases.physics_light_over_budget == 0 &&
+                 edit_timing.phases.sky_rows_trimmed == size_t(expect_rows) &&
+                 edit_actual.chunks.size() == reference.chunks.size(),
+             "sync edit fast light trims tall sky volumes without skewing physics counters");
+      for (size_t i = 0; i < reference.chunks.size(); ++i)
+      {
+        const auto &a = reference.chunks[i], &b = edit_actual.chunks[i];
+        Expect(a.coord == b.coord && a.light_packed == b.light_packed &&
+                   a.padded_light->cells == b.padded_light->cells,
+               "tall sync edit relight matches the sparse solver including padding");
+      }
+    }
   };
   world.SetBlock({0, 55, 0}, 50);
   check(false); // emitter in a narrow light band

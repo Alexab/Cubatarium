@@ -39,7 +39,7 @@ GeometryHashEntry *GeometryHashSlot(const ChunkInputStamp &stamp)
 {
   if (!stamp.incarnation || stamp.contentInput != ChunkContentInput::BlockIds)
     return nullptr;
-  static thread_local std::array<GeometryHashEntry, 512> cache{};
+  static thread_local std::array<GeometryHashEntry, 2048> cache{};
   return &cache[stamp.incarnation % cache.size()];
 }
 
@@ -288,8 +288,7 @@ void SeedDirectLight(ChunkRelightSnapshotData &data, ULightMaterials &materials,
           {
             const int row = CHUNK_SIZE * (y + CHUNK_SIZE * z);
 #if defined(_M_X64) || defined(__x86_64__)
-            if (ScopedPhysicsLight::Active() &&
-                SeedUniformSkyRow(geom->data() + row, materials,
+            if (SeedUniformSkyRow(geom->data() + row, materials,
                                   incoming.data() + z * CHUNK_SIZE,
                                   output ? output + row : nullptr,
                                   data.Spec.include_block_light,
@@ -374,7 +373,9 @@ bool TryDenseLightTransport(ChunkRelightSnapshotData &data,
     if (flight_timing::Active && ScopedPhysicsLight::Active())
       ++flight_timing::Active->physics_light_over_budget;
   }
-  if (gpu_admitted || (ScopedPhysicsLight::Active() && !has_block_frontier &&
+  const bool fast_sky_rows =
+      ScopedPhysicsLight::Active() || ScopedEditFastLight::Active();
+  if (gpu_admitted || (fast_sky_rows && !has_block_frontier &&
                        max_height >= CHUNK_SIZE))
   {
     static_assert(CHUNK_SIZE >= kMaxLightLevel);
@@ -458,8 +459,7 @@ bool TryDenseLightTransport(ChunkRelightSnapshotData &data,
   bool sky_rows = false;
   try
   {
-    sky_rows =
-        ScopedPhysicsLight::Active() && TryDenseSkyRows(input, transported);
+    sky_rows = fast_sky_rows && TryDenseSkyRows(input, transported);
     transported_ok =
         sky_rows || (gpu_admitted && gpu(input, transported,
                                          result.transport_work,

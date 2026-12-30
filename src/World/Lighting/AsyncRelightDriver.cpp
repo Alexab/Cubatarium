@@ -13,6 +13,7 @@
 #include "World/Lighting/AsyncRelightBuilder.h"
 #include "World/Lighting/ChunkRelightSnapshot.h"
 #include "World/Lighting/ColumnRelightInputs.h"
+#include "World/Lighting/DenseSkyRows.h"
 #include "World/Lighting/IULightingPipeline.h"
 #include "World/Lighting/LightChangeSet.h"
 #include "World/Lighting/RelightInputValidation.h"
@@ -520,8 +521,11 @@ void UAsyncRelightDriver::ApplyEditFastRelight(
     world.MeshService->InvalidateEditMeshNeighborhood(block_positions, batch);
   }
   const auto t0 = Clock::now();
-  world.GetLightingPipeline().RelightBlocksAroundEdit(
-      world.BlockWorld, *world.BlockRegistry, block_positions);
+  {
+    ScopedEditFastLight edit_fast_light;
+    world.GetLightingPipeline().RelightBlocksAroundEdit(
+        world.BlockWorld, *world.BlockRegistry, block_positions);
+  }
   world.PhysicsTelemetryData.FastRelightMs = ElapsedMs(t0, Clock::now());
 }
 
