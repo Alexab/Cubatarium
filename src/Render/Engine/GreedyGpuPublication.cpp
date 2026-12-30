@@ -373,6 +373,234 @@ static void SyncPooledBatchHandles(GreedyGpuPassCache &cache)
     }
 }
 
+static bool ShouldRetainForMaterialFlip(
+    const GreedyGpuPassCache &cache, const UChunkMeshCache &mesh_cache,
+    const glm::ivec3 &coord, bool transparent_pass, uint64_t mesh_revision,
+    const std::vector<GreedyGpuBatch> &group_fresh,
+    const std::unordered_map<GpuBatchKey, size_t, GpuBatchKeyHash> &resident)
+{
+  const MeshPublishRevs publish_revs = mesh_cache.GetMeshPublishRevs(coord);
+  MeshPublishRevs expected{};
+  expected.geom_rev = publish_revs.geom_rev;
+  const uint64_t meshed_light = mesh_cache.GetMeshedLightRevision(coord);
+  expected.light_rev =
+      meshed_light != 0 ? meshed_light : publish_revs.light_rev;
+  std::vector<std::pair<uint16_t, uint16_t>> expected_batches;
+  std::unordered_set<uint16_t> expected_batch_indices;
+  {
+    std::vector<GreedyBatchRef> pass_refs;
+    mesh_cache.AppendGreedyPassBatchRefs(coord, transparent_pass, pass_refs);
+    expected_batches.reserve(pass_refs.size());
+    for (const auto &ref : pass_refs)
+    {
+      uint16_t block_id = static_cast<uint16_t>(ref.blockId);
+      if (const GreedyMeshBatch *cpu = mesh_cache.TryGetGreedyBatch(ref))
+      {
+        block_id = static_cast<uint16_t>(cpu->blockId);
+      }
+      expected_batches.emplace_back(ref.batchIndex, block_id);
+    }
+    std::sort(expected_batches.begin(), expected_batches.end(),
+              [](const auto &a, const auto &b) { return a.first < b.first; });
+    expected_batch_indices.reserve(expected_batches.size());
+    for (const auto &entry : expected_batches)
+    {
+      expected_batch_indices.insert(entry.first);
+    }
+  }
+  std::unordered_map<uint16_t, uint16_t> got_id_by_batch_index;
+  got_id_by_batch_index.reserve(group_fresh.size());
+  for (const auto &gpu : group_fresh)
+  {
+    got_id_by_batch_index[gpu.batchIndex] = static_cast<uint16_t>(gpu.blockId);
+  }
+  std::vector<uint16_t> expected_ids;
+  std::vector<uint16_t> got_ids;
+  expected_ids.reserve(expected_batches.size());
+  got_ids.reserve(expected_batches.size());
+  for (const auto &[batch_index, expected_block_id] : expected_batches)
+  {
+    expected_ids.push_back(expected_block_id);
+    const auto got_it = got_id_by_batch_index.find(batch_index);
+    if (got_it != got_id_by_batch_index.end())
+    {
+      got_ids.push_back(got_it->second);
+    }
+  }
+  expected.material_stamp =
+      MeshPublishMaterialStamp(expected_ids.data(), expected_ids.size());
+  MeshPublishRevs got{};
+  got.geom_rev = mesh_revision;
+  got.light_rev = expected.light_rev;
+  got.material_stamp =
+      MeshPublishMaterialStamp(got_ids.data(), got_ids.size());
+  const bool complete_material_payload = expected_ids.size() == got_ids.size();
+  bool material_flip = false;
+  for (const auto &gpu : group_fresh)
+  {
+    if (expected_batch_indices.count(gpu.batchIndex) == 0)
+    {
+      continue;
+    }
+    const auto found =
+        resident.find(GpuBatchKey{gpu.chunkCoord, gpu.batchIndex});
+    if (found == resident.end())
+    {
+      continue;
+    }
+    if (cache.batches[found->second].blockId != gpu.blockId)
+    {
+      material_flip = true;
+      break;
+    }
+  }
+  if (!material_flip ||
+      (complete_material_payload &&
+       ShouldAcceptMaterialBlockIdFlip(got, expected,
+                                       /*gpu_ready=*/true, true)))
+  {
+    return false;
+  }
+  if (UJobStageTrace::VisualBlackTraceEnabled() &&
+      mesh_cache.HasScreenRayRepairPin(coord))
+  {
+    // PublishPassInputs runs on the render thread. Keep this diagnostic
+    // bounded globally and per ray-confirmed slice so one hot coord
+    // cannot hide later material-retain examples on the route.
+    uint8_t &coord_records = gScreenRayMaterialRetainAuditByCoord[coord];
+    const uint64_t total_records =
+        gScreenRayMaterialRetainAuditN.load(std::memory_order_relaxed);
+    if (coord_records < 8 && total_records < 128)
+    {
+      ++coord_records;
+      gScreenRayMaterialRetainAuditN.fetch_add(1, std::memory_order_relaxed);
+      auto join_ids = [](const std::vector<uint16_t> &ids)
+      {
+        std::ostringstream joined;
+        for (size_t i = 0; i < ids.size(); ++i)
+        {
+          if (i != 0)
+          {
+            joined << ',';
+          }
+          joined << ids[i];
+        }
+        return joined.str();
+      };
+      std::ostringstream flips;
+      bool first_flip = true;
+      for (const auto &gpu : group_fresh)
+      {
+        if (expected_batch_indices.count(gpu.batchIndex) == 0)
+        {
+          continue;
+        }
+        const auto found =
+            resident.find(GpuBatchKey{gpu.chunkCoord, gpu.batchIndex});
+        if (found == resident.end())
+        {
+          continue;
+        }
+        const uint16_t prior_id = cache.batches[found->second].blockId;
+        if (prior_id == gpu.blockId)
+        {
+          continue;
+        }
+        if (!first_flip)
+        {
+          flips << ',';
+        }
+        first_flip = false;
+        flips << gpu.batchIndex << ':' << prior_id << "->" << gpu.blockId;
+      }
+      LOG(INFO) << "[ScreenRayMaterialRetain] coord=(" << coord.x << ','
+                << coord.y << ',' << coord.z << ") pass="
+                << (transparent_pass ? "transparent" : "opaque")
+                << " pass_mesh_revision=" << mesh_revision
+                << " current_chunk_mesh_rev="
+                << mesh_cache.GetChunkMeshRevision(coord)
+                << " expected_geom=" << expected.geom_rev
+                << " expected_light=" << expected.light_rev
+                << " expected_material=" << expected.material_stamp
+                << " got_material=" << got.material_stamp << " flips=["
+                << flips.str() << "] expected_ids_by_batch_index=["
+                << join_ids(expected_ids) << "] got_ids_by_batch_index=["
+                << join_ids(got_ids) << ']';
+    }
+  }
+  return true;
+}
+
+static bool ValidatePublishedCandidates(
+    const GreedyGpuPassCache &cache, const UChunkMeshCache *mesh_cache,
+    const std::unordered_set<glm::ivec3, IVec3Hash> &published_ok)
+{
+  PublicationEpochs draw{};
+  draw.artifact_generation = cache.publicationVersion;
+  draw.resident_table_revision = cache.resident_table_revision;
+  draw.cull_key_generation = cache.cullRevision;
+  draw.transparent_order_key = cache.transparent_order_key;
+  PublicationEpochs live{};
+  live.artifact_generation = cache.meshRevision;
+  live.resident_table_revision = cache.resident_table_revision;
+  live.cull_key_generation = cache.cullRevision;
+  live.transparent_order_key = cache.transparent_order_key;
+  for (const auto &coord : published_ok)
+  {
+    ArtifactManifest got{};
+    ArtifactManifest expected{};
+    ClearObservationalDarkFromLightValid(got, expected);
+    uint64_t light_rev = 0;
+    if (mesh_cache != nullptr)
+    {
+      light_rev = mesh_cache->GetMeshedLightRevision(coord);
+      const MeshPublishRevs pub = mesh_cache->GetMeshPublishRevs(coord);
+      if (light_rev == 0)
+      {
+        light_rev = pub.light_rev;
+      }
+      got.source_geom_rev =
+          pub.geom_rev != 0 ? pub.geom_rev : cache.meshRevision;
+      expected.source_geom_rev = got.source_geom_rev;
+      // First install in pack: accept (no prior published geom).
+      if (pub.geom_rev == 0)
+      {
+        got.source_light_rev =
+            light_rev != 0 ? light_rev : cache.meshRevision;
+        expected.source_light_rev = got.source_light_rev;
+      }
+      else if (pub.light_rev != 0 && light_rev != 0 &&
+               pub.light_rev != light_rev)
+      {
+        // Real provenance drift → SourceMismatch (not LightInvalid).
+        got.source_light_rev = light_rev;
+        expected.source_light_rev = pub.light_rev;
+      }
+      else
+      {
+        got.source_light_rev =
+            light_rev != 0 ? light_rev : cache.meshRevision;
+        expected.source_light_rev = got.source_light_rev;
+      }
+      ClearObservationalDarkFromLightValid(got, expected);
+    }
+    else
+    {
+      got.source_geom_rev = cache.meshRevision;
+      got.source_light_rev = cache.meshRevision;
+      expected = got;
+      ClearObservationalDarkFromLightValid(got, expected);
+    }
+    const PublicationValidation pub_v =
+        ValidatePublicationCandidate(got, expected, draw, live);
+    if (!PublicationCandidateAccepted(pub_v))
+    {
+      return false;
+    }
+  }
+  return true;
+}
+
 bool UGreedyGpuBackend::ApplyPublicationDelta(GreedyGpuPassCache &cache,
                                               const PublicationDelta &delta)
 {
@@ -532,196 +760,42 @@ bool UGreedyGpuBackend::ApplyPublicationDelta(GreedyGpuPassCache &cache,
       // Sysreset v2 Accept: blockId flip only when (geom,light,material) match.
       // A21-05: expected material stamp is THIS PASS only (not full-chunk
       // batches).
-      if (mesh_cache != nullptr)
+      if (mesh_cache != nullptr &&
+          ShouldRetainForMaterialFlip(cache, *mesh_cache, coord,
+                                      transparent_pass, mesh_revision,
+                                      group_fresh, resident))
       {
-        const MeshPublishRevs publish_revs =
-            mesh_cache->GetMeshPublishRevs(coord);
-        MeshPublishRevs expected{};
-        expected.geom_rev = publish_revs.geom_rev;
-        const uint64_t meshed_light = mesh_cache->GetMeshedLightRevision(coord);
-        expected.light_rev =
-            meshed_light != 0 ? meshed_light : publish_revs.light_rev;
-        std::vector<std::pair<uint16_t, uint16_t>> expected_batches;
-        std::unordered_set<uint16_t> expected_batch_indices;
+        // Retain prior + keep dirty for remesh — do not commit flip.
+        for (auto &gpu : group_fresh)
+          ReleasePooledBatch(gpu, cache.VertexPool);
+        for (size_t n = 0; n < cache.batches.size(); ++n)
         {
-          std::vector<GreedyBatchRef> pass_refs;
-          mesh_cache->AppendGreedyPassBatchRefs(coord, transparent_pass,
-                                                pass_refs);
-          expected_batches.reserve(pass_refs.size());
-          for (const auto &ref : pass_refs)
+          if (cache.batches[n].chunkCoord == coord && cache.batches[n].pooled)
           {
-            uint16_t block_id = static_cast<uint16_t>(ref.blockId);
-            if (const GreedyMeshBatch *cpu = mesh_cache->TryGetGreedyBatch(ref))
-            {
-              block_id = static_cast<uint16_t>(cpu->blockId);
-            }
-            expected_batches.emplace_back(ref.batchIndex, block_id);
-          }
-          std::sort(expected_batches.begin(), expected_batches.end(),
-                    [](const auto &a, const auto &b)
-                    { return a.first < b.first; });
-          expected_batch_indices.reserve(expected_batches.size());
-          for (const auto &entry : expected_batches)
-          {
-            expected_batch_indices.insert(entry.first);
+            retained[n] = true;
+            staged.push_back(cache.batches[n]);
           }
         }
-        std::unordered_map<uint16_t, uint16_t> got_id_by_batch_index;
-        got_id_by_batch_index.reserve(group_fresh.size());
-        for (const auto &gpu : group_fresh)
+        published_ok.erase(coord);
+        // Keep progress from other coords in this PublishPassInputs call.
+        any_fresh = !published_ok.empty();
+        // Sysreset v3: material Retain → FaceDebt + capped Dirty (real
+        // mismatch).
+        mesh_cache->NoteFaceDebt(coord, /*schedule_dirty=*/true);
+        if (kChunkDemandShadow())
         {
-          got_id_by_batch_index[gpu.batchIndex] =
-              static_cast<uint16_t>(gpu.blockId);
-        }
-        std::vector<uint16_t> expected_ids;
-        std::vector<uint16_t> got_ids;
-        expected_ids.reserve(expected_batches.size());
-        got_ids.reserve(expected_batches.size());
-        for (const auto &[batch_index, expected_block_id] : expected_batches)
-        {
-          expected_ids.push_back(expected_block_id);
-          const auto got_it = got_id_by_batch_index.find(batch_index);
-          if (got_it != got_id_by_batch_index.end())
+          UChunkRenderDemandStore &demand =
+              *mesh_cache->GetRenderDemandStoreHandle();
+          const MeshPublishRevs pub = mesh_cache->GetMeshPublishRevs(coord);
+          if (PassMeshMatchesDemand(demand, coord, pub))
           {
-            got_ids.push_back(got_it->second);
-          }
-        }
-        expected.material_stamp =
-            MeshPublishMaterialStamp(expected_ids.data(), expected_ids.size());
-        MeshPublishRevs got{};
-        got.geom_rev = mesh_revision;
-        got.light_rev = expected.light_rev;
-        got.material_stamp =
-            MeshPublishMaterialStamp(got_ids.data(), got_ids.size());
-        const bool complete_material_payload =
-            expected_ids.size() == got_ids.size();
-        bool material_flip = false;
-        for (const auto &gpu : group_fresh)
-        {
-          if (expected_batch_indices.count(gpu.batchIndex) == 0)
-          {
-            continue;
-          }
-          const auto found =
-              resident.find(GpuBatchKey{gpu.chunkCoord, gpu.batchIndex});
-          if (found == resident.end())
-          {
-            continue;
-          }
-          if (cache.batches[found->second].blockId != gpu.blockId)
-          {
-            material_flip = true;
-            break;
+            const uint64_t attempt_id = DemandActiveAttemptId(demand, coord);
+            demand.NoteInstallResult(coord,
+                                     InstallResult::RetainedAwaitingSuccessor,
+                                     pub.geom_rev, pub.light_rev, attempt_id);
           }
         }
-        if (material_flip &&
-            (!complete_material_payload ||
-             !ShouldAcceptMaterialBlockIdFlip(got, expected,
-                                              /*gpu_ready=*/true, true)))
-        {
-          if (UJobStageTrace::VisualBlackTraceEnabled() &&
-              mesh_cache->HasScreenRayRepairPin(coord))
-          {
-            // PublishPassInputs runs on the render thread. Keep this diagnostic
-            // bounded globally and per ray-confirmed slice so one hot coord
-            // cannot hide later material-retain examples on the route.
-            uint8_t &coord_records =
-                gScreenRayMaterialRetainAuditByCoord[coord];
-            const uint64_t total_records =
-                gScreenRayMaterialRetainAuditN.load(std::memory_order_relaxed);
-            if (coord_records < 8 && total_records < 128)
-            {
-              ++coord_records;
-              gScreenRayMaterialRetainAuditN.fetch_add(
-                  1, std::memory_order_relaxed);
-              auto join_ids = [](const std::vector<uint16_t> &ids)
-              {
-                std::ostringstream joined;
-                for (size_t i = 0; i < ids.size(); ++i)
-                {
-                  if (i != 0)
-                  {
-                    joined << ',';
-                  }
-                  joined << ids[i];
-                }
-                return joined.str();
-              };
-              std::ostringstream flips;
-              bool first_flip = true;
-              for (const auto &gpu : group_fresh)
-              {
-                if (expected_batch_indices.count(gpu.batchIndex) == 0)
-                {
-                  continue;
-                }
-                const auto found =
-                    resident.find(GpuBatchKey{gpu.chunkCoord, gpu.batchIndex});
-                if (found == resident.end())
-                {
-                  continue;
-                }
-                const uint16_t prior_id = cache.batches[found->second].blockId;
-                if (prior_id == gpu.blockId)
-                {
-                  continue;
-                }
-                if (!first_flip)
-                {
-                  flips << ',';
-                }
-                first_flip = false;
-                flips << gpu.batchIndex << ':' << prior_id << "->"
-                      << gpu.blockId;
-              }
-              LOG(INFO) << "[ScreenRayMaterialRetain] coord=(" << coord.x << ','
-                        << coord.y << ',' << coord.z << ") pass="
-                        << (transparent_pass ? "transparent" : "opaque")
-                        << " pass_mesh_revision=" << mesh_revision
-                        << " current_chunk_mesh_rev="
-                        << mesh_cache->GetChunkMeshRevision(coord)
-                        << " expected_geom=" << expected.geom_rev
-                        << " expected_light=" << expected.light_rev
-                        << " expected_material=" << expected.material_stamp
-                        << " got_material=" << got.material_stamp << " flips=["
-                        << flips.str() << "] expected_ids_by_batch_index=["
-                        << join_ids(expected_ids)
-                        << "] got_ids_by_batch_index=[" << join_ids(got_ids)
-                        << ']';
-            }
-          }
-          // Retain prior + keep dirty for remesh — do not commit flip.
-          for (auto &gpu : group_fresh)
-            ReleasePooledBatch(gpu, cache.VertexPool);
-          for (size_t n = 0; n < cache.batches.size(); ++n)
-          {
-            if (cache.batches[n].chunkCoord == coord && cache.batches[n].pooled)
-            {
-              retained[n] = true;
-              staged.push_back(cache.batches[n]);
-            }
-          }
-          published_ok.erase(coord);
-          // Keep progress from other coords in this PublishPassInputs call.
-          any_fresh = !published_ok.empty();
-          // Sysreset v3: material Retain → FaceDebt + capped Dirty (real
-          // mismatch).
-          mesh_cache->NoteFaceDebt(coord, /*schedule_dirty=*/true);
-          if (kChunkDemandShadow())
-          {
-            UChunkRenderDemandStore &demand =
-                *mesh_cache->GetRenderDemandStoreHandle();
-            const MeshPublishRevs pub = mesh_cache->GetMeshPublishRevs(coord);
-            if (PassMeshMatchesDemand(demand, coord, pub))
-            {
-              const uint64_t attempt_id = DemandActiveAttemptId(demand, coord);
-              demand.NoteInstallResult(coord,
-                                       InstallResult::RetainedAwaitingSuccessor,
-                                       pub.geom_rev, pub.light_rev, attempt_id);
-            }
-          }
-          continue;
-        }
+        continue;
       }
       // Successful replace: do not retain old batches for this coord.
       // Honest wrong-tex thrash: any blockId flip on successful Replace
@@ -886,96 +960,29 @@ bool UGreedyGpuBackend::ApplyPublicationDelta(GreedyGpuPassCache &cache,
     // A31-06: validate each published_ok BEFORE swapping resident batches.
     // A34: light_rev drift on first install must not fail-all; observational
     // LightInvalid via dark faces removed — only real SourceMismatch rejects.
+    if (!ValidatePublishedCandidates(cache, mesh_cache, published_ok))
     {
-      PublicationEpochs draw{};
-      draw.artifact_generation = cache.publicationVersion;
-      draw.resident_table_revision = cache.resident_table_revision;
-      draw.cull_key_generation = cache.cullRevision;
-      draw.transparent_order_key = cache.transparent_order_key;
-      PublicationEpochs live{};
-      live.artifact_generation = cache.meshRevision;
-      live.resident_table_revision = cache.resident_table_revision;
-      live.cull_key_generation = cache.cullRevision;
-      live.transparent_order_key = cache.transparent_order_key;
-      bool pub_rejected = false;
-      for (const auto &coord : published_ok)
+      // Same as fail-all: release fresh uploads, keep prior publication.
+      for (const size_t n : fresh)
+        ReleasePooledBatch(staged[n], cache.VertexPool);
+      SyncPooledBatchHandles(cache);
+      NotePubVerChangedWithoutFresh();
+      if (kChunkDemandShadow() && mesh_cache != nullptr)
       {
-        ArtifactManifest got{};
-        ArtifactManifest expected{};
-        ClearObservationalDarkFromLightValid(got, expected);
-        uint64_t light_rev = 0;
-        if (mesh_cache != nullptr)
+        UChunkRenderDemandStore &demand =
+            *mesh_cache->GetRenderDemandStoreHandle();
+        for (const auto &coord : published_ok)
         {
-          light_rev = mesh_cache->GetMeshedLightRevision(coord);
           const MeshPublishRevs pub = mesh_cache->GetMeshPublishRevs(coord);
-          if (light_rev == 0)
+          if (PassMeshMatchesDemand(demand, coord, pub))
           {
-            light_rev = pub.light_rev;
+            const uint64_t attempt_id = DemandActiveAttemptId(demand, coord);
+            demand.NoteInstallResult(coord, InstallResult::RejectedRetryable,
+                                     pub.geom_rev, pub.light_rev, attempt_id);
           }
-          got.source_geom_rev =
-              pub.geom_rev != 0 ? pub.geom_rev : cache.meshRevision;
-          expected.source_geom_rev = got.source_geom_rev;
-          // First install in pack: accept (no prior published geom).
-          if (pub.geom_rev == 0)
-          {
-            got.source_light_rev =
-                light_rev != 0 ? light_rev : cache.meshRevision;
-            expected.source_light_rev = got.source_light_rev;
-          }
-          else if (pub.light_rev != 0 && light_rev != 0 &&
-                   pub.light_rev != light_rev)
-          {
-            // Real provenance drift → SourceMismatch (not LightInvalid).
-            got.source_light_rev = light_rev;
-            expected.source_light_rev = pub.light_rev;
-          }
-          else
-          {
-            got.source_light_rev =
-                light_rev != 0 ? light_rev : cache.meshRevision;
-            expected.source_light_rev = got.source_light_rev;
-          }
-          ClearObservationalDarkFromLightValid(got, expected);
-        }
-        else
-        {
-          got.source_geom_rev = cache.meshRevision;
-          got.source_light_rev = cache.meshRevision;
-          expected = got;
-          ClearObservationalDarkFromLightValid(got, expected);
-        }
-        const PublicationValidation pub_v =
-            ValidatePublicationCandidate(got, expected, draw, live);
-        if (!PublicationCandidateAccepted(pub_v))
-        {
-          pub_rejected = true;
-          break;
         }
       }
-      if (pub_rejected)
-      {
-        // Same as fail-all: release fresh uploads, keep prior publication.
-        for (const size_t n : fresh)
-          ReleasePooledBatch(staged[n], cache.VertexPool);
-        SyncPooledBatchHandles(cache);
-        NotePubVerChangedWithoutFresh();
-        if (kChunkDemandShadow() && mesh_cache != nullptr)
-        {
-          UChunkRenderDemandStore &demand =
-              *mesh_cache->GetRenderDemandStoreHandle();
-          for (const auto &coord : published_ok)
-          {
-            const MeshPublishRevs pub = mesh_cache->GetMeshPublishRevs(coord);
-            if (PassMeshMatchesDemand(demand, coord, pub))
-            {
-              const uint64_t attempt_id = DemandActiveAttemptId(demand, coord);
-              demand.NoteInstallResult(coord, InstallResult::RejectedRetryable,
-                                       pub.geom_rev, pub.light_rev, attempt_id);
-            }
-          }
-        }
-        return false;
-      }
+      return false;
     }
     for (size_t n = 0; n < cache.batches.size(); ++n)
       if (!retained[n])

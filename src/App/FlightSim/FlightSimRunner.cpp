@@ -184,6 +184,98 @@ static auto FlightSegmentProbe(const std::shared_ptr<UWorld> &world, bool diagno
   };
 }
 
+static bool LoadDiagnosticFlightRoute(
+    const FlightSimOptions &options, DiagnosticFlightController &diagnostic_bot,
+    std::vector<DiagnosticWorldAction> &world_actions,
+    unsigned &world_actions_after_waypoints, bool &startup_observation,
+    bool &diagnostic_walking, nlohmann::json &diagnostic_replay_route)
+{
+  if (options.DiagnosticRoutePath.empty())
+  {
+    return true;
+  }
+  if (!options.StrictNoRelocation || !options.Fly || options.BreakStandMode ||
+      options.YawSweepMode || options.ReverseCourseAfterSec > 0.0 ||
+      options.DivePhaseSec > 0.0 || !options.AssetGalleryManifest.empty())
+  {
+    std::cerr << "flight-sim: diagnostic routes require exclusive strict "
+                 "flight control\n";
+    return false;
+  }
+  try
+  {
+    std::ifstream input(options.DiagnosticRoutePath);
+    const auto route = nlohmann::json::parse(input);
+    if (route.value("record_replay", false))
+      diagnostic_replay_route = route;
+    world_actions = ParseDiagnosticWorldActions(route, options.WorldName);
+    if (!world_actions.empty())
+      world_actions_after_waypoints =
+          DiagnosticWorldActionAfterWaypoints(route.at("world_actions"));
+    if (route.value("schema", "") != "diagnostic-flight-route.v1" ||
+        !route.at("waypoints").is_array() ||
+        (route.at("waypoints").empty() &&
+         route.value("purpose", "") != "startup_observation") ||
+        route.at("waypoints").size() > 256)
+      throw std::runtime_error(
+          "invalid diagnostic route schema or waypoint count");
+    const auto movement_mode = route.value("movement_mode", "fly");
+    if (movement_mode != "fly" && movement_mode != "walk")
+      throw std::runtime_error("diagnostic movement_mode must be fly or walk");
+    diagnostic_walking = movement_mode == "walk";
+    startup_observation = route.value("purpose", "") == "startup_observation";
+    if (startup_observation && !route.at("waypoints").empty())
+      throw std::runtime_error("startup observation must have no waypoints");
+    std::vector<DiagnosticFlightWaypoint> waypoints;
+    for (const auto &point : route.at("waypoints"))
+    {
+      const auto &position = point.at("position");
+      if (!position.is_array() || position.size() != 3)
+        throw std::runtime_error(
+            "waypoint position must have three coordinates");
+      DiagnosticFlightWaypoint waypoint;
+      for (int axis = 0; axis < 3; ++axis)
+      {
+        waypoint.position[axis] = position.at(axis).get<float>();
+        if (!std::isfinite(waypoint.position[axis]))
+          throw std::runtime_error("waypoint coordinates must be finite");
+      }
+      waypoint.inspect = point.value("inspect", true);
+      if (point.contains("inspection_targets"))
+      {
+        const auto &targets = point.at("inspection_targets");
+        if (!targets.is_array() || targets.size() > 8)
+          throw std::runtime_error("at most eight inspection targets allowed");
+        for (const auto &target : targets)
+        {
+          if (!target.is_array() || target.size() != 3)
+            throw std::runtime_error(
+                "inspection target must have three coordinates");
+          glm::vec3 value;
+          for (int axis = 0; axis < 3; ++axis)
+          {
+            value[axis] = target.at(axis).get<float>();
+            if (!std::isfinite(value[axis]))
+              throw std::runtime_error("inspection target must be finite");
+          }
+          waypoint.inspectionTargets.push_back(value);
+        }
+      }
+      waypoints.push_back(waypoint);
+    }
+    diagnostic_bot.SetRoute(std::move(waypoints),
+                            route.value("relative", false),
+                            !diagnostic_walking);
+    return true;
+  }
+  catch (const std::exception &error)
+  {
+    std::cerr << "flight-sim: invalid diagnostic route: " << error.what()
+              << '\n';
+    return false;
+  }
+}
+
 int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
 {
   // Gate baselines and chunk warm-up assume FOV 90 and default look.
@@ -199,87 +291,12 @@ int RunFlightSim(IUPlatformPaths &paths, const FlightSimOptions &options)
   bool startup_observation = false;
   bool diagnostic_walking = false;
   nlohmann::json diagnostic_replay_route;
-  if (!options.DiagnosticRoutePath.empty())
+  if (!LoadDiagnosticFlightRoute(options, diagnostic_bot, world_actions,
+                                 world_actions_after_waypoints,
+                                 startup_observation, diagnostic_walking,
+                                 diagnostic_replay_route))
   {
-    if (!options.StrictNoRelocation || !options.Fly || options.BreakStandMode ||
-        options.YawSweepMode || options.ReverseCourseAfterSec > 0.0 ||
-        options.DivePhaseSec > 0.0 || !options.AssetGalleryManifest.empty())
-    {
-      std::cerr << "flight-sim: diagnostic routes require exclusive strict "
-                   "flight control\n";
-      return 1;
-    }
-    try
-    {
-      std::ifstream input(options.DiagnosticRoutePath);
-      const auto route = nlohmann::json::parse(input);
-      if (route.value("record_replay", false))
-        diagnostic_replay_route = route;
-      world_actions = ParseDiagnosticWorldActions(route, options.WorldName);
-      if (!world_actions.empty())
-        world_actions_after_waypoints =
-            DiagnosticWorldActionAfterWaypoints(route.at("world_actions"));
-      if (route.value("schema", "") != "diagnostic-flight-route.v1" ||
-          !route.at("waypoints").is_array() ||
-          (route.at("waypoints").empty() &&
-           route.value("purpose", "") != "startup_observation") ||
-          route.at("waypoints").size() > 256)
-        throw std::runtime_error(
-            "invalid diagnostic route schema or waypoint count");
-      const auto movement_mode = route.value("movement_mode", "fly");
-      if (movement_mode != "fly" && movement_mode != "walk")
-        throw std::runtime_error("diagnostic movement_mode must be fly or walk");
-      diagnostic_walking = movement_mode == "walk";
-      startup_observation = route.value("purpose", "") == "startup_observation";
-      if (startup_observation && !route.at("waypoints").empty())
-        throw std::runtime_error("startup observation must have no waypoints");
-      std::vector<DiagnosticFlightWaypoint> waypoints;
-      for (const auto &point : route.at("waypoints"))
-      {
-        const auto &position = point.at("position");
-        if (!position.is_array() || position.size() != 3)
-          throw std::runtime_error(
-              "waypoint position must have three coordinates");
-        DiagnosticFlightWaypoint waypoint;
-        for (int axis = 0; axis < 3; ++axis)
-        {
-          waypoint.position[axis] = position.at(axis).get<float>();
-          if (!std::isfinite(waypoint.position[axis]))
-            throw std::runtime_error("waypoint coordinates must be finite");
-        }
-        waypoint.inspect = point.value("inspect", true);
-        if (point.contains("inspection_targets"))
-        {
-          const auto &targets = point.at("inspection_targets");
-          if (!targets.is_array() || targets.size() > 8)
-            throw std::runtime_error(
-                "at most eight inspection targets allowed");
-          for (const auto &target : targets)
-          {
-            if (!target.is_array() || target.size() != 3)
-              throw std::runtime_error(
-                  "inspection target must have three coordinates");
-            glm::vec3 value;
-            for (int axis = 0; axis < 3; ++axis)
-            {
-              value[axis] = target.at(axis).get<float>();
-              if (!std::isfinite(value[axis]))
-                throw std::runtime_error("inspection target must be finite");
-            }
-            waypoint.inspectionTargets.push_back(value);
-          }
-        }
-        waypoints.push_back(waypoint);
-      }
-      diagnostic_bot.SetRoute(std::move(waypoints),
-                              route.value("relative", false), !diagnostic_walking);
-    }
-    catch (const std::exception &error)
-    {
-      std::cerr << "flight-sim: invalid diagnostic route: " << error.what()
-                << '\n';
-      return 1;
-    }
+    return 1;
   }
   // Harness-only move-speed scale lives in locomotion as a plain hook; the
   // App layer owns reading the env var (audit M7).

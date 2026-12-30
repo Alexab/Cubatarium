@@ -718,6 +718,178 @@ void TickFlightBondProbe(UWorld &world, std::ostream &log)
   }
 }
 
+void TickFlightQaRideProbe(UWorld &world, int qaBehaviorFrame,
+                           std::ofstream &qaBehaviorLog)
+{
+  if (std::getenv("CUBA_FLIGHT_QA_RIDE") == nullptr)
+  {
+    return;
+  }
+  static CreatureId rideId = 0;
+  if (qaBehaviorFrame >= 60 && rideId == 0)
+  {
+    world.ForEachCreature(
+        [&](const UCreature &creature)
+        {
+          // CUBA_FLIGHT_QA_RIDE_SPECIES picks the mount by
+          // species (default: first QA creature).
+          const char *rideSpecies = std::getenv("CUBA_FLIGHT_QA_RIDE_SPECIES");
+          if (rideId == 0 &&
+              creature.GetSpawnSource() == CreatureSpawnSource::Qa &&
+              (rideSpecies == nullptr || creature.GetTypeId() == rideSpecies))
+          {
+            rideId = creature.GetId();
+          }
+        });
+  }
+  if (qaBehaviorFrame == 90)
+  {
+    if (UCreature *target = world.GetCreature(rideId))
+    {
+      if (auto camera = world.GetCurrentUserCamera())
+      {
+        const glm::vec3 p = target->GetBodyOrigin();
+        const float top = p.y + target->GetCollisionSize().y;
+        camera->SetFreeMove(false);
+        const char *dropEnv = std::getenv("CUBA_FLIGHT_QA_RIDE");
+        const float drop = std::max(0.3f, std::strtof(dropEnv, nullptr));
+        camera->SetPosition(glm::vec3(p.x, top + drop + 1.6f, p.z));
+        camera->ResetVerticalPhysics();
+      }
+    }
+  }
+  // Hold the mount still while the rider lands (frames 60-170);
+  // afterwards it wanders so carrying can be observed.
+  if (rideId != 0 && qaBehaviorFrame >= 60 && qaBehaviorFrame < 170)
+  {
+    if (UCreature *target = world.GetCreature(rideId))
+    {
+      target->ClearIntent();
+    }
+  }
+  if (rideId != 0 && qaBehaviorFrame >= 90 && qaBehaviorFrame < 900)
+  {
+    const UCreature *target = world.GetCreature(rideId);
+    const UCreature *rider = world.GetControlledCreature();
+    if (target && rider)
+    {
+      const glm::vec3 t = target->GetBodyOrigin();
+      const glm::vec3 r = rider->GetBodyOrigin();
+      qaBehaviorLog << "ride f=" << qaBehaviorFrame << " rider=" << r.x << ","
+                    << r.y << "," << r.z
+                    << " mobTop=" << t.y + target->GetCollisionSize().y
+                    << " mob=" << t.x << "," << t.z
+                    << " dxz=" << std::hypot(r.x - t.x, r.z - t.z);
+      const CollisionVolume rv = rider->GetCollisionVolume();
+      const auto mount =
+          world.FindMountCreatureUnder(r, rv.halfExtents, rider->GetId());
+      qaBehaviorLog << " mountFound=" << (mount ? 1 : 0) << " riderInBlock="
+                    << world.CheckBlockCollisionVolume(rv);
+      if (mount)
+      {
+        qaBehaviorLog << " backY=" << mount->second;
+      }
+      const CollisionVolume tv = target->GetCollisionVolume();
+      qaBehaviorLog << " volTop=" << tv.center.y + tv.halfExtents.y
+                    << " vy=" << rider->GetLocomotion().GetVerticalVelocity()
+                    << " onGround=" << rider->GetLocomotion().IsOnGround()
+                    << " feetY=" << rider->GetLocomotion().GetFeetY()
+                    << " anch=" << rider->GetLocomotion().IsFeetAnchored();
+      if (auto cam = world.GetCurrentUserCamera())
+      {
+        qaBehaviorLog << " camY=" << cam->GetPosition().y
+                      << " stance=" << cam->GetStanceBlend() << " mountId="
+                      << cam->GetLocomotionController().GetMountSupportId();
+      }
+      qaBehaviorLog << std::endl;
+    }
+  }
+}
+
+void TickFlightQaFollowAndPickProbes(UWorld &world, int qaBehaviorFrame,
+                                     std::ofstream &qaBehaviorLog)
+{
+  // Follow-cam on the first QA creature (CUBA_FLIGHT_QA_FOLLOW=1)
+  // so captures show limb motion at readable size.
+  if (const char *follow = std::getenv("CUBA_FLIGHT_QA_FOLLOW");
+      follow != nullptr)
+  {
+    if (auto camera = world.GetCurrentUserCamera())
+    {
+      static CreatureId followId = 0;
+      // CUBA_FLIGHT_QA_FOLLOW_SITTING=1: rests are random, so go to whichever
+      // flyer sits right now and stay until it leaves.
+      const UCreature *followed = world.GetCreature(followId);
+      if (std::getenv("CUBA_FLIGHT_QA_FOLLOW_SITTING") != nullptr &&
+          !(followed && followed->GetIntent().land))
+      {
+        world.ForEachCreature(
+            [&](const UCreature &creature)
+            {
+              if (creature.GetSpawnSource() == CreatureSpawnSource::Qa &&
+                  creature.GetIntent().land &&
+                  creature.GetLocomotionFacts().onGround)
+              {
+                followId = creature.GetId();
+              }
+            });
+      }
+      world.ForEachCreature(
+          [&](const UCreature &creature)
+          {
+            if (creature.GetSpawnSource() != CreatureSpawnSource::Qa)
+            {
+              return;
+            }
+            if (followId == 0)
+            {
+              followId = creature.GetId();
+            }
+            if (creature.GetId() != followId)
+            {
+              return;
+            }
+            const glm::vec3 p = creature.GetBodyOrigin();
+            camera->SetFreeMove(true);
+            // CUBA_FLIGHT_QA_FOLLOW above 1 is the distance in blocks: a
+            // bird does not sit down with the player next to it.
+            const float back = std::max(3.0f, std::strtof(follow, nullptr));
+            camera->SetPosition(p + glm::vec3(-back, 1.4f, 0.0f));
+            camera->SetOrientation(0.0f, back > 3.0f ? 0.0f : -8.0f);
+          });
+    }
+  }
+  // Pick QA (CUBA_FLIGHT_QA_PICK=1): aim at each QA creature from
+  // the player's eye and log what the view pick returns (it used
+  // to return the viewer itself).
+  if (qaBehaviorFrame % 30 == 15 &&
+      std::getenv("CUBA_FLIGHT_QA_PICK") != nullptr)
+  {
+    if (auto cam = world.GetCurrentUserCamera())
+    {
+      const glm::vec3 eye = cam->GetPosition();
+      world.ForEachCreature(
+          [&](const UCreature &creature)
+          {
+            if (creature.GetSpawnSource() != CreatureSpawnSource::Qa)
+            {
+              return;
+            }
+            const glm::vec3 size = creature.GetBounds().profile.restSizeBlocks;
+            const glm::vec3 aim = creature.GetBodyOrigin() +
+                                  glm::vec3(0.0f, size.y * 0.5f, 0.0f) - eye;
+            const auto picked = world.PickCreatureByView(eye, aim, 64.0f);
+            qaBehaviorLog << "pick f=" << qaBehaviorFrame
+                          << " target=" << creature.GetTypeId() << "#"
+                          << creature.GetId()
+                          << " got=" << (picked ? *picked : 0)
+                          << " self=" << world.GetControlledCreatureId()
+                          << " dist=" << glm::length(aim) << std::endl;
+          });
+    }
+  }
+}
+
 void TickFlightCreatureBehavior(const std::shared_ptr<UWorld> &world,
                                 int ingame_frames_seen)
 {
@@ -835,172 +1007,10 @@ void TickFlightCreatureBehavior(const std::shared_ptr<UWorld> &world,
         }
       }
     }
-    // Ride QA (CUBA_FLIGHT_QA_RIDE=1): drop the player onto the
-    // first QA creature from 8 blocks and log rider vs back height.
-    if (qaBehaviorSpawned && std::getenv("CUBA_FLIGHT_QA_RIDE") != nullptr)
+    if (qaBehaviorSpawned)
     {
-      static CreatureId rideId = 0;
-      if (qaBehaviorFrame >= 60 && rideId == 0)
-      {
-        world->ForEachCreature(
-            [&](const UCreature &creature)
-            {
-              // CUBA_FLIGHT_QA_RIDE_SPECIES picks the mount by
-              // species (default: first QA creature).
-              const char *rideSpecies =
-                  std::getenv("CUBA_FLIGHT_QA_RIDE_SPECIES");
-              if (rideId == 0 &&
-                  creature.GetSpawnSource() == CreatureSpawnSource::Qa &&
-                  (rideSpecies == nullptr ||
-                   creature.GetTypeId() == rideSpecies))
-              {
-                rideId = creature.GetId();
-              }
-            });
-      }
-      if (qaBehaviorFrame == 90)
-      {
-        if (UCreature *target = world->GetCreature(rideId))
-        {
-          if (auto camera = world->GetCurrentUserCamera())
-          {
-            const glm::vec3 p = target->GetBodyOrigin();
-            const float top = p.y + target->GetCollisionSize().y;
-            camera->SetFreeMove(false);
-            const char *dropEnv = std::getenv("CUBA_FLIGHT_QA_RIDE");
-            const float drop = std::max(0.3f, std::strtof(dropEnv, nullptr));
-            camera->SetPosition(glm::vec3(p.x, top + drop + 1.6f, p.z));
-            camera->ResetVerticalPhysics();
-          }
-        }
-      }
-      // Hold the mount still while the rider lands (frames 60-170);
-      // afterwards it wanders so carrying can be observed.
-      if (rideId != 0 && qaBehaviorFrame >= 60 && qaBehaviorFrame < 170)
-      {
-        if (UCreature *target = world->GetCreature(rideId))
-        {
-          target->ClearIntent();
-        }
-      }
-      if (rideId != 0 && qaBehaviorFrame >= 90 && qaBehaviorFrame < 900)
-      {
-        const UCreature *target = world->GetCreature(rideId);
-        const UCreature *rider = world->GetControlledCreature();
-        if (target && rider)
-        {
-          const glm::vec3 t = target->GetBodyOrigin();
-          const glm::vec3 r = rider->GetBodyOrigin();
-          qaBehaviorLog << "ride f=" << qaBehaviorFrame << " rider=" << r.x
-                        << "," << r.y << "," << r.z
-                        << " mobTop=" << t.y + target->GetCollisionSize().y
-                        << " mob=" << t.x << "," << t.z
-                        << " dxz=" << std::hypot(r.x - t.x, r.z - t.z);
-          const CollisionVolume rv = rider->GetCollisionVolume();
-          const auto mount =
-              world->FindMountCreatureUnder(r, rv.halfExtents, rider->GetId());
-          qaBehaviorLog << " mountFound=" << (mount ? 1 : 0) << " riderInBlock="
-                        << world->CheckBlockCollisionVolume(rv);
-          if (mount)
-          {
-            qaBehaviorLog << " backY=" << mount->second;
-          }
-          const CollisionVolume tv = target->GetCollisionVolume();
-          qaBehaviorLog << " volTop=" << tv.center.y + tv.halfExtents.y
-                        << " vy="
-                        << rider->GetLocomotion().GetVerticalVelocity()
-                        << " onGround=" << rider->GetLocomotion().IsOnGround()
-                        << " feetY=" << rider->GetLocomotion().GetFeetY()
-                        << " anch=" << rider->GetLocomotion().IsFeetAnchored();
-          if (auto cam = world->GetCurrentUserCamera())
-          {
-            qaBehaviorLog << " camY=" << cam->GetPosition().y
-                          << " stance=" << cam->GetStanceBlend() << " mountId="
-                          << cam->GetLocomotionController().GetMountSupportId();
-          }
-          qaBehaviorLog << std::endl;
-        }
-      }
-    }
-    // Follow-cam on the first QA creature (CUBA_FLIGHT_QA_FOLLOW=1)
-    // so captures show limb motion at readable size.
-    if (const char *follow = std::getenv("CUBA_FLIGHT_QA_FOLLOW");
-        qaBehaviorSpawned && follow != nullptr)
-    {
-      if (auto camera = world->GetCurrentUserCamera())
-      {
-        static CreatureId followId = 0;
-        // CUBA_FLIGHT_QA_FOLLOW_SITTING=1: rests are random, so go to whichever
-        // flyer sits right now and stay until it leaves.
-        const UCreature *followed = world->GetCreature(followId);
-        if (std::getenv("CUBA_FLIGHT_QA_FOLLOW_SITTING") != nullptr &&
-            !(followed && followed->GetIntent().land))
-        {
-          world->ForEachCreature(
-              [&](const UCreature &creature)
-              {
-                if (creature.GetSpawnSource() == CreatureSpawnSource::Qa &&
-                    creature.GetIntent().land &&
-                    creature.GetLocomotionFacts().onGround)
-                {
-                  followId = creature.GetId();
-                }
-              });
-        }
-        world->ForEachCreature(
-            [&](const UCreature &creature)
-            {
-              if (creature.GetSpawnSource() != CreatureSpawnSource::Qa)
-              {
-                return;
-              }
-              if (followId == 0)
-              {
-                followId = creature.GetId();
-              }
-              if (creature.GetId() != followId)
-              {
-                return;
-              }
-              const glm::vec3 p = creature.GetBodyOrigin();
-              camera->SetFreeMove(true);
-              // CUBA_FLIGHT_QA_FOLLOW above 1 is the distance in blocks: a
-              // bird does not sit down with the player next to it.
-              const float back = std::max(3.0f, std::strtof(follow, nullptr));
-              camera->SetPosition(p + glm::vec3(-back, 1.4f, 0.0f));
-              camera->SetOrientation(0.0f, back > 3.0f ? 0.0f : -8.0f);
-            });
-      }
-    }
-    // Pick QA (CUBA_FLIGHT_QA_PICK=1): aim at each QA creature from
-    // the player's eye and log what the view pick returns (it used
-    // to return the viewer itself).
-    if (qaBehaviorSpawned && qaBehaviorFrame % 30 == 15 &&
-        std::getenv("CUBA_FLIGHT_QA_PICK") != nullptr)
-    {
-      if (auto cam = world->GetCurrentUserCamera())
-      {
-        const glm::vec3 eye = cam->GetPosition();
-        world->ForEachCreature(
-            [&](const UCreature &creature)
-            {
-              if (creature.GetSpawnSource() != CreatureSpawnSource::Qa)
-              {
-                return;
-              }
-              const glm::vec3 size =
-                  creature.GetBounds().profile.restSizeBlocks;
-              const glm::vec3 aim = creature.GetBodyOrigin() +
-                                    glm::vec3(0.0f, size.y * 0.5f, 0.0f) - eye;
-              const auto picked = world->PickCreatureByView(eye, aim, 64.0f);
-              qaBehaviorLog << "pick f=" << qaBehaviorFrame
-                            << " target=" << creature.GetTypeId() << "#"
-                            << creature.GetId()
-                            << " got=" << (picked ? *picked : 0)
-                            << " self=" << world->GetControlledCreatureId()
-                            << " dist=" << glm::length(aim) << std::endl;
-            });
-      }
+      TickFlightQaRideProbe(*world, qaBehaviorFrame, qaBehaviorLog);
+      TickFlightQaFollowAndPickProbes(*world, qaBehaviorFrame, qaBehaviorLog);
     }
     if (qaBehaviorSpawned && qaBehaviorFrame % 30 == 0)
     {

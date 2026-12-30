@@ -3,6 +3,7 @@
 #include "Render/Pipeline/GlVertexBufferScope.h"
 
 #include "Render/Engine/ShaderManager.h"
+#include "Gpu/GlCaps.h"
 #include "Gpu/GlIncludes.h"
 #include "Render/Pipeline/GlStateScope.h"
 #include "Render/Weather/WeatherExposure.h"
@@ -187,13 +188,16 @@ void UWeatherRenderPass::RenderStreaksPass(const WeatherRenderContext &ctx,
   StreaksShader->SetFloat("uWind",
                           std::clamp(weather.WindStrength, 0.0f, 1.0f));
   StreaksShader->SetFloat("uDebugMode", debug_mode == 1 ? 1.0f : 0.0f);
-#if defined(__ANDROID__) || defined(CUBATARIUM_GLES)
-  DepthCapture.ApplyShaderUniforms(StreaksShader, false);
-#else
-  DepthCapture.CaptureFromDefaultFramebuffer();
-  DepthCapture.Bind();
-  DepthCapture.ApplyShaderUniforms(StreaksShader, debug_mode != 2);
-#endif
+  if constexpr (GlCaps::IsGlesBuild())
+  {
+    DepthCapture.ApplyShaderUniforms(StreaksShader, false);
+  }
+  else
+  {
+    DepthCapture.CaptureFromDefaultFramebuffer();
+    DepthCapture.Bind();
+    DepthCapture.ApplyShaderUniforms(StreaksShader, debug_mode != 2);
+  }
   if (debug_mode == 2)
   {
     StreaksShader->SetFloat("uDepthGuard", 0.0f);

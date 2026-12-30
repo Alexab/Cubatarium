@@ -547,6 +547,79 @@ void UGeometryEngine::Paint(int width_size, int height_size,
   UGpuPassTimer::Get().EndFrame();
 }
 
+static void LogCameraLightDiagnostic(IUWorldRenderReadModel &read_model,
+                                     UWorldMeshService &mesh_service,
+                                     const glm::vec3 &camera_render_pos)
+{
+  const auto cell = WorldPosToBlock(camera_render_pos);
+  const auto coord = UChunkManager::WorldToChunk(cell);
+  const auto local = UChunkManager::WorldToLocal(cell);
+  auto &world = read_model.GetBlockWorld();
+  const auto volume = world.GetCurrentLightSamplingVolume(coord);
+  const auto field = world.GetChunkManager().GetSectionLightField(coord);
+  const uint8_t packed =
+      volume
+          ? volume->cells[SectionLightVolume::Index(local.x, local.y, local.z)]
+          : 0;
+  CubatariumLogInfo(
+      "CameraLightSample",
+      "world_epoch=" +
+          std::to_string(
+              mesh_service.GetCache().GetCaptureStore().WorldEpoch()) +
+          " frame_epoch=" +
+          std::to_string(read_model.GetStreamingFrameEpoch()) + " cell=(" +
+          std::to_string(cell.x) + "," + std::to_string(cell.y) + "," +
+          std::to_string(cell.z) + ")" + " coord=(" + std::to_string(coord.x) +
+          "," + std::to_string(coord.y) + "," + std::to_string(coord.z) + ")" +
+          " physical=" +
+          std::to_string(read_model.RequiresLightingLitGate() ? 1 : 0) +
+          " resident=" +
+          std::to_string(world.GetChunkManager().HasChunk(coord) ? 1 : 0) +
+          " ready=" + std::to_string(volume ? 1 : 0) +
+          " sky=" + std::to_string(UnpackSky(packed)) +
+          " block_light=" + std::to_string(UnpackBlock(packed)) +
+          " field_incarnation=" +
+          std::to_string(field ? field->GetIncarnation() : 0));
+  if (!volume && read_model.RequiresLightingLitGate())
+  {
+    for (const auto domain : {LightDomain::Sky, LightDomain::Block})
+    {
+      const auto context = world.GetRecordedLightInputContext(coord, domain);
+      const ChunkInputStamp *stale = nullptr;
+      const auto validation =
+          context
+              ? ValidateRelightInputs(*context, world,
+                                      read_model.GetBlockRegistry()
+                                          .GetDefinitionsCatalogSnapshot(),
+                                      true, &stale)
+              : RelightInputValidation::MissingContext;
+      const auto stamp_words = [](const ChunkInputStamp &stamp)
+      {
+        return std::to_string(stamp.incarnation) + ":" +
+               std::to_string(stamp.content) + ":" +
+               std::to_string(static_cast<int>(stamp.missingEvidence));
+      };
+      CubatariumLogInfo(
+          "CameraLightInputFailure",
+          "frame_epoch=" + std::to_string(read_model.GetStreamingFrameEpoch()) +
+              " coord=(" + std::to_string(coord.x) + "," +
+              std::to_string(coord.y) + "," + std::to_string(coord.z) +
+              ") domain=" +
+              std::to_string(domain == LightDomain::Sky ? 0 : 1) +
+              " validation=" + std::to_string(static_cast<int>(validation)) +
+              " unknown_inputs=" +
+              std::to_string(context ? context->unknown_input_chunks : 0) +
+              " stale_coord=(" + std::to_string(stale ? stale->coord.x : 0) +
+              "," + std::to_string(stale ? stale->coord.y : 0) + "," +
+              std::to_string(stale ? stale->coord.z : 0) + ") captured=" +
+              (stale ? stamp_words(*stale) : "none") + " current=" +
+              (stale ? stamp_words(world.CaptureInputStamp(
+                           stale->coord, stale->readsLight,
+                           stale->readsContent))
+                     : "none"));
+    }
+  }
+}
 
 void UGeometryEngine::DrawCubeGeometry()
 {
@@ -625,73 +698,8 @@ void UGeometryEngine::DrawCubeGeometry()
   }
   if (WorldInstance && UJobStageTrace::VisualBlackTraceEnabled())
   {
-    const auto cell = WorldPosToBlock(camera->GetRenderPosition());
-    const auto coord = UChunkManager::WorldToChunk(cell);
-    const auto local = UChunkManager::WorldToLocal(cell);
-    auto &world = WorldRenderReadModel->GetBlockWorld();
-    const auto volume = world.GetCurrentLightSamplingVolume(coord);
-    const auto field = world.GetChunkManager().GetSectionLightField(coord);
-    const uint8_t packed =
-        volume
-            ? volume
-                  ->cells[SectionLightVolume::Index(local.x, local.y, local.z)]
-            : 0;
-    CubatariumLogInfo(
-        "CameraLightSample",
-        "world_epoch=" +
-            std::to_string(
-                mesh_service->GetCache().GetCaptureStore().WorldEpoch()) +
-            " frame_epoch=" +
-            std::to_string(WorldRenderReadModel->GetStreamingFrameEpoch()) +
-            " cell=(" + std::to_string(cell.x) + "," + std::to_string(cell.y) +
-            "," + std::to_string(cell.z) + ")" + " coord=(" +
-            std::to_string(coord.x) + "," + std::to_string(coord.y) + "," +
-            std::to_string(coord.z) + ")" + " physical=" +
-            std::to_string(WorldRenderReadModel->RequiresLightingLitGate() ? 1 : 0) +
-            " resident=" +
-            std::to_string(world.GetChunkManager().HasChunk(coord) ? 1 : 0) +
-            " ready=" + std::to_string(volume ? 1 : 0) +
-            " sky=" + std::to_string(UnpackSky(packed)) + " block_light=" +
-            std::to_string(UnpackBlock(packed)) + " field_incarnation=" +
-            std::to_string(field ? field->GetIncarnation() : 0));
-    if (!volume && WorldRenderReadModel->RequiresLightingLitGate())
-      for (const auto domain : {LightDomain::Sky, LightDomain::Block})
-      {
-        const auto context = world.GetRecordedLightInputContext(coord, domain);
-        const ChunkInputStamp *stale = nullptr;
-        const auto validation =
-            context
-                ? ValidateRelightInputs(*context, world,
-                                        WorldRenderReadModel->GetBlockRegistry()
-                                            .GetDefinitionsCatalogSnapshot(),
-                                        true, &stale)
-                : RelightInputValidation::MissingContext;
-        const auto stamp_words = [](const ChunkInputStamp &stamp)
-        {
-          return std::to_string(stamp.incarnation) + ":" +
-                 std::to_string(stamp.content) + ":" +
-                 std::to_string(static_cast<int>(stamp.missingEvidence));
-        };
-        CubatariumLogInfo(
-            "CameraLightInputFailure",
-            "frame_epoch=" +
-                std::to_string(WorldRenderReadModel->GetStreamingFrameEpoch()) +
-                " coord=(" + std::to_string(coord.x) + "," +
-                std::to_string(coord.y) + "," + std::to_string(coord.z) +
-                ") domain=" +
-                std::to_string(domain == LightDomain::Sky ? 0 : 1) +
-                " validation=" + std::to_string(static_cast<int>(validation)) +
-                " unknown_inputs=" +
-                std::to_string(context ? context->unknown_input_chunks : 0) +
-                " stale_coord=(" + std::to_string(stale ? stale->coord.x : 0) +
-                "," + std::to_string(stale ? stale->coord.y : 0) + "," +
-                std::to_string(stale ? stale->coord.z : 0) + ") captured=" +
-                (stale ? stamp_words(*stale) : "none") + " current=" +
-                (stale ? stamp_words(world.CaptureInputStamp(
-                             stale->coord, stale->readsLight,
-                             stale->readsContent))
-                       : "none"));
-      }
+    LogCameraLightDiagnostic(*WorldRenderReadModel, *mesh_service,
+                             camera->GetRenderPosition());
   }
   static bool logged_first_paint_diag = false;
   if (!logged_first_paint_diag && WorldInstance)

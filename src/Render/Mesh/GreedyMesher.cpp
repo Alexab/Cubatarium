@@ -1,5 +1,6 @@
 #include "Render/Mesh/GreedyMesher.h"
 #include "Render/Mesh/GeometryWorkObservation.h"
+#include "Gpu/GlCaps.h"
 
 #include "Blocks/BlockCatalogQueries.h"
 #include "Blocks/BlockDefinitionStorage.h"
@@ -760,10 +761,11 @@ void AppendSourceRoofEdges(IUChunkMeshReader &reader, UBlockRegistry &registry,
       // against the live tagged medium instead of guessing it is solid.
       const bool corner = local.y == CHUNK_SIZE - 1 &&
                           (local[axis] + sign < 0 || local[axis] + sign >= CHUNK_SIZE);
-#ifdef __ANDROID__
-      if (corner)
-        continue; // GLES has no tagged medium.
-#endif
+      if constexpr (GlCaps::IsGlesBuild())
+      {
+        if (corner)
+          continue; // GLES has no tagged medium.
+      }
       if (!corner)
       {
         if (ShouldSkipFaceForNeighbor(reader.GetNeighborLoadState(roof)))

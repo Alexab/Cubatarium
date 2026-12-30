@@ -683,6 +683,62 @@ const char *UWorldOperationRunner::CurrentStageName() const
   return kStageNames[static_cast<int>(CurrentStage)];
 }
 
+bool UWorldOperationRunner::BeginEnterGameWarmupOrFinalize(bool cold_create)
+{
+  if (EnterVisualCapReached())
+  {
+    CurrentStage = Stage::EnterGameFinalize;
+    return false;
+  }
+  CurrentStage = Stage::EnterGameGpuWarmup;
+  World.SetEnterSessionPhase(EnterSessionPhase::GpuWarmup);
+  EnterGameGpuWarmupFramesLeft = kEnterGameGpuWarmupMaxFrames;
+  EnterGameGpuWarmupElapsedMs = 0.0;
+  EnterGameFovLitPeakDebt = 0;
+  EnterGameLitWarnLogged = false;
+  if (!cold_create)
+  {
+    EnterGameForceLitAbort = false;
+    EnterGameForceMeshAbort = false;
+    EnterGameAbortDrainMode = false;
+    EnterGameAbortDrainLogged = false;
+    EnterGameForceInGameLogged = false;
+    EnterGameFifoPeak = 0;
+    EnterGameGpuPeak = 0;
+    EnterGameRingPeak = 0;
+    EnterGameDisplayProgress = 0.0f;
+  }
+  EnterGameColdCreate = cold_create;
+  return false;
+}
+
+bool UWorldOperationRunner::TickEnterGameFinalize(IUProgressSink &sink)
+{
+  if (World.IsEnterLitGateActive())
+  {
+    EnterLitSample gate_decision_sample{};
+    UEnterLitDiagnostics::Sample(World, EnterGameGpuWarmupElapsedMs,
+                                 gate_decision_sample);
+    UEnterLitDiagnostics::MaybeLog(gate_decision_sample,
+                                   /*frame_index=*/0,
+                                   /*every_n_frames=*/1);
+    World.EndEnterLitGate();
+    EnterLitSample gate_end_sample{};
+    UEnterLitDiagnostics::Sample(World, EnterGameGpuWarmupElapsedMs,
+                                 gate_end_sample);
+    UEnterLitDiagnostics::MaybeLog(gate_end_sample, /*frame_index=*/0,
+                                   /*every_n_frames=*/1);
+    UEnterLitDiagnostics::EndSession();
+  }
+  Core.FinalizeEnterGameSession();
+  Core.SaveConfigFile();
+  Success = true;
+  Active = false;
+  CurrentStage = Stage::Done;
+  sink.End(true);
+  return true;
+}
+
 bool UWorldOperationRunner::Tick(IUProgressSink &sink, int chunkBudgetPerFrame)
 {
   if (!Active || CurrentStage == Stage::Done || CurrentStage == Stage::Failed)
@@ -800,28 +856,7 @@ bool UWorldOperationRunner::Tick(IUProgressSink &sink, int chunkBudgetPerFrame)
     if (Request.op == WorldRunnerOp::EnterGame)
     {
       LogWorldMemoryPhase("cooperative_loaded", World);
-      if (EnterVisualCapReached())
-      {
-        CurrentStage = Stage::EnterGameFinalize;
-        return false;
-      }
-      CurrentStage = Stage::EnterGameGpuWarmup;
-      World.SetEnterSessionPhase(EnterSessionPhase::GpuWarmup);
-      EnterGameGpuWarmupFramesLeft = kEnterGameGpuWarmupMaxFrames;
-      EnterGameGpuWarmupElapsedMs = 0.0;
-      EnterGameFovLitPeakDebt = 0;
-      EnterGameLitWarnLogged = false;
-      EnterGameForceLitAbort = false;
-      EnterGameForceMeshAbort = false;
-      EnterGameAbortDrainMode = false;
-      EnterGameAbortDrainLogged = false;
-      EnterGameForceInGameLogged = false;
-      EnterGameFifoPeak = 0;
-      EnterGameGpuPeak = 0;
-      EnterGameRingPeak = 0;
-      EnterGameDisplayProgress = 0.0f;
-      EnterGameColdCreate = false;
-      return false;
+      return BeginEnterGameWarmupOrFinalize(/*cold_create=*/false);
     }
     Success = true;
     Active = false;
@@ -861,19 +896,7 @@ bool UWorldOperationRunner::Tick(IUProgressSink &sink, int chunkBudgetPerFrame)
     }
     if (Request.op == WorldRunnerOp::EnterGame)
     {
-      if (EnterVisualCapReached())
-      {
-        CurrentStage = Stage::EnterGameFinalize;
-        return false;
-      }
-      CurrentStage = Stage::EnterGameGpuWarmup;
-      World.SetEnterSessionPhase(EnterSessionPhase::GpuWarmup);
-      EnterGameGpuWarmupFramesLeft = kEnterGameGpuWarmupMaxFrames;
-      EnterGameGpuWarmupElapsedMs = 0.0;
-      EnterGameFovLitPeakDebt = 0;
-      EnterGameLitWarnLogged = false;
-      EnterGameColdCreate = true;
-      return false;
+      return BeginEnterGameWarmupOrFinalize(/*cold_create=*/true);
     }
     // Create + enterGameAfter: PrepareView already settled LitDrawable ring;
     // EnterGameAfterWorldChange runs from Application after Done.
@@ -887,29 +910,7 @@ bool UWorldOperationRunner::Tick(IUProgressSink &sink, int chunkBudgetPerFrame)
     return false;
 
   case Stage::EnterGameFinalize:
-    if (World.IsEnterLitGateActive())
-    {
-      EnterLitSample gate_decision_sample{};
-      UEnterLitDiagnostics::Sample(World, EnterGameGpuWarmupElapsedMs,
-                                   gate_decision_sample);
-      UEnterLitDiagnostics::MaybeLog(gate_decision_sample,
-                                     /*frame_index=*/0,
-                                     /*every_n_frames=*/1);
-      World.EndEnterLitGate();
-      EnterLitSample gate_end_sample{};
-      UEnterLitDiagnostics::Sample(World, EnterGameGpuWarmupElapsedMs,
-                                   gate_end_sample);
-      UEnterLitDiagnostics::MaybeLog(gate_end_sample, /*frame_index=*/0,
-                                     /*every_n_frames=*/1);
-      UEnterLitDiagnostics::EndSession();
-    }
-    Core.FinalizeEnterGameSession();
-    Core.SaveConfigFile();
-    Success = true;
-    Active = false;
-    CurrentStage = Stage::Done;
-    sink.End(true);
-    return true;
+    return TickEnterGameFinalize(sink);
 
   case Stage::EnterGameList:
     sink.Begin(WorldOperationKind::EnterGame);

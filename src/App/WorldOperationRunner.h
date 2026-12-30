@@ -130,6 +130,8 @@ private:
   bool TickSave(IUProgressSink &sink, int budget, bool resume_streaming);
   bool TickRelocation(IUProgressSink &sink, int budget);
   bool TickWorldOp(IUProgressSink &sink, int chunkBudget);
+  bool BeginEnterGameWarmupOrFinalize(bool cold_create);
+  bool TickEnterGameFinalize(IUProgressSink &sink);
   void PrepareCreateWorld();
 
   UCore &Core;

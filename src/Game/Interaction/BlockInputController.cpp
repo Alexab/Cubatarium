@@ -113,7 +113,14 @@ bool TryBlockInspectClick(const BlockInputContext &ctx)
     return false;
   }
   const int sample = UBlockInspectDiagnostics::CaptureFromCrosshair(
-      *ctx.World, ctx.Geometries);
+      *ctx.World,
+      [geometries = ctx.Geometries](BlockId id, bool *has_entry) -> uint32_t
+      {
+        return geometries
+                   ? static_cast<uint32_t>(
+                         geometries->InspectBlockGpuTexture(id, has_entry))
+                   : 0u;
+      });
   if (sample < 0)
   {
     if (ctx.Geometries)
