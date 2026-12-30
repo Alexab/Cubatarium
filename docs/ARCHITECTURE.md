@@ -349,6 +349,21 @@ New interfaces use **`IU*`** naming (`IUWorldMeshSink`, `IUGameContent`); see [`
 | `World/Collision/` | `UWorldCollision` | Movement, collision, step-up |
 | `Game/Interfaces/` | `IUGameContent` | Read-only defs (blocks, objects, creatures) |
 
+### Modular static libraries & Render decomposition (2026-12, Phases 0–6)
+
+Leaf and domain subsystems are compiled once as static libraries in [`cmake/StaticLibs.cmake`](../cmake/StaticLibs.cmake) (`cubatarium_core`, `cubatarium_gpu`, `cubatarium_content`, `cubatarium_audio`, `cubatarium_world_data`, `cubatarium_worldgen`, `cubatarium_lighting`, `cubatarium_gameplay_sim`, `cubatarium_world_runtime`, `cubatarium_gui`, `cubatarium_game`), with `src/Render/**` organized into per-directory object groups and enforced layer DAG rules (`tools/audit/check_include_rules.py`: `dag burn-down allowlist=0`, `world->render allowlist=2`, `render->world reverse allowlist=37`).
+
+| Module | Class / Files | Role |
+|--------|---------------|------|
+| `src/Gpu/` | `UGlBuffer`, `UGlVao`, `GlCaps`, `RenderBackendCaps` | RAII GL handles, centralized GL/GLES capability queries |
+| `src/Render/Pipeline/` | `UGlStateScope` (`BlendFunc`, `LineWidth`, `PolygonOffset`) | Unified RAII GL state save/restore across all passes |
+| `src/Render/Engine/` | `UGeometryEngine`, `UTerrainRenderPass` | Frame coordinator (`UGeometryEngine`) delegating terrain opaque/cutout/transparent/cross passes and light bindings to `UTerrainRenderPass` |
+| `src/Render/Engine/` | `USelectionOutlinePass`, `ULegacyHudPass`, `UBiomeDebugOverlayPass` | Standalone overlay passes decoupled from `GeometryEngine` and `WorldGen` |
+| `src/Render/Engine/` | `UFluidSurfaceMap`, `UFluidMedium3DPager` | 2D fluid surface window separated from 3D underwater medium texture pager |
+| `src/Render/Engine/` | `UMdiVertexPoolStore`, `UGpuCompactCuller`, `UMdiCullDiagnostics` | Indirect draw table, GPU compute frustum culler, and async timestamp/CullStats rings |
+| `src/Render/Mesh/` | `UChunkMeshCache` (6 domain TUs + `ChunkMeshCacheHelpers.h`), `ChunkDirtySetRanking.cpp` | Fluid slices, visibility index, capture coordinator, queries/eviction, invalidation/light, drain/sync, and dirty-queue distance ranking |
+| `shaders/common/` | `fluid_surface.glsl`, `fog_air.glsl`, `fluid_medium_trace.glsl`, `material_var.glsl`, `debug_trace.glsl` | Shared GLSL `#include` modules expanded identically by `UShaderProgram::LoadShaderSource` and `tools/validate_shaders.py` across desktop GL and GLES |
+
 ## Console / Commands module layout
 
 | Path | Role |
