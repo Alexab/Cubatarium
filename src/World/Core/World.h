@@ -89,6 +89,7 @@ class UCore;
 class UApplication;
 class UDesktopPlatformWindow;
 class UChunkMeshCache;
+class UAsyncRelightDriver;
 class ULitApplyInstaller;
 class UWorld;
 struct ColumnWorldRecordDomain;
@@ -1181,6 +1182,7 @@ public:
     return Persistence.get();
   }
   ULitApplyInstaller &GetLitApplyInstaller();
+  UAsyncRelightDriver &GetAsyncRelightDriver() const;
   const std::string &GetWorldFolderPath() const;
   void SetWorldFolderPath(const std::string &path);
   bool IsStreamingEnabled() const;
@@ -1890,6 +1892,7 @@ private:
   friend class UWorldMetadataStore;
   friend class UChunkEmergeCoordinator;
   friend class ULitApplyInstaller;
+  friend class UAsyncRelightDriver;
 
   bool CheckPositionFree(const glm::vec3 &position, float size = 1.0) const;
   std::optional<glm::vec3>
@@ -2298,6 +2301,7 @@ private:
   UWorldSimulationTick SimulationTick;
   std::unique_ptr<class UWorldChunkDirtyService> ChunkDirtyService;
   std::unique_ptr<ULitApplyInstaller> LitApplyInstaller;
+  mutable std::unique_ptr<UAsyncRelightDriver> AsyncRelightDriver;
 
   friend class UWorldChunkDirtyService;
   friend class UWorldFluidFacade;

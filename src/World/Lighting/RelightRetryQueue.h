@@ -153,6 +153,7 @@ public:
   }
 private:
   friend class UAsyncRelightBuilder;
+  friend class UAsyncRelightDriver;
   friend class UWorld;
   RelightQueueInputs Inputs;
   void AppendOwned(RelightJobSpec &&job)

@@ -100,6 +100,7 @@ struct RelightJobSpec
   const RelightRequestAdmission &GetAdmission() const noexcept {return Admission;}
 private:
   friend class UWorld;
+  friend class UAsyncRelightDriver;
   friend class UAsyncRelightBuilder;
   friend class RelightRetryQueue;
   RelightRequestAdmission Admission;
