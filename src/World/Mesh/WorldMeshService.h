@@ -160,6 +160,7 @@ public:
   }
   void PrefetchMeshCapture(const UBlockWorld &world, glm::ivec3 chunk_coord);
   bool IsWorkerCaptureEnabled() const noexcept;
+  static int GetReadbackRingDepth() noexcept;
   void PumpCaptureWorkerCommits();
   void PrefetchMeshCaptureBand(const UBlockWorld &world,
                                glm::ivec3 ground_chunk_coord, int min_y,

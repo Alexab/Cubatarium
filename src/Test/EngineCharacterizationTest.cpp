@@ -755,6 +755,9 @@ int RunMarkRelitRealTests();
 int RunRelightQueueTests();
 int RunCooperativeWorldOpsTests();
 int RunMultiWorldIsolationTests();
+int RunFogPullInTests();
+int RunSoftDeferEmptyTests();
+int RunFaceDebtRepairTests();
 } // namespace cutum_test
 
 int main(int argc, char **argv)
@@ -796,6 +799,12 @@ int main(int argc, char **argv)
         []() { Failures += cutum_test::RunCooperativeWorldOpsTests(); });
   runIf("multi_world_isolation",
         []() { Failures += cutum_test::RunMultiWorldIsolationTests(); });
+  runIf("fog_pull_in",
+        []() { Failures += cutum_test::RunFogPullInTests(); });
+  runIf("soft_defer_empty",
+        []() { Failures += cutum_test::RunSoftDeferEmptyTests(); });
+  runIf("face_debt_repair",
+        []() { Failures += cutum_test::RunFaceDebtRepairTests(); });
 
   if (Failures != 0)
   {

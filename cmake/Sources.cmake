@@ -177,10 +177,17 @@ set(SOURCES
     src/World/Persistence/WorldQuarantineService.cpp
     src/World/Persistence/WorldPersistence.cpp
     src/World/Streaming/WorldStreaming.cpp
+    src/World/Streaming/FogAndRdController.cpp
+    src/World/Streaming/StreamingPressureSampler.cpp
+    src/World/Streaming/TerrainCommitPostProcessor.cpp
     src/World/Streaming/WorldStreamingPhase.cpp
     src/World/Streaming/DirectTerrainWorldSource.cpp
     src/World/Streaming/MemoryBudgetController.cpp
     src/World/Streaming/ChunkEmergeCoordinator.cpp
+    src/World/Streaming/ChunkEmergePhases.cpp
+    src/World/Streaming/FaceDebtRepairQueue.cpp
+    src/World/Streaming/MeshEmergeBudgeter.cpp
+    src/World/Streaming/SoftDeferEmptyTracker.cpp
     src/World/Streaming/ColumnFlowScheduler.cpp
     src/World/Streaming/ColumnFlowExecutor.cpp
     src/World/Streaming/ColumnRecordCoordinator.cpp
@@ -296,6 +303,8 @@ set(SOURCES
     src/Render/Mesh/ChunkMeshRevisionRegistry.cpp
     src/Render/Mesh/FluidSurfaceColumnSlice.cpp
     src/World/Chunks/ChunkStreamer.cpp
+    src/World/Chunks/ChunkUnloadScheduler.cpp
+    src/World/Chunks/ChunkPrefetchPolicy.cpp
     src/World/Chunks/ChunkLoadScheduler.cpp
     src/Diagnostics/MemoryAccounting/AsyncChunkIoAccounting.cpp
     src/World/IO/AsyncChunkIO.cpp

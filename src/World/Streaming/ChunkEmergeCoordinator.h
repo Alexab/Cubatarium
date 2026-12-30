@@ -4,7 +4,10 @@
 #include "Core/Memory/MemberCallbackStorage.h"
 
 #include "World/Chunks/ChunkManager.h"
+#include "World/Streaming/FaceDebtRepairQueue.h"
+#include "World/Streaming/MeshEmergeBudgeter.h"
 #include "World/Streaming/MeshWorkAdmission.h"
+#include "World/Streaming/SoftDeferEmptyTracker.h"
 #include "World/Streaming/SoftDeferFramePolicy.h"
 #include "World/Streaming/StreamingPressure.h"
 #include "World/Streaming/ColumnRecordBirthSource.h"
@@ -35,21 +38,13 @@ public:
   ColumnCoordinatorRecordDomain ReadRecordDomain(const UWorld &world) const noexcept;
   MemberCallbackStorageSnapshot InspectStoredCallbacks(const UWorldMeshService &mesh,const UWorld &world,bool known) const noexcept;
 
-  struct FrameBudget
-  {
-    int MaxChunkCommits{3};
-    int MaxLoadOps{4};
-    int MaxMeshDrain{8};
-    int MaxMeshSchedule{8};
-    /// MeshWorkAdmission::Mode after TickMeshEmerge finalize (0=Normal…).
-    int AdmissionMode{0};
-    int DirtyAdmitBudget{8};
-    int GpuApplyMax{4};
-  };
+  using FrameBudget = EmergeFrameBudget;
 
-  static constexpr int kDefaultMeshDrain = 12;
-  static constexpr int kDefaultMeshSchedule = 12;
-  static constexpr int kWarmupMeshFlush = 256;
+  static constexpr int kDefaultMeshDrain =
+      UMeshEmergeBudgeter::kDefaultMeshDrain;
+  static constexpr int kDefaultMeshSchedule =
+      UMeshEmergeBudgeter::kDefaultMeshSchedule;
+  static constexpr int kWarmupMeshFlush = UMeshEmergeBudgeter::kWarmupMeshFlush;
 
   const FrameBudget &GetLastBudget() const { return LastBudget; }
 
@@ -233,6 +228,7 @@ private:
   } RuntimeState_{};
   MeshWorkAdmissionState AdmissionState_{};
   std::unique_ptr<std::unordered_set<uint64_t>> PrevFocusRing_;
+  std::unique_ptr<USoftDeferEmptyTracker> SoftDeferTracker_;
 };
 
 } // namespace cutum

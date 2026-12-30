@@ -25,6 +25,8 @@ set_tests_properties(chunk_residency_trace_secondary_test
 cubatarium_add_test(NAME chunk_streamer_committed_column_test
     SOURCES
         src/World/Chunks/ChunkStreamer.cpp
+        src/World/Chunks/ChunkUnloadScheduler.cpp
+        src/World/Chunks/ChunkPrefetchPolicy.cpp
         src/World/Physics/CollisionReadiness.cpp
         src/Blocks/BlockRegistry.cpp
         src/World/Physics/MaterialReactionRules.cpp

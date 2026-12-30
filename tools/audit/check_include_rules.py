@@ -94,8 +94,6 @@ ALLOWLIST_H: set[tuple[str, str]] = set()
 ALLOWLIST_CPP: set[tuple[str, str]] = {
     ("src/World/Core/World.cpp", "Render/Backend/RenderBackendFactory.h"),
     ("src/World/Diagnostics/BlockInspectDiagnostics.cpp", "Render/Engine/GeometryEngine.h"),
-    ("src/World/Streaming/ChunkEmergeCoordinator.cpp", "Render/Mesh/GpuMeshPipeline.h"),
-    ("src/World/Streaming/ChunkEmergeCoordinator.cpp", "Render/Mesh/MeshCaptureWorker.h"),
 }
 
 # Burn-down allowlist for upper-layer DAG rules; reduced to 0 in P4.1.
