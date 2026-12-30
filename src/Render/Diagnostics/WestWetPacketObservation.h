@@ -339,7 +339,7 @@ struct Probe
         c.FluidSurfaceCache.count(ground)!=0};
   }
 
-  static bool UsesMedium(const UFluidSurfaceMap &m) { return m.MediumMode; }
+  static bool UsesMedium(const UFluidSurfaceMap &m) { return m.MediumPager_.MediumMode; }
 
   static std::pair<glm::ivec3, glm::ivec3> MediumBounds(glm::vec3 eye)
   {
@@ -353,22 +353,25 @@ struct Probe
   {
     const auto bounds = MediumBounds(eye);
     auto *mesh = w.TryGetMeshService();
-    return m.MediumQualified && !m.Medium.HasPendingClears() && mesh &&
-      m.Medium.QualificationStillCurrent(w.GetBlockWorld(),w.GetBlockRegistry(),
+    const auto &pager = m.MediumPager_;
+    return pager.MediumQualified && !pager.Medium.HasPendingClears() && mesh &&
+      pager.Medium.QualificationStillCurrent(w.GetBlockWorld(),w.GetBlockRegistry(),
           mesh->GetCache().GetCaptureStore().WorldEpoch()) &&
-      m.Medium.ReadySectionBox(bounds.first,bounds.second);
+      pager.Medium.ReadySectionBox(bounds.first,bounds.second);
   }
 
   static Json MediumOwner(const UFluidSurfaceMap &m)
   {
-    return {{"tag",m.Medium.CurrentTag()},{"origin",Vec(m.Medium.GetDomain().Origin*CHUNK_SIZE)},
-            {"sections",Vec(m.Medium.GetDomain().Extent)},{"textures",m.MediumHandles},
-            {"pending_tag_clear",m.Medium.HasPendingClears()}};
+    const auto &pager = m.MediumPager_;
+    return {{"tag",pager.Medium.CurrentTag()},{"origin",Vec(pager.Medium.GetDomain().Origin*CHUNK_SIZE)},
+            {"sections",Vec(pager.Medium.GetDomain().Extent)},{"textures",pager.MediumHandles},
+            {"pending_tag_clear",pager.Medium.HasPendingClears()}};
   }
 
   static Json MediumSources(const UFluidSurfaceMap &m, glm::vec3 eye)
   {
     const auto [low,high] = MediumBounds(eye);
+    const auto &pager = m.MediumPager_;
     const auto stamp = [](const FluidMediumSectionStamp &value)
     {
       return Json{{"kind",static_cast<int>(value.Kind)},{"incarnation",value.Incarnation},
@@ -380,7 +383,7 @@ struct Probe
     for (int z=low.z;z<=high.z;++z)
       for (int y=low.y;y<=high.y;++y)
         for (int x=low.x;x<=high.x;++x)
-          if (const auto *source=m.Medium.SourceOf({x,y,z}))
+          if (const auto *source=pager.Medium.SourceOf({x,y,z}))
             result.push_back({{"coord",Vec(source->Page)},{"here",stamp(source->Here)},
                               {"above",stamp(source->Above)}});
     return result;
