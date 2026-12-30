@@ -94,6 +94,8 @@ class ULitApplyInstaller;
 class UTerrainRelightCoordinator;
 class UTerrainRelightQueue;
 class UColumnFlowExecutor;
+class UWorldVisualReadinessService;
+class UEnterWarmupCoordinator;
 class UWorld;
 struct ColumnWorldRecordDomain;
 // The driver holds both owners, and this invocation never survives Tick.
@@ -593,6 +595,9 @@ public:
   int CountEnterVisibilityDebt() const;
   /// Era49: pure column VisualReady outcome (not Sticky/schedule/quiesce).
   bool IsColumnVisualReady(glm::ivec2 col_chunk_xz) const;
+  /// Unified unload-safety check: true when a column has pending light,
+  /// queued/in-flight relight, sticky remesh, or a live ColumnFlow repair ticket.
+  bool IsColumnBusyForUnload(glm::ivec2 col_chunk_xz) const;
   /// Era49: count columns in radius that are not VisualReady.
   int CountUnreadyColumns(glm::ivec3 center_chunk, int radius_chunks) const;
   /// Era48: visibility debt clear + no stale FullyDark in ring + underfeet
@@ -1892,6 +1897,8 @@ private:
   friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
                                   UDesktopPlatformWindow &desktop);
   friend class UWorldStreaming;
+  friend class UWorldVisualReadinessService;
+  friend class UEnterWarmupCoordinator;
   std::optional<int> RecheckInnerMissingMeshes(glm::ivec3 focus, int radius) const;
   void ResetColumnHistoryWindows();
   friend class UWorldPersistence;

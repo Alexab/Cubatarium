@@ -349,10 +349,104 @@ else()
     endif()
 endif()
 
+set(CUBATARIUM_LIGHTING_SOURCES
+    src/World/Lighting/ChunkLighting.cpp
+    src/World/Lighting/ChunkRelightSnapshot.cpp
+    src/World/Lighting/ChunkRelightSolver.cpp
+    src/World/Lighting/AsyncRelightBuilder.cpp
+    src/World/Lighting/FullLightingPipeline.cpp
+    src/World/Lighting/FlatLightingPipeline.cpp
+    src/World/Lighting/LightingPipelineFactory.cpp
+)
+
+add_library(cubatarium_lighting STATIC ${CUBATARIUM_LIGHTING_SOURCES})
+target_include_directories(cubatarium_lighting PUBLIC ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(cubatarium_lighting PUBLIC
+    cubatarium_world_data
+    cubatarium_content
+    cubatarium_core
+    glm::glm
+    nlohmann_json::nlohmann_json
+    glog::glog
+)
+if(ANDROID)
+    target_compile_definitions(cubatarium_lighting PRIVATE CUBATARIUM_GLES=1)
+elseif(WIN32)
+    target_compile_definitions(cubatarium_lighting PRIVATE WIN32 GLEW_STATIC)
+endif()
+
+set(CUBATARIUM_GAMEPLAY_SIM_SOURCES
+    src/World/Physics/BlockUpdateQueue.cpp
+    src/World/Physics/FallingBlockRules.cpp
+    src/World/Physics/FallingBlockRulesRegistry.cpp
+    src/World/Physics/PrimitivePhysicsProfile.cpp
+    src/World/Physics/StandardPhysicsProfile.cpp
+    src/World/Physics/AdvancedPhysicsProfile.cpp
+    src/World/Physics/PhysicsProfileFactory.cpp
+    src/World/Physics/CollisionReadiness.cpp
+    src/World/Physics/PhysicsChunkDistance.cpp
+    src/World/Physics/PhysicsQueuePurge.cpp
+    src/World/Physics/MaterialReactionRules.cpp
+    src/World/Physics/MaterialReactionRulesRegistry.cpp
+    src/World/Collision/VoxelDdaTraversal.cpp
+    src/World/Physics/ChunkRebuildQueue.cpp
+)
+
+add_library(cubatarium_gameplay_sim STATIC ${CUBATARIUM_GAMEPLAY_SIM_SOURCES})
+target_include_directories(cubatarium_gameplay_sim PUBLIC ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(cubatarium_gameplay_sim PUBLIC
+    cubatarium_world_data
+    cubatarium_content
+    cubatarium_core
+    glm::glm
+    nlohmann_json::nlohmann_json
+    glog::glog
+)
+if(ANDROID)
+    target_compile_definitions(cubatarium_gameplay_sim PRIVATE CUBATARIUM_GLES=1)
+elseif(WIN32)
+    target_compile_definitions(cubatarium_gameplay_sim PRIVATE WIN32 GLEW_STATIC)
+endif()
+
+set(CUBATARIUM_WORLD_RUNTIME_SOURCES
+    src/World/Streaming/FogAndRdController.cpp
+    src/World/Streaming/SoftDeferEmptyTracker.cpp
+    src/World/Streaming/FaceDebtRepairQueue.cpp
+    src/World/Streaming/MeshEmergeBudgeter.cpp
+    src/World/Streaming/MemoryBudgetController.cpp
+    src/World/Streaming/ColumnFlowScheduler.cpp
+    src/World/Streaming/EnterVisualGate.cpp
+    src/World/Streaming/ChunkRenderDemand.cpp
+    src/World/View/WorldViewSettings.cpp
+    src/World/View/ViewRayMath.cpp
+    src/World/Environment/EnvironmentConfig.cpp
+    src/World/Environment/WeatherField.cpp
+)
+
+add_library(cubatarium_world_runtime STATIC ${CUBATARIUM_WORLD_RUNTIME_SOURCES})
+target_include_directories(cubatarium_world_runtime PUBLIC ${CMAKE_SOURCE_DIR}/src)
+target_link_libraries(cubatarium_world_runtime PUBLIC
+    cubatarium_worldgen
+    cubatarium_world_data
+    cubatarium_content
+    cubatarium_core
+    glm::glm
+    nlohmann_json::nlohmann_json
+    glog::glog
+)
+if(ANDROID)
+    target_compile_definitions(cubatarium_world_runtime PRIVATE CUBATARIUM_GLES=1)
+elseif(WIN32)
+    target_compile_definitions(cubatarium_world_runtime PRIVATE WIN32 GLEW_STATIC)
+endif()
+
 set(CUBATARIUM_STATIC_LIBS
     cubatarium_game
     cubatarium_gui
     cubatarium_audio
+    cubatarium_world_runtime
+    cubatarium_gameplay_sim
+    cubatarium_lighting
     cubatarium_worldgen
     cubatarium_world_data
     cubatarium_content
