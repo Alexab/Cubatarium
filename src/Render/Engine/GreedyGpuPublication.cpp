@@ -969,6 +969,7 @@ bool UGreedyGpuBackend::ApplyPublicationDelta(GreedyGpuPassCache &cache,
       else
         NotePubVerChangedWithoutFresh();
     }
+    cache.RebuildExecutableCoordIndex();
     cache.VertexPool.SignalUploadComplete();
     LastAppliedDeltaKind_ = PublicationDeltaKind::Replace;
     if (kChunkDemandShadow() && mesh_cache != nullptr)
@@ -1041,6 +1042,7 @@ bool UGreedyGpuBackend::ApplyPublicationDelta(GreedyGpuPassCache &cache,
       gpu.ebo = cache.poolEbo;
     }
   }
+  cache.RebuildExecutableCoordIndex();
   LastAppliedDeltaKind_ = delta.kind;
   return true;
 }
