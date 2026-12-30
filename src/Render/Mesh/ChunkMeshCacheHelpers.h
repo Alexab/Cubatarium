@@ -169,8 +169,39 @@ inline bool IsFullyEnclosed(const UBlockWorld &world, glm::ivec3 pos)
   return true;
 }
 
+inline bool CacheNeighborVisuallyDrawable(void *ctx, glm::ivec3 neighborChunk)
+{
+  auto *cache = static_cast<UChunkMeshCache *>(ctx);
+  if (!cache)
+  {
+    return true;
+  }
+  // Era39: SoftDefer empty / Held / undrawn => not an occluder for shell faces.
+  return cache->HasDrawableGreedyMesh(neighborChunk);
+}
+
+struct AsyncDeliveryFlagsBridge
+{
+  bool Baked{false};
+  bool Sync{false};
+};
+
 // Bridges implemented in ChunkMeshCache.cpp so extracted Render/Mesh TUs need
 // zero direct World/Streaming/* or World/Lighting/* includes.
+size_t MeshDeliveryBudgetLimitedBridge(int request) noexcept;
+AsyncDeliveryFlagsBridge MeshDeliveryBudgetAsyncFlagsBridge(int request) noexcept;
+int PriorLitConvergeDeadlineMsBridge() noexcept;
+bool EnterGateBlocksRaaMarkDirtyBridge(bool enterLitQuiesce,
+                                       bool enterGpuQuiesceDrain);
+bool ShouldMarkDirtyAfterRemeshAfterApplyCommitBridge(
+    bool alreadyDirty, bool gpuPending, bool enterLitGate,
+    bool needsFirstMesh, bool fullyDarkDrawable);
+bool EnterVoidTelemFaceExcludedBridge(bool chunkTerminal, bool colDone,
+                                      bool voidEdge, bool enterGate,
+                                      bool colLitReady);
+bool EnterLitQuiesceKeepSpawnUndrawnDirtyLitRingBridge(bool enterLitQuiesce,
+                                                       bool hasDrawable,
+                                                       int64_t horiz);
 DependencyStamp BuildCaptureDependencyStampBridge(
     const UBlockWorld &world, glm::ivec3 coord, uint64_t sourceRevision,
     const UBlockRegistry &registry, MeshLightInputs lightInputs,
@@ -183,5 +214,37 @@ bool AllowsLightRepairCaptureReserveBridge(bool hasDrawable, bool isLightRepair,
                                            bool hasStaleDark);
 bool IsWitnessSwapGraceActiveBridge(const WitnessSwapGrace &grace,
                                     glm::ivec2 coordXZ);
+bool SoftDeferEmptyShouldMarkDirtyAfterAvoidBridge(bool hasFmOrPending,
+                                                   int framesSinceAvoid,
+                                                   int minFrames = 4,
+                                                   bool underfeet = false);
+bool ShouldRequeueAfterMeshDiscardBridge(bool hasDrawable, bool softDeferHeld,
+                                         bool gpuHasDarkFace = false,
+                                         int softHeldAge = 0,
+                                         int softHeldSla = 15);
+bool ShouldAdmitVisualMeshRepairUnderLitGateBridge(bool deferUntilLit);
+bool ShouldPruneGhostDirtyCoordBridge(bool hasChunk);
+bool IsIntentionalOccludedEmptyReadyBridge(bool hasGreedy, bool hasDrawable,
+                                           bool gpuResident, int gpuQuadCount,
+                                           bool softDeferHeld,
+                                           bool deferUntilLit);
+bool IsCpuPublishedOccludedEmptyReadyBridge(bool hasGreedy, bool hasDrawable,
+                                            bool cpuBatchesEmpty,
+                                            bool softDeferHeld,
+                                            bool deferUntilLit);
+bool ShouldSkipRedundantRepairForPublishedMeshBridge(bool hasSatisfyingMesh);
+bool ShouldForceEnterHoleDirtyBridge(bool enterLitQuiesce,
+                                     bool enterGpuQuiesceDrain);
+bool ShouldPruneEnterPhantomDirtyCoordBridge(bool enterTerminalHeld,
+                                             bool hasChunk,
+                                             bool publicationCurrent,
+                                             bool priorityRepair);
+bool ShouldSkipInFlightDirtyRescheduleBridge(bool inflight, bool fullyDark,
+                                             int64_t horiz,
+                                             bool firstMeshMissing);
+bool LightSettlementMatchesCurrentCalculationBridge(
+    const ChunkRenderDemandRecord *record, const UChunk *chunk,
+    uint64_t worldEpoch, const UBlockWorld &world,
+    const std::shared_ptr<const BlockDefinitionCatalog> &catalog);
 
 } // namespace cutum::mesh_cache_detail
