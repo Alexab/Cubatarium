@@ -8,6 +8,11 @@
 namespace cutum
 {
 
+/// Sets glLineWidth clamped to GL_ALIASED_LINE_WIDTH_RANGE so OpenGL Core
+/// Profile contexts (whose max aliased line width is 1.0) never raise
+/// GL_INVALID_VALUE.
+void SetClampedGlLineWidth(float width);
+
 /// Saves selected OpenGL state on construction and restores it on destruction.
 class UGlStateScope
 {

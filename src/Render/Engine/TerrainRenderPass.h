@@ -183,7 +183,11 @@ private:
     bool PhysicalLight{false};
     bool PhysicalLightBound{false};
     bool OpaqueDepthGuard{false};
+    bool RegionalWeatherMapBound{false};
   };
+
+  bool EnsureRegionalWeatherMap(const glm::vec3 &cameraPos);
+  void DestroyRegionalWeatherTexture();
 
   ShaderPassSetup BeginTerrainShaderPass(
       const std::shared_ptr<UShaderProgram> &shader, const glm::mat4 &vp,
@@ -287,6 +291,14 @@ private:
   glm::mat4 PreparedTransparentVp_{1.0f};
   const std::map<size_t, UTextureCube> *PreparedTransparentTextures_{nullptr};
   const UChunkMeshCache *PreparedTransparentCache_{nullptr};
+
+  unsigned int RegionalWeatherTex_{0};
+  int RegionalWeatherGridSize_{0};
+  glm::ivec2 RegionalWeatherOriginChunk_{0, 0};
+  uint64_t RegionalWeatherCachedBucket_{0};
+  const void *RegionalWeatherCachedOwner_{nullptr};
+  bool RegionalWeatherValid_{false};
+  std::vector<uint8_t> RegionalWeatherPixels_;
 
   std::unordered_map<glm::ivec3, WeatherSample, IVec3Hash>
       ChunkWeatherSamplesForFrame_;

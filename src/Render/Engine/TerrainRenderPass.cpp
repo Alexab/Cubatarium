@@ -46,6 +46,7 @@
 #include "Render/Pipeline/GreedyDrawCategory.h"
 #include "Render/Pipeline/GreedyTransparentSort.h"
 #include "Render/Pipeline/OpaqueDepthCapture.h"
+#include "Render/Pipeline/RenderTextureUnits.h"
 #include "Render/Textures/TextureCube.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkManager.h"
@@ -414,7 +415,7 @@ UTerrainRenderPass::UTerrainRenderPass()
   GreedyGpuTransparent_.passId = GreedyGpuPassId::Transparent;
 }
 
-UTerrainRenderPass::~UTerrainRenderPass() = default;
+UTerrainRenderPass::~UTerrainRenderPass() { DestroyRegionalWeatherTexture(); }
 
 void UTerrainRenderPass::UnbindPhysicalLight(
     IUWorldRenderReadModel *worldReadModel)
@@ -567,6 +568,157 @@ void UTerrainRenderPass::InspectRenderImages(RenderImageCensus &out) const
   {
     SectionLightOwner_->InspectRenderImages(out);
   }
+  if (RegionalWeatherTex_ != 0)
+  {
+    out.Add(RenderImageRole::CloudField, GL_TEXTURE_2D, RegionalWeatherTex_);
+  }
+}
+
+void UTerrainRenderPass::DestroyRegionalWeatherTexture()
+{
+  if (RegionalWeatherTex_ != 0)
+  {
+    glDeleteTextures(1, &RegionalWeatherTex_);
+    RegionalWeatherTex_ = 0;
+  }
+  RegionalWeatherGridSize_ = 0;
+  RegionalWeatherValid_ = false;
+  RegionalWeatherCachedOwner_ = nullptr;
+}
+
+bool UTerrainRenderPass::EnsureRegionalWeatherMap(const glm::vec3 &cameraPos)
+{
+  if (!Host_.WorldInstance || !Host_.WorldReadModel ||
+      !Host_.WorldReadModel->HasRegionalWeather())
+  {
+    return false;
+  }
+  const int camChunkX = static_cast<int>(std::floor(cameraPos.x / 16.0f));
+  const int camChunkZ = static_cast<int>(std::floor(cameraPos.z / 16.0f));
+  const int renderDistance =
+      std::clamp(Host_.WorldReadModel->GetEffectiveRenderDistance(), 2, 60);
+  const int fillRadius = std::clamp(renderDistance + 2, 4, 62);
+  const int gridSize = fillRadius * 2 + 1;
+  const glm::ivec2 originChunk(camChunkX - fillRadius, camChunkZ - fillRadius);
+  const uint64_t bucket = Host_.WorldReadModel->GetStreamingFrameEpoch() >> 3;
+  const void *owner = Host_.WorldReadModel->GetOwnerIdentity();
+  const bool needTexture = RegionalWeatherTex_ == 0;
+  const bool sizeChanged = needTexture || RegionalWeatherGridSize_ != gridSize;
+  const bool needRefresh =
+      sizeChanged || !RegionalWeatherValid_ ||
+      RegionalWeatherCachedOwner_ != owner ||
+      RegionalWeatherOriginChunk_ != originChunk ||
+      RegionalWeatherCachedBucket_ != bucket;
+  if (!needRefresh)
+  {
+    return true;
+  }
+
+  if (needTexture)
+  {
+    glGenTextures(1, &RegionalWeatherTex_);
+    if (RegionalWeatherTex_ == 0)
+    {
+      return false;
+    }
+  }
+
+  const size_t pixelCount =
+      static_cast<size_t>(gridSize) * static_cast<size_t>(gridSize);
+  RegionalWeatherPixels_.resize(pixelCount * 4u);
+  const auto &blockWorld = Host_.WorldReadModel->GetBlockWorld();
+  const UChunkManager &cm = blockWorld.GetChunkManager();
+  const WorldVerticalProfile &vertical = blockWorld.GetVerticalProfile();
+  const int minCy =
+      UChunkManager::WorldToChunk(glm::ivec3(0, vertical.MinY, 0)).y;
+  const int maxCy =
+      UChunkManager::WorldToChunk(glm::ivec3(0, vertical.MaxY, 0)).y;
+  const bool updateChunkStates = (bucket & 3u) == 0u;
+  const auto toByte = [](float value) noexcept -> uint8_t
+  {
+    const float clamped =
+        std::isfinite(value) ? std::clamp(value, 0.0f, 1.0f) : 0.0f;
+    return static_cast<uint8_t>(std::lround(clamped * 255.0f));
+  };
+
+  for (int gz = 0; gz < gridSize; ++gz)
+  {
+    const int cz = originChunk.y + gz;
+    for (int gx = 0; gx < gridSize; ++gx)
+    {
+      const int cx = originChunk.x + gx;
+      const glm::vec3 samplePos(static_cast<float>(cx * CHUNK_SIZE + CHUNK_SIZE / 2),
+                                64.0f,
+                                static_cast<float>(cz * CHUNK_SIZE + CHUNK_SIZE / 2));
+      const WeatherSample sample = Host_.WorldReadModel->SampleWeatherAt(samplePos);
+      float effectiveWetness = sample.SurfaceWetness;
+      if (cm.HasResidentGeometryColumn(glm::ivec3(cx, 0, cz)))
+      {
+        bool foundWetness = false;
+        for (int cy = maxCy; cy >= minCy; --cy)
+        {
+          const glm::ivec3 coord(cx, cy, cz);
+          const UChunk *chunk = cm.GetChunk(coord);
+          if (!chunk)
+          {
+            continue;
+          }
+          if (updateChunkStates)
+          {
+            Host_.WorldReadModel->UpdateChunkWeatherState(coord, sample);
+          }
+          if (!foundWetness)
+          {
+            effectiveWetness = chunk->GetSurfaceWetness();
+            foundWetness = true;
+            if (!updateChunkStates)
+            {
+              break;
+            }
+          }
+        }
+      }
+      const float skyScale = SkyLightScaleFromWeather(
+          sample.SkyLightAttenuation, sample.PrecipitationIntensity);
+      const size_t offset =
+          (static_cast<size_t>(gz) * static_cast<size_t>(gridSize) +
+           static_cast<size_t>(gx)) *
+          4u;
+      RegionalWeatherPixels_[offset + 0] = toByte(sample.FogFactor / 3.0f);
+      RegionalWeatherPixels_[offset + 1] = toByte(skyScale);
+      RegionalWeatherPixels_[offset + 2] = toByte(sample.PrecipitationIntensity);
+      RegionalWeatherPixels_[offset + 3] = toByte(effectiveWetness);
+    }
+  }
+
+  GLint prevUnpack = 4;
+  glGetIntegerv(GL_UNPACK_ALIGNMENT, &prevUnpack);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+  glActiveTexture(RenderTextureUnitEnum(RenderTextureUnit::RegionalWeather));
+  glBindTexture(GL_TEXTURE_2D, RegionalWeatherTex_);
+  if (sizeChanged)
+  {
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, gridSize, gridSize, 0, GL_RGBA,
+                 GL_UNSIGNED_BYTE, RegionalWeatherPixels_.data());
+  }
+  else
+  {
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, gridSize, gridSize, GL_RGBA,
+                    GL_UNSIGNED_BYTE, RegionalWeatherPixels_.data());
+  }
+  glPixelStorei(GL_UNPACK_ALIGNMENT, prevUnpack);
+  glActiveTexture(GL_TEXTURE0);
+
+  RegionalWeatherGridSize_ = gridSize;
+  RegionalWeatherOriginChunk_ = originChunk;
+  RegionalWeatherCachedBucket_ = bucket;
+  RegionalWeatherCachedOwner_ = owner;
+  RegionalWeatherValid_ = true;
+  return true;
 }
 
 bool UTerrainRenderPass::InitGreedyMeshBuffers()
@@ -595,6 +747,7 @@ void UTerrainRenderPass::DestroyGreedyMeshBuffers()
                                       GreedyGpuTransparent_);
   }
   CrossGpuBackend_.DestroyAll(CrossGpuPass_);
+  DestroyRegionalWeatherTexture();
   GreedyMeshEbo_.Reset();
   GreedyMeshVbo_.Reset();
   GreedyMeshVao_.Reset();
@@ -623,6 +776,7 @@ void UTerrainRenderPass::ResetWorldRenderState()
   CachedTransparentCmdOnValid_ = false;
   CachedTransparentPrevCmdReorderN_ = 0;
   CrossGpuBackend_.DestroyPass(CrossGpuPass_);
+  DestroyRegionalWeatherTexture();
   PreparedTransparentTextures_ = nullptr;
   PreparedTransparentCache_ = nullptr;
 }
@@ -691,10 +845,9 @@ void UTerrainRenderPass::ApplyGreedyChunkWeatherUniforms(
   {
     const glm::vec3 samplePos =
         glm::vec3(chunkCoord * CHUNK_SIZE + glm::ivec3(CHUNK_SIZE / 2));
-    const WeatherSample weather =
-        Host_.WorldReadModel->SampleWeatherAt(samplePos);
-    Host_.WorldReadModel->UpdateChunkWeatherState(chunkCoord, weather);
-    weatherIt = ChunkWeatherSamplesForFrame_.emplace(chunkCoord, weather).first;
+    const WeatherSample sample = Host_.WorldReadModel->SampleWeatherAt(samplePos);
+    Host_.WorldReadModel->UpdateChunkWeatherState(chunkCoord, sample);
+    weatherIt = ChunkWeatherSamplesForFrame_.emplace(chunkCoord, sample).first;
   }
   const WeatherSample &weather = weatherIt->second;
 
@@ -715,13 +868,14 @@ void UTerrainRenderPass::ApplyGreedyChunkWeatherUniforms(
   localEnv.WindDirection = weather.WindDirection;
   localEnv.WeatherFogMultiplier = weather.FogFactor;
   localEnv.WeatherSkyAttenuation = weather.SkyLightAttenuation;
-  localEnv.SurfaceWetness = weather.SurfaceWetness;
+  float effectiveWetness = weather.SurfaceWetness;
   if (const UChunk *chunk =
           Host_.WorldReadModel->GetBlockWorld().GetChunkManager().GetChunk(
               chunkCoord))
   {
-    localEnv.SurfaceWetness = chunk->GetSurfaceWetness();
+    effectiveWetness = chunk->GetSurfaceWetness();
   }
+  localEnv.SurfaceWetness = effectiveWetness;
   ApplyGreedyEnvironmentUniformsToShader(
       shader, &localEnv, &Host_.WorldReadModel->GetLightingSettings());
 }
@@ -866,6 +1020,24 @@ UTerrainRenderPass::ShaderPassSetup UTerrainRenderPass::BeginTerrainShaderPass(
     }
   }
   ApplyGreedyEnvironmentUniforms(shader);
+  setup.RegionalWeatherMapBound = EnsureRegionalWeatherMap(setup.CameraPos);
+  shader->SetInt("uRegionalWeatherMap",
+                 RenderTextureUnitIndex(RenderTextureUnit::RegionalWeather));
+  if (setup.RegionalWeatherMapBound && RegionalWeatherTex_ != 0 &&
+      RegionalWeatherGridSize_ > 0)
+  {
+    glActiveTexture(RenderTextureUnitEnum(RenderTextureUnit::RegionalWeather));
+    glBindTexture(GL_TEXTURE_2D, RegionalWeatherTex_);
+    shader->SetInt("uUseRegionalWeatherMap", 1);
+    shader->SetVec2("uRegionalWeatherOriginChunk",
+                    glm::vec2(RegionalWeatherOriginChunk_));
+    const float invSize = 1.0f / static_cast<float>(RegionalWeatherGridSize_);
+    shader->SetVec2("uRegionalWeatherInvSize", glm::vec2(invSize, invSize));
+  }
+  else
+  {
+    shader->SetInt("uUseRegionalWeatherMap", 0);
+  }
 
   setup.PhysicalLight = Host_.WorldInstance && Host_.WorldReadModel &&
                         Host_.WorldReadModel->IsPhysicalLightingEnabled();
@@ -1184,8 +1356,10 @@ void UTerrainRenderPass::DrawGreedyMdiLoop(
       continue;
     }
 
-    const LightPreviewUniforms lightPreview = ComputeLightPreviewUniforms(
-        Host_.WorldInstance ? Host_.WorldReadModel : nullptr, head.chunkCoord);
+    const LightPreviewUniforms lightPreview =
+        (!physicalLight && Host_.WorldInstance)
+            ? ComputeLightPreviewUniforms(Host_.WorldReadModel, head.chunkCoord)
+            : LightPreviewUniforms{};
     size_t j = i + 1;
     const bool tableLight =
         physicalLight && lightDrawTableBound && FrameResidentLightRows_[i];
@@ -1195,14 +1369,12 @@ void UTerrainRenderPass::DrawGreedyMdiLoop(
            cache.batches[j].indexCountGl > 0 &&
            cache.batches[j].blockId == head.blockId &&
            cache.batches[j].AlphaCutout == head.AlphaCutout &&
-           (!regionalWeather ||
-            cache.batches[j].chunkCoord == head.chunkCoord) &&
-           (!Host_.WorldInstance ||
+           (!regionalWeather || cache.batches[j].chunkCoord == head.chunkCoord) &&
+           (physicalLight || !Host_.WorldInstance ||
             [&]
             {
               const LightPreviewUniforms other = ComputeLightPreviewUniforms(
-                  Host_.WorldInstance ? Host_.WorldReadModel : nullptr,
-                  cache.batches[j].chunkCoord);
+                  Host_.WorldReadModel, cache.batches[j].chunkCoord);
               return other.OverrideValue == lightPreview.OverrideValue &&
                      std::abs(other.Fade - lightPreview.Fade) < 1e-3f;
             }()))
@@ -1233,8 +1405,11 @@ void UTerrainRenderPass::DrawGreedyMdiLoop(
     shader->SetFloat("uDebugFluidFragmentMarker",
                      fluidMarker && headIsFluid ? 1.0f : 0.0f);
     shader->SetFloat("uFluidAlpha", 1.0f);
-    shader->SetFloat("uLightPreviewOverride", lightPreview.OverrideValue);
-    shader->SetFloat("uLightPreviewFade", lightPreview.Fade);
+    if (!physicalLight)
+    {
+      shader->SetFloat("uLightPreviewOverride", lightPreview.OverrideValue);
+      shader->SetFloat("uLightPreviewFade", lightPreview.Fade);
+    }
     glBindTexture(GL_TEXTURE_2D, texIt->second.GetTextureId());
 
     size_t witnessBatchIndex = cache.batches.size();
@@ -1409,9 +1584,12 @@ void UTerrainRenderPass::DrawGreedyMdiLoop(
     {
       ApplyGreedyChunkWeatherUniforms(shader, gpu.chunkCoord);
     }
-    SetLightPreviewUniforms(
-        shader, Host_.WorldInstance ? Host_.WorldReadModel : nullptr,
-        gpu.chunkCoord);
+    if (!physicalLight)
+    {
+      SetLightPreviewUniforms(
+          shader, Host_.WorldInstance ? Host_.WorldReadModel : nullptr,
+          gpu.chunkCoord);
+    }
     SetBlockAnimUniforms(shader, gpu.blockId, textures, blockCatalog);
     setAlphaCutout(gpu.AlphaCutout);
     shader->SetFloat(
@@ -1501,9 +1679,12 @@ void UTerrainRenderPass::DrawGreedyDirectLoop(
     {
       continue;
     }
-    SetLightPreviewUniforms(
-        shader, Host_.WorldInstance ? Host_.WorldReadModel : nullptr,
-        gpu.chunkCoord);
+    if (!physicalLight)
+    {
+      SetLightPreviewUniforms(
+          shader, Host_.WorldInstance ? Host_.WorldReadModel : nullptr,
+          gpu.chunkCoord);
+    }
     glBindTexture(GL_TEXTURE_2D, texIt->second.GetTextureId());
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
@@ -1666,8 +1847,8 @@ void UTerrainRenderPass::DrawGreedyGpuBatches(
                            DebugFluidFragmentMarkerEnabled(setup.CameraPos) &&
                            Host_.WorldInstance != nullptr;
   const bool regionalWeather =
-      Host_.WorldInstance && Host_.WorldReadModel &&
-      Host_.WorldReadModel->HasRegionalWeather();
+      !setup.RegionalWeatherMapBound && Host_.WorldInstance &&
+      Host_.WorldReadModel && Host_.WorldReadModel->HasRegionalWeather();
   const bool genericDrawWindow =
       !transparentPass && mode == GreedyShaderMode::TransparentColor &&
       detail::CallingRenderThreadState().CaptureGpu &&
@@ -2569,6 +2750,9 @@ size_t UTerrainRenderPass::DrawPackedGpuMeshes(
                 .GetDefinitionsCatalogSnapshot()
           : std::shared_ptr<const BlockDefinitionCatalog>{};
 
+  const bool packedRegionalWeather =
+      !setup.RegionalWeatherMapBound && Host_.WorldInstance &&
+      Host_.WorldReadModel && Host_.WorldReadModel->HasRegionalWeather();
   for (const GpuPackedChunkRef &chunk : chunkRefs)
   {
     PackedOpaqueDrawTrace *trace =
@@ -2596,8 +2780,7 @@ size_t UTerrainRenderPass::DrawPackedGpuMeshes(
     {
       trace->slice_ready = 1;
     }
-    if (Host_.WorldInstance && Host_.WorldReadModel &&
-        Host_.WorldReadModel->HasRegionalWeather())
+    if (packedRegionalWeather)
     {
       ApplyGreedyChunkWeatherUniforms(Host_.PackedGreedyShader,
                                       chunk.chunkCoord);
@@ -2634,9 +2817,13 @@ size_t UTerrainRenderPass::DrawPackedGpuMeshes(
     ++packedDrawChunks;
     const glm::ivec3 origin = chunk.chunkCoord * CHUNK_SIZE;
     Host_.PackedGreedyShader->SetIVec3("chunkOrigin", origin);
-    SetLightPreviewUniforms(
-        Host_.PackedGreedyShader,
-        Host_.WorldInstance ? Host_.WorldReadModel : nullptr, chunk.chunkCoord);
+    if (!setup.PhysicalLight)
+    {
+      SetLightPreviewUniforms(
+          Host_.PackedGreedyShader,
+          Host_.WorldInstance ? Host_.WorldReadModel : nullptr,
+          chunk.chunkCoord);
+    }
     for (const GpuBlockDrawRange &range : chunk.blockRanges)
     {
       if (range.Transparent != transparentPass)

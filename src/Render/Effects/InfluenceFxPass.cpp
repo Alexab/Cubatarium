@@ -4,6 +4,7 @@
 #include "Render/Effects/InfluenceFxSystem.h"
 #include "Gpu/GlIncludes.h"
 #include "Render/Engine/ShaderManager.h"
+#include "Render/Pipeline/GlStateScope.h"
 #include <algorithm>
 #include <iostream>
 #include <array>
@@ -87,7 +88,7 @@ void UInfluenceFxPass::UpdateAndRender(const glm::mat4 &view_proj, float dt)
   glDisable(GL_CULL_FACE);
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-  glLineWidth(2.5f);
+  SetClampedGlLineWidth(2.5f);
 
   LineShader->Use();
   LineShader->SetMat4("mvp_matrix", view_proj);

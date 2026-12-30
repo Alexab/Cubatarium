@@ -299,7 +299,7 @@ void USelectionOutlinePass::DrawBoxWireframe(
 
   const UGlStateScope glGuard(GlStateBit::CullFace | GlStateBit::LineWidth);
   glDisable(GL_CULL_FACE);
-  glLineWidth(2.5f);
+  SetClampedGlLineWidth(2.5f);
 
   outlineShader->Use();
   outlineShader->SetMat4("mvp_matrix", mvp);
@@ -406,7 +406,7 @@ void USelectionOutlinePass::RenderSelectionOutline(
   const UGlStateScope glGuard(GlStateBit::CullFace | GlStateBit::LineWidth);
   glDisable(GL_CULL_FACE);
   constexpr float selectionLinePx = 2.0f;
-  glLineWidth(selectionLinePx);
+  SetClampedGlLineWidth(selectionLinePx);
 
   const bool showBreak = world.IsBreakTargetInReach();
   const bool hasPlaceCell = world.HasPlaceTarget();
@@ -499,7 +499,7 @@ void USelectionOutlinePass::RenderBlockCrackOverlay(
   glDisable(GL_CULL_FACE);
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-  glLineWidth(1.5f + progress * 4.0f);
+  SetClampedGlLineWidth(1.5f + progress * 4.0f);
 
   const float alpha = 0.35f + progress * 0.55f;
   DrawBlockOutline(outlineShader.get(), outlineVAO.Id(), mvp,

@@ -20,6 +20,7 @@ enum class RenderTextureUnit : GLint
   // Units 7 and 8 belong to section light.
   FluidMedium = 9,
   FluidMediumTags = 10,
+  RegionalWeather = 11,
 };
 
 constexpr GLint RenderTextureUnitIndex(RenderTextureUnit unit)
@@ -43,7 +44,13 @@ static_assert(RenderTextureUnitIndex(RenderTextureUnit::BlockAtlas) <
               RenderTextureUnitIndex(RenderTextureUnit::WeatherDepth) <
                   RenderTextureUnitIndex(RenderTextureUnit::OpaqueDepth) &&
               RenderTextureUnitIndex(RenderTextureUnit::OpaqueDepth) <
-                  RenderTextureUnitIndex(RenderTextureUnit::WeatherField),
+                  RenderTextureUnitIndex(RenderTextureUnit::WeatherField) &&
+              RenderTextureUnitIndex(RenderTextureUnit::WeatherField) <
+                  RenderTextureUnitIndex(RenderTextureUnit::FluidMedium) &&
+              RenderTextureUnitIndex(RenderTextureUnit::FluidMedium) <
+                  RenderTextureUnitIndex(RenderTextureUnit::FluidMediumTags) &&
+              RenderTextureUnitIndex(RenderTextureUnit::FluidMediumTags) <
+                  RenderTextureUnitIndex(RenderTextureUnit::RegionalWeather),
               "render sampler units must remain distinct");
 
 } // namespace cutum
