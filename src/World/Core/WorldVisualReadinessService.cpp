@@ -1426,10 +1426,81 @@ bool UWorld::HasCurrentNoSurfaceProof(glm::ivec3 coord) const
     return false;
   const auto catalog = BlockRegistry->GetDefinitionsCatalogSnapshot();
   const bool allow_reuse = !IsEnterSessionActive();
+  const auto &chunks = BlockWorld.GetChunkManager();
+  const auto &profile = BlockWorld.GetVerticalProfile();
+  const auto read_evidence = [&]() -> UBlockWorld::KnownAirEvidenceVersion
+  {
+    return WorldKnownAirVersionCallback{const_cast<UWorld *>(this)}();
+  };
+  struct NoSurfaceFalseCache
+  {
+    const UWorld *world{nullptr};
+    uint64_t geom_rev{0};
+    const void *geom_id{nullptr};
+    const BlockDefinitionCatalog *catalog{nullptr};
+    WorldVerticalProfile profile{};
+    std::array<uint64_t, 4> producers{};
+    int min_y{0}, max_y{0};
+    std::string folder;
+    bool valid{false};
+    std::unordered_set<glm::ivec3, IVec3Hash> coords;
+  };
+  static thread_local NoSurfaceFalseCache false_cache;
+  const auto evidence = allow_reuse ? read_evidence()
+                                    : UBlockWorld::KnownAirEvidenceVersion{};
+  const auto key_matches = [&](const UBlockWorld::KnownAirEvidenceVersion &e)
+  {
+    return false_cache.valid && false_cache.world == this &&
+           false_cache.geom_rev == chunks.GetGeometryInputRevision() &&
+           false_cache.geom_id == chunks.GetGeometryInputRevisionIdentity().get() &&
+           false_cache.catalog == catalog.get() &&
+           false_cache.profile.MinY == profile.MinY &&
+           false_cache.profile.MaxY == profile.MaxY &&
+           false_cache.profile.SeaLevelY == profile.SeaLevelY &&
+           false_cache.profile.BedrockTopY == profile.BedrockTopY &&
+           false_cache.profile.DatumY == profile.DatumY &&
+           false_cache.producers == e.producers &&
+           false_cache.min_y == e.min_y && false_cache.max_y == e.max_y &&
+           false_cache.folder == e.folder;
+  };
+  if (allow_reuse)
+  {
+    if (key_matches(evidence))
+    {
+      if (false_cache.coords.find(coord) != false_cache.coords.end())
+        return false;
+    }
+    else
+    {
+      false_cache.coords.clear();
+      false_cache.world = this;
+      false_cache.geom_rev = chunks.GetGeometryInputRevision();
+      false_cache.geom_id = chunks.GetGeometryInputRevisionIdentity().get();
+      false_cache.catalog = catalog.get();
+      false_cache.profile = profile;
+      false_cache.producers = evidence.producers;
+      false_cache.min_y = evidence.min_y;
+      false_cache.max_y = evidence.max_y;
+      false_cache.folder = evidence.folder;
+      false_cache.valid = true;
+    }
+  }
+  else
+  {
+    false_cache.valid = false;
+    false_cache.coords.clear();
+  }
   const auto found = NoSurfaceCache.find(coord);
   if (allow_reuse && found != NoSurfaceCache.end() &&
       found->second.CanReuseInputs(BlockWorld, catalog, StreamingFrameEpoch))
-    return found->second.proof && found->second.proof->Matches(found->second.inputs);
+  {
+    const bool ready =
+        found->second.proof && found->second.proof->Matches(found->second.inputs);
+    if (!ready && key_matches(read_evidence()) &&
+        false_cache.coords.size() < NoSurfaceCacheLimit)
+      false_cache.coords.insert(coord);
+    return ready;
+  }
 
   const auto inputs = BlockWorld.CaptureGeometryRenderInputs(coord, catalog);
   if (!inputs.valid)
@@ -1438,7 +1509,12 @@ bool UWorld::HasCurrentNoSurfaceProof(glm::ivec3 coord) const
   {
     if (allow_reuse)
       found->second.RememberResidentInputs(BlockWorld, StreamingFrameEpoch);
-    return found->second.proof && found->second.proof->Matches(inputs);
+    const bool ready =
+        found->second.proof && found->second.proof->Matches(inputs);
+    if (allow_reuse && !ready && key_matches(read_evidence()) &&
+        false_cache.coords.size() < NoSurfaceCacheLimit)
+      false_cache.coords.insert(coord);
+    return ready;
   }
   NoSurfaceCacheEntry entry{inputs, std::nullopt};
   if (allow_reuse)
@@ -1451,6 +1527,9 @@ bool UWorld::HasCurrentNoSurfaceProof(glm::ivec3 coord) const
     NoSurfaceCache.clear();
   const bool ready = entry.proof && entry.proof->Matches(inputs);
   NoSurfaceCache.insert_or_assign(coord, std::move(entry));
+  if (allow_reuse && !ready && key_matches(read_evidence()) &&
+      false_cache.coords.size() < NoSurfaceCacheLimit)
+    false_cache.coords.insert(coord);
   return ready;
 }
 
@@ -2300,14 +2379,23 @@ bool UWorld::IsChunkSliceRenderReady(glm::ivec3 chunk_coord) const
     return final_ready;
   };
   const UChunkMeshCache &mesh_cache = MeshService->GetCache();
+  // When visual-obligation shadow/cutover is inactive, provisional preview and
+  // lit live GPU draw both return memo(true); check the cheap single-cache
+  // live-lit path before the multi-lookup preview debounce query.
+  if (!VisualObligationShadowEnabled() && !VisualObligationCutoverEnabled() &&
+      mesh_cache.HasLiveGpuDraw(chunk_coord) &&
+      !mesh_cache.ChunkHasFullyDarkFace(chunk_coord))
+  {
+    return memo(true);
+  }
   if (ShouldDrawProvisionalLightPreview(chunk_coord))
   {
     return memo(true, /*provisional_preview=*/true);
   }
   // P0 sticky: live lit GPU always draws until a lit replacement binds —
   // must win even when CPU SoftDefer/empty left Satisfying false.
-  if (MeshService->GetCache().HasLiveGpuDraw(chunk_coord) &&
-      !MeshService->GetCache().ChunkHasFullyDarkFace(chunk_coord))
+  if (mesh_cache.HasLiveGpuDraw(chunk_coord) &&
+      !mesh_cache.ChunkHasFullyDarkFace(chunk_coord))
   {
     return memo(true);
   }

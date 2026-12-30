@@ -222,6 +222,25 @@ bool UCrossGpuBackend::DrawRange(const CrossGpuBatch &batch, size_t first,
       first > std::numeric_limits<size_t>::max() / sizeof(CrossInstanceGpu))
     return false;
   glBindVertexArray(batch.vao);
+  if (first == 0)
+  {
+    glDrawElementsInstanced(GL_TRIANGLES, GetTemplateIndexCount(batch.shape),
+                            GL_UNSIGNED_INT, nullptr,
+                            static_cast<GLsizei>(count));
+    glBindVertexArray(0);
+    return true;
+  }
+#if !defined(__ANDROID__) && !defined(CUBATARIUM_GLES)
+  if (GLEW_VERSION_4_2 && glDrawElementsInstancedBaseInstance != nullptr &&
+      first <= static_cast<size_t>(std::numeric_limits<GLuint>::max()))
+  {
+    glDrawElementsInstancedBaseInstance(
+        GL_TRIANGLES, GetTemplateIndexCount(batch.shape), GL_UNSIGNED_INT,
+        nullptr, static_cast<GLsizei>(count), static_cast<GLuint>(first));
+    glBindVertexArray(0);
+    return true;
+  }
+#endif
   glBindBuffer(kArrayBuffer, batch.instanceVbo);
   BindInstanceAttributes(first);
   glDrawElementsInstanced(GL_TRIANGLES, GetTemplateIndexCount(batch.shape),
@@ -251,6 +270,15 @@ bool UCrossGpuBackend::UploadInstances(CrossGpuBatch &gpu,
   gpu.blockId = batch.blockId;
   gpu.instanceCount = batch.instances.size();
   gpu.lightRanges = batch.lightRanges;
+  gpu.uploadedLightWords.resize(batch.lightRanges.size());
+  for (size_t idx = 0; idx < batch.lightRanges.size(); ++idx)
+  {
+    const auto &range = batch.lightRanges[idx];
+    gpu.uploadedLightWords[idx] =
+        range.first < batch.instances.size()
+            ? batch.instances[range.first].renderLightHandle
+            : std::array<uint32_t, 4>{};
+  }
   return true;
 }
 

@@ -24,6 +24,7 @@ struct CrossGpuBatch
   GLuint instanceVbo{0};
   size_t instanceCapacityBytes{0};
   std::vector<CrossLightRange> lightRanges;
+  std::vector<std::array<uint32_t, 4>> uploadedLightWords;
 };
 
 struct CrossGpuPassCache

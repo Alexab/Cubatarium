@@ -266,6 +266,12 @@ private:
   uint64_t CachedTransparentRefFingerprint_{0};
   std::vector<GreedyBatchRef> CachedOpaqueSortedRefs_;
   uint64_t CachedOpaqueDrawFingerprint_{0};
+  uint64_t CachedOpaqueRawFingerprint_{0};
+  uint64_t CachedOpaqueMeshRevision_{0};
+  uint64_t CachedOpaqueCullRevision_{0};
+  uint64_t CachedOpaqueContentEpoch_{0};
+  bool CachedOpaqueHasCutout_{false};
+  bool CachedOpaqueRawValid_{false};
   CullInputKey CachedOpaqueCullInputKey_{};
   glm::ivec2 CachedOpaqueCullFocusXZ_{0};
   bool CachedOpaqueCullFocusValid_{false};
@@ -308,6 +314,9 @@ private:
   std::vector<GreedyBatchRef> FrameSolidRefs_;
   std::vector<GreedyBatchRef> FrameCutoutRefs_;
   std::vector<GreedyBatchRef> FrameOpaqueDrawRefs_;
+  std::unordered_map<glm::ivec3, bool, IVec3Hash> FrameCrossReadyCache_;
+  std::vector<uint8_t> FrameCrossSelection_;
+  std::vector<CrossInstanceBatch> FrameCrossFilteredBatches_;
   PackedOpaqueExclusionResult FramePackedExclusion_;
   std::vector<SectionLightDrawTable::Words> FrameLightRows_;
   std::vector<uint8_t> FrameResidentLightRows_;

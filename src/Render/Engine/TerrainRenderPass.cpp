@@ -766,6 +766,12 @@ void UTerrainRenderPass::ResetWorldRenderState()
   CachedTransparentRefFingerprint_ = 0;
   CachedOpaqueSortedRefs_.clear();
   CachedOpaqueDrawFingerprint_ = 0;
+  CachedOpaqueRawFingerprint_ = 0;
+  CachedOpaqueMeshRevision_ = 0;
+  CachedOpaqueCullRevision_ = 0;
+  CachedOpaqueContentEpoch_ = 0;
+  CachedOpaqueHasCutout_ = false;
+  CachedOpaqueRawValid_ = false;
   CachedOpaqueCullInputKey_ = {};
   CachedOpaqueCullFocusValid_ = false;
   CachedOpaqueCmdOnValid_ = false;
@@ -933,10 +939,6 @@ void UTerrainRenderPass::SetBlockAnimUniforms(
     }
   }
 
-  shader->SetInt("uAnimFrame", frame);
-  shader->SetInt("uAnimFrameCount", frameCount);
-  shader->SetInt("uMaterialSeed", static_cast<int>(blockId));
-  shader->SetFloat("uMaterialTimePhase", materialTimePhase);
   float textureVariation = 0.0f;
   bool waterMaterial = false;
   if (Host_.WorldInstance && Host_.WorldReadModel)
@@ -956,8 +958,58 @@ void UTerrainRenderPass::SetBlockAnimUniforms(
       waterMaterial = IsWaterFluidDefinition(definition);
     }
   }
-  shader->SetFloat("uTextureVariation", textureVariation);
-  shader->SetInt("uWaterMaterial", waterMaterial ? 1 : 0);
+
+  struct BlockAnimLocCache
+  {
+    GLuint program{0};
+    const UShaderProgram *owner{nullptr};
+    GLint animFrame{-1};
+    GLint animFrameCount{-1};
+    GLint materialSeed{-1};
+    GLint materialTimePhase{-1};
+    GLint textureVariation{-1};
+    GLint waterMaterial{-1};
+  };
+  static BlockAnimLocCache locCache[8];
+  const GLuint prog = shader->GetProgramID();
+  BlockAnimLocCache *slot = nullptr;
+  for (BlockAnimLocCache &entry : locCache)
+  {
+    if (entry.owner == shader.get() && entry.program == prog)
+    {
+      slot = &entry;
+      break;
+    }
+    if (!slot && entry.program == 0)
+    {
+      slot = &entry;
+    }
+  }
+  if (!slot)
+  {
+    slot = &locCache[0];
+  }
+  if (slot->owner != shader.get() || slot->program != prog)
+  {
+    slot->owner = shader.get();
+    slot->program = prog;
+    slot->animFrame = shader->GetUniformLocation("uAnimFrame");
+    slot->animFrameCount = shader->GetUniformLocation("uAnimFrameCount");
+    slot->materialSeed = shader->GetUniformLocation("uMaterialSeed");
+    slot->materialTimePhase = shader->GetUniformLocation("uMaterialTimePhase");
+    slot->textureVariation = shader->GetUniformLocation("uTextureVariation");
+    slot->waterMaterial = shader->GetUniformLocation("uWaterMaterial");
+  }
+  if (slot->animFrame >= 0) glUniform1i(slot->animFrame, frame);
+  if (slot->animFrameCount >= 0) glUniform1i(slot->animFrameCount, frameCount);
+  if (slot->materialSeed >= 0)
+    glUniform1i(slot->materialSeed, static_cast<int>(blockId));
+  if (slot->materialTimePhase >= 0)
+    glUniform1f(slot->materialTimePhase, materialTimePhase);
+  if (slot->textureVariation >= 0)
+    glUniform1f(slot->textureVariation, textureVariation);
+  if (slot->waterMaterial >= 0)
+    glUniform1i(slot->waterMaterial, waterMaterial ? 1 : 0);
 }
 
 UTerrainRenderPass::ShaderPassSetup UTerrainRenderPass::BeginTerrainShaderPass(
@@ -2033,7 +2085,8 @@ void UTerrainRenderPass::DrawCrossInstancedBatches(
     return;
   }
 
-  std::unordered_map<glm::ivec3, bool, IVec3Hash> renderReadyCache;
+  auto &renderReadyCache = FrameCrossReadyCache_;
+  renderReadyCache.clear();
   auto isSliceReady = [&](glm::ivec3 chunk) -> bool
   {
     const auto it = renderReadyCache.find(chunk);
@@ -2045,45 +2098,192 @@ void UTerrainRenderPass::DrawCrossInstancedBatches(
     renderReadyCache.emplace(chunk, ready);
     return ready;
   };
-  std::vector<CrossInstanceBatch> filteredBatches;
-  filteredBatches.reserve(batches.size());
-  std::vector<uint8_t> instanceSelection;
-  const auto blockCatalog = Host_.WorldReadModel->GetBlockRegistry()
-                                .GetDefinitionsCatalogSnapshot();
+  auto &instanceSelection = FrameCrossSelection_;
+  instanceSelection.clear();
+  size_t totalInstances = 0;
   for (const CrossInstanceBatch &batch : batches)
   {
-    auto fb = FilterCrossInstances(
-        batch,
-        [&](const CrossInstanceGpu &inst)
+    totalInstances += batch.instances.size();
+  }
+  instanceSelection.reserve(totalInstances);
+  bool anyReady = false;
+  for (const CrossInstanceBatch &batch : batches)
+  {
+    size_t covered = 0;
+    for (const CrossLightRange &range : batch.lightRanges)
+    {
+      if (range.first > covered)
+      {
+        const size_t gapEnd = std::min(range.first, batch.instances.size());
+        for (size_t n = covered; n < gapEnd; ++n)
         {
+          const auto &inst = batch.instances[n];
           const glm::ivec3 chunk = UChunkManager::WorldToChunk(
               glm::ivec3(static_cast<int>(std::floor(inst.center.x)),
                          static_cast<int>(std::floor(inst.center.y)),
                          static_cast<int>(std::floor(inst.center.z))));
           const bool ready = isSliceReady(chunk);
+          anyReady = anyReady || ready;
           instanceSelection.push_back(ready ? 1 : 0);
-          return ready;
-        });
-    if (const BlockDefinition *definition =
-            FindCatalogDefinition(blockCatalog.get(), batch.blockId))
-    {
-      fb.shape = definition->Render.DecorShape;
+        }
+        covered = gapEnd;
+      }
+      const size_t rangeEnd =
+          std::min(range.first + range.count, batch.instances.size());
+      if (rangeEnd <= covered)
+      {
+        continue;
+      }
+      const size_t span = rangeEnd - covered;
+      if (range.binding)
+      {
+        const bool ready = isSliceReady(range.binding->GeometryInputs().coord);
+        anyReady = anyReady || ready;
+        instanceSelection.insert(instanceSelection.end(), span, ready ? 1 : 0);
+      }
+      else
+      {
+        for (size_t n = covered; n < rangeEnd; ++n)
+        {
+          const auto &inst = batch.instances[n];
+          const glm::ivec3 chunk = UChunkManager::WorldToChunk(
+              glm::ivec3(static_cast<int>(std::floor(inst.center.x)),
+                         static_cast<int>(std::floor(inst.center.y)),
+                         static_cast<int>(std::floor(inst.center.z))));
+          const bool ready = isSliceReady(chunk);
+          anyReady = anyReady || ready;
+          instanceSelection.push_back(ready ? 1 : 0);
+        }
+      }
+      covered = rangeEnd;
     }
-    if (!fb.instances.empty())
+    for (size_t n = covered; n < batch.instances.size(); ++n)
     {
-      filteredBatches.push_back(std::move(fb));
+      const auto &inst = batch.instances[n];
+      const glm::ivec3 chunk = UChunkManager::WorldToChunk(
+          glm::ivec3(static_cast<int>(std::floor(inst.center.x)),
+                     static_cast<int>(std::floor(inst.center.y)),
+                     static_cast<int>(std::floor(inst.center.z))));
+      const bool ready = isSliceReady(chunk);
+      anyReady = anyReady || ready;
+      instanceSelection.push_back(ready ? 1 : 0);
     }
   }
-  if (filteredBatches.empty())
+  if (!anyReady)
   {
     CrossGpuBackend_.DestroyPass(CrossGpuPass_);
     return;
   }
-  if (!CrossGpuBackend_.RefreshPass(CrossGpuPass_, filteredBatches,
-                                    meshRevision, cullRevision, meshRevision,
-                                    cullRevision, instanceSelection))
+  const auto blockCatalog = Host_.WorldReadModel->GetBlockRegistry()
+                                .GetDefinitionsCatalogSnapshot();
+  const bool canReuseCrossPass =
+      (CrossGpuPass_.meshRevision || CrossGpuPass_.cullRevision ||
+       !CrossGpuPass_.batches.empty()) &&
+      CrossGpuPass_.meshRevision == meshRevision &&
+      CrossGpuPass_.cullRevision == cullRevision &&
+      instanceSelection == CrossGpuPass_.instanceSelection;
+  if (!canReuseCrossPass)
   {
-    return;
+    auto &filteredBatches = FrameCrossFilteredBatches_;
+    filteredBatches.clear();
+    if (filteredBatches.capacity() < batches.size())
+    {
+      filteredBatches.reserve(batches.size());
+    }
+    size_t selOffset = 0;
+    for (const CrossInstanceBatch &batch : batches)
+    {
+      CrossInstanceBatch fb;
+      fb.blockId = batch.blockId;
+      fb.shape = batch.shape;
+      if (const BlockDefinition *definition =
+              FindCatalogDefinition(blockCatalog.get(), batch.blockId))
+      {
+        fb.shape = definition->Render.DecorShape;
+      }
+      fb.instances.reserve(batch.instances.size());
+      fb.lightRanges.reserve(batch.lightRanges.size());
+      size_t covered = 0;
+      for (const CrossLightRange &range : batch.lightRanges)
+      {
+        if (range.first > covered)
+        {
+          const size_t gapEnd = std::min(range.first, batch.instances.size());
+          for (size_t n = covered; n < gapEnd; ++n)
+          {
+            if (instanceSelection[selOffset + n])
+            {
+              AppendCrossInstance(fb, batch.instances[n], nullptr);
+            }
+          }
+          covered = gapEnd;
+        }
+        const size_t rangeEnd =
+            std::min(range.first + range.count, batch.instances.size());
+        if (rangeEnd <= covered)
+        {
+          continue;
+        }
+        if (range.binding)
+        {
+          if (instanceSelection[selOffset + covered])
+          {
+            const size_t dstFirst = fb.instances.size();
+            const size_t span = rangeEnd - covered;
+            fb.instances.insert(fb.instances.end(),
+                                batch.instances.begin() +
+                                    static_cast<std::ptrdiff_t>(covered),
+                                batch.instances.begin() +
+                                    static_cast<std::ptrdiff_t>(rangeEnd));
+            if (!fb.lightRanges.empty() &&
+                fb.lightRanges.back().binding == range.binding &&
+                fb.lightRanges.back().first + fb.lightRanges.back().count ==
+                    dstFirst)
+            {
+              fb.lightRanges.back().count += span;
+            }
+            else
+            {
+              fb.lightRanges.push_back({dstFirst, span, range.binding});
+            }
+          }
+        }
+        else
+        {
+          for (size_t n = covered; n < rangeEnd; ++n)
+          {
+            if (instanceSelection[selOffset + n])
+            {
+              AppendCrossInstance(fb, batch.instances[n], nullptr);
+            }
+          }
+        }
+        covered = rangeEnd;
+      }
+      for (size_t n = covered; n < batch.instances.size(); ++n)
+      {
+        if (instanceSelection[selOffset + n])
+        {
+          AppendCrossInstance(fb, batch.instances[n], nullptr);
+        }
+      }
+      selOffset += batch.instances.size();
+      if (!fb.instances.empty())
+      {
+        filteredBatches.push_back(std::move(fb));
+      }
+    }
+    if (filteredBatches.empty())
+    {
+      CrossGpuBackend_.DestroyPass(CrossGpuPass_);
+      return;
+    }
+    if (!CrossGpuBackend_.RefreshPass(CrossGpuPass_, filteredBatches,
+                                      meshRevision, cullRevision, meshRevision,
+                                      cullRevision, instanceSelection))
+    {
+      return;
+    }
   }
   if (Host_.WorldInstance)
   {
@@ -2096,6 +2296,19 @@ void UTerrainRenderPass::DrawCrossInstancedBatches(
     return;
   }
 
+  if (Host_.WorldInstance && Host_.WorldReadModel->IsPhysicalLightingEnabled() &&
+      SectionLightOwner_)
+  {
+    FrameRefreshedLight_.clear();
+    for (const CrossGpuBatch &gpu : CrossGpuPass_.batches)
+    {
+      for (const auto &range : gpu.lightRanges)
+      {
+        (void)RefreshSurfaceLight(range.binding);
+      }
+    }
+  }
+
   const UGlStateScope cullGuard(static_cast<GlStateMask>(GlStateBit::CullFace));
   glDisable(GL_CULL_FACE);
 
@@ -2103,6 +2316,10 @@ void UTerrainRenderPass::DrawCrossInstancedBatches(
       Host_.CrossInstancedShader, vp, /*alphaCutout=*/true,
       /*transparentPass=*/false, GreedyShaderMode::TransparentColor, 0.0f,
       /*bindOpaqueDepthGuard=*/false, /*useSurfaceSectionLight=*/false);
+  const GLint lightHandleLoc =
+      setup.PhysicalLight && setup.PhysicalLightBound
+          ? Host_.CrossInstancedShader->GetUniformLocation("uSectionLightHandle")
+          : -1;
 
   for (const CrossGpuBatch &gpu : CrossGpuPass_.batches)
   {
@@ -2115,6 +2332,7 @@ void UTerrainRenderPass::DrawCrossInstancedBatches(
     {
       continue;
     }
+    glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, texIt->second.GetTextureId());
     SetBlockAnimUniforms(Host_.CrossInstancedShader, gpu.blockId, textures,
                          blockCatalog.get());
@@ -2122,28 +2340,74 @@ void UTerrainRenderPass::DrawCrossInstancedBatches(
                                        static_cast<int>(gpu.shape));
     if (setup.PhysicalLight)
     {
-      if (!setup.PhysicalLightBound)
+      if (!setup.PhysicalLightBound || !SectionLightOwner_)
       {
         continue;
       }
+      bool allUploadedWordsMatch =
+          !gpu.lightRanges.empty() &&
+          gpu.uploadedLightWords.size() == gpu.lightRanges.size();
+      size_t expectedOffset = 0;
+      if (allUploadedWordsMatch)
+      {
+        for (size_t idx = 0; idx < gpu.lightRanges.size(); ++idx)
+        {
+          const auto &range = gpu.lightRanges[idx];
+          if (range.first != expectedOffset || !range.binding ||
+              !range.binding->IsLive())
+          {
+            allUploadedWordsMatch = false;
+            break;
+          }
+          const auto words = SectionLightOwner_->PrepareDraw(range.binding);
+          if (!words || *words != gpu.uploadedLightWords[idx])
+          {
+            allUploadedWordsMatch = false;
+            break;
+          }
+          expectedOffset += range.count;
+        }
+        if (expectedOffset != gpu.instanceCount)
+        {
+          allUploadedWordsMatch = false;
+        }
+      }
+      if (allUploadedWordsMatch)
+      {
+        Host_.CrossInstancedShader->SetBool("uOverrideSectionLightHandle",
+                                            false);
+        if (CrossGpuBackend_.DrawRange(gpu, 0, gpu.instanceCount) &&
+            ++CrossPhysicalDrawCount_ == 1)
+        {
+          const auto &firstRange = gpu.lightRanges.front();
+          const auto coord = firstRange.binding->GeometryInputs().coord;
+          CubatariumLogInfo(
+              "SectionLightCross",
+              "first_physical_draw coord=(" + std::to_string(coord.x) + "," +
+                  std::to_string(coord.y) + "," + std::to_string(coord.z) +
+                  ") count=" + std::to_string(gpu.instanceCount) +
+                  " revision=" +
+                  std::to_string(
+                      firstRange.binding->LightSnapshot().FieldRevision()));
+        }
+        continue;
+      }
+      Host_.CrossInstancedShader->SetBool("uOverrideSectionLightHandle", true);
       for (const auto &range : gpu.lightRanges)
       {
         if (!range.binding || !range.binding->IsLive())
         {
           continue;
         }
-        const auto current =
-            Host_.WorldReadModel->GetBlockWorld().CaptureRenderLightSnapshot(
-                range.binding->GeometryInputs().coord);
-        const auto words = PrepareRetainedSectionLightDraw(
-            *SectionLightOwner_, range.binding, current);
+        const auto words = SectionLightOwner_->PrepareDraw(range.binding);
         if (!words)
         {
           continue;
         }
-        glUniform4uiv(Host_.CrossInstancedShader->GetUniformLocation(
-                          "uSectionLightHandle"),
-                      1, words->data());
+        if (lightHandleLoc >= 0)
+        {
+          glUniform4uiv(lightHandleLoc, 1, words->data());
+        }
         if (CrossGpuBackend_.DrawRange(gpu, range.first, range.count) &&
             ++CrossPhysicalDrawCount_ == 1)
         {
@@ -2483,42 +2747,102 @@ void UTerrainRenderPass::DrawGreedyOpaqueBatches(
     }
   }
 
-  auto &solid = FrameSolidRefs_;
-  auto &cutout = FrameCutoutRefs_;
-  solid.clear();
-  cutout.clear();
-  if (solid.capacity() < uploadRefs.size())
+  auto &opaqueDraw = FrameOpaqueDrawRefs_;
+  const uint64_t rawFp = OpaqueDrawFingerprint(uploadRefs);
+  const uint64_t contentEpoch = cache.GetGreedyCacheContentEpoch();
+  const bool rawStable =
+      CachedOpaqueRawValid_ && rawFp == CachedOpaqueRawFingerprint_ &&
+      meshRevision == CachedOpaqueMeshRevision_ &&
+      cullRevision == CachedOpaqueCullRevision_ &&
+      contentEpoch == CachedOpaqueContentEpoch_;
+  bool hasCutout = false;
+  bool drawSetStable = false;
+  constexpr uint64_t kBlockIdSortRev = 1;
+  auto byBlockId = [](const GreedyBatchRef &ra, const GreedyBatchRef &rb)
+  { return ra.blockId < rb.blockId; };
+  if (rawStable)
   {
-    solid.reserve(uploadRefs.size());
+    opaqueDraw = CachedOpaqueSortedRefs_;
+    hasCutout = CachedOpaqueHasCutout_;
+    drawSetStable = !opaqueDraw.empty();
   }
-  if (cutout.capacity() < uploadRefs.size())
+  else
   {
-    cutout.reserve(uploadRefs.size());
-  }
-  for (const GreedyBatchRef &ref : uploadRefs)
-  {
-    const GreedyMeshBatch *batch = cache.TryGetGreedyBatch(ref);
-    if (!batch)
+    auto &solid = FrameSolidRefs_;
+    auto &cutout = FrameCutoutRefs_;
+    solid.clear();
+    cutout.clear();
+    if (solid.capacity() < uploadRefs.size())
     {
-      continue;
+      solid.reserve(uploadRefs.size());
     }
-    if (batch->AlphaCutout)
+    if (cutout.capacity() < uploadRefs.size())
     {
-      cutout.push_back(ref);
+      cutout.reserve(uploadRefs.size());
+    }
+    for (const GreedyBatchRef &ref : uploadRefs)
+    {
+      const GreedyMeshBatch *batch = cache.TryGetGreedyBatch(ref);
+      if (!batch)
+      {
+        continue;
+      }
+      if (batch->AlphaCutout)
+      {
+        cutout.push_back(ref);
+      }
+      else
+      {
+        solid.push_back(ref);
+      }
+    }
+    hasCutout = !cutout.empty();
+    opaqueDraw.clear();
+    if (opaqueDraw.capacity() < solid.size() + cutout.size())
+    {
+      opaqueDraw.reserve(solid.size() + cutout.size());
+    }
+    opaqueDraw.insert(opaqueDraw.end(), solid.begin(), solid.end());
+    opaqueDraw.insert(opaqueDraw.end(), cutout.begin(), cutout.end());
+    if (!opaqueDraw.empty())
+    {
+      const uint64_t drawFp = OpaqueDrawFingerprint(opaqueDraw);
+      drawSetStable = drawFp == CachedOpaqueDrawFingerprint_ &&
+                      !CachedOpaqueSortedRefs_.empty() &&
+                      CachedOpaqueSortedRefs_.size() == opaqueDraw.size();
+      if (drawSetStable)
+      {
+        opaqueDraw = CachedOpaqueSortedRefs_;
+      }
+      else
+      {
+        std::sort(opaqueDraw.begin(), opaqueDraw.end(), byBlockId);
+        CachedOpaqueSortedRefs_ = opaqueDraw;
+        CachedOpaqueDrawFingerprint_ = drawFp;
+        CachedOpaqueCullInputKey_ = {};
+        CachedOpaqueCullFocusValid_ = false;
+        CachedOpaqueCmdOnValid_ = false;
+        CachedOpaqueCullVbValid_ = false;
+        CachedOpaqueCullVbDeltaStreak_ = 0;
+      }
     }
     else
     {
-      solid.push_back(ref);
+      CachedOpaqueSortedRefs_.clear();
+      CachedOpaqueDrawFingerprint_ = 0;
+      CachedOpaqueCullInputKey_ = {};
+      CachedOpaqueCullFocusValid_ = false;
+      CachedOpaqueCmdOnValid_ = false;
+      CachedOpaqueCullVbValid_ = false;
+      CachedOpaqueCullVbDeltaStreak_ = 0;
     }
+    CachedOpaqueRawFingerprint_ = rawFp;
+    CachedOpaqueMeshRevision_ = meshRevision;
+    CachedOpaqueCullRevision_ = cullRevision;
+    CachedOpaqueContentEpoch_ = contentEpoch;
+    CachedOpaqueHasCutout_ = hasCutout;
+    CachedOpaqueRawValid_ = true;
   }
-  auto &opaqueDraw = FrameOpaqueDrawRefs_;
-  opaqueDraw.clear();
-  if (opaqueDraw.capacity() < solid.size() + cutout.size())
-  {
-    opaqueDraw.reserve(solid.size() + cutout.size());
-  }
-  opaqueDraw.insert(opaqueDraw.end(), solid.begin(), solid.end());
-  opaqueDraw.insert(opaqueDraw.end(), cutout.begin(), cutout.end());
   if (Host_.WorldInstance && Host_.WorldReadModel)
   {
     Host_.WorldReadModel->GetTelemetrySink()
@@ -2526,9 +2850,6 @@ void UTerrainRenderPass::DrawGreedyOpaqueBatches(
         .OpaqueMdiEligible = static_cast<uint64_t>(opaqueDraw.size());
   }
 
-  constexpr uint64_t kBlockIdSortRev = 1;
-  auto byBlockId = [](const GreedyBatchRef &ra, const GreedyBatchRef &rb)
-  { return ra.blockId < rb.blockId; };
   auto *mdi =
       mdiIndirectCull ? dynamic_cast<UMdiVertexPoolStore *>(&store) : nullptr;
 
@@ -2543,29 +2864,8 @@ void UTerrainRenderPass::DrawGreedyOpaqueBatches(
         enterDiet ? (syncOnlyEnter ? 0 : 32) : 64);
     GreedyGpuOpaque_.VertexPool.BeginUploadFrame();
 
-    const uint64_t drawFp = OpaqueDrawFingerprint(opaqueDraw);
-    const bool drawSetStable = drawFp == CachedOpaqueDrawFingerprint_ &&
-                               !CachedOpaqueSortedRefs_.empty() &&
-                               CachedOpaqueSortedRefs_.size() ==
-                                   opaqueDraw.size();
-    if (drawSetStable)
-    {
-      opaqueDraw = CachedOpaqueSortedRefs_;
-    }
-    else
-    {
-      std::sort(opaqueDraw.begin(), opaqueDraw.end(), byBlockId);
-      CachedOpaqueSortedRefs_ = opaqueDraw;
-      CachedOpaqueDrawFingerprint_ = drawFp;
-      CachedOpaqueCullInputKey_ = {};
-      CachedOpaqueCullFocusValid_ = false;
-      CachedOpaqueCmdOnValid_ = false;
-      CachedOpaqueCullVbValid_ = false;
-      CachedOpaqueCullVbDeltaStreak_ = 0;
-    }
-
     std::optional<UGlStateScope> cutoutCullGuard;
-    if (!cutout.empty())
+    if (hasCutout)
     {
       cutoutCullGuard.emplace(static_cast<GlStateMask>(GlStateBit::CullFace));
       glDisable(GL_CULL_FACE);
@@ -2608,17 +2908,8 @@ void UTerrainRenderPass::DrawGreedyOpaqueBatches(
       phys.SceneOpaqueGpuDrawMs = gpuDrawMs;
     }
   }
-  else
-  {
-    CachedOpaqueSortedRefs_.clear();
-    CachedOpaqueDrawFingerprint_ = 0;
-    CachedOpaqueCullInputKey_ = {};
-    CachedOpaqueCullFocusValid_ = false;
-    CachedOpaqueCmdOnValid_ = false;
-    CachedOpaqueCullVbValid_ = false;
-    CachedOpaqueCullVbDeltaStreak_ = 0;
-  }
-  if (!cutout.empty())
+  if (hasCutout &&
+      (!GreedyGpuCutout_.batches.empty() || GreedyGpuCutout_.poolVbo != 0))
   {
     store.DestroyPass(GreedyGpuCutout_);
   }
@@ -2753,6 +3044,27 @@ size_t UTerrainRenderPass::DrawPackedGpuMeshes(
   const bool packedRegionalWeather =
       !setup.RegionalWeatherMapBound && Host_.WorldInstance &&
       Host_.WorldReadModel && Host_.WorldReadModel->HasRegionalWeather();
+  const bool traceGateCandidate = UJobStageTrace::VisualBlackTraceEnabled();
+  const GLint packedLightHandleLoc =
+      setup.PhysicalLight
+          ? Host_.PackedGreedyShader->GetUniformLocation(
+                "uSurfaceSectionLightHandle")
+          : -1;
+  const GLint packedChunkOriginLoc =
+      Host_.PackedGreedyShader->GetUniformLocation("chunkOrigin");
+  const GLint packedAlphaCutoutLoc =
+      Host_.PackedGreedyShader->GetUniformLocation("uAlphaCutout");
+  const GLint packedFluidMarkerLoc =
+      Host_.PackedGreedyShader->GetUniformLocation("uDebugFluidFragmentMarker");
+  bool hasPackedBlockState = false;
+  BlockId lastPackedBlockId = BLOCK_AIR;
+  GLuint lastPackedTexId = 0;
+  int lastPackedAlphaCutout = -1;
+  float lastPackedFluidMarker = -1.0f;
+  if (setup.PhysicalLight)
+  {
+    FrameRefreshedLight_.clear();
+  }
   for (const GpuPackedChunkRef &chunk : chunkRefs)
   {
     PackedOpaqueDrawTrace *trace =
@@ -2785,7 +3097,7 @@ size_t UTerrainRenderPass::DrawPackedGpuMeshes(
       ApplyGreedyChunkWeatherUniforms(Host_.PackedGreedyShader,
                                       chunk.chunkCoord);
     }
-    if (Host_.WorldInstance)
+    if (Host_.WorldInstance && traceGateCandidate)
     {
       NoteRendererGateCandidate(
           *Host_.WorldInstance, cache, chunk.chunkCoord, setup.CameraPos,
@@ -2795,28 +3107,28 @@ size_t UTerrainRenderPass::DrawPackedGpuMeshes(
     if (setup.PhysicalLight)
     {
       const auto &binding = chunk.renderLightBinding;
-      if (!binding || !binding->IsLive())
+      if (!RefreshSurfaceLight(binding))
       {
         continue;
       }
-      const auto current =
-          Host_.WorldReadModel->GetBlockWorld().CaptureRenderLightSnapshot(
-              binding->GeometryInputs().coord);
-      const auto words = PrepareRetainedSectionLightDraw(*SectionLightOwner_,
-                                                         binding, current);
+      const auto words = SectionLightOwner_->PrepareDraw(binding);
       if (!words)
       {
         continue;
       }
       directLightWords = words;
-      glUniform4uiv(Host_.PackedGreedyShader->GetUniformLocation(
-                        "uSurfaceSectionLightHandle"),
-                    1, words->data());
+      if (packedLightHandleLoc >= 0)
+      {
+        glUniform4uiv(packedLightHandleLoc, 1, words->data());
+      }
       glActiveTexture(GL_TEXTURE0);
     }
     ++packedDrawChunks;
     const glm::ivec3 origin = chunk.chunkCoord * CHUNK_SIZE;
-    Host_.PackedGreedyShader->SetIVec3("chunkOrigin", origin);
+    if (packedChunkOriginLoc >= 0)
+    {
+      glUniform3i(packedChunkOriginLoc, origin.x, origin.y, origin.z);
+    }
     if (!setup.PhysicalLight)
     {
       SetLightPreviewUniforms(
@@ -2869,17 +3181,29 @@ size_t UTerrainRenderPass::DrawPackedGpuMeshes(
       {
         ++trace->texture_ready_range_count;
       }
-      SetBlockAnimUniforms(Host_.PackedGreedyShader, range.blockId, textures,
-                           blockCatalog.get());
+      if (!hasPackedBlockState || range.blockId != lastPackedBlockId)
+      {
+        SetBlockAnimUniforms(Host_.PackedGreedyShader, range.blockId, textures,
+                             blockCatalog.get());
+        lastPackedBlockId = range.blockId;
+        hasPackedBlockState = true;
+      }
       const bool fluidRange =
           (fluidTrace || fluidMarker) && Host_.WorldInstance &&
           Host_.WorldReadModel &&
           Host_.WorldReadModel->GetBlockRegistry().GetRenderStyle(
               range.blockId) == BlockRenderStyle::Fluid;
-      Host_.PackedGreedyShader->SetFloat("uDebugFluidFragmentMarker",
-                                         fluidMarker && fluidRange ? 1.0f
-                                                                   : 0.0f);
-      glBindTexture(GL_TEXTURE_2D, textureId);
+      const float markerVal = fluidMarker && fluidRange ? 1.0f : 0.0f;
+      if (packedFluidMarkerLoc >= 0 && markerVal != lastPackedFluidMarker)
+      {
+        glUniform1f(packedFluidMarkerLoc, markerVal);
+        lastPackedFluidMarker = markerVal;
+      }
+      if (textureId != lastPackedTexId)
+      {
+        glBindTexture(GL_TEXTURE_2D, textureId);
+        lastPackedTexId = textureId;
+      }
       const GLint first =
           static_cast<GLint>((slot->OffsetQuads + range.quadOffset) * 6u);
       const GLsizei count = static_cast<GLsizei>(range.quadCount * 6u);
@@ -2887,11 +3211,15 @@ size_t UTerrainRenderPass::DrawPackedGpuMeshes(
       {
         continue;
       }
-      Host_.PackedGreedyShader->SetInt(
-          "uAlphaCutout",
+      const int cutoutVal =
           ShouldUseGreedyAlphaCutout(transparentPass, false, range.AlphaCutout)
               ? 1
-              : 0);
+              : 0;
+      if (packedAlphaCutoutLoc >= 0 && cutoutVal != lastPackedAlphaCutout)
+      {
+        glUniform1i(packedAlphaCutoutLoc, cutoutVal);
+        lastPackedAlphaCutout = cutoutVal;
+      }
       GLint drawnQuadBuffer = 0;
       if (trace)
       {

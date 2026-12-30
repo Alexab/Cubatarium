@@ -273,6 +273,17 @@ private:
   int capture_pin_age_{0};
   int PrevVbPub_{-1};
   int PrevNoTicket_{-1};
+  struct CachedColumnReadiness
+  {
+    bool lit_ready{false};
+    bool render_ready{false};
+    uint64_t published_gpu_handle{0};
+  };
+  const UWorld *readiness_cache_world_{nullptr};
+  uint64_t readiness_cache_input_rev_{0};
+  const void *readiness_cache_geom_identity_{nullptr};
+  uint64_t readiness_cache_mesh_rev_{0};
+  std::unordered_map<uint64_t, CachedColumnReadiness> readiness_cache_;
   UWorld *decide_world_{nullptr};
 };
 
