@@ -13,6 +13,7 @@
 #include "World/Physics/ChunkPhysicsSeed.h"
 #include "World/Streaming/MemoryBudgetController.h"
 #include "World/Streaming/RequiredWorldDomain.h"
+#include "World/Streaming/RingReadinessBudget.h"
 #include "World/Streaming/CooperativeTerrainHandoffSource.h"
 #include "World/Streaming/TerrainAdmittedUnionSource.h"
 #include "World/Streaming/ColumnCoarseProducerBound.h"
@@ -152,6 +153,17 @@ public:
   {
     return *EmergeCoordinator;
   }
+  UColumnFlowExecutor &GetColumnFlowExecutor() { return *ColumnFlowExecutor; }
+  const UColumnFlowExecutor &GetColumnFlowExecutor() const
+  {
+    return *ColumnFlowExecutor;
+  }
+  int GetEffectiveLitRingOrBaseline(
+      int baseline = kVisualStageLitDrawableHoriz) const
+  {
+    return EffectiveLitRingFromOutputs(LastRingReadiness_, baseline);
+  }
+  void ResetRuntimeState();
   UChunkLoadScheduler *GetChunkScheduler() { return ChunkScheduler.get(); }
   const UChunkLoadScheduler *GetChunkScheduler() const
   {
@@ -263,6 +275,21 @@ private:
 
   std::unique_ptr<UChunkStreamer> Streamer;
   std::unique_ptr<UChunkEmergeCoordinator> EmergeCoordinator;
+  std::unique_ptr<UColumnFlowExecutor> ColumnFlowExecutor;
+  RingReadinessOutputs LastRingReadiness_{};
+  struct FStreamingRuntimeState
+  {
+    uint64_t SchedulerBudgetSkipFrames{0};
+    int IngressStallFrames{0};
+    int EnterPostLitFrames{999};
+    int PeriodsSinceWitnessRetarget{999};
+    int LastWitnessVbNoTicket{0};
+    int StopVbBudgetFrames{0};
+    int VisDebtCd{0};
+    int CachedVisDebt{0};
+
+    void Reset() { *this = {}; }
+  } RuntimeState_{};
   // Tokens outlive the scheduler and every cancellation callback it owns.
   UChunkGenerationRegistry ChunkGenTokens;
   std::unique_ptr<UPipelineChunkPopulator> ChunkPopulator;

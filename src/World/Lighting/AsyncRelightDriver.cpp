@@ -295,7 +295,7 @@ void AuditSlicePostInstall(const UWorld &world, UWorldMeshService *mesh,
            : 0;
   const uint64_t dirty_queue_age_frames =
       mesh ? mesh->GetCache().GetDirtyQueueAgeFrames(chunk_data.coord) : 0;
-  const auto &flow_scheduler = GetColumnFlowExecutor().Scheduler();
+  const auto &flow_scheduler = world.GetColumnFlowExecutor().Scheduler();
   const bool first_mesh_ticket =
       flow_scheduler.Contains(column, ColumnWorkKind::FirstMesh);
   const bool relight_ticket =
@@ -373,7 +373,7 @@ void AuditSliceHandoff(const UWorld &world, UWorldMeshService &mesh,
                        const std::vector<glm::ivec3> &stale_mesh_coords,
                        bool primary_only_apply)
 {
-  const auto &flow_scheduler = GetColumnFlowExecutor().Scheduler();
+  const auto &flow_scheduler = world.GetColumnFlowExecutor().Scheduler();
   const uint64_t current_world_epoch =
       mesh.GetCache().GetCaptureStore().WorldEpoch();
   for (const RelightChunkLightData &chunk_data : result.chunks)
@@ -414,7 +414,7 @@ void AuditSliceHandoff(const UWorld &world, UWorldMeshService &mesh,
         flow_scheduler.Contains(column, ColumnWorkKind::RelightThenMesh) ||
         flow_scheduler.Contains(column, ColumnWorkKind::PromoteRelight);
     const bool has_repair_ticket =
-        GetColumnFlowExecutor().HasRepairTicket(column);
+        world.GetColumnFlowExecutor().HasRepairTicket(column);
     const bool markrelit_input =
         std::find(relit_coords.begin(), relit_coords.end(), chunk_data.coord) !=
         relit_coords.end();
@@ -1815,7 +1815,7 @@ void UAsyncRelightDriver::ScheduleRemeshAndFinalize(
       if (audit_relight && world.MeshService)
       {
         const glm::ivec2 column(coord.x, coord.z);
-        const auto &flow_scheduler = GetColumnFlowExecutor().Scheduler();
+        const auto &flow_scheduler = world.GetColumnFlowExecutor().Scheduler();
         const auto &cache = world.MeshService->GetCache();
         const MeshPublishRevs published = cache.GetMeshPublishRevs(coord);
         int32_t dirty_queue_index = -1;
@@ -2234,7 +2234,7 @@ void UAsyncRelightDriver::PopulateRendererRelightQueueTrace(
     trace.relight_band_min_y = queue.min_world_y;
     trace.relight_band_max_y = queue.max_world_y;
   }
-  const auto &flow = GetColumnFlowExecutor().Scheduler();
+  const auto &flow = world.GetColumnFlowExecutor().Scheduler();
   trace.column_flow_ticket_flags =
       (flow.Contains(chunk_column, ColumnWorkKind::RelightThenMesh) ? 1u << 0
                                                                     : 0u) |

@@ -754,6 +754,7 @@ int RunAsyncTerrainIoSmTests();
 int RunMarkRelitRealTests();
 int RunRelightQueueTests();
 int RunCooperativeWorldOpsTests();
+int RunMultiWorldIsolationTests();
 } // namespace cutum_test
 
 int main(int argc, char **argv)
@@ -793,6 +794,8 @@ int main(int argc, char **argv)
         []() { Failures += cutum_test::RunRelightQueueTests(); });
   runIf("cooperative_world_ops",
         []() { Failures += cutum_test::RunCooperativeWorldOpsTests(); });
+  runIf("multi_world_isolation",
+        []() { Failures += cutum_test::RunMultiWorldIsolationTests(); });
 
   if (Failures != 0)
   {

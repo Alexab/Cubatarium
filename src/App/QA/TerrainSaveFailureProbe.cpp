@@ -5860,7 +5860,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
                 "saturated flow queue retains owned callback intent and readmits without fresh ingress");
           }
           if(mode==0) {
-            auto &global=GetColumnFlowExecutor();
+            auto &global=flow.GetColumnFlowExecutor();
             struct RestoreGlobalFlow {
               UColumnFlowExecutor &target;
               std::unique_ptr<UColumnFlowExecutor> saved;
@@ -5901,7 +5901,10 @@ void RunTerrainSaveFailureProbe(UCore &core)
             const bool retargeted=global.Scheduler().LiveCount()==0 &&
                 flow.GetColumnRecords().GetFlowJobStage({0,0})==ColumnJobStage::Absent &&
                 global.DispatchCooldownCount()==0 && global.decide_world_==unrelated.get();
-            global.Scheduler().Enqueue({7,0},ColumnWorkKind::FirstMesh,10);
+            global.RetireWorld(unrelated.get());
+            auto &unrelated_flow=unrelated->GetColumnFlowExecutor();
+            unrelated_flow.BindDecideWorld(unrelated.get());
+            unrelated_flow.Scheduler().Enqueue({7,0},ColumnWorkKind::FirstMesh,10);
             unrelated.reset();
             const bool destructor_retired=global.Scheduler().LiveCount()==0 && global.decide_world_==nullptr;
             report["flow_world_lifecycle"]={{"foreign_preserved",foreign_preserved},{"old_owner_retired",retired},

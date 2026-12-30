@@ -93,6 +93,7 @@ class UAsyncRelightDriver;
 class ULitApplyInstaller;
 class UTerrainRelightCoordinator;
 class UTerrainRelightQueue;
+class UColumnFlowExecutor;
 class UWorld;
 struct ColumnWorldRecordDomain;
 // The driver holds both owners, and this invocation never survives Tick.
@@ -1682,6 +1683,8 @@ public:
   void SetFocusRingVisualSample(const FocusRingVisualSample &sample) const;
   uint64_t GetStreamingFrameEpoch() const { return StreamingFrameEpoch; }
   const UWorldStreaming *GetStreamingService() const { return Streaming.get(); }
+  UColumnFlowExecutor &GetColumnFlowExecutor();
+  const UColumnFlowExecutor &GetColumnFlowExecutor() const;
   template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
     out.BlockStorage(BlockDefinitions,"world");out.Merge(BlockMergeRegistry);out.TextureCubes(TextureCubeInstance);
     out.Registry(BlockRegistry.get());out.FeaturesValue(GetResolvedObjectFeatures());

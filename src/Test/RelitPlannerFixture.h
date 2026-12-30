@@ -129,9 +129,9 @@ inline Json WorldIsolation(const std::string &kind,const std::string &profile)
   {
     Native::Require(profile=="full"||profile=="flat","finite actual world-isolation profile");
     Native::Require(kind=="first"||kind=="relight"||kind=="seam"||kind=="promote","finite actual admitted work kind");
-    Native::Deadline deadline;auto &flow=GetColumnFlowExecutor();
+    Native::Deadline deadline;UWorld owner(nullptr,nullptr);auto &flow=owner.GetColumnFlowExecutor();
     struct Reset{UColumnFlowExecutor &flow;~Reset(){flow.BindDecideWorld(nullptr);flow.Clear();}} reset{flow};
-    flow.BindDecideWorld(nullptr);flow.Clear();UWorld owner(nullptr,nullptr);Shared::Fixture fixture;
+    flow.BindDecideWorld(nullptr);flow.Clear();Shared::Fixture fixture;
     Shared::Configure(fixture,"current",profile=="full"?LightingMode::Full:LightingMode::Flat);auto &other=fixture.physical.world;
     const glm::ivec2 column(0);const auto work=kind=="first"?ColumnWorkKind::FirstMesh:
       (kind=="relight"?ColumnWorkKind::RelightThenMesh:(kind=="seam"?ColumnWorkKind::RemeshSeam:ColumnWorkKind::PromoteRelight));

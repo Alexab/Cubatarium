@@ -786,9 +786,9 @@ void ULitApplyInstaller::ExecuteLitApplyPlan(UWorld &world,
         plan.first_mesh_column.x != 0 || plan.first_mesh_column.y != 0
             ? plan.first_mesh_column
             : column;
-    GetColumnFlowExecutor().EnqueueForWorld(world, fm_col,
-                                            ColumnWorkKind::FirstMesh,
-                                            /*priority=*/70);
+    world.GetColumnFlowExecutor().EnqueueForWorld(world, fm_col,
+                                                  ColumnWorkKind::FirstMesh,
+                                                  /*priority=*/70);
     ++world.PhysicsTelemetryData.MarkRelitEnqueueFirstMeshN;
   }
 }
@@ -1089,10 +1089,10 @@ void ULitApplyInstaller::ProcessPrimaryColumn(
   in.lit_band.max_y = band.MaxY;
   {
     const auto flow_t0 = Clock::now();
-    in.has_fm_ticket = GetColumnFlowExecutor().HasTicketForWorld(
+    in.has_fm_ticket = world.GetColumnFlowExecutor().HasTicketForWorld(
         world, key, ColumnWorkKind::FirstMesh);
     in.has_repair_ticket =
-        GetColumnFlowExecutor().HasRepairTicketForWorld(world, key);
+        world.GetColumnFlowExecutor().HasRepairTicketForWorld(world, key);
     world.PhysicsTelemetryData.MarkRelitFlowQueryMs +=
         ElapsedMs(flow_t0, Clock::now());
   }
@@ -1242,11 +1242,11 @@ void ULitApplyInstaller::ProcessNeighborSeamColumn(
     return;
   }
   const auto seam_t0 = Clock::now();
-  if (!GetColumnFlowExecutor().Scheduler().Contains(key,
-                                                    ColumnWorkKind::FirstMesh))
+  if (!world.GetColumnFlowExecutor().Scheduler().Contains(
+          key, ColumnWorkKind::FirstMesh))
   {
-    GetColumnFlowExecutor().EnqueueForWorld(world, key,
-                                            ColumnWorkKind::FirstMesh,
+    world.GetColumnFlowExecutor().EnqueueForWorld(world, key,
+                                                  ColumnWorkKind::FirstMesh,
                                             /*priority=*/65);
   }
   if (world.MeshService && world.MeshService->IsWorkerCaptureEnabled())

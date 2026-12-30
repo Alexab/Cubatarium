@@ -134,7 +134,7 @@ void ColumnFrameObservation::Read(UWorld &world, Stage stage, int budget, int sc
         include(ColumnRelightInstallDomain::Read(world).Upper(world, budget));
       else if (stage == Recovery || stage == Flow)
       {
-        const auto &executor = GetColumnFlowExecutor();
+        const auto &executor = world.GetColumnFlowExecutor();
         const auto flow = executor.ReadRecordDomain(world, budget, center, radius);
         if (executor.IsRecordDomainCurrent(world, budget, center, radius, flow))
         {
@@ -384,7 +384,7 @@ void UChunkEmergeCoordinator::OnSoftDeferHeld(glm::ivec3 chunk_coord)
   item.cy = chunk_coord.y;
   try
   {
-    GetColumnFlowExecutor().EnqueueForWorld(world_ref, item);
+    world_ref.GetColumnFlowExecutor().EnqueueForWorld(world_ref, item);
   }
   catch (const std::bad_alloc &)
   {
@@ -396,12 +396,19 @@ void UChunkEmergeCoordinator::OnSoftDeferHeld(glm::ivec3 chunk_coord)
     orec.visual_obligation = VisualObligation::SoftDeferOwned;
     if (orec.visual_attempt_id == 0)
     {
-      static uint64_t next_sd_attempt = 1;
+      uint64_t &next_sd_attempt = RuntimeState_.NextSdAttempt;
       orec.visual_attempt_id = next_sd_attempt++;
       orec.visual_deadline_ms =
           StampLightRepairDeadlineMs(VisualObligationNowMs());
     }
   }
+}
+
+void UChunkEmergeCoordinator::ResetRuntimeState()
+{
+  RuntimeState_.Reset();
+  AdmissionState_.Reset();
+  PrevFocusRing_.reset();
 }
 
 void UChunkEmergeCoordinator::ResetFaceDebtEpoch(UWorld &world)
@@ -519,7 +526,6 @@ void UChunkEmergeCoordinator::BeginFrame(const ProceduralSettings &procedural,
   LimitedFramePending = false;
   LastBudget = ComputeBudget(procedural, movement_speed, default_load_ops,
                              last_frame_ms);
-  GetColumnFlowExecutor().BeginFrame();
   SeaSeamRemeshCoalesceCols.clear();
   FaceDebtAlreadyKnownRemeshN = 0;
 }
@@ -958,7 +964,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     {
       return;
     }
-    GetColumnFlowExecutor().DrainIdlePendingLight(
+    world.GetColumnFlowExecutor().DrainIdlePendingLight(
         world, focus_ground_horiz, focus_radius, drain_idle_budget,
         drain_idle_allow_sync, last_frame_ms, pending_focus_count,
         missing_visible_mesh);
@@ -1062,8 +1068,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   // Focus lit-but-dirty backlog with nr≈0 still fails F2 fd_end≤280. Use a
   // small persistence latch: activate debt only when dirty is high for several
   // consecutive idle frames and does not improve.
-  static int idle_focus_dirty_prev = 0;
-  static int idle_focus_dirty_high_frames = 0;
+  int &idle_focus_dirty_prev = RuntimeState_.IdleFocusDirtyPrev;
+  int &idle_focus_dirty_high_frames = RuntimeState_.IdleFocusDirtyHighFrames;
   const auto focus_dirty_debt =
       EvaluateIdleFocusDirtyDebt(IdleFocusDirtyDebtInput{
           moving, pending_focus_count, black_sticky, missing_visible_mesh,
@@ -1082,7 +1088,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
                                      idle_remesh_debt || idle_focus_dirty_debt);
   const bool idle_recovery = idle_stop;
   const bool async_saturated_idle = pending_async_early >= 36;
-  static int idle_cancel_cooldown = 0;
+  int &idle_cancel_cooldown = RuntimeState_.IdleCancelCooldown;
   if (idle_recovery)
   {
     // Light debt with clean visuals (sticky=0, missing=0): promote often so
@@ -1111,7 +1117,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         if (dirty_frame) dirty_frame->Begin(DirtyTickDomain::Direct);
       }
       {
-        auto &exec = GetColumnFlowExecutor();
+        auto &exec = world.GetColumnFlowExecutor();
         exec.RequestPromoteRelight(
             glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z), 40);
       }
@@ -1132,9 +1138,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     // V2b: single bounded idle drain — no SyncIdle flood, no Admit×8, no
     // Refresh. High pending: drain every frame so FIFO stays hot after V2a
     // no-mesh enqueue; do not Admit more columns while light debt is heavy.
-    static int idle_visual_drain_cd = 0;
-    static int idle_pending_plateau_frames = 0;
-    static int idle_pending_plateau_last = -1;
+    int &idle_visual_drain_cd = RuntimeState_.IdleVisualDrainCd;
+    int &idle_pending_plateau_frames = RuntimeState_.IdlePendingPlateauFrames;
+    int &idle_pending_plateau_last = RuntimeState_.IdlePendingPlateauLast;
     if (pending_focus_count > 0 &&
         pending_focus_count == idle_pending_plateau_last)
     {
@@ -1161,7 +1167,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         // starved Admit until recover_watchdog and left holes/pending high.
         // Scheduler dedupes same column+kind, so one FirstMesh carries admit_n.
         const int admit_n = std::min(2, visual_drain.budget);
-        auto &exec = GetColumnFlowExecutor();
+        auto &exec = world.GetColumnFlowExecutor();
         Direct::Submit(Direct::Single, exec, world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
                      ColumnWorkKind::FirstMesh, 40 + admit_n);
         note_column_flow_drain(4, admit_n);
@@ -1180,7 +1186,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     }
     // Sticky remesh outside the wall≤28 visual-drain gate: stop-tail wall is
     // often 40–55ms (F2 sticky grew while SyncIdle never ran). ColumnFlow only.
-    static int sticky_remesh_drain_cd = 0;
+    int &sticky_remesh_drain_cd = RuntimeState_.StickyRemeshDrainCd;
     if (sticky_remesh_drain_cd > 0)
     {
       --sticky_remesh_drain_cd;
@@ -1431,12 +1437,12 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     std::vector<SoftDeferEmptyCand> cands;
     cands.reserve(64);
     std::unordered_set<glm::ivec3, IVec3Hash> seen_empty;
-    auto &exec = GetColumnFlowExecutor();
+    auto &exec = world.GetColumnFlowExecutor();
     const int heal_r = std::max(1, focus_radius);
     const int diam = repair_focus->diameter;
     const int cells = repair_focus->cells;
     int empty_near_n = 0;
-    static int SoftDeferRimScanCd = 0;
+    int &SoftDeferRimScanCd = RuntimeState_.SoftDeferRimScanCd;
     // ColdWall S1: skip disk scan when Owned is empty OR every Owned already
     // has FirstMesh ticket / Dirty / PendingGpu / Inflight (no new empties).
     bool owned_all_ticketed = SoftDeferEmptyOwned.empty();
@@ -1910,7 +1916,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         if (allow_own && !stable_face_debt && !sticky_owned && !already_dirty &&
             !will_enqueue_fm &&
             !BlockParallelMarkDirtyForColumnFlow(
-                GetColumnFlowExecutor().GetColumnJobStage(col),
+                world.GetColumnFlowExecutor().GetColumnJobStage(col),
                 will_enqueue_fm || has_fm) &&
             SoftDeferEmptyShouldMarkDirty(true, has_fm, inflight_or_pending))
         {
@@ -2113,7 +2119,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     // signal. Phase 5.7R2: underfeet nh≤1 fast Dirty/FM (PreferKick only if
     // PendingGpu).
     {
-      auto &exec_uf = GetColumnFlowExecutor();
+      auto &exec_uf = world.GetColumnFlowExecutor();
       for (const glm::ivec3 &owned : SoftDeferEmptyOwned)
       {
         const bool gpu_queued =
@@ -2212,7 +2218,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       return false;
     }
     const glm::ivec2 stuck_col(stuck.x, stuck.z);
-    auto &exec = GetColumnFlowExecutor();
+    auto &exec = world.GetColumnFlowExecutor();
     UFrameStageWatchdog::MarkCurrentStage("mesh_emerge.stuck_escape_lookup");
     const bool ticketed =
         exec.Scheduler().Contains(stuck_col, ColumnWorkKind::FirstMesh);
@@ -2401,7 +2407,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       UnderfeetNeedUrgent(missing_feet_column, pending_feet, underfeet_undrawn);
   if (underfeet_undrawn)
   {
-    auto &exec = GetColumnFlowExecutor();
+    auto &exec = world.GetColumnFlowExecutor();
     Direct::Submit(Direct::Single, exec, world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
                  ColumnWorkKind::FirstMesh, 110);
   }
@@ -2452,7 +2458,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     }
     if (forced)
     {
-      Direct::Submit(Direct::Single, GetColumnFlowExecutor(), world, uf, ColumnWorkKind::FirstMesh, 120);
+      Direct::Submit(Direct::Single, world.GetColumnFlowExecutor(), world, uf, ColumnWorkKind::FirstMesh, 120);
     }
   }
 
@@ -2618,7 +2624,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
 
   // Saturated async pool: drop far in-flight work so focus missing can
   // schedule.
-  static int async_relief_cooldown = 0;
+  int &async_relief_cooldown = RuntimeState_.AsyncReliefCooldown;
   if ((visual_holes || missing_underfeet || pending_focus_count > 24) &&
       pending_async >= 28)
   {
@@ -2825,15 +2831,15 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       // D3.3 / S3: cache spawn-ring readiness. Never assume true off-enter (B3
       // blink). Do not full-query every cruise frame (~25 ms).
       const bool enter_gate_active = world.IsEnterLitGateActive();
-      static bool s_ring_cache_valid = false;
-      static bool s_ring_cached_ready = true;
-      static bool s_ring_enter_was_active = false;
-      static glm::ivec3 s_ring_cache_focus{0};
-      static uint64_t s_ring_world_epoch = 0;
-      static bool s_ring_was_dirty = false;
-      static bool s_ring_had_unfinished = false;
-      static bool s_ring_had_not_ready = false;
-      static uint64_t s_ring_next_recheck_epoch = 0;
+      bool &s_ring_cache_valid = RuntimeState_.RingCacheValid;
+      bool &s_ring_cached_ready = RuntimeState_.RingCachedReady;
+      bool &s_ring_enter_was_active = RuntimeState_.RingEnterWasActive;
+      glm::ivec3 &s_ring_cache_focus = RuntimeState_.RingCacheFocus;
+      uint64_t &s_ring_world_epoch = RuntimeState_.RingWorldEpoch;
+      bool &s_ring_was_dirty = RuntimeState_.RingWasDirty;
+      bool &s_ring_had_unfinished = RuntimeState_.RingHadUnfinished;
+      bool &s_ring_had_not_ready = RuntimeState_.RingHadNotReady;
+      uint64_t &s_ring_next_recheck_epoch = RuntimeState_.RingNextRecheckEpoch;
       const glm::ivec3 ring_focus = focus_ground;
       const uint64_t ring_world_epoch =
           mesh_service.GetCache().GetCaptureStore().WorldEpoch();
@@ -2892,7 +2898,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       // Phase 5.7R7: KEEP rare flush always; skip only if we somehow re-enter
       // without holes (existing latch). Cadence does not block this path.
       {
-        static bool flushed_for_holes = false;
+        bool &flushed_for_holes = RuntimeState_.FlushedForHoles;
         if (!(visual_holes || missing_underfeet))
         {
           flushed_for_holes = false;
@@ -3308,7 +3314,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       // Teleport / cruise landing: one-shot focus remesh boost when entering
       // idle with lit-but-dirty debt (F2), without Recover MarkDirty flood.
       {
-        static bool was_moving = false;
+        bool &was_moving = RuntimeState_.WasMoving;
         if (!moving && was_moving && focus_dirty_early > 200 &&
             pending_focus_count == 0 && !missing_visible_mesh &&
             last_frame_ms <= 28.0)
@@ -3395,7 +3401,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         world.GetPhysicsTelemetry().PhaseBudgetOver != 0, nearest_miss_h,
         missing_underfeet, world.GetPhysicsTelemetry().NearMeshRepairPressure != 0);
     const auto sync_t0 = std::chrono::high_resolution_clock::now();
-    GetColumnFlowExecutor().SyncFocusRingColumnJobStages(
+    world.GetColumnFlowExecutor().SyncFocusRingColumnJobStages(
         world, focus_ground_horiz, sync_r);
     prep_sync_focus_ring_ms = MeshPrepElapsedMs(sync_t0);
   }
@@ -3462,7 +3468,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       ain.nearest_miss_cy = nearest_missing_hole.y;
     }
     {
-      MeshWorkAdmission early_adm = ComputeMeshWorkAdmission(ain);
+      MeshWorkAdmission early_adm = ComputeMeshWorkAdmission(ain, AdmissionState_);
       const auto &tune = URuntimeTuning::Get();
       const auto &pt = world.GetPhysicsTelemetry();
       RemeshAdmitBackpressureInput bin{};
@@ -3527,8 +3533,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     mesh_service.SetStarveRemeshForHoles(false);
     mesh_drain = std::min(mesh_drain, last_frame_ms <= 16.0 ? 10 : 6);
     mesh_schedule = std::min(mesh_schedule, 8);
-    static int idle_pending_promote_cd = 0;
-    static int idle_pending_sync_cd = 0;
+    int &idle_pending_promote_cd = RuntimeState_.IdlePendingPromoteCd;
+    int &idle_pending_sync_cd = RuntimeState_.IdlePendingSyncCd;
     if (idle_pending_promote_cd <= 0 && last_frame_ms <= 20.0 &&
         pending_focus_count > 0)
     {
@@ -3566,7 +3572,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         IsOceanHealPressure(missing_visible_mesh, void_n, vb_n);
     if (moving && ocean_heal)
     {
-      static int ocean_void_drain_cd = 0;
+      int &ocean_void_drain_cd = RuntimeState_.OceanVoidDrainCd;
       if (ocean_void_drain_cd <= 0)
       {
         const int floor =
@@ -3584,7 +3590,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     }
     else if (moving)
     {
-      static int land_pending_drain_cd = 0;
+      int &land_pending_drain_cd = RuntimeState_.LandPendingDrainCd;
       if (land_pending_drain_cd <= 0)
       {
         const int floor =
@@ -3630,7 +3636,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     }
     // Hide⇒Ticket drain: sticky/stale-dark unfinished needs SyncIdle, not only
     // Dirty schedule (async can sit on remesh while draw_ok stays false).
-    auto &exec = GetColumnFlowExecutor();
+    auto &exec = world.GetColumnFlowExecutor();
     Direct::Submit(Direct::Single, exec, world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
                  ColumnWorkKind::FirstMesh, 80);
     // Audit16 R1: also ticket SoftDefer empty-stuck witness so rim holes get
@@ -3835,7 +3841,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     // Event-driven remesh is MarkRelit; Recover is a low-frequency watchdog.
     // Do NOT run every frame on visual_holes — that flooded Dirty (~600+) and
     // starved async drain (mesh_async stuck at 42 with holes).
-    static int recover_watchdog_frames = 0;
+    int &recover_watchdog_frames = RuntimeState_.RecoverWatchdogFrames;
     ++recover_watchdog_frames;
     const bool recover_now =
         recover_watchdog_frames >= 8 ||
@@ -3869,7 +3875,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     if (!note_prep_deadline_skip() && !prep_shed_skip && recover_now &&
         recover_n > 0)
     {
-      auto &exec = GetColumnFlowExecutor();
+      auto &exec = world.GetColumnFlowExecutor();
       int admit_n =
           (!moving && missing_visible_mesh && !idle_remesh_debt) ? 1
           : (!moving && pending_near_light && !idle_remesh_debt)
@@ -3963,7 +3969,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   auto immediate_budget_ok = [&]() -> bool
   { return !moving && immediate_ms_used() < hard_immediate_ms; };
   // Underfeet Immediate: idle only; ≤1–2/frame + cooldown.
-  static int underfeet_immediate_cd = 0;
+  int &underfeet_immediate_cd = RuntimeState_.UnderfeetImmediateCd;
   if (underfeet_immediate_cd > 0)
   {
     --underfeet_immediate_cd;
@@ -3985,7 +3991,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     if (cold.active && cold.promote_once &&
         (pending_focus_count > 0 || missing_visible_mesh))
     {
-      auto &exec = GetColumnFlowExecutor();
+      auto &exec = world.GetColumnFlowExecutor();
       exec.RequestPromoteRelight(
           glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z), 40);
       if (cold.first_mesh_admit > 0)
@@ -3997,7 +4003,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     else if (!moving && missing_visible_mesh && pending_focus_count > 0 &&
              last_frame_ms <= 20.0)
     {
-      auto &exec = GetColumnFlowExecutor();
+      auto &exec = world.GetColumnFlowExecutor();
       exec.RequestPromoteRelight(
           glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z), 40);
       Direct::Submit(Direct::Single, exec, world, glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
@@ -4006,7 +4012,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     else if (!moving && (missing_visible_mesh || focus_not_render_ready > 0) &&
              last_frame_ms <= 28.0)
     {
-      auto &exec = GetColumnFlowExecutor();
+      auto &exec = world.GetColumnFlowExecutor();
       exec.RequestPromoteRelight(
           glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z), 40);
       // Era22: do not RemeshSeam the player column for black_sticky ring debt —
@@ -4084,7 +4090,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           mesh_service.MarkMissingSlicesDirtyPriority(
               world.GetBlockWorld(), hole, hole_block_origin->y,
               hole_block_origin->y + CHUNK_SIZE - 1);
-          Direct::Submit(Direct::Single, GetColumnFlowExecutor(), world, glm::ivec2(hole.x, hole.z),
+          Direct::Submit(Direct::Single, world.GetColumnFlowExecutor(), world, glm::ivec2(hole.x, hole.z),
                                           ColumnWorkKind::FirstMesh, 110);
         }
       }
@@ -4204,12 +4210,12 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
             // missing slice — only remesh stays SoftDefer-gated.
             if (world.IsPendingLightBeforeMesh(glm::ivec2(coord.x, coord.z)))
             {
-              Direct::Submit(Direct::Immediate, GetColumnFlowExecutor(), world, glm::ivec2(coord.x, coord.z),
+              Direct::Submit(Direct::Immediate, world.GetColumnFlowExecutor(), world, glm::ivec2(coord.x, coord.z),
                                               ColumnWorkKind::PromoteRelight,
                                               100);
             }
             // ColPipe P4: no underfeet Immediate — DirtyPriority + FirstMesh.
-            Direct::Submit(Direct::Immediate, GetColumnFlowExecutor(), world, glm::ivec2(coord.x, coord.z),
+            Direct::Submit(Direct::Immediate, world.GetColumnFlowExecutor(), world, glm::ivec2(coord.x, coord.z),
                                             ColumnWorkKind::FirstMesh, 110);
             mesh_service.MarkMissingSlicesDirtyPriority(
                 world.GetBlockWorld(), coord, coord_block_origin->y,
@@ -4371,7 +4377,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   // behind budget/calm (DISCARD wall as Dirty enqueue gate).
   if (missing_visible_mesh && !note_prep_deadline_skip())
   {
-    static int force_hole_cd = 0;
+    int &force_hole_cd = RuntimeState_.ForceHoleCd;
     const FocusIngressDecision ingress = EvaluateFocusIngress(FocusIngressInput{
         moving, missing_visible_mesh, pending_focus_count, pending_async,
         last_frame_ms, world.GetPhysicsTelemetry().UnfinishedVisual,
@@ -4400,7 +4406,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       }
       if (have_hole)
       {
-        auto &exec = GetColumnFlowExecutor();
+        auto &exec = world.GetColumnFlowExecutor();
         exec.RequestPromoteRelight(
             glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z), 40);
         exec.RequestPromoteRelight(glm::ivec2(hole.x, hole.z), 90);
@@ -4691,8 +4697,8 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       ((nearest_miss_h >= 2 && nearest_miss_h <= 4 && phase_remain > 0.0) ||
        phase_abort_heavy))
   {
-    static glm::ivec3 s_last_carve_hole{0, INT_MIN, 0};
-    static uint64_t s_last_carve_epoch = 0;
+    glm::ivec3 &s_last_carve_hole = RuntimeState_.LastCarveHole;
+    uint64_t &s_last_carve_epoch = RuntimeState_.LastCarveEpoch;
     const uint64_t epoch = world.GetStreamingFrameEpoch();
     const auto &pt_carve = world.GetPhysicsTelemetry();
     const int holes_to_carve =
@@ -4716,7 +4722,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       mesh_service.MarkMissingSlicesDirtyPriority(
           world.GetBlockWorld(), hole, hole_block_origin->y,
           hole_block_origin->y + CHUNK_SIZE - 1);
-      Direct::Submit(Direct::Carve, GetColumnFlowExecutor(), world, glm::ivec2(hole.x, hole.z),
+      Direct::Submit(Direct::Carve, world.GetColumnFlowExecutor(), world, glm::ivec2(hole.x, hole.z),
                                       ColumnWorkKind::FirstMesh, 100);
       note_column_flow_drain(1, 1);
       s_last_carve_hole = hole;
@@ -4983,7 +4989,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     }
     // Admit floor before remesh — Finalize MeshWorkAdmission caps schedule.
     mesh_schedule = std::max(mesh_schedule, moving ? 12 : 16);
-    auto &exec = GetColumnFlowExecutor();
+    auto &exec = world.GetColumnFlowExecutor();
     const MeshWorkAdmission &adm = mesh_service.GetMeshWorkAdmission();
     // J2/K1/L1: under HoleDrain backlog, rarer full-focus scan saves wall.
     // DrainBudget cut ONLY when pending_async≥12 (workers already feed ring).
@@ -5152,7 +5158,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       const bool resident =
           world.GetBlockWorld().GetChunkManager().HasChunk(isolated_hole);
       const glm::ivec2 miss_xz(isolated_hole.x, isolated_hole.z);
-      auto &exec = GetColumnFlowExecutor();
+      auto &exec = world.GetColumnFlowExecutor();
       const bool soft_held = mesh_service.IsSoftDeferHeld(isolated_hole);
       const bool dirty = mesh_service.IsChunkMeshDirty(isolated_hole);
       const bool raa = mesh_service.IsRemeshAfterApplyPending(isolated_hole);
@@ -5488,7 +5494,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
               mesh_service.HasInflightMeshBuild(isolated_hole),
               mesh_service.IsSoftDeferHeld(isolated_hole),
               mesh_service.IsPendingGpuApply(isolated_hole),
-              GetColumnFlowExecutor().Scheduler().Contains(
+              world.GetColumnFlowExecutor().Scheduler().Contains(
                   gxz, ColumnWorkKind::FirstMesh),
               mesh_service.HasDrawableGreedyMesh(isolated_hole));
           if (!owned)
@@ -5606,7 +5612,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
         }
         // I12-D3: stale pinned witness with schedule_ok=0 → re-probe nearest
         // miss.
-        static int telemetry_mismatch_frames = 0;
+        int &telemetry_mismatch_frames = RuntimeState_.TelemetryMismatchFrames;
         const auto &stream_telem = world.GetPhysicsTelemetry();
         if (stream_telem.FocusMissingMesh > 0 &&
             stream_telem.NearMeshRepairPressure == 0 && stream_telem.MissHoriz >= 3 &&
@@ -5648,7 +5654,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           }
         }
         // I11-A3: nh≤4 moving rim — column-owned FirstMesh every 120f.
-        static int rim_ownership_cd = 0;
+        int &rim_ownership_cd = RuntimeState_.RimOwnershipCd;
         if (moving && nh <= 4 && no_drawable && miss_resident)
         {
           if (--rim_ownership_cd <= 0)
@@ -5692,7 +5698,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       // I18-A2: rim ingress markrelit→fm→gpu chain stall → PreferKick +
       // schedule.
       {
-        static int rim_chain_stall_frames = 0;
+        int &rim_chain_stall_frames = RuntimeState_.RimChainStallFrames;
         const auto &chain_telem = world.GetPhysicsTelemetry();
         const bool schedule_starved = chain_telem.MeshDirtyScheduleOkN == 0;
         if (moving && nh >= 2 && nh <= 4 &&
@@ -5846,7 +5852,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   }
   else if (fov_unfinished && !phase_abort_heavy)
   {
-    auto &exec = GetColumnFlowExecutor();
+    auto &exec = world.GetColumnFlowExecutor();
     ColumnWorkItem focus_scan{};
     focus_scan.column = glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z);
     focus_scan.kind = ColumnWorkKind::FirstMesh;
@@ -5949,7 +5955,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       mesh_service.GetLastMeshDirtyScheduleOkN() < 4)
   {
     note_column_flow_drain(std::max(column_flow_drain_n, 2), 2);
-    Direct::Submit(Direct::Single, GetColumnFlowExecutor(), world,
+    Direct::Submit(Direct::Single, world.GetColumnFlowExecutor(), world,
         glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z),
         ColumnWorkKind::FirstMesh, 105);
   }
@@ -5984,7 +5990,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     }
   }
   {
-    auto &exec = GetColumnFlowExecutor();
+    auto &exec = world.GetColumnFlowExecutor();
     const auto column_flow_t0 = std::chrono::high_resolution_clock::now();
     const int drain_n = (phase_abort_heavy && !abort_needs_drip)
                             ? (presentable_carve ? column_flow_drain_n : 0)
@@ -6165,7 +6171,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
           100000ull, dropped_now - LastDirtyDroppedForAdmit_));
       LastDirtyDroppedForAdmit_ = dropped_now;
     }
-    MeshWorkAdmission adm = ComputeMeshWorkAdmission(ain);
+    MeshWorkAdmission adm = ComputeMeshWorkAdmission(ain, AdmissionState_);
     {
       const auto &tune = URuntimeTuning::Get();
       const auto &pt = world.GetPhysicsTelemetry();
@@ -6249,7 +6255,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     }
     if (!phase_abort_heavy && adm.promote_relight > 0)
     {
-      auto &exec = GetColumnFlowExecutor();
+      auto &exec = world.GetColumnFlowExecutor();
       exec.RequestPromoteRelight(
           glm::ivec2(focus_ground_horiz.x, focus_ground_horiz.z), 95);
       // Async FIFO only — never sync RelightTerrainColumn on moving hot path.
@@ -6754,7 +6760,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     const int schedule_ok = mesh_service.GetLastMeshDirtyScheduleOkN();
     const int watch_n = mesh_service.GetCache().GetFmDirtyGpuWatchCount();
     const int finish_n = world.GetPhysicsTelemetry().FmDirtyToGpuFinishN;
-    auto &exec = GetColumnFlowExecutor();
+    auto &exec = world.GetColumnFlowExecutor();
 
     auto enqueue_first_mesh_column = [&](const glm::ivec2 col_xz)
     {
@@ -6798,7 +6804,11 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
   }
   if (UMeshCaptureWorker::kWorkerCaptureEnabled)
   {
-    static std::unordered_set<uint64_t> prev_focus_ring;
+    if (!PrevFocusRing_)
+    {
+      PrevFocusRing_ = std::make_unique<std::unordered_set<uint64_t>>();
+    }
+    std::unordered_set<uint64_t> &prev_focus_ring = *PrevFocusRing_;
     std::unordered_set<uint64_t> cur_focus_ring;
     cur_focus_ring.reserve(repair_focus->prefetch_columns);
     auto pack_xz = [](int x, int z) -> uint64_t
@@ -6893,7 +6903,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       if (found_nearest_missing)
       {
         const glm::ivec2 miss_xz(isolated_hole.x, isolated_hole.z);
-        auto &exec_stuck = GetColumnFlowExecutor();
+        auto &exec_stuck = world.GetColumnFlowExecutor();
         const bool already_dirty = mesh_service.IsChunkMeshDirty(isolated_hole);
         const bool fm_ticket =
             exec_stuck.Scheduler().Contains(miss_xz, ColumnWorkKind::FirstMesh);
@@ -6958,9 +6968,9 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     }
     // I18-F1: ingress debt governor (chain stall coordinated shed).
     {
-      static int ingress_debt_streak = 0;
-      static int ingress_debt_ok_periods = 0;
-      static uint64_t s_prior_witness_retarget = 0;
+      int &ingress_debt_streak = RuntimeState_.IngressDebtStreak;
+      int &ingress_debt_ok_periods = RuntimeState_.IngressDebtOkPeriods;
+      uint64_t &s_prior_witness_retarget = RuntimeState_.PriorWitnessRetarget;
       const int wit_delta = static_cast<int>(
           pt.SoftDeferWitnessRetarget >= s_prior_witness_retarget
               ? pt.SoftDeferWitnessRetarget - s_prior_witness_retarget
@@ -7027,7 +7037,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
       const int sync_r_end = SyncFocusRingRadiusUnderDebt(
           focus_radius, pt.IngressDebtLevel, pt.PhaseBudgetOver != 0,
           nearest_miss_h, missing_underfeet, pt.NearMeshRepairPressure != 0);
-      GetColumnFlowExecutor().SyncFocusRingColumnJobStages(
+      world.GetColumnFlowExecutor().SyncFocusRingColumnJobStages(
           world, focus_ground_horiz, sync_r_end);
     }
   }
@@ -7048,7 +7058,7 @@ void UChunkEmergeCoordinator::TickMeshEmerge(
     {
       const glm::ivec3 miss_chunk(pt.MissCx, pt.MissCy, pt.MissCz);
       const glm::ivec2 miss_column(pt.MissCx, pt.MissCz);
-      auto &column_flow = GetColumnFlowExecutor();
+      auto &column_flow = world.GetColumnFlowExecutor();
       ColumnWorkItem ticket{};
       if (column_flow.Scheduler().GetLiveTicket(miss_column, ticket))
       {
@@ -7270,9 +7280,9 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks2()
         {
           return;
         }
-        GetColumnFlowExecutor().EnqueueForWorld(world_ref, key, ColumnWorkKind::RelightThenMesh,
+        world_ref.GetColumnFlowExecutor().EnqueueForWorld(world_ref, key, ColumnWorkKind::RelightThenMesh,
                                         /*priority=*/70);
-        if (GetColumnFlowExecutor().HasRepairTicket(key))
+        if (world_ref.GetColumnFlowExecutor().HasRepairTicket(key))
         {
           world_ref.NoteVisibleFirstMeshRelightBand(key, light_band_min,
                                                     light_band_max);
@@ -7378,7 +7388,7 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks4()
             }
           }
         }
-        (void)TryPromoteLitColumn(world_ref, col, GetColumnFlowExecutor());
+        (void)TryPromoteLitColumn(world_ref, col, world_ref.GetColumnFlowExecutor());
       };
 }
 
@@ -8042,7 +8052,10 @@ auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks11()
 auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks12()
 {
   return [this](glm::ivec2 col)
-      { return GetColumnFlowExecutor().HasRepairTicket(col); };
+      {
+        return SoftDeferPolicy.world != nullptr &&
+               SoftDeferPolicy.world->GetColumnFlowExecutor().HasRepairTicket(col);
+      };
 }
 
 auto UChunkEmergeCoordinator::MakeStoredInstallSoftDeferCallbacks13()

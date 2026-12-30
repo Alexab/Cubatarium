@@ -442,6 +442,7 @@ struct UWorld::WorldDiagnosticState
   std::unordered_map<glm::ivec2, DemandReclaimState, UWorld::GroundColumnHash>
       DemandReclaimStates;
   std::unordered_map<uint64_t, uint64_t> TerrainIncompleteFirstFrames;
+  VisualObligationShadowCounters VisualObligationShadow{};
 };
 
 UWorld::WorldDiagnosticState &UWorld::GetDiagnosticState() const
@@ -502,7 +503,20 @@ UWorld::UWorld(std::shared_ptr<UTextureCubeStorage> texture_cube,
 
 UWorld::~UWorld()
 {
-  GetColumnFlowExecutor().RetireWorld(this);
+  if (Streaming)
+  {
+    Streaming->GetColumnFlowExecutor().RetireWorld(this);
+  }
+}
+
+UColumnFlowExecutor &UWorld::GetColumnFlowExecutor()
+{
+  return Streaming->GetColumnFlowExecutor();
+}
+
+const UColumnFlowExecutor &UWorld::GetColumnFlowExecutor() const
+{
+  return Streaming->GetColumnFlowExecutor();
 }
 
 UWorldItemSystem &UWorld::GetItemSystem() { return *ItemSystem; }
@@ -2468,7 +2482,7 @@ void UWorld::SampleColumnEmergeStageTelemetry()
                                                   : static_cast<int>(shadow_n);
     PhysicsTelemetryData.ColumnRecordShadowStageDisagreeN =
         UColumnRecordCoordinator::ShadowStageDisagreeFocusN();
-    const auto &shadow = GetVisualObligationShadowCounters();
+    const auto &shadow = GetDiagnosticState().VisualObligationShadow;
     PhysicsTelemetryData.VisualObligationShadowSampleN = shadow.samples;
     PhysicsTelemetryData.VisualObligationShadowMismatchN =
         shadow.draw_mismatches;
@@ -2787,7 +2801,7 @@ bool UWorld::IsChunkSliceRenderReady(glm::ivec3 chunk_coord) const
     {
       using cutum::ClassifyVisualObligation;
       using cutum::VisualObligationAllowsDraw;
-      auto &shadow = GetVisualObligationShadowCounters();
+      auto &shadow = GetDiagnosticState().VisualObligationShadow;
       ++shadow.samples;
 
       const UChunkMeshCache &cache = MeshService->GetCache();
@@ -3130,7 +3144,8 @@ UWorld::GetColumnRenderableState(glm::ivec2 ground_xz) const
         has_mesh_or_gpu, sticky, stale_dark_with_mesh, horiz_from_focus,
         has_real_repair_ticket, fully_dark_drawable,
         // A21 P7: EffectiveLitRing behind flag (default OFF → baseline 4).
-        EffectiveLitRingOrBaseline(kVisualStageLitDrawableHoriz));
+        Streaming->GetEffectiveLitRingOrBaseline(
+            kVisualStageLitDrawableHoriz));
     if (sot.kind == ColumnSoTKind::StickyRemesh)
     {
       out.reason = ColumnRenderableState::BlockReason::StickyRemesh;
