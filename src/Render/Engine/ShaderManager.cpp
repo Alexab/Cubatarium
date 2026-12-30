@@ -47,6 +47,9 @@ bool InitializeFileUniformDefaults(GLuint program, const std::string &path)
                 RenderTextureUnitIndex(RenderTextureUnit::FluidMedium));
     glUniform1i(glGetUniformLocation(program, "uFluidMediumPageTags"),
                 RenderTextureUnitIndex(RenderTextureUnit::FluidMediumTags));
+    glUniform1i(glGetUniformLocation(program, "uRegionalWeatherMap"),
+                RenderTextureUnitIndex(RenderTextureUnit::RegionalWeather));
+    glUniform1i(glGetUniformLocation(program, "uUseRegionalWeatherMap"), 0);
   }
   else
   {

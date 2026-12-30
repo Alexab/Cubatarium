@@ -5,12 +5,20 @@ float computeUnderwaterFogFactor(float dist, float fogStart, float fogEnd,
     return max(fogFactor, minBlend);
 }
 
-float computeDistanceFogFactor(float dist, float fogStart, float fogEnd,
-                               float minBlend, float density) {
+float computeDistanceFogFactorWithMultiplier(float dist, float fogStart,
+                                             float fogEnd, float minBlend,
+                                             float density,
+                                             float envFogMultiplier) {
     float fogRange = max(fogEnd - fogStart, 0.001);
     float fogFactor = clamp((dist - fogStart) / fogRange, 0.0, 1.0);
-    fogFactor = pow(fogFactor, max(density * max(uEnvFogMultiplier, 0.05), 0.1));
+    fogFactor = pow(fogFactor, max(density * max(envFogMultiplier, 0.05), 0.1));
     return max(fogFactor, minBlend);
+}
+
+float computeDistanceFogFactor(float dist, float fogStart, float fogEnd,
+                               float minBlend, float density) {
+    return computeDistanceFogFactorWithMultiplier(
+        dist, fogStart, fogEnd, minBlend, density, uEnvFogMultiplier);
 }
 
 // For P's depth rows (a,b), (c,d), eye distance is (b - ndc*d) /

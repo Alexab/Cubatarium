@@ -58,6 +58,10 @@ uniform float uEnvLightDebug;
 uniform float uEnvLightDebugMode;
 uniform float uEnvPrecipIntensity;
 uniform float uEnvWetness;
+uniform int uUseRegionalWeatherMap;
+uniform sampler2D uRegionalWeatherMap;
+uniform highp vec2 uRegionalWeatherOriginChunk;
+uniform highp vec2 uRegionalWeatherInvSize;
 uniform vec2 uFluidSurfaceOrigin;
 uniform vec2 uFluidSurfaceInvSize;
 uniform sampler2D uFluidSurfaceYMap;
@@ -143,7 +147,20 @@ void main()
         sky01 = float(physicalLight & 15u) / 15.0;
         block01 = float((physicalLight >> 4u) & 15u) / 15.0;
     }
-    float daySky = clamp(uEnvDayFactor * uEnvSkyLightScale, 0.0, 1.0);
+    float envFogMultiplier = uEnvFogMultiplier;
+    float envSkyLightScale = uEnvSkyLightScale;
+    float envPrecipIntensity = uEnvPrecipIntensity;
+    float envWetness = uEnvWetness;
+    if (uUseRegionalWeatherMap != 0) {
+        highp vec2 rwUv = (vWorldPos.xz / 16.0 - uRegionalWeatherOriginChunk) *
+                          uRegionalWeatherInvSize;
+        vec4 rw = texture(uRegionalWeatherMap, rwUv);
+        envFogMultiplier = rw.r * 3.0;
+        envSkyLightScale = rw.g;
+        envPrecipIntensity = rw.b;
+        envWetness = rw.a;
+    }
+    float daySky = clamp(uEnvDayFactor * envSkyLightScale, 0.0, 1.0);
     float nightSky = clamp(uEnvNightFactor * (1.0 - daySky), 0.0, 1.0);
     float dayAmbient = uEnvMinAmbient * (0.42 + 0.38 * daySky);
     float nightAmbient = uEnvMinAmbient * (0.18 + 0.32 * nightSky);
@@ -164,12 +181,12 @@ void main()
             FragColor.rgb = vec3(block01);
         }
     }
-    float precip = clamp(uEnvPrecipIntensity, 0.0, 1.0);
+    float precip = clamp(envPrecipIntensity, 0.0, 1.0);
     if (precip > 0.001) {
         float gray = dot(FragColor.rgb, vec3(0.299, 0.587, 0.114));
         FragColor.rgb = mix(FragColor.rgb, vec3(gray, gray, gray * 1.05), precip * 0.12);
     }
-    float wet = clamp(vWetness * uEnvWetness, 0.0, 1.0);
+    float wet = clamp(vWetness * envWetness, 0.0, 1.0);
     if (wet > 0.001) {
         vec3 cooler = FragColor.rgb * vec3(0.78, 0.82, 0.9);
         FragColor.rgb = mix(FragColor.rgb, cooler, wet * 0.08);
@@ -273,9 +290,9 @@ void main()
                 dist, uUnderwaterFogStart, uUnderwaterFogEnd, min_blend);
             // Grazing rays inflate the computed thickness (see desktop
             // shader): the tint yields to the sky fog with real distance.
-            float real_sky_fog = computeDistanceFogFactor(
+            float real_sky_fog = computeDistanceFogFactorWithMultiplier(
                 length(vWorldPos - uCameraPos), uFogStart, uFogEnd,
-                uFogMinBlend, uFogDensity);
+                uFogMinBlend, uFogDensity, envFogMultiplier);
             fog_factor *= 1.0 - real_sky_fog;
             underwater_sky_fog = real_sky_fog;
             FragColor.rgb = mix(FragColor.rgb, underwater_fog_color, fog_factor);
@@ -284,8 +301,9 @@ void main()
 
     if (uFogEnabled > 0.5) {
         float dist = length(vWorldPos - uCameraPos);
-        float fog_factor = computeDistanceFogFactor(
-            dist, uFogStart, uFogEnd, uFogMinBlend, uFogDensity);
+        float fog_factor = computeDistanceFogFactorWithMultiplier(
+            dist, uFogStart, uFogEnd, uFogMinBlend, uFogDensity,
+            envFogMultiplier);
         FragColor.rgb = mix(FragColor.rgb, uFogColor, fog_factor);
     } else if (uAirFogEnabled > 0.5) {
         float dist;
@@ -300,8 +318,9 @@ void main()
         // falls to zero at distance (desktop parity).
         float fog_factor = frag_underwater
             ? underwater_sky_fog
-            : computeDistanceFogFactor(
-                  dist, uFogStart, uFogEnd, uFogMinBlend, uFogDensity);
+            : computeDistanceFogFactorWithMultiplier(
+                  dist, uFogStart, uFogEnd, uFogMinBlend, uFogDensity,
+                  envFogMultiplier);
         FragColor.rgb = mix(FragColor.rgb, uFogColor, fog_factor);
     }
 }

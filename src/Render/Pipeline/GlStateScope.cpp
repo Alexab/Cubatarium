@@ -1,9 +1,22 @@
 #include "Render/Pipeline/GlStateScope.h"
 
 #include "Gpu/GlIncludes.h"
+#include <algorithm>
+#include <cmath>
 
 namespace cutum
 {
+
+void SetClampedGlLineWidth(float width)
+{
+  GLfloat range[2] = {1.0f, 1.0f};
+  glGetFloatv(GL_ALIASED_LINE_WIDTH_RANGE, range);
+  const float minW = (std::isfinite(range[0]) && range[0] > 0.0f) ? range[0] : 1.0f;
+  const float maxW = (std::isfinite(range[1]) && range[1] >= minW) ? range[1] : minW;
+  const float clamped =
+      std::isfinite(width) ? std::clamp(width, minW, maxW) : minW;
+  glLineWidth(clamped);
+}
 
 namespace
 {
@@ -152,7 +165,7 @@ UGlStateScope::~UGlStateScope()
   }
   if (HasBit(Mask, GlStateBit::LineWidth))
   {
-    glLineWidth(LineWidth);
+    SetClampedGlLineWidth(LineWidth);
   }
   if (HasBit(Mask, GlStateBit::BlendFunc))
   {

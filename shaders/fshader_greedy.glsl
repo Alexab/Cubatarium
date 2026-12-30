@@ -86,6 +86,10 @@ uniform float uFluidAlpha = 1.0;
 uniform float uLightPreviewFade;
 uniform float uEnvPrecipIntensity;
 uniform float uEnvWetness;
+uniform int uUseRegionalWeatherMap;
+uniform sampler2D uRegionalWeatherMap;
+uniform highp vec2 uRegionalWeatherOriginChunk;
+uniform highp vec2 uRegionalWeatherInvSize;
 uniform vec2 uFluidSurfaceOrigin;
 uniform vec2 uFluidSurfaceInvSize;
 uniform sampler2D uFluidSurfaceYMap;
@@ -219,7 +223,20 @@ void main()
         sky01 = float(physicalLight & 15u) / 15.0;
         block01 = float((physicalLight >> 4u) & 15u) / 15.0;
     }
-    float daySky = clamp(uEnvDayFactor * uEnvSkyLightScale, 0.0, 1.0);
+    float envFogMultiplier = uEnvFogMultiplier;
+    float envSkyLightScale = uEnvSkyLightScale;
+    float envPrecipIntensity = uEnvPrecipIntensity;
+    float envWetness = uEnvWetness;
+    if (uUseRegionalWeatherMap != 0) {
+        highp vec2 rwUv = (fragmentWorldPos.xz / 16.0 - uRegionalWeatherOriginChunk) *
+                          uRegionalWeatherInvSize;
+        vec4 rw = texture(uRegionalWeatherMap, rwUv);
+        envFogMultiplier = rw.r * 3.0;
+        envSkyLightScale = rw.g;
+        envPrecipIntensity = rw.b;
+        envWetness = rw.a;
+    }
+    float daySky = clamp(uEnvDayFactor * envSkyLightScale, 0.0, 1.0);
     float nightSky = clamp(uEnvNightFactor * (1.0 - daySky), 0.0, 1.0);
     float dayAmbient = uEnvMinAmbient * (0.42 + 0.38 * daySky);
     float nightAmbient = uEnvMinAmbient * (0.18 + 0.32 * nightSky);
@@ -259,13 +276,13 @@ void main()
             FragColor.rgb = vec3(block01);
         }
     }
-    float precip = clamp(uEnvPrecipIntensity, 0.0, 1.0);
+    float precip = clamp(envPrecipIntensity, 0.0, 1.0);
     if (precip > 0.001) {
         float gray = dot(FragColor.rgb, vec3(0.299, 0.587, 0.114));
         FragColor.rgb = mix(FragColor.rgb, vec3(gray, gray, gray * 1.05), precip * 0.12);
         FragColor.rgb = mix(FragColor.rgb, vec3(0.72, 0.78, 0.88), precip * 0.04);
     }
-    float wet = clamp(vWetness * uEnvWetness, 0.0, 1.0);
+    float wet = clamp(vWetness * envWetness, 0.0, 1.0);
     if (wet > 0.001) {
         vec3 cooler = FragColor.rgb * vec3(0.78, 0.82, 0.9);
         FragColor.rgb = mix(FragColor.rgb, cooler, wet * 0.08);
@@ -412,8 +429,9 @@ void main()
             float min_blend = mediumStartsWet ? uUnderwaterFogMinBlend : 0.0;
             float fog_factor = computeUnderwaterFogFactor(
                 mediumWet, uUnderwaterFogStart, uUnderwaterFogEnd, min_blend);
-            float real_sky_fog = computeDistanceFogFactor(
-                mediumFull, uFogStart, uFogEnd, uFogMinBlend, uFogDensity);
+            float real_sky_fog = computeDistanceFogFactorWithMultiplier(
+                mediumFull, uFogStart, uFogEnd, uFogMinBlend, uFogDensity,
+                envFogMultiplier);
 #ifdef CUBA_WEST_WET_PACKET
             westEntered = true; westDist = mediumWet; westMin = min_blend;
             westIndex = mediumKind; westRamp = fog_factor; westSky = real_sky_fog;
@@ -506,9 +524,9 @@ void main()
             // dark tint. The tint yields to the sky fog with real camera
             // distance: near water keeps its depth color, distant water is
             // washed by the normal distance fog like every other surface.
-            float real_sky_fog = computeDistanceFogFactor(
+            float real_sky_fog = computeDistanceFogFactorWithMultiplier(
                 length(fragmentWorldPos - uCameraPos), uFogStart, uFogEnd,
-                uFogMinBlend, uFogDensity);
+                uFogMinBlend, uFogDensity, envFogMultiplier);
 #ifdef CUBA_WEST_WET_PACKET
             westRamp=fog_factor; westSky=real_sky_fog;
 #endif
@@ -526,8 +544,9 @@ void main()
 #endif
     if (uFogEnabled > 0.5) {
         float dist = length(fragmentWorldPos - uCameraPos);
-        float fog_factor = computeDistanceFogFactor(
-            dist, uFogStart, uFogEnd, uFogMinBlend, uFogDensity);
+        float fog_factor = computeDistanceFogFactorWithMultiplier(
+            dist, uFogStart, uFogEnd, uFogMinBlend, uFogDensity,
+            envFogMultiplier);
         FragColor.rgb = mix(FragColor.rgb, uFogColor, fog_factor);
     } else if (uAirFogEnabled > 0.5) {
         float dist;
@@ -544,8 +563,9 @@ void main()
         // AND no air fog -> raw seafloor colors far away (non-monotonic).
         float fog_factor = frag_underwater
             ? underwater_sky_fog
-            : computeDistanceFogFactor(
-                  dist, uFogStart, uFogEnd, uFogMinBlend, uFogDensity);
+            : computeDistanceFogFactorWithMultiplier(
+                  dist, uFogStart, uFogEnd, uFogMinBlend, uFogDensity,
+                  envFogMultiplier);
         FragColor.rgb = mix(FragColor.rgb, uFogColor * cave_fog_scale, fog_factor);
     }
 #ifdef CUBA_WEST_WET_PACKET
