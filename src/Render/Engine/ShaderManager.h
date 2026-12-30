@@ -37,6 +37,7 @@ public:
   // Check validity
   bool IsValid() const { return programID != 0; }
   GLuint GetProgramID() const { return programID; }
+  static std::string LoadShaderSource(const std::string &filepath);
 
   // Set uniform variables
   void SetBool(const std::string &Name, bool value);
