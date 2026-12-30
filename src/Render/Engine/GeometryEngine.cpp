@@ -39,6 +39,7 @@
 #include "Render/Camera/Frustum.h"
 #include "Render/Camera/GpuPassRefreshPolicy.h"
 #include "Render/Effects/InfluenceFxSystem.h"
+#include "Render/Engine/BiomeDebugOverlayPass.h"
 #include "Render/Engine/CreatureDrawPass.h"
 #include "Render/Engine/EnvironmentLight.h"
 #include "Render/Engine/FluidSurfaceMap.h"
@@ -88,15 +89,11 @@
 #include "World/Math/ChunkMeshFace.h"
 #include "World/Math/GridMath.h"
 #include "World/Mesh/WorldMeshService.h"
-#include "World/Physics/LiquidDebugTrace.h"
 #include "World/Raycast/BlockRaycast.h"
 #include "World/Streaming/ChunkRenderDemand.h"
 #include "World/Streaming/VisualObligationPolicy.h"
 #include "World/View/DistanceFog.h"
 #include "World/View/ViewRayMath.h"
-#include "WorldGen/Features/ObjectFeatureConfig.h"
-#include "WorldGen/Sampling/BiomeRegistry.h"
-#include "WorldGen/Sampling/BiomeSampler.h"
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -429,18 +426,8 @@ UGeometryEngine::~UGeometryEngine()
   BlockCrackPass.DestroyGpuResources();
   BlockBreakFx.DestroyGpuResources();
   InfluenceFx.DestroyGpuResources();
-  DestroyPreviewBuffers();
-  DestroyOutlineBuffers();
-  DestroyOutlineHaloBuffers();
-  if (crosshairVAO)
-    glDeleteVertexArrays(1, &crosshairVAO);
-  if (crosshairVBO)
-    glDeleteBuffers(1, &crosshairVBO);
-  if (chargeBarVAO)
-    glDeleteVertexArrays(1, &chargeBarVAO);
-  if (chargeBarVBO)
-    glDeleteBuffers(1, &chargeBarVBO);
-  chargeBarVAO = chargeBarVBO = 0;
+  LegacyHudPass_.DestroyGpuResources();
+  SelectionOutlinePass_.DestroyGpuResources();
   CreatureDraw_.DestroyBuffers();
   CreatureMeshGpuCache::Instance().DestroyAll();
   OverlayQuad.Reset();
@@ -584,14 +571,8 @@ void UGeometryEngine::InspectGeometryGpuBuffers(TerrainGpuBufferCensus &out) con
   out.Add(Role::GeometryFaceVertices, faceVBO);
   out.Add(Role::GeometryFaceIndices, faceEBO);
   out.Add(Role::GeometryFaceInstances, instanceBlockVBO);
-  out.Add(Role::GeometryPreviewVertices, previewVBO);
-  out.Add(Role::GeometryPreviewIndices, previewEBO);
-  out.Add(Role::GeometryOutlineVertices, outlineVBO);
-  out.Add(Role::GeometryOutlineIndices, outlineEBO);
-  out.Add(Role::GeometryOutlineVertices, outlineHaloVBO);
-  out.Add(Role::GeometryOutlineIndices, outlineHaloEBO);
-  out.Add(Role::GeometryCrosshairVertices, crosshairVBO);
-  out.Add(Role::GeometryChargeVertices, chargeBarVBO);
+  LegacyHudPass_.InspectGpuBuffers(out);
+  SelectionOutlinePass_.InspectGpuBuffers(out);
 }
 
 void UGeometryEngine::InspectEffectsGpuBuffers(TerrainGpuBufferCensus &out) const
@@ -1070,12 +1051,17 @@ void UGeometryEngine::DrawCubeGeometry()
     // Shared ready memo across opaque+transparent (World also memos per frame).
     UChunkMeshCache &mesh_cache = mesh_service->GetCache();
     mesh_cache.BeginGpuPassDirtyFrame();
-    std::unordered_map<int64_t, bool> ready_cache;
+    auto &ready_cache = FrameReadyCache_;
+    ready_cache.clear();
     auto filter_render_ready_refs =
-        [&](const std::vector<GreedyBatchRef> &in, uint8_t renderer_path)
+        [&](const std::vector<GreedyBatchRef> &in, uint8_t renderer_path,
+            std::vector<GreedyBatchRef> &out)
     {
-      std::vector<GreedyBatchRef> out;
-      out.reserve(in.size());
+      out.clear();
+      if (out.capacity() < in.size())
+      {
+        out.reserve(in.size());
+      }
       for (const GreedyBatchRef &ref : in)
       {
         // P2: per-cy slice key (not column xz alone).
@@ -1105,19 +1091,18 @@ void UGeometryEngine::DrawCubeGeometry()
           out.push_back(ref);
         }
       }
-      return out;
     };
     const UWorldMeshService::GreedyDrawSnapshot draw =
         mesh_service->PrepareGreedyDraw(WorldRenderReadModel->GetBlockWorldMutable(),
                                         WorldRenderReadModel->GetBlockRegistryMutable(),
                                         camera);
-    std::vector<GreedyBatchRef> filtered_opaque;
-    std::vector<GreedyBatchRef> filtered_transparent;
+    auto &filtered_opaque = FrameFilteredOpaque_;
+    auto &filtered_transparent = FrameFilteredTransparent_;
     {
       UScopedPhase filter_phase(&filter_ms);
       CUBA_ZONE("Scene.FilterReady");
-      filtered_opaque = filter_render_ready_refs(draw.opaqueCutoutRefs, 1u);
-      filtered_transparent = filter_render_ready_refs(draw.transparentRefs, 2u);
+      filter_render_ready_refs(draw.opaqueCutoutRefs, 1u, filtered_opaque);
+      filter_render_ready_refs(draw.transparentRefs, 2u, filtered_transparent);
     }
     {
       auto &phys = WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink();
@@ -1316,12 +1301,7 @@ void UGeometryEngine::DrawCubeGeometry()
 void UGeometryEngine::ShowTransientMessage(const std::string &msg,
                                            double seconds)
 {
-  TransientMessage = msg;
-  TransientMessageUntil =
-      std::chrono::duration<double>(
-          std::chrono::steady_clock::now().time_since_epoch())
-          .count() +
-      seconds;
+  LegacyHudPass_.ShowTransientMessage(msg, seconds);
 }
 
 GLuint UGeometryEngine::InspectBlockGpuTexture(BlockId block_id,
@@ -1558,7 +1538,8 @@ void UGeometryEngine::DrawBatch(const RenderBatch &batch,
 
 void UGeometryEngine::SetBlockAnimUniforms(
     const std::shared_ptr<UShaderProgram> &shader, BlockId blockId,
-    const std::map<size_t, UTextureCube> &textures)
+    const std::map<size_t, UTextureCube> &textures,
+    const BlockDefinitionCatalog *catalog)
 {
   int FrameCount = 1;
   const auto texIt = textures.find(static_cast<size_t>(blockId));
@@ -1598,10 +1579,16 @@ void UGeometryEngine::SetBlockAnimUniforms(
   bool waterMaterial = false;
   if (WorldInstance)
   {
-    const auto catalog =
-        WorldRenderReadModel->GetBlockRegistry().GetDefinitionsCatalogSnapshot();
+    std::shared_ptr<const BlockDefinitionCatalog> ownedCatalog;
+    const BlockDefinitionCatalog *resolvedCatalog = catalog;
+    if (!resolvedCatalog)
+    {
+      ownedCatalog =
+          WorldRenderReadModel->GetBlockRegistry().GetDefinitionsCatalogSnapshot();
+      resolvedCatalog = ownedCatalog.get();
+    }
     if (const BlockDefinition *definition =
-            FindCatalogDefinition(catalog.get(), blockId))
+            FindCatalogDefinition(resolvedCatalog, blockId))
     {
       textureVariation = definition->Render.TextureVariation;
       waterMaterial = IsWaterFluidDefinition(definition);
@@ -1872,7 +1859,12 @@ void UGeometryEngine::DrawGreedyGpuBatches(
         incarnation.data());
     glActiveTexture(GL_TEXTURE0);
   }
-  std::unordered_set<const SectionRenderLightBinding *> refreshed_light;
+  const auto block_catalog =
+      WorldInstance
+          ? WorldRenderReadModel->GetBlockRegistry().GetDefinitionsCatalogSnapshot()
+          : std::shared_ptr<const BlockDefinitionCatalog>{};
+  auto &refreshed_light = FrameRefreshedLight_;
+  refreshed_light.clear();
   const auto refresh_surface_light =
       [&](const std::shared_ptr<SectionRenderLightBinding> &binding)
   {
@@ -1921,13 +1913,15 @@ void UGeometryEngine::DrawGreedyGpuBatches(
     glActiveTexture(GL_TEXTURE0);
     return true;
   };
-  std::vector<SectionLightDrawTable::Words> light_rows;
-  std::vector<uint8_t> resident_light_rows;
+  auto &light_rows = FrameLightRows_;
+  auto &resident_light_rows = FrameResidentLightRows_;
+  light_rows.clear();
+  resident_light_rows.clear();
   if (physical_light && use_mdi && store.SupportsDrawLightRows() &&
       cache.batches.size() <= SectionLightDrawTable::MaxRows)
   {
     light_rows.resize(cache.batches.size());
-    resident_light_rows.resize(cache.batches.size());
+    resident_light_rows.assign(cache.batches.size(), 0);
     for (size_t n = 0; n < cache.batches.size(); ++n)
     {
       const auto &binding = cache.batches[n].renderLightBinding;
@@ -2180,7 +2174,8 @@ void UGeometryEngine::DrawGreedyGpuBatches(
       SectionLightDrawTable::DisableAttribute();
     glBindBuffer(GL_ARRAY_BUFFER, cache.poolVbo);
 
-    std::vector<DrawElementsIndirectCommand> cmds;
+    auto &cmds = FrameIndirectCmds_;
+    cmds.clear();
     size_t i = 0;
     while (i < cache.batches.size())
     {
@@ -2236,7 +2231,8 @@ void UGeometryEngine::DrawGreedyGpuBatches(
       {
         ApplyGreedyChunkWeatherUniforms(greedyShader, head.chunkCoord);
       }
-      SetBlockAnimUniforms(greedyShader, head.blockId, textures);
+      SetBlockAnimUniforms(greedyShader, head.blockId, textures,
+                           block_catalog.get());
       set_alpha_cutout_for_batch(head.AlphaCutout);
       const bool head_is_fluid =
           WorldRenderReadModel->GetBlockRegistry().GetRenderStyle(head.blockId) ==
@@ -2424,7 +2420,8 @@ void UGeometryEngine::DrawGreedyGpuBatches(
       }
       SetLightPreviewUniforms(greedyShader, WorldInstance ? WorldRenderReadModel.get() : nullptr,
                               gpu.chunkCoord);
-      SetBlockAnimUniforms(greedyShader, gpu.blockId, textures);
+      SetBlockAnimUniforms(greedyShader, gpu.blockId, textures,
+                           block_catalog.get());
       set_alpha_cutout_for_batch(gpu.AlphaCutout);
       greedyShader->SetFloat(
           "uDebugFluidFragmentMarker",
@@ -2493,7 +2490,8 @@ void UGeometryEngine::DrawGreedyGpuBatches(
       {
         ApplyGreedyChunkWeatherUniforms(greedyShader, gpu.chunkCoord);
       }
-      SetBlockAnimUniforms(greedyShader, gpu.blockId, textures);
+      SetBlockAnimUniforms(greedyShader, gpu.blockId, textures,
+                           block_catalog.get());
       set_alpha_cutout_for_batch(gpu.AlphaCutout);
       greedyShader->SetFloat(
           "uDebugFluidFragmentMarker",
@@ -2889,7 +2887,8 @@ void UGeometryEngine::DrawCrossInstancedBatches(
       continue;
     }
     glBindTexture(GL_TEXTURE_2D, textureId);
-    SetBlockAnimUniforms(crossInstancedShader, gpu.blockId, textures);
+    SetBlockAnimUniforms(crossInstancedShader, gpu.blockId, textures,
+                         block_catalog.get());
     crossInstancedShader->SetInt("uDecorShape", static_cast<int>(gpu.shape));
     if (physical_light)
     {
@@ -2960,7 +2959,7 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
   // gate on ColumnEmergeState::RenderReady (settle telem ≠ draw residency).
   // Empty refs means nothing ready — do not re-expand from the pool.
   // Frustum cull still runs via ApplyGpuCompactCull on this gated set.
-  std::vector<GreedyBatchRef> upload_refs = opaqueCutoutRefs;
+  const std::vector<GreedyBatchRef> &upload_refs = opaqueCutoutRefs;
 
   if (WorldInstance)
   {
@@ -2982,10 +2981,18 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
     }
   }
 
-  std::vector<GreedyBatchRef> solid;
-  std::vector<GreedyBatchRef> cutout;
-  solid.reserve(upload_refs.size());
-  cutout.reserve(upload_refs.size());
+  auto &solid = FrameSolidRefs_;
+  auto &cutout = FrameCutoutRefs_;
+  solid.clear();
+  cutout.clear();
+  if (solid.capacity() < upload_refs.size())
+  {
+    solid.reserve(upload_refs.size());
+  }
+  if (cutout.capacity() < upload_refs.size())
+  {
+    cutout.reserve(upload_refs.size());
+  }
   for (const GreedyBatchRef &ref : upload_refs)
   {
     const GreedyMeshBatch *batch = cache.TryGetGreedyBatch(ref);
@@ -3003,8 +3010,12 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
     }
   }
   // GPF5: one opaque MDI pass for solid+cutout (alphaCutout shader path).
-  std::vector<GreedyBatchRef> opaque_draw;
-  opaque_draw.reserve(solid.size() + cutout.size());
+  auto &opaque_draw = FrameOpaqueDrawRefs_;
+  opaque_draw.clear();
+  if (opaque_draw.capacity() < solid.size() + cutout.size())
+  {
+    opaque_draw.reserve(solid.size() + cutout.size());
+  }
   opaque_draw.insert(opaque_draw.end(), solid.begin(), solid.end());
   opaque_draw.insert(opaque_draw.end(), cutout.begin(), cutout.end());
   if (WorldInstance)
@@ -3375,9 +3386,10 @@ void UGeometryEngine::DrawGreedyOpaqueBatches(
   const int packed_radius = WorldInstance ? WorldRenderReadModel->GetEffectiveRenderDistance() : 4;
   const bool mdi_active_with_opaque_draw =
       mdi && store.SupportsMultiDrawIndirect() && !opaque_draw.empty();
-  const PackedOpaqueExclusionResult packed_filter = FilterPackedOpaqueFallback(
-      packed_opaque_refs, GreedyGpuOpaque, GreedyGpuCutout, cam_chunk,
-      packed_radius, mdi_active_with_opaque_draw);
+  FilterPackedOpaqueFallbackInto(
+      FramePackedExclusion_, packed_opaque_refs, GreedyGpuOpaque,
+      GreedyGpuCutout, cam_chunk, packed_radius, mdi_active_with_opaque_draw);
+  const PackedOpaqueExclusionResult &packed_filter = FramePackedExclusion_;
   if (WorldInstance)
   {
     auto &phys = WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink();
@@ -3475,7 +3487,11 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
   };
   if (capture_opaque_packed_trace)
   {
-    for (const GpuPackedChunkRef &chunk : chunk_refs)
+    const auto block_catalog =
+      WorldInstance
+          ? WorldRenderReadModel->GetBlockRegistry().GetDefinitionsCatalogSnapshot()
+          : std::shared_ptr<const BlockDefinitionCatalog>{};
+  for (const GpuPackedChunkRef &chunk : chunk_refs)
     {
       (void)get_opaque_trace(chunk.chunkCoord);
     }
@@ -3586,6 +3602,10 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
                             mode == GreedyShaderMode::TransparentColor &&
                             DebugFluidFragmentMarkerEnabled(camera_position) &&
                             WorldInstance != nullptr;
+  const auto block_catalog =
+      WorldInstance
+          ? WorldRenderReadModel->GetBlockRegistry().GetDefinitionsCatalogSnapshot()
+          : std::shared_ptr<const BlockDefinitionCatalog>{};
   for (const GpuPackedChunkRef &chunk : chunk_refs)
   {
     PackedOpaqueDrawTrace *trace = capture_opaque_packed_trace
@@ -3701,7 +3721,8 @@ size_t UGeometryEngine::DrawPackedGpuMeshes(
       {
         ++trace->texture_ready_range_count;
       }
-      SetBlockAnimUniforms(packedGreedyShader, range.blockId, textures);
+      SetBlockAnimUniforms(packedGreedyShader, range.blockId, textures,
+                           block_catalog.get());
       const bool fluid_range = (fluid_trace || fluid_marker) && WorldInstance &&
                                WorldRenderReadModel->GetBlockRegistry().GetRenderStyle(
                                    range.blockId) == BlockRenderStyle::Fluid;
@@ -4304,743 +4325,75 @@ bool UGeometryEngine::IsGradientSky() const { return useGradientSky; }
 
 void UGeometryEngine::SetOverlayMargins(int left, int right, int top)
 {
-  OverlayMarginLeft = std::max(10, left);
-  OverlayMarginRight = std::max(10, right);
-  OverlayMarginTop = std::max(30, top);
+  LegacyHudPass_.SetOverlayMargins(left, right, top);
 }
-
-namespace
-{
-
-struct OverlaySection
-{
-  const char *Title{nullptr};
-  std::vector<std::string> Lines;
-};
-
-size_t OverlaySectionLineCount(const OverlaySection &section)
-{
-  if (section.Lines.empty())
-  {
-    return 0;
-  }
-  return 1 + section.Lines.size();
-}
-
-void AppendOverlaySection(std::vector<std::string> &out,
-                          const OverlaySection &section)
-{
-  if (section.Lines.empty())
-  {
-    return;
-  }
-  out.emplace_back(section.Title);
-  out.insert(out.end(), section.Lines.begin(), section.Lines.end());
-}
-
-size_t CountOverlayLines(const std::vector<OverlaySection> &sections)
-{
-  size_t total = 0;
-  for (const OverlaySection &section : sections)
-  {
-    total += OverlaySectionLineCount(section);
-  }
-  return total;
-}
-
-} // namespace
 
 void UGeometryEngine::RenderPerformanceText(int width_size, int height_size,
                                             double view_duration)
 {
-  if (!textRenderer)
+  if (!WorldRenderReadModel)
   {
     return;
   }
-
-  textRenderer->SetWindowSize(width_size, height_size);
-
-  constexpr float kScale = 0.7f;
-  constexpr float kLineHeight = 18.0f;
-  const glm::vec3 textColor(1.0f, 1.0f, 0.0f);
-
-  const PhysicsTelemetry &phys = WorldRenderReadModel->GetPhysicsTelemetry();
-  const double sim_ms = phys.PhysicsStepMs + (view_duration / 1000.0) +
-                        (DurationDrawSceneMks / 1000.0);
-  const double wall_ms = WorldRenderReadModel->GetWallFrameDelta() * 1000.0;
-  const double sim_fps = sim_ms > 0.0 ? 1000.0 / sim_ms : 0.0;
-  const double wall_fps = wall_ms > 0.0 ? 1000.0 / wall_ms : sim_fps;
-
-  const size_t blockCount = WorldRenderReadModel->GetCachedBlockCount();
-  const size_t drawCount = WorldRenderReadModel->GetRenderInstanceCount();
-  const auto &md = WorldRenderReadModel->GetMovementDiagnostics();
-
-  OverlaySection frame{
-      "Frame:",
-      {"Wall FPS: " + std::to_string(wall_fps).substr(0, 6),
-       "Sim FPS: " + std::to_string(sim_fps).substr(0, 6),
-       "Swap: " +
-           std::to_string(WorldRenderReadModel->GetLastSwapWaitMs()).substr(0, 6) +
-           " ms",
-       "Blocks: " + std::to_string(blockCount) +
-           " draw: " + std::to_string(drawCount)}};
-
-  OverlaySection timing{
-      "Timing:",
-      {"Phys: " + std::to_string(phys.PhysicsStepMs).substr(0, 6) + " ms" +
-           " steps: " + std::to_string(phys.SimulationStepsThisFrame),
-       "Move: " + std::to_string(phys.MovementStepMs).substr(0, 6) + " ms" +
-           " Block: " + std::to_string(phys.BlockStepMs).substr(0, 6) + " ms" +
-           " Drain: " + std::to_string(phys.DrainStepMs).substr(0, 6) + " ms",
-       "Scene: " + std::to_string(DurationDrawSceneMks / 1000.0).substr(0, 6) +
-           " ms" + " View: " +
-           std::to_string(view_duration / 1000.0).substr(0, 6) + " ms",
-       "Weather: streak " +
-           std::to_string(DurationWeatherStreakMks).substr(0, 5) + " ms" +
-           " particle " +
-           std::to_string(DurationWeatherParticleMks).substr(0, 5) + " ms" +
-           " sky " + std::to_string(DurationSkyGradientMks).substr(0, 5) +
-           " ms" +
-           " n=" + std::to_string(WeatherPass.GetActiveParticleCount())}};
-
-  OverlaySection streaming{"Streaming:", {}};
-  streaming.Lines.push_back(
-      "Flat: " + std::to_string(md.flatRebuildMs).substr(0, 5) + " ms" +
-      " Greedy: " + std::to_string(md.greedyCacheEntries) +
-      " Dirty: " + std::to_string(md.dirtyChunksPending) +
-      " MeshAsync: " + std::to_string(md.asyncMeshInFlight) +
-      " GenQ: " + std::to_string(md.genQueuePending) + "/" +
-      std::to_string(md.genInFlight));
-  streaming.Lines.push_back(
-      "Populate: " + std::to_string(md.populateMsLast).substr(0, 5) + " ms" +
-      " ema " + std::to_string(md.populateMsEma).substr(0, 5) + " (t " +
-      std::to_string(md.populateTerrainMs).substr(0, 4) + " c " +
-      std::to_string(md.populateCarveMs).substr(0, 4) + " p " +
-      std::to_string(md.populatePostMs).substr(0, 4) + ")");
-  streaming.Lines.push_back(
-      "Relight: bg=" + std::to_string(md.pendingBgRelights) +
-      " inflight=" + std::to_string(md.asyncRelightInflight) +
-      " late=" + std::to_string(md.relightDiscardedLate));
-  streaming.Lines.push_back(
-      "rebuilt: " + std::to_string(md.meshRebuildsThisFrame) +
-      " hitch: " + (md.hitchDetected ? "yes" : "no"));
-  if (md.streamingGenMs > 0.01 || md.meshRebuildMs > 0.01 ||
-      md.streamingIoMs > 0.01)
-  {
-    streaming.Lines.push_back(
-        "Gen: " + std::to_string(md.streamingGenMs).substr(0, 5) + " ms" +
-        " Mesh: " + std::to_string(md.meshRebuildMs).substr(0, 5) + " ms" +
-        " IO: " + std::to_string(md.streamingIoMs).substr(0, 5) + " ms");
-  }
-
-  OverlaySection physics{"Physics:", {}};
-  {
-    const bool collision_ready =
-        md.feetChunkLoaded && !md.feetInUnloadList && !md.fallThroughSuspected;
-    physics.Lines.push_back(
-        std::string("Phys: ") +
-        cutum::ToString(WorldRenderReadModel->GetPhysicsProfile()) +
-        " CollReady: " + (collision_ready ? "yes" : "no"));
-    physics.Lines.push_back(
-        "BlockQ: " + std::to_string(md.physicsBlockQueueDepth) +
-        " LiqQ: " + std::to_string(md.physicsLiquidQueueDepth) +
-        " Purged: " + std::to_string(md.physicsPurgedUpdates));
-    physics.Lines.push_back(
-        "RemeshQ: " + std::to_string(md.physicsVisualRemeshBacklog) +
-        " CollQ: " + std::to_string(md.physicsCollisionRebuildBacklog));
-    physics.Lines.push_back(
-        "BP rej: " + std::to_string(md.physicsCollisionBroadphaseRejects) +
-        " fb: " + std::to_string(md.physicsCollisionBroadphaseFallbacks) +
-        " wait: " +
-        std::to_string(md.physicsCollisionReadyWaitMs).substr(0, 6) + "ms");
-    if (WorldRenderReadModel->GetPhysicsFeatureFlags().LiquidDebugTrace)
-    {
-      std::vector<cutum::LiquidDebugEntry> liquid_trace;
-      cutum::ULiquidDebugTrace::Instance().CopyRecent(liquid_trace);
-      const size_t start =
-          liquid_trace.size() > 3 ? liquid_trace.size() - 3 : 0;
-      for (size_t i = start; i < liquid_trace.size(); ++i)
-      {
-        const cutum::LiquidDebugEntry &entry = liquid_trace[i];
-        physics.Lines.push_back(
-            "Liq " + std::string(entry.Reason) + " (" +
-            std::to_string(entry.From.x) + "," + std::to_string(entry.From.y) +
-            "," + std::to_string(entry.From.z) + ")->(" +
-            std::to_string(entry.To.x) + "," + std::to_string(entry.To.y) +
-            "," + std::to_string(entry.To.z) + ")");
-      }
-    }
-  }
-
-  OverlaySection world{"World:", {}};
-  world.Lines.push_back("Weather: " + WorldRenderReadModel->GetWeatherName());
-  {
-    // Camera block + chunk coordinates on the debug overlay: user bug
-    // reports reference screen positions, so the position must be visible
-    // in every captured frame (water audit follow-up request).
-    const glm::vec3 camera_pos = [&]()
-    {
-      if (auto camera = WorldRenderReadModel->GetCurrentUserCamera())
-      {
-        return camera->GetRenderPosition();
-      }
-      return glm::vec3(0.0f);
-    }();
-    const glm::ivec3 eye_block(WorldCoordToBlockIndex(camera_pos.x),
-                               WorldCoordToBlockIndex(camera_pos.y),
-                               WorldCoordToBlockIndex(camera_pos.z));
-    const glm::ivec3 eye_chunk = UChunkManager::WorldToChunk(eye_block);
-    world.Lines.push_back(
-        "Pos: (" + std::to_string(eye_block.x) + "," +
-        std::to_string(eye_block.y) + "," + std::to_string(eye_block.z) +
-        ") chunk (" + std::to_string(eye_chunk.x) + "," +
-        std::to_string(eye_chunk.y) + "," + std::to_string(eye_chunk.z) + ")");
-  }
-  {
-    float temperature = 0.0f;
-    float moisture = 0.0f;
-    const ProceduralSettings settings = WorldRenderReadModel->GetProceduralSettings();
-    ComputeBiomeClimate(md.feetBlock.x, md.feetBlock.z, settings.Seed,
-                        temperature, moisture);
-    const float localHeightNorm =
-        std::clamp(static_cast<float>(md.feetBlock.y - settings.SeaLevel) /
-                       static_cast<float>(
-                           std::max(1, settings.MaxHeight - settings.SeaLevel)),
-                   0.0f, 1.0f);
-    const BiomeId biome = ClassifyBiome(temperature, moisture, localHeightNorm);
-    world.Lines.push_back(std::string("Biome: ") + BiomeIdToString(biome) +
-                          " T:" + std::to_string(temperature).substr(0, 4) +
-                          " M:" + std::to_string(moisture).substr(0, 4));
-  }
-
-  OverlaySection creatures{
-      "Creatures:",
-      {"Creatures: " + std::to_string(CreatureDraw_.GetStats().CreaturesDrawn) +
-       "/" + std::to_string(CreatureDraw_.GetStats().CreaturesConsidered) +
-       " culled: " + std::to_string(CreatureDraw_.GetStats().CreaturesCulled) +
-       " draws: " + std::to_string(CreatureDraw_.GetStats().CreatureDrawCalls) +
-       " bone uploads: " +
-       std::to_string(CreatureDraw_.GetStats().CreatureBoneMatrixUploads)}};
-
-  OverlaySection safety{"Safety:", {}};
-  if (md.fallThroughSuspected || md.feetInUnloadList)
-  {
-    safety.Lines.push_back(
-        "Dt: " + std::to_string(md.deltaTime).substr(0, 5) +
-        " yDrop: " + std::to_string(md.playerYDrop).substr(0, 5));
-    safety.Lines.push_back(std::string("Feet chunk: ") +
-                           (md.feetChunkLoaded ? "OK" : "MISSING") +
-                           (md.feetIsAir ? " AIR" : " SOLID") +
-                           " unloads: " + std::to_string(md.streamingUnloads));
-    if (md.fallThroughSuspected)
-    {
-      safety.Lines.emplace_back("!! fall-through suspected !!");
-    }
-  }
-
-  std::vector<OverlaySection> rightSections = {
-      std::move(frame), std::move(timing), std::move(streaming)};
-  std::vector<OverlaySection> leftSections = {
-      std::move(physics), std::move(world), std::move(creatures),
-      std::move(safety)};
-
-  const float availH = static_cast<float>(height_size) -
-                       static_cast<float>(OverlayMarginTop) -
-                       static_cast<float>(OverlayMarginBottom);
-  const size_t maxLines =
-      availH > 0.0f ? static_cast<size_t>(availH / kLineHeight) : 0;
-  const size_t totalLines =
-      CountOverlayLines(rightSections) + CountOverlayLines(leftSections);
-  const bool useDualColumn = totalLines > maxLines && maxLines > 0;
-
-  if (!useDualColumn)
-  {
-    leftSections.insert(leftSections.begin(),
-                        std::make_move_iterator(rightSections.begin()),
-                        std::make_move_iterator(rightSections.end()));
-    rightSections.clear();
-    rightSections.swap(leftSections);
-  }
-  else
-  {
-    while (CountOverlayLines(rightSections) > maxLines &&
-           rightSections.size() > 1)
-    {
-      leftSections.insert(leftSections.begin(),
-                          std::move(rightSections.back()));
-      rightSections.pop_back();
-    }
-  }
-
-  auto renderColumn =
-      [&](const std::vector<OverlaySection> &sections, bool rightAlign)
-  {
-    std::vector<std::string> lines;
-    for (const OverlaySection &section : sections)
-    {
-      AppendOverlaySection(lines, section);
-    }
-    if (maxLines > 0 && lines.size() > maxLines)
-    {
-      lines.resize(maxLines);
-    }
-
-    float y =
-        static_cast<float>(height_size) - static_cast<float>(OverlayMarginTop);
-    for (const std::string &line : lines)
-    {
-      const glm::vec2 textSize = textRenderer->GetTextSize(line, kScale);
-      const float x = rightAlign ? static_cast<float>(width_size) - textSize.x -
-                                       static_cast<float>(OverlayMarginRight)
-                                 : static_cast<float>(OverlayMarginLeft);
-      textRenderer->RenderText(line, x, y, kScale, textColor);
-      y -= kLineHeight;
-    }
-  };
-
-  if (useDualColumn)
-  {
-    renderColumn(leftSections, false);
-  }
-  renderColumn(rightSections, true);
+  PerformanceOverlayTimings timings;
+  timings.DrawSceneMks = DurationDrawSceneMks;
+  timings.WeatherStreakMks = DurationWeatherStreakMks;
+  timings.WeatherParticleMks = DurationWeatherParticleMks;
+  timings.SkyGradientMks = DurationSkyGradientMks;
+  timings.ActiveWeatherParticles = WeatherPass.GetActiveParticleCount();
+  timings.CreatureStats = CreatureDraw_.GetStats();
+  LegacyHudPass_.RenderPerformanceText(textRenderer, *WorldRenderReadModel,
+                                       width_size, height_size, view_duration,
+                                       timings);
 }
 
 void UGeometryEngine::RenderCrosshair(int width_size, int height_size)
 {
-  if (!uiShader || !uiShader->IsValid())
-  {
-    std::cerr << "UI shader is not valid" << std::endl;
-    return;
-  }
-
-  UGlStateScope glGuard(kGlMaskOverlay2D);
-  glDisable(GL_DEPTH_TEST);
-
-  // Используем UI шейдер
-  uiShader->Use();
-
-  // Set screen size
-  uiShader->SetVec2("screenSize", glm::vec2(width_size, height_size));
-
-  // Inverted-colour crosshair: white with ONE_MINUS_DST_COLOR reads on both
-  // bright sky and dark caves (the old fixed yellow vanished on sand/snow).
-  uiShader->SetVec4("color", glm::vec4(1.0f, 1.0f, 1.0f, 1.0f));
-  GLint savedBlend[4] = {GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE,
-                         GL_ONE_MINUS_SRC_ALPHA};
-  glGetIntegerv(GL_BLEND_SRC_RGB, &savedBlend[0]);
-  glGetIntegerv(GL_BLEND_DST_RGB, &savedBlend[1]);
-  glGetIntegerv(GL_BLEND_SRC_ALPHA, &savedBlend[2]);
-  glGetIntegerv(GL_BLEND_DST_ALPHA, &savedBlend[3]);
-  glEnable(GL_BLEND);
-  glBlendFunc(GL_ONE_MINUS_DST_COLOR, GL_ZERO);
-  struct RestoreBlendFunc
-  {
-    const GLint *Saved;
-    ~RestoreBlendFunc()
-    {
-      glBlendFuncSeparate(Saved[0], Saved[1], Saved[2], Saved[3]);
-    }
-  } restoreBlendFunc{savedBlend};
-
-  // Size follows the GUI scale (auto * user), rounded to whole pixels.
-  const float scale = std::clamp(OverlayUiScale, 0.5f, 4.0f);
-  const float centerX = std::floor(static_cast<float>(width_size) * 0.5f);
-  const float centerY = std::floor(static_cast<float>(height_size) * 0.5f);
-  const float crosshairSize = std::round(10.0f * scale);
-  const float lineThickness = std::max(2.0f, std::round(2.0f * scale));
-  const float halfThick = lineThickness * 0.5f;
-
-  // Inverting the same pixel twice restores the background. Split the
-  // vertical strip at the horizontal one so the center stays visible.
-  const float vertices[] = {
-      centerX - crosshairSize, centerY - halfThick,     centerX + crosshairSize,
-      centerY - halfThick,     centerX - crosshairSize, centerY + halfThick,
-      centerX + crosshairSize, centerY + halfThick,
-      centerX - halfThick,     centerY - crosshairSize, centerX + halfThick,
-      centerY - crosshairSize, centerX - halfThick,     centerY - halfThick,
-      centerX + halfThick,     centerY - halfThick,
-      centerX - halfThick,     centerY + halfThick,     centerX + halfThick,
-      centerY + halfThick,     centerX - halfThick,     centerY + crosshairSize,
-      centerX + halfThick,     centerY + crosshairSize,
-  };
-
-  const GlVertexBufferScope restore;
-  if (!crosshairVAO)
-  {
-    glGenVertexArrays(1, &crosshairVAO);
-    glGenBuffers(1, &crosshairVBO);
-    if (crosshairVAO && crosshairVBO)
-    {
-      glBindVertexArray(crosshairVAO);
-      glBindBuffer(GL_ARRAY_BUFFER, crosshairVBO);
-      glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_DYNAMIC_DRAW);
-      glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), nullptr);
-      glEnableVertexAttribArray(0);
-    }
-    const auto error = glGetError();
-    if (!crosshairVAO || !crosshairVBO || error != GL_NO_ERROR)
-    {
-      glDeleteVertexArrays(1, &crosshairVAO);
-      glDeleteBuffers(1, &crosshairVBO);
-      crosshairVAO = crosshairVBO = 0;
-      uiShader->Unuse();
-      return;
-    }
-  }
-  else
-  {
-    glBindVertexArray(crosshairVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, crosshairVBO);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
-    if (glGetError() != GL_NO_ERROR)
-    {
-      uiShader->Unuse();
-      return;
-    }
-  }
-  glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-  glDrawArrays(GL_TRIANGLE_STRIP, 4, 4);
-  glDrawArrays(GL_TRIANGLE_STRIP, 8, 4);
-
-  // Отключаем шейдер
-  uiShader->Unuse();
+  LegacyHudPass_.RenderCrosshair(uiShader, width_size, height_size);
 }
 
 void UGeometryEngine::RenderSimpleText(int width_size, int height_size)
 {
-  if (!textRenderer || !WorldInstance)
+  if (!WorldInstance || !WorldRenderReadModel)
   {
-    if (!textRenderer)
-    {
-      std::cerr << "TextRenderer is not available" << std::endl;
-    }
     return;
   }
-
-  UGlStateScope glGuard(kGlMaskOverlay2D);
-  glDisable(GL_DEPTH_TEST);
-
-  textRenderer->SetWindowSize(width_size, height_size);
-
-  const float scale = 0.8f;
-  const glm::vec3 helpColor(1.0f, 1.0f, 1.0f);
-  const glm::vec3 headerColor(0.0f, 1.0f, 1.0f);
-
-  const std::string header = WorldRenderReadModel->GetCurrentUserName() + " [" +
-                             WorldRenderReadModel->GetWorldName() + "]";
-  textRenderer->RenderTextCentered(
-      header, static_cast<float>(height_size) - 28.0f, scale, headerColor);
-
-  const std::vector<std::string> helpLines = {
-      "WASD - Movement",
-      "Ctrl - Sprint (hold)",
-      "Space - Jump / Fly up",
-      "Shift - Crouch / Fly down",
-      "2xSpace - Toggle flight",
-      "0-9 / mouse wheel - Active hotbar; Alt - Free cursor",
-      "Classic: mouse look, hold LMB break, RMB place/use slot",
-      "Cubatarium: RMB drag look, LMB tap place/use slot / hold break",
-      "Creative: Delete - Instant break, F8 - Weather",
-  };
-
-  constexpr float helpX = 20.0f;
-  float y = 20.0f;
-  for (const std::string &line : helpLines)
-  {
-    textRenderer->RenderText(line, helpX, y, scale, helpColor);
-    y += 20.0f;
-  }
-
-  const WorldEnvironmentState &env = WorldRenderReadModel->GetEnvironmentState();
-  std::vector<std::string> weatherLines;
-  weatherLines.push_back(
-      "Weather: " + WorldWeatherTypeToString(env.Weather) + " -> " +
-      WorldWeatherTypeToString(env.TargetWeather));
-  weatherLines.push_back(
-      "Precip: " + std::to_string(env.PrecipitationIntensity).substr(0, 4) +
-      " Overlay: " +
-      (WorldRenderReadModel->GetLightingSettings().WeatherOverlayEnabled ? "on"
-                                                                  : "off") +
-      " Particles: " +
-      (WorldRenderReadModel->GetLightingSettings().WeatherParticlesEnabled ? "on"
-                                                                    : "off"));
-  float weatherY = static_cast<float>(height_size) - 52.0f;
-  for (const std::string &line : weatherLines)
-  {
-    const glm::vec2 textSize = textRenderer->GetTextSize(line, 0.75f);
-    const float weatherX = static_cast<float>(width_size) - textSize.x - 16.0f;
-    textRenderer->RenderText(line, weatherX, weatherY, 0.75f,
-                             glm::vec3(0.9f, 0.95f, 1.0f));
-    weatherY -= 18.0f;
-  }
+  LegacyHudPass_.RenderSimpleText(textRenderer, *WorldRenderReadModel,
+                                  width_size, height_size);
 }
 
 void UGeometryEngine::RenderGameplayFeedback(int width, int height)
 {
-  // ShowHud controls the legacy help panel. The current HUD is independent
-  // of that switch and is explicitly hidden in benchmark captures.
-  if (DiagnosticAnimationSeconds >= 0.0f)
-    return;
-  RenderChargeBar(width, height);
-  const double now = std::chrono::duration<double>(
-                         std::chrono::steady_clock::now().time_since_epoch())
-                         .count();
-  if (textRenderer && !TransientMessage.empty() && now < TransientMessageUntil)
-  {
-    UGlStateScope glGuard(kGlMaskOverlay2D);
-    glDisable(GL_DEPTH_TEST);
-    textRenderer->SetWindowSize(width, height);
-    const glm::vec3 statusColor(1.0f, 0.85f, 0.2f);
-    const float uiScale = std::clamp(OverlayUiScale, .5f, 4.f);
-    textRenderer->RenderTextCentered(TransientMessage, 8.f * uiScale,
-                                     uiScale, statusColor);
-  }
+  LegacyHudPass_.RenderGameplayFeedback(
+      textRenderer, uiShader, WorldInstance ? WorldRenderReadModel.get() : nullptr,
+      width, height, DiagnosticAnimationSeconds);
 }
 
 void UGeometryEngine::RenderHotbarLabels(int width_size, int height_size)
 {
-  if (!textRenderer || !WorldInstance)
+  if (!WorldInstance || !WorldRenderReadModel)
   {
     return;
   }
-
-  UGlStateScope glGuard(kGlMaskOverlay2D);
-  glDisable(GL_DEPTH_TEST);
-
-  textRenderer->SetWindowSize(width_size, height_size);
-  auto user = WorldRenderReadModel->GetCurrentUser();
-  if (!user)
-  {
-    return;
-  }
-
-  constexpr int kPreviewSize = 80;
-  constexpr int kPreviewMargin = 10;
-  const float labelX = static_cast<float>(kPreviewMargin + kPreviewSize + 8);
-  const float previewBottom =
-      static_cast<float>(height_size - kPreviewSize - kPreviewMargin);
-  const float labelScale = 0.75f;
-
-  const float blockY =
-      previewBottom + static_cast<float>(kPreviewSize) * 0.5f - 6.0f;
-  std::string activeBlock;
-  if (const UCreature *controlled = WorldRenderReadModel->GetControlledCreature())
-  {
-    activeBlock = controlled->GetInventory().GetActiveBlockTypeName();
-  }
-  textRenderer->RenderText(activeBlock, labelX, blockY, labelScale,
-                           glm::vec3(1.0f, 1.0f, 1.0f));
-
-  std::string prefabName;
-  if (const UCreature *controlled = WorldRenderReadModel->GetControlledCreature())
-  {
-    prefabName = controlled->GetInventory().GetActiveObjectName();
-  }
-  if (!prefabName.empty())
-  {
-    textRenderer->RenderText(
-        "UObject: " + prefabName, static_cast<float>(kPreviewMargin),
-        previewBottom - 18.0f, labelScale, glm::vec3(0.85f, 1.0f, 0.85f));
-  }
+  LegacyHudPass_.RenderHotbarLabels(textRenderer, *WorldRenderReadModel,
+                                    width_size, height_size);
 }
 
 bool UGeometryEngine::InitPreviewBuffers()
 {
-  if (previewVAO)
-    return true;
-  const GlVertexBufferScope restore;
-  // Create a simple cube for preview (smaller scale)
-  float scale = 0.3f; // Smaller cube for preview
-  float cube_shift = 1.0f / 6.0f;
-  float vertices[] = {
-      // positions                   // texture coordinates
-      // Face 0 (NEAR) - coordinates 0.0 - 1/6, V flipped for sides
-      -scale, -scale, scale, 0.0f, 1.0f, scale, -scale, scale,
-      cube_shift * 1.0f, 1.0f, -scale, scale, scale, 0.0f, 0.0f, scale, scale,
-      scale, cube_shift * 1.0f, 0.0f,
-
-      // Face 1 (RIGHT) - coordinates 1/6 - 2/6
-      scale, -scale, scale, cube_shift * 1.0f, 1.0f, scale, -scale, -scale,
-      cube_shift * 2.0f, 1.0f, scale, scale, scale, cube_shift * 1.0f, 0.0f,
-      scale, scale, -scale, cube_shift * 2.0f, 0.0f,
-
-      // Face 2 (FAR) - coordinates 2/6 - 3/6
-      scale, -scale, -scale, cube_shift * 2.0f, 1.0f, -scale, -scale, -scale,
-      cube_shift * 3.0f, 1.0f, scale, scale, -scale, cube_shift * 2.0f, 0.0f,
-      -scale, scale, -scale, cube_shift * 3.0f, 0.0f,
-
-      // Face 3 (LEFT) - coordinates 3/6 - 4/6
-      -scale, -scale, -scale, cube_shift * 3.0f, 1.0f, -scale, -scale, scale,
-      cube_shift * 4.0f, 1.0f, -scale, scale, -scale, cube_shift * 3.0f, 0.0f,
-      -scale, scale, scale, cube_shift * 4.0f, 0.0f,
-
-      // Face 4 (TOP) - coordinates 4/6 - 5/6
-      -scale, scale, scale, cube_shift * 4.0f, 0.0f, scale, scale, scale,
-      cube_shift * 5.0f, 0.0f, -scale, scale, -scale, cube_shift * 4.0f, 1.0f,
-      scale, scale, -scale, cube_shift * 5.0f, 1.0f,
-
-      // Face 5 (BOTTOM) - coordinates 5/6 - 1.0
-      -scale, -scale, -scale, cube_shift * 5.0f, 0.0f, scale, -scale, -scale,
-      1.0f, 0.0f, -scale, -scale, scale, cube_shift * 5.0f, 1.0f, scale, -scale,
-      scale, 1.0f, 1.0f};
-
-  unsigned int indices[] = {0,  1,  2,  2,  1,  3,  4,  5,  6,  6,  5,  7,
-                            8,  9,  10, 10, 9,  11, 12, 13, 14, 14, 13, 15,
-                            16, 17, 18, 18, 17, 19, 20, 21, 22, 22, 21, 23};
-
-  glGenVertexArrays(1, &previewVAO);
-  glGenBuffers(1, &previewVBO);
-  glGenBuffers(1, &previewEBO);
-  if (!previewVAO || !previewVBO || !previewEBO)
-  {
-    DestroyPreviewBuffers();
-    return false;
-  }
-
-  glBindVertexArray(previewVAO);
-  glBindBuffer(GL_ARRAY_BUFFER, previewVBO);
-  glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, previewEBO);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
-               GL_STATIC_DRAW);
-
-  // Vertex attributes
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void *)0);
-  glEnableVertexAttribArray(0);
-  glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
-                        (void *)(3 * sizeof(float)));
-  glEnableVertexAttribArray(1);
-
-  if (glGetError() != GL_NO_ERROR)
-  {
-    DestroyPreviewBuffers();
-    return false;
-  }
-
-  // Load a default texture for preview (prefer "stone", else first available)
-  if (TextureCubeStorageInstance)
-  {
-    const auto &texMap = TextureCubeStorageInstance->GetTextures();
-    GLuint texId = 0;
-    for (const auto &kv : texMap)
-    {
-      const UTextureCube &tc = kv.second;
-      if (tc.GetName() == std::string("stone"))
-      {
-        texId = tc.GetTexture();
-        break;
-      }
-    }
-    if (texId == 0 && !texMap.empty())
-    {
-      texId = texMap.begin()->second.GetTexture();
-    }
-    previewTexture = texId;
-  }
-  return true;
+  return LegacyHudPass_.InitPreviewBuffers(TextureCubeStorageInstance);
 }
 
 void UGeometryEngine::DestroyPreviewBuffers()
 {
-  if (previewVAO)
-  {
-    glDeleteVertexArrays(1, &previewVAO);
-    previewVAO = 0;
-  }
-  if (previewVBO)
-  {
-    glDeleteBuffers(1, &previewVBO);
-    previewVBO = 0;
-  }
-  if (previewEBO)
-  {
-    glDeleteBuffers(1, &previewEBO);
-    previewEBO = 0;
-  }
-  // Note: previewTexture is managed by UTextureCubeStorage, don't delete it
+  LegacyHudPass_.DestroyPreviewBuffers();
 }
 
 void UGeometryEngine::RenderActiveObjectPreview(int width_size, int height_size)
 {
-  if (!defaultShader || !defaultShader->IsValid() || !InitPreviewBuffers())
-    return;
-
-  // Save current state
-  GLint prevViewport[4];
-  glGetIntegerv(GL_VIEWPORT, prevViewport);
-
-  // Set viewport for preview (top-right corner)
-  int previewSize = 80; // 80x80 pixels
-  int x = 10;
-  int y = height_size - previewSize - 10;
-  glViewport(x, y, previewSize, previewSize);
-
-  // Enable depth testing for 3D effect
-  glEnable(GL_DEPTH_TEST);
-
-  // Create orthographic projection for preview
-  glm::mat4 projection = glm::ortho(-1.0f, 1.0f, -1.0f, 1.0f, 0.1f, 10.0f);
-
-  // Create view matrix (look at cube from slightly above and to the side)
-  glm::mat4 view = glm::lookAt(glm::vec3(2.0f, 2.0f, 2.0f), // eye position
-                               glm::vec3(0.0f, 0.0f, 0.0f), // center
-                               glm::vec3(0.0f, 1.0f, 0.0f)  // up
-  );
-
-  // Model matrix (identity for centered cube)
-  glm::mat4 model = glm::mat4(1.0f);
-
-  // Combine matrices
-  glm::mat4 mvp = projection * view * model;
-
-  // Use shader
-  defaultShader->Use();
-  defaultShader->SetMat4("mvp_matrix", mvp);
-  defaultShader->SetInt("texture0", 0);
-
-  // Pick texture by Active block Name if available
-  GLuint texId = previewTexture;
-  if (WorldInstance && TextureCubeStorageInstance)
-  {
-    std::string activeName;
-    if (const UCreature *controlled = WorldRenderReadModel->GetControlledCreature())
-    {
-      activeName = controlled->GetInventory().GetActiveBlockTypeName();
-    }
-    if (!activeName.empty())
-    {
-      const auto &texMap = TextureCubeStorageInstance->GetTextures();
-      for (const auto &kv : texMap)
-      {
-        const UTextureCube &tc = kv.second;
-        if (tc.GetName() == activeName)
-        {
-          texId = tc.GetTexture();
-          break;
-        }
-      }
-    }
-  }
-
-  // Bind chosen texture (fallback to previewTexture if not found)
-  if (texId)
-  {
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, texId);
-  }
-
-  // Draw preview cube
-  glBindVertexArray(previewVAO);
-  glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
-  glBindVertexArray(0);
-
-  // Restore viewport
-  glViewport(prevViewport[0], prevViewport[1], prevViewport[2],
-             prevViewport[3]);
-  glDisable(GL_DEPTH_TEST);
-
-  defaultShader->Unuse();
+  LegacyHudPass_.RenderActiveObjectPreview(
+      defaultShader, WorldInstance ? WorldRenderReadModel.get() : nullptr,
+      TextureCubeStorageInstance, width_size, height_size);
 }
 
 // Initialize static cube geometry buffers
@@ -5241,727 +4594,75 @@ void UGeometryEngine::DestroyCubeBuffers()
   }
 }
 
-namespace
-{
-constexpr float kOutlineHalf = 0.5f + 0.005f;
-constexpr float kOutlineVertices[] = {
-  -kOutlineHalf, -kOutlineHalf,  kOutlineHalf,  kOutlineHalf, -kOutlineHalf,  kOutlineHalf,
-  -kOutlineHalf,  kOutlineHalf,  kOutlineHalf,  kOutlineHalf,  kOutlineHalf,  kOutlineHalf,
-  -kOutlineHalf, -kOutlineHalf, -kOutlineHalf,  kOutlineHalf, -kOutlineHalf, -kOutlineHalf,
-  -kOutlineHalf,  kOutlineHalf, -kOutlineHalf,  kOutlineHalf,  kOutlineHalf, -kOutlineHalf,
-};
-constexpr unsigned kOutlineIndices[] = {
-    0, 1, 1, 3, 3, 2, 2, 0, 4, 5, 5, 7, 7, 6, 6, 4, 0, 4, 1, 5, 2, 6, 3, 7,
-};
-} // namespace
-
 bool UGeometryEngine::InitOutlineBuffers()
 {
-  if (outlineVAO != 0)
-  {
-    return true;
-  }
-  const GlVertexBufferScope restore;
-
-  glGenVertexArrays(1, &outlineVAO);
-  glGenBuffers(1, &outlineVBO);
-  glGenBuffers(1, &outlineEBO);
-  if (!outlineVAO || !outlineVBO || !outlineEBO)
-  {
-    DestroyOutlineBuffers();
-    return false;
-  }
-
-  glBindVertexArray(outlineVAO);
-  glBindBuffer(GL_ARRAY_BUFFER, outlineVBO);
-  glBufferData(GL_ARRAY_BUFFER, sizeof(kOutlineVertices), kOutlineVertices, GL_STATIC_DRAW);
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, outlineEBO);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(kOutlineIndices), kOutlineIndices,
-               GL_STATIC_DRAW);
-
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *)0);
-  glEnableVertexAttribArray(0);
-
-  if (glGetError() != GL_NO_ERROR)
-  {
-    DestroyOutlineBuffers();
-    return false;
-  }
-  return true;
+  return SelectionOutlinePass_.InitOutlineBuffers();
 }
 
 void UGeometryEngine::DestroyOutlineBuffers()
 {
-  if (outlineEBO)
-  {
-    glDeleteBuffers(1, &outlineEBO);
-    outlineEBO = 0;
-  }
-  if (outlineVBO)
-  {
-    glDeleteBuffers(1, &outlineVBO);
-    outlineVBO = 0;
-  }
-  if (outlineVAO)
-  {
-    glDeleteVertexArrays(1, &outlineVAO);
-    outlineVAO = 0;
-  }
+  SelectionOutlinePass_.DestroyOutlineBuffers();
 }
 
 void UGeometryEngine::DrawBoxWireframe(const glm::mat4 &mvp,
                                        const glm::vec4 &color)
 {
-  if (!outlineShader || !outlineShader->IsValid())
-  {
-    if (!InitOutlineBuffers())
-    {
-      return;
-    }
-  }
-  if (outlineVAO == 0 && !InitOutlineBuffers())
-  {
-    return;
-  }
-
-  GLboolean cullFaceEnabled;
-  glGetBooleanv(GL_CULL_FACE, &cullFaceEnabled);
-  GLfloat previousLineWidth = 1.0f;
-  glGetFloatv(GL_LINE_WIDTH, &previousLineWidth);
-
-  glDisable(GL_CULL_FACE);
-  glLineWidth(2.5f);
-
-  outlineShader->Use();
-  outlineShader->SetMat4("mvp_matrix", mvp);
-  outlineShader->SetVec4("color", color);
-
-  glBindVertexArray(outlineVAO);
-  glDrawElements(GL_LINES, 24, GL_UNSIGNED_INT, 0);
-  glBindVertexArray(0);
-
-  outlineShader->Unuse();
-
-  glLineWidth(previousLineWidth);
-  if (cullFaceEnabled)
-  {
-    glEnable(GL_CULL_FACE);
-  }
-  else
-  {
-    glDisable(GL_CULL_FACE);
-  }
+  SelectionOutlinePass_.DrawBoxWireframe(outlineShader, mvp, color);
 }
-
-namespace
-{
-
-void DrawBlockOutline(UShaderProgram *shader, GLuint vao, const glm::mat4 &mvp,
-                      const glm::vec4 &color,
-                      NaturalWornBodyFieldAudit::SelectionOutlineWitness::Issue *issue = nullptr)
-{
-  if (!shader || !shader->IsValid() || vao == 0)
-  {
-    return;
-  }
-  shader->Use();
-  shader->SetMat4("mvp_matrix", mvp);
-  shader->SetVec4("color", color);
-  glBindVertexArray(vao);
-  constexpr GLenum drawMode = GL_LINES;
-  constexpr auto indexCount = std::size(kOutlineIndices);
-  glDrawElements(drawMode, static_cast<GLsizei>(indexCount), GL_UNSIGNED_INT, 0);
-  if (issue)
-  {
-    ++issue->Issues;
-    issue->DrawMode = drawMode;
-    issue->IndexCount = indexCount;
-    GLint program = 0, vertexArray = 0, elementBuffer = 0, depthFunc = 0;
-    GLboolean depthWrite = GL_FALSE;
-    glGetIntegerv(GL_CURRENT_PROGRAM, &program);
-    glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vertexArray);
-    glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &elementBuffer);
-    glGetIntegerv(GL_DEPTH_FUNC, &depthFunc);
-    glGetBooleanv(GL_DEPTH_WRITEMASK, &depthWrite);
-    glGetFloatv(GL_LINE_WIDTH, &issue->LineWidth);
-    issue->Program = static_cast<GLuint>(program);
-    issue->VertexArray = static_cast<GLuint>(vertexArray);
-    issue->ElementBuffer = static_cast<GLuint>(elementBuffer);
-    issue->DepthFunc = static_cast<GLenum>(depthFunc);
-    issue->DepthTest = glIsEnabled(GL_DEPTH_TEST) == GL_TRUE;
-    issue->DepthWrite = depthWrite == GL_TRUE;
-    if (issue->Program == shader->GetProgramID())
-    {
-      const GLint mvpLocation = glGetUniformLocation(issue->Program, "mvp_matrix");
-      const GLint colorLocation = glGetUniformLocation(issue->Program, "color");
-      issue->UniformsPresent = mvpLocation >= 0 && colorLocation >= 0;
-      if (issue->UniformsPresent)
-      {
-        glGetUniformfv(issue->Program, mvpLocation, glm::value_ptr(issue->BoundMvp));
-        glGetUniformfv(issue->Program, colorLocation, glm::value_ptr(issue->BoundColor));
-      }
-    }
-  }
-  glBindVertexArray(0);
-  shader->Unuse();
-}
-
-} // namespace
 
 void UGeometryEngine::RenderBlockCrackOverlay()
 {
-  if (!WorldInstance || !WorldRenderReadModel->HasBreakSession())
+  if (!WorldInstance || !WorldRenderReadModel)
   {
     return;
   }
-  const std::optional<glm::ivec3> blockPos =
-      WorldRenderReadModel->GetBreakSessionBlockPos();
-  auto camera = WorldRenderReadModel->GetCurrentUserCamera();
-  if (!blockPos || !camera)
-  {
-    return;
-  }
-
-  const glm::mat4 view = camera->GetViewMatrix();
-  const glm::mat4 proj = camera->GetProjection();
-  BlockCrackOverlayRequest crack_request;
-  crack_request.ViewProj = proj * view;
-  crack_request.BlockPos = *blockPos;
-  crack_request.Progress = WorldRenderReadModel->GetBreakProgress();
-  if (BlockCrackPass.Render(crack_request))
-  {
-    return;
-  }
-
-  // TD-BB-004: wireframe stand-in while destroy_stage textures are unavailable.
-  if (!outlineShader || !outlineShader->IsValid() || outlineVAO == 0)
-  {
-    return;
-  }
-
-  const float progress = WorldRenderReadModel->GetBreakProgress();
-  const glm::mat4 viewProj = proj * view;
-  const glm::mat4 mvp =
-      viewProj * glm::translate(glm::mat4(1.0f), BlockCenter(*blockPos));
-
-  GLboolean cullFaceEnabled;
-  glGetBooleanv(GL_CULL_FACE, &cullFaceEnabled);
-  GLfloat previousLineWidth = 1.0f;
-  glGetFloatv(GL_LINE_WIDTH, &previousLineWidth);
-
-  glDisable(GL_CULL_FACE);
-  glEnable(GL_BLEND);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-  glLineWidth(1.5f + progress * 4.0f);
-
-  const float alpha = 0.35f + progress * 0.55f;
-  DrawBlockOutline(outlineShader.get(), outlineVAO, mvp,
-                   glm::vec4(0.25f, 0.25f, 0.25f, alpha));
-
-  if (progress > 0.35f)
-  {
-    const glm::mat4 inset =
-        viewProj * glm::translate(glm::mat4(1.0f), BlockCenter(*blockPos)) *
-        glm::scale(glm::mat4(1.0f), glm::vec3(0.92f));
-    DrawBlockOutline(outlineShader.get(), outlineVAO, inset,
-                     glm::vec4(0.1f, 0.1f, 0.1f, alpha * 0.85f));
-  }
-
-  glLineWidth(previousLineWidth);
-  glDisable(GL_BLEND);
-  if (cullFaceEnabled)
-  {
-    glEnable(GL_CULL_FACE);
-  }
-  else
-  {
-    glDisable(GL_CULL_FACE);
-  }
+  SelectionOutlinePass_.RenderBlockCrackOverlay(
+      outlineShader, *WorldRenderReadModel, BlockCrackPass);
 }
-
-namespace
-{
-// Twelve cube edges as index pairs into kOutlineVertices.
-constexpr int kHaloEdges[12][2] = {{0, 1}, {1, 3}, {3, 2}, {2, 0},
-                                   {4, 5}, {5, 7}, {7, 6}, {6, 4},
-                                   {0, 4}, {1, 5}, {2, 6}, {3, 7}};
-constexpr size_t kHaloVertexFloats = 12 * 8 * 3;
-constexpr size_t kHaloIndexCount = 12 * 36;
-} // namespace
 
 bool UGeometryEngine::InitOutlineHaloBuffers()
 {
-  if (outlineHaloVAO != 0)
-  {
-    return true;
-  }
-  const GlVertexBufferScope restore;
-  glGenVertexArrays(1, &outlineHaloVAO);
-  glGenBuffers(1, &outlineHaloVBO);
-  glGenBuffers(1, &outlineHaloEBO);
-  if (!outlineHaloVAO || !outlineHaloVBO || !outlineHaloEBO)
-  {
-    DestroyOutlineHaloBuffers();
-    return false;
-  }
-  // Box topology per edge prism (8 corners -> 12 triangles).
-  static constexpr unsigned kBox[36] = {0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5,
-                                        0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6,
-                                        0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3};
-  unsigned indices[kHaloIndexCount];
-  for (unsigned e = 0; e < 12; ++e)
-  {
-    for (unsigned i = 0; i < 36; ++i)
-    {
-      indices[e * 36 + i] = e * 8 + kBox[i];
-    }
-  }
-  glBindVertexArray(outlineHaloVAO);
-  glBindBuffer(GL_ARRAY_BUFFER, outlineHaloVBO);
-  glBufferData(GL_ARRAY_BUFFER, kHaloVertexFloats * sizeof(float), nullptr,
-               GL_DYNAMIC_DRAW);
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, outlineHaloEBO);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
-               GL_STATIC_DRAW);
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), nullptr);
-  glEnableVertexAttribArray(0);
-  if (glGetError() != GL_NO_ERROR)
-  {
-    DestroyOutlineHaloBuffers();
-    return false;
-  }
-  return true;
+  return SelectionOutlinePass_.InitOutlineHaloBuffers();
 }
 
 void UGeometryEngine::DestroyOutlineHaloBuffers()
 {
-  if (outlineHaloEBO)
-  {
-    glDeleteBuffers(1, &outlineHaloEBO);
-  }
-  if (outlineHaloVBO)
-  {
-    glDeleteBuffers(1, &outlineHaloVBO);
-  }
-  if (outlineHaloVAO)
-  {
-    glDeleteVertexArrays(1, &outlineHaloVAO);
-  }
-  outlineHaloVAO = outlineHaloVBO = outlineHaloEBO = 0;
+  SelectionOutlinePass_.DestroyOutlineHaloBuffers();
 }
 
 void UGeometryEngine::DrawOutlineHalo(const glm::mat4 &viewProj,
                                       const glm::ivec3 &cell, float widthPx,
                                       const glm::vec4 &color)
 {
-  if (!outlineShader || !outlineShader->IsValid() || !InitOutlineHaloBuffers())
-  {
-    return;
-  }
-  GLint viewport[4] = {0, 0, 0, 0};
-  glGetIntegerv(GL_VIEWPORT, viewport);
-  if (viewport[2] <= 0 || viewport[3] <= 0)
-  {
-    return;
-  }
-  // World units per pixel at the block: project a unit step along the
-  // camera's screen-right axis (works for perspective and isometric).
-  const glm::vec3 center = BlockCenter(cell);
-  const glm::vec3 right =
-      glm::normalize(glm::vec3(viewProj[0][0], viewProj[1][0], viewProj[2][0]));
-  const glm::vec4 a = viewProj * glm::vec4(center, 1.0f);
-  const glm::vec4 b = viewProj * glm::vec4(center + right, 1.0f);
-  if (a.w <= 1e-4f || b.w <= 1e-4f)
-  {
-    return;
-  }
-  const glm::vec2 ndc =
-      glm::vec2(b) / b.w - glm::vec2(a) / a.w;
-  const float pixelsPerUnit =
-      glm::length(ndc * glm::vec2(viewport[2], viewport[3]) * 0.5f);
-  if (!(pixelsPerUnit > 1e-3f) || !std::isfinite(pixelsPerUnit))
-  {
-    return;
-  }
-  const float half =
-      std::clamp(widthPx * 0.5f / pixelsPerUnit, 0.002f, 0.08f);
-
-  float vertices[kHaloVertexFloats];
-  for (int e = 0; e < 12; ++e)
-  {
-    const glm::vec3 p0(kOutlineVertices[kHaloEdges[e][0] * 3 + 0],
-                       kOutlineVertices[kHaloEdges[e][0] * 3 + 1],
-                       kOutlineVertices[kHaloEdges[e][0] * 3 + 2]);
-    const glm::vec3 p1(kOutlineVertices[kHaloEdges[e][1] * 3 + 0],
-                       kOutlineVertices[kHaloEdges[e][1] * 3 + 1],
-                       kOutlineVertices[kHaloEdges[e][1] * 3 + 2]);
-    // Axis-aligned prism around the edge, extended at the ends so corners
-    // close.
-    const glm::vec3 lo = glm::min(p0, p1) - glm::vec3(half);
-    const glm::vec3 hi = glm::max(p0, p1) + glm::vec3(half);
-    for (int c = 0; c < 8; ++c)
-    {
-      const glm::vec3 v((c & 1) ? hi.x : lo.x, (c & 2) ? hi.y : lo.y,
-                        (c & 4) ? hi.z : lo.z);
-      float *out = vertices + (e * 8 + c) * 3;
-      out[0] = v.x;
-      out[1] = v.y;
-      out[2] = v.z;
-    }
-  }
-
-  GLboolean depthMask = GL_TRUE;
-  glGetBooleanv(GL_DEPTH_WRITEMASK, &depthMask);
-  const GLboolean blend = glIsEnabled(GL_BLEND);
-  const GLboolean offset = glIsEnabled(GL_POLYGON_OFFSET_FILL);
-  GLfloat offsetFactor = 0.f, offsetUnits = 0.f;
-  glGetFloatv(GL_POLYGON_OFFSET_FACTOR, &offsetFactor);
-  glGetFloatv(GL_POLYGON_OFFSET_UNITS, &offsetUnits);
-  GLint savedBlend[4] = {GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE,
-                         GL_ONE_MINUS_SRC_ALPHA};
-  glGetIntegerv(GL_BLEND_SRC_RGB, &savedBlend[0]);
-  glGetIntegerv(GL_BLEND_DST_RGB, &savedBlend[1]);
-  glGetIntegerv(GL_BLEND_SRC_ALPHA, &savedBlend[2]);
-  glGetIntegerv(GL_BLEND_DST_ALPHA, &savedBlend[3]);
-
-  {
-    const GlVertexBufferScope restore;
-    glDepthMask(GL_FALSE);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glEnable(GL_POLYGON_OFFSET_FILL);
-    glPolygonOffset(-1.0f, -1.0f);
-    outlineShader->Use();
-    outlineShader->SetMat4("mvp_matrix",
-                           viewProj * glm::translate(glm::mat4(1.0f), center));
-    outlineShader->SetVec4("color", color);
-    glBindVertexArray(outlineHaloVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, outlineHaloVBO);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
-    glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(kHaloIndexCount),
-                   GL_UNSIGNED_INT, nullptr);
-    if (auto *audit = UNaturalWornBodyFieldAuditScope::Current)
-      ++audit->Outline.HaloDraws;
-  }
-
-  glPolygonOffset(offsetFactor, offsetUnits);
-  if (!offset)
-  {
-    glDisable(GL_POLYGON_OFFSET_FILL);
-  }
-  glBlendFuncSeparate(savedBlend[0], savedBlend[1], savedBlend[2],
-                      savedBlend[3]);
-  if (!blend)
-  {
-    glDisable(GL_BLEND);
-  }
-  glDepthMask(depthMask);
+  SelectionOutlinePass_.DrawOutlineHalo(outlineShader, viewProj, cell, widthPx,
+                                        color);
 }
 
 void UGeometryEngine::RenderChargeBar(int width_size, int height_size)
 {
-  if (!WorldInstance || !uiShader || !uiShader->IsValid())
-  {
-    return;
-  }
-  const UCreature *actor = WorldRenderReadModel->GetControlledCreature();
-  if (!actor)
-  {
-    return;
-  }
-  const bool throwing = actor->CarryHandCount > 0 && actor->ThrowCharge > 0.f;
-  const bool bow = actor->BowCharge > 0.f;
-  if (!throwing && !bow)
-  {
-    return;
-  }
-  const float charge =
-      std::clamp(throwing ? actor->ThrowCharge : actor->BowCharge, 0.f, 1.f);
-
-  const float scale = std::clamp(OverlayUiScale, 0.5f, 4.0f);
-  float cx = std::floor(static_cast<float>(width_size) * 0.5f);
-  float cy = std::floor(static_cast<float>(height_size) * 0.5f);
-  if (auto camera = WorldRenderReadModel->GetCurrentUserCamera())
-  {
-    // Isometric aims with the cursor: keep the bar next to it.
-    if (camera->IsIsometricProjection() && camera->HasPointerScreenPos())
-    {
-      cx = std::floor(camera->GetPointerScreenX());
-      cy = std::floor(static_cast<float>(height_size) -
-                      camera->GetPointerScreenY());
-    }
-  }
-  const float w = std::round(56.0f * scale);
-  const float h = std::max(3.0f, std::round(5.0f * scale));
-  const float x0 = cx - w * 0.5f;
-  const float y1 = cy - std::round(20.0f * scale); // below the crosshair
-  const float y0 = y1 - h;
-  const float fill = x0 + 1.0f + (w - 2.0f) * charge;
-  // Two strips: track, then fill (inset by one pixel).
-  const float vertices[] = {x0,          y0,        x0 + w,     y0,
-                            x0,          y1,        x0 + w,     y1,
-                            x0 + 1.0f,   y0 + 1.0f, fill,       y0 + 1.0f,
-                            x0 + 1.0f,   y1 - 1.0f, fill,       y1 - 1.0f};
-
-  UGlStateScope glGuard(kGlMaskOverlay2D);
-  glDisable(GL_DEPTH_TEST);
-  const GlVertexBufferScope restore;
-  if (!chargeBarVAO)
-  {
-    glGenVertexArrays(1, &chargeBarVAO);
-    glGenBuffers(1, &chargeBarVBO);
-    if (!chargeBarVAO || !chargeBarVBO)
-    {
-      if (chargeBarVAO)
-        glDeleteVertexArrays(1, &chargeBarVAO);
-      if (chargeBarVBO)
-        glDeleteBuffers(1, &chargeBarVBO);
-      chargeBarVAO = chargeBarVBO = 0;
-      return;
-    }
-    glBindVertexArray(chargeBarVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, chargeBarVBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_DYNAMIC_DRAW);
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), nullptr);
-    glEnableVertexAttribArray(0);
-  }
-  else
-  {
-    glBindVertexArray(chargeBarVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, chargeBarVBO);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
-  }
-  if (glGetError() != GL_NO_ERROR)
-  {
-    return;
-  }
-  GLint savedBlend[4] = {GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE,
-                         GL_ONE_MINUS_SRC_ALPHA};
-  glGetIntegerv(GL_BLEND_SRC_RGB, &savedBlend[0]);
-  glGetIntegerv(GL_BLEND_DST_RGB, &savedBlend[1]);
-  glGetIntegerv(GL_BLEND_SRC_ALPHA, &savedBlend[2]);
-  glGetIntegerv(GL_BLEND_DST_ALPHA, &savedBlend[3]);
-  glEnable(GL_BLEND);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-  uiShader->Use();
-  uiShader->SetVec2("screenSize", glm::vec2(width_size, height_size));
-  uiShader->SetVec4("color", glm::vec4(0.0f, 0.0f, 0.0f, 0.55f));
-  glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-  // Full charge turns from white to warm yellow.
-  const glm::vec4 fillColor =
-      charge >= 0.999f ? glm::vec4(1.0f, 0.85f, 0.2f, 0.95f)
-                       : glm::vec4(1.0f, 1.0f, 1.0f, 0.9f);
-  uiShader->SetVec4("color", fillColor);
-  glDrawArrays(GL_TRIANGLE_STRIP, 4, 4);
-  uiShader->Unuse();
-  glBlendFuncSeparate(savedBlend[0], savedBlend[1], savedBlend[2],
-                      savedBlend[3]);
+  LegacyHudPass_.RenderChargeBar(
+      uiShader, WorldInstance ? WorldRenderReadModel.get() : nullptr,
+      width_size, height_size);
 }
 
 void UGeometryEngine::RenderSelectionOutline()
 {
-  if (!outlineShader || !outlineShader->IsValid() || outlineVAO == 0)
+  if (!WorldRenderReadModel)
   {
     return;
   }
-
-  auto camera = WorldRenderReadModel->GetCurrentUserCamera();
-  if (!camera)
-  {
-    return;
-  }
-
-  const glm::mat4 viewProj = camera->GetProjection() * camera->GetViewMatrix();
-  auto *audit = UNaturalWornBodyFieldAuditScope::Current;
-  if (audit)
-  {
-    auto &outline = audit->Outline;
-    ++outline.Passes;
-    outline.WorldEpoch = WorldRenderReadModel->TryGetMeshService()->GetCache().GetCaptureStore().WorldEpoch();
-    outline.FrameEpoch = WorldRenderReadModel->GetStreamingFrameEpoch();
-    outline.SourceVertexArray = outlineVAO;
-    outline.SourceElementBuffer = outlineEBO;
-    std::copy_n(kOutlineVertices, std::size(kOutlineVertices), outline.Positions.begin());
-    std::copy_n(kOutlineIndices, std::size(kOutlineIndices), outline.Indices.begin());
-  }
-
-  GLboolean cullFaceEnabled;
-  glGetBooleanv(GL_CULL_FACE, &cullFaceEnabled);
-  GLfloat previousLineWidth = 1.0f;
-  glGetFloatv(GL_LINE_WIDTH, &previousLineWidth);
-
-  glDisable(GL_CULL_FACE);
-  constexpr float selectionLinePx = 2.0f;
-  glLineWidth(selectionLinePx);
-
-  const auto draw = [&](const glm::ivec3 &cell, const glm::vec4 &color, bool breakTarget)
-  {
-    const auto center = BlockCenter(cell);
-    const auto mvp = viewProj * glm::translate(glm::mat4(1.0f), center);
-    NaturalWornBodyFieldAudit::SelectionOutlineWitness::Issue *issue = nullptr;
-    if (audit)
-    {
-      auto &outline = audit->Outline;
-      if (breakTarget)
-        outline.BreakTarget = true;
-      else
-        outline.PlaceTarget = true;
-      const size_t order = outline.IssueCount++;
-      if (order < outline.Issues.size())
-      {
-        issue = &outline.Issues[order];
-        issue->Order = order;
-        issue->BreakTarget = breakTarget;
-        issue->Cell = cell;
-        issue->Block = WorldRenderReadModel->GetBlockWorld().GetBlock(cell);
-        issue->Low = center - glm::vec3(kOutlineHalf);
-        issue->High = center + glm::vec3(kOutlineHalf);
-        issue->SubmittedMvp = mvp;
-        issue->SubmittedColor = color;
-        issue->BeforeBody = audit->Torso.Admissions == 0 && audit->Worn.Admissions == 0 &&
-                            audit->LegacyWorn.Admissions == 0 &&
-                            audit->BodyPrefix.Body.empty();
-      }
-    }
-    DrawBlockOutline(outlineShader.get(), outlineVAO, mvp, color, issue);
-  };
-  // Only what the player can act on: the break target within reach, and the
-  // green placement cell only while a placeable block is in hand.
-  const bool showBreak = WorldRenderReadModel->IsBreakTargetInReach();
-  const bool hasPlaceCell = WorldRenderReadModel->HasPlaceTarget();
-  const bool holdingBlock = WorldRenderReadModel->IsHoldingPlaceableBlock();
-  const bool showPlace = hasPlaceCell && holdingBlock;
-  if (audit)
-  {
-    audit->Outline.BreakInReach = showBreak;
-    audit->Outline.HasPlaceCell = hasPlaceCell;
-    audit->Outline.HoldingBlock = holdingBlock;
-  }
-  // One thin, see-through band drawn as geometry: glLineWidth is ignored by
-  // core profiles. Each edge blends twice (near and far side), so the colours
-  // below look about twice as dense. A faint light rim keeps the dark frame
-  // readable on dark blocks. Depth writes stay off for the line pass below.
-  const float frameScale = std::clamp(OverlayUiScale, 0.5f, 4.0f);
-  const float frameWidth = 1.5f * frameScale;
-  if (showBreak)
-  {
-    const auto cell = WorldRenderReadModel->GetBreakBlockPos();
-    // A subpixel rim can share all its samples with the dark core on
-    // pixel-aligned edges. Leave at least one pixel on each side of both
-    // the prism and the requested line, even at small UI scales.
-    const float rimWidth = std::max(frameWidth, selectionLinePx) +
-                           std::max(2.0f, frameScale);
-    DrawOutlineHalo(viewProj, cell, rimWidth,
-                    glm::vec4(1.0f, 1.0f, 1.0f, 0.12f));
-    DrawOutlineHalo(viewProj, cell, frameWidth, glm::vec4(0.0f, 0.0f, 0.0f, 0.38f));
-  }
-  if (showPlace)
-  {
-    DrawOutlineHalo(viewProj, WorldRenderReadModel->GetPlaceBlockPos(), frameWidth,
-                    glm::vec4(0.45f, 0.8f, 0.45f, 0.38f));
-  }
-  const GLboolean blendEnabled = glIsEnabled(GL_BLEND);
-  GLint lineBlend[4] = {GL_ONE, GL_ZERO, GL_ONE, GL_ZERO};
-  glGetIntegerv(GL_BLEND_SRC_RGB, &lineBlend[0]);
-  glGetIntegerv(GL_BLEND_DST_RGB, &lineBlend[1]);
-  glGetIntegerv(GL_BLEND_SRC_ALPHA, &lineBlend[2]);
-  glGetIntegerv(GL_BLEND_DST_ALPHA, &lineBlend[3]);
-  glEnable(GL_BLEND);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-  if (showBreak)
-  {
-    draw(WorldRenderReadModel->GetBreakBlockPos(), glm::vec4(0.0f, 0.0f, 0.0f, 0.6f), true);
-  }
-
-  if (showPlace)
-  {
-    draw(WorldRenderReadModel->GetPlaceBlockPos(), glm::vec4(0.45f, 0.8f, 0.45f, 0.6f), false);
-  }
-  glBlendFuncSeparate(lineBlend[0], lineBlend[1], lineBlend[2], lineBlend[3]);
-  if (!blendEnabled)
-  {
-    glDisable(GL_BLEND);
-  }
-
-  glLineWidth(previousLineWidth);
-  if (cullFaceEnabled)
-  {
-    glEnable(GL_CULL_FACE);
-  }
-  else
-  {
-    glDisable(GL_CULL_FACE);
-  }
+  SelectionOutlinePass_.RenderSelectionOutline(
+      outlineShader, *WorldRenderReadModel, LegacyHudPass_.GetOverlayUiScale());
 }
-
-namespace
-{
-
-glm::vec4 BiomeDebugColor(BiomeId biome)
-{
-  const float hue = static_cast<float>(BiomeIndex(biome)) * 0.618033988f;
-  return glm::vec4(0.45f + 0.45f * std::sin(hue),
-                   0.45f + 0.45f * std::sin(hue + 2.094f),
-                   0.45f + 0.45f * std::sin(hue + 4.188f), 0.55f);
-}
-
-} // namespace
 
 void UGeometryEngine::RenderBiomeDebugOverlay()
 {
-  if (!WorldInstance)
+  if (!WorldInstance || !WorldRenderReadModel)
   {
     return;
   }
-  const ProceduralSettings settings = WorldRenderReadModel->GetProceduralSettings();
-  if (!settings.DebugWorldGenOverlay)
-  {
-    return;
-  }
-  auto camera = WorldRenderReadModel->GetCurrentUserCamera();
-  if (!camera)
-  {
-    return;
-  }
-  const glm::vec3 camPos = camera->GetRenderPosition();
-  const int centerX = static_cast<int>(std::floor(camPos.x));
-  const int centerZ = static_cast<int>(std::floor(camPos.z));
-  constexpr int kRadius = 12;
-  constexpr int kStep = 2;
-  const glm::mat4 mvp = camera->GetMvpMatrix();
-
-  for (int dx = -kRadius; dx <= kRadius; dx += kStep)
-  {
-    for (int dz = -kRadius; dz <= kRadius; dz += kStep)
-    {
-      const int worldX = centerX + dx;
-      const int worldZ = centerZ + dz;
-      const std::optional<int> surfaceY =
-          WorldRenderReadModel->FindHighestSolidY(worldX, worldZ);
-      if (!surfaceY)
-      {
-        continue;
-      }
-      float temperature = 0.0f;
-      float moisture = 0.0f;
-      ComputeBiomeClimate(worldX, worldZ, settings.Seed, temperature, moisture);
-      const float localHeightNorm =
-          std::clamp(static_cast<float>(*surfaceY - settings.SeaLevel) /
-                         static_cast<float>(std::max(1, settings.MaxHeight -
-                                                            settings.SeaLevel)),
-                     0.0f, 1.0f);
-      const BiomeId biome =
-          ClassifyBiome(temperature, moisture, localHeightNorm);
-      const glm::vec4 color = BiomeDebugColor(biome);
-      glm::mat4 model(1.0f);
-      model =
-          glm::translate(model, glm::vec3(static_cast<float>(worldX) + 0.5f,
-                                          static_cast<float>(*surfaceY) + 0.08f,
-                                          static_cast<float>(worldZ) + 0.5f));
-      model = glm::scale(model, glm::vec3(0.92f, 0.04f, 0.92f));
-      DrawBoxWireframe(mvp * model, color);
-    }
-  }
+  UBiomeDebugOverlayPass::Render(*WorldRenderReadModel, outlineShader,
+                                 SelectionOutlinePass_);
 }
 
 void GetLightPreviewDebounceCounters(long long &raw_toggles,

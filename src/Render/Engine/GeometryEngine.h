@@ -27,8 +27,11 @@ typedef int GLint;
 #include "Render/Engine/FluidSurfaceMap.h"
 #include "Render/Engine/GreedyGpuBackend.h"
 #include "Render/Engine/IUFluidSurfaceProvider.h"
+#include "Render/Engine/LegacyHudPass.h"
+#include "Render/Engine/OpaquePackedExclusion.h"
 #include "Render/Engine/RenderOverlayQuad.h"
 #include "Render/Engine/IUMeshGpuStore.h"
+#include "Render/Engine/SelectionOutlinePass.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Engine/SkyGradientPass.h"
 #include "Render/Engine/TextRenderer.h"
@@ -53,6 +56,7 @@ typedef int GLint;
 #include <memory>
 #include <optional>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace cutum
@@ -63,6 +67,7 @@ class UCreatureTextureStorage;
 class UWorld;
 class BoundSectionLightProbe;
 struct BoundSectionLightCapture;
+struct BlockDefinitionCatalog;
 
 // Structure for batch rendering
 struct RenderBatch
@@ -167,7 +172,7 @@ public:
   /// Effective GUI scale (auto * user) for the crosshair and charge bar.
   void SetOverlayUiScale(float scale)
   {
-    OverlayUiScale = scale > 0.f && scale < 8.f ? scale : 1.f;
+    LegacyHudPass_.SetOverlayUiScale(scale);
   }
   void SetShowPerformance(bool enabled) { ShowPerformance = enabled; }
   bool GetShowHud() const { return ShowHud; }
@@ -247,7 +252,8 @@ private:
   void DestroyGreedyMeshBuffers();
   void SetBlockAnimUniforms(const std::shared_ptr<UShaderProgram> &shader,
                             BlockId blockId,
-                            const std::map<size_t, UTextureCube> &textures);
+                            const std::map<size_t, UTextureCube> &textures,
+                            const BlockDefinitionCatalog *catalog = nullptr);
   void ApplyFogUniforms(const std::shared_ptr<UShaderProgram> &shader,
                         const glm::vec3 &cameraPos,
                         bool applyBelowSurfaceFog = true);
@@ -270,17 +276,8 @@ private:
   GLuint instanceVBO = 0;      // instance buffer for per-instance MVP (cubes)
   GLuint instanceBlockVBO = 0; // interleaved model + faceIndex (blocks)
   size_t CubeStoreCount{}, FaceStoreCount{};
-  GLuint previewVAO = 0, previewVBO = 0, previewEBO = 0; // Preview cube buffers
-  GLuint previewTexture = 0;                             // Preview texture
-  GLuint outlineVAO = 0, outlineVBO = 0, outlineEBO = 0;
-  GLuint crosshairVAO = 0, crosshairVBO = 0;
-  /// Contrast halo around the selection outline (thin prisms on the 12 cube
-  /// edges, rebuilt per draw so the width stays a few pixels at any range).
-  GLuint outlineHaloVAO = 0, outlineHaloVBO = 0, outlineHaloEBO = 0;
-  /// Throw / bow charge bar under the crosshair (or the iso cursor).
-  GLuint chargeBarVAO = 0, chargeBarVBO = 0;
-  /// Effective GUI scale for screen-space overlays (crosshair, charge bar).
-  float OverlayUiScale{1.f};
+  USelectionOutlinePass SelectionOutlinePass_;
+  ULegacyHudPass LegacyHudPass_;
   bool InitOutlineHaloBuffers();
   void DestroyOutlineHaloBuffers();
   void DrawOutlineHalo(const glm::mat4 &viewProj, const glm::ivec3 &cell,
@@ -390,10 +387,6 @@ private:
   bool ShowHud = true;
   bool ShowCrosshair = true;
   bool ShowPerformance = false;
-  int OverlayMarginLeft{10};
-  int OverlayMarginRight{10};
-  int OverlayMarginTop{30};
-  int OverlayMarginBottom{20};
 
   // Rendering optimization
   std::vector<RenderBatch> renderBatches;
@@ -487,8 +480,18 @@ private:
 
   const UChunkMeshCache *PreparedTransparentCache{nullptr};
 
-  std::string TransientMessage;
-  double TransientMessageUntil{0.0};
+  // Reusable per-frame scratch buffers (O3/O18: avoid hot-path allocations).
+  std::unordered_map<int64_t, bool> FrameReadyCache_;
+  std::vector<GreedyBatchRef> FrameFilteredOpaque_;
+  std::vector<GreedyBatchRef> FrameFilteredTransparent_;
+  std::vector<GreedyBatchRef> FrameSolidRefs_;
+  std::vector<GreedyBatchRef> FrameCutoutRefs_;
+  std::vector<GreedyBatchRef> FrameOpaqueDrawRefs_;
+  PackedOpaqueExclusionResult FramePackedExclusion_;
+  std::vector<SectionLightDrawTable::Words> FrameLightRows_;
+  std::vector<uint8_t> FrameResidentLightRows_;
+  std::unordered_set<const SectionRenderLightBinding *> FrameRefreshedLight_;
+  std::vector<DrawElementsIndirectCommand> FrameIndirectCmds_;
 };
 
 } // namespace cutum

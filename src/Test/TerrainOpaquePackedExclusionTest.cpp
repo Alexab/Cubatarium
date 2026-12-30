@@ -119,6 +119,90 @@ int main()
   Expect(brokenPoolResult.DrawRefs.size() == 1,
          "packed fallback survives when MDI pool VBO is missing");
 
+  // Indexed O(1) resident-coord path parity & live pool invalidation (T17).
+  opaque.poolVbo = 101;
+  opaque.publicationVersion = 7;
+  cutout.publicationVersion = 3;
+  opaque.RebuildExecutableCoordIndex();
+  cutout.RebuildExecutableCoordIndex();
+  Expect(opaque.IsExecutableCoordIndexFresh() &&
+             cutout.IsExecutableCoordIndexFresh(),
+         "executable coord index is fresh after rebuild");
+  Expect(HasExecutableOpaqueMdiBatch(opaque, cutout, {0, 0, 0}),
+         "indexed pooled opaque MDI batch is executable");
+  Expect(HasExecutableOpaqueMdiBatch(opaque, cutout, {1, 0, 0}),
+         "indexed standalone opaque MDI batch is executable");
+  Expect(HasExecutableOpaqueMdiBatch(opaque, cutout, {-1, 0, 0}),
+         "indexed pooled cutout MDI batch is executable");
+  Expect(!HasExecutableOpaqueMdiBatch(opaque, cutout, {2, 0, 0}),
+         "indexed zero-index MDI record is not executable");
+  Expect(!HasExecutableOpaqueMdiBatch(opaque, cutout, {3, 0, 0}),
+         "indexed zero-VBO standalone MDI record is not executable");
+  Expect(!HasExecutableOpaqueMdiBatch(opaque, cutout, {4, 0, 0}),
+         "indexed absent chunk has no executable MDI batch");
+
+  cutum::PackedOpaqueExclusionResult reused{};
+  cutum::FilterPackedOpaqueFallbackInto(reused, packedRefs, opaque, cutout,
+                                        {0, 0, 0}, 6, true);
+  Expect(reused.DrawRefs.size() == 3 && reused.WithoutMdiResidentCount == 3 &&
+             reused.DualBackendSameCoordCount == 0,
+         "indexed FilterPackedOpaqueFallbackInto matches unindexed result");
+  const size_t preservedCapacity = reused.DrawRefs.capacity();
+  // Pool handle loss invalidates pooled coords in O(1) without index rebuild.
+  opaque.poolEbo = 0;
+  Expect(!HasExecutableOpaqueMdiBatch(opaque, cutout, {0, 0, 0}),
+         "indexed pooled batch invalidated when poolEbo becomes 0");
+  Expect(HasExecutableOpaqueMdiBatch(opaque, cutout, {1, 0, 0}),
+         "indexed standalone batch remains executable when poolEbo is 0");
+  cutum::FilterPackedOpaqueFallbackInto(reused, packedRefs, opaque, cutout,
+                                        {0, 0, 0}, 6, true);
+  Expect(reused.DrawRefs.size() == 4 && reused.DrawRefs[0].chunkCoord == glm::ivec3(0, 0, 0),
+         "reused output buffer reflects pool invalidation cleanly");
+  Expect(reused.DrawRefs.capacity() >= preservedCapacity,
+         "reused output buffer retains capacity across calls");
+
+  // Direct mutation invalidates the index safely so callers cannot read stale sets.
+  opaque.poolEbo = 102;
+  opaque.batches.push_back(MakePooledBatch({4, 0, 0}, 18));
+  Expect(!opaque.IsExecutableCoordIndexFresh(),
+         "direct batch append invalidates executable coord index");
+  Expect(HasExecutableOpaqueMdiBatch(opaque, cutout, {4, 0, 0}),
+         "fallback scan sees directly appended batch");
+
+  // Scale check: 2000 MDI batches vs 2000 packed refs with fresh O(1) index.
+  GreedyGpuPassCache largeOpaque{};
+  GreedyGpuPassCache largeCutout{};
+  largeOpaque.poolVbo = 11;
+  largeOpaque.poolEbo = 12;
+  largeCutout.poolVbo = 13;
+  largeCutout.poolEbo = 14;
+  std::vector<GpuPackedChunkRef> largePacked;
+  largeOpaque.batches.reserve(1000);
+  largeCutout.batches.reserve(1000);
+  largePacked.reserve(2500);
+  for (int i = 0; i < 1000; ++i)
+  {
+    largeOpaque.batches.push_back(MakePooledBatch({i % 32, 0, i / 32}, 36));
+    largeCutout.batches.push_back(MakePooledBatch({i % 32, 1, i / 32}, 24));
+  }
+  largeOpaque.RebuildExecutableCoordIndex();
+  largeCutout.RebuildExecutableCoordIndex();
+  for (int i = 0; i < 1000; ++i)
+  {
+    largePacked.push_back(GpuPackedChunkRef{{i % 32, 0, i / 32}, i});
+    largePacked.push_back(GpuPackedChunkRef{{i % 32, 1, i / 32}, i});
+  }
+  for (int i = 0; i < 500; ++i)
+  {
+    largePacked.push_back(GpuPackedChunkRef{{i % 32, 2, i / 32}, i});
+  }
+  cutum::FilterPackedOpaqueFallbackInto(reused, largePacked, largeOpaque,
+                                        largeCutout, {16, 0, 16}, 64, true);
+  Expect(reused.DrawRefs.size() == 500 &&
+             reused.WithoutMdiResidentCount == 500 &&
+             reused.DualBackendSameCoordCount == 0,
+         "large-scale O(1) indexed exclusion keeps only the 500 non-MDI refs");
+
   if (gFailures != 0)
   {
     std::cerr << gFailures << " failure(s)" << std::endl;
