@@ -17,6 +17,9 @@ enum class GlStateBit : uint32_t
   StencilOps = 1u << 6,
   ColorMask = 1u << 7,
   ViewportFb = 1u << 8,
+  BlendFunc = 1u << 9,
+  LineWidth = 1u << 10,
+  PolygonOffset = 1u << 11,
 };
 
 using GlStateMask = uint32_t;

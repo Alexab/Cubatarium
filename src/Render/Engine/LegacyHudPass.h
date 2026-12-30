@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Creatures/Visual/CreatureRenderStats.h"
-#include "Gpu/GlIncludes.h"
+#include "Gpu/GlHandle.h"
 #include <cstddef>
 #include <memory>
 #include <string>
@@ -70,14 +70,14 @@ public:
                        int height);
 
 private:
-  GLuint crosshairVAO{0};
-  GLuint crosshairVBO{0};
-  GLuint chargeBarVAO{0};
-  GLuint chargeBarVBO{0};
-  GLuint previewVAO{0};
-  GLuint previewVBO{0};
-  GLuint previewEBO{0};
-  GLuint previewTexture{0};
+  UGlVao crosshairVAO;
+  UGlBuffer crosshairVBO;
+  UGlVao chargeBarVAO;
+  UGlBuffer chargeBarVBO;
+  UGlVao previewVAO;
+  UGlBuffer previewVBO;
+  UGlBuffer previewEBO;
+  unsigned int previewTexture{0};
 
   int OverlayMarginLeft{10};
   int OverlayMarginRight{10};

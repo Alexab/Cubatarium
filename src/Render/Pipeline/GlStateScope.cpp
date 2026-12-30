@@ -66,6 +66,23 @@ UGlStateScope::UGlStateScope(GlStateMask mask) : Mask(mask)
   {
     glGetBooleanv(GL_COLOR_WRITEMASK, ColorMask);
   }
+  if (HasBit(Mask, GlStateBit::BlendFunc))
+  {
+    glGetIntegerv(GL_BLEND_SRC_RGB, &BlendSrcRgb);
+    glGetIntegerv(GL_BLEND_DST_RGB, &BlendDstRgb);
+    glGetIntegerv(GL_BLEND_SRC_ALPHA, &BlendSrcAlpha);
+    glGetIntegerv(GL_BLEND_DST_ALPHA, &BlendDstAlpha);
+  }
+  if (HasBit(Mask, GlStateBit::LineWidth))
+  {
+    glGetFloatv(GL_LINE_WIDTH, &LineWidth);
+  }
+  if (HasBit(Mask, GlStateBit::PolygonOffset))
+  {
+    PolygonOffsetFill = glIsEnabled(GL_POLYGON_OFFSET_FILL);
+    glGetFloatv(GL_POLYGON_OFFSET_FACTOR, &PolygonOffsetFactor);
+    glGetFloatv(GL_POLYGON_OFFSET_UNITS, &PolygonOffsetUnits);
+  }
 }
 
 UGlStateScope::~UGlStateScope()
@@ -120,6 +137,26 @@ UGlStateScope::~UGlStateScope()
     {
       glDisable(GL_CULL_FACE);
     }
+  }
+  if (HasBit(Mask, GlStateBit::PolygonOffset))
+  {
+    glPolygonOffset(PolygonOffsetFactor, PolygonOffsetUnits);
+    if (PolygonOffsetFill)
+    {
+      glEnable(GL_POLYGON_OFFSET_FILL);
+    }
+    else
+    {
+      glDisable(GL_POLYGON_OFFSET_FILL);
+    }
+  }
+  if (HasBit(Mask, GlStateBit::LineWidth))
+  {
+    glLineWidth(LineWidth);
+  }
+  if (HasBit(Mask, GlStateBit::BlendFunc))
+  {
+    glBlendFuncSeparate(BlendSrcRgb, BlendDstRgb, BlendSrcAlpha, BlendDstAlpha);
   }
   if (HasBit(Mask, GlStateBit::Blend))
   {

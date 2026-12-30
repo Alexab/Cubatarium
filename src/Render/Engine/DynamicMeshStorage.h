@@ -80,8 +80,8 @@ struct DynamicMeshStorage
                          {"face_capacity", batch.faceIndices.capacity()},
                          {"size_capacity", batch.quadSizes.capacity()}});
     return {{"batches", std::move(batches)}, {"batch_capacity", engine.renderBatches.capacity()},
-            {"batch_stride", sizeof(RenderBatch)}, {"cube_name", engine.instanceVBO},
-            {"face_name", engine.instanceBlockVBO}, {"cube_count", engine.CubeStoreCount},
+            {"batch_stride", sizeof(RenderBatch)}, {"cube_name", engine.instanceVBO.Id()},
+            {"face_name", engine.instanceBlockVBO.Id()}, {"cube_count", engine.CubeStoreCount},
             {"face_count", engine.FaceStoreCount}};
   }
 

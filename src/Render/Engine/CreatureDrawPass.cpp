@@ -42,6 +42,8 @@
 #include "Render/Engine/TextRenderer.h"
 #include "Gpu/GlIncludes.h"
 #include "Render/Mesh/ChunkMeshCache.h"
+#include "Render/Pipeline/GlStateMask.h"
+#include "Render/Pipeline/GlStateScope.h"
 #include "World/Chunks/Chunk.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
@@ -76,7 +78,7 @@ using namespace render_diagnostics;
 
 namespace
 {
-bool UploadCreaturePartMesh(GLuint &vao, GLuint &vbo, GLuint &ebo,
+bool UploadCreaturePartMesh(UGlVao &vao, UGlBuffer &vbo, UGlBuffer &ebo,
                             const float *texCoords)
 {
   float vertices[24 * 5];
@@ -89,16 +91,16 @@ bool UploadCreaturePartMesh(GLuint &vao, GLuint &vbo, GLuint &ebo,
     vertices[v * 5 + 4] = texCoords[v * 2 + 1];
   }
 
-  if (vao == 0)
+  if (!vao)
   {
-    glGenVertexArrays(1, &vao);
-    glGenBuffers(1, &vbo);
-    glGenBuffers(1, &ebo);
+    vao.Create();
+    vbo.Create();
+    ebo.Create();
   }
-  glBindVertexArray(vao);
-  glBindBuffer(GL_ARRAY_BUFFER, vbo);
+  glBindVertexArray(vao.Id());
+  glBindBuffer(GL_ARRAY_BUFFER, vbo.Id());
   glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo.Id());
   glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(kCreaturePartIndices),
                kCreaturePartIndices, GL_STATIC_DRAW);
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void *)0);
@@ -107,7 +109,7 @@ bool UploadCreaturePartMesh(GLuint &vao, GLuint &vbo, GLuint &ebo,
                         (void *)(3 * sizeof(float)));
   glEnableVertexAttribArray(1);
   glBindVertexArray(0);
-  return vao != 0;
+  return static_cast<bool>(vao);
 }
 
 } // namespace
@@ -146,87 +148,27 @@ void UCreatureDrawPass::DestroyBuffers()
   ItemRevision = 0;
   FrameBonePalette.reset();
   TimingProbe.Shutdown();
-  if (creatureRigidHeadPartEBO)
-  {
-    glDeleteBuffers(1, &creatureRigidHeadPartEBO);
-    creatureRigidHeadPartEBO = 0;
-  }
-  if (creatureRigidHeadPartVBO)
-  {
-    glDeleteBuffers(1, &creatureRigidHeadPartVBO);
-    creatureRigidHeadPartVBO = 0;
-  }
-  if (creatureRigidHeadPartVAO)
-  {
-    glDeleteVertexArrays(1, &creatureRigidHeadPartVAO);
-    creatureRigidHeadPartVAO = 0;
-  }
-  if (creatureBodyPartEBO)
-  {
-    glDeleteBuffers(1, &creatureBodyPartEBO);
-    creatureBodyPartEBO = 0;
-  }
-  if (creatureBodyPartVBO)
-  {
-    glDeleteBuffers(1, &creatureBodyPartVBO);
-    creatureBodyPartVBO = 0;
-  }
-  if (creatureBodyPartVAO)
-  {
-    glDeleteVertexArrays(1, &creatureBodyPartVAO);
-    creatureBodyPartVAO = 0;
-  }
-  if (creatureHeadPartEBO)
-  {
-    glDeleteBuffers(1, &creatureHeadPartEBO);
-    creatureHeadPartEBO = 0;
-  }
-  if (creatureHeadPartVBO)
-  {
-    glDeleteBuffers(1, &creatureHeadPartVBO);
-    creatureHeadPartVBO = 0;
-  }
-  if (creatureHeadPartVAO)
-  {
-    glDeleteVertexArrays(1, &creatureHeadPartVAO);
-    creatureHeadPartVAO = 0;
-  }
-  if (creaturePartEBO)
-  {
-    glDeleteBuffers(1, &creaturePartEBO);
-    creaturePartEBO = 0;
-  }
-  if (creaturePartVBO)
-  {
-    glDeleteBuffers(1, &creaturePartVBO);
-    creaturePartVBO = 0;
-  }
-  if (creaturePartVAO)
-  {
-    glDeleteVertexArrays(1, &creaturePartVAO);
-    creaturePartVAO = 0;
-  }
-  if (creatureBillboardEBO)
-  {
-    glDeleteBuffers(1, &creatureBillboardEBO);
-    creatureBillboardEBO = 0;
-  }
-  if (creatureBillboardVBO)
-  {
-    glDeleteBuffers(1, &creatureBillboardVBO);
-    creatureBillboardVBO = 0;
-  }
-  if (creatureBillboardVAO)
-  {
-    glDeleteVertexArrays(1, &creatureBillboardVAO);
-    creatureBillboardVAO = 0;
-  }
+  creatureRigidHeadPartEBO.Reset();
+  creatureRigidHeadPartVBO.Reset();
+  creatureRigidHeadPartVAO.Reset();
+  creatureBodyPartEBO.Reset();
+  creatureBodyPartVBO.Reset();
+  creatureBodyPartVAO.Reset();
+  creatureHeadPartEBO.Reset();
+  creatureHeadPartVBO.Reset();
+  creatureHeadPartVAO.Reset();
+  creaturePartEBO.Reset();
+  creaturePartVBO.Reset();
+  creaturePartVAO.Reset();
+  creatureBillboardEBO.Reset();
+  creatureBillboardVBO.Reset();
+  creatureBillboardVAO.Reset();
   DestroyCreatureBonePaletteGpu();
 }
 
 bool UCreatureDrawPass::InitPartBuffers()
 {
-  if (creaturePartVAO != 0)
+  if (creaturePartVAO)
   {
     return true;
   }
@@ -238,7 +180,7 @@ bool UCreatureDrawPass::InitPartBuffers()
 
 bool UCreatureDrawPass::InitHeadPartBuffers()
 {
-  if (creatureHeadPartVAO != 0)
+  if (creatureHeadPartVAO)
   {
     return true;
   }
@@ -250,7 +192,7 @@ bool UCreatureDrawPass::InitHeadPartBuffers()
 
 bool UCreatureDrawPass::InitBodyPartBuffers()
 {
-  if (creatureBodyPartVAO != 0)
+  if (creatureBodyPartVAO)
   {
     return true;
   }
@@ -262,7 +204,7 @@ bool UCreatureDrawPass::InitBodyPartBuffers()
 
 bool UCreatureDrawPass::InitRigidHeadPartBuffers()
 {
-  if (creatureRigidHeadPartVAO != 0)
+  if (creatureRigidHeadPartVAO)
   {
     return true;
   }
@@ -275,7 +217,7 @@ bool UCreatureDrawPass::InitRigidHeadPartBuffers()
 
 bool UCreatureDrawPass::InitBillboardBuffers()
 {
-  if (creatureBillboardVAO != 0)
+  if (creatureBillboardVAO)
   {
     return true;
   }
@@ -284,13 +226,13 @@ bool UCreatureDrawPass::InitBillboardBuffers()
       0.5f,  0.5f,  0.0f, 1.0f, 0.0f, -0.5f, 0.5f,  0.0f, 0.0f, 0.0f,
   };
   const unsigned int indices[] = {0, 1, 2, 0, 2, 3};
-  glGenVertexArrays(1, &creatureBillboardVAO);
-  glGenBuffers(1, &creatureBillboardVBO);
-  glGenBuffers(1, &creatureBillboardEBO);
-  glBindVertexArray(creatureBillboardVAO);
-  glBindBuffer(GL_ARRAY_BUFFER, creatureBillboardVBO);
+  creatureBillboardVAO.Create();
+  creatureBillboardVBO.Create();
+  creatureBillboardEBO.Create();
+  glBindVertexArray(creatureBillboardVAO.Id());
+  glBindBuffer(GL_ARRAY_BUFFER, creatureBillboardVBO.Id());
   glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, creatureBillboardEBO);
+  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, creatureBillboardEBO.Id());
   glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
                GL_STATIC_DRAW);
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), (void *)0);
@@ -299,7 +241,7 @@ bool UCreatureDrawPass::InitBillboardBuffers()
                         (void *)(3 * sizeof(float)));
   glEnableVertexAttribArray(1);
   glBindVertexArray(0);
-  return creatureBillboardVAO != 0;
+  return static_cast<bool>(creatureBillboardVAO);
 }
 
 void UCreatureDrawPass::DrawTexturedPart(const glm::mat4 &mvp, GLuint texture,
@@ -313,33 +255,33 @@ void UCreatureDrawPass::DrawTexturedPart(const glm::mat4 &mvp, GLuint texture,
   switch (mesh)
   {
   case CreaturePartMesh::Head:
-    if (creatureHeadPartVAO == 0 && !InitHeadPartBuffers())
+    if (!creatureHeadPartVAO && !InitHeadPartBuffers())
     {
       return;
     }
-    vao = creatureHeadPartVAO;
+    vao = creatureHeadPartVAO.Id();
     break;
   case CreaturePartMesh::Body:
-    if (creatureBodyPartVAO == 0 && !InitBodyPartBuffers())
+    if (!creatureBodyPartVAO && !InitBodyPartBuffers())
     {
       return;
     }
-    vao = creatureBodyPartVAO;
+    vao = creatureBodyPartVAO.Id();
     break;
   case CreaturePartMesh::RigidHead:
-    if (creatureRigidHeadPartVAO == 0 && !InitRigidHeadPartBuffers())
+    if (!creatureRigidHeadPartVAO && !InitRigidHeadPartBuffers())
     {
       return;
     }
-    vao = creatureRigidHeadPartVAO;
+    vao = creatureRigidHeadPartVAO.Id();
     break;
   case CreaturePartMesh::Box:
   default:
-    if (creaturePartVAO == 0 && !InitPartBuffers())
+    if (!creaturePartVAO && !InitPartBuffers())
     {
       return;
     }
-    vao = creaturePartVAO;
+    vao = creaturePartVAO.Id();
     break;
   }
 
@@ -402,19 +344,12 @@ void UCreatureDrawPass::DrawBillboard(const glm::mat4 &mvp, GLuint texture,
   {
     return;
   }
-  if (creatureBillboardVAO == 0 && !InitBillboardBuffers())
+  if (!creatureBillboardVAO && !InitBillboardBuffers())
   {
     return;
   }
 
-  GLboolean blendEnabled;
-  glGetBooleanv(GL_BLEND, &blendEnabled);
-  GLint blendSrcRgb, blendDstRgb, blendSrcAlpha, blendDstAlpha;
-  glGetIntegerv(GL_BLEND_SRC_RGB, &blendSrcRgb);
-  glGetIntegerv(GL_BLEND_DST_RGB, &blendDstRgb);
-  glGetIntegerv(GL_BLEND_SRC_ALPHA, &blendSrcAlpha);
-  glGetIntegerv(GL_BLEND_DST_ALPHA, &blendDstAlpha);
-
+  const UGlStateScope glGuard(GlStateBit::Blend | GlStateBit::BlendFunc);
   glEnable(GL_DEPTH_TEST);
   glDisable(GL_CULL_FACE);
   glEnable(GL_BLEND);
@@ -427,7 +362,7 @@ void UCreatureDrawPass::DrawBillboard(const glm::mat4 &mvp, GLuint texture,
   creatureShader->SetMat4("mvp_matrix", mvp);
   // Glow/effect billboards are not lit by the world.
   creatureShader->SetFloat("uCreatureLitEnabled", 0.0f);
-  glBindVertexArray(creatureBillboardVAO);
+  glBindVertexArray(creatureBillboardVAO.Id());
   glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
   RecordEffectBillboardFieldIssue();
   glBindVertexArray(0);
@@ -435,12 +370,6 @@ void UCreatureDrawPass::DrawBillboard(const glm::mat4 &mvp, GLuint texture,
   creatureShader->Unuse();
   glBindTexture(GL_TEXTURE_2D, 0);
 
-  glBlendFunc(blendSrcRgb, blendDstRgb);
-  glBlendFuncSeparate(blendSrcRgb, blendDstRgb, blendSrcAlpha, blendDstAlpha);
-  if (!blendEnabled)
-  {
-    glDisable(GL_BLEND);
-  }
   ++Stats.CreatureDrawCalls;
 }
 
@@ -701,11 +630,15 @@ void UCreatureDrawPass::DrawItemSurface(const ItemDrawRequest &request,
 void UCreatureDrawPass::InspectGpuBuffers(TerrainGpuBufferCensus &out) const
 {
   using Role = TerrainGpuBufferRole;
-  for (const auto name : {creaturePartVBO, creatureHeadPartVBO, creatureBodyPartVBO,
-                         creatureRigidHeadPartVBO, creatureBillboardVBO})
+  for (const auto name : {creaturePartVBO.Id(), creatureHeadPartVBO.Id(),
+                          creatureBodyPartVBO.Id(),
+                          creatureRigidHeadPartVBO.Id(),
+                          creatureBillboardVBO.Id()})
     out.Add(Role::CreaturePartVertices, name);
-  for (const auto name : {creaturePartEBO, creatureHeadPartEBO, creatureBodyPartEBO,
-                         creatureRigidHeadPartEBO, creatureBillboardEBO})
+  for (const auto name : {creaturePartEBO.Id(), creatureHeadPartEBO.Id(),
+                          creatureBodyPartEBO.Id(),
+                          creatureRigidHeadPartEBO.Id(),
+                          creatureBillboardEBO.Id()})
     out.Add(Role::CreaturePartIndices, name);
   if (ItemRenderer)
     ItemRenderer->InspectGpuBuffers(out, Role::WorldHeldSurfaceVertices, Role::WorldHeldSurfaceIndices);

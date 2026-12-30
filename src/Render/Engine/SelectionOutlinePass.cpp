@@ -1,11 +1,14 @@
 #include "Render/Engine/SelectionOutlinePass.h"
 
+#include "Gpu/GlIncludes.h"
 #include "Items/NaturalWornBodyFieldAudit.h"
 #include "Render/Blocks/BlockCrackOverlayPass.h"
 #include "Render/Camera/Camera.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
 #include "Render/Mesh/ChunkMeshCache.h"
+#include "Render/Pipeline/GlStateMask.h"
+#include "Render/Pipeline/GlStateScope.h"
 #include "Render/Pipeline/GlVertexBufferScope.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Interfaces/IUWorldRenderReadModel.h"
@@ -177,26 +180,23 @@ NaturalWornBodyFieldAudit::SelectionOutlineWitness::Issue *PrepareOutlineIssue(
 
 bool USelectionOutlinePass::InitOutlineBuffers()
 {
-  if (outlineVAO != 0)
+  if (outlineVAO)
   {
     return true;
   }
   const GlVertexBufferScope restore;
 
-  glGenVertexArrays(1, &outlineVAO);
-  glGenBuffers(1, &outlineVBO);
-  glGenBuffers(1, &outlineEBO);
-  if (!outlineVAO || !outlineVBO || !outlineEBO)
+  if (!outlineVAO.Create() || !outlineVBO.Create() || !outlineEBO.Create())
   {
     DestroyOutlineBuffers();
     return false;
   }
 
-  glBindVertexArray(outlineVAO);
-  glBindBuffer(GL_ARRAY_BUFFER, outlineVBO);
+  glBindVertexArray(outlineVAO.Id());
+  glBindBuffer(GL_ARRAY_BUFFER, outlineVBO.Id());
   glBufferData(GL_ARRAY_BUFFER, sizeof(kOutlineVertices), kOutlineVertices,
                GL_STATIC_DRAW);
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, outlineEBO);
+  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, outlineEBO.Id());
   glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(kOutlineIndices),
                kOutlineIndices, GL_STATIC_DRAW);
 
@@ -213,34 +213,20 @@ bool USelectionOutlinePass::InitOutlineBuffers()
 
 void USelectionOutlinePass::DestroyOutlineBuffers()
 {
-  if (outlineEBO)
-  {
-    glDeleteBuffers(1, &outlineEBO);
-    outlineEBO = 0;
-  }
-  if (outlineVBO)
-  {
-    glDeleteBuffers(1, &outlineVBO);
-    outlineVBO = 0;
-  }
-  if (outlineVAO)
-  {
-    glDeleteVertexArrays(1, &outlineVAO);
-    outlineVAO = 0;
-  }
+  outlineEBO.Reset();
+  outlineVBO.Reset();
+  outlineVAO.Reset();
 }
 
 bool USelectionOutlinePass::InitOutlineHaloBuffers()
 {
-  if (outlineHaloVAO != 0)
+  if (outlineHaloVAO)
   {
     return true;
   }
   const GlVertexBufferScope restore;
-  glGenVertexArrays(1, &outlineHaloVAO);
-  glGenBuffers(1, &outlineHaloVBO);
-  glGenBuffers(1, &outlineHaloEBO);
-  if (!outlineHaloVAO || !outlineHaloVBO || !outlineHaloEBO)
+  if (!outlineHaloVAO.Create() || !outlineHaloVBO.Create() ||
+      !outlineHaloEBO.Create())
   {
     DestroyOutlineHaloBuffers();
     return false;
@@ -256,11 +242,11 @@ bool USelectionOutlinePass::InitOutlineHaloBuffers()
       indices[e * 36 + i] = e * 8 + kBox[i];
     }
   }
-  glBindVertexArray(outlineHaloVAO);
-  glBindBuffer(GL_ARRAY_BUFFER, outlineHaloVBO);
+  glBindVertexArray(outlineHaloVAO.Id());
+  glBindBuffer(GL_ARRAY_BUFFER, outlineHaloVBO.Id());
   glBufferData(GL_ARRAY_BUFFER, kHaloVertexFloats * sizeof(float), nullptr,
                GL_DYNAMIC_DRAW);
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, outlineHaloEBO);
+  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, outlineHaloEBO.Id());
   glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
                GL_STATIC_DRAW);
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), nullptr);
@@ -275,19 +261,9 @@ bool USelectionOutlinePass::InitOutlineHaloBuffers()
 
 void USelectionOutlinePass::DestroyOutlineHaloBuffers()
 {
-  if (outlineHaloEBO)
-  {
-    glDeleteBuffers(1, &outlineHaloEBO);
-  }
-  if (outlineHaloVBO)
-  {
-    glDeleteBuffers(1, &outlineHaloVBO);
-  }
-  if (outlineHaloVAO)
-  {
-    glDeleteVertexArrays(1, &outlineHaloVAO);
-  }
-  outlineHaloVAO = outlineHaloVBO = outlineHaloEBO = 0;
+  outlineHaloEBO.Reset();
+  outlineHaloVBO.Reset();
+  outlineHaloVAO.Reset();
 }
 
 void USelectionOutlinePass::DestroyGpuResources()
@@ -299,10 +275,10 @@ void USelectionOutlinePass::DestroyGpuResources()
 void USelectionOutlinePass::InspectGpuBuffers(TerrainGpuBufferCensus &out) const
 {
   using Role = TerrainGpuBufferRole;
-  out.Add(Role::GeometryOutlineVertices, outlineVBO);
-  out.Add(Role::GeometryOutlineIndices, outlineEBO);
-  out.Add(Role::GeometryOutlineVertices, outlineHaloVBO);
-  out.Add(Role::GeometryOutlineIndices, outlineHaloEBO);
+  out.Add(Role::GeometryOutlineVertices, outlineVBO.Id());
+  out.Add(Role::GeometryOutlineIndices, outlineEBO.Id());
+  out.Add(Role::GeometryOutlineVertices, outlineHaloVBO.Id());
+  out.Add(Role::GeometryOutlineIndices, outlineHaloEBO.Id());
 }
 
 void USelectionOutlinePass::DrawBoxWireframe(
@@ -316,16 +292,12 @@ void USelectionOutlinePass::DrawBoxWireframe(
       return;
     }
   }
-  if (outlineVAO == 0 && !InitOutlineBuffers())
+  if (!outlineVAO && !InitOutlineBuffers())
   {
     return;
   }
 
-  GLboolean cullFaceEnabled = GL_FALSE;
-  glGetBooleanv(GL_CULL_FACE, &cullFaceEnabled);
-  GLfloat previousLineWidth = 1.0f;
-  glGetFloatv(GL_LINE_WIDTH, &previousLineWidth);
-
+  const UGlStateScope glGuard(GlStateBit::CullFace | GlStateBit::LineWidth);
   glDisable(GL_CULL_FACE);
   glLineWidth(2.5f);
 
@@ -333,21 +305,11 @@ void USelectionOutlinePass::DrawBoxWireframe(
   outlineShader->SetMat4("mvp_matrix", mvp);
   outlineShader->SetVec4("color", color);
 
-  glBindVertexArray(outlineVAO);
+  glBindVertexArray(outlineVAO.Id());
   glDrawElements(GL_LINES, 24, GL_UNSIGNED_INT, nullptr);
   glBindVertexArray(0);
 
   outlineShader->Unuse();
-
-  glLineWidth(previousLineWidth);
-  if (cullFaceEnabled)
-  {
-    glEnable(GL_CULL_FACE);
-  }
-  else
-  {
-    glDisable(GL_CULL_FACE);
-  }
 }
 
 void USelectionOutlinePass::DrawOutlineHalo(
@@ -386,62 +348,35 @@ void USelectionOutlinePass::DrawOutlineHalo(
   float vertices[kHaloVertexFloats];
   FillHaloEdgePrisms(half, vertices);
 
-  GLboolean depthMask = GL_TRUE;
-  glGetBooleanv(GL_DEPTH_WRITEMASK, &depthMask);
-  const GLboolean blend = glIsEnabled(GL_BLEND);
-  const GLboolean offset = glIsEnabled(GL_POLYGON_OFFSET_FILL);
-  GLfloat offsetFactor = 0.0f;
-  GLfloat offsetUnits = 0.0f;
-  glGetFloatv(GL_POLYGON_OFFSET_FACTOR, &offsetFactor);
-  glGetFloatv(GL_POLYGON_OFFSET_UNITS, &offsetUnits);
-  GLint savedBlend[4] = {GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE,
-                         GL_ONE_MINUS_SRC_ALPHA};
-  glGetIntegerv(GL_BLEND_SRC_RGB, &savedBlend[0]);
-  glGetIntegerv(GL_BLEND_DST_RGB, &savedBlend[1]);
-  glGetIntegerv(GL_BLEND_SRC_ALPHA, &savedBlend[2]);
-  glGetIntegerv(GL_BLEND_DST_ALPHA, &savedBlend[3]);
-
+  const UGlStateScope glGuard(GlStateBit::DepthMask | GlStateBit::Blend |
+                              GlStateBit::BlendFunc |
+                              GlStateBit::PolygonOffset);
+  const GlVertexBufferScope restore;
+  glDepthMask(GL_FALSE);
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+  glEnable(GL_POLYGON_OFFSET_FILL);
+  glPolygonOffset(-1.0f, -1.0f);
+  outlineShader->Use();
+  outlineShader->SetMat4(
+      "mvp_matrix", viewProj * glm::translate(glm::mat4(1.0f), center));
+  outlineShader->SetVec4("color", color);
+  glBindVertexArray(outlineHaloVAO.Id());
+  glBindBuffer(GL_ARRAY_BUFFER, outlineHaloVBO.Id());
+  glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
+  glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(kHaloIndexCount),
+                 GL_UNSIGNED_INT, nullptr);
+  if (auto *audit = UNaturalWornBodyFieldAuditScope::Current)
   {
-    const GlVertexBufferScope restore;
-    glDepthMask(GL_FALSE);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glEnable(GL_POLYGON_OFFSET_FILL);
-    glPolygonOffset(-1.0f, -1.0f);
-    outlineShader->Use();
-    outlineShader->SetMat4(
-        "mvp_matrix", viewProj * glm::translate(glm::mat4(1.0f), center));
-    outlineShader->SetVec4("color", color);
-    glBindVertexArray(outlineHaloVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, outlineHaloVBO);
-    glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
-    glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(kHaloIndexCount),
-                   GL_UNSIGNED_INT, nullptr);
-    if (auto *audit = UNaturalWornBodyFieldAuditScope::Current)
-    {
-      ++audit->Outline.HaloDraws;
-    }
+    ++audit->Outline.HaloDraws;
   }
-
-  glPolygonOffset(offsetFactor, offsetUnits);
-  if (!offset)
-  {
-    glDisable(GL_POLYGON_OFFSET_FILL);
-  }
-  glBlendFuncSeparate(savedBlend[0], savedBlend[1], savedBlend[2],
-                      savedBlend[3]);
-  if (!blend)
-  {
-    glDisable(GL_BLEND);
-  }
-  glDepthMask(depthMask);
 }
 
 void USelectionOutlinePass::RenderSelectionOutline(
     const std::shared_ptr<UShaderProgram> &outlineShader,
     const IUWorldRenderReadModel &world, float overlayUiScale)
 {
-  if (!outlineShader || !outlineShader->IsValid() || outlineVAO == 0)
+  if (!outlineShader || !outlineShader->IsValid() || !outlineVAO)
   {
     return;
   }
@@ -460,19 +395,15 @@ void USelectionOutlinePass::RenderSelectionOutline(
     outline.WorldEpoch =
         world.TryGetMeshService()->GetCache().GetCaptureStore().WorldEpoch();
     outline.FrameEpoch = world.GetStreamingFrameEpoch();
-    outline.SourceVertexArray = outlineVAO;
-    outline.SourceElementBuffer = outlineEBO;
+    outline.SourceVertexArray = outlineVAO.Id();
+    outline.SourceElementBuffer = outlineEBO.Id();
     std::copy_n(kOutlineVertices, std::size(kOutlineVertices),
                 outline.Positions.begin());
     std::copy_n(kOutlineIndices, std::size(kOutlineIndices),
                 outline.Indices.begin());
   }
 
-  GLboolean cullFaceEnabled = GL_FALSE;
-  glGetBooleanv(GL_CULL_FACE, &cullFaceEnabled);
-  GLfloat previousLineWidth = 1.0f;
-  glGetFloatv(GL_LINE_WIDTH, &previousLineWidth);
-
+  const UGlStateScope glGuard(GlStateBit::CullFace | GlStateBit::LineWidth);
   glDisable(GL_CULL_FACE);
   constexpr float selectionLinePx = 2.0f;
   glLineWidth(selectionLinePx);
@@ -506,12 +437,7 @@ void USelectionOutlinePass::RenderSelectionOutline(
                     frameWidth, glm::vec4(0.45f, 0.8f, 0.45f, 0.38f));
   }
 
-  const GLboolean blendEnabled = glIsEnabled(GL_BLEND);
-  GLint lineBlend[4] = {GL_ONE, GL_ZERO, GL_ONE, GL_ZERO};
-  glGetIntegerv(GL_BLEND_SRC_RGB, &lineBlend[0]);
-  glGetIntegerv(GL_BLEND_DST_RGB, &lineBlend[1]);
-  glGetIntegerv(GL_BLEND_SRC_ALPHA, &lineBlend[2]);
-  glGetIntegerv(GL_BLEND_DST_ALPHA, &lineBlend[3]);
+  const UGlStateScope blendGuard(GlStateBit::Blend | GlStateBit::BlendFunc);
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
@@ -522,7 +448,7 @@ void USelectionOutlinePass::RenderSelectionOutline(
     const auto mvp = viewProj * glm::translate(glm::mat4(1.0f), center);
     auto *issue = PrepareOutlineIssue(audit, world, cell, center, mvp, color,
                                       breakTarget);
-    DrawBlockOutline(outlineShader.get(), outlineVAO, mvp, color, issue);
+    DrawBlockOutline(outlineShader.get(), outlineVAO.Id(), mvp, color, issue);
   };
   if (showBreak)
   {
@@ -531,21 +457,6 @@ void USelectionOutlinePass::RenderSelectionOutline(
   if (showPlace)
   {
     draw(world.GetPlaceBlockPos(), glm::vec4(0.45f, 0.8f, 0.45f, 0.6f), false);
-  }
-
-  glBlendFuncSeparate(lineBlend[0], lineBlend[1], lineBlend[2], lineBlend[3]);
-  if (!blendEnabled)
-  {
-    glDisable(GL_BLEND);
-  }
-  glLineWidth(previousLineWidth);
-  if (cullFaceEnabled)
-  {
-    glEnable(GL_CULL_FACE);
-  }
-  else
-  {
-    glDisable(GL_CULL_FACE);
   }
 }
 
@@ -574,7 +485,7 @@ void USelectionOutlinePass::RenderBlockCrackOverlay(
     return;
   }
 
-  if (!outlineShader || !outlineShader->IsValid() || outlineVAO == 0)
+  if (!outlineShader || !outlineShader->IsValid() || !outlineVAO)
   {
     return;
   }
@@ -583,37 +494,23 @@ void USelectionOutlinePass::RenderBlockCrackOverlay(
   const glm::mat4 mvp =
       viewProj * glm::translate(glm::mat4(1.0f), BlockCenter(*blockPos));
 
-  GLboolean cullFaceEnabled = GL_FALSE;
-  glGetBooleanv(GL_CULL_FACE, &cullFaceEnabled);
-  GLfloat previousLineWidth = 1.0f;
-  glGetFloatv(GL_LINE_WIDTH, &previousLineWidth);
-
+  const UGlStateScope glGuard(GlStateBit::CullFace | GlStateBit::LineWidth |
+                              GlStateBit::Blend | GlStateBit::BlendFunc);
   glDisable(GL_CULL_FACE);
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   glLineWidth(1.5f + progress * 4.0f);
 
   const float alpha = 0.35f + progress * 0.55f;
-  DrawBlockOutline(outlineShader.get(), outlineVAO, mvp,
+  DrawBlockOutline(outlineShader.get(), outlineVAO.Id(), mvp,
                    glm::vec4(0.25f, 0.25f, 0.25f, alpha));
   if (progress > 0.35f)
   {
     const glm::mat4 inset =
         viewProj * glm::translate(glm::mat4(1.0f), BlockCenter(*blockPos)) *
         glm::scale(glm::mat4(1.0f), glm::vec3(0.92f));
-    DrawBlockOutline(outlineShader.get(), outlineVAO, inset,
+    DrawBlockOutline(outlineShader.get(), outlineVAO.Id(), inset,
                      glm::vec4(0.1f, 0.1f, 0.1f, alpha * 0.85f));
-  }
-
-  glLineWidth(previousLineWidth);
-  glDisable(GL_BLEND);
-  if (cullFaceEnabled)
-  {
-    glEnable(GL_CULL_FACE);
-  }
-  else
-  {
-    glDisable(GL_CULL_FACE);
   }
 }
 

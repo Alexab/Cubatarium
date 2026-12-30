@@ -2,6 +2,7 @@
 
 #include "Creatures/Core/Creature.h"
 #include "Creatures/Player/User.h"
+#include "Gpu/GlIncludes.h"
 #include "Render/Camera/Camera.h"
 #include "Render/Engine/ShaderManager.h"
 #include "Render/Engine/TerrainGpuBuffers.h"
@@ -199,35 +200,19 @@ void ULegacyHudPass::ShowTransientMessage(const std::string &msg,
 void ULegacyHudPass::InspectGpuBuffers(TerrainGpuBufferCensus &out) const
 {
   using Role = TerrainGpuBufferRole;
-  out.Add(Role::GeometryPreviewVertices, previewVBO);
-  out.Add(Role::GeometryPreviewIndices, previewEBO);
-  out.Add(Role::GeometryCrosshairVertices, crosshairVBO);
-  out.Add(Role::GeometryChargeVertices, chargeBarVBO);
+  out.Add(Role::GeometryPreviewVertices, previewVBO.Id());
+  out.Add(Role::GeometryPreviewIndices, previewEBO.Id());
+  out.Add(Role::GeometryCrosshairVertices, crosshairVBO.Id());
+  out.Add(Role::GeometryChargeVertices, chargeBarVBO.Id());
 }
 
 void ULegacyHudPass::DestroyGpuResources()
 {
   DestroyPreviewBuffers();
-  if (crosshairVAO)
-  {
-    glDeleteVertexArrays(1, &crosshairVAO);
-    crosshairVAO = 0;
-  }
-  if (crosshairVBO)
-  {
-    glDeleteBuffers(1, &crosshairVBO);
-    crosshairVBO = 0;
-  }
-  if (chargeBarVAO)
-  {
-    glDeleteVertexArrays(1, &chargeBarVAO);
-    chargeBarVAO = 0;
-  }
-  if (chargeBarVBO)
-  {
-    glDeleteBuffers(1, &chargeBarVBO);
-    chargeBarVBO = 0;
-  }
+  crosshairVAO.Reset();
+  crosshairVBO.Reset();
+  chargeBarVAO.Reset();
+  chargeBarVBO.Reset();
 }
 
 void ULegacyHudPass::RenderPerformanceText(
@@ -380,28 +365,14 @@ void ULegacyHudPass::RenderCrosshair(
     return;
   }
 
-  UGlStateScope glGuard(kGlMaskOverlay2D);
+  UGlStateScope glGuard(kGlMaskOverlay2D | GlStateBit::BlendFunc);
   glDisable(GL_DEPTH_TEST);
 
   uiShader->Use();
   uiShader->SetVec2("screenSize", glm::vec2(widthSize, heightSize));
   uiShader->SetVec4("color", glm::vec4(1.0f, 1.0f, 1.0f, 1.0f));
-  GLint savedBlend[4] = {GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE,
-                         GL_ONE_MINUS_SRC_ALPHA};
-  glGetIntegerv(GL_BLEND_SRC_RGB, &savedBlend[0]);
-  glGetIntegerv(GL_BLEND_DST_RGB, &savedBlend[1]);
-  glGetIntegerv(GL_BLEND_SRC_ALPHA, &savedBlend[2]);
-  glGetIntegerv(GL_BLEND_DST_ALPHA, &savedBlend[3]);
   glEnable(GL_BLEND);
   glBlendFunc(GL_ONE_MINUS_DST_COLOR, GL_ZERO);
-  struct RestoreBlendFunc
-  {
-    const GLint *Saved;
-    ~RestoreBlendFunc()
-    {
-      glBlendFuncSeparate(Saved[0], Saved[1], Saved[2], Saved[3]);
-    }
-  } restoreBlendFunc{savedBlend};
 
   const float scale = std::clamp(OverlayUiScale, 0.5f, 4.0f);
   const float centerX = std::floor(static_cast<float>(widthSize) * 0.5f);
@@ -425,12 +396,10 @@ void ULegacyHudPass::RenderCrosshair(
   const GlVertexBufferScope restore;
   if (!crosshairVAO)
   {
-    glGenVertexArrays(1, &crosshairVAO);
-    glGenBuffers(1, &crosshairVBO);
-    if (crosshairVAO && crosshairVBO)
+    if (crosshairVAO.Create() && crosshairVBO.Create())
     {
-      glBindVertexArray(crosshairVAO);
-      glBindBuffer(GL_ARRAY_BUFFER, crosshairVBO);
+      glBindVertexArray(crosshairVAO.Id());
+      glBindBuffer(GL_ARRAY_BUFFER, crosshairVBO.Id());
       glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_DYNAMIC_DRAW);
       glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), nullptr);
       glEnableVertexAttribArray(0);
@@ -438,17 +407,16 @@ void ULegacyHudPass::RenderCrosshair(
     const auto error = glGetError();
     if (!crosshairVAO || !crosshairVBO || error != GL_NO_ERROR)
     {
-      glDeleteVertexArrays(1, &crosshairVAO);
-      glDeleteBuffers(1, &crosshairVBO);
-      crosshairVAO = crosshairVBO = 0;
+      crosshairVAO.Reset();
+      crosshairVBO.Reset();
       uiShader->Unuse();
       return;
     }
   }
   else
   {
-    glBindVertexArray(crosshairVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, crosshairVBO);
+    glBindVertexArray(crosshairVAO.Id());
+    glBindBuffer(GL_ARRAY_BUFFER, crosshairVBO.Id());
     glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
     if (glGetError() != GL_NO_ERROR)
     {
@@ -643,19 +611,16 @@ bool ULegacyHudPass::InitPreviewBuffers(
       8,  9,  10, 10, 9,  11, 12, 13, 14, 14, 13, 15,
       16, 17, 18, 18, 17, 19, 20, 21, 22, 22, 21, 23};
 
-  glGenVertexArrays(1, &previewVAO);
-  glGenBuffers(1, &previewVBO);
-  glGenBuffers(1, &previewEBO);
-  if (!previewVAO || !previewVBO || !previewEBO)
+  if (!previewVAO.Create() || !previewVBO.Create() || !previewEBO.Create())
   {
     DestroyPreviewBuffers();
     return false;
   }
 
-  glBindVertexArray(previewVAO);
-  glBindBuffer(GL_ARRAY_BUFFER, previewVBO);
+  glBindVertexArray(previewVAO.Id());
+  glBindBuffer(GL_ARRAY_BUFFER, previewVBO.Id());
   glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, previewEBO);
+  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, previewEBO.Id());
   glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
                GL_STATIC_DRAW);
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float), nullptr);
@@ -693,21 +658,9 @@ bool ULegacyHudPass::InitPreviewBuffers(
 
 void ULegacyHudPass::DestroyPreviewBuffers()
 {
-  if (previewVAO)
-  {
-    glDeleteVertexArrays(1, &previewVAO);
-    previewVAO = 0;
-  }
-  if (previewVBO)
-  {
-    glDeleteBuffers(1, &previewVBO);
-    previewVBO = 0;
-  }
-  if (previewEBO)
-  {
-    glDeleteBuffers(1, &previewEBO);
-    previewEBO = 0;
-  }
+  previewVAO.Reset();
+  previewVBO.Reset();
+  previewEBO.Reset();
 }
 
 void ULegacyHudPass::RenderActiveObjectPreview(
@@ -767,7 +720,7 @@ void ULegacyHudPass::RenderActiveObjectPreview(
     glBindTexture(GL_TEXTURE_2D, texId);
   }
 
-  glBindVertexArray(previewVAO);
+  glBindVertexArray(previewVAO.Id());
   glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, nullptr);
   glBindVertexArray(0);
 
@@ -823,48 +776,33 @@ void ULegacyHudPass::RenderChargeBar(
       x0 + 1.0f, y0 + 1.0f, fill,   y0 + 1.0f,
       x0 + 1.0f, y1 - 1.0f, fill,   y1 - 1.0f};
 
-  UGlStateScope glGuard(kGlMaskOverlay2D);
+  UGlStateScope glGuard(kGlMaskOverlay2D | GlStateBit::BlendFunc);
   glDisable(GL_DEPTH_TEST);
   const GlVertexBufferScope restore;
   if (!chargeBarVAO)
   {
-    glGenVertexArrays(1, &chargeBarVAO);
-    glGenBuffers(1, &chargeBarVBO);
-    if (!chargeBarVAO || !chargeBarVBO)
+    if (!chargeBarVAO.Create() || !chargeBarVBO.Create())
     {
-      if (chargeBarVAO)
-      {
-        glDeleteVertexArrays(1, &chargeBarVAO);
-      }
-      if (chargeBarVBO)
-      {
-        glDeleteBuffers(1, &chargeBarVBO);
-      }
-      chargeBarVAO = chargeBarVBO = 0;
+      chargeBarVAO.Reset();
+      chargeBarVBO.Reset();
       return;
     }
-    glBindVertexArray(chargeBarVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, chargeBarVBO);
+    glBindVertexArray(chargeBarVAO.Id());
+    glBindBuffer(GL_ARRAY_BUFFER, chargeBarVBO.Id());
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_DYNAMIC_DRAW);
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), nullptr);
     glEnableVertexAttribArray(0);
   }
   else
   {
-    glBindVertexArray(chargeBarVAO);
-    glBindBuffer(GL_ARRAY_BUFFER, chargeBarVBO);
+    glBindVertexArray(chargeBarVAO.Id());
+    glBindBuffer(GL_ARRAY_BUFFER, chargeBarVBO.Id());
     glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
   }
   if (glGetError() != GL_NO_ERROR)
   {
     return;
   }
-  GLint savedBlend[4] = {GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE,
-                         GL_ONE_MINUS_SRC_ALPHA};
-  glGetIntegerv(GL_BLEND_SRC_RGB, &savedBlend[0]);
-  glGetIntegerv(GL_BLEND_DST_RGB, &savedBlend[1]);
-  glGetIntegerv(GL_BLEND_SRC_ALPHA, &savedBlend[2]);
-  glGetIntegerv(GL_BLEND_DST_ALPHA, &savedBlend[3]);
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   uiShader->Use();
@@ -877,8 +815,6 @@ void ULegacyHudPass::RenderChargeBar(
   uiShader->SetVec4("color", fillColor);
   glDrawArrays(GL_TRIANGLE_STRIP, 4, 4);
   uiShader->Unuse();
-  glBlendFuncSeparate(savedBlend[0], savedBlend[1], savedBlend[2],
-                      savedBlend[3]);
 }
 
 } // namespace cutum

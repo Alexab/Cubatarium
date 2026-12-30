@@ -43,6 +43,14 @@ private:
   GLint BoundTexture{0};
   GLint Program{0};
   GLint Vao{0};
+  GLint BlendSrcRgb{GL_SRC_ALPHA};
+  GLint BlendDstRgb{GL_ONE_MINUS_SRC_ALPHA};
+  GLint BlendSrcAlpha{GL_ONE};
+  GLint BlendDstAlpha{GL_ONE_MINUS_SRC_ALPHA};
+  GLfloat LineWidth{1.0f};
+  GLboolean PolygonOffsetFill{GL_FALSE};
+  GLfloat PolygonOffsetFactor{0.0f};
+  GLfloat PolygonOffsetUnits{0.0f};
 };
 
 } // namespace cutum
