@@ -144,6 +144,9 @@ set(SOURCES
     src/World/Collision/WorldCollision.cpp
     src/World/Collision/VoxelDdaTraversal.cpp
     src/World/Core/WorldCooperativeOps.cpp
+    src/World/Core/Cooperative/WorldLoadOp.cpp
+    src/World/Core/Cooperative/WorldSaveOp.cpp
+    src/World/Core/Cooperative/WorldCreateOp.cpp
     src/World/Core/WorldLoadDiagnostics.cpp
     src/World/Environment/WorldEnvironment.cpp
     src/World/Environment/CreatureAppearanceCache.cpp
@@ -171,6 +174,7 @@ set(SOURCES
     src/World/Lighting/LightingSeedBackendFactory.cpp
     src/World/Persistence/ColumnLightFlagStore.cpp
     src/World/Persistence/WorldMetadataStore.cpp
+    src/World/Persistence/WorldQuarantineService.cpp
     src/World/Persistence/WorldPersistence.cpp
     src/World/Streaming/WorldStreaming.cpp
     src/World/Streaming/WorldStreamingPhase.cpp
@@ -353,6 +357,7 @@ if(CUBATARIUM_ENABLE_NATIVE_QA AND NOT ANDROID)
         src/App/QA/ColumnRecordWritersProbe.cpp
         src/App/QA/CreatureNativeQa.cpp
         src/App/QA/SaveErrorUiProbe.cpp
+    src/App/QA/FlightQaHook.cpp
         src/App/QA/TerrainSaveFailureProbe.cpp
         src/App/QA/WindowManagerNativeQa.cpp
         src/App/Platform/AsyncIoStorageFixture.cpp
@@ -373,6 +378,7 @@ if(CUBATARIUM_MSVC_DESKTOP)
         src/App/QA/ColumnRecordWritersProbe.cpp
         src/App/QA/CreatureNativeQa.cpp
         src/App/QA/SaveErrorUiProbe.cpp
+    src/App/QA/FlightQaHook.cpp
         src/App/QA/TerrainSaveFailureProbe.cpp)
   endif()
   set_property(SOURCE ${_bigobj_sources}
