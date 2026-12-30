@@ -165,6 +165,7 @@ void UGreedyGpuBackend::RefreshPass(GreedyGpuPassCache &cache,
   cache.usesVertexPool = !cache.batches.empty();
   for (auto &gpu : cache.batches)
     if (gpu.pooled) { gpu.vbo = cache.poolVbo; gpu.ebo = cache.poolEbo; }
+  cache.RebuildExecutableCoordIndex();
 }
 
 namespace
@@ -390,6 +391,7 @@ void UGreedyGpuBackend::ResetPass(GreedyGpuPassCache &cache, bool keep_pool)
   cache.GpuCompactActive = false;
   cache.IndirectUsesLightRows = false;
   cache.CompactVisCpuSynced = false;
+  cache.RebuildExecutableCoordIndex();
 }
 
 void UGreedyGpuBackend::DestroyAll(GreedyGpuPassCache &opaque,

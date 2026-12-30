@@ -69,12 +69,14 @@ cubatarium_add_test(NAME save_integrity_test
 cubatarium_add_test(NAME world_mesh_service_test
     SOURCES
         src/Render/Mesh/ChunkDirtySet.cpp
+        src/Render/Mesh/ChunkDirtySetRanking.cpp
         src/Test/WorldMeshServiceTest.cpp
     LIBRARIES glm::glm)
 
 cubatarium_add_test(NAME chunk_dirty_storage_source_test
     SOURCES
         src/Render/Mesh/ChunkDirtySet.cpp
+        src/Render/Mesh/ChunkDirtySetRanking.cpp
         src/Test/ChunkDirtyStorageSourceTest.cpp
     LIBRARIES glm::glm nlohmann_json::nlohmann_json)
 

@@ -2,7 +2,7 @@
 #define FLUIDSURFACEMAP_H
 
 #include "Render/Engine/RenderFogSettings.h"
-#include "Render/Engine/FluidMediumVolume.h"
+#include "Render/Engine/FluidMedium3DPager.h"
 #include "Gpu/GlIncludes.h"
 #include "World/Chunks/ChunkManager.h"
 #include <climits>
@@ -105,16 +105,7 @@ private:
   void UploadDirtyChunkGpu(glm::ivec3 groundChunk);
   void QueueGpuChunk(glm::ivec3 groundChunk);
 
-  enum class MediumUpload { Success, Refused, Uncertain };
-  MediumUpload UploadMediumPage();
-  bool ClearMediumTag(glm::ivec3 page);
-  void CollectMediumRetirement();
-  FluidMediumVolume Medium;
-  std::array<GLuint, 2> MediumHandles{}, MediumPrior{};
-  GLsync MediumRetirementFence{};
-  glm::ivec3 MediumExtent{0};
-  int MediumTextureEdge{-1};
-  bool MediumMode{false}, MediumQualified{false};
+  UFluidMedium3DPager MediumPager_{};
 
   int SizeBlocks{0};
   glm::ivec2 WindowOriginBlock{0};

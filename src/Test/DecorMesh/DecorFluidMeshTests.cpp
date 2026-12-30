@@ -6,8 +6,7 @@ namespace decor_mesh_test
 #if defined(SECTION_LIGHT_BINDING_DRIVER)
 void TestFluidSilhouetteCoverage(const std::string &directory)
 {
-  std::ifstream file(directory + "fshader_greedy.glsl");
-  const std::string source{std::istreambuf_iterator<char>(file), {}};
+  const std::string source = cutum::UShaderProgram::LoadShaderSource(directory + "fshader_greedy.glsl");
   const auto begin = source.find("uniform highp usampler3D uFluidMediumPages;");
   const auto end = source.find("float computeUnderwaterFogFactor(");
   Expect(begin < end && end != std::string::npos, "desktop fluid trace source present");
@@ -117,8 +116,7 @@ void TestFluidSilhouetteCoverage(const std::string &directory)
 void TestFluidPageCheck(const std::string &directory)
 {
   using namespace cutum;
-  std::ifstream file(directory + "fshader_greedy.glsl");
-  const std::string source{std::istreambuf_iterator<char>(file), {}};
+  const std::string source = cutum::UShaderProgram::LoadShaderSource(directory + "fshader_greedy.glsl");
   const auto begin = source.find("uniform highp usampler3D uFluidMediumPages;");
   const auto end = source.find("float computeUnderwaterFogFactor(");
   const std::string version = "#version 330 core\n";

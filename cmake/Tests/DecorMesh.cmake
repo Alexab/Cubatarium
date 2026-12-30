@@ -9,6 +9,8 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/Render/Engine/GreedyGpuPublication.cpp
         src/Render/Engine/GreedyVertexPool.cpp
         src/Render/Engine/MdiVertexPoolStore.cpp
+        src/Render/Engine/MdiCullDiagnostics.cpp
+        src/Render/Engine/GpuCompactCuller.cpp
         src/Render/Backend/GpuHotPathFallback.cpp
         src/Render/Lighting/SectionLightDrawTable.cpp
         src/Render/Lighting/SectionLightAtlas.cpp
@@ -22,7 +24,14 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/Render/Engine/HorizonFogColor.cpp
         src/Render/Mesh/AsyncMeshBuilder.cpp
         src/Render/Mesh/ChunkDirtySet.cpp
+        src/Render/Mesh/ChunkDirtySetRanking.cpp
         src/Render/Mesh/ChunkMeshCache.cpp
+        src/Render/Mesh/ChunkMeshFluidSlices.cpp
+        src/Render/Mesh/ChunkVisibilityIndex.cpp
+        src/Render/Mesh/MeshCaptureCoordinator.cpp
+        src/Render/Mesh/ChunkMeshQueriesAndEviction.cpp
+        src/Render/Mesh/ChunkMeshInvalidationAndLight.cpp
+        src/Render/Mesh/ChunkMeshDrainAndSync.cpp
     src/Render/Diagnostics/ChunkMeshDirtyForensicTrace.cpp
         src/World/Streaming/ChunkRenderDemand.cpp
         src/Render/Mesh/ChunkMeshRevisionRegistry.cpp

@@ -2,6 +2,7 @@
 #define CREATUREDRAWPASS_H
 
 #include "Core/Settings/RenderSettings.h"
+#include "Gpu/GlHandle.h"
 #include "Creatures/Diagnostics/CreaturePassTimingProbe.h"
 #include "Creatures/Visual/CreatureDrawContext.h"
 #include "Creatures/Visual/CreatureDrawQueue.h"
@@ -111,21 +112,21 @@ private:
   bool InitRigidHeadPartBuffers();
   bool InitBillboardBuffers();
 
-  GLuint creaturePartVAO{0};
-  GLuint creaturePartVBO{0};
-  GLuint creaturePartEBO{0};
-  GLuint creatureHeadPartVAO{0};
-  GLuint creatureHeadPartVBO{0};
-  GLuint creatureHeadPartEBO{0};
-  GLuint creatureBodyPartVAO{0};
-  GLuint creatureBodyPartVBO{0};
-  GLuint creatureBodyPartEBO{0};
-  GLuint creatureRigidHeadPartVAO{0};
-  GLuint creatureRigidHeadPartVBO{0};
-  GLuint creatureRigidHeadPartEBO{0};
-  GLuint creatureBillboardVAO{0};
-  GLuint creatureBillboardVBO{0};
-  GLuint creatureBillboardEBO{0};
+  UGlVao creaturePartVAO;
+  UGlBuffer creaturePartVBO;
+  UGlBuffer creaturePartEBO;
+  UGlVao creatureHeadPartVAO;
+  UGlBuffer creatureHeadPartVBO;
+  UGlBuffer creatureHeadPartEBO;
+  UGlVao creatureBodyPartVAO;
+  UGlBuffer creatureBodyPartVBO;
+  UGlBuffer creatureBodyPartEBO;
+  UGlVao creatureRigidHeadPartVAO;
+  UGlBuffer creatureRigidHeadPartVBO;
+  UGlBuffer creatureRigidHeadPartEBO;
+  UGlVao creatureBillboardVAO;
+  UGlBuffer creatureBillboardVBO;
+  UGlBuffer creatureBillboardEBO;
   bool HidePossessedWield{false};
   std::shared_ptr<UShaderProgram> creatureShader;
   std::shared_ptr<UShaderProgram> creatureSkinnedShader;

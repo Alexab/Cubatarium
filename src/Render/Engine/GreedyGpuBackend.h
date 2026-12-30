@@ -161,6 +161,42 @@ struct GreedyGpuPassCache
   uint64_t LastGoodCullOn{0};
   int ConsecutiveFailOpenN{0};
   int FailOpenProbeTick{0};
+  std::unordered_set<glm::ivec3, IVec3Hash> ExecutablePooledCoords;
+  std::unordered_set<glm::ivec3, IVec3Hash> ExecutableStandaloneCoords;
+  uint64_t ExecutableCoordIndexRevision{0};
+  size_t ExecutableCoordIndexBatchCount{0};
+  bool ExecutableCoordIndexValid{false};
+
+  void RebuildExecutableCoordIndex()
+  {
+    ExecutablePooledCoords.clear();
+    ExecutableStandaloneCoords.clear();
+    for (const GreedyGpuBatch &gpu : batches)
+    {
+      if (gpu.indexCountGl <= 0)
+      {
+        continue;
+      }
+      if (gpu.pooled)
+      {
+        ExecutablePooledCoords.insert(gpu.chunkCoord);
+      }
+      else if (gpu.vbo != 0 && gpu.ebo != 0)
+      {
+        ExecutableStandaloneCoords.insert(gpu.chunkCoord);
+      }
+    }
+    ExecutableCoordIndexRevision = publicationVersion;
+    ExecutableCoordIndexBatchCount = batches.size();
+    ExecutableCoordIndexValid = true;
+  }
+
+  bool IsExecutableCoordIndexFresh() const noexcept
+  {
+    return ExecutableCoordIndexValid &&
+           ExecutableCoordIndexRevision == publicationVersion &&
+           ExecutableCoordIndexBatchCount == batches.size();
+  }
 };
 
 class UGreedyGpuBackend
