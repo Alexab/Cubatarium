@@ -326,11 +326,6 @@ bool PrepareBatchInputStores(GpuGreedyEmitState &state)
   glGenBuffers(1, &state.VertSsbo);
   glGenBuffers(1, &state.IndexSsbo);
   const std::array stores{
-      std::pair{state.OccSsbo, GLsizeiptr{kGpuFaceVisibilityVolume * sizeof(uint32_t)}},
-      std::pair{state.MaskSsbo, kMaskStoreBytes},
-      std::pair{state.BlocksSsbo, GLsizeiptr{((CHUNK_VOLUME + 1) / 2) * sizeof(uint32_t)}},
-      std::pair{state.LightsSsbo, GLsizeiptr{((kGpuLightPadVolume + 3) / 4) * sizeof(uint32_t)}},
-      std::pair{state.CountersSsbo, GLsizeiptr{sizeof(CounterWords)}},
       std::pair{state.VertSsbo, kVertexStoreBytes},
       std::pair{state.IndexSsbo, kIndexStoreBytes}};
   for (const auto &[name, bytes] : stores)
@@ -531,9 +526,18 @@ bool EnsureGpuOpaqueEmit(GpuGreedyEmitState &state)
   glGenBuffers(1, &state.LightsSsbo);
   glGenBuffers(1, &state.RectsSsbo);
   glGenBuffers(1, &state.CountersSsbo);
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, state.RectsSsbo);
-  glBufferData(GL_SHADER_STORAGE_BUFFER, kGpuRectsSsboBytes, nullptr,
-               GL_DYNAMIC_DRAW);
+  const std::array input_stores{
+      std::pair{state.OccSsbo, GLsizeiptr{kGpuFaceVisibilityVolume * sizeof(uint32_t)}},
+      std::pair{state.MaskSsbo, kMaskStoreBytes},
+      std::pair{state.BlocksSsbo, GLsizeiptr{((CHUNK_VOLUME + 1) / 2) * sizeof(uint32_t)}},
+      std::pair{state.LightsSsbo, GLsizeiptr{((kGpuLightPadVolume + 3) / 4) * sizeof(uint32_t)}},
+      std::pair{state.RectsSsbo, kGpuRectsSsboBytes},
+      std::pair{state.CountersSsbo, GLsizeiptr{sizeof(CounterWords)}}};
+  for (const auto &[name, bytes] : input_stores)
+  {
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, name);
+    glBufferData(GL_SHADER_STORAGE_BUFFER, bytes, nullptr, GL_DYNAMIC_DRAW);
+  }
   glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
   return true;
 #endif
