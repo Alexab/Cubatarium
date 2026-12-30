@@ -23,6 +23,9 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/Render/Mesh/AsyncMeshBuilder.cpp
         src/Render/Mesh/ChunkDirtySet.cpp
         src/Render/Mesh/ChunkMeshCache.cpp
+        src/Render/Mesh/ChunkMeshFluidSlices.cpp
+        src/Render/Mesh/ChunkVisibilityIndex.cpp
+        src/Render/Mesh/MeshCaptureCoordinator.cpp
     src/Render/Diagnostics/ChunkMeshDirtyForensicTrace.cpp
         src/World/Streaming/ChunkRenderDemand.cpp
         src/Render/Mesh/ChunkMeshRevisionRegistry.cpp
