@@ -202,6 +202,50 @@ def expand_interface(text: str, interface: str) -> str:
     return text.replace(INTERFACE_MARKER, interface, 1)
 
 
+_INCLUDE_LINE = re.compile(r'^[ \t]*#[ \t]*include[ \t]+"([^"]+)"[ \t]*$')
+INCLUDE_DIR_NAMES = frozenset({"common"})
+
+
+def is_shader_include_file(path: Path, shaders: Path = SHADERS) -> bool:
+    try:
+        parts = path.relative_to(shaders).parts
+    except ValueError:
+        return False
+    return len(parts) >= 2 and parts[0] in INCLUDE_DIR_NAMES
+
+
+def expand_includes(path: Path, text: str, shaders: Path = SHADERS,
+                    max_depth: int = 8, _stack: tuple[Path, ...] = ()) -> str:
+    """Resolve #include "..." lines with the same rules as UShaderProgram::ReadFile."""
+    resolved = path.resolve()
+    if len(_stack) > max_depth:
+        raise ValueError(f"include depth exceeded while expanding {path}")
+    if resolved in _stack:
+        raise ValueError(f"include cycle detected at {path}")
+    next_stack = _stack + (resolved,)
+    out_lines: list[str] = []
+    for raw_line in text.splitlines(keepends=True):
+        stripped = raw_line.rstrip("\r\n")
+        match = _INCLUDE_LINE.match(stripped)
+        if not match:
+            out_lines.append(raw_line)
+            continue
+        inc = match.group(1)
+        rel_inc = Path(inc)
+        if not inc or rel_inc.is_absolute() or ".." in rel_inc.parts:
+            raise ValueError(f'unsafe #include "{inc}" in {path}')
+        candidates = [path.parent / rel_inc, shaders / rel_inc]
+        target = next((c for c in candidates if c.is_file()), None)
+        if target is None:
+            raise ValueError(f'missing #include "{inc}" from {path}')
+        child_text = target.read_text(encoding="utf-8")
+        expanded_child = expand_includes(target, child_text, shaders, max_depth, next_stack)
+        if expanded_child and not expanded_child.endswith("\n") and raw_line.endswith("\n"):
+            expanded_child += "\n"
+        out_lines.append(expanded_child)
+    return "".join(out_lines)
+
+
 def greedy_preamble_applies(vertex: str, fragment: str) -> bool:
     """CreateFromFiles' guard: both sources start at byte 0 with GREEDY_VERSION."""
     return vertex.startswith(GREEDY_VERSION) and fragment.startswith(GREEDY_VERSION)
@@ -627,6 +671,8 @@ def collect_file_units(interface: str, shaders: Path = SHADERS, root: Path = ROO
     for path in sorted(shaders.rglob("*")):
         if not path.is_file():
             continue
+        if is_shader_include_file(path, shaders):
+            continue
         rel = path.relative_to(root).as_posix()
         if rel in SKIP_FILES:
             skipped[rel] = SKIP_FILES[rel]
@@ -636,7 +682,12 @@ def collect_file_units(interface: str, shaders: Path = SHADERS, root: Path = ROO
             problems[rel] = ("unrecognised shader stage: use .vert/.frag/.comp, vshader*/fshader*, "
                              "*_v.glsl/*_f.glsl, or list it in SKIP_FILES")
             continue
-        text = expand_interface(path.read_text(encoding="utf-8"), interface)
+        try:
+            raw = expand_includes(path, path.read_text(encoding="utf-8"), shaders)
+        except ValueError as exc:
+            problems[rel] = f"shader #include error: {exc}"
+            continue
+        text = expand_interface(raw, interface)
         for defines in variants.get(rel, [[]]):
             label = rel + (" [" + ", ".join(defines) + "]" if defines else "")
             source = apply_greedy_preamble(text, defines) if defines else text
@@ -1140,8 +1191,12 @@ def _add_file_program(programs, problems, notes, root, interface, config, site, 
         return
     key = ("files", config, vertex, fragment)
     if key not in programs:
-        vertex_text = (root / vertex).read_text(encoding="utf-8")
-        fragment_text = (root / fragment).read_text(encoding="utf-8")
+        try:
+            vertex_text = expand_includes(root / vertex, (root / vertex).read_text(encoding="utf-8"), root / "shaders")
+            fragment_text = expand_includes(root / fragment, (root / fragment).read_text(encoding="utf-8"), root / "shaders")
+        except ValueError as exc:
+            problems[f"{site} {api}"] = f"shader #include error: {exc}"
+            return
         defines = []
         if config == "desktop" and (Path(vertex).name, Path(fragment).name) == GREEDY_PAIR and \
                 greedy_preamble_applies(vertex_text, fragment_text):

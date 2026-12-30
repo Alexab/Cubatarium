@@ -4,12 +4,15 @@
 #include "Core/Platform/Log.h"
 #include "Gpu/GlIncludes.h"
 #include "Render/Lighting/SectionLightBindingTable.h"
-#include <fstream>
+#include <algorithm>
 #include <cstdlib>
+#include <filesystem>
+#include <fstream>
 #include <glm/gtc/type_ptr.hpp>
 #include <iostream>
 #include <sstream>
 #include <string_view>
+#include <vector>
 
 namespace cutum
 {
@@ -399,21 +402,211 @@ std::string ResolveShaderPath(const std::string &filepath)
 #endif
 }
 
-} // namespace
-
-std::string UShaderProgram::ReadFile(const std::string &filepath)
+bool TryReadRawShaderText(const std::string &path, std::string &out)
 {
-  const std::string resolved = ResolveShaderPath(filepath);
   if (auto *paths = IUPlatformPaths::TryGet())
   {
-    std::string text;
-    if (paths->ReadAssetText(resolved, text))
+    if (paths->ReadAssetText(path, out))
     {
-      return text;
+      return true;
     }
   }
-  std::ifstream file(resolved);
+  std::ifstream file(path);
   if (!file.is_open())
+  {
+    return false;
+  }
+  std::stringstream buffer;
+  buffer << file.rdbuf();
+  out = buffer.str();
+  return true;
+}
+
+std::string NormalizeShaderKey(const std::string &path)
+{
+  std::string normalized = std::filesystem::path(path).lexically_normal().generic_string();
+  return normalized;
+}
+
+bool IsSafeIncludeRelativePath(const std::string &includeRel)
+{
+  if (includeRel.empty() || includeRel.front() == '/' ||
+      includeRel.front() == '\\' || includeRel.find(':') != std::string::npos)
+  {
+    return false;
+  }
+  const std::filesystem::path rel(includeRel);
+  for (const auto &part : rel)
+  {
+    if (part == "..")
+    {
+      return false;
+    }
+  }
+  return true;
+}
+
+bool TryReadShaderInclude(const std::string &parentResolved,
+                          const std::string &includeRel,
+                          std::string &outResolved, std::string &outText)
+{
+  if (!IsSafeIncludeRelativePath(includeRel))
+  {
+    return false;
+  }
+  const std::filesystem::path parentDir =
+      std::filesystem::path(parentResolved).parent_path();
+  std::vector<std::string> candidates;
+  candidates.push_back((parentDir / includeRel).lexically_normal().string());
+  // Also allow shared includes relative to the shaders/ root (e.g. from shaders/gles/).
+  const std::filesystem::path parentName = parentDir.filename();
+  if (parentName == "gles" || parentName == "compute")
+  {
+    candidates.push_back(
+        (parentDir.parent_path() / includeRel).lexically_normal().string());
+  }
+  candidates.push_back((std::filesystem::path("shaders") / includeRel).lexically_normal().string());
+  if (auto *paths = IUPlatformPaths::TryGet())
+  {
+    candidates.push_back(
+        (paths->AssetRoot() / "shaders" / includeRel).lexically_normal().string());
+  }
+  for (const std::string &candidate : candidates)
+  {
+    if (TryReadRawShaderText(candidate, outText))
+    {
+      outResolved = candidate;
+      return true;
+    }
+  }
+  return false;
+}
+
+bool ParseIncludeDirective(const std::string &line, std::string &outInclude)
+{
+  size_t pos = 0;
+  while (pos < line.size() && (line[pos] == ' ' || line[pos] == '\t'))
+  {
+    ++pos;
+  }
+  if (pos >= line.size() || line[pos] != '#')
+  {
+    return false;
+  }
+  ++pos;
+  while (pos < line.size() && (line[pos] == ' ' || line[pos] == '\t'))
+  {
+    ++pos;
+  }
+  constexpr std::string_view kInclude = "include";
+  if (line.compare(pos, kInclude.size(), kInclude) != 0)
+  {
+    return false;
+  }
+  pos += kInclude.size();
+  if (pos >= line.size() || (line[pos] != ' ' && line[pos] != '\t'))
+  {
+    return false;
+  }
+  while (pos < line.size() && (line[pos] == ' ' || line[pos] == '\t'))
+  {
+    ++pos;
+  }
+  if (pos >= line.size() || line[pos] != '"')
+  {
+    return false;
+  }
+  const size_t start = ++pos;
+  const size_t close = line.find('"', start);
+  if (close == std::string::npos)
+  {
+    return false;
+  }
+  for (size_t tail = close + 1; tail < line.size(); ++tail)
+  {
+    if (line[tail] != ' ' && line[tail] != '\t' && line[tail] != '\r')
+    {
+      return false;
+    }
+  }
+  outInclude = line.substr(start, close - start);
+  return true;
+}
+
+bool ExpandShaderIncludes(const std::string &resolvedPath,
+                          const std::string &source,
+                          std::vector<std::string> &includeStack,
+                          std::string &outExpanded)
+{
+  constexpr size_t kMaxIncludeDepth = 8;
+  if (includeStack.size() > kMaxIncludeDepth)
+  {
+    LogShaderDiagnostic("Shader include error",
+                        ("Include depth exceeded in " + resolvedPath).c_str());
+    return false;
+  }
+  const std::string key = NormalizeShaderKey(resolvedPath);
+  if (std::find(includeStack.begin(), includeStack.end(), key) !=
+      includeStack.end())
+  {
+    LogShaderDiagnostic("Shader include error",
+                        ("Include cycle detected: " + resolvedPath).c_str());
+    return false;
+  }
+  includeStack.push_back(key);
+
+  std::istringstream input(source);
+  std::string line;
+  bool firstLine = true;
+  while (std::getline(input, line))
+  {
+    if (!firstLine)
+    {
+      outExpanded.push_back('\n');
+    }
+    firstLine = false;
+    std::string includeRel;
+    if (ParseIncludeDirective(line, includeRel))
+    {
+      std::string childResolved;
+      std::string childText;
+      if (!TryReadShaderInclude(resolvedPath, includeRel, childResolved,
+                                childText))
+      {
+        LogShaderDiagnostic(
+            "Shader include error",
+            ("Missing #include \"" + includeRel + "\" from " + resolvedPath)
+                .c_str());
+        includeStack.pop_back();
+        return false;
+      }
+      if (!ExpandShaderIncludes(childResolved, childText, includeStack,
+                                outExpanded))
+      {
+        includeStack.pop_back();
+        return false;
+      }
+    }
+    else
+    {
+      outExpanded.append(line);
+    }
+  }
+  if (!source.empty() && source.back() == '\n')
+  {
+    outExpanded.push_back('\n');
+  }
+  includeStack.pop_back();
+  return true;
+}
+
+} // namespace
+
+std::string UShaderProgram::LoadShaderSource(const std::string &filepath)
+{
+  const std::string resolved = ResolveShaderPath(filepath);
+  std::string rawText;
+  if (!TryReadRawShaderText(resolved, rawText))
   {
     const std::string message = "Shader file open error: " + resolved;
 #if defined(__ANDROID__)
@@ -423,10 +616,19 @@ std::string UShaderProgram::ReadFile(const std::string &filepath)
 #endif
     return "";
   }
+  std::string expanded;
+  expanded.reserve(rawText.size());
+  std::vector<std::string> includeStack;
+  if (!ExpandShaderIncludes(resolved, rawText, includeStack, expanded))
+  {
+    return "";
+  }
+  return expanded;
+}
 
-  std::stringstream buffer;
-  buffer << file.rdbuf();
-  return buffer.str();
+std::string UShaderProgram::ReadFile(const std::string &filepath)
+{
+  return LoadShaderSource(filepath);
 }
 
 // UShaderManager implementation

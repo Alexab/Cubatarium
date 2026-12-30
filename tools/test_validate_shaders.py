@@ -86,6 +86,34 @@ class DefineInjectionTest(ShaderTreeTest):
         with self.assertRaises(ValueError):
             vs.apply_greedy_preamble("\ufeff#version 330 core\n", ["A 1"])
 
+
+class ShaderIncludeTest(ShaderTreeTest):
+    def test_expands_common_include_for_desktop_and_gles(self):
+        self.write("shaders/common/helper.glsl", "float helperFn() { return 1.0; }\n")
+        self.write("shaders/fshader_demo.glsl", '#version 330 core\n#include "common/helper.glsl"\nvoid main(){}\n')
+        self.write("shaders/gles/fshader_demo.glsl", '#version 300 es\n#include "common/helper.glsl"\nvoid main(){}\n')
+        units, _, problems, _ = self.file_units()
+        self.assertFalse(problems)
+        self.assertEqual([u.name for u in units], ["shaders/fshader_demo.glsl", "shaders/gles/fshader_demo.glsl"])
+        for u in units:
+            self.assertIn("float helperFn()", u.text)
+            self.assertNotIn("#include", u.text)
+
+    def test_missing_and_cyclic_includes_fail(self):
+        self.write("shaders/fshader_missing.glsl", '#version 330 core\n#include "common/nope.glsl"\nvoid main(){}\n')
+        _, _, problems, _ = self.file_units()
+        self.assertIn("shaders/fshader_missing.glsl", problems)
+        self.write("shaders/common/a.glsl", '#include "common/b.glsl"\n')
+        self.write("shaders/common/b.glsl", '#include "common/a.glsl"\n')
+        self.write("shaders/fshader_cycle.glsl", '#version 330 core\n#include "common/a.glsl"\nvoid main(){}\n')
+        _, _, problems, _ = self.file_units()
+        self.assertIn("shaders/fshader_cycle.glsl", problems)
+
+    def test_parent_traversal_include_rejected(self):
+        self.write("shaders/fshader_escape.glsl", '#version 330 core\n#include "../outside.glsl"\nvoid main(){}\n')
+        _, _, problems, _ = self.file_units()
+        self.assertIn("shaders/fshader_escape.glsl", problems)
+
     def test_preamble_cannot_silently_drift(self):
         manager = (vs.ROOT / vs.SHADER_MANAGER).read_text(encoding="utf-8")
         self.write(vs.SHADER_MANAGER, manager)
@@ -267,10 +295,24 @@ class RepositoryCoverageTest(unittest.TestCase):
         units, skipped = self.work.units, self.work.skipped
         self.assertLessEqual(skipped.keys(), vs.SKIP_FILES.keys())
         names = {u.name.split(" [")[0] for u in units}
+        included_rel_paths = set()
+        for path in vs.SHADERS.rglob("*"):
+            if path.is_file() and not vs.is_shader_include_file(path, vs.SHADERS):
+                for line in path.read_text(encoding="utf-8").splitlines():
+                    match = vs._INCLUDE_LINE.match(line)
+                    if match:
+                        inc = match.group(1)
+                        for cand in (path.parent / inc, vs.SHADERS / inc):
+                            if cand.is_file():
+                                included_rel_paths.add(cand.relative_to(vs.ROOT).as_posix())
+                                break
         for path in vs.SHADERS.rglob("*"):
             if path.is_file():
                 rel = path.relative_to(vs.ROOT).as_posix()
-                self.assertTrue(rel in names or rel in skipped, rel)
+                if vs.is_shader_include_file(path, vs.SHADERS):
+                    self.assertIn(rel, included_rel_paths, f"orphan shader include: {rel}")
+                else:
+                    self.assertTrue(rel in names or rel in skipped, rel)
         variants = [u.defines for u in units if u.name.startswith("shaders/fshader_greedy.glsl")]
         self.assertEqual(variants, [[], [vs.GREEDY_DEFINE]])
 
