@@ -40,7 +40,6 @@
 #include "Items/ItemDefinitionStorage.h"
 #include "Items/ToolCapabilities.h"
 #include "Gpu/RenderBackendCaps.h"
-#include "Render/Backend/RenderBackendFactory.h"
 #include "World/View/IUWorldCameraView.h"
 #include "ResourcePacks/BlockMergeRegistry.h"
 #include "ResourcePacks/BlockNameUtil.h"
@@ -327,7 +326,7 @@ IULightingPipeline &UWorld::GetLightingPipeline()
   {
     LightingMode mode = GraphicsQualityProfile::ResolveLightingMode(Render);
     const RenderBackendCaps caps = GetActiveRenderBackendCaps();
-    const RenderBackendSelection sel = URenderBackendFactory::Select(caps);
+    const RenderBackendSelection sel = SelectRenderBackend(caps);
     if (sel.Mesher == MesherBackendKind::GpuGreedy ||
         sel.Mesher == MesherBackendKind::AndroidHybridGpu)
     {
@@ -3695,7 +3694,7 @@ void UWorld::SetRenderSettings(const RenderSettings &settings)
   // D1.4: Desktop GPU stack must not consume Flat lighting results.
   {
     const RenderBackendCaps caps = GetActiveRenderBackendCaps();
-    const RenderBackendSelection sel = URenderBackendFactory::Select(caps);
+    const RenderBackendSelection sel = SelectRenderBackend(caps);
     if (sel.Mesher == MesherBackendKind::GpuGreedy ||
         sel.Mesher == MesherBackendKind::AndroidHybridGpu)
     {

@@ -17,6 +17,7 @@ LEGACY_CLASS_FILE_PREFIXES = (
 
 SKIP_INCLUDES = {
     "Version.h",
+    "WindowsCrtFileTableProfile.h",
     "ThirdParty/stb_image.h",
     "stb_image.h",
     "egl_context.h",
@@ -40,17 +41,16 @@ MAX_FUNCTION_LINES = 300
 FUNC_SIG_RE = re.compile(r"^([A-Za-z_][\w:<>,&*\s]*?[\w:>])\s*\(")
 FUNC_CTRL_RE = re.compile(r"^\s*(if|for|while|switch|catch|return|else)\b")
 GRANDFATHERED_LONG_FUNCTIONS = {
-    "src/App/FlightSim/FlightSimRunner.cpp::RunFlightSim": 2050,
+    "src/App/FlightSim/FlightSimRunner.cpp::RunFlightSim": 1990,
     "src/Render/Mesh/ChunkMeshCache.cpp::UChunkMeshCache::ApplyMeshResult": 1030,
     "src/Diagnostics/MeshAuditDiagnostics.cpp::UMeshAuditDiagnostics::Run": 873,
-    "src/Render/Engine/GreedyGpuPublication.cpp::UGreedyGpuBackend::ApplyPublicationDelta": 726,
+    "src/Render/Engine/GreedyGpuPublication.cpp::UGreedyGpuBackend::ApplyPublicationDelta": 520,
     "src/Render/Mesh/ChunkMeshCache.cpp::UChunkMeshCache::RebuildChunk": 468,
     "src/World/Persistence/WorldPersistence.cpp::UWorldPersistence::FinalizeAsyncTerrainColumnLoad": 421,
-    "src/Render/Engine/GeometryEngine.cpp::UGeometryEngine::DrawCubeGeometry": 402,
+    "src/Render/Engine/GeometryEngine.cpp::UGeometryEngine::DrawCubeGeometry": 350,
     "src/World/Core/RuntimeTuning.cpp::URuntimeTuning::LoadStreamingTuneFile": 401,
     "src/App/FlightSim/FlightSimSmoke.cpp::RunAutoloadLastWorld": 351,
     "src/World/Diagnostics/EnterLitDiagnostics.cpp::UEnterLitDiagnostics::Sample": 337,
-    "src/main.cpp::main": 334,
 }
 
 

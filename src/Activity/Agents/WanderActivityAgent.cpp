@@ -52,6 +52,106 @@ void RepickWanderDirection(IUWorldPerception &perception,
   st.direction = next_dir;
 }
 
+void TickAerialWander(CreatureId Id, const CreatureActivityView &view,
+                      const CreatureBehaviorSnapshot &snapshot,
+                      const std::optional<GroupLead> &lead,
+                      WanderAgentState &st, IUWorldPerception &perception,
+                      IUCreatureActivitySink &sink, float dt)
+{
+  const auto player = perception.QueryControlledCreatureInfo();
+  const FlightOrder order = FlightPlanner::Step(
+      st.flight, perception, view.bodyOrigin, snapshot.boundsSize,
+      snapshot.ecology, view.onGround,
+      player ? std::optional<glm::vec3>(player->bodyOrigin) : std::nullopt,
+      ActivitySteeringRng(), dt, lead,
+      player && sink.BondsEnabled()
+          ? PlayerFearRadius(view, snapshot, *player, sink)
+          : FlightPlanner::kStartleBlocks);
+  if (UCreatureGroupRegistry *groups =
+          order.startled && player ? sink.Groups() : nullptr)
+  {
+    groups->RaiseAlarm(Id, player->Id, player->bodyOrigin, 2.5f);
+  }
+  CreatureIntent fly;
+  fly.clearOnApply = false;
+  fly.land = order.land;
+  if (!order.land)
+  {
+    fly.moveDirWorld = BlendLocomotionDirection(
+        order.dir,
+        ComputeSeparationDirection(
+            view.bodyOrigin, snapshot.boundsSize,
+            perception.QueryCreatureNeighborsInRadius(
+                view.bodyOrigin, SeparationQueryRadius(snapshot.boundsSize),
+                view.Id),
+            std::max(snapshot.boundsSize.x, snapshot.boundsSize.z) *
+                (lead ? kCompanionGap : 0.85f)),
+        0.3f);
+    fly.moveSpeed = std::max(snapshot.locomotion.flySpeed,
+                             snapshot.locomotion.walkSpeed) *
+                    order.speedScale;
+    fly.suggestedAnim = LocomotionState::Fly;
+  }
+  sink.SetIntent(Id, fly);
+}
+
+bool ApplyGroupFollowingSteer(const CreatureActivityView &view,
+                              const CreatureBehaviorSnapshot &snapshot,
+                              const GroupLead &lead, WanderAgentState &st,
+                              IUWorldPerception &perception, float dt,
+                              float &out_follow_speed)
+{
+  std::optional<GroupSteer> steer;
+  if (snapshot.habitat == CreatureHabitat::Aquatic)
+  {
+    steer = GroupSteering::School(view.bodyOrigin, st.direction, lead,
+                                  snapshot.boundsSize);
+  }
+  else
+  {
+    steer = GroupSteering::Herd(st.followingHerd, view.bodyOrigin, lead,
+                                snapshot.boundsSize);
+  }
+  if (!steer)
+  {
+    st.followProgress.Reset();
+    return false;
+  }
+  out_follow_speed = steer->speedScale;
+  PickApproachDirection(perception, snapshot.habitat, view.bodyOrigin,
+                        steer->dir, snapshot.boundsSize, view.Id, st.direction);
+  st.pauseTimer = 0.0f;
+  st.timer = std::max(st.timer, 1.0f);
+  st.sideWaySec = std::max(0.0f, st.sideWaySec - dt);
+  if (glm::dot(st.direction, steer->dir) < 0.3f)
+  {
+    // Only a way far to one side is open. It stays on the side it has
+    // taken: in a corner it used to turn left and right on every tick.
+    if (st.sideWaySec > 0.0f && glm::dot(st.direction, st.sideWay) < 0.0f &&
+        ProbeLocomotionDirectionClear(perception, snapshot.habitat,
+                                      view.bodyOrigin, st.sideWay,
+                                      snapshot.boundsSize, view.Id))
+    {
+      st.direction = st.sideWay;
+    }
+    st.sideWay = st.direction;
+    st.sideWaySec = 4.0f;
+  }
+  // Close by, no progress only means that the leader is turning.
+  if (st.followProgress.Stalled(view.bodyOrigin, dt) &&
+      glm::distance(lead.pos, view.bodyOrigin) >
+          GroupSteering::HerdRadius(lead.groupSize, snapshot.boundsSize))
+  {
+    PickApproachDirection(perception, snapshot.habitat, view.bodyOrigin,
+                          SidestepDirection(steer->dir), snapshot.boundsSize,
+                          view.Id, st.direction);
+    st.detourSec = std::uniform_real_distribution<float>(2.0f, 5.0f)(
+        ActivitySteeringRng());
+    st.timer = st.detourSec;
+  }
+  return true;
+}
+
 } // namespace
 
 void UWanderActivityAgent::OnCreatureAdded(
@@ -136,42 +236,7 @@ void UWanderActivityAgent::TickCreature(CreatureId Id,
     if (snapshot->habitat == CreatureHabitat::Aerial &&
         sink.HabitatSurvivalEnabled())
     {
-      const auto player = perception.QueryControlledCreatureInfo();
-      const FlightOrder order = FlightPlanner::Step(
-          st.flight, perception, view->bodyOrigin, snapshot->boundsSize,
-          snapshot->ecology, view->onGround,
-          player ? std::optional<glm::vec3>(player->bodyOrigin) : std::nullopt,
-          ActivitySteeringRng(), dt, lead,
-          player && sink.BondsEnabled()
-              ? PlayerFearRadius(*view, *snapshot, *player, sink)
-              : FlightPlanner::kStartleBlocks);
-      if (UCreatureGroupRegistry *groups = order.startled && player
-                                               ? sink.Groups()
-                                               : nullptr)
-      {
-        groups->RaiseAlarm(Id, player->Id, player->bodyOrigin, 2.5f);
-      }
-      CreatureIntent fly;
-      fly.clearOnApply = false;
-      fly.land = order.land;
-      if (!order.land)
-      {
-        fly.moveDirWorld = BlendLocomotionDirection(
-            order.dir,
-            ComputeSeparationDirection(
-                view->bodyOrigin, snapshot->boundsSize,
-                perception.QueryCreatureNeighborsInRadius(
-                    view->bodyOrigin,
-                    SeparationQueryRadius(snapshot->boundsSize), view->Id),
-                std::max(snapshot->boundsSize.x, snapshot->boundsSize.z) *
-                    (lead ? kCompanionGap : 0.85f)),
-            0.3f);
-        fly.moveSpeed = std::max(snapshot->locomotion.flySpeed,
-                                 snapshot->locomotion.walkSpeed) *
-                        order.speedScale;
-        fly.suggestedAnim = LocomotionState::Fly;
-      }
-      sink.SetIntent(Id, fly);
+      TickAerialWander(Id, *view, *snapshot, lead, st, perception, sink, dt);
       return;
     }
 
@@ -222,60 +287,8 @@ void UWanderActivityAgent::TickCreature(CreatureId Id,
     st.detourSec = std::max(0.0f, st.detourSec - dt);
     if (lead && st.detourSec <= 0.0f)
     {
-      std::optional<GroupSteer> steer;
-      if (snapshot->habitat == CreatureHabitat::Aquatic)
-      {
-        steer = GroupSteering::School(view->bodyOrigin, st.direction, *lead,
-                                      snapshot->boundsSize);
-      }
-      else
-      {
-        steer = GroupSteering::Herd(st.followingHerd, view->bodyOrigin, *lead,
-                                    snapshot->boundsSize);
-      }
-      if (steer)
-      {
-        following = true;
-        follow_speed = steer->speedScale;
-        PickApproachDirection(perception, snapshot->habitat, view->bodyOrigin,
-                              steer->dir, snapshot->boundsSize, view->Id,
-                              st.direction);
-        st.pauseTimer = 0.0f;
-        st.timer = std::max(st.timer, 1.0f);
-        st.sideWaySec = std::max(0.0f, st.sideWaySec - dt);
-        if (glm::dot(st.direction, steer->dir) < 0.3f)
-        {
-          // Only a way far to one side is open. It stays on the side it has
-          // taken: in a corner it used to turn left and right on every tick.
-          if (st.sideWaySec > 0.0f &&
-              glm::dot(st.direction, st.sideWay) < 0.0f &&
-              ProbeLocomotionDirectionClear(
-                  perception, snapshot->habitat, view->bodyOrigin, st.sideWay,
-                  snapshot->boundsSize, view->Id))
-          {
-            st.direction = st.sideWay;
-          }
-          st.sideWay = st.direction;
-          st.sideWaySec = 4.0f;
-        }
-        // Close by, no progress only means that the leader is turning.
-        if (st.followProgress.Stalled(view->bodyOrigin, dt) &&
-            glm::distance(lead->pos, view->bodyOrigin) >
-                GroupSteering::HerdRadius(lead->groupSize,
-                                          snapshot->boundsSize))
-        {
-          PickApproachDirection(perception, snapshot->habitat, view->bodyOrigin,
-                                SidestepDirection(steer->dir),
-                                snapshot->boundsSize, view->Id, st.direction);
-          st.detourSec = std::uniform_real_distribution<float>(2.0f, 5.0f)(
-              ActivitySteeringRng());
-          st.timer = st.detourSec;
-        }
-      }
-      else
-      {
-        st.followProgress.Reset();
-      }
+      following = ApplyGroupFollowingSteer(*view, *snapshot, *lead, st,
+                                           perception, dt, follow_speed);
     }
 
     // A finished leg ends in a rest; being pushed or stuck ends the rest.

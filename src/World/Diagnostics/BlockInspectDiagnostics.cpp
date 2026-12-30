@@ -4,7 +4,6 @@
 #include "Blocks/BlockDefinition.h"
 #include "Blocks/BlockRegistry.h"
 #include "World/View/IUWorldCameraView.h"
-#include "Render/Engine/GeometryEngine.h"
 #include "World/Chunks/ChunkManager.h"
 #include "World/Core/BlockWorld.h"
 #include "World/Core/World.h"
@@ -88,7 +87,7 @@ std::vector<std::string>
 BuildSuspectedCauses(BlockRenderStyle render_style, bool has_greedy_mesh,
                      bool chunk_mesh_dirty, bool async_mesh_inflight,
                      uint64_t current_revision, uint64_t inflight_revision,
-                     bool texture_map_has_entry, GLuint texture_gl_id, BlockId id)
+                     bool texture_map_has_entry, uint32_t texture_gl_id, BlockId id)
 {
   std::vector<std::string> causes;
   if (id == BLOCK_AIR)
@@ -221,8 +220,8 @@ int UBlockInspectDiagnostics::GetSampleCount()
   return SampleCounter().load(std::memory_order_relaxed);
 }
 
-int UBlockInspectDiagnostics::CaptureFromCrosshair(const UWorld &world,
-                                                   UGeometryEngine *geometries)
+int UBlockInspectDiagnostics::CaptureFromCrosshair(
+    const UWorld &world, const BlockGpuTextureInspector &inspect_texture)
 {
   const auto camera = world.GetCurrentCameraView();
   if (!camera)
@@ -236,12 +235,12 @@ int UBlockInspectDiagnostics::CaptureFromCrosshair(const UWorld &world,
   {
     return -1;
   }
-  return CaptureAndAppend(world, *hit, geometries);
+  return CaptureAndAppend(world, *hit, inspect_texture);
 }
 
-int UBlockInspectDiagnostics::CaptureAndAppend(const UWorld &world,
-                                               const BlockRayHit &hit,
-                                               UGeometryEngine *geometries)
+int UBlockInspectDiagnostics::CaptureAndAppend(
+    const UWorld &world, const BlockRayHit &hit,
+    const BlockGpuTextureInspector &inspect_texture)
 {
   const glm::ivec3 block_pos = hit.blockPos;
   const UBlockWorld &block_world = world.GetBlockWorld();
@@ -254,10 +253,8 @@ int UBlockInspectDiagnostics::CaptureAndAppend(const UWorld &world,
   const UWorldMeshService &mesh = world.GetMeshService();
 
   bool texture_map_has_entry = false;
-  const GLuint texture_gl_id =
-      geometries ? geometries->InspectBlockGpuTexture(block_id,
-                                                     &texture_map_has_entry)
-                 : 0;
+  const uint32_t texture_gl_id =
+      inspect_texture ? inspect_texture(block_id, &texture_map_has_entry) : 0u;
 
   const bool has_greedy_mesh = mesh.HasGreedyMesh(chunk_coord);
   const bool chunk_mesh_dirty = mesh.IsChunkMeshDirty(chunk_coord);

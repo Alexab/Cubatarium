@@ -86,11 +86,8 @@ FORBIDDEN_REVERSE_PREFIXES = (
 # Legacy .h violations; reduced to 0 in P2.2.
 ALLOWLIST_H: set[tuple[str, str]] = set()
 
-# Legacy .cpp World->Render violations; burn down entries, never add new ones.
-ALLOWLIST_CPP: set[tuple[str, str]] = {
-    ("src/World/Core/World.cpp", "Render/Backend/RenderBackendFactory.h"),
-    ("src/World/Diagnostics/BlockInspectDiagnostics.cpp", "Render/Engine/GeometryEngine.h"),
-}
+# Legacy .cpp World->Render violations; reduced to 0 in plan-closure.
+ALLOWLIST_CPP: set[tuple[str, str]] = set()
 
 # Burn-down allowlist for upper-layer DAG rules; reduced to 0 in P4.1.
 DAG_ALLOWLIST: set[tuple[str, str]] = set()

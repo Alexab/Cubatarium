@@ -209,7 +209,7 @@ void RegisterWorldGenCommands(UGameSession &session, UCommandRegistry &registry)
           return {false, "No world"};
         }
         const int sample =
-            UBlockInspectDiagnostics::CaptureFromCrosshair(*world, nullptr);
+            UBlockInspectDiagnostics::CaptureFromCrosshair(*world);
         if (sample < 0)
         {
           return {false, "No block under crosshair"};
