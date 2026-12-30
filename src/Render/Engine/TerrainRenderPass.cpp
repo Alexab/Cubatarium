@@ -1606,8 +1606,8 @@ void UTerrainRenderPass::DrawGreedyGpuBatches(
       transparentPass, mode, shellAlphaThreshold,
       /*bindOpaqueDepthGuard=*/true, /*useSurfaceSectionLight=*/true);
   Host_.GreedyShader->SetBool("uUseSurfaceSectionLightDrawTable", false);
-  SectionLightDrawTable::DisableAttribute();
   glBindVertexArray(GreedyMeshVao_.Id());
+  SectionLightDrawTable::DisableAttribute();
 
   if (setup.PhysicalLight && !setup.PhysicalLightBound)
   {

@@ -36,6 +36,7 @@
 #include "World/Persistence/WorldPersistence.h"
 #include "World/Physics/ChunkPhysicsSeed.h"
 #include "World/Streaming/ShoreSealGate.h"
+#include "World/Streaming/WorldColumnRequestId.h"
 #include "World/Physics/WorldBlockPhysicsService.h"
 #include "World/Raycast/BlockRaycast.h"
 #include "World/Streaming/AntiFlickerPolicy.h"
@@ -114,12 +115,7 @@ constexpr int kRelightBgClampCooldownMs = 400;
 
 bool IsWorldColumnSourceTraceEnabled()
 {
-  static const bool enabled = []()
-  {
-    const char *value = std::getenv("CUBA_WORLD_COLUMN_SOURCE_TRACE");
-    return value && value[0] == '1';
-  }();
-  return enabled;
+  return WorldColumnSourceTraceEnabled();
 }
 
 void LogWorldColumnSource(const char *source, const char *outcome,

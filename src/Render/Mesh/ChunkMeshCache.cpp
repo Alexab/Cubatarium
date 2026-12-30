@@ -93,21 +93,12 @@ bool IsGreedyStorageTraceEnabled() noexcept
 
 const std::optional<glm::ivec3> &PublicationTraceChunk()
 {
-  static const auto target = []() -> std::optional<glm::ivec3>
-  {
-    const char *value = std::getenv("CUBA_TRACE_CHUNK");
-    int x = 0, y = 0, z = 0;
-    if (value && std::sscanf(value, "%d,%d,%d", &x, &y, &z) == 3)
-      return glm::ivec3(x, y, z);
-    return {};
-  }();
-  return target;
+  return mesh_cache_detail::PublicationTraceChunk();
 }
 
 bool IsPublicationTraceChunk(glm::ivec3 coord)
 {
-  const auto &target = PublicationTraceChunk();
-  return target && *target == coord;
+  return mesh_cache_detail::IsPublicationTraceChunk(coord);
 }
 
 uint32_t UnknownGeometryInputMask(const ChunkInputStamp *stamps)
