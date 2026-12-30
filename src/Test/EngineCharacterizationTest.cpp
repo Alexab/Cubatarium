@@ -753,6 +753,7 @@ int RunWorldMetadataStoreTests();
 int RunAsyncTerrainIoSmTests();
 int RunMarkRelitRealTests();
 int RunRelightQueueTests();
+int RunCooperativeWorldOpsTests();
 } // namespace cutum_test
 
 int main(int argc, char **argv)
@@ -790,6 +791,8 @@ int main(int argc, char **argv)
         []() { Failures += cutum_test::RunMarkRelitRealTests(); });
   runIf("relight_queue",
         []() { Failures += cutum_test::RunRelightQueueTests(); });
+  runIf("cooperative_world_ops",
+        []() { Failures += cutum_test::RunCooperativeWorldOpsTests(); });
 
   if (Failures != 0)
   {

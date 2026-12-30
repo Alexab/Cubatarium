@@ -49,6 +49,9 @@ class UWorldCooperativeSession
   friend struct CooperativeTerrainWorkerSourceProbe;
   friend struct CooperativeTerrainHandoffSourceProbe;
   friend struct CooperativeTerrainLifecycleSourceProbe;
+  friend class UWorldLoadOp;
+  friend class UWorldSaveOp;
+  friend class UWorldCreateOp;
 public:
   uint64_t GetTerrainLifecycleRevision() const noexcept {return TerrainLifecycleRevision;}
   CooperativeTerrainWorkerSource ReadTerrainWorkerSource(const UWorld &world) const noexcept;
@@ -218,6 +221,15 @@ private:
   // Phase handlers (UX plan R1): one method per Tick switch case;
   // switch-exit breaks became returns.
   void HandlePhaseInit(UWorld &world, IUProgressSink &sink, int budget);
+  void HandleInitLoad(UWorld &world, IUProgressSink &sink);
+  void HandlePhaseLoadMetadata(UWorld &world, IUProgressSink &sink);
+  void HandlePhaseLoadEntities(UWorld &world, IUProgressSink &sink);
+  void HandleInitSave(UWorld &world, IUProgressSink &sink);
+  void HandlePhaseSaveScan(UWorld &world, IUProgressSink &sink);
+  void HandlePhaseSaveMetadataUsers(UWorld &world, IUProgressSink &sink);
+  void HandlePhaseSaveMetadataWorldData(UWorld &world, IUProgressSink &sink);
+  void HandlePhaseSaveMetadataDiag(UWorld &world, IUProgressSink &sink);
+  void HandleInitCreate(UWorld &world, IUProgressSink &sink);
   void HandlePhaseLoadChunks(UWorld &world, IUProgressSink &sink, int budget);
   void HandlePhaseSpatialChunks(UWorld &world, IUProgressSink &sink,
                                 int budget);
