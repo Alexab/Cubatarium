@@ -637,6 +637,7 @@ void UChunkMeshCache::MarkAllDirty()
   LastMeshPublicationNotice_ = nullptr;
   MeshPublicationNoticeCount_ = 0;
   GreedyCache.clear();
+  ++GreedyCacheContentEpoch_;
   PriorLitHolds.clear();
   PriorLitHoldN = 0;
   ReconcileOrder.Clear();
@@ -1877,6 +1878,7 @@ bool UChunkMeshCache::CommitGpuMeshResult(
     OnPackedRepresentationSwitch(coord);
   }
   chunkMesh.batches.clear();
+  ++GreedyCacheContentEpoch_;
   chunkMesh.crossCenters = std::move(cross_centers);
   GreedyVertexCountByChunk[coord] = 0;
   {
@@ -4646,6 +4648,7 @@ void UChunkMeshCache::ApplyMeshResult(const UBlockWorld &world,
     batch.renderLightBinding = prepared_light;
   chunkMesh.RenderLightBinding = std::move(prepared_light);
   chunkMesh.batches = std::move(result.batches);
+  ++GreedyCacheContentEpoch_;
   chunkMesh.CpuHasDarkFace = new_cpu_has_dark_face;
   chunkMesh.CpuHasLitDrawableFace = new_cpu_has_lit_drawable_face;
   chunkMesh.crossCenters = std::move(result.crossCenters);
@@ -8345,6 +8348,7 @@ void UChunkMeshCache::RebuildChunk(const UBlockWorld &world,
       batch.renderLightBinding = prepared_light;
     chunkMesh.RenderLightBinding = std::move(prepared_light);
     chunkMesh.batches.swap(new_batches);
+    ++GreedyCacheContentEpoch_;
     chunkMesh.crossCenters.swap(sync_cross_centers);
     chunkMesh.CpuHasDarkFace = new_cpu_has_dark_face;
     chunkMesh.CpuHasLitDrawableFace = new_cpu_has_lit_drawable_face;

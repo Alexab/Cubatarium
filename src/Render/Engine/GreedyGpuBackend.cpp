@@ -155,6 +155,10 @@ void UGreedyGpuBackend::RefreshPass(GreedyGpuPassCache &cache,
     cache.meshRevision = mesh_revision;
     cache.cullRevision = cull_revision;
     cache.sortRevision = sort_revision;
+    cache.validatedGreedyEpoch = 0;
+    cache.validatedMeshOwner = nullptr;
+    cache.validatedRefsSize = 0;
+    cache.validatedRefsFingerprint = 0;
     cache.IndirectCullReady = false;
     cache.GpuCompactActive = false;
   }
@@ -172,12 +176,39 @@ namespace
 {
 // Matching revisions alone do not prove that the filtered refs still name
 // the same resident resources. Hidden rows need the full reconciliation too.
-bool CanReusePass(const GreedyGpuPassCache &cache, const UChunkMeshCache &mesh,
-                  const std::vector<GreedyBatchRef> &refs)
+uint64_t ComputeRefsFingerprint(const std::vector<GreedyBatchRef> &refs) noexcept
 {
-  if (cache.passId == GreedyGpuPassId::Unknown || refs.size() != cache.batches.size() ||
-      !cache.usesVertexPool || cache.poolVbo != cache.VertexPool.VertexBuffer() ||
+  uint64_t h = refs.size() * 0x9e3779b97f4a7c15ull;
+  for (const auto &r : refs)
+  {
+    const uint64_t v =
+        (static_cast<uint64_t>(static_cast<uint32_t>(r.chunkCoord.x)) << 42) ^
+        (static_cast<uint64_t>(static_cast<uint32_t>(r.chunkCoord.y)) << 21) ^
+        static_cast<uint64_t>(static_cast<uint32_t>(r.chunkCoord.z)) ^
+        (static_cast<uint64_t>(r.batchIndex) << 48) ^
+        (static_cast<uint64_t>(r.blockId) << 32);
+    h ^= v + 0x9e3779b97f4a7c15ull + (h << 6) + (h >> 2);
+  }
+  return h;
+}
+
+bool CanReusePass(GreedyGpuPassCache &cache, const UChunkMeshCache &mesh,
+                  const std::vector<GreedyBatchRef> &refs, uint64_t refsFp)
+{
+  if (cache.passId == GreedyGpuPassId::Unknown || !cache.usesVertexPool ||
+      cache.poolVbo != cache.VertexPool.VertexBuffer() ||
       cache.poolEbo != cache.VertexPool.IndexBuffer())
+    return false;
+  const uint64_t contentEpoch = mesh.GetGreedyCacheContentEpoch();
+  if (cache.validatedGreedyEpoch != 0 &&
+      cache.validatedGreedyEpoch == contentEpoch &&
+      cache.validatedMeshOwner == &mesh &&
+      cache.validatedRefsSize == refs.size() &&
+      cache.validatedRefsFingerprint == refsFp)
+  {
+    return true;
+  }
+  if (refs.size() != cache.batches.size())
     return false;
   const bool transparent = cache.passId == GreedyGpuPassId::Transparent;
   for (size_t i = 0; i < refs.size(); ++i)
@@ -188,15 +219,20 @@ bool CanReusePass(const GreedyGpuPassCache &cache, const UChunkMeshCache &mesh,
         row.vbo != cache.poolVbo || row.ebo != cache.poolEbo ||
         BatchCullAabbDegenerate(row.cullAabbMin, row.cullAabbMax))
       return false;
-    const auto *batch = mesh.TryGetGreedyBatch(ref);
+    const auto view = mesh.TryGetGreedyBatchWithLight(ref);
+    const auto *batch = view.batch;
     if (!batch || batch->Transparent != transparent || batch->blockId != row.blockId ||
         (ref.blockId != BLOCK_AIR && ref.blockId != row.blockId) ||
         batch->vertices.empty() || batch->indices.empty() ||
         batch->vertices.size() != row.vertexCount || batch->indices.size() != row.indexCount ||
         batch->AlphaCutout != row.AlphaCutout ||
-        mesh.GetPublishedRenderLightBinding(ref.chunkCoord) != row.renderLightBinding)
+        view.renderLight != row.renderLightBinding.get())
       return false;
   }
+  cache.validatedGreedyEpoch = contentEpoch;
+  cache.validatedMeshOwner = &mesh;
+  cache.validatedRefsSize = refs.size();
+  cache.validatedRefsFingerprint = refsFp;
   return true;
 }
 } // namespace
@@ -214,9 +250,11 @@ void UGreedyGpuBackend::RefreshPassRefs(
       if (meshCache.GpuPassDirtyHitsChunk(ref.chunkCoord))
         dirty.insert(ref.chunkCoord);
   ApplyPoolBudget(cache.VertexPool);
+  const uint64_t refsFp = ComputeRefsFingerprint(refs);
   if (dirty.empty() && cache.PendingGeometryDirty.empty() &&
       mesh_revision == cache.meshRevision && cull_revision == cache.cullRevision &&
-      sort_revision == cache.sortRevision && CanReusePass(cache, meshCache, refs))
+      sort_revision == cache.sortRevision &&
+      CanReusePass(cache, meshCache, refs, refsFp))
   {
     if (gRefreshTelem) gRefreshTelem->reusedPass = true;
     NoteOrderOnlyFail(TransparentOrderOnlyFailReason::Ok);
@@ -321,6 +359,19 @@ void UGreedyGpuBackend::RefreshPassRefs(
   {
     if (previous != cache.publicationVersion) NoteCmdReorder();
     NoteOrderOnlyFail(TransparentOrderOnlyFailReason::Ok);
+    if (cache.PendingGeometryDirty.empty() && cache.usesVertexPool &&
+        cache.poolVbo == cache.VertexPool.VertexBuffer() &&
+        cache.poolEbo == cache.VertexPool.IndexBuffer() &&
+        cache.meshRevision == mesh_revision &&
+        cache.cullRevision == cull_revision &&
+        cache.sortRevision == sort_revision &&
+        !refs.empty())
+    {
+      cache.validatedGreedyEpoch = meshCache.GetGreedyCacheContentEpoch();
+      cache.validatedMeshOwner = &meshCache;
+      cache.validatedRefsSize = refs.size();
+      cache.validatedRefsFingerprint = refsFp;
+    }
   }
   if (mesh_revision > cache.meshRevision)
     NotePassMeshRevLag(mesh_revision - cache.meshRevision);
@@ -355,6 +406,10 @@ void UGreedyGpuBackend::ResetPass(GreedyGpuPassCache &cache, bool keep_pool)
   cache.meshRevision = 0;
   cache.cullRevision = 0;
   cache.sortRevision = 0;
+  cache.validatedGreedyEpoch = 0;
+  cache.validatedMeshOwner = nullptr;
+  cache.validatedRefsSize = 0;
+  cache.validatedRefsFingerprint = 0;
   cache.usesVertexPool = false;
   cache.poolVbo = 0;
   cache.poolEbo = 0;

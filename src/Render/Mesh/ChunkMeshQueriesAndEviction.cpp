@@ -538,6 +538,10 @@ UChunkMeshCache::TryEmplaceGreedyChunk(glm::ivec3 coord)
     GreedyCache.erase(admitted.first);
     throw std::logic_error("Resident reconciliation admission link mismatch");
   }
+  if (admitted.second)
+  {
+    ++GreedyCacheContentEpoch_;
+  }
   return admitted;
 }
 
@@ -551,6 +555,7 @@ void UChunkMeshCache::EraseGreedyChunk(glm::ivec3 coord)
   if (mesh->second.PendingNotice.stages)
     UnlinkMeshPublicationNotice(mesh->second.PendingNotice);
   GreedyCache.erase(mesh);
+  ++GreedyCacheContentEpoch_;
 }
 
 uint64_t UChunkMeshCache::QueueMeshPublicationNotice(

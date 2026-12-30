@@ -2485,7 +2485,9 @@ void UWorldStreaming::RefreshStreamingPressure(
              (!facing_rim_cadence || stand_miss_dense))
     {
       const auto facing_t0 = std::chrono::high_resolution_clock::now();
-      if (stand_miss_dense)
+      if (stand_miss_dense &&
+          !rp.standing_readiness.IsCurrent({focus_horiz.x, focus_horiz.z},
+                                           focus_radius, readiness_inputs))
       {
         rp.standing_readiness.Invalidate();
       }

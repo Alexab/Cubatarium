@@ -136,6 +136,10 @@ struct GreedyGpuPassCache
   uint64_t meshRevision{0};
   uint64_t cullRevision{0};
   uint64_t sortRevision{0};
+  uint64_t validatedGreedyEpoch{0};
+  const UChunkMeshCache *validatedMeshOwner{nullptr};
+  size_t validatedRefsSize{0};
+  uint64_t validatedRefsFingerprint{0};
   bool usesVertexPool{false};
   GLuint poolVbo{0};
   GLuint poolEbo{0};

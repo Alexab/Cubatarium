@@ -1473,6 +1473,26 @@ public:
   }
   UGpuMeshPipeline *GetGpuMeshPipeline();
   const UGpuMeshPipeline *GetGpuMeshPipeline() const;
+  struct GreedyBatchWithLightView
+  {
+    const GreedyMeshBatch *batch{nullptr};
+    const SectionRenderLightBinding *renderLight{nullptr};
+  };
+  GreedyBatchWithLightView
+  TryGetGreedyBatchWithLight(const GreedyBatchRef &ref) const
+  {
+    const auto it = GreedyCache.find(ref.chunkCoord);
+    if (it == GreedyCache.end() || ref.batchIndex >= it->second.batches.size())
+    {
+      return {};
+    }
+    return {&it->second.batches[ref.batchIndex],
+            it->second.RenderLightBinding.get()};
+  }
+  uint64_t GetGreedyCacheContentEpoch() const noexcept
+  {
+    return GreedyCacheContentEpoch_;
+  }
   const GreedyMeshBatch *TryGetGreedyBatch(const GreedyBatchRef &ref) const
   {
     const auto it = GreedyCache.find(ref.chunkCoord);
@@ -1509,6 +1529,7 @@ private:
   // own state, and worker execution never reads the mutable store.
   std::shared_ptr<UChunkRenderDemandStore> RenderDemandStore =
       std::make_shared<UChunkRenderDemandStore>();
+  uint64_t GreedyCacheContentEpoch_{1};
 
   void MarkDirtyPriorityImpl(glm::ivec3 chunkCoord,
                              MeshRevisionBumpReason reason, bool bump_revision,

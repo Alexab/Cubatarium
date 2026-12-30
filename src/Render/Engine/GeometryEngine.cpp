@@ -737,12 +737,15 @@ void UGeometryEngine::DrawCubeGeometry()
         {
           ready = WorldRenderReadModel->IsChunkSliceRenderReady(ref.chunkCoord);
           ready_cache.emplace(key, ready);
-          const GreedyMeshBatch *batch = mesh_cache.TryGetGreedyBatch(ref);
-          const uint32_t index_count =
-              batch ? static_cast<uint32_t>(batch->indices.size()) : 0u;
-          NoteRendererGateCandidate(*WorldInstance, mesh_cache, ref.chunkCoord,
-                                    camera->GetRenderPosition(), renderer_path,
-                                    index_count, 0u, ready);
+          if (!ready || UJobStageTrace::VisualBlackTraceEnabled())
+          {
+            const GreedyMeshBatch *batch = mesh_cache.TryGetGreedyBatch(ref);
+            const uint32_t index_count =
+                batch ? static_cast<uint32_t>(batch->indices.size()) : 0u;
+            NoteRendererGateCandidate(*WorldInstance, mesh_cache, ref.chunkCoord,
+                                      camera->GetRenderPosition(), renderer_path,
+                                      index_count, 0u, ready);
+          }
         }
         if (ready)
         {
@@ -818,11 +821,13 @@ void UGeometryEngine::DrawCubeGeometry()
       SyncTerrainPassHost();
       {
         double cross_ms = 0.0;
-        UScopedPhase cross_phase(&cross_ms);
-        UGpuPassTimer::Get().Mark("cross");
-        TerrainPass_.DrawCrossInstancedBatches(draw.crossBatches, vp, textures,
-                                               draw.meshRevision,
-                                               draw.cullRevision);
+        {
+          UScopedPhase cross_phase(&cross_ms);
+          UGpuPassTimer::Get().Mark("cross");
+          TerrainPass_.DrawCrossInstancedBatches(draw.crossBatches, vp, textures,
+                                                 draw.meshRevision,
+                                                 draw.cullRevision);
+        }
         if (WorldInstance)
         {
           WorldRenderReadModel->GetTelemetrySink()->GetRenderFrameTelemetrySink().SceneOpaqueCrossMs =

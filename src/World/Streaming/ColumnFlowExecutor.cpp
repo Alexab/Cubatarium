@@ -131,6 +131,8 @@ void UColumnFlowExecutor::Clear()
   capture_pin_age_ = 0;
   PrevVbPub_ = -1;
   PrevNoTicket_ = -1;
+  readiness_cache_.clear();
+  readiness_cache_world_ = nullptr;
   decide_world_ = nullptr;
 }
 
@@ -288,8 +290,9 @@ bool UColumnFlowExecutor::SyncColumnJobStageFromWorld(UWorld &world,
   const auto &proc = world.GetProceduralSettings();
   const int min_cy = FloorDiv(proc.MinHeight, CHUNK_SIZE);
   const int max_cy = FloorDiv(proc.MaxHeight, CHUNK_SIZE);
-  const bool has_chunk = world.GetBlockWorld().GetChunkManager().HasChunk(
-      glm::ivec3(column.x, min_cy, column.y));
+  const UChunkManager &chunk_mgr = world.GetBlockWorld().GetChunkManager();
+  const bool has_chunk =
+      chunk_mgr.HasChunk(glm::ivec3(column.x, min_cy, column.y));
   if (!has_chunk)
   {
     SetColumnJobStage(world, column, ColumnJobStage::Absent);
@@ -297,38 +300,115 @@ bool UColumnFlowExecutor::SyncColumnJobStageFromWorld(UWorld &world,
   }
 
   UWorldMeshService &mesh = world.GetMeshService();
-  bool gpu_pending = false;
-  bool meshing = false;
-  bool pending_light = false;
-  for (int cy = min_cy; cy <= max_cy; ++cy)
+  const uint64_t input_rev = chunk_mgr.GetInputRevision();
+  const void *geom_identity = chunk_mgr.GetGeometryInputRevisionIdentity().get();
+  const uint64_t mesh_rev = mesh.GetMeshRevision();
+  if (world.IsEnterSessionActive() || readiness_cache_world_ != &world ||
+      readiness_cache_input_rev_ != input_rev ||
+      readiness_cache_geom_identity_ != geom_identity ||
+      readiness_cache_mesh_rev_ != mesh_rev)
   {
-    const glm::ivec3 coord(column.x, cy, column.y);
-    const bool gpu_owned = mesh.IsPendingGpuApply(coord) || mesh.IsGpuExtractInFlight(coord);
-    if (gpu_owned)
-    {
-      gpu_pending = true;
-    }
-    // ActiveMeshSourceRevision spans CPU compute and GPU publication. Its
-    // continued ownership after transfer is not a second CPU worker. A newer
-    // real CPU/capture job can still coexist with an older GPU ticket.
-    if (mesh.IsChunkMeshDirty(coord) ||
-        mesh.GetCache().HasCpuMeshBuildInFlight(coord) ||
-        mesh.GetCache().HasPendingCaptureWork(coord) ||
-        (!gpu_owned && mesh.HasInflightMeshBuild(coord)))
-    {
-      meshing = true;
-    }
-    if (mesh.GetCache().IsDeferMeshUntilLit(coord) ||
-        mesh.IsSoftDeferHeld(coord))
-    {
-      pending_light = true;
-    }
+    readiness_cache_.clear();
+    readiness_cache_world_ = &world;
+    readiness_cache_input_rev_ = input_rev;
+    readiness_cache_geom_identity_ = geom_identity;
+    readiness_cache_mesh_rev_ = mesh_rev;
   }
 
-  // Missing queue metadata does not settle a section's calculation debt.
-  // Coarse column labels are scheduling projections, not light certificates.
-  const auto [lit_ready, render_ready] = world.GetColumnReadiness(ground);
-  pending_light = pending_light || !lit_ready;
+  const uint64_t col_key =
+      (static_cast<uint64_t>(static_cast<uint32_t>(column.x)) << 32) |
+      static_cast<uint32_t>(column.y);
+  bool lit_ready = false;
+  bool render_ready = false;
+  uint64_t published_gpu_handle = 0;
+  const auto cached = readiness_cache_.find(col_key);
+  if (cached != readiness_cache_.end())
+  {
+    lit_ready = cached->second.lit_ready;
+    render_ready = cached->second.render_ready;
+    published_gpu_handle = cached->second.published_gpu_handle;
+  }
+  else
+  {
+    // Missing queue metadata does not settle a section's calculation debt.
+    // Coarse column labels are scheduling projections, not light certificates.
+    const auto readiness = world.GetColumnReadiness(ground);
+    lit_ready = readiness.lit;
+    render_ready = readiness.render;
+    // Q6: real published GPU residency token (slot+quads); never fabricate 1.
+    // mesh_rev feeds published.mesh_version only (SyncFromWorldTruth), not
+    // handle.
+    if (render_ready)
+    {
+      for (int cy = min_cy; cy <= max_cy; ++cy)
+      {
+        const uint64_t token = mesh.GetCache().QueryLiveGpuResidencyToken(
+            glm::ivec3(column.x, cy, column.y));
+        if (token != 0)
+        {
+          published_gpu_handle = token;
+          break;
+        }
+      }
+    }
+    readiness_cache_.emplace(
+        col_key,
+        CachedColumnReadiness{lit_ready, render_ready, published_gpu_handle});
+  }
+
+  bool gpu_pending = false;
+  bool meshing = false;
+  bool pending_light = !lit_ready || mesh.HasSoftDeferHeldInColumn(column);
+  const bool any_gpu_pending = mesh.GetPendingGpuAppliesCount() > 0 ||
+                               mesh.GetCache().GetGpuExtractInFlightCount() > 0;
+  const bool any_meshing =
+      mesh.GetDirtyCount() > 0 ||
+      mesh.GetCache().GetAsyncBuilderInFlightCount() > 0 ||
+      mesh.GetCache().GetPendingCaptureCount() > 0 ||
+      mesh.GetCache().GetAsyncInFlightCount() > 0;
+  const bool check_defer_lit =
+      !pending_light &&
+      (world.IsLightingRelightDeferred() ||
+       world.IsPendingLightBeforeMesh(column) ||
+       !world.MayMeshColumn(ground, false));
+  if (any_gpu_pending || any_meshing || check_defer_lit)
+  {
+    for (int cy = min_cy; cy <= max_cy; ++cy)
+    {
+      const glm::ivec3 coord(column.x, cy, column.y);
+      bool gpu_owned = false;
+      if (any_gpu_pending)
+      {
+        gpu_owned =
+            mesh.IsPendingGpuApply(coord) || mesh.IsGpuExtractInFlight(coord);
+        if (gpu_owned)
+        {
+          gpu_pending = true;
+        }
+      }
+      // ActiveMeshSourceRevision spans CPU compute and GPU publication. Its
+      // continued ownership after transfer is not a second CPU worker. A newer
+      // real CPU/capture job can still coexist with an older GPU ticket.
+      if (!meshing && any_meshing &&
+          (mesh.IsChunkMeshDirty(coord) ||
+           mesh.GetCache().HasCpuMeshBuildInFlight(coord) ||
+           mesh.GetCache().HasPendingCaptureWork(coord) ||
+           (!gpu_owned && mesh.HasInflightMeshBuild(coord))))
+      {
+        meshing = true;
+      }
+      if (!pending_light && check_defer_lit &&
+          mesh.GetCache().IsDeferMeshUntilLit(coord))
+      {
+        pending_light = true;
+      }
+      if ((!any_gpu_pending || gpu_pending) && (!any_meshing || meshing) &&
+          (!check_defer_lit || pending_light))
+      {
+        break;
+      }
+    }
+  }
 
   ColumnWorldTruth truth{};
   truth.has_chunk = has_chunk;
@@ -337,22 +417,7 @@ bool UColumnFlowExecutor::SyncColumnJobStageFromWorld(UWorld &world,
   truth.meshing = meshing;
   truth.gpu_pending = gpu_pending;
   truth.render_ready = render_ready;
-  // Q6: real published GPU residency token (slot+quads); never fabricate 1.
-  // mesh_rev feeds published.mesh_version only (SyncFromWorldTruth), not
-  // handle.
-  if (render_ready)
-  {
-    for (int cy = min_cy; cy <= max_cy; ++cy)
-    {
-      const uint64_t token = mesh.GetCache().QueryLiveGpuResidencyToken(
-          glm::ivec3(column.x, cy, column.y));
-      if (token != 0)
-      {
-        truth.published_gpu_handle = token;
-        break;
-      }
-    }
-  }
+  truth.published_gpu_handle = published_gpu_handle;
 
   ColumnRecordProducerProtocol protocol;protocol.Position(ground);
   protocol.Add(truth.has_chunk);protocol.Add(truth.pending_light);protocol.Add(truth.lit_ready);

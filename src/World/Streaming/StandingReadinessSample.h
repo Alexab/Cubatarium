@@ -49,6 +49,14 @@ public:
 
   void Invalidate() { Valid = false; }
 
+  bool IsCurrent(glm::ivec2 focus, int radius,
+                 const ReadinessInputs &inputs) const
+  {
+    const int width = 2 * std::max(0, radius) + 1;
+    return Valid && NextRow >= Width && focus == Focus && width == Width &&
+           inputs == Inputs && Age + 1 < kMaxAgeFrames;
+  }
+
   /// `isUnfinished(dx, dz)` is asked for the columns of this frame's slice.
   template <typename IsUnfinished>
   void Refresh(glm::ivec2 focus, int radius, const ReadinessInputs &inputs,

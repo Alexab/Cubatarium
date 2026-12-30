@@ -323,6 +323,10 @@ static void SyncPooledBatchHandles(GreedyGpuPassCache &cache)
 bool UGreedyGpuBackend::ApplyPublicationDelta(GreedyGpuPassCache &cache,
                                               const PublicationDelta &delta)
 {
+  cache.validatedGreedyEpoch = 0;
+  cache.validatedMeshOwner = nullptr;
+  cache.validatedRefsSize = 0;
+  cache.validatedRefsFingerprint = 0;
   if (delta.kind == PublicationDeltaKind::Replace)
   {
     if (!delta.replaceInputs || !delta.replaceDirty)
@@ -784,6 +788,16 @@ bool UGreedyGpuBackend::ApplyPublicationDelta(GreedyGpuPassCache &cache,
       retained[n] = true;
       staged.push_back(batch);
       changed = true;
+    }
+    if (cache.passId == GreedyGpuPassId::Opaque && staged.size() > 1)
+    {
+      std::stable_sort(staged.begin(), staged.end(),
+                       [](const GreedyGpuBatch &a, const GreedyGpuBatch &b)
+                       {
+                         if (a.blockId != b.blockId)
+                           return a.blockId < b.blockId;
+                         return a.AlphaCutout < b.AlphaCutout;
+                       });
     }
 
     // Detect resident-table membership/order change before swap (R04).
