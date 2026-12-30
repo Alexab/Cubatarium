@@ -550,23 +550,22 @@ void RunTerrainSaveFailureProbe(UCore &core)
       require(flags.size() == 1 && flags[0].success && persistence.EnsureLightCacheSignatureCurrent(),
               "separate flag reservation survives completed delivery");
       const glm::ivec2 flagged(12, 19);
-      persistence.LightCompleteColumns.insert(flagged);
-      persistence.LightCompleteDirty = true;
-      ++persistence.LightCompleteRevision;
+      persistence.LightFlagStore.GetCompleteColumnsMutable().insert(flagged);
+      persistence.LightFlagStore.MarkDirtyForProbe();
       persistence.SaveColumnLightFlagsIfDirty();
-      require(!persistence.LightCompleteSaveInFlight && persistence.LightCompleteDirty &&
+      require(!persistence.LightFlagStore.IsSaveInFlight() && persistence.LightFlagStore.IsDirty() &&
                   io.GetOutstandingFlagSaveCount() == 1,
               "flag saturation leaves the newest world revision dirty before copying it");
       flags.clear();
       persistence.SaveColumnLightFlagsIfDirty();
-      require(persistence.LightCompleteSaveInFlight && io.WaitForColumnLightFlagsSaveIdleFor(5s),
+      require(persistence.LightFlagStore.IsSaveInFlight() && io.WaitForColumnLightFlagsSaveIdleFor(5s),
               "the next flag save accepts the retained revision");
       persistence.ProcessColumnLightFlagSaveResults();
-      require(!persistence.LightCompleteDirty && !persistence.LightCompleteSaveInFlight &&
+      require(!persistence.LightFlagStore.IsDirty() && !persistence.LightFlagStore.IsSaveInFlight() &&
                   io.GetOutstandingFlagSaveCount() == 0, "current flag revision ACK retires its reservation");
       persistence.LoadColumnLightFlags();
-      require(persistence.LightCompleteLoaded && persistence.LightCompleteColumns.count(flagged) &&
-                  persistence.LightCompleteSignature == persistence.CurrentLightCacheSignature(),
+      require(persistence.LightFlagStore.IsLoaded() && persistence.LightFlagStore.GetCompleteColumns().count(flagged) &&
+                  persistence.LightFlagStore.GetSignature() == persistence.CurrentLightCacheSignature(),
               "cold flag replay restores the deferred entry with the current signature");
       require(!persistence.IsColumnLightComplete(flagged),
               "a persisted flag alone does not certify live light coverage");
@@ -585,24 +584,24 @@ void RunTerrainSaveFailureProbe(UCore &core)
       std::vector<glm::ivec2> large_flags{flagged};
       for (int n = 0; n < 1024; ++n)
         large_flags.emplace_back(-1 - n, 23);
-      const auto grown_flags = EncodeColumnLightCache(std::move(large_flags), persistence.LightCompleteSignature).dump();
+      const auto grown_flags = EncodeColumnLightCache(std::move(large_flags), persistence.LightFlagStore.GetSignature()).dump();
       install_flags(grown_flags);
       persistence.LoadColumnLightFlags();
-      const auto grown_buckets = persistence.LightCompleteColumns.bucket_count();
+      const auto grown_buckets = persistence.LightFlagStore.GetCompleteColumns().bucket_count();
       StlSourceStorage grown_storage;
-      grown_storage.Hash(persistence.LightCompleteColumns);
-      require(persistence.LightCompleteColumns.size() == 1025 && persistence.LightCompleteColumns.count(flagged) &&
+      grown_storage.Hash(persistence.LightFlagStore.GetCompleteColumns());
+      require(persistence.LightFlagStore.GetCompleteColumns().size() == 1025 && persistence.LightFlagStore.GetCompleteColumns().count(flagged) &&
                   !persistence.IsColumnLightComplete(flagged) && grown_buckets >= 1025,
               "physical flags publish their set without granting live coverage");
       install_flags(grown_flags + '\0' + "trailing");
       persistence.LoadColumnLightFlags();
-      const auto reset_buckets = persistence.LightCompleteColumns.bucket_count();
-      require(persistence.LightCompleteColumns.empty() && persistence.LightCompleteSignature.empty() &&
+      const auto reset_buckets = persistence.LightFlagStore.GetCompleteColumns().bucket_count();
+      require(persistence.LightFlagStore.GetCompleteColumns().empty() && persistence.LightFlagStore.GetSignature().empty() &&
                   reset_buckets < grown_buckets,
               "a refused physical flag result retires the old set and its bucket high water");
       install_flags(committed_flags);
       persistence.LoadColumnLightFlags();
-      require(persistence.LightCompleteColumns.count(flagged) && !persistence.IsColumnLightComplete(flagged),
+      require(persistence.LightFlagStore.GetCompleteColumns().count(flagged) && !persistence.IsColumnLightComplete(flagged),
               "the original physical flags reload after refusal");
       report["flag_read_publication"] = {{"status", "PASS"}, {"published", 1025},
           {"grown_buckets", grown_buckets}, {"reset_buckets", reset_buckets},
@@ -1738,18 +1737,18 @@ void RunTerrainSaveFailureProbe(UCore &core)
         world.BlockWorld.SetBlock({key.x * CHUNK_SIZE + 8, -40, 8}, 8);
         fifo.DeferFarRelightColumn(key, -48, -33, false, "deferred_age_service_peers");
       }
-      fifo.DeferredFarRelightColumns.at(older).first_deferred_at = time - std::chrono::seconds(4);
-      fifo.DeferredFarRelightColumns.at(younger).first_deferred_at = time - std::chrono::seconds(2);
+      fifo.RelightQueue.DeferredFarRelightColumns.at(older).first_deferred_at = time - std::chrono::seconds(4);
+      fifo.RelightQueue.DeferredFarRelightColumns.at(younger).first_deferred_at = time - std::chrono::seconds(2);
       const int aged_admissions = fifo.AdmitDeferredFarRelightColumns(world, {0, 0, 0}, 4);
       const auto aged_entry = fifo.GetTerrainColumnRelightQueueInfo(older * CHUNK_SIZE);
       const auto other_entry = fifo.GetTerrainColumnRelightQueueInfo(younger * CHUNK_SIZE);
       const bool oldest_served = aged_admissions == 1 && aged_entry.in_deque &&
           !aged_entry.deferred_far && aged_entry.priority && owns_band(aged_entry) &&
           other_entry.deferred_far && !other_entry.in_deque && owns_band(other_entry);
-      bool outer_retained = fifo.DeferredFarRelightColumns.size() == 97;
+      bool outer_retained = fifo.RelightQueue.DeferredFarRelightColumns.size() == 97;
       for (int cx = 96; cx < 192; ++cx)
-        outer_retained = outer_retained && fifo.DeferredFarRelightColumns.count({cx, 0}) == 1;
-      const bool replaced_deferred = world.TryAbandonTerrainForWorldReplace() && fifo.DeferredFarRelightColumns.empty();
+        outer_retained = outer_retained && fifo.RelightQueue.DeferredFarRelightColumns.count({cx, 0}) == 1;
+      const bool replaced_deferred = world.TryAbandonTerrainForWorldReplace() && fifo.RelightQueue.DeferredFarRelightColumns.empty();
       report["relight_deferred_service_window"] = {{"age_admissions", aged_admissions},
           {"oldest_local_band_served", oldest_served}, {"outside_window_retained", outer_retained},
           {"cleared_at_world_replacement", replaced_deferred}};
@@ -5861,7 +5860,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
                 "saturated flow queue retains owned callback intent and readmits without fresh ingress");
           }
           if(mode==0) {
-            auto &global=GetColumnFlowExecutor();
+            auto &global=flow.GetColumnFlowExecutor();
             struct RestoreGlobalFlow {
               UColumnFlowExecutor &target;
               std::unique_ptr<UColumnFlowExecutor> saved;
@@ -5902,7 +5901,10 @@ void RunTerrainSaveFailureProbe(UCore &core)
             const bool retargeted=global.Scheduler().LiveCount()==0 &&
                 flow.GetColumnRecords().GetFlowJobStage({0,0})==ColumnJobStage::Absent &&
                 global.DispatchCooldownCount()==0 && global.decide_world_==unrelated.get();
-            global.Scheduler().Enqueue({7,0},ColumnWorkKind::FirstMesh,10);
+            global.RetireWorld(unrelated.get());
+            auto &unrelated_flow=unrelated->GetColumnFlowExecutor();
+            unrelated_flow.BindDecideWorld(unrelated.get());
+            unrelated_flow.Scheduler().Enqueue({7,0},ColumnWorkKind::FirstMesh,10);
             unrelated.reset();
             const bool destructor_retired=global.Scheduler().LiveCount()==0 && global.decide_world_==nullptr;
             report["flow_world_lifecycle"]={{"foreign_preserved",foreign_preserved},{"old_owner_retired",retired},
@@ -7280,7 +7282,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
         // by the Q10 receipts. Generation below is a real queued request.
         p.PendingAsyncColumnLoadSlices.try_emplace({1200,0,0});
         p.PendingAsyncColumnSaveSlices.try_emplace({1201,0,0});
-        p.PendingTerrainColumnRelightKeys.insert({1300*CHUNK_SIZE,0});
+        p.RelightQueue.PendingTerrainColumnRelightKeys.insert({1300*CHUNK_SIZE,0});
         test.AsyncRelight=std::make_unique<UAsyncRelightBuilder>(1);
         RelightJobSpec owner_spec;
         owner_spec.job_id=1302;
@@ -7328,34 +7330,34 @@ void RunTerrainSaveFailureProbe(UCore &core)
         const std::array<int, 8> guarded_deferred{0, 1100, 1101, 1200, 1201, 1300, 1301, 1302};
         for (const int x : guarded_deferred)
           p.DeferFarRelightColumn({x, 0}, -48, -33, false, "deferred_interest_guard");
-        require(exact_orphans_created && p.DeferredFarRelightColumns.size() == orphan_count + guarded_deferred.size(),
+        require(exact_orphans_created && p.RelightQueue.DeferredFarRelightColumns.size() == orphan_count + guarded_deferred.size(),
                 "interest retirement control contains signed boundary requests with and without column records");
 
         const auto zero_budget = stream.RetireUnownedColumnRecords(test, flow, {0, 0, 0}, 4, 0);
         const bool zero_budget_preserved = zero_budget.deferred_visited == 0 && zero_budget.visited == 0 &&
-            p.DeferredFarRelightColumns.size() == orphan_count + guarded_deferred.size();
+            p.RelightQueue.DeferredFarRelightColumns.size() == orphan_count + guarded_deferred.size();
         size_t most_deferred_retired = 0, most_deferred_visited = 0;
         size_t retired=0,max_visit=0;
         for(int n=0;n<8;++n) {
-          const auto previous_deferred = p.DeferredFarRelightColumns.size();
+          const auto previous_deferred = p.RelightQueue.DeferredFarRelightColumns.size();
           const auto result=stream.RetireUnownedColumnRecords(test,flow,{0,0,0},4,10000);
           retired+=result.retired; max_visit=std::max(max_visit,result.visited);
           most_deferred_visited = std::max(most_deferred_visited, result.deferred_visited);
-          most_deferred_retired = std::max(most_deferred_retired, previous_deferred - p.DeferredFarRelightColumns.size());
+          most_deferred_retired = std::max(most_deferred_retired, previous_deferred - p.RelightQueue.DeferredFarRelightColumns.size());
         }
         size_t bare_deferred_left = 0, associated_records_left = 0, old_markers_left = 0;
         for (int i = 0; i < orphan_count; ++i)
         {
           const glm::ivec2 column(orphan_first_x + i, -3);
           const glm::ivec2 key = column * CHUNK_SIZE;
-          bare_deferred_left += p.DeferredFarRelightColumns.count(column);
+          bare_deferred_left += p.RelightQueue.DeferredFarRelightColumns.count(column);
           associated_records_left += records.Find(column) != nullptr;
-          old_markers_left += p.RelightMarkers.HasBoundary(key) +
-              p.RelightMarkers.FindBand(key, RelightBandKind::FirstMesh).has_value();
+          old_markers_left += p.RelightQueue.RelightMarkers.HasBoundary(key) +
+              p.RelightQueue.RelightMarkers.FindBand(key, RelightBandKind::FirstMesh).has_value();
         }
         size_t guarded_count = 0;
         for (const int x : guarded_deferred)
-          guarded_count += p.DeferredFarRelightColumns.count({x, 0});
+          guarded_count += p.RelightQueue.DeferredFarRelightColumns.count({x, 0});
         bool orphans_gone=true,protected_kept=true;
         for(int n=0;n<100;++n) orphans_gone=orphans_gone && !records.Find({1000+n,0});
         for(const int x : {0,1100,1101,1200,1201,1300,1301,1302}) {
@@ -7365,7 +7367,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
         }
         p.PendingAsyncColumnLoadSlices.erase({1200,0,0});
         p.PendingAsyncColumnSaveSlices.erase({1201,0,0});
-        p.PendingTerrainColumnRelightKeys.erase({1300*CHUNK_SIZE,0});
+        p.RelightQueue.PendingTerrainColumnRelightKeys.erase({1300*CHUNK_SIZE,0});
         test.AsyncRelightColumnsInFlight.erase({1302,0});
         require(test.AsyncRelight->DrainCompleted(1).size()==1,
             "metadata light owner releases its actual result");
@@ -7373,7 +7375,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
         for(int n=0;n<4;++n) stream.RetireUnownedColumnRecords(test,flow,{0,0,0},4,32);
         size_t released_deferred_left = 0;
         for (const int x : {1200, 1201, 1300, 1301, 1302})
-          released_deferred_left += p.DeferredFarRelightColumns.count({x, 0});
+          released_deferred_left += p.RelightQueue.DeferredFarRelightColumns.count({x, 0});
         const glm::ivec2 reentered(orphan_first_x, -3);
         const glm::ivec2 reentered_key = reentered * CHUNK_SIZE;
         test.BlockWorld.SetBlock({reentered_key.x + 8, -40, reentered_key.y + 8}, 8);
@@ -7414,15 +7416,15 @@ void RunTerrainSaveFailureProbe(UCore &core)
         {
           switch (kind)
           {
-            case 0: p.RelightMarkers.EnsureBand(key, RelightBandKind::Queued, {-48, -33}); break;
-            case 1: p.RelightMarkers.EnsureBand(key, RelightBandKind::DrawGate, {-48, -33}); break;
+            case 0: p.RelightQueue.RelightMarkers.EnsureBand(key, RelightBandKind::Queued, {-48, -33}); break;
+            case 1: p.RelightQueue.RelightMarkers.EnsureBand(key, RelightBandKind::DrawGate, {-48, -33}); break;
             case 2: p.NoteVisibleFirstMeshRelight(key, -48, -33); break;
-            case 3: p.RelightMarkers.MarkBoundary(key); break;
+            case 3: p.RelightQueue.RelightMarkers.MarkBoundary(key); break;
           }
         };
         const auto count_markers = [&](glm::ivec2 key)
         {
-          return p.RelightMarkers.Count(key);
+          return p.RelightQueue.RelightMarkers.Count(key);
         };
         constexpr int marker_first_x = -2700;
         constexpr int marker_count = 96;
@@ -7497,7 +7499,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
           stream.RetireUnownedColumnRecords(test, flow, {0, 0, 0}, 4, 32);
         const auto held_visible = p.GetTerrainColumnRelightQueueInfo(visible_key);
         const bool kept_visible = visible_reserved && visible_outcome == 9 && held_visible.deferred_visible &&
-            !held_visible.in_deque && p.RelightMarkers.FindBand(visible_key, RelightBandKind::FirstMesh).has_value();
+            !held_visible.in_deque && p.RelightQueue.RelightMarkers.FindBand(visible_key, RelightBandKind::FirstMesh).has_value();
         p.CancelTerrainColumnRelight(visible_key);
         const bool retired_visible = !p.GetTerrainColumnRelightQueueInfo(visible_key).deferred_visible &&
             count_markers(visible_key) == 0;
@@ -7517,7 +7519,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
         constexpr int marker_column_limit = current_columns + new_marker_columns * (visit_lag - 1);
         const glm::ivec3 marker_hold(0, 0, 8);
         const glm::ivec2 marker_hold_key(0, marker_hold.z * CHUNK_SIZE);
-        const auto empty_marker_storage = p.RelightMarkers.GetAllocationSnapshot();
+        const auto empty_marker_storage = p.RelightQueue.RelightMarkers.GetAllocationSnapshot();
         storage.MarkColumnSavePending(marker_hold);
         for (int kind = 0; kind < 4; ++kind)
           note_marker(marker_hold_key, kind);
@@ -7565,7 +7567,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
         const bool fresh_marker = count_markers(marker_hold_key) == 1;
         require(test.TryAbandonTerrainForWorldReplace(), "retire the moving marker fixture world");
         const bool retired_on_replacement = p.GetTerrainRelightQueueSizes().marker_entries == 0;
-        const auto final_marker_storage = p.RelightMarkers.GetAllocationSnapshot();
+        const auto final_marker_storage = p.RelightQueue.RelightMarkers.GetAllocationSnapshot();
         const bool marker_storage_released = final_marker_storage.live_bytes == empty_marker_storage.live_bytes &&
             final_marker_storage.live_allocations == empty_marker_storage.live_allocations;
         report["moving_marker_retirement"] = {{"steps", marker_steps}, {"columns_per_step", new_marker_columns},
@@ -7631,7 +7633,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
         const auto held_state = [&](glm::ivec3 column)
         {
           const glm::ivec2 key(column.x, column.z);
-          return std::array<bool, 3>{moving_persistence.DeferredFarRelightColumns.count(key) != 0,
+          return std::array<bool, 3>{moving_persistence.RelightQueue.DeferredFarRelightColumns.count(key) != 0,
               moving.IsPendingLightBeforeMesh(key), moving_records.Find(key) != nullptr};
         };
         for (int x = 0; x < steps; ++x)
@@ -7651,10 +7653,10 @@ void RunTerrainSaveFailureProbe(UCore &core)
           }
           const auto pass = moving_stream.RetireUnownedColumnRecords(moving, moving_flow, {x, 0, 0}, radius, per_step);
           visits_peak = std::max({visits_peak, pass.visited, pass.deferred_visited});
-          deferred_peak = std::max(deferred_peak, moving_persistence.DeferredFarRelightColumns.size());
+          deferred_peak = std::max(deferred_peak, moving_persistence.RelightQueue.DeferredFarRelightColumns.size());
           pending_peak = std::max(pending_peak, moving.GetPendingLightBeforeMeshCount());
           record_peak = std::max(record_peak, moving_records.Size());
-          newest_preserved = newest_preserved && moving_persistence.DeferredFarRelightColumns.count({x, -per_step}) &&
+          newest_preserved = newest_preserved && moving_persistence.RelightQueue.DeferredFarRelightColumns.count({x, -per_step}) &&
               moving.IsPendingLightBeforeMesh({x, per_step - 1}) && moving_records.Find({x, per_step - 1});
           bool all_released = true;
           for (const auto column : held_columns)
@@ -7672,7 +7674,7 @@ void RunTerrainSaveFailureProbe(UCore &core)
         const auto bytes_per_record = (record_end_bytes - empty_record_bytes) / record_end_count;
         for (int x = steps; x < steps + radius + 2 * steps; ++x)
           moving_stream.RetireUnownedColumnRecords(moving, moving_flow, {x, 0, 0}, radius, per_step);
-        const bool fully_retired = moving_persistence.DeferredFarRelightColumns.empty() &&
+        const bool fully_retired = moving_persistence.RelightQueue.DeferredFarRelightColumns.empty() &&
             moving_records.Size() == 0 && moving.PendingLightRepairScan.empty() &&
             moving_records.GetAllocationSnapshot().live_bytes == empty_record_bytes;
         const size_t fixture_ceiling = 2 * (radius + 1) * per_step + 2 * held_columns.size();
@@ -7806,12 +7808,12 @@ void RunTerrainSaveFailureProbe(UCore &core)
             const auto state = held_state(ground);
             longer_holds_preserved = longer_holds_preserved &&
                 std::all_of(state.begin(), state.end(), [](bool kept) { return kept; }) &&
-                moving_persistence.RelightMarkers.Count({ground.x * CHUNK_SIZE, ground.z * CHUNK_SIZE}) == 1;
+                moving_persistence.RelightQueue.RelightMarkers.Count({ground.x * CHUNK_SIZE, ground.z * CHUNK_SIZE}) == 1;
           }
           latest_pressure_preserved = latest_pressure_preserved &&
               moving_persistence.GetTerrainColumnRelightQueueInfo({x * CHUNK_SIZE, 0}).deferred_far &&
               moving.IsPendingLightBeforeMesh({x, 1}) &&
-              moving_persistence.RelightMarkers.Count({x * CHUNK_SIZE, 2 * CHUNK_SIZE}) == 1;
+              moving_persistence.RelightQueue.RelightMarkers.Count({x * CHUNK_SIZE, 2 * CHUNK_SIZE}) == 1;
         }
         moving_storage.ClearColumnSavePending(save);
         moving_persistence.PendingAsyncColumnLoadSlices.erase(reading);

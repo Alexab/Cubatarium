@@ -132,79 +132,65 @@ set(SOURCES
     src/Creatures/Player/User.cpp
     src/Render/Engine/ViewEngine.cpp
     src/World/Core/World.cpp
+    src/World/Core/WorldVisualReadinessService.cpp
+    src/World/Core/EnterWarmupCoordinator.cpp
     src/World/Atmosphere/WorldAtmosphere.cpp
     src/World/Core/WorldOwnedStorage.cpp
     src/App/WorldMemberCallbackStorage.cpp
     src/Diagnostics/MemoryAccounting/RootStorageSource.cpp
-    src/World/Core/MarkRelitInstall.cpp
     src/World/Adapters/WorldRenderReadAdapter.cpp
     src/World/Core/WorldViewBinding.cpp
     src/World/Diagnostics/CreatureTickTrace.cpp
     src/World/Core/WorldFluidFacade.cpp
     src/World/Core/FluidColumnSurfaceQuery.cpp
     src/World/Collision/WorldCollision.cpp
-    src/World/Collision/VoxelDdaTraversal.cpp
     src/World/Core/WorldCooperativeOps.cpp
+    src/World/Core/Cooperative/WorldLoadOp.cpp
+    src/World/Core/Cooperative/WorldSaveOp.cpp
+    src/World/Core/Cooperative/WorldCreateOp.cpp
     src/World/Core/WorldLoadDiagnostics.cpp
     src/World/Environment/WorldEnvironment.cpp
     src/World/Environment/CreatureAppearanceCache.cpp
     src/World/Environment/CreatureRegistry.cpp
     src/World/Environment/CreaturePopulationController.cpp
     src/World/Environment/CreaturePersistence.cpp
-    src/World/Environment/EnvironmentConfig.cpp
-    src/World/View/WorldViewSettings.cpp
-    src/World/View/ViewRayMath.cpp
     src/World/Environment/WeatherBiomeUtil.cpp
     src/World/Environment/WeatherAutoController.cpp
-    src/World/Environment/WeatherField.cpp
-    src/World/Lighting/ChunkLighting.cpp
-    src/World/Lighting/ChunkRelightSnapshot.cpp
-    src/World/Lighting/AsyncRelightBuilder.cpp
-    src/World/Lighting/FullLightingPipeline.cpp
-    src/World/Lighting/FlatLightingPipeline.cpp
-    src/World/Lighting/LightingPipelineFactory.cpp
+    src/World/Lighting/LitApplyInstaller.cpp
+    src/World/Lighting/AsyncRelightDriver.cpp
+    src/World/Lighting/TerrainRelightQueue.cpp
+    src/World/Lighting/TerrainRelightCoordinator.cpp
     src/World/Lighting/CpuLightingSeedBackend.cpp
     src/World/Lighting/LightingSeedBackendFactory.cpp
+    src/World/Persistence/ColumnLightFlagStore.cpp
+    src/World/Persistence/WorldMetadataStore.cpp
+    src/World/Persistence/WorldQuarantineService.cpp
     src/World/Persistence/WorldPersistence.cpp
     src/World/Streaming/WorldStreaming.cpp
+    src/World/Streaming/StreamingPressureSampler.cpp
+    src/World/Streaming/TerrainCommitPostProcessor.cpp
     src/World/Streaming/WorldStreamingPhase.cpp
     src/World/Streaming/DirectTerrainWorldSource.cpp
-    src/World/Streaming/MemoryBudgetController.cpp
     src/World/Streaming/ChunkEmergeCoordinator.cpp
-    src/World/Streaming/ColumnFlowScheduler.cpp
+    src/World/Streaming/ChunkEmergePhases.cpp
     src/World/Streaming/ColumnFlowExecutor.cpp
     src/World/Streaming/ColumnRecordCoordinator.cpp
-    src/World/Streaming/EnterVisualGate.cpp
     src/World/Physics/WorldSimulationTick.cpp
     src/World/Physics/WorldBlockPhysicsService.cpp
     src/World/Interaction/WorldAimService.cpp
     src/World/Interaction/BlockBreakService.cpp
     src/World/Interaction/BlockPlacementService.cpp
     src/World/Physics/WorldChunkDirtyService.cpp
-    src/World/Physics/ChunkRebuildQueue.cpp
     src/World/Physics/IUChunkDirtyService.cpp
-    src/World/Physics/BlockUpdateQueue.cpp
-    src/World/Physics/FallingBlockRules.cpp
-    src/World/Physics/FallingBlockRulesRegistry.cpp
     src/World/Physics/FallingBlocksSystem.cpp
     src/World/Physics/FluidSpreadSystem.cpp
     src/World/Physics/FluidReflowScan.cpp
-    src/World/Physics/PrimitivePhysicsProfile.cpp
-    src/World/Physics/StandardPhysicsProfile.cpp
-    src/World/Physics/AdvancedPhysicsProfile.cpp
-    src/World/Physics/PhysicsProfileFactory.cpp
-    src/World/Physics/CollisionReadiness.cpp
-    src/World/Physics/PhysicsChunkDistance.cpp
-    src/World/Physics/PhysicsQueuePurge.cpp
     src/World/Physics/ChunkPhysicsSeed.cpp
-    src/World/Physics/MaterialReactionRules.cpp
-    src/World/Physics/MaterialReactionRulesRegistry.cpp
     src/World/Physics/Replay/ReplayWorldFixture.cpp
     src/World/Diagnostics/MovementDiagnosticsRecorder.cpp
     src/App/Diagnostics/FrameMetricsCollector.cpp
     src/App/Diagnostics/PerfJsonlWriter.cpp
     src/App/Diagnostics/JobTraceShutdownDumper.cpp
-    src/World/Streaming/ChunkRenderDemand.cpp
     src/World/Diagnostics/EnterLitDiagnostics.cpp
     src/World/Diagnostics/BlockInspectDiagnostics.cpp
     src/Diagnostics/MeshAuditDiagnostics.cpp
@@ -286,9 +272,14 @@ set(SOURCES
     src/Render/Mesh/ChunkMeshRevisionRegistry.cpp
     src/Render/Mesh/FluidSurfaceColumnSlice.cpp
     src/World/Chunks/ChunkStreamer.cpp
+    src/World/Chunks/ChunkUnloadScheduler.cpp
+    src/World/Chunks/ChunkPrefetchPolicy.cpp
     src/World/Chunks/ChunkLoadScheduler.cpp
+    src/Diagnostics/MemoryAccounting/AsyncChunkIoAccounting.cpp
     src/World/IO/AsyncChunkIO.cpp
+    src/World/IO/ChunkCodec.cpp
     src/World/IO/ChunkStorageService.cpp
+    src/World/IO/DiskChunkIndex.cpp
     src/World/Mesh/Contracts/ChunkMeshSnapshot.cpp
     src/Render/Mesh/MeshCaptureStore.cpp
     src/Render/Mesh/MeshCaptureWorker.cpp
@@ -344,6 +335,7 @@ if(CUBATARIUM_ENABLE_NATIVE_QA AND NOT ANDROID)
         src/App/QA/ColumnRecordWritersProbe.cpp
         src/App/QA/CreatureNativeQa.cpp
         src/App/QA/SaveErrorUiProbe.cpp
+    src/App/QA/FlightQaHook.cpp
         src/App/QA/TerrainSaveFailureProbe.cpp
         src/App/QA/WindowManagerNativeQa.cpp
         src/App/Platform/AsyncIoStorageFixture.cpp
@@ -364,6 +356,7 @@ if(CUBATARIUM_MSVC_DESKTOP)
         src/App/QA/ColumnRecordWritersProbe.cpp
         src/App/QA/CreatureNativeQa.cpp
         src/App/QA/SaveErrorUiProbe.cpp
+    src/App/QA/FlightQaHook.cpp
         src/App/QA/TerrainSaveFailureProbe.cpp)
   endif()
   set_property(SOURCE ${_bigobj_sources}

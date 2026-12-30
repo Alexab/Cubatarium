@@ -55,7 +55,7 @@ inline nlohmann::json RunBaseline()
       CallbackRootSourceProbe::Install(world);world.SetLightingRelightDeferred(false);
       auto &stream=*const_cast<UWorldStreaming *>(world.GetStreamingService());
       auto &coordinator=stream.GetEmergeCoordinator();auto &cache=world.GetMeshService().GetCache();
-      auto &flow=GetColumnFlowExecutor();auto &store=world.GetColumnRecords();const glm::ivec2 col(0);
+      auto &flow=world.GetColumnFlowExecutor();auto &store=world.GetColumnRecords();const glm::ivec2 col(0);
       const auto epoch=cache.GetCaptureStore().WorldEpoch();
       Require::Require(store.Size()==0&&!cache.IsSoftDeferHeld(coord)&&flow.Scheduler().LiveCount()==0,
           "B05 actual cold record/hold and inactive scheduler before stored callback");

@@ -189,9 +189,44 @@ private:
       const ColumnRecordProducerProtocol &protocol) const noexcept;
   ColumnRecordBirthProducer MakeItemBirthProducer(UWorld &world,
       ColumnRecordProducerKind kind,const ColumnWorkItem &input) const noexcept;
+  struct AdmissionSink;
   void AdvanceColumn(UWorld &world, const ColumnWorkItem &work,
                      glm::ivec3 focus_ground_horiz, int focus_radius,
                      int admit_batch);
+  void TickDerivedFocusAndPending(UWorld &world, glm::ivec3 focus_ground_horiz,
+                                  glm::ivec2 focus, int focus_radius,
+                                  bool moving, bool missing_visible_mesh,
+                                  bool visual_holes, bool idle_remesh_debt,
+                                  bool idle_focus_dirty_debt, int recover_n,
+                                  int admit_n,
+                                  const std::vector<glm::ivec2> &pending_cols);
+  void TickDerivedVbConsumeAndLatch(UWorld &world,
+                                    glm::ivec3 focus_ground_horiz,
+                                    glm::ivec2 focus, bool moving,
+                                    bool missing_visible_mesh, bool vb_consume,
+                                    bool latch_debt_bias);
+  void TickDerivedVbHealWave(UWorld &world, AdmissionSink &intent_sink,
+                             glm::ivec3 focus_ground_horiz, glm::ivec2 focus,
+                             int focus_radius, bool moving,
+                             bool missing_visible_mesh, bool async_ok,
+                             bool cooldown_ok, bool vb_consume,
+                             bool nearest_vb_no_ticket, bool void_pressure,
+                             int visible_black_n,
+                             int visible_black_no_ticket_n, int relight_fifo_n,
+                             int repair_cap,
+                             const std::vector<glm::ivec2> &pending_cols,
+                             std::vector<glm::ivec2> &stale_dark_cols,
+                             std::vector<glm::ivec2> &void_dark_cols);
+  void TickDerivedClassicRepairWave(
+      UWorld &world, AdmissionSink &intent_sink, glm::ivec3 focus_ground_horiz,
+      glm::ivec2 focus, int focus_radius, bool missing_visible_mesh,
+      bool cooldown_ok, bool allow_stale_wave_base, bool allow_stale_wave,
+      bool allow_void_wave, bool nearest_vb_heal, bool nearest_vb_no_ticket,
+      bool void_pressure, int recover_n,
+      std::chrono::steady_clock::time_point now,
+      const std::vector<glm::ivec2> &sticky_cols,
+      std::vector<glm::ivec2> &stale_dark_cols,
+      std::vector<glm::ivec2> &void_dark_cols);
   void FlushPromoteRequest();
   void AdvanceCooldownFrame();
   void SetDispatchCooldown(const CooldownKey &key);
@@ -236,9 +271,9 @@ private:
   bool capture_pin_hold_{false};
   glm::ivec2 capture_pin_col_{0};
   int capture_pin_age_{0};
+  int PrevVbPub_{-1};
+  int PrevNoTicket_{-1};
   UWorld *decide_world_{nullptr};
 };
-
-UColumnFlowExecutor &GetColumnFlowExecutor();
 
 } // namespace cutum

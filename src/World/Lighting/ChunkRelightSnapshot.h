@@ -100,6 +100,7 @@ struct RelightJobSpec
   const RelightRequestAdmission &GetAdmission() const noexcept {return Admission;}
 private:
   friend class UWorld;
+  friend class UAsyncRelightDriver;
   friend class UAsyncRelightBuilder;
   friend class RelightRetryQueue;
   RelightRequestAdmission Admission;
@@ -199,6 +200,54 @@ struct RelightComputeResult
   RelightFloodWork block_flood_work;
 };
 
+/// Captured geometry, read-set stamps, and scratch light map for a relight job.
+struct ChunkRelightSnapshotData
+{
+  std::unordered_map<glm::ivec3, std::array<BlockId, CHUNK_VOLUME>, IVec3Hash>
+      Blocks;
+  /// Geometry read-only context above the relight target band. It participates
+  /// in skylight occlusion and input validation, but is never relit or applied.
+  std::unordered_map<glm::ivec3, std::array<BlockId, CHUNK_VOLUME>, IVec3Hash>
+      SkyContextBlocks;
+  std::unordered_map<glm::ivec3, std::array<uint8_t, CHUNK_VOLUME>, IVec3Hash>
+      Light;
+  std::unordered_set<glm::ivec3, IVec3Hash> WriteChunks;
+  std::unordered_set<glm::ivec3, IVec3Hash> ComputeChunks;
+  std::unordered_set<glm::ivec3, IVec3Hash> KnownGeometry;
+  RelightJobSpec Spec;
+  RelightCaptureInputDomain AdmittedInputDomain;
+  WorkToken CapturedWorkToken{};
+  DependencyStamp CapturedDepStamp{};
+  std::vector<ChunkInputStamp> ReadSet;
+  size_t CaptureTargets{0};
+  size_t ImmediateReads{0};
+  int CapturedFullChunks{0};
+  int CapturedNeighborLightChunks{0};
+  int CapturedGeometryHaloChunks{0};
+  int CapturedSkyContextChunks{0};
+  double SkyContextCaptureMs{0.0};
+  int WorldMaxY{0};
+  WorldVerticalProfile InputProfile;
+  uint64_t InputLightingConfiguration{0};
+  bool InputContextCaptured{false};
+  std::shared_ptr<const BlockDefinitionCatalog> InputCatalog;
+  bool InputCatalogPinned{false};
+
+  const std::array<BlockId, CHUNK_VOLUME> *GeometryData(
+      glm::ivec3 coord) const
+  {
+    const auto main = Blocks.find(coord);
+    if (main != Blocks.end())
+      return &main->second;
+    const auto upper = SkyContextBlocks.find(coord);
+    return upper == SkyContextBlocks.end() ? nullptr : &upper->second;
+  }
+  bool IsKnownGeometry(glm::ivec3 coord) const
+  {
+    return KnownGeometry.count(coord) != 0;
+  }
+};
+
 /// Immutable geometry input for relight with a full-section influence halo.
 class UChunkRelightSnapshot
 {
@@ -231,44 +280,54 @@ public:
   /// GPU executor is explicit and caller-thread-owned; async workers omit it.
   /// Failure leaves scratch seeds intact and runs the normal CPU flood.
   RelightComputeResult Compute(const UBlockRegistry &registry,
-                              GpuLightTransportExecutor gpu = nullptr);
+                               GpuLightTransportExecutor gpu = nullptr);
+  const ChunkRelightSnapshotData &GetData() const noexcept { return Data; }
+  ChunkRelightSnapshotData &GetDataMutable() noexcept { return Data; }
   // Backing owned by this snapshot at the sampling point. Catalog payload is
   // shared with other engine roots and counted by the catalog census.
   NameStorageEnvelope InspectBackingStorage() const noexcept;
   CaptureDomain InspectCaptureDomain() const noexcept
   {
-    return {CaptureTargets, ImmediateReads, ReadSet.size() - ImmediateReads,
-            ReadSet.capacity()};
+    return {Data.CaptureTargets, Data.ImmediateReads,
+            Data.ReadSet.size() - Data.ImmediateReads, Data.ReadSet.capacity()};
   }
   void SetInputCatalog(std::shared_ptr<const BlockDefinitionCatalog> catalog)
   {
-    InputCatalog = std::move(catalog);
-    InputCatalogPinned = true;
+    Data.InputCatalog = std::move(catalog);
+    Data.InputCatalogPinned = true;
   }
-  uint64_t GetJobId() const { return Spec.job_id; }
-  const RelightJobSpec &GetJobSpec() const { return Spec; }
+  uint64_t GetJobId() const { return Data.Spec.job_id; }
+  const RelightJobSpec &GetJobSpec() const { return Data.Spec; }
   const RelightCaptureInputDomain &GetAdmittedInputDomain() const noexcept
-  { return AdmittedInputDomain; }
-  const WorkToken &GetWorkToken() const { return CapturedWorkToken; }
-  const DependencyStamp &GetDependencyStamp() const { return CapturedDepStamp; }
+  {
+    return Data.AdmittedInputDomain;
+  }
+  const WorkToken &GetWorkToken() const { return Data.CapturedWorkToken; }
+  const DependencyStamp &GetDependencyStamp() const
+  {
+    return Data.CapturedDepStamp;
+  }
   void SetSubmitContext(WorkToken token, DependencyStamp deps)
   {
-    CapturedWorkToken = token;
-    CapturedDepStamp = deps;
+    Data.CapturedWorkToken = token;
+    Data.CapturedDepStamp = deps;
   }
-  int GetCapturedFullChunks() const { return CapturedFullChunks; }
+  int GetCapturedFullChunks() const { return Data.CapturedFullChunks; }
   int GetCapturedNeighborLightChunks() const
   {
-    return CapturedNeighborLightChunks;
+    return Data.CapturedNeighborLightChunks;
   }
   int GetCapturedGeometryHaloChunks() const
   {
-    return CapturedGeometryHaloChunks;
+    return Data.CapturedGeometryHaloChunks;
   }
-  int GetCapturedSkyContextChunks() const { return CapturedSkyContextChunks; }
-  double GetSkyContextCaptureMs() const { return SkyContextCaptureMs; }
-  int GetWorldMaxY() const { return WorldMaxY; }
-  int GetWorldMinY() const { return InputProfile.MinY; }
+  int GetCapturedSkyContextChunks() const
+  {
+    return Data.CapturedSkyContextChunks;
+  }
+  double GetSkyContextCaptureMs() const { return Data.SkyContextCaptureMs; }
+  int GetWorldMaxY() const { return Data.WorldMaxY; }
+  int GetWorldMinY() const { return Data.InputProfile.MinY; }
 
   BlockId GetBlock(glm::ivec3 world_pos) const;
   bool HasChunk(glm::ivec3 chunk_coord) const;
@@ -291,35 +350,7 @@ private:
   static UChunkRelightSnapshot
   CaptureImpl(const UBlockWorld &world, const RelightJobSpec &spec,
               const std::vector<glm::ivec3> *sections);
-  std::unordered_map<glm::ivec3, std::array<BlockId, CHUNK_VOLUME>, IVec3Hash>
-      Blocks;
-  /// Geometry read-only context above the relight target band. It participates
-  /// in skylight occlusion and input validation, but is never relit or applied.
-  std::unordered_map<glm::ivec3, std::array<BlockId, CHUNK_VOLUME>, IVec3Hash>
-      SkyContextBlocks;
-  std::unordered_map<glm::ivec3, std::array<uint8_t, CHUNK_VOLUME>, IVec3Hash>
-      Light;
-  std::unordered_set<glm::ivec3, IVec3Hash> WriteChunks;
-  std::unordered_set<glm::ivec3, IVec3Hash> ComputeChunks;
-  std::unordered_set<glm::ivec3, IVec3Hash> KnownGeometry;
-  RelightJobSpec Spec;
-  RelightCaptureInputDomain AdmittedInputDomain;
-  WorkToken CapturedWorkToken{};
-  DependencyStamp CapturedDepStamp{};
-  std::vector<ChunkInputStamp> ReadSet;
-  size_t CaptureTargets{0};
-  size_t ImmediateReads{0};
-  int CapturedFullChunks{0};
-  int CapturedNeighborLightChunks{0};
-  int CapturedGeometryHaloChunks{0};
-  int CapturedSkyContextChunks{0};
-  double SkyContextCaptureMs{0.0};
-  int WorldMaxY{0};
-  WorldVerticalProfile InputProfile;
-  uint64_t InputLightingConfiguration{0};
-  bool InputContextCaptured{false};
-  std::shared_ptr<const BlockDefinitionCatalog> InputCatalog;
-  bool InputCatalogPinned{false};
+  ChunkRelightSnapshotData Data;
 };
 
 } // namespace cutum

@@ -21,6 +21,7 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <type_traits>
 #include <vector>
 
 namespace cutum
@@ -160,10 +161,25 @@ private:
   friend struct TerrainIoInstallSourceProbe;
   friend class UChunkStorageService;
   friend struct AsyncIoStorageInspector;
+  friend class UColumnLightFlagStore;
   friend class UWorldPersistence;
-  bool RequestTerrainLoad(const UWorldPersistence &producer,glm::ivec3 coord,UChunkStorageService &storage,
-      UBlockRegistry &registry,const std::string &folder,ChunkGenerationToken token,
-      std::shared_ptr<std::atomic<bool>> cancellation,uint64_t demand,bool includeLight,bool invalidFrame);
+  template <typename Producer>
+  bool RequestTerrainLoad(const Producer &producer, glm::ivec3 coord,
+                          UChunkStorageService &storage, UBlockRegistry &registry,
+                          const std::string &folder, ChunkGenerationToken token,
+                          std::shared_ptr<std::atomic<bool>> cancellation,
+                          uint64_t demand, bool includeLight, bool invalidFrame)
+  {
+    static_assert(std::is_same_v<Producer, UWorldPersistence>,
+                  "RequestTerrainLoad requires UWorldPersistence");
+    const auto *bound = &producer.GetChunkStorage() == &storage &&
+                                producer.GetWorldFolderPath() == folder
+                            ? &producer
+                            : nullptr;
+    return RequestLoadImpl(bound, coord, storage, registry, folder, token,
+                           std::move(cancellation), demand, includeLight,
+                           invalidFrame);
+  }
   bool RequestLoadImpl(const UWorldPersistence *producer,glm::ivec3 coord,UChunkStorageService &storage,
       UBlockRegistry &registry,const std::string &folder,ChunkGenerationToken token,
       std::shared_ptr<std::atomic<bool>> cancellation,uint64_t demand,bool includeLight,bool invalidFrame);

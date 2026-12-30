@@ -103,22 +103,16 @@ inline RingReadinessOutputs EvaluateRingReadinessBudget(
   return out;
 }
 
-/// Last Evaluate outputs for flag-gated readers (updated by streaming tick).
-inline RingReadinessOutputs &RingReadinessLastOutputs()
-{
-  static RingReadinessOutputs last{};
-  return last;
-}
-
-/// Read site helper: baseline lit ring unless flag ON.
-inline int EffectiveLitRingOrBaseline(
+/// Pure helper: baseline lit ring unless flag ON.
+inline int EffectiveLitRingFromOutputs(
+    const RingReadinessOutputs &out,
     int baseline = kVisualStageLitDrawableHoriz)
 {
   if (!RingReadinessBudgetEnabled())
   {
     return baseline;
   }
-  return RingReadinessLastOutputs().effective_lit_ring;
+  return out.effective_lit_ring;
 }
 
 } // namespace cutum

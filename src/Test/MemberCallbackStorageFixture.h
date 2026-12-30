@@ -31,7 +31,7 @@ struct CallbackRootSourceProbe {
   static nlohmann::json CoordinatorContinuationOwner(UWorld &world,glm::ivec3 coord){
     const glm::ivec2 col(coord.x,coord.z);
     const auto light=world.Persistence->GetTerrainColumnRelightQueueInfo(col*16);
-    const auto &flow=GetColumnFlowExecutor();
+    const auto &flow=world.GetColumnFlowExecutor();
     return {{"relight_keyed",light.keyed},{"relight_in_deque",light.in_deque},
       {"deferred_visible",light.deferred_visible},{"boundary_dependency",light.boundary_dependency},
       {"light_queue_size",light.queue_size},{"light_min_y",light.min_world_y},{"light_max_y",light.max_world_y},

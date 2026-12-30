@@ -2799,7 +2799,7 @@ void NoteFrustumCoverageGaps(
         (soft_defer_held ? 1u << 4 : 0u) | (column_lit_ready ? 1u << 5 : 0u) |
         (lit_gate_required ? 1u << 6 : 0u) |
         (column_state.has_repair_ticket ? 1u << 7 : 0u);
-    const auto &flow_scheduler = GetColumnFlowExecutor().Scheduler();
+    const auto &flow_scheduler = world.GetColumnFlowExecutor().Scheduler();
     record.column_flow_ticket_flags =
         (flow_scheduler.Contains(column, ColumnWorkKind::RelightThenMesh)
              ? 1u << 0

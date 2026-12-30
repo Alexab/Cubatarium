@@ -89,6 +89,13 @@ class UCore;
 class UApplication;
 class UDesktopPlatformWindow;
 class UChunkMeshCache;
+class UAsyncRelightDriver;
+class ULitApplyInstaller;
+class UTerrainRelightCoordinator;
+class UTerrainRelightQueue;
+class UColumnFlowExecutor;
+class UWorldVisualReadinessService;
+class UEnterWarmupCoordinator;
 class UWorld;
 struct ColumnWorldRecordDomain;
 // The driver holds both owners, and this invocation never survives Tick.
@@ -588,6 +595,9 @@ public:
   int CountEnterVisibilityDebt() const;
   /// Era49: pure column VisualReady outcome (not Sticky/schedule/quiesce).
   bool IsColumnVisualReady(glm::ivec2 col_chunk_xz) const;
+  /// Unified unload-safety check: true when a column has pending light,
+  /// queued/in-flight relight, sticky remesh, or a live ColumnFlow repair ticket.
+  bool IsColumnBusyForUnload(glm::ivec2 col_chunk_xz) const;
   /// Era49: count columns in radius that are not VisualReady.
   int CountUnreadyColumns(glm::ivec3 center_chunk, int radius_chunks) const;
   /// Era48: visibility debt clear + no stale FullyDark in ring + underfeet
@@ -1174,6 +1184,14 @@ public:
   void SetMaxUnloadOpsPerFrame(int value) { MaxUnloadOpsPerFrame = value; }
   UChunkStorageService &GetChunkStorage();
   const UChunkStorageService &GetChunkStorage() const;
+  UWorldPersistence *GetPersistenceService() { return Persistence.get(); }
+  const UWorldPersistence *GetPersistenceService() const
+  {
+    return Persistence.get();
+  }
+  UTerrainRelightCoordinator &GetRelightCoordinator() const;
+  ULitApplyInstaller &GetLitApplyInstaller();
+  UAsyncRelightDriver &GetAsyncRelightDriver() const;
   const std::string &GetWorldFolderPath() const;
   void SetWorldFolderPath(const std::string &path);
   bool IsStreamingEnabled() const;
@@ -1670,6 +1688,8 @@ public:
   void SetFocusRingVisualSample(const FocusRingVisualSample &sample) const;
   uint64_t GetStreamingFrameEpoch() const { return StreamingFrameEpoch; }
   const UWorldStreaming *GetStreamingService() const { return Streaming.get(); }
+  UColumnFlowExecutor &GetColumnFlowExecutor();
+  const UColumnFlowExecutor &GetColumnFlowExecutor() const;
   template<class Inspector> void InspectCatalogDomain(Inspector &out) const {
     out.BlockStorage(BlockDefinitions,"world");out.Merge(BlockMergeRegistry);out.TextureCubes(TextureCubeInstance);
     out.Registry(BlockRegistry.get());out.FeaturesValue(GetResolvedObjectFeatures());
@@ -1877,10 +1897,17 @@ private:
   friend void RunSaveErrorUiProbe(UApplication &application, UCore &core,
                                   UDesktopPlatformWindow &desktop);
   friend class UWorldStreaming;
+  friend class UWorldVisualReadinessService;
+  friend class UEnterWarmupCoordinator;
   std::optional<int> RecheckInnerMissingMeshes(glm::ivec3 focus, int radius) const;
   void ResetColumnHistoryWindows();
   friend class UWorldPersistence;
+  friend class UWorldMetadataStore;
   friend class UChunkEmergeCoordinator;
+  friend class ULitApplyInstaller;
+  friend class UAsyncRelightDriver;
+  friend class UTerrainRelightQueue;
+  friend class UTerrainRelightCoordinator;
 
   bool CheckPositionFree(const glm::vec3 &position, float size = 1.0) const;
   std::optional<glm::vec3>
@@ -2288,6 +2315,7 @@ private:
   std::unique_ptr<class UWorldBlockPhysicsService> BlockPhysicsService;
   UWorldSimulationTick SimulationTick;
   std::unique_ptr<class UWorldChunkDirtyService> ChunkDirtyService;
+  mutable std::unique_ptr<UTerrainRelightCoordinator> RelightCoordinator;
 
   friend class UWorldChunkDirtyService;
   friend class UWorldFluidFacade;

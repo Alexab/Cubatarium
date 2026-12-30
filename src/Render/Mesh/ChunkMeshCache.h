@@ -130,6 +130,16 @@ public:
       const UBlockWorld &world,
       const std::vector<glm::ivec3> &changed_input_chunks,
       const char *cause = nullptr);
+  void QueueMeshDependencyInvalidations(const UBlockWorld &world,
+                                        const glm::ivec3 *changed_input_chunks,
+                                        size_t count,
+                                        const char *cause = nullptr);
+  void QueueMeshDependencyInvalidationsForChunk(const UBlockWorld &world,
+                                                glm::ivec3 changed_input_chunk,
+                                                const char *cause = nullptr)
+  {
+    QueueMeshDependencyInvalidations(world, &changed_input_chunk, 1, cause);
+  }
   PublishedLightHaloState
   GetPublishedLightHaloState(glm::ivec3 chunk_coord, const UBlockWorld &world,
                              bool *cache_entry_present = nullptr,

@@ -139,6 +139,9 @@ public:
       const UBlockWorld &world,
       const std::vector<glm::ivec3> &changed_input_chunks,
       const char *cause = nullptr);
+  void QueueMeshDependencyInvalidationsForChunk(const UBlockWorld &world,
+                                                glm::ivec3 changed_input_chunk,
+                                                const char *cause = nullptr);
   void QueueMeshDependencyInvalidation(glm::ivec3 dependent_chunk);
   void QueueMeshDependencyInvalidation(glm::ivec3 dependent_chunk,
                                        MeshRevisionBumpReason reason);
@@ -156,6 +159,8 @@ public:
     return Cache.GetMeshDependencyInvalidationBacklogN();
   }
   void PrefetchMeshCapture(const UBlockWorld &world, glm::ivec3 chunk_coord);
+  bool IsWorkerCaptureEnabled() const noexcept;
+  static int GetReadbackRingDepth() noexcept;
   void PumpCaptureWorkerCommits();
   void PrefetchMeshCaptureBand(const UBlockWorld &world,
                                glm::ivec3 ground_chunk_coord, int min_y,

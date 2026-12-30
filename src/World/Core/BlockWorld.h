@@ -37,6 +37,7 @@ struct RetainedRelightStorage
 class UBlockWorld
 {
   friend class UWorld;
+  friend class UAsyncRelightDriver;
   friend struct WorldOwnedStorageInspector;
 public:
   // Known default scratch-world factory;does not cover arbitrary live worlds.

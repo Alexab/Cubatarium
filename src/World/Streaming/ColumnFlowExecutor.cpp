@@ -35,13 +35,6 @@
 namespace cutum
 {
 
-namespace
-{
-UColumnFlowExecutor gExecutor;
-} // namespace
-
-UColumnFlowExecutor &GetColumnFlowExecutor() { return gExecutor; }
-
 ColumnFlowRecordDomain UColumnFlowExecutor::ReadRecordDomain(
     const UWorld &world,int requested,glm::ivec3 focus,int radius) const noexcept
 {
@@ -136,6 +129,8 @@ void UColumnFlowExecutor::Clear()
   capture_pin_valid_ = false;
   capture_pin_hold_ = false;
   capture_pin_age_ = 0;
+  PrevVbPub_ = -1;
+  PrevNoTicket_ = -1;
   decide_world_ = nullptr;
 }
 
@@ -1151,26 +1146,12 @@ int UColumnFlowExecutor::DrainBudget(UWorld &world, int n,
   return drained;
 }
 
-void UColumnFlowExecutor::TickDerived(
-    UWorld &world, glm::ivec3 focus_ground_horiz, int focus_radius, bool moving,
-    bool missing_visible_mesh, bool visual_holes, bool idle_remesh_debt,
-    bool idle_focus_dirty_debt, int /*pending_focus_n*/, int recover_n,
-    int admit_n, double /*last_frame_ms*/, int pending_async,
-    bool prep_over_budget)
+void UColumnFlowExecutor::TickDerivedFocusAndPending(
+    UWorld &world, glm::ivec3 focus_ground_horiz, glm::ivec2 focus,
+    int focus_radius, bool moving, bool missing_visible_mesh, bool visual_holes,
+    bool idle_remesh_debt, bool idle_focus_dirty_debt, int recover_n,
+    int admit_n, const std::vector<glm::ivec2> &pending_cols)
 {
-  BindDecideWorld(&world);
-  AdmissionSink intent_sink{*this, world};
-  AdvanceCooldownFrame();
-  const glm::ivec2 focus(focus_ground_horiz.x, focus_ground_horiz.z);
-  std::vector<glm::ivec2> pending_cols;
-  std::vector<glm::ivec2> sticky_cols;
-  world.CollectPendingLightFocusColumns(focus_ground_horiz, focus_radius,
-                                        pending_cols,
-                                        ColumnFlowRecordDomain::PendingLimit(recover_n));
-  world.CollectStickyRemeshFocusColumns(focus_ground_horiz, focus_radius,
-                                        sticky_cols,
-                                        ColumnFlowRecordDomain::StickyLimit(recover_n));
-
   // should_first_mesh FIRST: priority must beat RelightThenMesh (recover+50)
   // or DrainBudget spends the frame on Capture while the rim hole stays empty
   // (manual 131234 p09–12).
@@ -1182,8 +1163,9 @@ void UColumnFlowExecutor::TickDerived(
     ColumnWorkItem item{};
     item.column = focus;
     item.kind = ColumnWorkKind::FirstMesh;
-    item.priority =
-        ColumnFlowFirstMeshPriority(ColumnFlowRecordDomain::Priority(100LL + admit_n), /*horiz=*/0, focus_radius);
+    item.priority = ColumnFlowFirstMeshPriority(
+        ColumnFlowRecordDomain::Priority(100LL + admit_n), /*horiz=*/0,
+        focus_radius);
     item.scan_full_focus = true;
     item.cy = kColumnWorkWholeRemeshBandCy;
     Enqueue(item);
@@ -1192,16 +1174,21 @@ void UColumnFlowExecutor::TickDerived(
     const ColumnDesiredStage desired = DesiredStageFromTicket(
         ticket, world.GetColumnEmergeState(glm::ivec3(focus.x, 0, focus.y)),
         true, false, false);
-    auto protocol=ColumnRecordProducerProtocol::FlowItem(item,
-        world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch(),
+    auto protocol = ColumnRecordProducerProtocol::FlowItem(
+        item, world.GetMeshService().GetCache().GetCaptureStore().WorldEpoch(),
         world.GetColumnRecords().GetFlowIntentGeneration());
-    protocol.Add(static_cast<unsigned>(desired));protocol.Position(focus_ground_horiz);
-    protocol.Add(static_cast<uint32_t>(focus_radius));protocol.Add(moving);
-    protocol.Add(missing_visible_mesh);protocol.Add(visual_holes);protocol.Add(idle_remesh_debt);
+    protocol.Add(static_cast<unsigned>(desired));
+    protocol.Position(focus_ground_horiz);
+    protocol.Add(static_cast<uint32_t>(focus_radius));
+    protocol.Add(moving);
+    protocol.Add(missing_visible_mesh);
+    protocol.Add(visual_holes);
+    protocol.Add(idle_remesh_debt);
     protocol.Add(static_cast<uint32_t>(admit_n));
-    world.GetColumnRecords().SetDesired(focus, desired,
-        MakeRecordBirthProducer(world,ColumnRecordProducerKind::FlowFocus,&item,
-            {focus.x,item.cy,focus.y},protocol));
+    world.GetColumnRecords().SetDesired(
+        focus, desired,
+        MakeRecordBirthProducer(world, ColumnRecordProducerKind::FlowFocus,
+                                &item, {focus.x, item.cy, focus.y}, protocol));
   }
 
   // A pending-light column may already have a FirstMesh ticket from an older
@@ -1240,7 +1227,10 @@ void UColumnFlowExecutor::TickDerived(
   if (!idle_remesh_debt && !idle_focus_dirty_debt && recover_n > 0)
   {
     const int64_t relight_hi = missing_visible_mesh ? 55 : (recover_n + 50LL);
-    const int promote_hi = missing_visible_mesh ? 45 : ColumnFlowRecordDomain::Priority(recover_n + 20LL);
+    const int promote_hi =
+        missing_visible_mesh
+            ? 45
+            : ColumnFlowRecordDomain::Priority(recover_n + 20LL);
     int enq = 0;
     for (const glm::ivec2 &col : pending_cols)
     {
@@ -1251,7 +1241,8 @@ void UColumnFlowExecutor::TickDerived(
       const auto horiz = ChunkRepairHorizontalDistance(col, focus);
       Enqueue(col, ColumnWorkKind::RelightThenMesh,
               ColumnFlowRelightPriorityUnderMiss(
-                  ColumnFlowRecordDomain::Priority(relight_hi - enq), horiz, focus_radius, missing_visible_mesh));
+                  ColumnFlowRecordDomain::Priority(relight_hi - enq), horiz,
+                  focus_radius, missing_visible_mesh));
       ++enq;
     }
     // One Promote/frame via coalesce — AdvanceColumn promotes focus radius.
@@ -1262,28 +1253,15 @@ void UColumnFlowExecutor::TickDerived(
               missing_visible_mesh ? 40 : recover_n);
     }
   }
+}
 
-  // should_remesh_seam: sticky always; VisibleBlack Hide⇒Ticket (Era16 P1).
-  // Light RemeshSeam tickets for NoTicket orphans; classic stale_n wave keeps
-  // Sticky Note. DoD = VisibleBlackNoTicketN=0 without sticky/emerge storm.
-  std::vector<glm::ivec2> stale_dark_cols;
-  std::vector<glm::ivec2> void_dark_cols;
-  const int stale_n = world.GetPhysicsTelemetry().DarkFaceStaleNearN;
-  const int dark_n = world.GetPhysicsTelemetry().DarkFaceNearN;
-  const int void_n = world.GetPhysicsTelemetry().DarkFaceVoidNearN;
+void UColumnFlowExecutor::TickDerivedVbConsumeAndLatch(
+    UWorld &world, glm::ivec3 focus_ground_horiz, glm::ivec2 focus, bool moving,
+    bool missing_visible_mesh, bool vb_consume, bool latch_debt_bias)
+{
   const int visible_black_n = world.GetPhysicsTelemetry().VisibleBlackFocusN;
   const int visible_black_no_ticket_n =
       world.GetPhysicsTelemetry().VisibleBlackNoTicketN;
-  const int vb_stalled_n = world.GetPhysicsTelemetry().VisibleBlackStalledN;
-  // FP-B3 / FP-E0: ticketed VB consume — ring RelightThenMesh when VB debt
-  // high.
-  const bool vb_consume = IsTicketedVbConsumeMode(
-      visible_black_no_ticket_n, visible_black_n, vb_stalled_n, moving);
-  // Phase 5.7.3: under latch+debt, bias RelightThenMesh on R≤4 before
-  // hinterland FM.
-  const bool latch_debt_bias =
-      world.GetPhysicsTelemetry().EnterSettleSoftForceWithDebt != 0 &&
-      world.GetPhysicsTelemetry().VisibilityDebt > 0;
   // Phase 5.7R4: unified fifo owner — vb_consume may focus Relight; ring=0
   // under fifo>=16; latch+moving still underfeet-gated.
   const int miss_horiz = world.GetPhysicsTelemetry().MissHoriz;
@@ -1326,7 +1304,8 @@ void UColumnFlowExecutor::TickDerived(
       const auto ring = ColumnInterestDomain::Read(fg, kRingScan);
       for (int64_t z = ring.min_z; z <= ring.max_z && ring_enq < kRingTopK; ++z)
       {
-        for (int64_t x = ring.min_x; x <= ring.max_x && ring_enq < kRingTopK; ++x)
+        for (int64_t x = ring.min_x; x <= ring.max_x && ring_enq < kRingTopK;
+             ++x)
         {
           const glm::ivec2 col{int(x), int(z)};
           if (col == focus)
@@ -1351,242 +1330,197 @@ void UColumnFlowExecutor::TickDerived(
   }
   // Phase 5.7R6: fifo drained + focus miss/PL — focus RelightThenMesh even
   // without vb_consume/latch (Cut A drained fifo; nobody re-enqueued focus).
+  const bool pending_light_near =
+      world.HasPendingLightBeforeMeshNear(focus_ground_horiz, /*R=*/4);
+  const bool carve_lit = ShouldCarveFocusLitCompletion(
+      relight_fifo_n, missing_visible_mesh, miss_horiz, pending_light_near);
+  if (carve_lit &&
+      !SchedulerState.Contains(focus, ColumnWorkKind::RelightThenMesh) &&
+      !SchedulerState.Contains(focus, ColumnWorkKind::FirstMesh))
   {
-    const bool pending_light_near =
-        world.HasPendingLightBeforeMeshNear(focus_ground_horiz, /*R=*/4);
-    const bool carve_lit = ShouldCarveFocusLitCompletion(
-        relight_fifo_n, missing_visible_mesh, miss_horiz, pending_light_near);
-    if (carve_lit &&
-        !SchedulerState.Contains(focus, ColumnWorkKind::RelightThenMesh) &&
-        !SchedulerState.Contains(focus, ColumnWorkKind::FirstMesh))
+    Enqueue(focus, ColumnWorkKind::RelightThenMesh, 96);
+  }
+}
+
+void UColumnFlowExecutor::TickDerivedVbHealWave(
+    UWorld &world, AdmissionSink &intent_sink, glm::ivec3 focus_ground_horiz,
+    glm::ivec2 focus, int focus_radius, bool moving, bool missing_visible_mesh,
+    bool async_ok, bool cooldown_ok, bool vb_consume, bool nearest_vb_no_ticket,
+    bool void_pressure, int visible_black_n, int visible_black_no_ticket_n,
+    int relight_fifo_n, int repair_cap,
+    const std::vector<glm::ivec2> &pending_cols,
+    std::vector<glm::ivec2> &stale_dark_cols,
+    std::vector<glm::ivec2> &void_dark_cols)
+{
+  const bool enter_fov_lit = world.IsEnterFovLitPassActive();
+  // Era26 I-O1: under void_pressure use full focus radius (not VB clamp≤2).
+  int vb_radius =
+      VoidRelightCollectRadius(focus_radius, missing_visible_mesh,
+                               void_pressure, visible_black_no_ticket_n > 0);
+  // FZ2.1-B2c: narrow enter collect ring to reduce no_ticket peak.
+  if (enter_fov_lit)
+  {
+    vb_radius = std::min(vb_radius, 3);
+  }
+  const int stale_cap = nearest_vb_no_ticket
+                            ? VisibleBlackNoTicketRepairCap(
+                                  visible_black_no_ticket_n,
+                                  repair_cap + (missing_visible_mesh ? 4 : 0),
+                                  moving, enter_fov_lit)
+                            : repair_cap;
+  const int void_base = VoidRelightCollectCap(repair_cap, void_pressure);
+  const int void_cap =
+      nearest_vb_no_ticket
+          ? VisibleBlackNoTicketVoidCap(
+                visible_black_no_ticket_n,
+                OceanVoidRelightDrainCapMoving(void_pressure, void_base),
+                moving)
+          : OceanVoidRelightDrainCapMoving(void_pressure, void_base);
+  world.CollectFullyDarkFocusColumns(focus_ground_horiz, vb_radius,
+                                     void_dark_cols, void_cap);
+  // Phase 5.7R2: skip CollectStaleDark on VB plateau (O(R²) diet).
+  const bool skip_stale_collect = ShouldSkipStaleCollectOnVbPlateau(
+      visible_black_n, PrevVbPub_, visible_black_no_ticket_n, PrevNoTicket_,
+      vb_consume, cooldown_ok, relight_fifo_n);
+  PrevVbPub_ = visible_black_n;
+  PrevNoTicket_ = visible_black_no_ticket_n;
+  if (!skip_stale_collect)
+  {
+    world.CollectStaleDarkFocusColumns(focus_ground_horiz, vb_radius,
+                                       stale_dark_cols, stale_cap);
+  }
+  // Drop columns already in PendingLight from stale Remesh set — void columns
+  // must RelightThenMesh (Era30 I-O3), not skip as stale-only.
+  if (!pending_cols.empty() && !stale_dark_cols.empty())
+  {
+    std::unordered_set<uint64_t> pending_keys;
+    pending_keys.reserve(pending_cols.size() * 2);
+    for (const glm::ivec2 &c : pending_cols)
     {
-      Enqueue(focus, ColumnWorkKind::RelightThenMesh, 96);
+      pending_keys.insert(
+          (static_cast<uint64_t>(static_cast<uint32_t>(c.x)) << 32) |
+          static_cast<uint32_t>(c.y));
+    }
+    std::unordered_set<uint64_t> void_keys;
+    void_keys.reserve(void_dark_cols.size() * 2);
+    for (const glm::ivec2 &c : void_dark_cols)
+    {
+      void_keys.insert(
+          (static_cast<uint64_t>(static_cast<uint32_t>(c.x)) << 32) |
+          static_cast<uint32_t>(c.y));
+    }
+    stale_dark_cols.erase(
+        std::remove_if(
+            stale_dark_cols.begin(), stale_dark_cols.end(),
+            [&](const glm::ivec2 &c)
+            {
+              const uint64_t k =
+                  (static_cast<uint64_t>(static_cast<uint32_t>(c.x)) << 32) |
+                  static_cast<uint32_t>(c.y);
+              if (!pending_keys.count(k))
+              {
+                return false;
+              }
+              const bool void_col = void_keys.count(k) > 0;
+              if (ShouldSkipStaleRemeshForPendingVoid(true, void_col))
+              {
+                ++world.GetPhysicsTelemetryMutable()
+                      .StageSkipRemeshPendingLight;
+                return true;
+              }
+              return false;
+            }),
+        stale_dark_cols.end());
+  }
+  // Void wins over stale for the same column (Relight only).
+  if (!void_dark_cols.empty() && !stale_dark_cols.empty())
+  {
+    std::unordered_set<uint64_t> void_keys;
+    void_keys.reserve(void_dark_cols.size() * 2);
+    for (const glm::ivec2 &c : void_dark_cols)
+    {
+      void_keys.insert(
+          (static_cast<uint64_t>(static_cast<uint32_t>(c.x)) << 32) |
+          static_cast<uint32_t>(c.y));
+    }
+    stale_dark_cols.erase(
+        std::remove_if(
+            stale_dark_cols.begin(), stale_dark_cols.end(),
+            [&](const glm::ivec2 &c)
+            {
+              const uint64_t k =
+                  (static_cast<uint64_t>(static_cast<uint32_t>(c.x)) << 32) |
+                  static_cast<uint32_t>(c.y);
+              return void_keys.count(k) > 0;
+            }),
+        stale_dark_cols.end());
+  }
+  if (!stale_dark_cols.empty())
+  {
+    EnqueueVisibleBlackRepairTickets(intent_sink, focus, stale_dark_cols);
+  }
+  const bool second_pass_idle = nearest_vb_no_ticket && async_ok && !moving &&
+                                visible_black_no_ticket_n > 20;
+  const bool second_pass_moving =
+      nearest_vb_no_ticket && async_ok && moving &&
+      visible_black_no_ticket_n > 20 &&
+      static_cast<int>(stale_dark_cols.size()) < stale_cap;
+  const bool second_pass_enter_peak =
+      enter_fov_lit && async_ok && visible_black_no_ticket_n > 40 &&
+      static_cast<int>(stale_dark_cols.size()) < stale_cap;
+  if ((second_pass_idle || second_pass_moving) && stale_dark_cols.empty())
+  {
+    const int remain = stale_cap;
+    const int second_radius = std::max(1, vb_radius - 1);
+    std::vector<glm::ivec2> extra;
+    world.CollectStaleDarkFocusColumns(focus_ground_horiz, second_radius, extra,
+                                       remain);
+    if (!extra.empty())
+    {
+      EnqueueVisibleBlackRepairTickets(intent_sink, focus, extra);
     }
   }
-  constexpr double kStaleRepairCooldownSec = 2.0;
-  const auto now = std::chrono::steady_clock::now();
-  const bool cooldown_ok =
-      LastStaleRepairWave.time_since_epoch().count() == 0 ||
-      std::chrono::duration<double>(now - LastStaleRepairWave).count() >=
-          kStaleRepairCooldownSec;
-  const bool allow_stale_wave_base =
-      cooldown_ok && !prep_over_budget &&
-      (stale_n > 40 || (dark_n > 500 && stale_n > 0));
-  const bool async_ok = pending_async < 48;
-  const bool pending_light = world.GetPhysicsTelemetry().FocusPendingDark > 0;
-  // Era32 P1: lit_pending = sticky remesh-after-light only — NOT
-  // visible_black_n (VB must RelightThenMesh, not DesiredStage RemeshSeam).
-  const bool lit_pending = world.GetPhysicsTelemetry().FocusStickyRemesh > 0;
-  const bool unlit_published =
-      pending_light && !missing_visible_mesh &&
-      (world.GetPhysicsTelemetry().FocusDarkMesh > 0 ||
-       world.GetPhysicsTelemetry().DarkFaceVoidNearN > 0);
-  const bool dark_drawable =
-      visible_black_n > 0 || world.GetPhysicsTelemetry().DarkFaceVoidNearN > 0;
-  const ColumnDesiredDecision desired = DeriveColumnDesiredStage(
-      missing_visible_mesh, /*stale_focus=*/allow_stale_wave_base && async_ok,
-      /*void_focus=*/!missing_visible_mesh && !moving && cooldown_ok &&
-          (void_n > 200 || (void_n > 40 && stale_n > 40)),
-      pending_light, lit_pending, unlit_published, dark_drawable);
-  const bool nearest_vb_heal = async_ok && visible_black_n > 0;
-  const bool nearest_vb_no_ticket =
-      ShouldEnqueueNearestVbNoTicket(visible_black_no_ticket_n > 0, async_ok);
-  const bool void_pressure = ShouldReserveVoidRelightSlots(
-      void_n, visible_black_n, missing_visible_mesh);
-  const bool allow_stale_wave =
-      desired.stage == ColumnDesiredStage::RemeshSeam ||
-      world.GetPhysicsTelemetry().FocusStickyRemesh > 0 ||
-      (allow_stale_wave_base && async_ok &&
-       (missing_visible_mesh ? (stale_n > 40) : true));
-  const bool allow_void_wave =
-      desired.stage == ColumnDesiredStage::RelightOnly ||
-      desired.stage == ColumnDesiredStage::RelightThenMesh ||
-      (!missing_visible_mesh && !moving && cooldown_ok &&
-       (void_n > 200 || (void_n > 40 && stale_n > 40)));
-  const int repair_cap_base = !moving ? std::min(12, std::max(4, recover_n))
-                                      : std::min(6, std::max(2, recover_n / 2));
-  // FZ2.7-P15b (ex-P14 F4): moving VB orphan pressure — +2 RelightThenMesh
-  // budget.
-  const int repair_cap = (moving && visible_black_no_ticket_n > 20)
-                             ? std::min(8, repair_cap_base + 2)
-                             : repair_cap_base;
-
-  // Era17 P1: continuous heal while VisibleBlackFocusN>0 (not only NoTicket).
-  // Era19 P2: void→Relight only; stale→Remesh only; PendingLight skips Remesh.
-  // Era22 I-V3: no_ticket ⇒ collect on full focus_radius (nearest 1–2).
-  // Era23 I-V4/I-V7: void pressure keeps void_cap≥2 even when no_ticket=0.
-  if (nearest_vb_heal || nearest_vb_no_ticket || void_pressure)
+  else if (second_pass_enter_peak)
   {
-    const bool enter_fov_lit = world.IsEnterFovLitPassActive();
-    // Era26 I-O1: under void_pressure use full focus radius (not VB clamp≤2).
-    int vb_radius =
-        VoidRelightCollectRadius(focus_radius, missing_visible_mesh,
-                                 void_pressure, visible_black_no_ticket_n > 0);
-    // FZ2.1-B2c: narrow enter collect ring to reduce no_ticket peak.
-    if (enter_fov_lit)
+    const int remain =
+        std::min(enter_fov_lit ? 4 : 1,
+                 stale_cap - static_cast<int>(stale_dark_cols.size()));
+    if (remain > 0)
     {
-      vb_radius = std::min(vb_radius, 3);
-    }
-    const int stale_cap = nearest_vb_no_ticket
-                              ? VisibleBlackNoTicketRepairCap(
-                                    visible_black_no_ticket_n,
-                                    repair_cap + (missing_visible_mesh ? 4 : 0),
-                                    moving, enter_fov_lit)
-                              : repair_cap;
-    const int void_base = VoidRelightCollectCap(repair_cap, void_pressure);
-    const int void_cap =
-        nearest_vb_no_ticket
-            ? VisibleBlackNoTicketVoidCap(
-                  visible_black_no_ticket_n,
-                  OceanVoidRelightDrainCapMoving(void_pressure, void_base),
-                  moving)
-            : OceanVoidRelightDrainCapMoving(void_pressure, void_base);
-    world.CollectFullyDarkFocusColumns(focus_ground_horiz, vb_radius,
-                                       void_dark_cols, void_cap);
-    // Phase 5.7R2: skip CollectStaleDark on VB plateau (O(R²) diet).
-    static int prev_vb_pub = -1;
-    static int prev_no_ticket = -1;
-    const bool skip_stale_collect = ShouldSkipStaleCollectOnVbPlateau(
-        visible_black_n, prev_vb_pub, visible_black_no_ticket_n, prev_no_ticket,
-        vb_consume, cooldown_ok, relight_fifo_n);
-    prev_vb_pub = visible_black_n;
-    prev_no_ticket = visible_black_no_ticket_n;
-    if (!skip_stale_collect)
-    {
-      world.CollectStaleDarkFocusColumns(focus_ground_horiz, vb_radius,
-                                         stale_dark_cols, stale_cap);
-    }
-    // Drop columns already in PendingLight from stale Remesh set — void columns
-    // must RelightThenMesh (Era30 I-O3), not skip as stale-only.
-    if (!pending_cols.empty() && !stale_dark_cols.empty())
-    {
-      std::unordered_set<uint64_t> pending_keys;
-      pending_keys.reserve(pending_cols.size() * 2);
-      for (const glm::ivec2 &c : pending_cols)
-      {
-        pending_keys.insert(
-            (static_cast<uint64_t>(static_cast<uint32_t>(c.x)) << 32) |
-            static_cast<uint32_t>(c.y));
-      }
-      std::unordered_set<uint64_t> void_keys;
-      void_keys.reserve(void_dark_cols.size() * 2);
-      for (const glm::ivec2 &c : void_dark_cols)
-      {
-        void_keys.insert(
-            (static_cast<uint64_t>(static_cast<uint32_t>(c.x)) << 32) |
-            static_cast<uint32_t>(c.y));
-      }
-      stale_dark_cols.erase(
-          std::remove_if(
-              stale_dark_cols.begin(), stale_dark_cols.end(),
-              [&](const glm::ivec2 &c)
-              {
-                const uint64_t k =
-                    (static_cast<uint64_t>(static_cast<uint32_t>(c.x)) << 32) |
-                    static_cast<uint32_t>(c.y);
-                if (!pending_keys.count(k))
-                {
-                  return false;
-                }
-                const bool void_col = void_keys.count(k) > 0;
-                if (ShouldSkipStaleRemeshForPendingVoid(true, void_col))
-                {
-                  ++world.GetPhysicsTelemetryMutable()
-                        .StageSkipRemeshPendingLight;
-                  return true;
-                }
-                return false;
-              }),
-          stale_dark_cols.end());
-    }
-    // Void wins over stale for the same column (Relight only).
-    if (!void_dark_cols.empty() && !stale_dark_cols.empty())
-    {
-      std::unordered_set<uint64_t> void_keys;
-      void_keys.reserve(void_dark_cols.size() * 2);
-      for (const glm::ivec2 &c : void_dark_cols)
-      {
-        void_keys.insert(
-            (static_cast<uint64_t>(static_cast<uint32_t>(c.x)) << 32) |
-            static_cast<uint32_t>(c.y));
-      }
-      stale_dark_cols.erase(
-          std::remove_if(
-              stale_dark_cols.begin(), stale_dark_cols.end(),
-              [&](const glm::ivec2 &c)
-              {
-                const uint64_t k =
-                    (static_cast<uint64_t>(static_cast<uint32_t>(c.x)) << 32) |
-                    static_cast<uint32_t>(c.y);
-                return void_keys.count(k) > 0;
-              }),
-          stale_dark_cols.end());
-    }
-    if (!stale_dark_cols.empty())
-    {
-      EnqueueVisibleBlackRepairTickets(intent_sink, focus, stale_dark_cols);
-    }
-    // FZ2-R6 / FZ2.2-C2a: second collect idle-only; C2c enter peak one-shot.
-    // FZ2.7-P15b (ex-P14 F4): also one moving second pass under no_ticket
-    // orphan. Phase 5.7R: drop FocusMissing any-no_ticket second-pass; rescan
-    // only if pass1 returned 0 (avoid double O(R²) Collect).
-    const bool second_pass_idle = nearest_vb_no_ticket && async_ok && !moving &&
-                                  visible_black_no_ticket_n > 20;
-    const bool second_pass_moving =
-        nearest_vb_no_ticket && async_ok && moving &&
-        visible_black_no_ticket_n > 20 &&
-        static_cast<int>(stale_dark_cols.size()) < stale_cap;
-    const bool second_pass_enter_peak =
-        enter_fov_lit && async_ok && visible_black_no_ticket_n > 40 &&
-        static_cast<int>(stale_dark_cols.size()) < stale_cap;
-    if ((second_pass_idle || second_pass_moving) && stale_dark_cols.empty())
-    {
-      const int remain = stale_cap;
-      const int second_radius = std::max(1, vb_radius - 1);
       std::vector<glm::ivec2> extra;
-      world.CollectStaleDarkFocusColumns(focus_ground_horiz, second_radius,
-                                         extra, remain);
+      world.CollectStaleDarkFocusColumns(focus_ground_horiz, vb_radius, extra,
+                                         remain);
       if (!extra.empty())
       {
         EnqueueVisibleBlackRepairTickets(intent_sink, focus, extra);
       }
     }
-    else if (second_pass_enter_peak)
-    {
-      // FZ2.4-P1: enter peak second pass — cap remain≤1 (no full O(n) flood).
-      const int remain =
-          std::min(enter_fov_lit ? 4 : 1,
-                   stale_cap - static_cast<int>(stale_dark_cols.size()));
-      if (remain > 0)
-      {
-        std::vector<glm::ivec2> extra;
-        world.CollectStaleDarkFocusColumns(focus_ground_horiz, vb_radius, extra,
-                                           remain);
-        if (!extra.empty())
-        {
-          EnqueueVisibleBlackRepairTickets(intent_sink, focus, extra);
-        }
-      }
-    }
-    if (!void_dark_cols.empty())
-    {
-      EnqueueVoidDarkRelightTickets(intent_sink, focus, void_dark_cols);
-      // G1: Note+FIFO for every void ticket (collect already ≤void_cap ~2–4).
-      // Previously only under void_pressure with note_cap=2 → FullyDarkStalled
-      // while RelightThenMesh sat in the heap without PendingLight progress.
-      for (const glm::ivec2 &col : void_dark_cols)
-      {
-        if (world.IsPendingLightBeforeMesh(col))
-        {
-          continue;
-        }
-        world.EnqueueVoidDarkColumnRelightNote(col);
-      }
-    }
-    // Audit16 S5: Flow FullyDark census remesh demand removed (N04 FREEZE).
   }
+  if (!void_dark_cols.empty())
+  {
+    EnqueueVoidDarkRelightTickets(intent_sink, focus, void_dark_cols);
+    for (const glm::ivec2 &col : void_dark_cols)
+    {
+      if (world.IsPendingLightBeforeMesh(col))
+      {
+        continue;
+      }
+      world.EnqueueVoidDarkColumnRelightNote(col);
+    }
+  }
+}
 
-  // Classic sticky/stale wave (thresholds + Sticky Note) when not in VB heal.
+void UColumnFlowExecutor::TickDerivedClassicRepairWave(
+    UWorld &world, AdmissionSink &intent_sink, glm::ivec3 focus_ground_horiz,
+    glm::ivec2 focus, int focus_radius, bool missing_visible_mesh,
+    bool cooldown_ok, bool allow_stale_wave_base, bool allow_stale_wave,
+    bool allow_void_wave, bool nearest_vb_heal, bool nearest_vb_no_ticket,
+    bool void_pressure, int recover_n,
+    std::chrono::steady_clock::time_point now,
+    const std::vector<glm::ivec2> &sticky_cols,
+    std::vector<glm::ivec2> &stale_dark_cols,
+    std::vector<glm::ivec2> &void_dark_cols)
+{
   if (!nearest_vb_heal && !nearest_vb_no_ticket && !void_pressure &&
       allow_stale_wave)
   {
@@ -1608,8 +1542,6 @@ void UColumnFlowExecutor::TickDerived(
   }
   if (!nearest_vb_heal)
   {
-    // Sticky maintenance: FirstMesh for undrawn; clear sticky if repair owned.
-    // ColPipe P1: no RemeshSeam dual-feed on PreferKick drawables.
     for (const glm::ivec2 &col : sticky_cols)
     {
       if (world.IsPendingLightBeforeMesh(col))
@@ -1628,7 +1560,6 @@ void UColumnFlowExecutor::TickDerived(
         if (rec && ColumnVisualForbidsTicketWithoutFifo(
                        rec->visual, /*has_repair_ticket=*/true, has_pl_or_fifo))
         {
-          // NeedRelight/NeedRemesh without PL/fifo: schedule Dirty via Note.
           world.NoteColumnRepairNeeded(col);
           continue;
         }
@@ -1679,6 +1610,114 @@ void UColumnFlowExecutor::TickDerived(
   {
     LastStaleRepairWave = now;
   }
+}
+
+void UColumnFlowExecutor::TickDerived(
+    UWorld &world, glm::ivec3 focus_ground_horiz, int focus_radius, bool moving,
+    bool missing_visible_mesh, bool visual_holes, bool idle_remesh_debt,
+    bool idle_focus_dirty_debt, int /*pending_focus_n*/, int recover_n,
+    int admit_n, double /*last_frame_ms*/, int pending_async,
+    bool prep_over_budget)
+{
+  BindDecideWorld(&world);
+  AdmissionSink intent_sink{*this, world};
+  AdvanceCooldownFrame();
+  const glm::ivec2 focus(focus_ground_horiz.x, focus_ground_horiz.z);
+  std::vector<glm::ivec2> pending_cols;
+  std::vector<glm::ivec2> sticky_cols;
+  world.CollectPendingLightFocusColumns(
+      focus_ground_horiz, focus_radius, pending_cols,
+      ColumnFlowRecordDomain::PendingLimit(recover_n));
+  world.CollectStickyRemeshFocusColumns(
+      focus_ground_horiz, focus_radius, sticky_cols,
+      ColumnFlowRecordDomain::StickyLimit(recover_n));
+
+  TickDerivedFocusAndPending(world, focus_ground_horiz, focus, focus_radius,
+                             moving, missing_visible_mesh, visual_holes,
+                             idle_remesh_debt, idle_focus_dirty_debt, recover_n,
+                             admit_n, pending_cols);
+
+  std::vector<glm::ivec2> stale_dark_cols;
+  std::vector<glm::ivec2> void_dark_cols;
+  const int stale_n = world.GetPhysicsTelemetry().DarkFaceStaleNearN;
+  const int dark_n = world.GetPhysicsTelemetry().DarkFaceNearN;
+  const int void_n = world.GetPhysicsTelemetry().DarkFaceVoidNearN;
+  const int visible_black_n = world.GetPhysicsTelemetry().VisibleBlackFocusN;
+  const int visible_black_no_ticket_n =
+      world.GetPhysicsTelemetry().VisibleBlackNoTicketN;
+  const int vb_stalled_n = world.GetPhysicsTelemetry().VisibleBlackStalledN;
+  const bool vb_consume = IsTicketedVbConsumeMode(
+      visible_black_no_ticket_n, visible_black_n, vb_stalled_n, moving);
+  const bool latch_debt_bias =
+      world.GetPhysicsTelemetry().EnterSettleSoftForceWithDebt != 0 &&
+      world.GetPhysicsTelemetry().VisibilityDebt > 0;
+  const int relight_fifo_n = world.GetPhysicsTelemetry().RelightFifoN;
+
+  TickDerivedVbConsumeAndLatch(world, focus_ground_horiz, focus, moving,
+                               missing_visible_mesh, vb_consume,
+                               latch_debt_bias);
+
+  constexpr double kStaleRepairCooldownSec = 2.0;
+  const auto now = std::chrono::steady_clock::now();
+  const bool cooldown_ok =
+      LastStaleRepairWave.time_since_epoch().count() == 0 ||
+      std::chrono::duration<double>(now - LastStaleRepairWave).count() >=
+          kStaleRepairCooldownSec;
+  const bool allow_stale_wave_base =
+      cooldown_ok && !prep_over_budget &&
+      (stale_n > 40 || (dark_n > 500 && stale_n > 0));
+  const bool async_ok = pending_async < 48;
+  const bool pending_light = world.GetPhysicsTelemetry().FocusPendingDark > 0;
+  const bool lit_pending = world.GetPhysicsTelemetry().FocusStickyRemesh > 0;
+  const bool unlit_published =
+      pending_light && !missing_visible_mesh &&
+      (world.GetPhysicsTelemetry().FocusDarkMesh > 0 ||
+       world.GetPhysicsTelemetry().DarkFaceVoidNearN > 0);
+  const bool dark_drawable =
+      visible_black_n > 0 || world.GetPhysicsTelemetry().DarkFaceVoidNearN > 0;
+  const ColumnDesiredDecision desired = DeriveColumnDesiredStage(
+      missing_visible_mesh, /*stale_focus=*/allow_stale_wave_base && async_ok,
+      /*void_focus=*/!missing_visible_mesh && !moving && cooldown_ok &&
+          (void_n > 200 || (void_n > 40 && stale_n > 40)),
+      pending_light, lit_pending, unlit_published, dark_drawable);
+  const bool nearest_vb_heal = async_ok && visible_black_n > 0;
+  const bool nearest_vb_no_ticket =
+      ShouldEnqueueNearestVbNoTicket(visible_black_no_ticket_n > 0, async_ok);
+  const bool void_pressure = ShouldReserveVoidRelightSlots(
+      void_n, visible_black_n, missing_visible_mesh);
+  const bool allow_stale_wave =
+      desired.stage == ColumnDesiredStage::RemeshSeam ||
+      world.GetPhysicsTelemetry().FocusStickyRemesh > 0 ||
+      (allow_stale_wave_base && async_ok &&
+       (missing_visible_mesh ? (stale_n > 40) : true));
+  const bool allow_void_wave =
+      desired.stage == ColumnDesiredStage::RelightOnly ||
+      desired.stage == ColumnDesiredStage::RelightThenMesh ||
+      (!missing_visible_mesh && !moving && cooldown_ok &&
+       (void_n > 200 || (void_n > 40 && stale_n > 40)));
+  const int repair_cap_base = !moving ? std::min(12, std::max(4, recover_n))
+                                      : std::min(6, std::max(2, recover_n / 2));
+  const int repair_cap = (moving && visible_black_no_ticket_n > 20)
+                             ? std::min(8, repair_cap_base + 2)
+                             : repair_cap_base;
+
+  if (nearest_vb_heal || nearest_vb_no_ticket || void_pressure)
+  {
+    TickDerivedVbHealWave(world, intent_sink, focus_ground_horiz, focus,
+                          focus_radius, moving, missing_visible_mesh, async_ok,
+                          cooldown_ok, vb_consume, nearest_vb_no_ticket,
+                          void_pressure, visible_black_n,
+                          visible_black_no_ticket_n, relight_fifo_n, repair_cap,
+                          pending_cols, stale_dark_cols, void_dark_cols);
+  }
+
+  TickDerivedClassicRepairWave(
+      world, intent_sink, focus_ground_horiz, focus, focus_radius,
+      missing_visible_mesh, cooldown_ok, allow_stale_wave_base,
+      allow_stale_wave, allow_void_wave, nearest_vb_heal, nearest_vb_no_ticket,
+      void_pressure, recover_n, now, sticky_cols, stale_dark_cols,
+      void_dark_cols);
+
   if (nearest_vb_heal || !stale_dark_cols.empty() || !void_dark_cols.empty())
   {
     const UWorld::VisibleBlackFocusSample cached =

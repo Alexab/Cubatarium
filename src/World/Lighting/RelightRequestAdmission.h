@@ -53,6 +53,7 @@ private:
   RelightCaptureInputDomain Input;
   int MinY{}, MaxY{};
   friend class UWorld;
+  friend class UAsyncRelightDriver;
   const void *World{},*Builder{};
   std::weak_ptr<const uint64_t> Clock;
   uint64_t RootId{},JobId{},PredecessorId{},WorldEpoch{},Epoch{},Limit{};

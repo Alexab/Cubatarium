@@ -747,6 +747,20 @@ void TestBlockInteractionServices()
 
 } // namespace
 
+namespace cutum_test
+{
+int RunWorldMetadataStoreTests();
+int RunAsyncTerrainIoSmTests();
+int RunMarkRelitRealTests();
+int RunRelightQueueTests();
+int RunCooperativeWorldOpsTests();
+int RunMultiWorldIsolationTests();
+int RunFogPullInTests();
+int RunSoftDeferEmptyTests();
+int RunFaceDebtRepairTests();
+int RunWorldReadinessUnloadTests();
+} // namespace cutum_test
+
 int main(int argc, char **argv)
 {
   std::string onlyCase;
@@ -774,6 +788,26 @@ int main(int argc, char **argv)
   runIf("world_environment_creatures", TestWorldEnvironmentCreatures);
   runIf("world_item_system", TestWorldItemSystem);
   runIf("block_interaction_services", TestBlockInteractionServices);
+  runIf("world_metadata_store",
+        []() { Failures += cutum_test::RunWorldMetadataStoreTests(); });
+  runIf("async_terrain_io_sm",
+        []() { Failures += cutum_test::RunAsyncTerrainIoSmTests(); });
+  runIf("mark_relit_real",
+        []() { Failures += cutum_test::RunMarkRelitRealTests(); });
+  runIf("relight_queue",
+        []() { Failures += cutum_test::RunRelightQueueTests(); });
+  runIf("cooperative_world_ops",
+        []() { Failures += cutum_test::RunCooperativeWorldOpsTests(); });
+  runIf("multi_world_isolation",
+        []() { Failures += cutum_test::RunMultiWorldIsolationTests(); });
+  runIf("fog_pull_in",
+        []() { Failures += cutum_test::RunFogPullInTests(); });
+  runIf("soft_defer_empty",
+        []() { Failures += cutum_test::RunSoftDeferEmptyTests(); });
+  runIf("face_debt_repair",
+        []() { Failures += cutum_test::RunFaceDebtRepairTests(); });
+  runIf("world_readiness_unload",
+        []() { Failures += cutum_test::RunWorldReadinessUnloadTests(); });
 
   if (Failures != 0)
   {
