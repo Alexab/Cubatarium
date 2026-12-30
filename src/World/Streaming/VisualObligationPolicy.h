@@ -38,12 +38,6 @@ struct VisualObligationShadowCounters
   uint64_t draw_mismatches{0};
 };
 
-inline VisualObligationShadowCounters &GetVisualObligationShadowCounters()
-{
-  static VisualObligationShadowCounters counters;
-  return counters;
-}
-
 /// Shadow is opt-in because the per-slice classifier adds work to the draw gate.
 inline bool VisualObligationShadowEnabled()
 {

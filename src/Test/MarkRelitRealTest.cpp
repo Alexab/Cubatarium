@@ -170,7 +170,7 @@ void TestExecuteLitApplyPlanDirtyAndCertificateGate()
   Check(world->GetColumnEmergeState(ground) == cutum::ColumnEmergeState::LitReady,
         "Certified finalized plan advances column emerge state to LitReady");
 
-  cutum::GetColumnFlowExecutor().RetireWorld(world.get());
+  world->GetColumnFlowExecutor().RetireWorld(world.get());
 }
 
 void TestMarkRelitChunksForMeshPrimaryBand()
@@ -212,7 +212,7 @@ void TestMarkRelitChunksForMeshPrimaryBand()
             rec->visual_obligation == cutum::VisualObligation::LitDrawable,
         "Non-dark relit primary column reaches LitDrawable obligation");
 
-  cutum::GetColumnFlowExecutor().RetireWorld(world.get());
+  world->GetColumnFlowExecutor().RetireWorld(world.get());
 }
 
 void TestEmptyRelitChunksGraceful()
@@ -239,7 +239,7 @@ void TestEmptyRelitChunksGraceful()
   Check(world->GetColumnEmergeState(ground) == cutum::ColumnEmergeState::LitReady,
         "Certified empty relit_chunks advances column emerge state to LitReady");
 
-  cutum::GetColumnFlowExecutor().RetireWorld(world.get());
+  world->GetColumnFlowExecutor().RetireWorld(world.get());
 }
 
 } // namespace

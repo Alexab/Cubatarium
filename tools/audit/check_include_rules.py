@@ -47,7 +47,6 @@ REVERSE_ALLOWLIST: set[tuple[str, str]] = {
     ("src/Render/Engine/GeometryEngine.cpp", "World/Lighting/LightUtil.h"),
     ("src/Render/Engine/GeometryEngine.cpp", "World/Lighting/RelightInputValidation.h"),
     ("src/Render/Engine/GeometryEngine.cpp", "World/Streaming/ChunkRenderDemand.h"),
-    ("src/Render/Engine/GeometryEngine.cpp", "World/Streaming/ColumnFlowExecutor.h"),
     ("src/Render/Engine/GeometryEngine.cpp", "World/Streaming/VisualObligationPolicy.h"),
     ("src/Render/Engine/GreedyGpuPublication.cpp", "World/Streaming/ChunkRenderDemand.h"),
     ("src/Render/Engine/UnderwaterFogPass.cpp", "World/Lighting/LightUtil.h"),

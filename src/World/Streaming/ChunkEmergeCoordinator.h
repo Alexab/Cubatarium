@@ -4,6 +4,7 @@
 #include "Core/Memory/MemberCallbackStorage.h"
 
 #include "World/Chunks/ChunkManager.h"
+#include "World/Streaming/MeshWorkAdmission.h"
 #include "World/Streaming/SoftDeferFramePolicy.h"
 #include "World/Streaming/StreamingPressure.h"
 #include "World/Streaming/ColumnRecordBirthSource.h"
@@ -11,6 +12,7 @@
 #include <cstdint>
 #include <deque>
 #include <limits>
+#include <memory>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -69,6 +71,7 @@ public:
                   int default_load_ops, double last_frame_ms = 0.0);
 
   void TickMeshEmerge(UWorld &world, const StreamingPressureCaps &pressure);
+  void ResetRuntimeState();
 
   /// Column aggregate promotion after a lit slice publication notification.
   /// The caller supplies the scheduling owner; section publication remains
@@ -187,6 +190,49 @@ private:
   int64_t EmptyBatchRiseT0Ms{0};
   int EmptyBatchRisePeak{0};
   int64_t EmptyBatchDropMarkMs{0};
+  struct FEmergeRuntimeState
+  {
+    uint64_t NextSdAttempt{1};
+    int IdleFocusDirtyPrev{0};
+    int IdleFocusDirtyHighFrames{0};
+    int IdleCancelCooldown{0};
+    int IdleVisualDrainCd{0};
+    int IdlePendingPlateauFrames{0};
+    int IdlePendingPlateauLast{-1};
+    int StickyRemeshDrainCd{0};
+    int SoftDeferRimScanCd{0};
+    int AsyncReliefCooldown{0};
+    bool RingCacheValid{false};
+    bool RingCachedReady{true};
+    bool RingEnterWasActive{false};
+    glm::ivec3 RingCacheFocus{0};
+    uint64_t RingWorldEpoch{0};
+    bool RingWasDirty{false};
+    bool RingHadUnfinished{false};
+    bool RingHadNotReady{false};
+    uint64_t RingNextRecheckEpoch{0};
+    bool FlushedForHoles{false};
+    bool WasMoving{false};
+    int IdlePendingPromoteCd{0};
+    int IdlePendingSyncCd{0};
+    int OceanVoidDrainCd{0};
+    int LandPendingDrainCd{0};
+    int RecoverWatchdogFrames{0};
+    int UnderfeetImmediateCd{0};
+    int ForceHoleCd{0};
+    glm::ivec3 LastCarveHole{0, std::numeric_limits<int>::min(), 0};
+    uint64_t LastCarveEpoch{0};
+    int TelemetryMismatchFrames{0};
+    int RimOwnershipCd{0};
+    int RimChainStallFrames{0};
+    int IngressDebtStreak{0};
+    int IngressDebtOkPeriods{0};
+    uint64_t PriorWitnessRetarget{0};
+
+    void Reset() { *this = {}; }
+  } RuntimeState_{};
+  MeshWorkAdmissionState AdmissionState_{};
+  std::unique_ptr<std::unordered_set<uint64_t>> PrevFocusRing_;
 };
 
 } // namespace cutum

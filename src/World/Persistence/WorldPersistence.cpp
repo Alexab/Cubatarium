@@ -997,8 +997,9 @@ void UWorldPersistence::FinalizeAsyncTerrainColumnLoad(
           {
             continue;
           }
-          GetColumnFlowExecutor().EnqueueForWorld(world, n, ColumnWorkKind::RelightThenMesh,
-                                          /*priority=*/50);
+          world.GetColumnFlowExecutor().EnqueueForWorld(
+              world, n, ColumnWorkKind::RelightThenMesh,
+              /*priority=*/50);
           ++world.GetPhysicsTelemetryMutable().DiskLightRepairedN;
           break;
         }

@@ -243,7 +243,7 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
         if(intent)for(unsigned n=0;n<4;++n){const auto &slot=intent->flow_intent[n];const bool first=n==static_cast<unsigned>(ColumnWorkKind::FirstMesh);complete&=slot.pending==first;if(first)complete&=slot.cy==coord.y&&slot.priority==100&&!slot.scan_full_focus;}
       }
       else complete&=!record&&store.ReadBirthSource().AttemptsUpper()==0;
-      complete&=GetColumnFlowExecutor().Scheduler().LiveCount()==0;
+      complete&=world.GetColumnFlowExecutor().Scheduler().LiveCount()==0;
     }
     else if(debt)
     {
@@ -276,7 +276,7 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
         {"generation",intent?intent->flow_intent_generation:0},{"expected_generation",store.GetFlowIntentGeneration()},
         {"visual_owned",record&&record->visual_obligation==VisualObligation::SoftDeferOwned},
         {"visual_attempt",record?record->visual_attempt_id:0},{"visual_deadline_ms",record?record->visual_deadline_ms:0},
-        {"scheduler_live",GetColumnFlowExecutor().Scheduler().LiveCount()}};
+        {"scheduler_live",world.GetColumnFlowExecutor().Scheduler().LiveCount()}};
     }
     out["profile"]=mode==LightingMode::Full?"full":"flat";out["regime"]=regime;out["mask"]=mask;
     out["passed"]=complete;out["expected_cold_nodes"]=int(creating);out["observed_node_requests"]=watch.nodes;
@@ -457,7 +457,7 @@ inline Json Run(int selected,int prefix=-1,bool consume=false,bool aligned=false
           const bool worker_idle=worker_wait?world.WaitForPendingRelightJobsFor(std::chrono::milliseconds(50)):false;
           const auto completed_before=world.GetRelightCompletedSize();
           world.DrainAsyncRelightResults(4,true,true);
-          GetColumnFlowExecutor().DrainBudget(world,1,{coord.x,0,coord.z},0);
+          world.GetColumnFlowExecutor().DrainBudget(world,1,{coord.x,0,coord.z},0);
           CallbackRootSourceProbe::ConsumeCoordinatorDebt(world,8);
           const auto mesh_before=CoordinatorPhysicalWriterProbe::DeliveryOwners(world,coord);
           world.GetMeshService().RebuildDirtyChunksWithStats(world.GetBlockWorld(),world.GetBlockRegistry(),8,8,true,8,50.0,!consume_retained);

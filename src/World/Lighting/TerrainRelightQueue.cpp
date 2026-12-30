@@ -3954,7 +3954,7 @@ void UTerrainRelightQueue::DrainTerrainColumnRelights(UWorld &world,
   }
   {
     const auto &phys = world.GetPhysicsTelemetry();
-    const auto &exec = GetColumnFlowExecutor();
+    const auto &exec = world.GetColumnFlowExecutor();
     if (exec.HasPromoteRelightHold())
     {
       SetRelightFifoPin(exec.GetPromoteRelightHoldColumn(), true);

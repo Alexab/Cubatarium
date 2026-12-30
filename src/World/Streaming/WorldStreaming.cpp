@@ -296,8 +296,19 @@ float QueryTerrainSurfaceWorldY(UWorld &world, const glm::vec3 &eye)
 } // namespace
 
 UWorldStreaming::UWorldStreaming()
-    : EmergeCoordinator(std::make_unique<UChunkEmergeCoordinator>())
+    : EmergeCoordinator(std::make_unique<UChunkEmergeCoordinator>()),
+      ColumnFlowExecutor(std::make_unique<UColumnFlowExecutor>())
 {
+}
+
+void UWorldStreaming::ResetRuntimeState()
+{
+  RuntimeState_.Reset();
+  LastRingReadiness_ = {};
+  if (EmergeCoordinator)
+  {
+    EmergeCoordinator->ResetRuntimeState();
+  }
 }
 
 UWorldStreaming::~UWorldStreaming()
@@ -547,7 +558,7 @@ auto UWorldStreaming::MakeStoredInitChunkScheduler0(UWorld &world)
                   ground, dirty_min, dirty_max,
                   /*include_horizontal_neighbors=*/true,
                   MeshRevisionBumpReason::PriorityWorldStreamingCommit);
-              auto &exec = GetColumnFlowExecutor();
+              auto &exec = world.GetColumnFlowExecutor();
               ColumnWorkItem fm{};
               fm.column = glm::ivec2(ground.x, ground.z);
               fm.kind = ColumnWorkKind::FirstMesh;
@@ -639,7 +650,7 @@ auto UWorldStreaming::MakeStoredInitChunkScheduler0(UWorld &world)
               {
                 return;
               }
-              auto &exec = GetColumnFlowExecutor();
+              auto &exec = world.GetColumnFlowExecutor();
               const glm::ivec2 col(ground.x, ground.z);
               const bool any_drawable = [&]()
               {
@@ -736,7 +747,7 @@ auto UWorldStreaming::MakeStoredInitChunkScheduler0(UWorld &world)
               MeshRevisionBumpReason::PriorityWorldStreamingCommit);
           // Flat/no-relight-deferred path: still pin FirstMesh for near commit.
           {
-            auto &exec = GetColumnFlowExecutor();
+            auto &exec = world.GetColumnFlowExecutor();
             const int focus_cy =
                 FloorDiv(world.GetPreferredLoadFocusBlock().y, CHUNK_SIZE);
             ColumnWorkItem fm{};
@@ -1174,7 +1185,7 @@ auto UWorldStreaming::MakeStoredInitStreamerCallbacks4(UWorld &world)
         ServeTerrainShoreSeal(world, ground, false);
 
         const auto ownership_started = std::chrono::steady_clock::now();
-        UColumnFlowExecutor &flow = GetColumnFlowExecutor();
+        UColumnFlowExecutor &flow = world.GetColumnFlowExecutor();
         const auto &flow_scheduler = flow.Scheduler();
         const bool flow_relight_ticket =
             flow_scheduler.Contains(col, ColumnWorkKind::RelightThenMesh) ||
@@ -1748,7 +1759,7 @@ void UWorldStreaming::RefreshStreamingPressure(
           mesh.HasScreenRayRepairableGeometryDebt(coord, incarnation) ? 1 : 0;
     }
     const glm::ivec2 column(coord.x, coord.z);
-    auto &flow = GetColumnFlowExecutor();
+    auto &flow = world.GetColumnFlowExecutor();
     ColumnWorkItem ticket{};
     const bool has_ticket = flow.Scheduler().GetLiveTicket(column, ticket);
     state.flow_ticket_valid = has_ticket ? 1 : 0;
@@ -2500,7 +2511,7 @@ void UWorldStreaming::RefreshStreamingPressure(
       world.PhysicsTelemetryData.MissHoriz =
           std::max(std::abs(miss_coord.x - focus_ground.x),
                    std::abs(miss_coord.z - focus_ground.z));
-      auto &exec = GetColumnFlowExecutor();
+      auto &exec = world.GetColumnFlowExecutor();
       const glm::ivec2 miss_xz(miss_coord.x, miss_coord.z);
       const bool empty_stuck =
           world.PhysicsTelemetryData.SoftDeferEmptyStuckN > 0 &&
@@ -2545,7 +2556,7 @@ void UWorldStreaming::RefreshStreamingPressure(
                   /*priority=*/true, world.GetProceduralSettings().MinHeight,
                   -1, "miss_witness", &world);
             }
-            GetColumnFlowExecutor().RequestPromoteRelight(miss_xz, 55);
+            world.GetColumnFlowExecutor().RequestPromoteRelight(miss_xz, 55);
           }
         }
       }
@@ -3002,7 +3013,7 @@ void UWorldStreaming::RefreshStreamingPressure(
     world.PhysicsTelemetryData.MissHoriz = 0;
     world.PhysicsTelemetryData.MissScreenRayCandidate = 0;
     world.PhysicsTelemetryData.RelightWitnessHoldN = 0;
-    GetColumnFlowExecutor().SetPromoteRelightHold(glm::ivec2(0), false);
+    world.GetColumnFlowExecutor().SetPromoteRelightHold(glm::ivec2(0), false);
     if (world.Persistence)
     {
       world.Persistence->SetRelightFifoPin(glm::ivec2(0), false);
@@ -3108,7 +3119,7 @@ void UWorldStreaming::RefreshStreamingPressure(
     pt.FocusProxyMissCy = miss_chunk.y;
     pt.FocusProxyMissCz = miss_chunk.z;
     ColumnWorkItem ticket{};
-    const auto &flow = GetColumnFlowExecutor();
+    const auto &flow = world.GetColumnFlowExecutor();
     if (flow.Scheduler().GetLiveTicket(miss_column, ticket))
     {
       pt.FocusProxyFlowTicketKind = static_cast<int>(ticket.kind);
@@ -3606,10 +3617,9 @@ void UWorldStreaming::RefreshStreamingPressure(
       rin.moving = diet_cruise_cadence_final;
       rin.baseline_lit = kVisualStageLitDrawableHoriz;
       rin.focus_radius = focus_radius;
-      rin.prev_effective_lit_ring =
-          RingReadinessLastOutputs().effective_lit_ring;
-      rin.frames_in_mode = RingReadinessLastOutputs().frames_in_mode;
-      RingReadinessLastOutputs() = EvaluateRingReadinessBudget(rin);
+      rin.prev_effective_lit_ring = LastRingReadiness_.effective_lit_ring;
+      rin.frames_in_mode = LastRingReadiness_.frames_in_mode;
+      LastRingReadiness_ = EvaluateRingReadinessBudget(rin);
     }
     world.PhysicsTelemetryData.VisibleBlackCensusMismatch =
         cutum::CensusMismatchRequiresOracle(unfinished_visual, rp.vb_published)
@@ -3778,7 +3788,7 @@ void UWorldStreaming::RefreshStreamingPressure(
       world.PhysicsTelemetryData.MissHoriz = 0;
       world.PhysicsTelemetryData.MissScreenRayCandidate = 0;
       world.PhysicsTelemetryData.RelightWitnessHoldN = 0;
-      GetColumnFlowExecutor().SetPromoteRelightHold(glm::ivec2(0), false);
+      world.GetColumnFlowExecutor().SetPromoteRelightHold(glm::ivec2(0), false);
       if (world.Persistence)
       {
         world.Persistence->SetRelightFifoPin(glm::ivec2(0), false);
@@ -4479,7 +4489,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
         if (IsWorldColumnSourceTraceEnabled() &&
             (pending_before > 0 || ready_before > 0))
         {
-          static uint64_t scheduler_budget_skip_frames = 0;
+          uint64_t &scheduler_budget_skip_frames = RuntimeState_.SchedulerBudgetSkipFrames;
           skip_frames = ++scheduler_budget_skip_frames;
           sample_skip = skip_frames == 1 || skip_frames % 60 == 0;
         }
@@ -4568,6 +4578,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
   const StreamingPressureCaps &pressure = LastPressureCaps;
 
   const ProceduralSettings &procedural = world.GetProceduralSettings();
+  ColumnFlowExecutor->BeginFrame();
   EmergeCoordinator->BeginFrame(procedural, world.LastMovementSpeed,
                                 world.MaxLoadOpsPerFrame,
                                 world.GetLastMovementFrameMs());
@@ -4799,7 +4810,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
     // that have finished generation; applying one can provide the missing
     // source column and keeps the completed queue moving.
     {
-      static int ingress_stall_frames = 0;
+      int &ingress_stall_frames = RuntimeState_.IngressStallFrames;
       if (missing_near_mesh && mesh_async == 0)
       {
         ++ingress_stall_frames;
@@ -5455,7 +5466,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
     bg_budget = std::max(bg_budget, ingress.relight_floor);
   }
   {
-    static int enter_post_lit_frames = 999;
+    int &enter_post_lit_frames = RuntimeState_.EnterPostLitFrames;
     if (world.IsEnterLitGateActive())
     {
       enter_post_lit_frames = 0;
@@ -5511,7 +5522,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
   }
   if (ingress.active && ingress.promote_once)
   {
-    auto &exec = GetColumnFlowExecutor();
+    auto &exec = world.GetColumnFlowExecutor();
     const glm::ivec2 focus_xz(focus_horiz.x, focus_horiz.z);
     const glm::ivec2 witness_xz =
         RepairColumnFromMissWitness(world.PhysicsTelemetryData, focus_xz);
@@ -5667,7 +5678,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
     const int floor_budget = budget.soft_defer_capture_budget;
     if (floor_budget > 0)
     {
-      auto &exec = GetColumnFlowExecutor();
+      auto &exec = world.GetColumnFlowExecutor();
       const glm::ivec2 focus_xz(focus_horiz.x, focus_horiz.z);
       // Anchor on miss witness (horiz 2–3 rim), not focus — else
       // HasRepairTicket on focus blocks floor while hole never gets FirstMesh
@@ -5770,7 +5781,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
             dirty_fm_now > 0 && schedule_ok_now < 2;
         const IngressDebtLevel ingress_debt = static_cast<IngressDebtLevel>(
             world.PhysicsTelemetryData.IngressDebtLevel);
-        static int periods_since_witness_retarget = 999;
+        int &periods_since_witness_retarget = RuntimeState_.PeriodsSinceWitnessRetarget;
         ++periods_since_witness_retarget;
         const bool better_horiz_raw = ShouldAllowBetterHorizWitnessRetarget(
             unf, cand_horiz, SoftDeferCapturePinHoriz, moving_now,
@@ -5833,7 +5844,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
             world.IsPendingLightBeforeMesh(
                 glm::ivec2(SoftDeferCapturePinCx, SoftDeferCapturePinCz)),
             missing_focus_mesh, pin_is_stuck);
-        static int last_witness_vb_no_ticket = 0;
+        int &last_witness_vb_no_ticket = RuntimeState_.LastWitnessVbNoTicket;
         const int vb_nt_now = world.PhysicsTelemetryData.VisibleBlackNoTicketN;
         const bool vb_no_ticket_rising = vb_nt_now > last_witness_vb_no_ticket;
         last_witness_vb_no_ticket = vb_nt_now;
@@ -5843,7 +5854,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
             SoftDeferCapturePinAge, moving_now);
         const ColumnJobStage pin_stage =
             SoftDeferCapturePinValid
-                ? GetColumnFlowExecutor().GetColumnJobStage(
+                ? world.GetColumnFlowExecutor().GetColumnJobStage(
                       glm::ivec2(SoftDeferCapturePinCx, SoftDeferCapturePinCz))
                 : ColumnJobStage::Absent;
         const bool meshing_sla_kick = ShouldKickMissWitnessOnMeshingSla(
@@ -5895,7 +5906,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
         {
           ++world.PhysicsTelemetryData.SoftDeferCaptureRetargetBlockedN;
         }
-        GetColumnFlowExecutor().SetCaptureWitnessPin(
+        world.GetColumnFlowExecutor().SetCaptureWitnessPin(
             glm::ivec2(SoftDeferCapturePinCx, SoftDeferCapturePinCz),
             SoftDeferCapturePinValid, SoftDeferCapturePinAge, hold_witness_pin);
         if (retarget)
@@ -6092,7 +6103,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
         }
         void_slots_active = void_slots || ocean_heal;
         bg_budget = std::max(bg_budget, void_relight_n);
-        auto &exec = GetColumnFlowExecutor();
+        auto &exec = world.GetColumnFlowExecutor();
         // Phase 5.4.3 RelightMissTops: near-focus only under sticky miss+move.
         // Phase 5.5.1: also when PresentableCatchUp / visibility debt after
         // soft_force.
@@ -6125,7 +6136,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
   }
   // Promote via ColumnFlow queue only — TickMeshEmerge DrainBudget owns bump.
   {
-    auto &exec = GetColumnFlowExecutor();
+    auto &exec = world.GetColumnFlowExecutor();
     const glm::ivec2 focus_xz(focus_horiz.x, focus_horiz.z);
     const glm::ivec2 promote_xz = exec.ResolveRelightPromoteColumn(
         RepairColumnFromMissWitness(world.PhysicsTelemetryData, focus_xz));
@@ -6160,7 +6171,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
       (idle_recovery || pending_light_focus_n > 8 || missing_focus_mesh ||
        world.GetAsyncRelightInFlightCount() == 0))
   {
-    auto &exec = GetColumnFlowExecutor();
+    auto &exec = world.GetColumnFlowExecutor();
     const glm::ivec2 focus_xz(focus_horiz.x, focus_horiz.z);
     const glm::ivec2 promote_xz = exec.ResolveRelightPromoteColumn(
         RepairColumnFromMissWitness(world.PhysicsTelemetryData, focus_xz));
@@ -6266,7 +6277,7 @@ void UWorldStreaming::TickAsyncChunkSystems(UWorld &world)
     // over VB inflate.
     if (!moving_now)
     {
-      static int stop_vb_budget_frames = 0;
+      int &stop_vb_budget_frames = RuntimeState_.StopVbBudgetFrames;
       const int vb_nt = world.PhysicsTelemetryData.VisibleBlackNoTicketN;
       const int vb_focus = world.PhysicsTelemetryData.VisibleBlackFocusN;
       if (vb_nt > 0 || vb_focus >= 20)
@@ -6880,7 +6891,7 @@ void UWorldStreaming::ResumeStreamerAfterQuiesce()
 
 void UWorldStreaming::TickMeshEmerge(UWorld &world)
 {
-  GetColumnFlowExecutor().BindDecideWorld(&world);
+  world.GetColumnFlowExecutor().BindDecideWorld(&world);
   CUBA_ZONE("TickMeshEmerge");
   const auto emerge_function_t0 = std::chrono::high_resolution_clock::now();
   auto emerge_elapsed_ms = [&]()
@@ -7291,7 +7302,7 @@ void UWorldStreaming::UpdateStreaming(
   world.PhysicsTelemetryData.SpawnCatchUpProbeMs = 0.0;
   world.PhysicsTelemetryData.VisibilityDebtSampleValid = 0;
   world.PhysicsTelemetryData.VisibilityDebtHinterlandSampleValid = 0;
-  GetColumnFlowExecutor().BindDecideWorld(&world);
+  world.GetColumnFlowExecutor().BindDecideWorld(&world);
   if (kI18WitnessComfortEnabled && WitnessColumnGrace.frames_left > 0)
   {
     --WitnessColumnGrace.frames_left;
@@ -8307,8 +8318,8 @@ void UWorldStreaming::UpdateStreaming(
       // CountEnterVisibilityDebt is needed to release the enter-settle latch,
       // not as a cruise-time readiness oracle. Its R=4 scan was unbudgeted and
       // could coincide with the catch-up scan at a chunk boundary.
-      static int vis_debt_cd = 0;
-      static int cached_vis_debt = 0;
+      int &vis_debt_cd = RuntimeState_.VisDebtCd;
+      int &cached_vis_debt = RuntimeState_.CachedVisDebt;
       const bool need_visibility_debt =
           world.IsEnterSessionActive() ||
           world.GetEnterGameMeshBurstFrames() > 0 ||
@@ -8473,7 +8484,7 @@ void UWorldStreaming::UpdateStreaming(
   const size_t pending_before = trace_history ? world.GetPendingLightBeforeMeshCount() : 0;
   using HistoryClock = std::chrono::steady_clock;
   const auto retirement_start = trace_history ? HistoryClock::now() : HistoryClock::time_point{};
-  const auto retirement = RetireUnownedColumnRecords(world, GetColumnFlowExecutor(), record_focus,
+  const auto retirement = RetireUnownedColumnRecords(world, world.GetColumnFlowExecutor(), record_focus,
       record_radius, 32, /*limit_history=*/true);
   if (trace_history)
   {

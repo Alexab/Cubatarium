@@ -903,8 +903,27 @@ MeshWorkPickRawMode(const MeshWorkAdmissionInput &in, bool holes)
   return MeshWorkAdmission::Mode::Normal;
 }
 
+struct MeshWorkAdmissionState
+{
+  int admission_carve_remain{0};
+  int hole_drain_reenter_cd{0};
+  int hole_drain_fm_fed_frames{0};
+  int hole_drain_empty_fm_frames{0};
+  int hole_drain_schedule_starved_frames{0};
+  int hole_drain_rim_fed_frames{0};
+  int hole_drain_pressure_stale_frames{0};
+  int prev_column_loaded_no_mesh{0};
+  int hole_drain_clnm_drain_frames{0};
+  int prev_miss_witness_age{0};
+  int miss_witness_age_rising{0};
+  int stop_vb_drain_frames{0};
+
+  void Reset() { *this = {}; }
+};
+
 inline MeshWorkAdmission
-ComputeMeshWorkAdmission(const MeshWorkAdmissionInput &in)
+ComputeMeshWorkAdmission(const MeshWorkAdmissionInput &in,
+                         MeshWorkAdmissionState &state)
 {
   MeshWorkAdmission out;
   // Rim-only miss (nh≥5): UV debt alone must not trap HoleDrain; visual_holes still
@@ -950,8 +969,8 @@ ComputeMeshWorkAdmission(const MeshWorkAdmissionInput &in)
       prev == MeshWorkAdmission::Mode::HoleDrain ||
       prev == MeshWorkAdmission::Mode::DeepBacklog;
   // FP-D2: cruise FM starvation carve-out — WarmBacklog when FM queue empty.
-  static int admission_carve_remain = 0;
-  static int hole_drain_reenter_cd = 0;
+  int &admission_carve_remain = state.admission_carve_remain;
+  int &hole_drain_reenter_cd = state.hole_drain_reenter_cd;
   const bool holes_moving = holes && in.moving;
   const bool fm_starved = in.dirty_fm_n == 0;
   const bool fm_consumer_starved =
@@ -966,7 +985,7 @@ ComputeMeshWorkAdmission(const MeshWorkAdmissionInput &in)
       suppress_carve, in.rim_hole_pressure, fm_consumer_starved, in.moving,
       in.nearest_miss_horiz);
   // HoleDrain exit: FM queue fed and schedule at floor — leave HoleDrain.
-  static int hole_drain_fm_fed_frames = 0;
+  int &hole_drain_fm_fed_frames = state.hole_drain_fm_fed_frames;
   if (in.dirty_fm_n > 0 &&
       in.mesh_schedule_ok_n >= std::min(4, in.dirty_fm_n))
   {
@@ -989,8 +1008,9 @@ ComputeMeshWorkAdmission(const MeshWorkAdmissionInput &in)
     hole_drain_fm_fed_frames = 0;
   }
   // I12-C2: HoleDrain with empty FM queue — soften to WarmBacklog.
-  static int hole_drain_empty_fm_frames = 0;
-  static int hole_drain_schedule_starved_frames = 0;
+  int &hole_drain_empty_fm_frames = state.hole_drain_empty_fm_frames;
+  int &hole_drain_schedule_starved_frames =
+      state.hole_drain_schedule_starved_frames;
   if (mode == MeshWorkAdmission::Mode::HoleDrain && in.dirty_fm_n == 0)
   {
     ++hole_drain_empty_fm_frames;
@@ -1018,7 +1038,7 @@ ComputeMeshWorkAdmission(const MeshWorkAdmissionInput &in)
     hole_drain_empty_fm_frames = 0;
   }
   // I10-E1: rim-only HoleDrain exit when FM fed but rim holes persist.
-  static int hole_drain_rim_fed_frames = 0;
+  int &hole_drain_rim_fed_frames = state.hole_drain_rim_fed_frames;
   if (in.dirty_fm_n > 0 &&
       in.mesh_schedule_ok_n >= std::min(4, in.dirty_fm_n) &&
       in.nearest_miss_horiz > 2)
@@ -1038,7 +1058,8 @@ ComputeMeshWorkAdmission(const MeshWorkAdmissionInput &in)
     hole_drain_rim_fed_frames = 0;
   }
   // R3.7: exit HoleDrain when pressure latched without unfinished progress.
-  static int hole_drain_pressure_stale_frames = 0;
+  int &hole_drain_pressure_stale_frames =
+      state.hole_drain_pressure_stale_frames;
   if (mode == MeshWorkAdmission::Mode::HoleDrain && in.rim_hole_pressure &&
       in.unfinished_visual <= 0 && in.column_loaded_no_mesh_n <= 0)
   {
@@ -1056,10 +1077,10 @@ ComputeMeshWorkAdmission(const MeshWorkAdmissionInput &in)
     hole_drain_pressure_stale_frames = 0;
   }
   // I11-C1: exit HoleDrain when column_loaded_no_mesh drains (clnm falling).
-  static int prev_column_loaded_no_mesh = 0;
-  static int hole_drain_clnm_drain_frames = 0;
-  static int prev_miss_witness_age = 0;
-  static int miss_witness_age_rising = 0;
+  int &prev_column_loaded_no_mesh = state.prev_column_loaded_no_mesh;
+  int &hole_drain_clnm_drain_frames = state.hole_drain_clnm_drain_frames;
+  int &prev_miss_witness_age = state.prev_miss_witness_age;
+  int &miss_witness_age_rising = state.miss_witness_age_rising;
   if (in.dirty_fm_n > 0 &&
       in.mesh_schedule_ok_n >= std::min(4, in.dirty_fm_n) &&
       in.column_loaded_no_mesh_n < prev_column_loaded_no_mesh)
@@ -1096,7 +1117,7 @@ ComputeMeshWorkAdmission(const MeshWorkAdmissionInput &in)
       !consume_mode && !in.moving && in.visible_black_focus_n > 20 &&
       in.visible_black_no_ticket_n > 0;
   // FP-E2: stop-phase VB drain — after 30s stand with VB orphans, exit HoleDrain.
-  static int stop_vb_drain_frames = 0;
+  int &stop_vb_drain_frames = state.stop_vb_drain_frames;
   if (!in.moving &&
       (in.visible_black_no_ticket_n > 0 || in.visible_black_focus_n >= 20))
   {
@@ -1510,6 +1531,13 @@ ComputeMeshWorkAdmission(const MeshWorkAdmissionInput &in)
           ? 1
           : 0;
   return out;
+}
+
+inline MeshWorkAdmission
+ComputeMeshWorkAdmission(const MeshWorkAdmissionInput &in)
+{
+  MeshWorkAdmissionState stateless{};
+  return ComputeMeshWorkAdmission(in, stateless);
 }
 
 /// Cruise wall P0: remesh DirtyAdmit backpressure when Pressure/fifo/Dirty thrash.
