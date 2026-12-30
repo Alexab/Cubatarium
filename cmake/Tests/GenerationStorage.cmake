@@ -261,6 +261,8 @@ if(TARGET CubatariumObjects_world_core)
           src/Test/EngineCharacterizationTest.cpp
           src/Test/WorldMetadataStoreTest.cpp
           src/Test/AsyncTerrainIoSmTest.cpp
+          src/Test/MarkRelitRealTest.cpp
+          src/Test/RelightQueueTest.cpp
       LIBRARIES CubatariumCompileConfig ${CUBATARIUM_STATIC_LIBS}
       WIN32_LIBRARIES dbghelp)
   foreach(_source_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
@@ -278,7 +280,9 @@ if(TARGET CubatariumObjects_world_core)
       world_item_system
       block_interaction_services
       world_metadata_store
-      async_terrain_io_sm)
+      async_terrain_io_sm
+      mark_relit_real
+      relight_queue)
     add_test(NAME ${_char_case}_test
         COMMAND $<TARGET_FILE:engine_characterization_test> --case=${_char_case})
     set_tests_properties(${_char_case}_test PROPERTIES

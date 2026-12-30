@@ -121,6 +121,7 @@ public:
 
 private:
   friend class UWorld;
+  friend class UAsyncRelightDriver;
   AsyncRelightEnqueueTimings EnqueueWorldJob(const UBlockWorld &world,
       RelightJobSpec spec, const UBlockRegistry &registry);
   bool SubmitWorldDeferredJob(const UBlockWorld &world, const RelightJobSpec &request,

@@ -403,7 +403,7 @@ UAsyncRelightBuilder::UAsyncRelightBuilder(
 void UAsyncRelightBuilder::Enqueue(UChunkRelightSnapshot snapshot,
                                    const UBlockRegistry &registry)
 {
-  snapshot.Spec.Admission = {};
+  snapshot.Data.Spec.Admission = {};
   const uint64_t submit_epoch = Epoch.load(std::memory_order_acquire);
   const uint64_t job_id = snapshot.GetJobId() > 0
                               ? snapshot.GetJobId()

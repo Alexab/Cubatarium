@@ -9,6 +9,7 @@
 namespace cutum
 {
 class UChunkRelightSnapshot;
+class UChunkRelightSolver;
 class UBlockWorld;
 enum class SectionLightRestoreResult;
 inline SectionLightRestoreResult
@@ -78,6 +79,7 @@ public:
 private:
   RelightContentCertificate() = default;
   friend class UChunkRelightSnapshot;
+  friend class UChunkRelightSolver;
   friend SectionLightRestoreResult
   RestoreSectionLight(UBlockWorld &, const PersistedSectionLight &,
                       const std::shared_ptr<const BlockDefinitionCatalog> &,

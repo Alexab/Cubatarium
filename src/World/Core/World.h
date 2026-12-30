@@ -89,6 +89,10 @@ class UCore;
 class UApplication;
 class UDesktopPlatformWindow;
 class UChunkMeshCache;
+class UAsyncRelightDriver;
+class ULitApplyInstaller;
+class UTerrainRelightCoordinator;
+class UTerrainRelightQueue;
 class UWorld;
 struct ColumnWorldRecordDomain;
 // The driver holds both owners, and this invocation never survives Tick.
@@ -1179,6 +1183,9 @@ public:
   {
     return Persistence.get();
   }
+  UTerrainRelightCoordinator &GetRelightCoordinator() const;
+  ULitApplyInstaller &GetLitApplyInstaller();
+  UAsyncRelightDriver &GetAsyncRelightDriver() const;
   const std::string &GetWorldFolderPath() const;
   void SetWorldFolderPath(const std::string &path);
   bool IsStreamingEnabled() const;
@@ -1887,6 +1894,10 @@ private:
   friend class UWorldPersistence;
   friend class UWorldMetadataStore;
   friend class UChunkEmergeCoordinator;
+  friend class ULitApplyInstaller;
+  friend class UAsyncRelightDriver;
+  friend class UTerrainRelightQueue;
+  friend class UTerrainRelightCoordinator;
 
   bool CheckPositionFree(const glm::vec3 &position, float size = 1.0) const;
   std::optional<glm::vec3>
@@ -2294,6 +2305,7 @@ private:
   std::unique_ptr<class UWorldBlockPhysicsService> BlockPhysicsService;
   UWorldSimulationTick SimulationTick;
   std::unique_ptr<class UWorldChunkDirtyService> ChunkDirtyService;
+  mutable std::unique_ptr<UTerrainRelightCoordinator> RelightCoordinator;
 
   friend class UWorldChunkDirtyService;
   friend class UWorldFluidFacade;

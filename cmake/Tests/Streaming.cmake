@@ -67,6 +67,7 @@ cubatarium_add_test(NAME async_relight_lifecycle_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
         src/World/Lighting/ChunkRelightSnapshot.cpp
+        src/World/Lighting/ChunkRelightSolver.cpp
         src/World/Lighting/AsyncRelightBuilder.cpp
         src/Test/AsyncRelightLifecycleTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}
@@ -133,6 +134,7 @@ cubatarium_add_test(NAME relight_result_install_test
     SOURCES
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
         src/World/Lighting/ChunkRelightSnapshot.cpp
+        src/World/Lighting/ChunkRelightSolver.cpp
         src/World/Streaming/ChunkRenderDemand.cpp
         src/Test/RelightResultInstallTest.cpp
     DEFINITIONS ${PHYSICS_LIGHT_REGISTRY_DEF}

@@ -16,6 +16,7 @@ cubatarium_add_test(NAME decor_mesh_integration_test
         src/Render/Lighting/SectionRenderLightBindings.cpp
         ${PHYSICS_MATERIAL_UNIT_SOURCES}
         src/World/Lighting/ChunkRelightSnapshot.cpp
+        src/World/Lighting/ChunkRelightSolver.cpp
         src/World/Lighting/FlatLightingPipeline.cpp
         src/Render/Engine/DistanceFog.cpp
         src/Render/Engine/HorizonFogColor.cpp
