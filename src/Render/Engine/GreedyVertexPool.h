@@ -54,6 +54,8 @@ public:
   }
   size_t VertexUsedBytesValue() const { return VertexUsedBytes; }
   size_t VertexCapacityBytesValue() const { return VertexCapacityBytes; }
+  size_t IndexUsedBytesValue() const { return IndexUsedBytes; }
+  size_t IndexCapacityBytesValue() const { return IndexCapacityBytes; }
   size_t FreeSlotCount() const { return FreeList.size(); }
   size_t RetiredSlotCount() const { return RetiredList.size(); }
   size_t PendingRetireCount() const { return PendingRetireList.size(); }

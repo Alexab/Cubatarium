@@ -420,11 +420,13 @@ UGreedyVertexPool::Allocate(const GreedyMeshBatch &batch)
     if (needed_vertex > VertexCapacityBytes ||
         needed_index > IndexCapacityBytes)
     {
-      // Only speculative growth for transparent appends. Explicit reserves
-      // retain their exact size contract. Near a limit, request just the
-      // required space instead of refusing an otherwise admissible draw.
+      // Amortized 1.5x growth for appends (both opaque and transparent) to avoid
+      // O(N^2) buffer reallocations/copies when exceeding the initial reserve.
+      // Explicit reserves retain their exact size contract. Near a limit,
+      // request just the required space instead of refusing an otherwise
+      // admissible draw.
       const auto target = [&](size_t used, size_t capacity) {
-        if (!batch.Transparent || used <= capacity ||
+        if (used <= capacity ||
             capacity > (std::numeric_limits<size_t>::max)() - capacity / 2)
           return used;
         return (std::max)(used, capacity + capacity / 2);

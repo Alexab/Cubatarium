@@ -8,6 +8,7 @@
 #include "glog/logging.h"
 #include <algorithm>
 #include <atomic>
+#include <limits>
 #include <sstream>
 #include <unordered_map>
 #include <unordered_set>
@@ -307,6 +308,58 @@ void UGreedyGpuBackend::RemoveCoord(GreedyGpuPassCache &cache, glm::ivec3 coord)
   (void)ApplyPublicationDelta(cache, delta);
 }
 
+static void PreReservePoolForUploads(
+    UGreedyVertexPool &pool,
+    const std::vector<glm::ivec3> &upload_order,
+    const std::unordered_map<glm::ivec3, std::vector<const GreedyGpuUploadInput *>,
+                             IVec3Hash> &uploads_by_coord)
+{
+  if (upload_order.size() <= 1 || pool.FreeSlotCount() != 0)
+    return;
+  constexpr size_t kMaxSize = (std::numeric_limits<size_t>::max)();
+  size_t add_v = 0;
+  size_t add_i = 0;
+  for (const auto &coord : upload_order)
+  {
+    const auto it = uploads_by_coord.find(coord);
+    if (it == uploads_by_coord.end())
+      continue;
+    for (const auto *input : it->second)
+    {
+      if (!input || !input->batch)
+        continue;
+      const size_t vb = input->batch->vertices.size() * sizeof(GreedyMeshVertex);
+      const size_t ib = input->batch->indices.size() * sizeof(uint32_t);
+      if (vb > kMaxSize - add_v || ib > kMaxSize - add_i)
+        return;
+      add_v += vb;
+      add_i += ib;
+    }
+  }
+  const size_t used_v = pool.VertexUsedBytesValue();
+  const size_t used_i = pool.IndexUsedBytesValue();
+  if (add_v > kMaxSize - used_v || add_i > kMaxSize - used_i)
+    return;
+  const size_t needed_v = used_v + add_v;
+  const size_t needed_i = used_i + add_i;
+  const size_t cap_v = pool.VertexCapacityBytesValue();
+  const size_t cap_i = pool.IndexCapacityBytesValue();
+  if (needed_v <= cap_v && needed_i <= cap_i)
+    return;
+  const auto grow_target = [](size_t needed, size_t cap) -> size_t {
+    if (needed <= cap)
+      return cap;
+    if (cap == 0 || cap > (std::numeric_limits<size_t>::max)() - cap / 2)
+      return needed;
+    return (std::max)(needed, cap + cap / 2);
+  };
+  const size_t target_v = grow_target(needed_v, cap_v);
+  const size_t target_i = grow_target(needed_i, cap_i);
+  const bool extra = target_v != needed_v || target_i != needed_i;
+  if (!(extra && pool.EnsureMinCapacity(target_v, target_i)))
+    (void)pool.EnsureMinCapacity(needed_v, needed_i);
+}
+
 static void SyncPooledBatchHandles(GreedyGpuPassCache &cache)
 {
 
@@ -397,6 +450,7 @@ bool UGreedyGpuBackend::ApplyPublicationDelta(GreedyGpuPassCache &cache,
       group.push_back(&input);
     }
 
+    PreReservePoolForUploads(cache.VertexPool, upload_order, uploads_by_coord);
     for (const auto &coord : upload_order)
     {
       const auto &group = uploads_by_coord[coord];

@@ -1055,21 +1055,17 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
   const auto input_upload_start = profile ? ProfileClock::now()
                                           : ProfileClock::time_point{};
   glBindBuffer(GL_SHADER_STORAGE_BUFFER, EmitState.OccSsbo);
-  glBufferData(GL_SHADER_STORAGE_BUFFER,
-               static_cast<GLsizeiptr>(occ_words.size() * sizeof(uint32_t)),
-               occ_words.data(), GL_DYNAMIC_DRAW);
-  glBindBuffer(GL_SHADER_STORAGE_BUFFER, EmitState.MaskSsbo);
-  glBufferData(GL_SHADER_STORAGE_BUFFER,
-               static_cast<GLsizeiptr>(volume * sizeof(uint32_t)), nullptr,
-               GL_DYNAMIC_DRAW);
+  glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
+                  static_cast<GLsizeiptr>(occ_words.size() * sizeof(uint32_t)),
+                  occ_words.data());
   glBindBuffer(GL_SHADER_STORAGE_BUFFER, EmitState.BlocksSsbo);
-  glBufferData(GL_SHADER_STORAGE_BUFFER,
-               static_cast<GLsizeiptr>(block_words.size() * sizeof(uint32_t)),
-               block_words.data(), GL_DYNAMIC_DRAW);
+  glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
+                  static_cast<GLsizeiptr>(block_words.size() * sizeof(uint32_t)),
+                  block_words.data());
   glBindBuffer(GL_SHADER_STORAGE_BUFFER, EmitState.LightsSsbo);
-  glBufferData(GL_SHADER_STORAGE_BUFFER,
-               static_cast<GLsizeiptr>(light_words.size() * sizeof(uint32_t)),
-               light_words.data(), GL_DYNAMIC_DRAW);
+  glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0,
+                  static_cast<GLsizeiptr>(light_words.size() * sizeof(uint32_t)),
+                  light_words.data());
   if (profile)
   {
     profile->input_upload_ms +=
@@ -1102,8 +1098,8 @@ bool UGpuMeshPipeline::KickComputePasses(const ChunkMeshSnapshot &snapshot,
   const auto counter_reset_start = profile ? ProfileClock::now()
                                            : ProfileClock::time_point{};
   glBindBuffer(GL_SHADER_STORAGE_BUFFER, EmitState.CountersSsbo);
-  glBufferData(GL_SHADER_STORAGE_BUFFER, sizeof(zero_counters),
-               zero_counters.data(), GL_DYNAMIC_DRAW);
+  glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, sizeof(zero_counters),
+                  zero_counters.data());
   if (profile)
   {
     profile->counter_reset_ms +=

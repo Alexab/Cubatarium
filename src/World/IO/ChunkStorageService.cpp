@@ -498,14 +498,17 @@ bool UChunkStorageService::SaveTerrainColumn(
     }
   }
 
-  for (int cy = highestToSave + 1; cy <= maxCy; ++cy)
+  if (highestOnDisk != kNoChunkSliceOnDisk && highestToSave < highestOnDisk)
   {
-    if (!RemoveChunkSliceFromDisk(
-            worldFolder, glm::ivec3(groundCoord.x, cy, groundCoord.z)))
+    for (int cy = highestToSave + 1; cy <= maxCy; ++cy)
     {
-      if (failure)
-        *failure = std::make_error_code(std::errc::io_error);
-      return false;
+      if (!RemoveChunkSliceFromDisk(
+              worldFolder, glm::ivec3(groundCoord.x, cy, groundCoord.z)))
+      {
+        if (failure)
+          *failure = std::make_error_code(std::errc::io_error);
+        return false;
+      }
     }
   }
   return CompleteColumnCommit(worldFolder, groundCoord, failure);
