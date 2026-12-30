@@ -470,6 +470,11 @@ bool UWorldMeshService::IsWorkerCaptureEnabled() const noexcept
   return UMeshCaptureWorker::kWorkerCaptureEnabled;
 }
 
+int UWorldMeshService::GetReadbackRingDepth() noexcept
+{
+  return UGpuMeshPipeline::kReadbackRing;
+}
+
 void UWorldMeshService::PumpCaptureWorkerCommits()
 {
   Cache.PumpCaptureWorkerCommits();

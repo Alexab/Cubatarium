@@ -265,6 +265,7 @@ if(TARGET CubatariumObjects_world_core)
           src/Test/RelightQueueTest.cpp
           src/Test/CooperativeWorldOpsTest.cpp
           src/Test/MultiWorldIsolationTest.cpp
+          src/Test/StreamingEmergeCharacterizationTest.cpp
       LIBRARIES CubatariumCompileConfig ${CUBATARIUM_STATIC_LIBS}
       WIN32_LIBRARIES dbghelp)
   foreach(_source_group IN LISTS CUBATARIUM_OBJECT_GROUPS)
@@ -286,7 +287,10 @@ if(TARGET CubatariumObjects_world_core)
       mark_relit_real
       relight_queue
       cooperative_world_ops
-      multi_world_isolation)
+      multi_world_isolation
+      fog_pull_in
+      soft_defer_empty
+      face_debt_repair)
     add_test(NAME ${_char_case}_test
         COMMAND $<TARGET_FILE:engine_characterization_test> --case=${_char_case})
     set_tests_properties(${_char_case}_test PROPERTIES

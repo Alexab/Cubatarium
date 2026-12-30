@@ -102,6 +102,8 @@ class UChunkStreamer
   friend struct CooperativeTerrainHandoffSourceProbe;
   friend struct TerrainCreatorGenerationContextProbe;
   friend class UWorldStreaming;
+  friend class UChunkUnloadScheduler;
+  friend class UChunkPrefetchPolicy;
 public:
   UChunkStreamer(const UChunkStreamer &) = delete;
   UChunkStreamer &operator=(const UChunkStreamer &) = delete;
