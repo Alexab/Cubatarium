@@ -85,56 +85,34 @@ const int kCrossFaceIndex = 127;
 
 void main()
 {
+    ivec2 rawAtlasSize = textureSize(texture0, 0);
+    vec2 atlasSize = vec2(max(rawAtlasSize.x, 1), max(rawAtlasSize.y, 1));
     vec2 uv;
-    vec2 materialPlane = vec2(0.0);
-    vec4 materialFields = vec4(0.5);
-    if (vFaceIndex != kCrossFaceIndex && uTextureVariation > 0.001) {
-        materialPlane = materialPlanePosition(vFaceIndex, vWorldPos);
-        materialFields = materialVariation(materialPlane);
-    }
     if (vFaceIndex == kCrossFaceIndex) {
-        uv = crossAtlasUV(vUV);
+        uv = crossAtlasUVWithSize(vUV, atlasSize);
     } else {
-        uv = atlasUVFromWorldPos(vFaceIndex, vWorldPos);
+        uv = atlasUVFromWorldPosWithSize(vFaceIndex, vWorldPos, atlasSize);
     }
     if (uAnimFrameCount > 1) {
         float frameH = 1.0 / float(uAnimFrameCount);
         uv.y = uv.y * frameH + float(uAnimFrame) * frameH;
     }
     FragColor = texture(texture0, uv);
-    if (vFaceIndex != kCrossFaceIndex && uTextureVariation > 0.001) {
-        float variation = clamp(uTextureVariation, 0.0, 1.0);
-        bool waterSurface = variation >= 0.34 && variation <= 0.40;
-        if (waterSurface) {
-            float waterLight = waterSurfaceLight(materialPlane);
-            FragColor.rgb *= waterLight;
-            vec2 glintPlane = vec2(
-                materialPlane.x * 0.86 - materialPlane.y * 0.51,
-                materialPlane.x * 0.51 + materialPlane.y * 0.86
-            );
-            float glintField = materialNoise(
-                glintPlane * 2.65 + vec2(17.8, 9.3)
-                + (materialFields.zw - 0.5) * 0.44
-                + vec2(sin(uMaterialTimePhase * 18.8495559),
-                       cos(uMaterialTimePhase * 12.5663706)) * 0.8
-            );
-            float glint = smoothstep(0.80, 0.97, glintField);
-            FragColor.rgb = mix(FragColor.rgb, vec3(0.30, 0.66, 0.91), glint * 0.26);
-        } else {
-            float spatialTone = mix(materialFields.x, materialFields.w, 0.26);
-            float fineTone = materialNoise(
-                materialPlane * 7.5 + vec2(13.1, 5.7)
-                + (materialFields.zw - 0.5) * 0.68
-            );
-            bool naturalSurface = variation >= 0.75;
-            spatialTone = mix(spatialTone, fineTone, naturalSurface ? 0.36 : 0.72);
-            float fineGrain = naturalSurface
-                ? worldGrainNoise(materialPlane)
-                : materialNoise(materialPlane * 15.0 + vec2(7.3, 29.1));
-            float broadAmplitude = (naturalSurface ? 0.20 : 0.30) * variation;
-            float grainAmplitude = (naturalSurface ? 0.22 : 0.18) * variation;
-            FragColor.rgb *= 1.0 + (spatialTone - 0.5) * broadAmplitude
-                             + (fineGrain - 0.5) * grainAmplitude;
+    if (uDebugFluidFragmentMarker <= 0.5) {
+        if (uAlphaCutout != 0 && FragColor.a * uFluidAlpha < 0.1) {
+            discard;
+        }
+        if (uGreedyShaderMode == kGreedyModeShellDepth &&
+            FragColor.a * uFluidAlpha < uShellAlphaThreshold) {
+            discard;
+        }
+        if (uOpaqueDepthGuard > 0.5 && uGreedyShaderMode != kGreedyModeShellDepth &&
+            uOpaqueDepthScreenSize.x > 0.0) {
+            vec2 depthUv = gl_FragCoord.xy / uOpaqueDepthScreenSize;
+            highp float opaqueDepth = texture(uOpaqueDepthMap, depthUv).r;
+            if (behindOpaqueDepth(gl_FragCoord.z, opaqueDepth)) {
+                discard;
+            }
         }
     }
     float sky01 = clamp(vSkyLight, 0.0, 1.0);
@@ -146,6 +124,64 @@ void main()
                                       vFaceIndex, physicalLight)) discard;
         sky01 = float(physicalLight & 15u) / 15.0;
         block01 = float((physicalLight >> 4u) & 15u) / 15.0;
+    }
+    if (uGreedyShaderMode == kGreedyModeShellDepth) {
+        return;
+    }
+    if (vFaceIndex != kCrossFaceIndex && uTextureVariation > 0.001) {
+        vec2 materialPlane = materialPlanePosition(vFaceIndex, vWorldPos);
+        float variation = clamp(uTextureVariation, 0.0, 1.0);
+        bool waterSurface = variation >= 0.34 && variation <= 0.40;
+        if (waterSurface) {
+            vec2 waterZW = materialVariationWater(materialPlane);
+            float waterLight = waterSurfaceLightWithSize(materialPlane, atlasSize);
+            FragColor.rgb *= waterLight;
+            vec2 glintPlane = vec2(
+                materialPlane.x * 0.86 - materialPlane.y * 0.51,
+                materialPlane.x * 0.51 + materialPlane.y * 0.86
+            );
+            float glintField = materialNoise(
+                glintPlane * 2.65 + vec2(17.8, 9.3)
+                + (waterZW - 0.5) * 0.44
+                + vec2(sin(uMaterialTimePhase * 18.8495559),
+                       cos(uMaterialTimePhase * 12.5663706)) * 0.8
+            );
+            float glint = smoothstep(0.80, 0.97, glintField);
+            FragColor.rgb = mix(FragColor.rgb, vec3(0.30, 0.66, 0.91), glint * 0.26);
+        } else {
+            vec3 dCam = vWorldPos - uCameraPos;
+            float distSq = dot(dCam, dCam);
+            bool naturalSurface = variation >= 0.75;
+            float fineWeight = 1.0 - smoothstep(1600.0, 3600.0, distSq);
+            float grainWeight = 1.0 - smoothstep(1024.0, 2500.0, distSq);
+            float spatialTone;
+            if (fineWeight > 0.001) {
+                vec3 landXZW = materialVariationLand(materialPlane);
+                spatialTone = mix(landXZW.x, landXZW.z, 0.26);
+                float fineTone = materialNoise(
+                    materialPlane * 7.5 + vec2(13.1, 5.7)
+                    + (landXZW.yz - 0.5) * 0.68
+                );
+                spatialTone = mix(spatialTone, mix(0.5, fineTone, fineWeight),
+                                  naturalSurface ? 0.36 : 0.72);
+            } else {
+                float coarseA = materialNoise(materialPlane * 0.16 + vec2(13.7, 3.1));
+                float coarseB = materialNoise(materialPlane * 0.43 + vec2(18.4, 7.7));
+                spatialTone = mix(mix(coarseA, coarseB, 0.26), 0.5,
+                                  naturalSurface ? 0.36 : 0.72);
+            }
+            float fineGrain = 0.5;
+            if (grainWeight > 0.001) {
+                float rawGrain = naturalSurface
+                    ? worldGrainNoiseWithSize(materialPlane, atlasSize)
+                    : materialNoise(materialPlane * 15.0 + vec2(7.3, 29.1));
+                fineGrain = mix(0.5, rawGrain, grainWeight);
+            }
+            float broadAmplitude = (naturalSurface ? 0.20 : 0.30) * variation;
+            float grainAmplitude = (naturalSurface ? 0.22 : 0.18) * variation;
+            FragColor.rgb *= 1.0 + (spatialTone - 0.5) * broadAmplitude
+                             + (fineGrain - 0.5) * grainAmplitude;
+        }
     }
     float envFogMultiplier = uEnvFogMultiplier;
     float envSkyLightScale = uEnvSkyLightScale;

@@ -10,6 +10,8 @@ uniform highp ivec3 uFluidMediumSections;
 uniform highp ivec3 uFluidMediumCellOffset;
 uniform highp usampler3D uFluidMediumPageTags;
 uniform highp uint uFluidMediumTag;
+uniform int uFluidMediumHasDryCeiling;
+uniform highp float uFluidMediumDryAboveLocalY;
 
 // The low bits of a page tag name its generation. The high bits hold one plus
 // the number of cell layers up to the highest fluid in the page; zero there
@@ -76,7 +78,9 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
     highp float wetPath = 0.0, dryPath = 0.0;
     highp uint mediumKind = 0u;
     bool firstWet = false;
+#ifdef CUBA_WEST_WET_PACKET
     highp uint count = 0u, pathHash = 2166136261u;
+#endif
     // Number of positive cell intervals in a finite axis-aligned domain.
     int bound = extent.x + extent.y + extent.z - 2;
     for (int n = 0; n < bound; ++n) {
@@ -104,11 +108,13 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
                 blocker = cell;
                 return false;
             }
+#ifdef CUBA_WEST_WET_PACKET
             uint linear = uint(cell.x) + uint(extent.x) *
                           (uint(cell.y) + uint(extent.y) * uint(cell.z));
             pathHash = (pathHash ^ linear) * 16777619u;
             pathHash = (pathHash ^ code) * 16777619u;
             ++count;
+#endif
             highp float wetFraction = 0.0;
             if (code != 1u) {
                 highp uint cellKind = code >> 8u;
@@ -136,7 +142,9 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
         if (finish == 1.0) {
             wet = wetPath; dry = dryPath; full = wetPath + dryPath; kind = mediumKind;
             startsWet = firstWet;
+#ifdef CUBA_WEST_WET_PACKET
             visits = count; signature = pathHash;
+#endif
             return true;
         }
         bvec3 crossed = equal(next, vec3(finish));
@@ -147,6 +155,32 @@ bool traceFluidMedium(highp vec3 startWorld, highp vec3 endWorld,
         t = finish;
     }
     return false;
+}
+
+// True when the segment lies inside the active 3D fluid medium volume and
+// drops below the highest tagged fluid layer (if a dry ceiling was supplied).
+bool fluidMediumSegmentCanBeWet(highp vec3 startWorld, highp vec3 endWorld)
+{
+    if (uFluidMediumTag == 0u || any(lessThanEqual(uFluidMediumSections, ivec3(0))))
+        return false;
+    highp ivec3 extent = 16 * uFluidMediumSections;
+    highp vec3 start = startWorld - vec3(uFluidMediumOrigin);
+    highp vec3 end = endWorld - vec3(uFluidMediumOrigin);
+    highp vec3 lo = vec3(-0.5);
+    highp vec3 hi = vec3(extent) - vec3(0.5);
+    if (any(lessThan(start, lo)) || any(greaterThan(start, hi)) ||
+        any(lessThan(end, lo)) || any(greaterThan(end, hi)) ||
+        any(isnan(start)) || any(isnan(end)))
+        return false;
+    highp ivec3 camPage = ivec3(floor(start + vec3(0.5))) >> 4;
+    if ((texelFetch(uFluidMediumPageTags, camPage, 0).r & kFluidPageTagMask) != uFluidMediumTag)
+        return false;
+    if (uFluidMediumHasDryCeiling != 0) {
+        highp float low = min(start.y, end.y) + 0.5;
+        if (low >= uFluidMediumDryAboveLocalY + 0.001)
+            return false;
+    }
+    return true;
 }
 
 // False only when the ray stays above the fluid of every page on its way, so

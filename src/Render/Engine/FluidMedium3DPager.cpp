@@ -364,6 +364,7 @@ void UFluidMedium3DPager::PrepareMedium(const UBlockWorld &world,
   MediumQualified = MediumHandles[0] &&
                     MediumExtent == Medium.GetDomain().Extent &&
                     !Medium.HasPendingClears();
+  MediumMaxWetLocalY = MediumQualified ? Medium.MaxWetLocalY() : 1e9f;
 }
 
 void UFluidMedium3DPager::BindMedium(
@@ -403,6 +404,9 @@ void UFluidMedium3DPager::BindMedium(
   {
     glUniform1ui(tag, qualified ? Medium.CurrentTag() : 0);
   }
+  shader->SetInt("uFluidMediumHasDryCeiling", qualified ? 1 : 0);
+  shader->SetFloat("uFluidMediumDryAboveLocalY",
+                   qualified ? MediumMaxWetLocalY : 1e9f);
   glActiveTexture(RenderTextureUnitEnum(Unit::FluidMedium));
   glBindSampler(RenderTextureUnitIndex(Unit::FluidMedium), 0);
   glBindTexture(GL_TEXTURE_3D, qualified ? MediumHandles[0] : 0);
